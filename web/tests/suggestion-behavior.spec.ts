@@ -1,0 +1,156 @@
+import type { Page } from '@playwright/test';
+import { openPicker, setEnabled } from './picker';
+import { expect, test } from './search-fixture';
+
+const suggestions = (page: Page) => page.locator('.planning-search');
+const impossible = 'No compliant program exists for these constraints.';
+
+async function add(page: Page, code: string) {
+  await openPicker(page);
+  await page.getByTestId('element-query').fill(code);
+  await page.getByTestId('add-' + code).click();
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Language').selectOption('en');
+  await page.getByLabel('Category').selectOption({ label: 'Adult Bronze' });
+  for (const kind of ['T', 'S', 'Lz', 'W']) await setEnabled(page, kind, false);
+  await expect(suggestions(page)).toContainText('No proved program yet.');
+});
+
+// Communication 2786. Two different change-foot spins at 2.40 each,
+// ChSq1 at 3.50 and four jumps at 0.50 give 10.30.
+async function calculateMaximum(page: Page) {
+  await page.getByTestId('calculate').click();
+  await expect(suggestions(page)).toContainText('All optimal compositions collected.', { timeout: 20000 });
+  await expect(page.getByTestId('search-maximum')).toContainText('10.30');
+  await expect(page.getByTestId('adopt-result').first()).toBeEnabled();
+}
+
+test('three required Bronze spins have no solution until the duplicate requirements are released', async ({ page }) => {
+  for (const code of ['CCSp1', 'CCSp1', 'CCSp1']) await add(page, code);
+  await page.getByTestId('complete-program').click();
+  await expect(suggestions(page)).toContainText(impossible, { timeout: 15000 });
+  await expect(suggestions(page).getByRole('alert')).toHaveCount(0);
+  await expect(page.getByTestId('search-maximum')).toHaveCount(0);
+  await expect(page.getByTestId('adopt-result')).toHaveCount(0);
+
+  const rows = page.getByTestId('program-entry');
+  const retained = await rows.first().getAttribute('data-entry-id');
+  for (const index of [1, 2]) await rows.nth(index).getByRole('checkbox').uncheck();
+  await calculateMaximum(page);
+  await page.getByTestId('adopt-result').first().click();
+  await expect(rows.getByText('CCSp1', { exact: true })).toHaveCount(1);
+  await expect(page.locator(`[data-entry-id="${retained}"]`).getByRole('checkbox')).toBeChecked();
+  await expect(page.getByTestId('assessment')).toContainText('Construction complies');
+});
+
+test('a rotation conflict identifies the required connection and permits correction', async ({ page }) => {
+  await page.getByText('More options', { exact: true }).click();
+  const mixed = page.getByRole('switch');
+  await mixed.check();
+  await openPicker(page);
+  const builder = page.getByTestId('program-connection-builder');
+  await builder.locator('summary').click();
+  for (const code of ['1Lo', '1F']) {
+    await builder.getByRole('button', { name: 'Next part: ' + code, exact: true }).click();
+  }
+  await builder.getByRole('button', { name: 'Add connection 1Lo+1F', exact: true }).click();
+  await mixed.uncheck();
+  await expect(page.getByTestId('assessment')).toContainText('Personal conflicts');
+  await page.getByTestId('calculate').click();
+  const area = suggestions(page);
+  await expect(area.getByRole('alert')).toContainText('Check the retained elements and planning restrictions.');
+  await expect(area).toContainText('Retained: 1Lo+1F');
+  await expect(area).not.toContainText(impossible);
+  await expect(page.getByTestId('adopt-result')).toHaveCount(0);
+  await mixed.check();
+  await calculateMaximum(page);
+  await expect(area.getByRole('alert')).toHaveCount(0);
+  await expect(area.getByText('1Lo+1F', { exact: true })).toBeVisible();
+});
+
+test('a compared program preserves element values and requirements through adoption', async ({ page }) => {
+  for (const code of ['CCSp1', 'CLSp1', 'ChSq1', '1F']) await add(page, code);
+  await page.getByRole('button', { name: 'Remove', exact: true }).last().click();
+  await calculateMaximum(page);
+  const cards = suggestions(page).locator('[data-result-id]');
+  const card = cards.filter({ has: page.getByText('1F+1Lo', { exact: true }) });
+  await expect(card).toContainText('Credited BV: 10.30');
+  for (const [code, value, origin] of [
+    ['CCSp1', '2.40', 'Retained'], ['CLSp1', '2.40', 'Retained'], ['ChSq1', '3.50', 'Retained'],
+    ['1F+1Lo', '1.00', 'Added'], ['1F', '0.50', 'Added'], ['1Lo', '0.50', 'Added'],
+  ]) {
+    const row = card.getByRole('listitem').filter({ has: page.getByText(code, { exact: true }) });
+    await expect(row.getByText(value, { exact: true })).toBeVisible();
+    await expect(row.getByText(origin, { exact: true })).toBeVisible();
+  }
+  const order = await card.locator('code').allTextContents();
+  await card.getByRole('checkbox').check();
+  await page.getByTestId('open-comparison').click();
+  const comparison = page.getByTestId('program-comparison');
+  await comparison.locator('summary').click();
+  await expect(comparison.locator('details code')).toHaveText(order);
+  await comparison.getByTestId('adopt-comparison').click();
+  await expect(page.getByTestId('program-entry').locator('code')).toHaveText(order);
+  await expect(page.getByTestId('assessment')).toContainText('10.30');
+  await page.getByLabel('Program is fully described').uncheck();
+  await page.getByRole('button', { name: 'Remove', exact: true }).nth(order.indexOf('1F')).click();
+  await expect(page.getByTestId('assessment')).toContainText('9.80');
+  await expect(comparison.getByTestId('adopt-comparison')).toBeEnabled();
+  await page.getByLabel('Category').selectOption({ label: 'Adult Silver' });
+  await expect(comparison.getByTestId('adopt-comparison')).toBeDisabled();
+  await expect(page.getByTestId('search-maximum')).toContainText('Outdated');
+});
+
+test('service errors explain why a new calculation is necessary and preserve the plan', async ({ page }) => {
+  await add(page, 'CCSp1');
+  const area = suggestions(page);
+  // Inject transport replies only. The final calculation uses the real service.
+  for (const [status, code, message] of [
+    [503, 'search_capacity', 'The service is busy. This calculation has not started.'],
+    [422, 'unsupported_search', 'This planning context does not support calculation.'],
+    [503, 'service_unavailable', 'The service is unavailable.'],
+    [500, 'internal_failure', 'The program could not be verified.'],
+  ] as const) {
+    await page.route('**/api/v1/searches', route => route.fulfill({ status, json: { code } }), { times: 1 });
+    await page.getByTestId('calculate').click();
+    await expect(area.getByRole('alert')).toContainText(message);
+    await expect(area).not.toContainText(impossible);
+    await expect(page.getByTestId('adopt-result')).toHaveCount(0);
+    await expect(page.getByTestId('program-entry')).toContainText('CCSp1');
+    await expect(page.getByTestId('calculate')).toBeEnabled();
+  }
+  await calculateMaximum(page);
+  await expect(area.getByRole('alert')).toHaveCount(0);
+});
+
+test('a rejected command keeps the confirmed program and permits a fresh calculation', async ({ page }) => {
+  // Hold a real Bronze result in the collection phase. Simulate a command
+  // that arrives after the service has already finished collecting.
+  const updates = '**/api/v1/searches/*/updates?*';
+  await page.route(updates, async route => {
+    const response = await route.fetch();
+    const update = await response.json();
+    if (update.confirmedCount > 0) {
+      update.status = 'running';
+      update.phase = 'collecting';
+    }
+    await route.fulfill({ response, json: update });
+  });
+  await page.route('**/api/v1/searches/*/pause', route =>
+    route.fulfill({ status: 409, json: { code: 'invalid_transition' } }), { times: 1 });
+  await page.getByTestId('calculate').click();
+  const area = suggestions(page);
+  await expect(area).toContainText('Maximum proved. Collecting alternatives', { timeout: 20000 });
+  await expect(area).toContainText('Total unknown until collection finishes.');
+  await page.getByTestId('collection-control').click();
+  await expect(area.getByRole('alert')).toContainText('This action is unavailable');
+  await expect(page.getByTestId('collection-control')).toHaveCount(0);
+  await page.getByTestId('adopt-result').first().click();
+  await expect(page.getByTestId('assessment')).toContainText('10.30');
+  await page.unroute(updates);
+  await calculateMaximum(page);
+  await expect(area.getByRole('alert')).toHaveCount(0);
+});

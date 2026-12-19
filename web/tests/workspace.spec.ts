@@ -30,9 +30,9 @@ test('inaccessible storage reports failure and retains its snapshot',async({page
  await page.addInitScript(()=>{localStorage.setItem('skating-c2-workspace','original snapshot');Storage.prototype.getItem=function(){throw new DOMException('Blocked','SecurityError');};});await page.goto('/');await page.getByLabel('Language').selectOption('en');await expect(page.getByTestId('workspace-storage')).toContainText('storage is unavailable');expect(await page.evaluate(()=>localStorage['skating-c2-workspace'])).toBe('original snapshot');
 });
 
-test('saved locale wins over browser locale; unsupported browser falls back to English',async({browser})=>{
+test('saved locale wins over browser locale; unsupported browser falls back to English',async({browser,baseURL})=>{
  for(const [language,expected] of [['ru-RU','ru'],['fr-FR','en']]){
- const context=await browser.newContext({locale:language});const page=await context.newPage();await page.goto(`http://127.0.0.1:${process.env.C2_TEST_PORT??3161}`);await expect(page.getByLabel('Language')).toHaveValue(expected);await page.getByLabel('Language').selectOption('de');await page.reload();await expect(page.getByLabel('Language')).toHaveValue('de');await context.close();
+ const context=await browser.newContext({locale:language,baseURL});const page=await context.newPage();await page.goto('/');await expect(page.getByLabel('Language')).toHaveValue(expected);await page.getByLabel('Language').selectOption('de');await page.reload();await expect(page.getByLabel('Language')).toHaveValue('de');await context.close();
  }
 });
 

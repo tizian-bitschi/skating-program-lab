@@ -1,7 +1,6 @@
 import {test,expect} from './search-fixture';
 import type {Page} from '@playwright/test';
 import {configureSilver,openPicker,setEnabled} from './picker';
-import {mkdir} from 'node:fs/promises';
 
 const program=(page:Page)=>page.getByTestId('program-entry').evaluateAll(nodes=>nodes.map(node=>({id:node.getAttribute('data-entry-id'),code:node.querySelector('code')!.textContent,required:node.querySelector<HTMLInputElement>('input')!.checked})));
 const cards=(page:Page)=>page.locator('.planning-search>.result-browser');
@@ -34,8 +33,7 @@ for(const width of [1280,390,320])for(const path of ['discovery','required'] as 
  test.setTimeout(180000);await page.setViewportSize({width,height:width===1280?800:844});
  await page.goto('/');await page.getByLabel('Language').selectOption('en');await configureSilver(page);
  await expect(page.getByTestId('fader-ChSq')).not.toHaveValue('0');
- await mkdir('../docs/evidence/170',{recursive:true});
- await page.getByTestId('fader-Lz').focus();await page.screenshot({path:`../docs/evidence/170/${path}-ability-${width}.png`});
+ await page.getByTestId('fader-Lz').focus();await page.screenshot({path:test.info().outputPath(`${path}-ability-${width}.png`)});
  let creates=0;const inputs:{requiredElements:{id:string}[];excludedConnections:string[]}[]=[];
  page.on('request',request=>{if(new URL(request.url()).pathname==='/api/v1/searches'&&request.method()==='POST'){creates++;inputs.push(request.postDataJSON());}});
  if(path==='required'){await page.getByTestId('specify-elements').click();await add(page,'ChSq1');}
@@ -47,11 +45,11 @@ for(const width of [1280,390,320])for(const path of ['discovery','required'] as 
  for(const code of ['1Lz+1A+1A+SEQ','1Lz+1Lo'])await (await findConnection(page,code)).locator('xpath=ancestor::li[@data-result-id]').getByRole('checkbox').check();
  if(await cards(page).getByRole('checkbox',{checked:true}).count()===1)await cards(page).getByRole('checkbox',{checked:false}).first().check();
  const card=cards(page).locator('[data-result-id]').first();
- await card.locator('h3').evaluate(el=>el.scrollIntoView({block:'center'}));await page.screenshot({path:`../docs/evidence/170/${path}-card-${width}.png`});
- await card.getByTestId('adopt-result').focus();await card.getByTestId('adopt-result').evaluate(el=>el.scrollIntoView({block:'center'}));await page.screenshot({path:`../docs/evidence/170/${path}-card-end-${width}.png`});
+ await card.locator('h3').evaluate(el=>el.scrollIntoView({block:'center'}));await page.screenshot({path:test.info().outputPath(`${path}-card-${width}.png`)});
+ await card.getByTestId('adopt-result').focus();await card.getByTestId('adopt-result').evaluate(el=>el.scrollIntoView({block:'center'}));await page.screenshot({path:test.info().outputPath(`${path}-card-end-${width}.png`)});
  await page.getByTestId('open-comparison').click();const comparison=page.getByTestId('program-comparison');
  for(const summary of await comparison.locator('summary').all())await summary.click();
- await page.getByTestId('close-comparison').focus();await page.screenshot({path:`../docs/evidence/170/${path}-comparison-${width}.png`});
+ await page.getByTestId('close-comparison').focus();await page.screenshot({path:test.info().outputPath(`${path}-comparison-${width}.png`)});
  await page.getByTestId('panel-program').click();
  await openPicker(page);const builder=page.getByTestId('program-connection-builder');await builder.locator('summary').click();
  for(const part of ['1Lz','1Lo'])await builder.getByRole('button',{name:`Next part: ${part}`,exact:true}).click();
@@ -62,7 +60,7 @@ for(const width of [1280,390,320])for(const path of ['discovery','required'] as 
  await verifySaved(page);await page.getByTestId('undo-exclusion').click();expect(await program(page)).toEqual(before);await verifySaved(page);
  for(const code of ['1Lz+1Lo','1Lz+1A+1A+SEQ'])await comparison.getByRole('button',{name:`Exclude connection ${code}`,exact:true}).first().click();
  expect(creates).toBe(1);await expect(page.getByTestId('search-stale')).toBeVisible();await expect(comparison.getByTestId('adopt-comparison').first()).toBeDisabled();
- await page.getByTestId('panel-exclusions').click();await page.screenshot({path:`../docs/evidence/170/${path}-exclusions-${width}.png`});
+ await page.getByTestId('panel-exclusions').click();await page.screenshot({path:test.info().outputPath(`${path}-exclusions-${width}.png`)});
  await page.getByTestId('panel-suggestions').click();await page.getByTestId('close-comparison').click();
  await page.getByTestId('calculate').click();await expect(page.locator('.planning-search')).toContainText('All optimal compositions collected.',{timeout:45000});
  expect(creates).toBe(2);expect(inputs[1]!.excludedConnections).toHaveLength(2);
@@ -77,7 +75,7 @@ for(const width of [1280,390,320])for(const path of ['discovery','required'] as 
  await page.getByTestId('panel-suggestions').click();await page.getByTestId('adopt-result').first().click();
  const beforeReduction=await program(page);await page.getByTestId('panel-ability').click();await setEnabled(page,'Lo',false);
  await expect.poll(async()=> (await program(page)).filter(e=>e.code!.includes('Lo')).length).toBe(0);await verifySaved(page);
- await page.getByTestId('undo-ability').focus();await page.screenshot({path:`../docs/evidence/170/${path}-undo-${width}.png`});
+ await page.getByTestId('undo-ability').focus();await page.screenshot({path:test.info().outputPath(`${path}-undo-${width}.png`)});
  await page.keyboard.press('Enter');expect(await program(page)).toEqual(beforeReduction);await verifySaved(page);
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('skating-c2-workspace')!));
  await page.reload();await page.getByTestId('panel-program').click();await expect(page.getByTestId('workspace-storage')).toContainText('saved');
@@ -91,7 +89,7 @@ for(const width of [1280,390,320])for(const path of ['discovery','required'] as 
   const box=(await calculate.boundingBox())!;expect(box.height).toBeGreaterThanOrEqual(44);
   if(width<1100)expect(box.y+box.height).toBeLessThan((await page.getByTestId('panel-suggestions').boundingBox())!.y);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-  await page.screenshot({path:`../docs/evidence/170/${path}-reload-${width}-${locale}.png`});
+  await page.screenshot({path:test.info().outputPath(`${path}-reload-${width}-${locale}.png`)});
  }
  expect(creates).toBe(2);
 });

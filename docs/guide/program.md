@@ -1,6 +1,6 @@
 # Enter and check a program
 
-[User guide](README.md) · [Category rules](categories.md) · [Suggestions](suggestions.md)
+[User guide](README.md) · [Category rules](categories.md) · [Suggestions](suggestions.md) · [Feature tests](program-tests.md)
 
 The instructions use the English controls. Choose German, English or Russian under **Language**.
 The app first uses the saved language, then a supported browser language. The fallback is English.

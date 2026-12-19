@@ -1,6 +1,6 @@
 # Find and compare programs
 
-[User guide](README.md) · [Manual entry](program.md) · [Category rules](categories.md)
+[User guide](README.md) · [Manual entry](program.md) · [Category rules](categories.md) · [Feature tests](suggestion-tests.md)
 
 The calculation finds the highest credited base value (BV) for the selected category and your restrictions.
 All confirmed programs have this BV. The program number gives the order of delivery.

@@ -1,6 +1,6 @@
 # Plan and score programs with the Rust library
 
-[User guide](README.md) · [Category rules](categories.md) · [Feature coverage](coverage.md)
+[User guide](README.md) · [Category rules](categories.md) · [Feature coverage](coverage.md) · [Feature tests](library-tests.md)
 
 The browser uses the library to select elements, assess a plan and search for
 programs with the highest base value (BV). Use Rust directly for the additional
