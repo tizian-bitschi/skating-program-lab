@@ -15,7 +15,8 @@ test('one category-bounded slider provides Off, Basic and only eligible maxima',
  await openAbility(page,'SSp');
  const sit=page.getByTestId('fader-SSp');await expect(sit).toBeEnabled();
  await expect(sit).toHaveAttribute('max','2'); // Bronze: Off, Basic, 1.
- await expect(page.locator('#mixer-controls .spin input[type=checkbox], #mixer-controls .spin select')).toHaveCount(0);
+ await expect(page.locator('#mixer-controls .spin [data-testid=form-ChSp] input[type=checkbox]')).toHaveCount(1);
+ await expect(page.locator('#mixer-controls .spin [data-family=spin] input[type=checkbox], #mixer-controls .spin select')).toHaveCount(0);
  await sit.press('Home');await expect(sit).toHaveAttribute('aria-valuetext','Off');
  await sit.press('ArrowUp');await expect(sit).toHaveAttribute('aria-valuetext','Maximum: Basic');
  await sit.press('End');await expect(sit).toHaveAttribute('aria-valuetext','Maximum: 1');

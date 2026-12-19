@@ -112,3 +112,13 @@ Each link names a test in the selected file. Titles with variables cover several
 | Back closes the catalog first and then returns to the previous page. | [`phone Back closes the catalog and then returns to the previous tool`](../../web/tests/app-workflow.spec.ts) |
 | A pasted connection opens the builder. Reset removes the filter. | [`pasting a combination uses the connection service and Back closes only the catalogue`](../../web/tests/editor-ux.spec.ts) |
 | A change of level and a replacement preserve the occurrence. An empty program returns to draft mode. | [`row controls change level, replace in place, reorder and reset the empty plan`](../../web/tests/editor-ux.spec.ts) |
+
+## First use
+
+| Expected result | Test |
+| --- | --- |
+| A Silver program without connections passes a complete check. Saving it preserves the solo jumps. | [`Silver solo preference yields a checked program when the maximum needs connections`](../../web/tests/first-use.spec.ts) |
+| The list stays in place after an addition. Three languages distinguish Basic from level 1. | [`the picker preserves list position and distinguishes spin levels in all languages`](../../web/tests/first-use.spec.ts) |
+| The jump combination and jump sequence keep their codes and credited values in all languages. | [`connection type and selected program survive language changes`](../../web/tests/first-use.spec.ts) |
+| A coach sees the name and current category of each draft. | [`a coach can keep two named drafts and see the current category before saving a version`](../../web/tests/first-use.spec.ts) |
+| Training uses the last complete check until an edit clears it. | [`a one-time check follows the unchanged draft to training and is cleared by an edit`](../../web/tests/first-use.spec.ts) |

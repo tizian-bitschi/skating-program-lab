@@ -8,7 +8,7 @@ test('synthetic 10000 HTTP records append without moving focus or losing selecti
   const metrics:{batches:number[];latest?:{cursor:number;time:number}}={batches:[]};(window as unknown as {syntheticMetrics:typeof metrics}).syntheticMetrics=metrics;
   const original=Response.prototype.json;
   Response.prototype.json=async function(){const body=await original.call(this);if(body.id==='synthetic-presentation'&&body.results)metrics.latest={cursor:body.cursor,time:performance.now()};return body;};
-  new MutationObserver(()=>{const batch=metrics.latest;if(batch&&document.querySelector('.planning-search>.result-browser .result-pages span')?.textContent?.includes(`/ ${batch.cursor} `)){metrics.latest=undefined;requestAnimationFrame(()=>metrics.batches.push(performance.now()-batch.time));}}).observe(document,{childList:true,subtree:true,characterData:true});
+  new MutationObserver(()=>{const batch=metrics.latest;if(batch&&document.querySelector('.planning-search>.result-browser .result-pages > span')?.textContent?.includes(`/ ${batch.cursor} `)){metrics.latest=undefined;requestAnimationFrame(()=>metrics.batches.push(performance.now()-batch.time));}}).observe(document,{childList:true,subtree:true,characterData:true});
  });
  // Presentation workload only: these are explicitly synthetic, not computed optima.
  let revision=0,requestId='',delivered=0,release=()=>{};

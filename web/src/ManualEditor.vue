@@ -3,12 +3,12 @@ import SourceReference from './SourceReference.vue';
 import {computed,ref,watch,nextTick,onMounted,onUnmounted} from 'vue';
 import ConnectionBuilder from './ConnectionBuilder.vue';
 import {type Context,type Limits,type Repertoire,type Element,type ProgramEntry,fetchJson} from './api';
-import {type Locale,formName} from './i18n';
+import {type Locale,formName,partLabel} from './i18n';
 import {guidance} from './manual-text';
 const props=defineProps<{savedMessage?:string;context?:Context;limits:Limits;repertoire?:Repertoire;locale:Locale;excludedConnections?:string[];allowMixedDirections?:boolean}>();
 type Entry=ProgramEntry;
 const emit=defineEmits<{change:[entries:Entry[],complete:boolean];assessed:[assessment:Assessment]}>();
-const copy={en:{search:'Find an element by name or code',add:'Add',remove:'Remove',up:'Move up',down:'Move down',retain:'Required for calculation',connection:'Build a connection',next:'Next part',finish:'Add connection',reset:'Start again',complete:'Check as a complete program',draft:'Draft',compliant:'Construction complies with category rules',noncompliant:'Construction breaks category rules',input_unavailable:'Input cannot be assessed',checking:'Assessing…',failed:'Assessment unavailable. Try again.',personal:'Personal conflicts',category:'Category findings',violation:'Check this category rule',conflict:'Conflicts with your limits',total:'Credited BV',sequence:'Direct step into Axel assumed',retry:'Try again'},de:{search:'Element nach Name oder Code suchen',add:'Hinzufügen',remove:'Entfernen',up:'Nach oben',down:'Nach unten',retain:'Für Berechnung erforderlich',connection:'Verbindung zusammenstellen',next:'Nächster Teil',finish:'Verbindung hinzufügen',reset:'Neu beginnen',complete:'Als vollständige Kür prüfen',draft:'Entwurf',compliant:'Aufbau entspricht den Kategorieregeln',noncompliant:'Aufbau verletzt Kategorieregeln',input_unavailable:'Eingabe nicht auswertbar',checking:'Wird geprüft…',failed:'Prüfung nicht verfügbar. Erneut versuchen.',personal:'Persönliche Konflikte',category:'Kategoriehinweise',violation:'Diese Kategorieregel prüfen',conflict:'Widerspricht deinen Grenzen',total:'Angerechneter Basiswert',sequence:'Direkter Schritt in den Axel angenommen',retry:'Erneut versuchen'},ru:{search:'Найти элемент по названию или коду',add:'Добавить',remove:'Удалить',up:'Вверх',down:'Вниз',retain:'Обязательно для расчёта',connection:'Составить соединение',next:'Следующая часть',finish:'Добавить соединение',reset:'Начать заново',complete:'Проверить как полную программу',draft:'Черновик',compliant:'Построение соответствует правилам категории',noncompliant:'Построение нарушает правила категории',input_unavailable:'Невозможно оценить ввод',checking:'Проверка…',failed:'Оценка недоступна. Повторите попытку.',personal:'Личные ограничения',category:'Замечания по категории',violation:'Проверьте это правило категории',conflict:'Противоречит вашим ограничениям',total:'Зачтённая базовая стоимость',sequence:'Предполагается прямой шаг в аксель',retry:'Повторить'}};
+const copy={en:{search:'Find an element by name or code',add:'Add',remove:'Remove',up:'Move up',down:'Move down',retain:'Required for calculation',connection:'Build a connection',next:'Next part',finish:'Add connection',reset:'Start again',complete:'Check as a complete program',draft:'Draft',compliant:'Construction complies with category rules',noncompliant:'Construction breaks category rules',input_unavailable:'Input cannot be assessed',checking:'Assessing…',failed:'Assessment unavailable. Try again.',personal:'Personal conflicts',category:'Category findings',violation:'Check this category rule',conflict:'Conflicts with your limits',total:'Credited BV',sequence:'Direct step into Axel assumed',retry:'Try again'},de:{search:'Element nach Name oder Code suchen',add:'Hinzufügen',remove:'Entfernen',up:'Nach oben',down:'Nach unten',retain:'Für Berechnung erforderlich',connection:'Sprungkombi oder Sprungsequenz',next:'Nächster Teil',finish:'Sprünge hinzufügen',reset:'Neu beginnen',complete:'Bei jeder Änderung vollständig prüfen',draft:'Entwurf',compliant:'Kür erfüllt die Kategorieregeln',noncompliant:'Regelverstoß',input_unavailable:'Eingabe nicht auswertbar',checking:'Wird geprüft…',failed:'Prüfung nicht verfügbar. Erneut versuchen.',personal:'Persönliche Konflikte',category:'Kategoriehinweise',violation:'Diese Kategorieregel prüfen',conflict:'Widerspricht deinen Grenzen',total:'Basiswert',sequence:'Direkter Schritt in den Axel angenommen',retry:'Erneut versuchen'},ru:{search:'Найти элемент по названию или коду',add:'Добавить',remove:'Удалить',up:'Вверх',down:'Вниз',retain:'Обязательно для расчёта',connection:'Каскад или комбинация',next:'Следующая часть',finish:'Добавить прыжки',reset:'Начать заново',complete:'Проверить как полную программу',draft:'Черновик',compliant:'Построение соответствует правилам категории',noncompliant:'Построение нарушает правила категории',input_unavailable:'Невозможно оценить ввод',checking:'Проверка…',failed:'Оценка недоступна. Повторите попытку.',personal:'Личные ограничения',category:'Замечания по категории',violation:'Проверьте это правило категории',conflict:'Противоречит вашим ограничениям',total:'Зачтённая базовая стоимость',sequence:'Предполагается прямой шаг в аксель',retry:'Повторить'}};
 const labels=computed(()=>copy[props.locale]);const query=ref(''),entries=ref<Entry[]>([]),complete=ref(false);
 const adoptionCopy={
  en:{adopted:'Program adopted.',undo:'Undo adoption',undone:'Previous program restored.',edited:'Undo adoption is no longer available. Use ↶ for recent edits.'},
@@ -34,7 +34,7 @@ const replacing = ref('');
 const dragging = ref('');
 const actions = computed(() => ({
   en:{single:'Single element',reset:'Reset filters',swap:'Replace',level:'Level',edit:'Edit element'},
-  de:{single:'Einzelelement',reset:'Filter löschen',swap:'Austauschen',level:'Stufe',edit:'Element bearbeiten'},
+  de:{single:'Einzelelement',reset:'Filter löschen',swap:'Austauschen',level:'Level',edit:'Element bearbeiten'},
   ru:{single:'Один элемент',reset:'Сбросить фильтры',swap:'Заменить',level:'Уровень',edit:'Изменить элемент'}
 }[props.locale]));
 function resetFilter(){
@@ -114,10 +114,27 @@ function moveHere(index:number){
 interface Part{code:string;form:string;level:number|null}
 interface Finding{translationKey?:string;setting?:string|string[];maximum?:number;entryId?:string;ruleId?:string;source?:import('./api').Source}
 interface Assessment{requestId:string;revision:number;construction:'draft'|'compliant'|'noncompliant'|'input_unavailable';totalHundredths:number|null;elements:{entryId:string;creditedHundredths:number|null;outcome:string;parts:Part[]}[];categoryFindings:Finding[];personalConflicts:Finding[]}
+function findingText(f:Finding){
+ if(f.ruleId==='spin-distinct-abbreviation')return {
+  de:'Du hast diese Pirouette zweimal. Entferne eine oder wähle eine andere Pirouettenart.',
+  en:'This spin occurs twice. Remove one or choose a different spin type.',
+  ru:'Это вращение повторяется. Удалите одно или выберите другой тип вращения.'
+ }[props.locale];
+ return message(f.translationKey);
+}
+function levelLabel(n:number){
+ return n===0?{de:'Level B',en:'Basic level',ru:'Базовый уровень'}[props.locale]:
+ {de:'Level',en:'Level',ru:'Уровень'}[props.locale]+' '+n;
+}
+const spinHelp=computed(()=>({
+ de:'Level B = Basis. Für Level 1 brauchst du ein anerkanntes Levelmerkmal, z. B. eine schwierige Variation.',
+ en:'B is the basic level. Level 1 needs a recognized feature such as a difficult variation.',
+ ru:'B — базовый уровень. Для уровня 1 нужна зачтённая черта сложности, например сложная вариация.'
+}[props.locale]));
 function message(key?:string){
  if(key==='required_spin' && props.context?.profile.endsWith('-silver'))return correction.value.silver;
  return guidance[props.locale][key as keyof typeof guidance.en]??labels.value.violation;}
-function partName(part:Part){return `${part.form==='Eu'?message('Eu'):formName(props.locale,part.form)}${part.level==null?'':` ${part.level===0?'B':part.level}`}`;}
+function partName(part:Part){return partLabel(props.locale,part);}
 function entryName(entry:Entry){const parts=assessment.value?.elements.find(e=>e.entryId===entry.id)?.parts;const solo=props.repertoire?.elements.find(e=>e.code===entry.code);return parts?.map(partName).join(' + ')??(solo?formName(props.locale,solo.form):entry.code);}
 const assessment=ref<Assessment>(),checking=ref(false),failed=ref(false),inputFailure=ref(false);let revision=0,timer:ReturnType<typeof setTimeout>;
 const tools = computed(() => ({
@@ -143,6 +160,11 @@ const matches = computed(() => {
       && `${e.code} ${formName(props.locale,e.form)}`.toLocaleLowerCase().includes(text);
   }) ?? [];
 });
+const lastAdded=computed(()=>{
+ const code=entries.value.at(-1)?.code;
+ const element=props.repertoire?.elements.find(item=>item.code===code);
+ return element?formName(props.locale,element.form)+' ('+code+')':code;
+});
 function findingsFor(id:string) {
   const result = assessment.value;
   return result ? [...result.categoryFindings,...result.personalConflicts].filter(f => f.entryId === id) : [];
@@ -156,12 +178,15 @@ async function add(e:Pick<Element,'key'|'code'>) {
     return;
   }
   entries.value.push({id:crypto.randomUUID(),elementKey:e.key,code:e.code,retained:true});
+  const hadQuery=!!query.value||e.code.includes('+');
   query.value = '';
   if (!multi.value) return closePicker();
   added.value++;
   await nextTick();
-  picker.value?.querySelector<HTMLInputElement>('[data-testid=element-query]')?.focus();
-  picker.value?.querySelector('.element-choices')?.scrollTo(0,0);
+  if(hadQuery){
+    picker.value?.querySelector<HTMLInputElement>('[data-testid=element-query]')?.focus({preventScroll:true});
+    picker.value?.querySelector('.element-choices')?.scrollTo(0,0);
+  }
 }
 async function edit(index:number,move:number){
   const id=entries.value[index]!.id;
@@ -206,7 +231,7 @@ async function assess(own:number) {
 const categoryDetails = ref<HTMLDetailsElement>();
 const correction = computed(()=>({
  en:{spin:'Choose a spin',step:'Choose a sequence',jump:'Choose an Axel',silver:'Add a spin in one position without a flying entry.'},
- de:{spin:'Pirouette auswählen',step:'Sequenz auswählen',jump:'Axel auswählen',silver:'Ergänze eine Pirouette in einer Position ohne Einsprung.'},
+ de:{spin:'Pirouette auswählen',step:'Schrittfolge auswählen',jump:'Axel auswählen',silver:'Ergänze eine Pirouette in einer Position ohne Einsprung.'},
  ru:{spin:'Выбрать вращение',step:'Выбрать дорожку',jump:'Выбрать аксель',silver:'Добавьте вращение в одной позиции без входа прыжком.'}
 }[props.locale]));
 function correctionType(key?:string){
@@ -229,7 +254,7 @@ const previewFindings = computed(() => {
 });
 const previewTitle = computed(() => ({
   en:'Check for missing requirements',
-  de:'Offene Anforderungen prüfen',
+  de:'Einmal prüfen',
   ru:'Проверить недостающие элементы'
 }[props.locale]));
 const noExtraFindings = computed(() => ({
@@ -274,14 +299,15 @@ async function undoAdoption(){
  replaceEntries(previous.before.entries,previous.before.complete);adoptionState.value='undone';
  await nextTick();pickerButton.value?.focus();
 }
-defineExpose({assessment,openPicker,closePicker,pickerOpen,replaceEntries,editEntries,adoptEntries});
+const checkedPlan=computed(()=>preview.value && typeof preview.value!=='string'?preview.value:assessment.value);
+defineExpose({checkedPlan,assessment,openPicker,closePicker,pickerOpen,replaceEntries,editEntries,adoptEntries});
 </script>
 <template>
-<div class="manual-editor"><p data-testid="adoption-feedback" role="status" aria-live="polite"><template v-if="adoptionState==='adopted'">{{locale==='de'?'Vorschlag':locale==='ru'?'Вариант':'Suggestion'}} {{adoptedPosition}} · </template>{{adoptionState?adoptionLabels[adoptionState]:''}}<small v-if="adoptionState==='adopted' && savedMessage">{{savedMessage}}</small></p><button v-if="adoptionUndo" data-testid="undo-adoption" @click="undoAdoption">{{adoptionLabels.undo}}</button>
+<div class="manual-editor"><p data-testid="adoption-feedback" tabindex="-1" role="status" aria-live="polite"><template v-if="adoptionState==='adopted'"><template v-if="adoptedPosition">{{locale==='de'?'Vorschlag':locale==='ru'?'Вариант':'Suggestion'}} {{adoptedPosition}} · </template></template>{{adoptionState?adoptionLabels[adoptionState]:''}}<small v-if="adoptionState==='adopted' && savedMessage">{{savedMessage}}</small></p><button v-if="adoptionUndo" data-testid="undo-adoption" @click="undoAdoption">{{adoptionLabels.undo}}</button>
 <section class="program-check" v-if="entries.length">
-<div data-testid="assessment"><div role="status" aria-live="polite"><p v-if="checking">{{labels.checking}}</p><p v-else-if="failed">{{inputFailure?labels.input_unavailable:labels.failed}} <button @click="schedule">{{labels.retry}}</button></p><template v-else-if="assessment"><p>{{labels[assessment.construction]}} · {{labels.total}}: <strong>{{number(assessment.totalHundredths)}}</strong></p></template></div><template v-if="assessment&&!checking&&!failed"><details ref="categoryDetails" v-if="assessment.categoryFindings.length"><summary>{{labels.category}} ({{assessment.categoryFindings.length}})</summary><ul><li v-for="(f,i) in assessment.categoryFindings" :key="i">{{message(f.translationKey)}}
+<div data-testid="assessment"><div role="status" aria-live="polite"><p v-if="checking">{{labels.checking}}</p><p v-else-if="failed">{{inputFailure?labels.input_unavailable:labels.failed}} <button @click="schedule">{{labels.retry}}</button></p><template v-else-if="assessment"><p>{{labels[assessment.construction]}} · {{labels.total}}: <strong>{{number(assessment.totalHundredths)}}</strong></p></template></div><template v-if="assessment&&!checking&&!failed"><details ref="categoryDetails" v-if="assessment.categoryFindings.length"><summary>{{labels.category}} ({{assessment.categoryFindings.length}})</summary><ul><li v-for="(f,i) in assessment.categoryFindings" :key="i">{{findingText(f)}}
  <button v-if="correctionType(f.translationKey)" class="fix-requirement" @click="fixRequirement(correctionType(f.translationKey)!)">{{correction[correctionType(f.translationKey)!]}}</button>
- <details><summary>{{f.ruleId}}</summary><span v-if="f.entryId">{{entries.find(e=>e.id===f.entryId)?.code}}</span><small v-if="f.source"><SourceReference :source="f.source" :locale="locale" /></small></details></li></ul></details><details v-if="assessment.personalConflicts.length"><summary>{{labels.personal}} ({{assessment.personalConflicts.length}})</summary><ul><li v-for="(f,i) in assessment.personalConflicts" :key="i">{{entries.find(e=>e.id===f.entryId)?.code}}: {{message(f.translationKey)}} · {{Array.isArray(f.setting)?f.setting.join(", "):f.setting}} {{f.maximum??""}}</li></ul></details></template></div>
+ <details><summary>{{f.ruleId}}</summary><span v-if="f.entryId">{{entries.find(e=>e.id===f.entryId)?.code}}</span><small v-if="f.source"><SourceReference :source="f.source" :locale="locale" /></small></details></li></ul></details><details v-if="assessment.personalConflicts.length"><summary>{{labels.personal}} ({{assessment.personalConflicts.length}})</summary><ul><li v-for="(f,i) in assessment.personalConflicts" :key="i">{{entries.find(e=>e.id===f.entryId)?.code}}: {{findingText(f)}} · {{Array.isArray(f.setting)?f.setting.join(", "):f.setting}} {{f.maximum??""}}</li></ul></details></template></div>
 <div class="check-options">
 <details v-if="!complete && assessment && !failed" data-testid="requirements-preview"
   @toggle="($event.target as HTMLDetailsElement).open && previewRequirements()">
@@ -293,7 +319,7 @@ defineExpose({assessment,openPicker,closePicker,pickerOpen,replaceEntries,editEn
       <ul v-if="previewFindings.length">
         <li v-for="(finding,i) in previewFindings" :key="i">
           <code v-if="finding.entryId">{{entries.find(entry=>entry.id===finding.entryId)?.code}}</code>
-          {{message(finding.translationKey)}}
+          {{findingText(finding)}}
           <button v-if="correctionType(finding.translationKey)" class="fix-requirement" @click="fixRequirement(correctionType(finding.translationKey)!)">{{correction[correctionType(finding.translationKey)!]}}</button>
         </li>
       </ul>
@@ -324,9 +350,12 @@ defineExpose({assessment,openPicker,closePicker,pickerOpen,replaceEntries,editEn
   <button v-if="query || typeFilter!=='all'" @click="resetFilter">{{actions.reset}}</button>
   <label v-show="!replacing"><input type="checkbox" data-testid="continuous-entry" v-model="multi">{{tools.multi}}</label>
 </div>
-<p role="status" v-if="multi && added">{{tools.added}} · {{added}} · {{entries.at(-1)?.code}}</p>
+<div v-if="!connecting" class="picker-receipt" role="status">
+ <span v-if="typeFilter==='spin'||(query.trim() && matches.some(e=>e.family==='spin'))">{{spinHelp}}</span>
+ <span v-else-if="multi && added">{{tools.added}} · {{added}} · {{lastAdded}}</span>
+</div>
 <p role="status" v-if="!connecting && repertoire && !matches.length">{{tools.empty}}</p>
-<ul v-show="!connecting" class="element-choices" data-testid="repertoire"><li v-for="e in matches" :key="e.key"><code>{{e.code}}</code><span>{{formName(locale,e.form)}}</span><span>{{number(e.baseHundredths)}}</span><button :data-testid="`add-${e.code}`" @click="add(e)" :aria-label="labels.add + ' ' + e.code">{{labels.add}}</button></li></ul>
+<ul v-show="!connecting" class="element-choices" data-testid="repertoire"><li v-for="e in matches" :key="e.key"><code>{{e.code}}</code><span>{{formName(locale,e.form)}}<small v-if="e.level!=null && (e.family==='spin'||e.family==='step')">{{levelLabel(e.level)}}</small></span><span>{{number(e.baseHundredths)}}</span><button :data-testid="`add-${e.code}`" @click="add(e)" :aria-label="labels.add + ' ' + e.code">{{labels.add}}</button></li></ul>
 </dialog>
 <ol v-if="entries.length" id="planned-elements" class="program-list">
   <li v-for="(entry,index) in entries" :key="entry.id" data-testid="program-entry" :data-entry-id="entry.id" draggable="true"
@@ -350,13 +379,18 @@ defineExpose({assessment,openPicker,closePicker,pickerOpen,replaceEntries,editEn
         <button class="remove" @click="edit(index,0)">{{labels.remove}}</button>
       </div>
     </div>
-    <div class="entry-finding" v-for="(finding,i) in findingsFor(entry.id)" :key="i">{{message(finding.translationKey)}}</div>
+    <div class="entry-finding" v-for="(finding,i) in findingsFor(entry.id)" :key="i">{{findingText(finding)}}</div>
   </li>
 </ol>
 
 </div>
 </template>
 <style scoped>
+.picker-receipt{color:var(--muted);font-size:14px;min-height:24px}
+.element-choices small{display:block;color:var(--muted);font-weight:600}
+.element-choices>li{min-height:56px}
+.element-choices>li button{align-self:center}
+
 .element-picker {margin:0 0 0 auto;inset:0;width:min(620px,100%);height:100dvh;max-height:100dvh;max-width:100%;border-radius:0;padding:20px;overscroll-behavior:contain}
 .element-picker[open] {display:flex;flex-direction:column;gap:12px}
 .element-picker[open] > * {flex-shrink:0}

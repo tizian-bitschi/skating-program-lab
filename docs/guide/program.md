@@ -92,8 +92,11 @@ Use **Reset filters** to clear the search and show all types.
 The picker stays open after each addition. Clear **Keep picker open** for a single addition.
 Each addition clears the search text. Escape closes the picker and keeps any unused search text.
 Select an **Element type** to limit the list. Select **All types** to remove the filter.
+For spins, read the level beside the name. For example, `SSpB` and `SSp1` are different levels of the sit spin.
+The fixed 1 in `ChSp1` and `ChSq1` is part of the code. It does not indicate a level.
 The two search fields ignore spaces at the start and end of the text.
-After each addition, check the last code and the count. Enter the next code.
+If you add an element from the list without a query, the list keeps its position.
+After a search, the field clears for the next code.
 Select **Done** or press Escape to end this mode.
 
 The program shows credited values for the current order. A dash means that no value is available.
@@ -123,10 +126,12 @@ Enable the forms that you can use. **Enable all** restores available forms with 
 **Undo ability change** reverses the last group change while the control is available.
 The group controls are unavailable with program entries or a pending option to restore removed entries.
 The summary gives the number of limits below the category maximum, the rotation preference and the exclusion count when applicable.
-Find the Waltz jump under **Jumps**. The four spin groups separate flying entries and changes of foot.
+Find the Waltz jump under **Jumps**. The four regular spin groups separate flying entries and changes of foot. **Spins** also contains the choreographic spin.
 See the [ability controls](images/limits.png).
 
-In **Ability**, move each slider to the highest choice you want to permit.
+In **Ability**, select a position on the scale or drag to the highest choice you want to permit.
+On jump scales, 1× means single and 2× means double. On spin and step scales, B means Basic.
+Select [**Solo jumps only**](suggestions.md#plan-with-solo-jumps) to avoid jump combinations and jump sequences.
 Lower eligible choices remain available. **Off** disables the form.
 **Unavailable** means that the category does not offer the form.
 The slider shows the highest permitted choice under both limits.
@@ -135,8 +140,8 @@ A lower category maximum does not erase a higher saved personal maximum.
 | Group | Settings |
 | --- | --- |
 | **Jumps** | Set Toe loop, Salchow, Loop, Flip, Lutz and Axel separately. The scale uses jump classes. A single Axel is **Single**. Enable or disable the Waltz jump separately. |
-| **Spins** | Set each of the 20 forms separately. Each of five spin types has variants with or without a flying entry and a change of foot. **Basic** permits a basic spin. The same ceiling applies to eligible reduced-value variants. |
-| **Steps & choreography** | Set the step sequence from Basic through the permitted levels. Enable or disable the choreographic sequence and choreographic spin separately. |
+| **Spins** | Set each of the 20 forms separately. Each of five spin types has variants with or without a flying entry and a change of foot. **Basic** permits a basic spin. The same ceiling applies to eligible reduced-value variants. The group switch also affects the choreographic spin. |
+| **Steps & choreography** | Set the step sequence from Basic through the permitted levels. Enable or disable the choreographic sequence. |
 
 For the Waltz jump, choreographic sequence and choreographic spin, use the switch or press Space.
 For sliders, use the arrow keys for one increment. Press Home for **Off** or End for the highest available setting.
@@ -202,7 +207,7 @@ The exact identity includes jump order and the direct-step assumption.
 
 ## Save and recover a workspace
 
-After you add an element, check for **Workspace saved locally.** The app saves one workspace in local browser storage.
+After you add an element, check for **Workspace saved locally.** This message applies to the draft. The app saves one workspace in local browser storage.
 For named versions, use the [local library](program-library.md). A different browser profile, host or port uses separate storage.
 
 | After reload | What to expect |

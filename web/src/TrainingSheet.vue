@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import {computed} from 'vue';
+import {computed,ref,watch} from 'vue';
 import type {ProgramEntry} from './api';
-import {formName,type Locale} from './i18n';
+import {partLabel,type Locale} from './i18n';
 import {appText} from './app-text';
 
 const props=defineProps<{
@@ -16,10 +16,12 @@ const ui=computed(()=>appText[props.locale]);
 const value=(n?:number|null)=>n==null?'—':(n/100).toLocaleString(props.locale,{minimumFractionDigits:2,maximumFractionDigits:2});
 const rows=computed(()=>props.entries.map((entry,i)=>{
  const detail=props.assessment?.elements.find(el=>el.entryId===entry.id);
- const label=detail?.parts.map(p=>formName(props.locale,p.form)+(p.level==null?'':' '+(p.level||'B'))).join(' + ');
+ const label=detail?.parts.map(p=>partLabel(props.locale,p)).join(' + ');
  return {order:i+1,code:entry.code,label:label??'',bv:value(detail?.creditedHundredths)};
 }));
 const status=computed(()=>props.assessment?ui.value[props.assessment.construction]:ui.value.input_unavailable);
+const receipt=ref('');
+watch(()=>[props.name,props.locale,props.entries,props.assessment],()=>{receipt.value='';});
 function download(){
  const data=[props.name,props.category+' · 2026/27',status.value,'',
   ...rows.value.map(row=>[row.order+'.',row.code,row.label,row.bv].join('  ')),
@@ -29,9 +31,13 @@ function download(){
  a.href=url;
  a.download=props.name.replace(/[^\p{L}\p{N} _-]/gu,'_').slice(0,90)+'.txt';
  a.click();
+ receipt.value={en:'Download requested',de:'Download gestartet',ru:'Запрошена загрузка'}[props.locale]+' · '+a.download;
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-function print(){window.print();}
+function print(){
+ receipt.value={de:'Wähle im Druckfenster deinen Drucker oder „Als PDF speichern“.',en:'Print requested. Choose Save as PDF for a file.',ru:'Запрошена печать. Для файла выберите сохранение в PDF.'}[props.locale];
+ window.print();
+}
 </script>
 
 <template>
@@ -47,6 +53,7 @@ function print(){window.print();}
   <div class="sheet-actions">
    <button @click="print">{{ui.print}}</button>
    <button data-testid="download-plan" @click="download">{{ui.download}}</button>
+   <span role="status">{{receipt}}</span>
   </div>
  </article>
 </template>

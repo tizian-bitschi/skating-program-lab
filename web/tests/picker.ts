@@ -49,7 +49,7 @@ export async function openAbility(page:Page,id?:string){
  const settings=page.locator('details.ability-settings');
  if(await settings.getAttribute('open')===null)await page.getByTestId('ability-summary').click();
  if(id){
-  const group=id.endsWith('Sp')&&id!=='ChSp'?'spin':['StSq','ChSp','ChSq'].includes(id)?'other':'jump';
+  const group=id.endsWith('Sp')?'spin':['StSq','ChSp','ChSq'].includes(id)?'other':'jump';
   const button=page.getByTestId('ability-'+group);
   if(await button.getAttribute('aria-pressed')!=='true')await button.click();
  }

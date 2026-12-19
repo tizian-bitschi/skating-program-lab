@@ -66,7 +66,7 @@ test.describe('localized phone touch and keyboard adoption',()=>{
  test.use({hasTouch:true,viewport:{width:390,height:844}});
  for(const [locale,adopt,undo,restored,assessed] of [
   ['en','Use this program','Undo adoption','Previous program restored.','Construction complies'],
-  ['de','Dieses Programm übernehmen','Übernahme rückgängig machen','Vorheriges Programm wiederhergestellt.','Aufbau entspricht'],
+  ['de','Dieses Programm übernehmen','Übernahme rückgängig machen','Vorheriges Programm wiederhergestellt.','Kür erfüllt'],
   ['ru','Использовать эту программу','Отменить принятие','Предыдущая программа восстановлена.','Построение соответствует']
  ]){
   test(`${locale} labels, touch targets and keyboard focus`,async({page},info)=>{
