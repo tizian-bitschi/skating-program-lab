@@ -1,9 +1,13 @@
 <script setup lang="ts">
+import ProgramLibrary from './ProgramLibrary.vue';
+import TrainingSheet from './TrainingSheet.vue';
+import {appText} from './app-text';
+import {usePlanHistory} from './plan-history';
 import {restoreOccurrences} from './program-entries';
 import {abilityText} from './ability-text';
 import SourceReference from './SourceReference.vue';
 import {connectionIdentity,connectionCode,connectionText} from './connection-text';
-import { computed,nextTick,onMounted,ref,watch } from 'vue';
+import { computed,nextTick,onMounted,onUnmounted,ref,watch } from 'vue';
 import ManualEditor from './ManualEditor.vue';
 import ConnectionBuilder from './ConnectionBuilder.vue';
 import PlanningSearch from './PlanningSearch.vue';
@@ -49,28 +53,143 @@ const locale=ref<Locale>(browserLocale());
 const t=(key:TextKey)=>text(locale.value,key);
 const profiles=ref<Profile[]>([]),selected=ref(''),repertoire=ref<Repertoire>(),limits=ref(emptyLimits());
 const pending=ref(false),failure=ref(false);let revision=0;
-type Panel='ability'|'program'|'suggestions'|'exclusions';
-const panels:Panel[]=['ability','program','suggestions','exclusions'];
-const activePanel=ref<Panel>('ability'),search=ref<InstanceType<typeof PlanningSearch>>();
+const panels=['library','program','suggestions','training','ability','exclusions','sources'] as const;
+type Panel=typeof panels[number];
+const primaryPanels:readonly Panel[]=['library','program','suggestions'];
+const narrow=ref(matchMedia('(max-width:1099px)').matches);
+const activePanel=ref<Panel>('program'),search=ref<InstanceType<typeof PlanningSearch>>();
+const abilitySettings=ref<HTMLDetailsElement>();
+const phoneLayout=matchMedia('(max-width:1099px)');
 const panelCopy={
- en:{more:'More options',mixed:'Allow mixed rotation directions within a connection',navigation:'Planning areas',ability:'Ability',program:'My program',suggestions:'Suggestions',exclusions:'Exclusions',discover:'Calculate suggestions',specify:'Specify elements first',complete:'Calculate around required elements',intro:'Set your ability, then choose how to start.',required:'Added elements are required by default. Release an occurrence to make it interchangeable.'},
- de:{more:'Weitere Optionen',mixed:'Verschiedene Drehrichtungen innerhalb einer Verbindung zulassen',navigation:'Planungsbereiche',ability:'Können',program:'Mein Programm',suggestions:'Vorschläge',exclusions:'Ausschlüsse',discover:'Vorschläge berechnen',specify:'Zuerst Elemente festlegen',complete:'Um erforderliche Elemente ergänzen',intro:'Stelle dein Können ein und wähle deinen Einstieg.',required:'Hinzugefügte Elemente sind zunächst erforderlich. Gib ein Vorkommen frei, um es austauschbar zu machen.'},
- ru:{more:'Дополнительные настройки',mixed:'Разрешить разные направления вращения в соединении',navigation:'Разделы планирования',ability:'Навыки',program:'Моя программа',suggestions:'Варианты',exclusions:'Исключения',discover:'Рассчитать варианты',specify:'Сначала задать элементы',complete:'Дополнить обязательные элементы',intro:'Настройте навыки и выберите, с чего начать.',required:'Добавленные элементы обязательны. Снимите отметку с отдельного элемента, чтобы разрешить его замену.'}
+ en:{
+  more:'More options',mixed:'Allow mixed rotation directions within a connection',navigation:'Planning areas',
+  ability:'Ability',program:'My program',suggestions:'Suggestions',exclusions:'Exclusions',
+  calculate:'Find highest base value',paused:'Paused',
+  required:'Which elements stay?',help:'New entries are marked. Clear a mark to allow replacement in suggestions.',
+  spins:['No flying entry or change of foot','Change of foot','Flying entry','Flying entry and change of foot'],
+  same:'Same direction',both:'Mixed directions allowed'
+ },
+ de:{
+  more:'Weitere Optionen',mixed:'Verschiedene Drehrichtungen innerhalb einer Verbindung zulassen',navigation:'Planungsbereiche',
+  ability:'Können',program:'Meine Kür',suggestions:'Vorschläge',exclusions:'Ausschlüsse',
+  calculate:'Höchsten Basiswert suchen',paused:'Pausiert',
+  required:'Welche Elemente bleiben?',help:'Neue Einträge sind markiert. Entferne den Haken, damit Vorschläge den Eintrag ersetzen dürfen.',
+  spins:['Ohne Einsprung und Fußwechsel','Mit Fußwechsel','Mit Einsprung','Mit Einsprung und Fußwechsel'],
+  same:'Gleiche Drehrichtung',both:'Gemischte Drehrichtungen erlaubt'
+ },
+ ru:{
+  more:'Дополнительные настройки',mixed:'Разрешить разные направления вращения в соединении',navigation:'Разделы планирования',
+  ability:'Навыки',program:'Моя программа',suggestions:'Варианты',exclusions:'Исключения',
+  calculate:'Найти максимальную базовую стоимость',paused:'Пауза',
+  required:'Какие элементы останутся?',help:'Новые элементы отмечены. Снимите отметку, чтобы разрешить замену в вариантах.',
+  spins:['Без прыжка и смены ноги','Со сменой ноги','С прыжка','С прыжка со сменой ноги'],
+  same:'Одно направление',both:'Разные направления разрешены'
+ }
 };
+const keepSummary=computed(()=>{
+ const codes=entries.value.filter(entry=>entry.retained).map(entry=>entry.code);
+ const copy={
+  en:['All entries stay','All entries can change','Keep'],
+  de:['Alle Elemente bleiben','Alle Elemente sind austauschbar','Bleiben'],
+  ru:['Все элементы сохранятся','Все элементы можно заменить','Сохранить']
+ }[locale.value];
+ if(codes.length===entries.value.length)return copy[0];
+ return codes.length?copy[2]+' · '+codes.join(' · '):copy[1];
+});
+const hasPlan=computed(()=>Boolean(entries.value.length || excludedConnections.value.length || allowMixedDirections.value
+ || Object.keys(limits.value.jumps).length || Object.keys(limits.value.spins).length || limits.value.steps
+ || Object.keys(limits.value.unlevelledElements).length));
+const pathLabels=computed(()=>({
+ de:{enter:'Eigene Kür prüfen',find:'Kür zusammenstellen lassen',add:'Kür eintragen',guide:'Gib deine Elemente in der Reihenfolge ein, in der du sie läufst.',limits:'Welche Elemente kannst du?',connections:'Sprungverbindungen ausschließen'},
+ en:{enter:'Check my program',find:'Find a program',add:'Enter my program',guide:'Add your elements in skating order.',limits:'Which elements can you do?',connections:'Exclude jump connections'},
+ ru:{enter:'Проверить программу',find:'Подобрать программу',add:'Ввести программу',guide:'Добавьте элементы в порядке исполнения.',limits:'Какие элементы вы выполняете?',connections:'Исключить соединения прыжков'}
+}[locale.value]));
 const panelLabels=computed(()=>panelCopy[locale.value]);
 const readingPositions:Partial<Record<Panel,number>>={};
-async function showPanel(panel:Panel){
- const phone=matchMedia('(max-width:1099px)').matches;
- if(phone)readingPositions[activePanel.value]=window.scrollY;
- activePanel.value=panel;await nextTick();
- if(phone)window.scrollTo(0,readingPositions[panel]??0);
- else document.getElementById(`area-${panel}`)?.scrollIntoView({block:'start'});
- document.getElementById(`${phone?'panel':'area'}-${panel}`)?.focus({preventScroll:true});
+const ui=computed(()=>appText[locale.value]);
+const library=ref<InstanceType<typeof ProgramLibrary>>();
+const more=ref(false);
+const programName=computed(()=>library.value?.activeName||ui.value.unnamed);
+const toast=ref('');
+let toastTimer:ReturnType<typeof setTimeout>;
+function notify(text:string){
+ clearTimeout(toastTimer);
+ toast.value=text;
+ toastTimer=setTimeout(()=>{toast.value='';},3500);
 }
-async function calculate(){await showPanel('suggestions');await search.value?.calculate();}
-async function adoptProgram(next:ProgramEntry[]){
- abilityUndo.value=undefined;changedAbilityForms.clear();exclusionUndo.value=undefined;editor.value?.adoptEntries(next);await showPanel('program');
- const panel=document.getElementById('area-program');panel?.scrollIntoView({block:'start'});panel?.focus({preventScroll:true});
+function savedPanel(state:unknown):Panel|undefined{
+ const id=(state as {planningPanel?:unknown}|null)?.planningPanel;
+ return panels.find(panel=>panel===id);
+}
+function comparisonChanged(open:boolean){
+ if(open&&!history.state?.comparison){
+  history.pushState({planningPanel:'suggestions',comparison:true,fromList:true},'');
+ }else if(!open&&history.state?.comparison){
+  if(history.state.fromList)history.back();
+  else history.replaceState({planningPanel:'suggestions'},'');
+ }
+}
+const originalRestoration=history.scrollRestoration;
+activePanel.value=savedPanel(history.state)??'program';
+async function showPanel(panel:Panel,fromHistory=false){
+ more.value=false;
+ const changed=panel!==activePanel.value;
+ if(changed)readingPositions[activePanel.value]=window.scrollY;
+ if(changed&&!fromHistory)history.pushState({planningPanel:panel,comparison:panel==='suggestions'&&!!search.value?.comparisonOpen},'');
+ activePanel.value=panel;
+ await nextTick();
+ if(panel==='ability'&&abilitySettings.value)abilitySettings.value.open=true;
+ if(panel==='exclusions'){
+  const builder=document.querySelector<HTMLDetailsElement>('#area-exclusions .connection-builder');
+  if(builder)builder.open=true;
+ }
+ window.scrollTo(0,changed?readingPositions[panel]??0:0);
+ const button=document.getElementById('panel-'+panel);
+ const target=button?.getClientRects().length ? button : document.getElementById('panel-more');
+ target?.focus({preventScroll:true});
+}
+async function restorePanel(event:PopStateEvent){
+ if(event.state?.picker||editor.value?.pickerOpen)return;
+ const panel=savedPanel(event.state);
+ if(!panel)return;
+ const list=search.value;
+ if(panel!==activePanel.value)await showPanel(panel,true);
+ if(panel==='suggestions'&&list){
+  if(event.state?.comparison && list.comparedCount>=2)await list.openComparison();
+  else if(list.comparisonOpen)await list.closeComparison();
+ }
+}
+function layoutChanged(){narrow.value=phoneLayout.matches;more.value=false;}
+function shortcuts(event:KeyboardEvent){
+ if(event.key==='Escape'&&more.value){more.value=false;document.getElementById('panel-more')?.focus();return;}
+ if(event.defaultPrevented||event.altKey||!(event.ctrlKey||event.metaKey)||editor.value?.pickerOpen)return;
+ if(event.target instanceof HTMLElement&&event.target.closest('input:not([type=checkbox],[type=range]), textarea, [contenteditable]'))return;
+ const key=event.key.toLowerCase();
+ if(key==='z'||key==='y'){
+  event.preventDefault();
+  moveHistory(key==='y'||event.shiftKey);
+ }
+}
+onMounted(()=>{
+ history.scrollRestoration='manual';
+ history.replaceState({planningPanel:activePanel.value},'');
+ window.addEventListener('keydown',shortcuts);
+ window.addEventListener('popstate',restorePanel);
+ phoneLayout.addEventListener('change',layoutChanged);
+ if(activePanel.value!=='program')void showPanel(activePanel.value,true);
+});
+onUnmounted(()=>{
+ clearTimeout(toastTimer);
+ window.removeEventListener('keydown',shortcuts);
+ window.removeEventListener('popstate',restorePanel);
+ phoneLayout.removeEventListener('change',layoutChanged);
+ history.scrollRestoration=originalRestoration;
+});
+async function calculate(){readingPositions.suggestions=0;await showPanel('suggestions');await search.value?.calculate();}
+async function adoptProgram(next:ProgramEntry[],position:number){
+ abilityUndo.value=undefined;changedAbilityForms.clear();exclusionUndo.value=undefined;
+ editor.value?.adoptEntries(next,position);readingPositions.program=0;await showPanel('program');
+ document.getElementById('area-program')?.focus({preventScroll:true});
 }
 const profile=computed(()=>profiles.value.find(p=>p.context.profile===selected.value));
 const groups=[['jump','jumps'],['spin','spins'],['other','other']] as const;
@@ -108,7 +227,7 @@ function applyAbilityAssessment(assessment:{personalConflicts:{entryId?:string;t
   abilityNotice.value={formId:undo.form.id,removed};
  }
  changedAbilityForms.clear();
- if(removed.length)replaceProgram(entries.value.filter(entry=>!removed.some(item=>item.id===entry.id)));
+ if(removed.length){mergeRemoval=true;replaceProgram(entries.value.filter(entry=>!removed.some(item=>item.id===entry.id)));}
 }
 async function undoAbility(){
  const undo=abilityUndo.value;if(!undo)return;
@@ -155,12 +274,148 @@ function faderReadout(form:Form){
  if(form.family==='unlevelled')return t('on');
  return stopText(form,faderStops(form)[value-1]!);
 }
-function forms(group:string){return repertoire.value?.forms.filter(f=>group==='other'?['step','unlevelled'].includes(f.family):f.family===group)??[];}
+function spinGroup(form:Form){
+ const prefix=form.id.replace(/(CoSp|USp|SSp|CSp|LSp)$/,'');
+ return (prefix.includes('F')?2:0)+(prefix.includes('C')?1:0);
+}
+function formGroups(group:string){
+ const forms=repertoire.value?.forms??[];
+ if(group==='spin')return panelLabels.value.spins.map((title,index)=>({
+  title,forms:forms.filter(f=>f.family==='spin'&&spinGroup(f)===index)
+ }));
+ return [{title:'',forms:forms.filter(f=>group==='jump'
+  ?f.family==='jump'||f.id==='W'
+  :f.family==='step'||(f.family==='unlevelled'&&f.id!=='W'))}];
+}
+const activeGroup=ref<(typeof groups)[number][0]>('jump');
+const mixerText=computed(()=>({
+ en:{warning:'Lower limits can remove entries. You can undo the last change.',on:'Enable all',off:'Disable all'},
+ de:{warning:'Niedrigere Grenzen können Einträge entfernen. Die letzte Änderung lässt sich rückgängig machen.',on:'Alle an',off:'Alle aus'},
+ ru:{warning:'Снижение ограничений может удалить элементы. Последнее изменение можно отменить.',on:'Включить все',off:'Отключить все'}
+})[locale.value]);
+const availableForms=computed(()=>formGroups(activeGroup.value).flatMap(part=>part.forms).filter(form=>form.available));
+const groupUndo=ref<{form:Form;previous?:Limit}[]>();
+watch([selected,()=>entries.value.length,abilityNotice,excludedConnections],()=>{groupUndo.value=undefined;},{flush:'sync'});
+const canBatch=computed(()=>!entries.value.length&&!abilityUndo.value?.removed.length);
+function changeGroup(enabled:boolean){
+ if(!canBatch.value||pending.value||failure.value)return;
+ const changes=availableForms.value.filter(form=>Boolean(faderValue(form))!==enabled);
+ if(!changes.length)return;
+ abilityUndo.value=undefined;
+ abilityNotice.value=undefined;
+ changedAbilityForms.clear();
+ groupUndo.value=changes.map(form=>({form,previous:limit(form)}));
+ for(const form of changes)setLimit(form,{...limit(form),enabled});
+}
+function undoGroup(){
+ if(!canBatch.value)return;
+ for(const {form,previous} of groupUndo.value??[])setLimit(form,previous);
+ groupUndo.value=undefined;
+}
+const abilitySummary=computed(()=>{
+ if(pending.value||!repertoire.value)return t('loading');
+ const count=repertoire.value.forms.filter(form=>form.available&&faderValue(form)<faderStops(form).length).length;
+ return [
+  count?`${t('limits')}: ${count}`:t('none'),
+  allowMixedDirections.value?panelLabels.value.both:panelLabels.value.same,
+  excludedConnections.value.length?`${panelLabels.value.exclusions}: ${excludedConnections.value.length}`:''
+ ].filter(Boolean).join(' · ');
+});
+
 function profileName(p:Profile){ const known:Record<string,TextKey>={'bronze':'bronze','silver':'silver','gold':'gold','masters':'masters','women':'women','men':'men'};const key=known[p.label];return key?(['bronze','silver','gold','masters'].includes(p.label)?`${t('adult')} ${t(key)}`:t(key)):p.label; }
 async function refresh(){if(!profile.value)return;const ownRevision=++revision;pending.value=true;failure.value=false;try{const next=await fetchJson<Repertoire>('/api/v1/repertoire',{requestId:crypto.randomUUID(),revision:ownRevision,context:profile.value.context,personalLimits:limits.value});if(ownRevision===revision)repertoire.value=next;}catch{if(ownRevision===revision)failure.value=true;}finally{if(ownRevision===revision)pending.value=false;}}
+const timeline=usePlanHistory();
+const {canUndo,canRedo}=timeline;
+function historyHint(redo:boolean){
+ const label=redo?ui.value.redo:ui.value.undo;
+ const target=timeline.peek(redo);
+ const current=currentWorkspace.value;
+ const key=redo?'Ctrl+Y':'Ctrl+Z';
+ if(!target||!current)return label+' ('+key+')';
+ let action=panelLabels.value.program;
+ if(current.context.profile!==target.context.profile)action=t('category');
+ else if(JSON.stringify(current.personalLimits)!==JSON.stringify(target.personalLimits)||current.allowMixedDirections!==target.allowMixedDirections)action=ui.value.ability;
+ else if(current.excludedConnections.join()!==target.excludedConnections.join())action=ui.value.exclusions;
+ else{
+  const entries=current.entries.filter((e,i)=>target.entries[i]?.id!==e.id||target.entries[i]?.code!==e.code||target.entries[i]?.retained!==e.retained);
+  const changed=entries[0]??target.entries.find(e=>!current.entries.some(row=>row.id===e.id));
+  if(changed)action+=' · '+changed.code;
+ }
+ return label+' · '+action+' ('+key+')';
+}
+const session=ref(0);
+const loadingError=ref(false);
+const currentWorkspace=computed<Workspace|undefined>(()=>profile.value?{
+ version:1,context:profile.value.context,entries:entries.value,complete:complete.value,personalLimits:limits.value,
+ excludedConnections:excludedConnections.value,allowMixedDirections:allowMixedDirections.value,locale:locale.value
+}:undefined);
+let mergeRemoval=false;
 function saveWorkspace(){
- if(!ready.value||!profile.value)return;
- try{localStorage.setItem(workspaceKey,serializeWorkspace({version:1,context:profile.value.context,entries:entries.value,complete:complete.value,personalLimits:limits.value,excludedConnections:excludedConnections.value,allowMixedDirections:allowMixedDirections.value,locale:locale.value}));storageState.value='saved';}catch{storageState.value='save';ready.value=false;}
+ const current=currentWorkspace.value;
+ if(!current||loadingWorkspace.value&&!ready.value)return;
+ timeline.record(current,mergeRemoval);
+ mergeRemoval=false;
+ if(!ready.value)return;
+ try{localStorage.setItem(workspaceKey,serializeWorkspace(current));storageState.value='saved';}
+ catch{storageState.value='save';ready.value=false;}
+}
+function applyWorkspace(w:Workspace){
+ changedAbilityForms.clear();
+ abilityUndo.value=undefined;
+ abilityNotice.value=undefined;
+ exclusionUndo.value=undefined;
+ exclusionNotice.value=undefined;
+ groupUndo.value=undefined;
+ faderPreview.value={};
+ selected.value=w.context.profile;
+ limits.value=w.personalLimits;
+ excludedConnections.value=w.excludedConnections;
+ allowMixedDirections.value=w.allowMixedDirections;
+ entries.value=w.entries;
+ complete.value=w.complete;
+ editor.value?.replaceEntries(w.entries,w.complete);
+}
+function moveHistory(redo:boolean){
+ if(loadingWorkspace.value||editor.value?.pickerOpen)return;
+ const w=timeline.move(redo);
+ if(w)applyWorkspace(w);
+}
+function saveVersion(){
+ if(library.value?.saveCurrent())notify(ui.value.saved);
+ else void showPanel('library');
+}
+function saveVariant(next:ProgramEntry[]){
+ const w=currentWorkspace.value;
+ if(w&&library.value?.saveVariant({...w,entries:next,complete:true}))notify(ui.value.variant);
+ else void showPanel('library');
+}
+async function validateWorkspace(saved:Workspace){
+ const exact=profiles.value.some(p=>p.context.profile===saved.context.profile&&p.context.ruleEdition===saved.context.ruleEdition&&p.context.scoringTable===saved.context.scoringTable);
+ if(!exact)throw new Error('invalid_context');
+ const restored=await fetchJson<Repertoire>('/api/v1/repertoire',{requestId:crypto.randomUUID(),revision:0,context:saved.context,personalLimits:saved.personalLimits});
+ const known=(family:string)=>restored.forms.filter(f=>f.family===family).map(f=>f.id);
+ if(Object.keys(saved.personalLimits.jumps).some(k=>!known('jump').includes(k))||Object.keys(saved.personalLimits.spins).some(k=>!known('spin').includes(k))||Object.keys(saved.personalLimits.unlevelledElements).some(k=>!known('unlevelled').includes(k)))throw new Error('invalid_workspace');
+ if(saved.entries.some(e=>!e.elementKey.endsWith(`:${e.code}:true`)&&!e.elementKey.endsWith(`:${e.code}:false`)))throw new Error('invalid_workspace');
+ await fetchJson('/api/v1/program-assessments',{requestId:crypto.randomUUID(),revision:0,context:saved.context,personalLimits:saved.personalLimits,entries:saved.entries.map(({id,elementKey})=>({id,elementKey})),submission:saved.complete?'complete':'draft',excludedConnections:saved.excludedConnections,allowMixedDirections:saved.allowMixedDirections});
+}
+async function openLibraryProgram(w:Workspace,id:string){
+ if(loadingWorkspace.value)return;
+ loadingWorkspace.value=true;
+ loadingError.value=false;
+ try{
+  await validateWorkspace(w);
+  if(!library.value?.activate(id))return;
+  ready.value=false;
+  session.value++;
+  timeline.reset();
+  applyWorkspace(w);
+  await nextTick();
+  ready.value=true;
+  saveWorkspace();
+  readingPositions.program=0;
+  await showPanel('program');
+ }catch{loadingError.value=true;}
+ finally{loadingWorkspace.value=false;}
 }
 async function restoreWorkspace(){
  ready.value=false;storageState.value=undefined;
@@ -169,24 +424,15 @@ async function restoreWorkspace(){
  let saved:Workspace|undefined;
  if(raw!==null){try{saved=parseWorkspace(raw);locale.value=saved.locale;}catch{storageState.value='invalid';return;}}
  if(saved){
- const exact=profiles.value.find(p=>p.context.profile===saved.context.profile&&p.context.ruleEdition===saved.context.ruleEdition&&p.context.scoringTable===saved.context.scoringTable);
- if(!exact){storageState.value='context';return;}
- try{
- const restored=await fetchJson<Repertoire>('/api/v1/repertoire',{requestId:crypto.randomUUID(),revision:0,context:saved.context,personalLimits:saved.personalLimits});
- const known=(family:string)=>restored.forms.filter(f=>f.family===family).map(f=>f.id);
- if(Object.keys(saved.personalLimits.jumps).some(k=>!known('jump').includes(k))||Object.keys(saved.personalLimits.spins).some(k=>!known('spin').includes(k))||Object.keys(saved.personalLimits.unlevelledElements).some(k=>!known('unlevelled').includes(k)))throw new Error('invalid_workspace');
- if(saved.entries.some(e=>!e.elementKey.endsWith(`:${e.code}:true`)&&!e.elementKey.endsWith(`:${e.code}:false`)))throw new Error('invalid_workspace');
- await fetchJson('/api/v1/program-assessments',{requestId:crypto.randomUUID(),revision:0,context:saved.context,personalLimits:saved.personalLimits,entries:saved.entries.map(({id,elementKey})=>({id,elementKey})),submission:saved.complete?'complete':'draft',excludedConnections:saved.excludedConnections,allowMixedDirections:saved.allowMixedDirections});
- }catch{storageState.value='context';return;}
- selected.value=exact.context.profile;limits.value=saved.personalLimits;excludedConnections.value=saved.excludedConnections;allowMixedDirections.value=saved.allowMixedDirections;
- editor.value?.replaceEntries(saved.entries,saved.complete);
+  try{await validateWorkspace(saved);}catch{storageState.value='context';return;}
+  applyWorkspace(saved);
  }else selected.value=profiles.value[0]?.context.profile??'';
- await nextTick();ready.value=true;saveWorkspace();
+ await nextTick();ready.value=true;timeline.reset();saveWorkspace();
 }
 async function replaceWorkspace(){
  // Only this explicit action replaces a rejected snapshot. setItem stays atomic on quota failure.
  selected.value=profiles.value[0]?.context.profile??'';limits.value=emptyLimits();excludedConnections.value=[];allowMixedDirections.value=false;editor.value?.replaceEntries([],false);
- await nextTick();ready.value=true;saveWorkspace();await focusAfterRecovery();
+ await nextTick();ready.value=true;timeline.reset();saveWorkspace();await focusAfterRecovery();
 }
 async function focusAfterRecovery(){await nextTick();if(storageState.value==='saved')document.querySelector<HTMLSelectElement>('.navbar select')?.focus();}
 async function retryWorkspace(){if(storageState.value==='save'){ready.value=true;saveWorkspace();}else await restoreWorkspace();await focusAfterRecovery();}
@@ -197,29 +443,147 @@ watch([selected,limits,allowMixedDirections],()=>{exclusionUndo.value=undefined;
 watch([selected,limits],refresh,{deep:true});watch(locale,value=>{document.documentElement.lang=value;},{immediate:true});onMounted(initialize);
 </script>
 <template>
- <header class="navbar"><strong>Skating Program Lab</strong><label>{{t('category')}} · 2026/27 <select v-model="selected" :disabled="loadingWorkspace" :aria-label="t('category')"><option v-for="p in profiles" :key="p.context.profile" :value="p.context.profile">{{profileName(p)}}</option></select></label><label>{{t('language')}} <select v-model="locale" aria-label="Language"><option value="de">Deutsch</option><option value="en">English</option><option value="ru">Русский</option></select></label></header>
+ <div class="app-frame" :data-panel="activePanel" :class="{'menu-open':more}">
+ <header class="navbar">
+  <strong>Skating Program Lab</strong>
+  <label>{{t('category')}} · 2026/27
+   <select v-model="selected" :disabled="loadingWorkspace" :aria-label="t('category')">
+    <option v-for="p in profiles" :key="p.context.profile" :value="p.context.profile">{{profileName(p)}}</option>
+   </select>
+  </label>
+  <label>{{t('language')}} <select v-model="locale" aria-label="Language"><option value="de">Deutsch</option><option value="en">English</option><option value="ru">Русский</option></select></label>
+ </header>
+ <div v-if="more" class="menu-shade" @click="more=false"></div>
+ <nav class="panel-navigation" :aria-label="panelLabels.navigation">
+  <button v-for="panel in panels" :key="panel" :class="{'secondary-page':!primaryPanels.includes(panel)}"
+   v-show="!narrow||more||primaryPanels.includes(panel)" :id="'panel-'+panel" :data-testid="'panel-'+panel"
+   :aria-current="activePanel===panel?'page':undefined" :aria-controls="'area-'+panel" @click="showPanel(panel)">
+   <span>{{ui[panel]}}</span><small v-if="panel==='suggestions'&&search?.paused">{{panelLabels.paused}}</small>
+  </button>
+  <button v-if="narrow" id="panel-more" data-testid="panel-more" :aria-expanded="more" @click="more=!more">{{ui.more}}</button>
+ </nav>
  <main>
- <p v-if="storageState" data-testid="workspace-storage" :class="{'storage-saved':storageState==='saved'}" :role="storageState==='saved'?'status':'alert'">{{workspaceText[locale][storageState]}} <template v-if="storageState!=='saved'"><button @click="retryWorkspace">{{workspaceText[locale].retry}}</button> <button @click="replaceWorkspace">{{workspaceText[locale].replace}}</button></template></p>
+ <div class="workbar" v-if="activePanel!=='training'">
+  <div class="work-title"><small>{{ui.current}}</small><strong>{{programName}}</strong></div>
+  <div class="work-actions">
+   <button data-testid="undo" aria-keyshortcuts="Control+z Meta+z" :aria-label="ui.undo" :title="historyHint(false)" :disabled="!canUndo||loadingWorkspace" @click="moveHistory(false)">↶</button>
+   <button data-testid="redo" aria-keyshortcuts="Control+y Meta+Shift+z" :aria-label="ui.redo" :title="historyHint(true)" :disabled="!canRedo||loadingWorkspace" @click="moveHistory(true)">↷</button>
+   <button v-if="activePanel!=='library'" data-testid="save-version" :disabled="!ready||loadingWorkspace" @click="saveVersion">{{ui.save}}</button>
+  </div>
+ </div>
+ <p v-if="toast" class="app-toast" role="status">{{toast}}</p>
+ <p v-if="failure" role="alert">{{t('failure')}} <button @click="profiles.length?refresh():initialize()">{{t('retry')}}</button></p>
+ <p v-if="loadingError" role="alert">{{ui.error}}</p>
+ <p v-if="storageState" v-show="storageState!=='saved'||hasPlan" data-testid="workspace-storage" :class="{'storage-saved':storageState==='saved'}" :role="storageState==='saved'?'status':'alert'">{{workspaceText[locale][storageState]}} <template v-if="storageState!=='saved'"><button @click="retryWorkspace">{{workspaceText[locale].retry}}</button> <button @click="replaceWorkspace">{{workspaceText[locale].replace}}</button></template></p>
  <div v-if="exclusionFeedback" class="exclusion-feedback"><p id="exclusion-feedback" tabindex="-1" data-testid="exclusion-feedback" role="status">{{exclusionFeedback}}</p><button v-if="exclusionUndo" data-testid="undo-exclusion" @click="undoExclusion">{{exclusionLabels.undo}}</button></div>
  <div v-if="abilityFeedback" class="ability-feedback"><p id="ability-feedback" tabindex="-1" data-testid="ability-feedback" role="status">{{abilityFeedback}}</p><button v-if="abilityUndo" data-testid="undo-ability" @click="undoAbility">{{abilityLabels.undo}}</button></div>
- <nav class="panel-navigation" :aria-label="panelLabels.navigation"><button v-for="panel in panels" :key="panel" :id="`panel-${panel}`" :data-testid="`panel-${panel}`" :aria-current="activePanel===panel?'page':undefined" :aria-controls="`area-${panel}`" @click="showPanel(panel)">{{panelLabels[panel]}}</button></nav>
- <section id="area-ability" tabindex="-1" :class="['mixer','planning-panel',{'active-panel':activePanel==='ability'}]" :aria-label="panelLabels.ability" :aria-busy="pending"><div class="mixer-heading"><h1>{{panelLabels.ability}}</h1></div><p>{{panelLabels.intro}}</p><div class="entry-paths"><button data-testid="discover-programs" :disabled="loadingWorkspace||pending||!profile||search?.busy" @click="calculate">{{panelLabels.discover}}</button><button data-testid="specify-elements" :disabled="loadingWorkspace" @click="showPanel('program')">{{panelLabels.specify}}</button></div>
- <div v-if="failure" role="alert">{{t('failure')}} <button @click="profiles.length?refresh():initialize()">{{t('retry')}}</button></div>
- <details class="rotation-options"><summary>{{panelLabels.more}}</summary><label class="rotation-preference"><input type="checkbox" role="switch" v-model="allowMixedDirections" :disabled="loadingWorkspace">{{panelLabels.mixed}}</label></details>
- <fieldset id="mixer-controls" :disabled="loadingWorkspace" class="workspace-guard"><div class="mixer-groups"><section v-for="[group,title] in groups" :key="group" :class="['group',group]"><h2>{{t(title)}}</h2><div class="channels">
- <div v-for="form in forms(group)" :key="form.id" :data-testid="`form-${form.id}`" :data-family="form.family" :class="['channel',{'unavailable':!form.available}]">
- <label class="form-name" :for="`fader-${form.id}`" :title="formName(locale,form.id)">{{formName(locale,form.id)}}<span>{{form.id}}</span></label>
- <input :id="`fader-${form.id}`" class="fader" type="range" min="0" :max="Math.max(1,faderStops(form).length)" step="1" :value="faderValue(form)" :disabled="!form.available||repertoire?.context.profile!==profile?.context.profile" :aria-label="formName(locale,form.id)" :aria-valuetext="faderText(form)" :data-testid="`fader-${form.id}`" @input="previewFader(form,$event)" @change="fader(form,$event)" @keydown="faderKey(form,$event)"><span class="fader-readout" :title="faderText(form)">{{faderReadout(form)}}</span>
- <small v-if="!form.available">{{t('unavailable')}}</small>
- <small v-else>{{(form.family==='unlevelled'?[t('off'),t('on')]:[t('off'),...form.eligibleLevels.map(n=>stopText(form,n))]).join(' · ')}}</small>
- </div></div></section></div>
- </fieldset><p class="status" role="status">{{pending?t('loading'):`${repertoire?.elements.length??0} ${t('permitted')}`}}</p></section>
- <div class="workspace">
- <section id="area-program" tabindex="-1" :class="['planning-panel',{'active-panel':activePanel==='program'}]" :aria-label="panelLabels.program"><h2 id="program">{{panelLabels.program}}</h2><p>{{panelLabels.required}}</p><fieldset :disabled="loadingWorkspace" class="editor-guard"><ManualEditor :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" ref="editor" @change="onProgramChange" @assessed="applyAbilityAssessment" :context="profile?.context" :limits="limits" :repertoire="repertoire" :locale="locale" /></fieldset><button data-testid="complete-program" :disabled="loadingWorkspace||!profile||search?.busy" @click="calculate">{{panelLabels.complete}}</button></section>
- <section id="area-suggestions" tabindex="-1" :class="['planning-panel',{'active-panel':activePanel==='suggestions'}]" :aria-label="panelLabels.suggestions"><h2 id="suggestions">{{panelLabels.suggestions}}</h2><PlanningSearch ref="search" :context="loadingWorkspace?undefined:profile?.context" :limits="limits" :entries="entries" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @adopt="adoptProgram" @exclude="excludeConnection" /></section>
- <section id="area-exclusions" tabindex="-1" :class="['planning-panel',{'active-panel':activePanel==='exclusions'}]" :aria-label="panelLabels.exclusions"><h2>{{panelLabels.exclusions}}</h2><fieldset :disabled="loadingWorkspace" class="editor-guard"><ConnectionBuilder purpose="exclude" :context="profile?.context" :limits="limits" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @change="changeExclusions" /></fieldset></section>
- </div>
- <details class="sources"><summary>{{t('source')}}</summary><p v-if="profile">{{profile.context.profile}} · {{profile.context.ruleEdition}} · {{profile.context.scoringTable}}</p><ul><li v-for="source in profile?.sources" :key="source.document+source.location"><SourceReference :source="source" :locale="locale" /></li></ul></details>
 
+ <div class="workspace" :aria-busy="loadingWorkspace">
+  <section id="area-library" class="planning-panel" tabindex="-1" v-show="activePanel==='library'">
+   <fieldset class="editor-guard" :disabled="loadingWorkspace">
+    <ProgramLibrary :profiles="profiles" :category-label="profileName" ref="library" :locale="locale" :workspace="ready?currentWorkspace:undefined" @open="openLibraryProgram"/>
+   </fieldset>
+  </section>
+  <section id="area-program" class="planning-panel" tabindex="-1" v-show="activePanel==='program'" :aria-label="panelLabels.program">
+   <h1 id="program">{{entries.length?panelLabels.program:ui.start}}</h1>
+   <div :class="{'plan-start':!entries.length}">
+    <div>
+     <template v-if="!entries.length"><h2>{{ui.direct}}</h2><p>{{pathLabels.guide}}</p></template>
+     <fieldset :disabled="loadingWorkspace" class="editor-guard"><ManualEditor :saved-message="storageState==='saved'?workspaceText[locale].saved:undefined" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" ref="editor" @change="onProgramChange" @assessed="applyAbilityAssessment" :context="profile?.context" :limits="limits" :repertoire="repertoire" :locale="locale" /></fieldset>
+    </div>
+    <div v-if="!entries.length">
+     <h2>{{ui.assisted}}</h2><p>{{ui.skills}}</p>
+     <button class="main-action" data-testid="start-ability" @click="showPanel('ability')">{{ui.adjust}}</button>
+    </div>
+   </div>
+   <template v-if="entries.length">
+    <p data-testid="kept-summary">{{keepSummary}}</p>
+    <details class="program-help"><summary>{{panelLabels.required}}</summary><p>{{panelLabels.help}}</p></details>
+    <button class="main-action" data-testid="complete-program" :disabled="loadingWorkspace||pending||!profile||search?.busy" @click="calculate">{{panelLabels.calculate}}</button>
+   </template>
+  </section>
+  <section id="area-ability" class="mixer planning-panel" tabindex="-1" v-show="activePanel==='ability'" :aria-label="panelLabels.ability" :aria-busy="pending">
+   <h1>{{panelLabels.ability}}</h1>
+   <details ref="abilitySettings" class="ability-settings" open>
+   <summary data-testid="ability-summary"><strong>{{pathLabels.limits}}</strong> <span>{{abilitySummary}}</span></summary>
+  <details class="rotation-options"><summary>{{panelLabels.more}}</summary><label class="rotation-preference"><input type="checkbox" role="switch" v-model="allowMixedDirections" :disabled="loadingWorkspace">{{panelLabels.mixed}}</label></details>
+   <fieldset id="mixer-controls" :disabled="loadingWorkspace" class="workspace-guard">
+    <div class="group-selector" role="group" :aria-label="panelLabels.ability">
+     <button v-for="[group,title] in groups" :key="group" :aria-pressed="activeGroup===group"
+       :data-testid="`ability-${group}`" @click="activeGroup=group">{{t(title)}}</button>
+    </div>
+    <div class="batch-actions" v-if="canBatch&&!failure">
+     <button :disabled="pending||!availableForms.some(form=>!faderValue(form))" @click="changeGroup(true)">{{mixerText.on}}</button>
+     <button :disabled="pending||!availableForms.some(form=>faderValue(form))" @click="changeGroup(false)">{{mixerText.off}}</button>
+     <button v-if="groupUndo" @click="undoGroup">{{abilityLabels.undo}}</button>
+    </div>
+    <p v-else-if="entries.length">{{mixerText.warning}}</p>
+    <section v-for="[group,title] in groups" :key="group" v-show="activeGroup===group" :class="['group',group]" :aria-label="t(title)">
+     <div v-for="part in formGroups(group)" :key="part.title" class="form-group">
+      <h3 v-if="part.title">{{part.title}}</h3>
+      <div class="channels">
+       <div v-for="form in part.forms" :key="form.id" :data-testid="`form-${form.id}`" :data-family="form.family" :class="['channel',{'unavailable':!form.available}]">
+        <label class="form-name" :for="`fader-${form.id}`" :title="formName(locale,form.id)">{{formName(locale,form.id).split(',')[0]}}<span>{{form.id}}</span></label>
+        <input v-if="form.family==='unlevelled'" type="checkbox" class="toggle" :id="`fader-${form.id}`"
+          :data-testid="`fader-${form.id}`" :aria-label="formName(locale,form.id)" :value="faderValue(form)" :checked="!!faderValue(form)"
+          :disabled="!form.available||repertoire?.context.profile!==profile?.context.profile"
+          @change="commitAbility(form,{enabled:($event.target as HTMLInputElement).checked})"
+          @keydown.home.prevent="commitAbility(form,{enabled:false})" @keydown.end.prevent="commitAbility(form,{enabled:true})">
+        <template v-else>
+ <input :id="`fader-${form.id}`" class="fader" type="range" min="0" :max="Math.max(1,faderStops(form).length)" step="1" :value="faderValue(form)" :disabled="!form.available||repertoire?.context.profile!==profile?.context.profile" :aria-label="formName(locale,form.id)" :aria-valuetext="faderText(form)" :data-testid="`fader-${form.id}`" @input="previewFader(form,$event)" @change="fader(form,$event)" @keydown="faderKey(form,$event)"><span class="fader-readout" :title="faderText(form)">{{faderReadout(form)}}</span>
+        </template>
+        <small v-if="!form.available">{{t('unavailable')}}</small>
+       </div>
+      </div>
+     </div>
+    </section>
+   </fieldset>
+   <p class="status" role="status">{{pending?t('loading'):`${repertoire?.elements.length??0} ${t('permitted')}`}}</p>
+  </details>
+
+   <div class="ability-submit"><button class="main-action" data-testid="discover-programs" :disabled="loadingWorkspace||pending||!profile||search?.busy" @click="calculate">{{panelLabels.calculate}}</button></div>
+  </section>
+  <section id="area-suggestions" class="planning-panel" tabindex="-1" v-show="activePanel==='suggestions'" :aria-label="panelLabels.suggestions">
+   <h1 id="suggestions">{{search?.comparisonOpen?ui.compare:panelLabels.suggestions}}</h1>
+   <div class="search-context" v-if="!search?.comparisonOpen">
+    <span>{{abilitySummary}}</span>
+    <button data-testid="adjust-search" @click="showPanel('ability')">{{ui.adjust}}</button>
+    <span v-if="entries.length">{{keepSummary}}</span>
+   </div>
+   <PlanningSearch :key="session" @variant="saveVariant" :current-bv="editor?.assessment?.totalHundredths" @comparison="comparisonChanged" ref="search" :context="loadingWorkspace?undefined:profile?.context" :limits="limits" :entries="entries" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @adopt="adoptProgram" @exclude="excludeConnection" />
+  </section>
+  <section id="area-exclusions" class="planning-panel" tabindex="-1" v-show="activePanel==='exclusions'" :aria-label="panelLabels.exclusions">
+   <h1>{{panelLabels.exclusions}}</h1>
+   <fieldset :disabled="loadingWorkspace" class="editor-guard"><ConnectionBuilder purpose="exclude" :context="profile?.context" :limits="limits" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @change="changeExclusions" /></fieldset>
+  </section>
+  <section id="area-training" class="planning-panel" tabindex="-1" v-show="activePanel==='training'">
+   <TrainingSheet v-if="profile&&entries.length" :name="programName" :category="profileName(profile)" :locale="locale" :entries="entries" :assessment="editor?.assessment"/>
+   <template v-else><h1>{{ui.training}}</h1><p>{{ui.emptyTraining}}</p><button @click="showPanel('program')">{{ui.program}}</button></template>
+  </section>
+  <section id="area-sources" class="planning-panel" tabindex="-1" v-show="activePanel==='sources'">
+   <h1>{{ui.sources}}</h1>
+   <details class="sources" open><summary>{{t('source')}}</summary><p v-if="profile">{{profile.context.profile}} · {{profile.context.ruleEdition}} · {{profile.context.scoringTable}}</p><ul><li v-for="source in profile?.sources" :key="source.document+source.location"><SourceReference :source="source" :locale="locale" /></li></ul></details>
+  </section>
+ </div>
  </main>
+ </div>
 </template>
+
+<style scoped>
+.group-selector,.batch-actions{display:flex;flex-wrap:wrap;gap:6px;margin-block:8px}
+.group-selector button{flex:1 1 auto;padding:6px 10px}
+.group-selector [aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:white}
+.batch-actions button{border:0;text-decoration:underline;text-underline-offset:3px;padding-inline:8px}
+#mixer-controls .group{padding:0;border:0}
+#mixer-controls .channels{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 24px}
+#mixer-controls .channel{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:0;min-height:48px}
+#mixer-controls .form-name{display:flex;align-items:center;flex-wrap:wrap;min-height:44px;cursor:pointer}
+#mixer-controls .toggle{width:44px;height:44px;margin:0;cursor:pointer;appearance:none;display:grid;place-items:center}
+.toggle::before,.toggle::after{content:'';grid-area:1/1}
+.toggle::before{width:42px;height:24px;border-radius:20px;background:var(--muted)}
+.toggle:checked::before{background:var(--accent)}
+.toggle::after{width:18px;height:18px;border-radius:50%;background:white;transform:translateX(-9px)}
+.toggle:checked::after{transform:translateX(9px)}
+.toggle:disabled{opacity:.5}
+@media(forced-colors:active){#mixer-controls .toggle{appearance:auto}}
+</style>

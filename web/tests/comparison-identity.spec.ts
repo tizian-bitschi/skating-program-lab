@@ -1,3 +1,4 @@
+import {navigate} from './picker';
 import {test,expect} from '@playwright/test';
 
 // Presentation-only HTTP fixture: permutations of a composition are deliberately
@@ -12,7 +13,7 @@ test('whole-element multiplicity, compound order and uncapped selection',async({
   return {id:`fixture-${i}`,entries,assessment:{totalHundredths:310,elements:entries.map(()=>({creditedHundredths:100,parts:[]}))}};
  })}}));
  await page.route('**/api/v1/searches/presentation',r=>r.fulfill({json:{}}));
- await page.goto('/');await page.getByLabel('Language').selectOption('en');await page.getByTestId('calculate').click();
+ await page.goto('/');await page.getByLabel('Language').selectOption('en');await navigate(page,'suggestions');await page.getByTestId('calculate').click();
  const cards=page.locator('.planning-search>.result-browser');
  await expect(cards.getByRole('checkbox')).toHaveCount(20);
  for(const checkbox of await cards.getByRole('checkbox').all())await checkbox.check();
@@ -24,8 +25,12 @@ test('whole-element multiplicity, compound order and uncapped selection',async({
  await page.getByTestId('close-comparison').click();await cards.getByRole('checkbox').nth(2).check();await cards.getByRole('checkbox').nth(3).check();await page.getByTestId('open-comparison').click();
  if(await comparison.getByRole('button',{name:'Next programs',exact:true}).isEnabled())await comparison.getByRole('button',{name:'Next programs',exact:true}).click();
  const duplicate=comparison.locator('[data-result-id="fixture-22"]'),compound=comparison.locator('[data-result-id="fixture-23"]');
- await expect(duplicate.getByText('1Lz+1Lo',{exact:true})).toHaveCount(2);await expect(compound.getByText('1Lo+1Lz',{exact:true})).toBeVisible();
- await duplicate.locator('summary').click();await expect(duplicate.locator('details').getByText('1T',{exact:true})).toHaveCount(1);
- await comparison.locator('[data-result-id="fixture-20"] summary').click();await expect(comparison.locator('[data-result-id="fixture-20"] details').getByText('1T',{exact:true})).toHaveCount(1);
- await expect(comparison.locator('[data-result-id="fixture-20"]>ol').getByText('1T',{exact:true})).toHaveCount(1);
+ await expect(duplicate.locator('summary .codes')).toHaveText('1Lz+1Lo · 1Lz+1Lo');
+ await expect(compound.locator('summary .codes')).toContainText('1Lo+1Lz');
+ await duplicate.locator('summary').click();
+ await expect(duplicate.locator('ol').getByText('1T',{exact:true})).toHaveCount(1);
+ const original=comparison.locator('[data-result-id="fixture-20"]');
+ await original.locator('summary').click();
+ await expect(original.locator('ol').getByText('1T',{exact:true})).toHaveCount(2);
+ await expect(original.locator('ol li.variable').getByText('1T',{exact:true})).toHaveCount(1);
 });

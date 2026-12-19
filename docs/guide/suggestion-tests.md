@@ -32,13 +32,13 @@ Browser tests use the local service unless the row describes a simulated respons
 | A sequence shows the direct step into the Axel. | [`real comparison differences, exclusions and localized focus at ${width}px`](../../web/tests/comparison.spec.ts) |
 | Common content uses the smallest shared occurrence count. Permutations match. Reversed connections differ. The test supplies synthetic programs. | [`whole-element multiplicity, compound order and uncapped selection`](../../web/tests/comparison-identity.spec.ts) |
 | A comparison keeps selections across pages and panel changes. Return restores the page, focus and reading position. | [`phone comparison returns to the selected result page and reading position`](../../web/tests/comparison.spec.ts) |
-| Twenty cards fit on one page. After more programs arrive, the first selection remains. The page field opens the last page. The test supplies 10,000 synthetic results. | [`synthetic 10000 HTTP records append without moving focus or losing selection`](../../web/tests/large-results.spec.ts) |
+| One page contains up to 20 program rows. After more programs arrive, the first selection remains. The page field opens the last page. The test supplies 10,000 synthetic results. | [`synthetic 10000 HTTP records append without moving focus or losing selection`](../../web/tests/large-results.spec.ts) |
 
 ## [Exclusion and recalculation](suggestions.md#exclude-a-connection-and-calculate-again)
 
 | Expected result | Test |
 | --- | --- |
-| Exclude a sequence and a pair from earlier results. Old cards cannot be adopted. After an explicit update, neither connection appears on any page. The solo and longer combination remain available. | [`collect pair and sequence exclusions from old cards and explicitly refresh the real Silver search`](../../web/tests/suggestion-exclusions.spec.ts) |
+| Exclude a sequence and a pair from earlier results. You cannot adopt outdated programs. After an explicit update, neither connection appears on any page. The solo and longer combination remain available. | [`collect pair and sequence exclusions from old cards and explicitly refresh the real Silver search`](../../web/tests/suggestion-exclusions.spec.ts) |
 | An exclusion from comparison removes duplicate occurrences. Undo restores them without losing later edits. | [`excluding a connection removes duplicate required occurrences and undo restores exact program without losing later edits`](../../web/tests/suggestion-exclusions.spec.ts) |
 | An exclusion stops the old calculation. A late reply cannot restore its results as current. | [`direct exclusions reject a delayed real collection response and dispose the obsolete session`](../../web/tests/suggestion-exclusions.spec.ts) |
 | Language and order changes keep the result current. An ability change prevents adoption. | [`explicit proof adopts a freshly assessed program and preserves retained identity`](../../web/tests/search.spec.ts) |
@@ -66,3 +66,14 @@ Browser tests use the local service unless the row describes a simulated respons
 | A dropped reply during proof can be retried without a second calculation. Reload removes the maximum. | [`proof disconnection reconnects the page-held identity without another calculation`](../../web/tests/search.spec.ts) |
 | Loss of a session preserves confirmed results. Further collection needs a new calculation. | [`lost accepted creation retries its capability and expired sessions require explicit calculation`](../../web/tests/search.spec.ts) |
 | Contact during a pause renews the session. Inactivity releases capacity. The service test uses a shorter expiry interval. | [`paused_heartbeat_renews_the_lease_and_expiry_releases_the_owner`](../../service/tests/search.rs) |
+
+## Result controls
+
+| Expected result | Test |
+| --- | --- |
+| Filters respect jump types, spin codes and connections. The comparison of two selections shows the current BV, change and shared content. | [`Bronze shortlist shows the different whole jumps before adoption`](../../web/tests/results-ux.spec.ts) |
+| A filter keeps the original numbers and the selection across pages. | [`filter includes jump parts across pages and preserves program numbers and selection`](../../web/tests/results-ux.spec.ts) |
+| A new search immediately removes the previous failure message. | [`restart clears an infeasible verdict while the next identity request is pending`](../../web/tests/results-ux.spec.ts) |
+| Back closes a comparison. Forward opens the same selection. | [`phone Back closes comparison before leaving suggestions and Forward restores it`](../../web/tests/workspace-ux.spec.ts) |
+| One warning applies to outdated programs. An update shows its status before the response arrives. | [`stale suggestions show one warning and acknowledge an update before it returns`](../../web/tests/results-ux.spec.ts) |
+| Saving a variant keeps the open program and permits a later switch to the copy. | [`a saved suggestion leaves the current draft unchanged and training exports the original order`](../../web/tests/app-workflow.spec.ts) |

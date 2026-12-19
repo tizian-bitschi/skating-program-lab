@@ -1,14 +1,31 @@
 import type {Page} from '@playwright/test';
 import {expect} from '@playwright/test';
+export async function navigate(page:Page,panel:string){
+ const target=page.getByTestId('panel-'+panel);
+ await target.waitFor({state:'attached'});
+ if(await target.getAttribute('aria-current')==='page')return;
+ if(!await target.isVisible())await page.getByTestId('panel-more').click();
+ await target.click();
+ await expect(target).toHaveAttribute('aria-current','page');
+}
 export async function openPicker(page:Page){
+ await navigate(page,'program');
  if(!await page.locator('.element-picker').evaluate((dialog:HTMLDialogElement)=>dialog.open))await page.getByTestId('open-element-picker').click();
+ await page.getByTestId('continuous-entry').uncheck();
+}
+export async function editProgram(page:Page){
+ await navigate(page,'program');
+ const toggle=page.getByTestId('edit-program');
+ if(await toggle.getAttribute('aria-expanded')!=='true')await toggle.click();
 }
 export async function setEnabled(page:Page,id:string,enabled:boolean){
+ await openAbility(page,id);
  const slider=page.getByTestId(`fader-${id}`);await expect(slider).toBeEnabled();
  await slider.press(enabled?'End':'Home');
  if(enabled)await expect(slider).not.toHaveValue('0');else await expect(slider).toHaveValue('0');
 }
 export async function setMaximum(page:Page,id:string,maximum:number){
+ await openAbility(page,id);
  const slider=page.getByTestId(`fader-${id}`);await expect(slider).toBeEnabled();
  const rotation=['Single','Double','Triple','Quadruple','Quintuple'];
  const jump=['T','S','Lo','F','Lz','A'].includes(id);
@@ -25,4 +42,19 @@ export async function configureSilver(page:Page){
   else await setEnabled(page,form,false);
  }
  await setEnabled(page,'W',false);await setEnabled(page,'ChSp',false);
+}
+
+export async function openAbility(page:Page,id?:string){
+ await navigate(page,'ability');
+ const settings=page.locator('details.ability-settings');
+ if(await settings.getAttribute('open')===null)await page.getByTestId('ability-summary').click();
+ if(id){
+  const group=id.endsWith('Sp')&&id!=='ChSp'?'spin':['StSq','ChSp','ChSq'].includes(id)?'other':'jump';
+  const button=page.getByTestId('ability-'+group);
+  if(await button.getAttribute('aria-pressed')!=='true')await button.click();
+ }
+}
+
+export function entryAction(page:Page,action:'specify-elements'|'complete-program'|'discover-programs'){
+ return page.getByTestId(action==='specify-elements'?'panel-program':action);
 }

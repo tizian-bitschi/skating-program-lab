@@ -9,8 +9,7 @@ and a same-origin C2 browser application with a native HTTP service. The library
 accepts caller-provided plans, observations and panel recognition. It returns
 validation findings, scoring scenarios, bounded legacy optimization results and
 incremental complete planning-search sessions. C2 adds repertoire controls,
-ordered manual assessment, exact connection exclusions, one browser-local saved
-workspace, and [native proved program adoption](c2-search.md). Live search state
+ordered manual assessment, exact connection exclusions, a browser-local workspace and program library, and [native proved program adoption](c2-search.md). Live search state
 is retained in service memory; it is not a durable checkpoint. There is no rule
 database or automatic panel inference. [Implementation status](implementation-status.md)
 defines current support.
@@ -118,7 +117,14 @@ controls and recovery. Locale/layout changes do not alter its problem signature.
 `ResultList.vue` pages both confirmed programs and selected difference-first comparisons in
 groups of twenty. This bounds rendered rows, not collected data or the total
 number of alternatives: all received server IDs/data remain available during the
-page session. Append does not replace the current page or move focus. The small
-localStorage workspace excludes search capabilities and result history. See
+page session. Append does not replace the current page or move focus. The localStorage workspace excludes search capabilities and result history.
+
+The app keeps the active workspace format at version 1. The separate `skating-c2-library`
+key contains named copies of the same input data. This keeps existing workspaces readable.
+`ProgramLibrary.vue` checks the stored library before a write. `App.vue` checks the profile
+and requests a service assessment before it opens a saved program.
+A change of program starts a new search component and clears the local edit history.
+`plan-history.ts` holds up to 100 changes in memory. It excludes language changes.
+The Training page uses the editor assessment. It does not calculate scores. See
 [C2 acceptance observations](c2-acceptance.md) for measured growth and remaining gates.
 

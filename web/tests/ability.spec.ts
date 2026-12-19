@@ -1,8 +1,11 @@
+import {navigate} from './picker';
+import {editProgram} from './picker';
+import { openAbility } from './picker';
 import {test,expect,type Page} from '@playwright/test';
 import {openPicker,setEnabled,setMaximum} from './picker';
 
 const workspace=(page:Page)=>page.evaluate(()=>JSON.parse(localStorage.getItem('skating-c2-workspace')!));
-async function start(page:Page){await page.goto('/');await page.getByLabel('Language').selectOption('en');await page.getByLabel('Category').selectOption({label:'Adult Silver'});}
+async function start(page:Page){await page.goto('/');await openAbility(page);await page.getByLabel('Language').selectOption('en');await page.getByLabel('Category').selectOption({label:'Adult Silver'});}
 async function add(page:Page,code:string){await openPicker(page);await page.getByTestId('element-query').fill(code);await page.getByTestId(`add-${code}`).click();}
 async function pair(page:Page,first='1Lz',second='1Lo'){
  await openPicker(page);const builder=page.getByTestId('program-connection-builder');
@@ -14,14 +17,14 @@ async function pair(page:Page,first='1Lz',second='1Lo'){
 
 test('disabling a component removes whole duplicate required compounds and undo preserves later edits',async({page})=>{
  await start(page);await add(page,'1T');await pair(page);await add(page,'1F');await pair(page);
- await page.getByTestId('program-entry').last().getByRole('checkbox').uncheck();
- await page.getByText('Program is fully described',{exact:true}).click();
+ await editProgram(page);await page.getByTestId('program-entry').last().getByRole('checkbox').uncheck();
+ await navigate(page,'program');await page.getByText('Check as a complete program',{exact:true}).click();
  const before=await workspace(page);
  await setEnabled(page,'Lo',false);
  await expect(page.getByTestId('program-entry')).toHaveCount(2);
  await expect(page.getByTestId('ability-feedback')).toContainText('1Lz+1Lo');
  expect((await workspace(page)).entries).toEqual([before.entries[0],before.entries[2]]);
- await page.getByTestId('program-entry').first().getByRole('checkbox').uncheck();before.entries[0].retained=false;
+ await editProgram(page);await page.getByTestId('program-entry').first().getByRole('checkbox').uncheck();before.entries[0].retained=false;
  await add(page,'1S');const added=(await workspace(page)).entries.at(-1);
  await page.getByTestId('undo-ability').click();
  expect((await workspace(page)).entries).toEqual([...before.entries,added]);
@@ -35,10 +38,10 @@ test('lowering jump and spin ceilings removes only the unavailable occurrences',
  await setMaximum(page,'T',2);await setMaximum(page,'FSSp',2);
  await add(page,'2T');await pair(page,'2T','1Lo');await add(page,'1T');await add(page,'FSSp2');await add(page,'FSSpB');
  const before=await workspace(page);
- await page.getByTestId('fader-T').press('ArrowLeft');await expect(page.getByTestId('program-entry')).toHaveCount(3);
+ await openAbility(page,'T');await page.getByTestId('fader-T').press('ArrowLeft');await expect(page.getByTestId('program-entry')).toHaveCount(3);
  expect((await workspace(page)).entries).toEqual(before.entries.slice(2));
  await page.getByTestId('undo-ability').click();expect((await workspace(page)).entries).toEqual(before.entries);
- await page.getByTestId('fader-FSSp').press('ArrowLeft');await expect(page.getByTestId('program-entry')).toHaveCount(4);
+ await openAbility(page,'FSSp');await page.getByTestId('fader-FSSp').press('ArrowLeft');await expect(page.getByTestId('program-entry')).toHaveCount(4);
  expect((await workspace(page)).entries).toEqual(before.entries.filter((e:{code:string})=>e.code!=='FSSp2'));
  await page.getByTestId('undo-ability').click();expect((await workspace(page)).entries).toEqual(before.entries);
 });
@@ -73,8 +76,8 @@ test('rapid changes remove each affected whole and undo only the latest limit',a
 test('step and unlevelled settings retain whole-entry removal and completeness edits',async({page})=>{
  await start(page);await page.getByLabel('Category').selectOption({label:'Adult Masters'});await setMaximum(page,'StSq',2);
  await add(page,'StSq2');await add(page,'ChSp1');await add(page,'1T');const before=await workspace(page);
- await page.getByTestId('fader-StSq').press('ArrowLeft');await expect(page.getByTestId('program-entry')).toHaveCount(2);
- await page.getByText('Program is fully described',{exact:true}).click();await page.getByTestId('undo-ability').click();
+ await openAbility(page,'StSq');await page.getByTestId('fader-StSq').press('ArrowLeft');await expect(page.getByTestId('program-entry')).toHaveCount(2);
+ await navigate(page,'program');await page.getByText('Check as a complete program',{exact:true}).click();await page.getByTestId('undo-ability').click();
  expect((await workspace(page)).entries).toEqual(before.entries);expect((await workspace(page)).complete).toBe(true);
  await setEnabled(page,'ChSp',false);await expect(page.getByTestId('program-entry')).toHaveCount(2);
  await page.getByTestId('undo-ability').click();expect((await workspace(page)).entries).toEqual(before.entries);
@@ -92,12 +95,12 @@ test('ability changes stale a delayed real search without starting another searc
  await page.route('**/api/v1/searches/*/updates?*',async route=>{
   const response=await route.fetch();if(!once&&Number(new URL(route.request().url()).searchParams.get('after'))>0){once=true;seen();await held;}await route.fulfill({response});
  });
- await page.getByTestId('calculate').click();await captured;
+ await navigate(page,'suggestions');await page.getByTestId('calculate').click();await captured;
  try{
-  await setEnabled(page,'Lo',false);await expect(page.getByTestId('search-stale')).toBeVisible();release();
+  await setEnabled(page,'Lo',false);await navigate(page,'suggestions');await expect(page.getByTestId('search-stale')).toBeVisible();release();
   await expect(page.getByTestId('adopt-result').first()).toBeDisabled();
   await expect.poll(async()=> (await page.request.get(`/api/v1/searches/${owner!.id}/updates`,{headers:{Authorization:`Bearer ${owner!.accessToken}`}})).status()).toBe(404);
-  await page.getByLabel('Language').selectOption('de');await page.getByTestId('panel-ability').click();expect(creates).toBe(1);
+  await page.getByLabel('Language').selectOption('de');await navigate(page,'ability');expect(creates).toBe(1);
  }finally{release();if(owner)await page.request.delete(`/api/v1/searches/${owner.id}`,{headers:{Authorization:`Bearer ${owner.accessToken}`}});}
 });
 
@@ -105,8 +108,8 @@ for(const width of [1280,390,320])test(`ability labels, values and focus remain 
  await page.setViewportSize({width,height:width===1280?800:844});await start(page);
  for(const locale of ['en','de','ru']){
   await page.getByLabel('Language').selectOption(locale);
-  await page.getByTestId('fader-T').scrollIntoViewIfNeeded();await page.screenshot({path:test.info().outputPath(`jumps-${width}-${locale}.png`)});
-  const slider=page.getByTestId('fader-FCCoSp');await slider.scrollIntoViewIfNeeded();await slider.focus();await page.keyboard.press('Tab');await page.keyboard.press('Shift+Tab');
+  await openAbility(page,'T');await page.getByTestId('fader-T').scrollIntoViewIfNeeded();await page.screenshot({path:test.info().outputPath(`jumps-${width}-${locale}.png`)});
+  await openAbility(page,'FCCoSp');const slider=page.getByTestId('fader-FCCoSp');await slider.scrollIntoViewIfNeeded();await slider.focus();await page.keyboard.press('Tab');await page.keyboard.press('Shift+Tab');
   await page.screenshot({path:test.info().outputPath(`ability-${width}-${locale}.png`)});
   const label=page.getByTestId('form-FCCoSp').locator('.form-name');
   expect(Number.parseFloat(await label.evaluate(el=>getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
@@ -116,7 +119,7 @@ for(const width of [1280,390,320])test(`ability labels, values and focus remain 
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  }
  await page.getByLabel('Language').selectOption('en');await page.getByTestId('panel-program').click();await pair(page);
- await page.getByTestId('panel-ability').click();await setEnabled(page,'Lo',false);
+ await navigate(page,'ability');await setEnabled(page,'Lo',false);
  await expect(page.getByTestId('ability-feedback')).toContainText('1Lz+1Lo');await page.getByTestId('undo-ability').scrollIntoViewIfNeeded();
  await page.screenshot({path:test.info().outputPath(`removal-${width}.png`)});await page.getByTestId('undo-ability').click();
  await page.getByTestId('panel-program').click();await expect(page.getByTestId('program-entry')).toHaveCount(1);
@@ -125,7 +128,7 @@ for(const width of [1280,390,320])test(`ability labels, values and focus remain 
 test.describe('touch interaction',()=>{
  test.use({hasTouch:true,viewport:{width:390,height:844}});
  test('tapping a range changes the committed ability without extra controls',async({page})=>{
-  await start(page);const slider=page.getByTestId('fader-SSp');await slider.scrollIntoViewIfNeeded();
+  await start(page);await openAbility(page,'SSp');const slider=page.getByTestId('fader-SSp');await slider.scrollIntoViewIfNeeded();
   await slider.tap({position:{x:8,y:22}});await expect(slider).toHaveAttribute('aria-valuetext','Off');
   const box=(await slider.boundingBox())!;await slider.tap({position:{x:box.width-8,y:22}});await expect(slider).toHaveAttribute('aria-valuetext','Maximum: 2');
   await slider.press('Home');await slider.press('ArrowRight');await expect(slider).toHaveAttribute('aria-valuetext','Maximum: Basic');

@@ -8,13 +8,13 @@ It does not indicate difficulty, execution quality or a preference between progr
 
 ## Start a calculation
 
-Select one of these paths. All three use the current ability settings, rotation preference, exclusions and required elements.
+1. Select the category. Check the summary in **Ability**.
+2. To keep specific elements, add them in **My program**. Select **Edit**. Check **Keep for suggestions** for each occurrence to keep.
+3. To let the search choose all elements, clear all the **Keep for suggestions** boxes or start with an empty program.
+4. In **Suggestions**, select **Find highest base value**. For outdated results, select **Update suggestions**.
 
-| Goal | Action |
-| --- | --- |
-| Find a program with no required elements | In **My program**, release any requirements. In **Ability**, select **Calculate suggestions**. |
-| Keep specific elements | In **Ability**, select **Specify elements first**. Add the elements in **My program**. Check each required occurrence. Select **Calculate around required elements**. |
-| Use the current settings directly | In **Suggestions**, select **Calculate best program**. If the results are outdated, select **Update suggestions**. |
+**Ability** and a program with entries also give direct access to the same search.
+Each path uses your limits, rotation preference, exclusions and required elements.
 
 Each entry that you add manually is required by default. To keep two identical entries, require both.
 The calculation can move required entries. It keeps the order of jumps inside each connection.
@@ -29,7 +29,7 @@ Start with an empty Adult Bronze program and the default settings.
 3. Add `CLSp1`.
 4. Add `ChSq1`.
 5. Keep all three entries required.
-6. Select **Calculate around required elements**.
+6. In **Suggestions**, select **Find highest base value**.
 
 The three required elements give 8.30 BV. Two single Flips and two single Loops add 2.00 BV.
 The [browser example](../../web/tests/search.spec.ts) gives a maximum of **10.30 BV**.
@@ -43,15 +43,15 @@ This also permits `1F+1F` and `1Lo+1F`. The maximum stays at 10.30 BV.
 
 | Status | Meaning and available actions |
 | --- | --- |
-| **No proved program yet.** | Start a calculation. The automatic assessment in **My program** checks only your plan. |
 | **Proving the maximum…** | The service checks if a higher BV is possible. You can cancel the calculation. |
 | **Maximum proved. Collecting alternatives…** | The maximum is final for these inputs. The service checks each program before it adds the program to the list. You can use the first confirmed program immediately. |
 | **Collection paused.** | You can compare and use confirmed programs. Select **Continue collection** to resume the same calculation. |
-| **All optimal compositions collected.** | The confirmed count now gives the total number of optimal compositions. Different orders of the same whole elements count once. |
+| **All highest-value variants found.** | The confirmed count now gives the total number of optimal compositions. Different orders of the same whole elements count once. |
 | **Calculation cancelled.** | Collection cannot resume. Any proved maximum and confirmed programs remain available on this page. The list can be incomplete. |
 
 To stop collection temporarily, select **Pause collection** after proof.
 To end the calculation, select **Cancel calculation**. This action also works during a pause.
+On a phone, the **Suggestions** button shows **Paused** during a pause. See the [paused search](images/paused.png).
 Wait for confirmation. A request message means that the service has yet to confirm the action.
 
 The calculation has no fixed end time or limit on the total number of programs.
@@ -59,16 +59,42 @@ The browser keeps all received programs in memory. If the list grows too large, 
 
 ## Compare the alternatives
 
-Each card shows the credited BV of the program and each whole element.
-**Retained** identifies a required occurrence. **Added** identifies a choice that the calculation made.
-For a sequence, check the assumption **Direct step into Axel assumed**.
+Read the maximum BV above the list. All confirmed programs have this BV.
+Each row shows the program number, connection type, jump count and number of connections.
+The codes show differences on this page. Expand the row for the full program.
+The expanded row shows the order, credited values and actions.
+An underline marks the codes that differ. **Retained** identifies a required occurrence.
+**Added** identifies a choice that the calculation made.
+For a sequence, check **Direct step into Axel assumed**.
 
-1. Select **Compare** on each program of interest.
+Use **Filter by code** to find a code or part of a code.
+Separate alternatives with commas. A program can match any one of these codes.
+For example, `1Lo` also finds connections with this jump.
+The filter checks all received programs. It keeps program numbers and the selection.
+Clear the field to see all programs. A new accepted calculation clears the filter.
+
+Expand [**Filters**](images/filters.png) for more criteria.
+Choose **No connections** for solo jumps only.
+Under **Avoid jump**, enter a jump type or code. For example, `Lz, 1A` excludes all Lutz jumps and the single Axel.
+Use **Spin code** for an exact code, for example `CCSp1`.
+**Closest to my program** sorts the results by the number of additions and removals.
+This count includes duplicates and ignores order. It does not measure difficulty.
+These filters apply to received programs. They do not change the search.
+Use **Reset filters** to restore the full list and its original order.
+
+[Code filter](images/overview.png) · [Suggestions](images/results.png) · [Phone selection](images/phone-results.png)
+
+1. Select the boxes beside at least two program numbers.
 2. To select more programs, use **Next programs**, **Previous programs** or the **Page** field.
-3. Select **Open comparison**.
-4. Read **Differences** for each program.
-5. To see the shared elements, expand **Identical content** for that program.
-6. To return to the same page, selection and reading position, select **Back to suggestions**.
+3. With a filter or more than 20 results, select **×** beside a selected number to remove it.
+4. Select **Open comparison**.
+5. Compare the current program and its BV with the maximum. **Change in BV** requires a current assessment and maximum.
+6. Read **Differences**. Expand a program to see its [full contents](images/detail.png).
+7. Expand **Required** or **Shared by all selected programs** for the applicable codes.
+8. Select **Back to suggestions** to return to your selection.
+
+The browser Back button also closes the comparison when you open it from the list.
+Use Forward to open it again while the selection is available.
 
 Each view shows up to 20 programs per page. You can select programs across pages.
 New results do not move you to a different page. You can switch planning areas without losing the comparison.
@@ -78,15 +104,15 @@ Program B has one. One occurrence is common to both programs. The second appears
 A `1Lo` inside a connection does not count as a solo `1Lo`.
 The comparison ignores the order of whole elements. It distinguishes jump order and sequence assumptions inside a connection.
 
-![Differences and common elements in selected programs](../evidence/169/comparison-1280-en.png)
+![Differences and common elements in selected programs](images/compare.png)
 
-[Phone comparison](../evidence/169/comparison-390-en.png) · [Long connection on a narrow screen](../evidence/169/connection-320-en.png)
+[Phone comparison](images/phone-compare.png) · [Long connection on a narrow screen](../evidence/169/connection-320-en.png)
 
 ## Exclude a connection and calculate again
 
 **Exclude connection** also removes all matching entries from **My program**, including required entries.
 
-1. On a card or in the comparison, select **Exclude connection** next to the exact code.
+1. Expand a program in the list or comparison. Select **Exclude connection** next to the exact code.
 2. Check the removed occurrences.
    If you made a mistake, select **Undo exclusion**.
 3. If necessary, exclude more connections from the old results.
@@ -96,7 +122,7 @@ For example, excluding `1Lz+1Lo` still permits the solo jumps and `1Lz+1Lo+1Lo` 
 To allow a connection again, use **Exclusions**. See [exact connection exclusions](../c2-exclusions.md).
 
 A change to the category, ability, required occurrences, rotation preference or exclusions stops the old search.
-The old maximum, programs and values can remain visible with the **Outdated** label.
+The **Outdated** label beside the maximum applies to all results.
 You cannot use these programs. Even after you undo an exclusion, start the calculation again.
 When the service accepts a new calculation, the browser clears the old results and comparison.
 
@@ -104,11 +130,18 @@ Language changes, changes to interchangeable entries, reordering and the program
 
 ## Use a program and undo the change
 
-1. On a current card or in the comparison, select **Use this program**.
+To keep a proposal without changing the open program, expand it and select **Save as variant**.
+Open [**Library**](program-library.md#make-a-copy) to see the copy.
+
+Expand **Adoption and exclusions** for the effects of these actions.
+Check **Replaces** for the codes of interchangeable entries.
+See the [adopted program](images/adoption.png).
+
+1. Expand a current program in the list or comparison. Select **Use this program**.
 2. In **My program**, check the order and the new assessment.
 3. To restore the previous program, select **Undo adoption** before the next edit.
 
-The editor replaces all interchangeable entries. Required occurrences keep their identity and required status.
+The editor shows the selected program number. It replaces all interchangeable entries. Required occurrences keep their identity and required status.
 The new entries are interchangeable. The editor marks the program as fully described and assesses it again.
 The usual automatic save applies to adoption and undo.
 

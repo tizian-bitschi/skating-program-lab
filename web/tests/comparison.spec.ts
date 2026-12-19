@@ -1,17 +1,19 @@
+import {navigate} from './picker';
+import { entryAction } from './picker';
 import {test,expect} from './search-fixture';
 import {configureSilver} from './picker';
 
 test('phone comparison returns to the selected result page and reading position',async({page})=>{
  test.setTimeout(90000);
  await page.setViewportSize({width:390,height:844});await page.goto('/');await page.getByLabel('Language').selectOption('en');await configureSilver(page);
- await page.getByTestId('discover-programs').click();await expect(page.locator('.planning-search')).toContainText('All optimal compositions collected.',{timeout:45000});
+ await entryAction(page,'discover-programs').click();await expect(page.locator('.planning-search')).toContainText('All highest-value variants found.',{timeout:45000});
  const cards=page.locator('.planning-search>.result-browser');
  await cards.getByRole('checkbox').first().check();await cards.getByRole('button',{name:'Next programs',exact:true}).click();await cards.getByRole('checkbox').first().check();
  const open=page.getByTestId('open-comparison');await open.focus();await open.scrollIntoViewIfNeeded();const y=await page.evaluate(()=>scrollY);
  await page.keyboard.press('Enter');const comparison=page.getByTestId('program-comparison');await expect(comparison).toBeVisible();await expect(cards).toBeHidden();
- await expect(comparison.getByRole('heading',{name:'Differences',exact:true})).toHaveCount(2);
- await comparison.getByText('Identical content',{exact:false}).first().click();
- await page.getByTestId('panel-ability').click();await page.getByTestId('panel-suggestions').click();await expect(comparison).toBeVisible();
+ await expect(comparison.getByRole('heading',{name:'Differences',exact:true})).toHaveCount(1);
+ await comparison.locator('summary').first().click();
+ await navigate(page,'ability');await navigate(page,'suggestions');await expect(comparison).toBeVisible();
  await page.getByTestId('close-comparison').click();await expect(open).toBeFocused();await expect(cards.getByRole('spinbutton')).toHaveValue('2');await expect(cards.getByRole('checkbox').first()).toBeChecked();expect(Math.abs(await page.evaluate(()=>scrollY)-y)).toBeLessThan(3);
 });
 
@@ -19,11 +21,11 @@ for(const width of [1280,390,320])test(`real comparison differences, exclusions 
  test.setTimeout(120000);await page.setViewportSize({width,height:width===1280?800:844});
  await page.goto('/');await page.getByLabel('Language').selectOption('en');await configureSilver(page);
  let creates=0;page.on('request',r=>{if(new URL(r.url()).pathname==='/api/v1/searches'&&r.method()==='POST')creates++;});
- await page.getByTestId('discover-programs').click();await expect(page.locator('.planning-search')).toContainText('All optimal compositions collected.',{timeout:45000});
+ await entryAction(page,'discover-programs').click();await expect(page.locator('.planning-search')).toContainText('All highest-value variants found.',{timeout:45000});
  const cards=page.locator('.planning-search>.result-browser');
  for(const code of ['1Lz+1A+1A+SEQ','1Lz+1Lo']){
   for(let i=0;i<10;i++){
-   const action=cards.getByRole('button',{name:`Exclude connection ${code}`,exact:true}).first();
+   const action=cards.getByTestId('exclude-result').filter({hasText:new RegExp('^Exclude connection '+code.replaceAll('+','[+]')+'$')}).first();
    if(await action.count()){await action.locator('xpath=ancestor::li[@data-result-id]').getByRole('checkbox').check();break;}
    await cards.getByRole('button',{name:'Next programs',exact:true}).click();
   }
@@ -53,5 +55,5 @@ for(const width of [1280,390,320])test(`real comparison differences, exclusions 
  }
  expect(creates).toBe(1);await expect(comparison.getByTestId('adopt-comparison').first()).toBeDisabled();await expect(page.getByTestId('search-stale')).toBeVisible();
  await page.getByTestId('undo-exclusion').click();await expect(comparison.getByRole('button',{name:'Exclude connection 1Lz+1Lo',exact:true}).first()).toBeEnabled();
- await page.getByTestId('close-comparison').click();await page.getByRole('button',{name:'Update suggestions',exact:true}).click();await expect(page.locator('.planning-search')).toContainText('All optimal compositions collected.',{timeout:45000});expect(creates).toBe(2);
+ await page.getByTestId('close-comparison').click();await page.getByRole('button',{name:'Update suggestions',exact:true}).click();await expect(page.locator('.planning-search')).toContainText('All highest-value variants found.',{timeout:45000});expect(creates).toBe(2);
 });

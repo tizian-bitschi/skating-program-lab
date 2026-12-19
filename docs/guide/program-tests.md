@@ -22,7 +22,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | Each built-in category opens its own repertoire. | [`every service-advertised built-in profile renders through the same UI`](../../web/tests/repertoire.spec.ts) |
 | The original document link identifies the table edition in each language. | [`original source edition link preserves exact reference`](../../web/tests/source-links.spec.ts) |
 | A saved language takes priority. An unsupported browser language gives English. | [`saved locale wins over browser locale; unsupported browser falls back to English`](../../web/tests/workspace.spec.ts) |
-| The program and suggestions appear side by side. The user can reach exclusions in each language. | [`desktop uses readable page flow with related program areas side by side`](../../web/tests/layout.spec.ts) |
+| The program, suggestions and exclusions have separate pages in each language. | [`desktop gives the program, suggestions and exclusions separate pages with one scroll`](../../web/tests/layout.spec.ts) |
 | Keyboard navigation opens the selected phone area without hiding active controls. | [`phone navigation exposes full panels with keyboard focus and bottom clearance`](../../web/tests/layout.spec.ts) |
 | Switching areas preserves the element query and the active search. | [`phone panel changes preserve an in-flight real search and editor query`](../../web/tests/panels.spec.ts) |
 | Both starting paths use the correct required entries. Selection and page position survive navigation. | [`both planning paths preserve required occurrences and search ownership at ${width}px`](../../web/tests/panels.spec.ts) |
@@ -84,3 +84,31 @@ Each link names a test in the selected file. Titles with variables cover several
 | An unsupported format, unknown context or invalid element key cannot overwrite the saved plan. | [`unsupported schema and missing context never fall back or overwrite`](../../web/tests/workspace.spec.ts) |
 | A failed save preserves the old copy. Retry saves the current edits for reload. | [`quota failure preserves previous save and explicit retry saves current edits`](../../web/tests/workspace.spec.ts) |
 | If storage access fails, the user sees the error and the saved record stays intact. | [`inaccessible storage reports failure and retains its snapshot`](../../web/tests/workspace.spec.ts) |
+
+## Workspace controls
+
+| Expected result | Test |
+| --- | --- |
+| Back and Forward keep the search and restore the active area. | [`phone history restores focus and reading position without restarting the search`](../../web/tests/workspace-ux.spec.ts) |
+| The desktop has one search action and four spin groups. | [`desktop starts with the plan and one search action, preserving access to limits`](../../web/tests/workspace-ux.spec.ts) |
+| Both phone actions and the limit settings are available. | [`phone offers both paths and a shortcut to edit limits before calculation`](../../web/tests/workspace-ux.spec.ts) |
+| The complete check does not change the Silver draft. | [`checking the required Silver spin leaves the draft unchanged and resets after edits`](../../web/tests/editor-ux.spec.ts) |
+| The picker accepts spaces and stays open for more entries. | [`filter and paste several codes without reopening the picker`](../../web/tests/editor-ux.spec.ts) |
+| The search for a connection part accepts spaces and reports an empty result. | [`pasted connection parts accept surrounding spaces and explain no match`](../../web/tests/editor-ux.spec.ts) |
+| Group changes preserve stored maxima. Entries prevent bulk changes. | [`group controls preserve maxima, undo restores individual settings and an entered plan blocks bulk changes`](../../web/tests/mixer.spec.ts) |
+| Edit shows row controls. An addition clears the query. Escape keeps unused text. | [`reading the plan hides row actions and single entry clears only a successful query`](../../web/tests/editor-ux.spec.ts) |
+| The summary identifies the entries to keep. | [`editing shows which occurrences the next search keeps`](../../web/tests/editor-ux.spec.ts) |
+
+## Program library and history
+
+| Expected result | Test |
+| --- | --- |
+| An earlier version opens without loss of changes. | [`saving, switching and reading older versions preserve edited programs across reloads`](../../web/tests/library.spec.ts) |
+| Favorites, copies and restored programs remain available on a phone. | [`phone favorites, named variants, rename, duplicate and reversible deletion`](../../web/tests/library.spec.ts) |
+| Invalid data prevents writes to the library. | [`an invalid saved version blocks writes and leaves the working program intact`](../../web/tests/library.spec.ts) |
+| A failed write leaves the previous version intact. | [`failed library writes preserve the last valid version`](../../web/tests/library.spec.ts) |
+| Undo restores order and the entries removed by a limit change. Redo applies the change again. | [`undo and redo restore order, removed entries, and the previous limit as one edit`](../../web/tests/app-workflow.spec.ts) |
+| A copy of a suggestion preserves the open draft. The training text contains the ordered entries and BV. | [`a saved suggestion leaves the current draft unchanged and training exports the original order`](../../web/tests/app-workflow.spec.ts) |
+| Back closes the catalog first and then returns to the previous page. | [`phone Back closes the catalog and then returns to the previous tool`](../../web/tests/app-workflow.spec.ts) |
+| A pasted connection opens the builder. Reset removes the filter. | [`pasting a combination uses the connection service and Back closes only the catalogue`](../../web/tests/editor-ux.spec.ts) |
+| A change of level and a replacement preserve the occurrence. An empty program returns to draft mode. | [`row controls change level, replace in place, reorder and reset the empty plan`](../../web/tests/editor-ux.spec.ts) |

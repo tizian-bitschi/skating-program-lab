@@ -1,3 +1,6 @@
+import {navigate} from './picker';
+import {editProgram} from './picker';
+import { openAbility } from './picker';
 import type { Page } from '@playwright/test';
 import { test, expect } from './search-fixture';
 import { openPicker, setEnabled } from './picker';
@@ -30,6 +33,7 @@ test('Senior credit follows the second solo 4T after a move', async ({ page }) =
     await expect(rows.nth(1).getByText('7.60', { exact: true })).toBeVisible();
   }
   await checkCredit();
+  await editProgram(page);
   await rows.first().getByRole('button', { name: 'Move down' }).click();
   await expect(rows.last()).toHaveAttribute('data-entry-id', firstId!);
   await checkCredit();
@@ -38,7 +42,7 @@ test('Senior credit follows the second solo 4T after a move', async ({ page }) =
 test('Bronze explains a duplicate spin and clears the finding after removal', async ({ page }) => {
   await page.getByLabel('Category').selectOption({ label: 'Adult Bronze' });
   for (const code of ['1Lz', 'SSp1', 'ChSq1']) await add(page, code);
-  await page.getByLabel('Program is fully described', { exact: true }).check();
+  await page.getByLabel('Check as a complete program', { exact: true }).check();
   const verdict = page.getByTestId('assessment');
   await expect(verdict).toContainText('Construction complies');
   await expect(verdict).toContainText('5.70');
@@ -53,6 +57,7 @@ test('Bronze explains a duplicate spin and clears the finding after removal', as
   await expect(verdict.getByText('SSp1', { exact: true })).toBeVisible();
   await expect(verdict.getByRole('link', { name: /Open original source/ })).toBeVisible();
 
+  await editProgram(page);
   await page.getByTestId('program-entry').last().getByRole('button', { name: 'Remove' }).click();
   await expect(verdict).toContainText('Construction complies');
   await expect(verdict).toContainText('5.70');
@@ -71,9 +76,9 @@ test('Bronze mixed directions add two compositions at the same maximum', async (
   const same = ['1F 1F 1Lo 1Lo', '1F 1F+1Lo 1Lo', '1F 1F 1Lo+1Lo'];
   const mixed = [...same, '1F+1F 1Lo 1Lo', '1F 1Lo 1Lo+1F'];
   async function checkPrograms(expected: string[]) {
-    await page.getByTestId('calculate').click();
+    await navigate(page,'suggestions');await page.getByTestId('calculate').click();
     const area = page.locator('.planning-search');
-    await expect(area).toContainText('All optimal compositions collected.', { timeout: 30000 });
+    await expect(area).toContainText('All highest-value variants found.', { timeout: 30000 });
     await expect(page.getByTestId('search-maximum')).toContainText('10.30');
     const cards = area.locator('[data-result-id]');
     await expect(cards).toHaveCount(expected.length);
@@ -84,14 +89,16 @@ test('Bronze mixed directions add two compositions at the same maximum', async (
     expect(jumps.sort()).toEqual([...expected].sort());
   }
   await checkPrograms(same);
+  await openAbility(page);
   await page.getByText('More options', { exact: true }).click();
   await page.getByRole('switch').check();
-  await expect(page.getByTestId('search-stale')).toBeVisible();
+  await navigate(page,'suggestions');await expect(page.getByTestId('search-stale')).toBeVisible();
   await checkPrograms(mixed);
 });
 
 test('a named spin search respects the level limit and preserves reduced values', async ({ page }) => {
   await page.getByLabel('Category').selectOption({ label: 'Adult Gold' });
+  await openAbility(page,'CCoSp');
   const limit = page.getByTestId('fader-CCoSp');
   await expect(limit).toHaveAttribute('aria-valuetext', 'Maximum: 3');
   await openPicker(page);
@@ -104,7 +111,7 @@ test('a named spin search respects the level limit and preserves reduced values'
   }
   await page.getByTestId('close-element-picker').click();
   await expect(page.getByTestId('program-entry')).toHaveCount(0);
-  await limit.press('ArrowLeft');
+  await openAbility(page,'CCoSp');await limit.press('ArrowLeft');
   await openPicker(page);
   await expect(page.getByTestId('add-CCoSp3')).toHaveCount(0);
   await expect(page.getByTestId('add-CCoSp3V')).toHaveCount(0);
@@ -117,7 +124,7 @@ test('a Silver draft keeps its credit when a missing role becomes a violation', 
   await add(page, '1Lz');
   const verdict = page.getByTestId('assessment');
   await expect(verdict).toContainText('Draft · Credited BV: 0.60');
-  await page.getByLabel('Program is fully described').check();
+  await page.getByLabel('Check as a complete program').check();
   await expect(verdict).toContainText('Construction breaks category rules · Credited BV: 0.60');
   await add(page, 'SSpB');
   await expect(verdict).toContainText('Construction complies with category rules · Credited BV: 1.90');
@@ -142,6 +149,7 @@ test('reset a connection and save an Axel sequence as one required entry', async
   await builder.getByRole('button', { name: 'Add connection 1Lz+1A+SEQ', exact: true }).click();
   const row = page.getByTestId('program-entry');
   await expect(row).toHaveCount(1);
+  await editProgram(page);
   await expect(row.getByRole('checkbox')).toBeChecked();
   await expect(page.getByTestId('assessment')).toContainText('1.70');
   await page.reload();
@@ -151,13 +159,17 @@ test('reset a connection and save an Axel sequence as one required entry', async
 
 test('assessment errors preserve the plan and retry restores the credited value', async ({ page }) => {
   const assessment = page.getByTestId('assessment');
-  await expect(assessment).toContainText('Draft');
+  await expect(assessment).toHaveCount(0);
   const endpoint = '**/api/v1/program-assessments';
-  await page.route(endpoint, route => route.fulfill({
-    status: 422, json: { code: 'assessment_input_unavailable' },
-  }), { times: 1 });
+  // An empty assessment can still be in flight when the editor opens.
+  const rejectFirstEntry = (route: import('@playwright/test').Route) =>
+    route.request().postDataJSON().entries.length === 1
+      ? route.fulfill({ status: 422, json: { code: 'assessment_input_unavailable' } })
+      : route.continue();
+  await page.route(endpoint, rejectFirstEntry);
   await add(page, '1Lz');
   await expect(assessment).toContainText('Input cannot be assessed');
+  await page.unroute(endpoint, rejectFirstEntry);
   await expect(assessment).not.toContainText('Construction breaks');
   await page.route(endpoint, route => route.abort(), { times: 1 });
   const retry = assessment.getByRole('button', { name: 'Try again' });
@@ -192,7 +204,7 @@ for (const { category, codes, credit, total } of examples) {
   test(`${category} shows the guide example with the correct credit for each entry`, async ({ page }) => {
     await page.getByLabel('Category').selectOption({ label: category });
     for (const code of codes) await add(page, code);
-    await page.getByLabel('Program is fully described').check();
+    await page.getByLabel('Check as a complete program').check();
     const verdict = page.getByTestId('assessment');
     await expect(verdict).toContainText('Construction complies with category rules');
     await expect(verdict.locator('strong')).toHaveText(total);
