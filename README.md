@@ -1,8 +1,21 @@
 # Skating Program Lab
 
-An open-source Rust library for planning technical figure skating programs. The initial scope is singles Free Skating in Adult Bronze, Silver, Gold and Masters under the 2026/27 ISU Adult rules. It is a planning and scoring-scenario tool, **not** a Technical Panel or an official judging system.
+Plan singles Free Skating programs with the browser application or the Rust library.
+The 2026/27 categories are Adult Bronze, Silver, Gold and Masters, Senior Women and Senior Men.
+The tool checks planned content. It cannot give an official score.
+
+## User guide
+
+- [Start the application and choose a task](docs/guide/README.md)
+- [Set limits, enter a program and correct a violation](docs/guide/program.md)
+- [Check the rules and example programs for all six categories](docs/guide/categories.md)
+- [Find, compare and adopt programs with the highest base value](docs/guide/suggestions.md)
+- [Use the Rust library for technical evidence, scoring and ordered completion](docs/guide/library.md)
+- [Find screenshots and feature coverage](docs/guide/coverage.md)
 
 ## Current capabilities
+
+The following sections describe the Rust library. See the [browser guide](docs/guide/README.md) for the controls available in the application.
 
 With the default `optimizer` feature, `search_maximum_bv` proves the best
 theoretical Adult Bronze, Silver, Gold, Masters or Senior Women/Men composition
