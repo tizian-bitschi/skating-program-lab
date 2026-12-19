@@ -1,6 +1,5 @@
 import {test,expect,type Page} from '@playwright/test';
 import {openPicker,setEnabled,setMaximum} from './picker';
-import {mkdir} from 'node:fs/promises';
 
 const workspace=(page:Page)=>page.evaluate(()=>JSON.parse(localStorage.getItem('skating-c2-workspace')!));
 async function start(page:Page){await page.goto('/');await page.getByLabel('Language').selectOption('en');await page.getByLabel('Category').selectOption({label:'Adult Silver'});}
@@ -104,12 +103,11 @@ test('ability changes stale a delayed real search without starting another searc
 
 for(const width of [1280,390,320])test(`ability labels, values and focus remain readable at ${width}px`,async({page})=>{
  await page.setViewportSize({width,height:width===1280?800:844});await start(page);
- await mkdir('../docs/evidence/168',{recursive:true});
  for(const locale of ['en','de','ru']){
   await page.getByLabel('Language').selectOption(locale);
-  await page.getByTestId('fader-T').scrollIntoViewIfNeeded();await page.screenshot({path:`../docs/evidence/168/jumps-${width}-${locale}.png`});
+  await page.getByTestId('fader-T').scrollIntoViewIfNeeded();await page.screenshot({path:test.info().outputPath(`jumps-${width}-${locale}.png`)});
   const slider=page.getByTestId('fader-FCCoSp');await slider.scrollIntoViewIfNeeded();await slider.focus();await page.keyboard.press('Tab');await page.keyboard.press('Shift+Tab');
-  await page.screenshot({path:`../docs/evidence/168/ability-${width}-${locale}.png`});
+  await page.screenshot({path:test.info().outputPath(`ability-${width}-${locale}.png`)});
   const label=page.getByTestId('form-FCCoSp').locator('.form-name');
   expect(Number.parseFloat(await label.evaluate(el=>getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
   await expect(slider).toHaveCSS('outline-style','solid');
@@ -120,7 +118,7 @@ for(const width of [1280,390,320])test(`ability labels, values and focus remain 
  await page.getByLabel('Language').selectOption('en');await page.getByTestId('panel-program').click();await pair(page);
  await page.getByTestId('panel-ability').click();await setEnabled(page,'Lo',false);
  await expect(page.getByTestId('ability-feedback')).toContainText('1Lz+1Lo');await page.getByTestId('undo-ability').scrollIntoViewIfNeeded();
- await page.screenshot({path:`../docs/evidence/168/removal-${width}.png`});await page.getByTestId('undo-ability').click();
+ await page.screenshot({path:test.info().outputPath(`removal-${width}.png`)});await page.getByTestId('undo-ability').click();
  await page.getByTestId('panel-program').click();await expect(page.getByTestId('program-entry')).toHaveCount(1);
 });
 

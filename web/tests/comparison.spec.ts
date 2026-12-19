@@ -1,6 +1,5 @@
 import {test,expect} from './search-fixture';
 import {configureSilver} from './picker';
-import {mkdir} from 'node:fs/promises';
 
 test('phone comparison returns to the selected result page and reading position',async({page})=>{
  test.setTimeout(90000);
@@ -35,18 +34,17 @@ for(const width of [1280,390,320])test(`real comparison differences, exclusions 
  await expect(comparison.locator('[data-result-id]')).toHaveCount(2);
  for(const details of await comparison.locator('details').all())await details.locator('summary').click();
  await expect(comparison.getByText('Direct step into Axel assumed',{exact:true}).first()).toBeVisible();
- await mkdir('../docs/evidence/169',{recursive:true});
  for(const locale of ['en','de','ru']){
   await page.getByLabel('Language').selectOption(locale);const back=page.getByTestId('close-comparison');await back.focus();await page.keyboard.press('Tab');await page.keyboard.press('Shift+Tab');await back.evaluate(el=>el.scrollIntoView({block:'center'}));
   expect(await back.evaluate(el=>{const r=el.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===el;})).toBe(true);await expect(back).toBeFocused();await expect(back).toHaveCSS('outline-style','solid');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   if(width<1100)expect((await back.boundingBox())!.y+(await back.boundingBox())!.height).toBeLessThan((await page.getByTestId('panel-suggestions').boundingBox())!.y);
-  await page.screenshot({path:`../docs/evidence/169/comparison-${width}-${locale}.png`});
+  await page.screenshot({path:test.info().outputPath(`comparison-${width}-${locale}.png`)});
   const connection=comparison.getByTestId('exclude-result').first();await connection.focus();await connection.evaluate(el=>el.scrollIntoView({block:'center'}));
   expect(await connection.evaluate(el=>{const r=el.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===el;})).toBe(true);
   const target=(await connection.boundingBox())!;expect(target.width).toBeGreaterThanOrEqual(44);expect(target.height).toBeGreaterThanOrEqual(44);
   if(width<1100)expect(target.y+target.height).toBeLessThan((await page.getByTestId('panel-suggestions').boundingBox())!.y);
-  await page.screenshot({path:`../docs/evidence/169/connection-${width}-${locale}.png`});
+  await page.screenshot({path:test.info().outputPath(`connection-${width}-${locale}.png`)});
  }
  await page.getByLabel('Language').selectOption('en');
  for(const code of ['1Lz+1A+1A+SEQ','1Lz+1Lo']){

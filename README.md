@@ -1,8 +1,22 @@
 # Skating Program Lab
 
-An open-source Rust library for planning technical figure skating programs. The initial scope is singles Free Skating in Adult Bronze, Silver, Gold and Masters under the 2026/27 ISU Adult rules. It is a planning and scoring-scenario tool, **not** a Technical Panel or an official judging system.
+Plan singles Free Skating programs with the browser application or the Rust library.
+The 2026/27 categories are Adult Bronze, Silver, Gold and Masters, Senior Women and Senior Men.
+The tool checks planned content. It cannot give an official score.
+
+## User guide
+
+- [Start the application and choose a task](docs/guide/README.md)
+- [Set limits, enter a program and correct a violation](docs/guide/program.md)
+- [Check the rules and example programs for all six categories](docs/guide/categories.md)
+- [Find, compare and adopt programs with the highest base value](docs/guide/suggestions.md)
+- [Use the Rust library for technical evidence, scoring and ordered completion](docs/guide/library.md)
+- [Find screenshots and feature coverage](docs/guide/coverage.md)
+- [Find the expected results and named tests for each feature](docs/guide/coverage.md#find-the-test-for-a-feature)
 
 ## Current capabilities
+
+The following sections describe the Rust library. See the [browser guide](docs/guide/README.md) for the controls available in the application.
 
 With the default `optimizer` feature, `search_maximum_bv` proves the best
 theoretical Adult Bronze, Silver, Gold, Masters or Senior Women/Men composition
@@ -117,6 +131,26 @@ cargo clippy --all-targets -- -D warnings
 cargo test
 cargo test --no-default-features
 ```
+
+Check the guide references with Python 3.9 or later. Run the HTTP tests
+and build the two local services before the browser tests. Playwright starts
+both services offline. The local browser tests use Chrome by default.
+CI uses Chromium and runs one browser worker to keep searches independent.
+Before you run the commands, set `CARGO_PROFILE_TEST_OPT_LEVEL=1` and
+`CARGO_PROFILE_DEV_OPT_LEVEL=1` in your shell to match CI.
+An unoptimized Senior search can exceed the HTTP test time limit.
+
+```sh
+python tools/check_guide_tests.py
+cargo test --manifest-path service/Cargo.toml --locked
+cargo build --manifest-path service/Cargo.toml --locked --bins --examples
+npm ci --prefix web
+npm run build --prefix web
+npm test --prefix web -- --workers=1
+```
+
+Find fresh browser captures in `web/test-results/`. The guide keeps the
+[historical screenshots](docs/guide/coverage.md#screenshots) separately.
 
 The [solver comparison](docs/solver-comparison.md) has separate checks. Licensed under the [MIT License](LICENSE).
 

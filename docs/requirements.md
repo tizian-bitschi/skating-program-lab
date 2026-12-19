@@ -1,12 +1,16 @@
 # Requirements
 
+This document records the original scope and later requirements.
+The [user guide](guide/README.md) describes the current browser application,
+local storage and Rust library. See [architecture](architecture.md) for the HTTP service.
+
 Senior Women and Men Free Skating 2026/27 are explicit profile selections under
 Rule 612, with a separate recognition ruleset and shared technical policies.
 They use maxima and required roles, not an exact completed-performance element
 count. Plans, supplied recognition, qualified levels, contextual scoring and
 deductions remain separate. The [Senior coverage matrix](rules/isu-senior-2026-27.md)
-defines supported cases and uncertainty; marked advanced scoring and protocol
-replay remain follow-up workstreams #78 and #80.
+defines supported cases and uncertainty. The library now supports
+[marked jumps and Senior protocol replay](guide/library.md#replay-a-senior-protocol).
 
 ## Purpose and scope
 

@@ -1,0 +1,86 @@
+# Tests for program entry and the workspace
+
+[Program guide](program.md) · [Feature inventory](coverage.md) · [Category tests](category-tests.md) · [Suggestion tests](suggestion-tests.md)
+
+Each link names a test in the selected file. Titles with variables cover several runs.
+
+## [Local service](README.md#start-the-application)
+
+| Expected result | Test |
+| --- | --- |
+| The service offers six categories and twenty spin forms. It rejects an unknown context. | [`six_profiles_and_twenty_forms_are_real_and_unknown_context_is_rejected`](../../service/tests/http.rs) |
+| Only the exact source edition supplies the original document link. | [`original_source_urls_match_exact_document_editions`](../../service/tests/http.rs) |
+| A registered profile changes the available elements in the browser. | [`an independently registered policy uses the unchanged browser and HTTP path`](../../web/tests/repertoire.spec.ts) |
+| The service distinguishes Off, Basic and an omitted maximum. The spin limit also applies to V variants. | [`off_basic_and_omitted_maxima_are_distinct_and_v_levels_share_the_form`](../../service/tests/http.rs) |
+| A category change preserves a previously selected element and reports personal conflicts. | [`category_switch_keeps_unavailable_content_and_personal_conflict`](../../service/tests/manual.rs) |
+| The maximum and the manual assessment agree with independent values for four workflows in each of seven profiles. | [`seven_profiles_four_workflows_prove_literal_bounds_at_public_http`](../../service/tests/workflow_matrix.rs) |
+
+## [Choose a profile and use the workspace](program.md#check-a-bronze-program)
+
+| Expected result | Test |
+| --- | --- |
+| Each built-in category opens its own repertoire. | [`every service-advertised built-in profile renders through the same UI`](../../web/tests/repertoire.spec.ts) |
+| The original document link identifies the table edition in each language. | [`original source edition link preserves exact reference`](../../web/tests/source-links.spec.ts) |
+| A saved language takes priority. An unsupported browser language gives English. | [`saved locale wins over browser locale; unsupported browser falls back to English`](../../web/tests/workspace.spec.ts) |
+| The program and suggestions appear side by side. The user can reach exclusions in each language. | [`desktop uses readable page flow with related program areas side by side`](../../web/tests/layout.spec.ts) |
+| Keyboard navigation opens the selected phone area without hiding active controls. | [`phone navigation exposes full panels with keyboard focus and bottom clearance`](../../web/tests/layout.spec.ts) |
+| Switching areas preserves the element query and the active search. | [`phone panel changes preserve an in-flight real search and editor query`](../../web/tests/panels.spec.ts) |
+| Both starting paths use the correct required entries. Selection and page position survive navigation. | [`both planning paths preserve required occurrences and search ownership at ${width}px`](../../web/tests/panels.spec.ts) |
+
+## [Enter and assess a program](program.md#edit-the-plan)
+
+| Expected result | Test |
+| --- | --- |
+| The Bronze example gives 5.70 BV. A duplicate sit spin gives 7.30 and a rule finding with the code and source. Removal clears it. | [`Bronze explains a duplicate spin and clears the finding after removal`](../../web/tests/product-behavior.spec.ts) |
+| A draft can omit a spin. Completion reports the missing role without removing credit. Adding the spin corrects the plan. German changes the number format and keeps both codes. | [`a Silver draft keeps its credit when a missing role becomes a violation`](../../web/tests/product-behavior.spec.ts) |
+| The second solo 4T earns 7.60 after a change of order. The first earns 9.50. The sum stays at 17.10. | [`Senior credit follows the second solo 4T after a move`](../../web/tests/product-behavior.spec.ts) |
+| Moving or removing a duplicate changes only the selected occurrence. The remaining Lutz keeps 0.60 BV after a category change. | [`manual edits preserve occurrences and assess automatically`](../../web/tests/manual.spec.ts) |
+| All six complete plans and the registered test plan pass. Adding a duplicate spin produces a violation. Removing it restores compliance. | [`independent complete fixtures work across six profiles and registered policy`](../../web/tests/manual.spec.ts) |
+| A delayed assessment cannot replace the sum for newer entries. | [`late real assessment response cannot replace newer edits`](../../web/tests/manual.spec.ts) |
+| Escape closes the picker and returns focus to the program. | [`Escape closes the picker even while a search query is filled and restores focus`](../../web/tests/layout.spec.ts) |
+| An unsupported input and a service interruption have separate messages. Retry restores the correct credit for the same plan. | [`assessment errors preserve the plan and retry restores the credited value`](../../web/tests/product-behavior.spec.ts) |
+| A personal conflict identifies the connection. Correcting the preference permits a new search. | [`a rotation conflict identifies the required connection and permits correction`](../../web/tests/suggestion-behavior.spec.ts) |
+| Releasing one requirement and adding another changes the next calculation. | [`releasing and adding requirements invalidates adoption and submits the new occurrences`](../../web/tests/adoption.spec.ts) |
+
+## [Set personal limits](program.md#adjust-ability)
+
+| Expected result | Test |
+| --- | --- |
+| All twenty spin forms are present. Basic permits the basic spin. Off removes it. | [`category changes preserve explicit limits and all twenty spin controls`](../../web/tests/repertoire.spec.ts) |
+| Category limits determine which jumps and step levels the user can select. | [`one category-bounded slider provides Off, Basic and only eligible maxima`](../../web/tests/mixer.spec.ts) |
+| The displayed maximum follows the category. A higher personal maximum returns when eligible. | [`category changes clamp the displayed ceiling without erasing saved personal maxima`](../../web/tests/mixer.spec.ts) |
+| Search by name shows the full and reduced spin values. Closing the picker adds nothing. A lower ceiling removes both level 3 choices. | [`a named spin search respects the level limit and preserves reduced values`](../../web/tests/product-behavior.spec.ts) |
+| Dragging a slider previews the value. Keyboard changes distinguish Off and Basic. | [`fader pointer preview stays local and keyboard preserves Off versus Basic`](../../web/tests/layout.spec.ts) |
+| Disabling a jump removes whole connections. Undo restores the original occurrences and keeps later edits. | [`disabling a component removes whole duplicate required compounds and undo preserves later edits`](../../web/tests/ability.spec.ts) |
+| A lower limit removes only the jumps and spins above it. | [`lowering jump and spin ceilings removes only the unavailable occurrences`](../../web/tests/ability.spec.ts) |
+| Step and choreography limits remove whole entries. Undo preserves the completeness setting. | [`step and unlevelled settings retain whole-entry removal and completeness edits`](../../web/tests/ability.spec.ts) |
+| After several changes, undo reverses only the last limit. | [`rapid changes remove each affected whole and undo only the latest limit`](../../web/tests/ability.spec.ts) |
+| A late assessment cannot remove a restored entry. | [`late ability assessment cannot remove restored entries after undo`](../../web/tests/ability.spec.ts) |
+| Disabling Axel also removes the called Waltz. Undo restores it. | [`called Waltz uses authoritative Axel Off conflict for whole-entry removal and undo`](../../web/tests/search.spec.ts) |
+| The mixed direction setting survives reload and reaches the assessment. | [`expandable rotation preference is localized, persisted and reaches assessment`](../../web/tests/mixer.spec.ts) |
+| Mixed directions change the actual set of suggested connections. | [`Bronze mixed directions add two compositions at the same maximum`](../../web/tests/product-behavior.spec.ts) |
+
+## [Connect jumps and exclude exact connections](program.md#connect-jumps)
+
+| Expected result | Test |
+| --- | --- |
+| A pair can end or take a third jump. Keyboard entry and reordering preserve the selected codes. | [`optional pair and third jump, translated names, keyboard reorder and reflow`](../../web/tests/manual.spec.ts) |
+| After a reset, searching by part name selects a new connection. The direct step into Axel gives one required sequence worth 1.70 BV after reload. | [`reset a connection and save an Axel sequence as one required entry`](../../web/tests/product-behavior.spec.ts) |
+| An excluded pair leaves the solo jumps and a longer connection available. Restoration works even with an unavailable component. | [`exact exclusion preserves pair components and longer wholes, survives reload and unavailable limits`](../../web/tests/exclusions.spec.ts) |
+| Editing a part keeps the prefix. Restoring a pair leaves the separate sequence exclusion in place. | [`sequence keys, change-from-position controls and translated touch-sized restore survive categories`](../../web/tests/exclusions.spec.ts) |
+| Exclusion removes the required pair. Restoration allows the same maximum again. | [`excluding retained connections removes occurrences and restoration permits a genuine calculation`](../../web/tests/exclusions.spec.ts) |
+| Exclusion removes duplicates. Undo restores those occurrences without losing later edits. | [`excluding a connection removes duplicate required occurrences and undo restores exact program without losing later edits`](../../web/tests/suggestion-exclusions.spec.ts) |
+| Filtering available choices keeps a calculation current. Committing an exclusion invalidates it. | [`committing an exclusion invalidates in-flight creation while catalog search stays presentation-only`](../../web/tests/exclusions.spec.ts) |
+
+## [Save and recover the workspace](program.md#save-and-recover-a-workspace)
+
+| Expected result | Test |
+| --- | --- |
+| Reload restores the occurrence, requirement and language. The assessment shows 0,60 without a search. | [`workspace reload preserves entries, retention, limits and locale without a search`](../../web/tests/workspace.spec.ts) |
+| A category change preserves the saved connection, rotation setting and requirement. | [`exact connection exclusions and rotation preference survive category changes`](../../web/tests/workspace.spec.ts) |
+| Both workflows preserve saved program content after adoption, removals and undo. Reload starts no calculation. | [`${path} continuation journey at ${width}px`](../../web/tests/continuation.spec.ts) |
+| The saved record contains only workspace inputs. | [`snapshot allowlist contains only bounded workspace inputs`](../../web/tests/workspace.spec.ts) |
+| A damaged record stays intact until the user explicitly replaces it with an empty workspace. | [`corrupt snapshot stays intact until explicit replacement`](../../web/tests/workspace.spec.ts) |
+| An unsupported format, unknown context or invalid element key cannot overwrite the saved plan. | [`unsupported schema and missing context never fall back or overwrite`](../../web/tests/workspace.spec.ts) |
+| A failed save preserves the old copy. Retry saves the current edits for reload. | [`quota failure preserves previous save and explicit retry saves current edits`](../../web/tests/workspace.spec.ts) |
+| If storage access fails, the user sees the error and the saved record stays intact. | [`inaccessible storage reports failure and retains its snapshot`](../../web/tests/workspace.spec.ts) |

@@ -1,7 +1,6 @@
 import {test,expect} from './search-fixture';
 import type {Page} from '@playwright/test';
 import {configureSilver,openPicker} from './picker';
-import {mkdir} from 'node:fs/promises';
 
 async function workspace(page:Page){return page.evaluate(()=>JSON.parse(localStorage.getItem('skating-c2-workspace')!));}
 async function start(page:Page){await page.goto('/');await page.getByLabel('Language').selectOption('en');await configureSilver(page);}
@@ -68,25 +67,24 @@ test('excluding a connection removes duplicate required occurrences and undo res
 for(const width of [1280,390,320])test(`readable complete cards, comparison and exclusions at ${width}px`,async({page})=>{
  test.setTimeout(90000);await page.setViewportSize({width,height:width===1280?800:844});await start(page);
  await page.getByTestId('discover-programs').click();await expect(page.locator('.planning-search')).toContainText('All optimal compositions collected.',{timeout:45000});
- await mkdir('../docs/evidence/167',{recursive:true});
  const first=cards(page).locator('.search-results>li').first();
- await first.scrollIntoViewIfNeeded();await page.screenshot({path:`../docs/evidence/167/cards-${width}.png`,fullPage:false});
+ await first.scrollIntoViewIfNeeded();await page.screenshot({path:test.info().outputPath(`cards-${width}.png`),fullPage:false});
  const sequence=await connection(page,'1Lz+1A+1A+SEQ');await sequence.scrollIntoViewIfNeeded();
  await expect(sequence).toBeInViewport();const box=(await sequence.boundingBox())!;expect(box.height).toBeGreaterThanOrEqual(44);expect(box.width).toBeGreaterThanOrEqual(44);
  if(width<1100)expect(box.y+box.height).toBeLessThan((await page.getByRole('navigation',{name:'Planning areas'}).boundingBox())!.y);
- await sequence.focus();await page.keyboard.press('Tab');await page.keyboard.press('Shift+Tab');await expect(sequence).toHaveCSS('outline-style','solid');await page.screenshot({path:`../docs/evidence/167/sequence-${width}.png`});
+ await sequence.focus();await page.keyboard.press('Tab');await page.keyboard.press('Shift+Tab');await expect(sequence).toHaveCSS('outline-style','solid');await page.screenshot({path:test.info().outputPath(`sequence-${width}.png`)});
  await page.keyboard.press('Enter');await expect(sequence).toHaveCount(0);
  const excluded=cards(page).getByRole('button',{name:'Excluded 1Lz+1A+1A+SEQ',exact:true}).first();await expect(excluded).toBeFocused();
  await expect(excluded).toHaveAttribute('aria-disabled','true');
- await page.getByTestId('undo-exclusion').scrollIntoViewIfNeeded();await page.screenshot({path:`../docs/evidence/167/undo-${width}.png`});
+ await page.getByTestId('undo-exclusion').scrollIntoViewIfNeeded();await page.screenshot({path:test.info().outputPath(`undo-${width}.png`)});
  await page.getByTestId('undo-exclusion').click();await expect(page.getByTestId('exclusion-feedback')).toBeFocused();
  await (await connection(page,'1Lz+1A+1A+SEQ')).click();
  await (await connection(page,'1Lz+1Lo')).click();
  await page.getByTestId('undo-exclusion').click();expect((await workspace(page)).excludedConnections).toHaveLength(1);
  const checkbox=cards(page).getByRole('checkbox').first();await checkbox.check();
- await page.getByTestId('open-comparison').click();const comparison=page.getByTestId('program-comparison');await comparison.scrollIntoViewIfNeeded();await page.screenshot({path:`../docs/evidence/167/comparison-${width}.png`});
+ await page.getByTestId('open-comparison').click();const comparison=page.getByTestId('program-comparison');await comparison.scrollIntoViewIfNeeded();await page.screenshot({path:test.info().outputPath(`comparison-${width}.png`)});
  await page.getByTestId('panel-exclusions').click();await expect(page.getByTestId('connection-exclusions')).toContainText('solo jumps and longer connections');
- await page.screenshot({path:`../docs/evidence/167/exclusions-${width}.png`});
+ await page.screenshot({path:test.info().outputPath(`exclusions-${width}.png`)});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  for(const locale of ['de','ru','en']){await page.getByLabel('Language').selectOption(locale);await expect(page.getByTestId('exclusion-feedback')).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
  await page.getByLabel('Category').selectOption({label:'Adult Bronze'});await expect(page.getByTestId('connection-exclusions').locator('[data-restore]')).toHaveCount(1);

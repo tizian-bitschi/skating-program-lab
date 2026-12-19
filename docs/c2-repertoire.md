@@ -26,8 +26,9 @@ choreography and planned Waltz. Metadata includes category availability even
 when an individual form cannot be selected. Core selection decides eligibility
 and personal maxima; planned Waltz is resolved through core manual assessment.
 The `core_limits` adapter is shared with subsequent assessment/search work.
-Exact element keys are service-owned and versioned. UI settings persist in page
-memory across category switches; there is no durable workspace storage yet.
+The service supplies versioned element keys. Settings persist across category
+changes. The [local workspace](guide/program.md#save-and-recover-a-workspace)
+also keeps these settings after a reload.
 
 The navbar, repertoire controls, empty program and empty suggestion regions
 follow the selected C2 workspace structure. German, English and Russian are
@@ -58,9 +59,9 @@ optimization, save or recovery outcome is simulated.
 These are Chromium desktop/emulated viewport checks, not physical-phone tests.
 Native-language domain review, screen-reader walkthrough, touch hardware,
 contrast measurement, three cold-start timing runs remain part of combined acceptance. No whole WCAG or performance
-claim follows from these checks. The independent registered policy is verified through HTTP and the unchanged browser build using the explicit test-service example described below. Manual entry,
-search, alternatives, exclusions, storage and recovery belong to subsequent
-#154 slices. No library code, CI or security configuration changed.
+claim follows from these checks. The independent registered policy is verified through HTTP and the unchanged browser build using the explicit test-service example described below.
+Later releases added [manual entry, search, alternatives, exclusions, storage and recovery](guide/README.md).
+No library code, CI or security configuration changed in #155.
 
 
 ## Registered-policy browser fixture followup
