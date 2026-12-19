@@ -1,0 +1,142 @@
+import {navigate} from './picker';
+import {test,expect} from './search-fixture';
+import {openPicker,setEnabled} from './picker';
+
+test('Bronze shortlist shows the different whole jumps before adoption',async({page})=>{
+ await page.goto('/');
+ await page.getByLabel('Language').selectOption('en');
+ for(const code of ['CCSp1','CLSp1','ChSq1']){
+  await openPicker(page);
+  await page.getByTestId('element-query').fill(code);
+  await page.getByTestId('add-'+code).click();
+ }
+ for(const kind of ['T','S','Lz','W'])await setEnabled(page,kind,false);
+ await navigate(page,'suggestions');await page.getByTestId('calculate').click();
+ const cards=page.locator('.planning-search>.result-browser [data-result-id]');
+ await expect(cards).toHaveCount(3,{timeout:20000});
+ const rows=cards.locator('summary');
+ await expect(rows).toHaveCount(3);
+ await expect(cards.getByRole('checkbox')).toHaveCount(3);
+ await expect(rows.filter({hasText:'1F+1Lo'})).toHaveCount(1);
+ await expect(rows.filter({hasText:'CCSp1'})).toHaveCount(0);
+ await page.getByTestId('more-filters').locator('summary').click();
+ await page.getByTestId('filter-spin').fill(' csp1 ');
+ await expect(cards).toHaveCount(0);
+ await page.getByTestId('filter-spin').fill(' ccsp1 ');
+ await expect(cards).toHaveCount(3);
+ await page.getByTestId('filter-no-connections').check();
+ await expect(cards).toHaveCount(1);
+ await expect(rows).toContainText('Jumps: 4 · Connections: 0');
+ await page.getByTestId('filter-avoid').fill('Lz, 1A');
+ await expect(cards).toHaveCount(1);
+ await page.getByTestId('filter-avoid').fill('Lz, 1F');
+ await expect(cards).toHaveCount(0);
+ await page.getByTestId('filter-avoid').fill(' f ');
+ await expect(cards).toHaveCount(0);
+ await expect(page.getByText('No matching programs.')).toBeVisible();
+ await page.getByTestId('filter-reset').click();
+ await expect(cards).toHaveCount(3);
+ await page.getByTestId('filter-nearest').check();
+ await expect(rows.first()).toContainText('Connections: 1');
+ await page.getByTestId('filter-reset').click();
+ await cards.first().getByRole('checkbox').check();
+ await expect(page.getByTestId('open-comparison')).toHaveCount(0);
+ await cards.last().getByRole('checkbox').check();
+ await expect(page.getByRole('button',{name:'Deselect program 1',exact:true})).toHaveCount(0);
+ await page.getByTestId('result-filter').fill('1F');
+ await page.getByRole('button',{name:'Deselect program 1',exact:true}).click();
+ await page.getByTestId('result-filter').clear();
+ await expect(cards.first().getByRole('checkbox')).not.toBeChecked();
+ await expect(cards.last().getByRole('checkbox')).toBeChecked();
+ await cards.first().getByRole('checkbox').check();
+ await page.setViewportSize({width:390,height:844});
+ await navigate(page,'suggestions');
+ await page.getByTestId('open-comparison').click();
+ const reference=page.getByTestId('comparison-reference');
+ await expect(reference).toContainText('8.30 BV');
+ await expect(reference).toContainText('+2.00');
+ await expect(reference).toContainText('CCSp1 · CLSp1 · ChSq1');
+ const retained=page.getByTestId('comparison-retained');
+ const shared=page.getByTestId('comparison-shared');
+ await expect(retained.locator('summary')).toHaveText('Required · All');
+ await expect(retained.locator('p')).toBeHidden();
+ await expect(shared.locator('p')).toBeHidden();
+ await retained.locator('summary').click();
+ await shared.locator('summary').click();
+ for(const code of ['CCSp1','CLSp1','ChSq1']){
+  await expect(retained.locator('p')).toContainText(code);
+  await expect(shared.locator('p')).toContainText(code);
+ }
+ const strip=page.getByTestId('program-comparison').getByTestId('result-details').locator('summary');
+ await expect(strip.locator('strong')).toHaveText(['Program 1','Program 3']);
+ await expect(strip.locator('.codes')).toHaveText([/1(F|Lo)/,/1(F|Lo)/]);
+ await expect(strip.first()).not.toContainText('CCSp1');
+ await expect(strip.first()).not.toContainText('ChSq1');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test('filter includes jump parts across pages and preserves program numbers and selection',async({page})=>{
+ let requestId='',revision=0;
+ await page.route('**/api/v1/searches',route=>{
+  ({requestId,revision}=route.request().postDataJSON());
+  return route.fulfill({status:202,json:{id:'filter',accessToken:'fixture',requestId,revision}});
+ });
+ await page.route('**/api/v1/searches/filter',route=>route.fulfill({json:{}}));
+ await page.route('**/api/v1/searches/filter/updates?*',route=>route.fulfill({json:{
+  id:'filter',requestId,revision,status:'completed',phase:'terminal',confirmedCount:23,cursor:23,maximumBaseHundredths:100,
+  results:Array.from({length:23},(_,index)=>({
+   id:String(index),entries:[{elementKey:String(index),code:index===22?'1Lz+1Lo':'1T',requiredId:null}],
+   assessment:{totalHundredths:100,elements:[{creditedHundredths:100,parts:[]}]}
+  }))
+ }}));
+ await page.goto('/');
+ await page.getByLabel('Language').selectOption('en');
+ const calculate=page.getByTestId('calculate'),filter=page.getByTestId('result-filter');
+ await navigate(page,'suggestions');await calculate.click();
+ const cards=page.locator('.planning-search>.result-browser [data-result-id]');
+ await cards.first().getByRole('checkbox').check();
+ await filter.fill(' 1lO ');
+ await expect(cards).toHaveCount(1);
+ await expect(cards.locator('summary strong')).toHaveText('Program 23');
+ await cards.getByRole('checkbox').check();
+ await page.getByTestId('open-comparison').click();
+ await expect(page.locator('[data-testid=program-comparison] summary strong')).toHaveText(['Program 1','Program 23']);
+ await page.getByTestId('close-comparison').click();
+ await expect(filter).toHaveValue(' 1lO ');
+ await navigate(page,'suggestions');await calculate.click();
+ await expect(filter).toHaveValue('');
+ await expect(cards).toHaveCount(20);
+});
+
+test('restart clears an infeasible verdict while the next identity request is pending',async({page})=>{
+ await page.goto('/');
+ await page.getByLabel('Language').selectOption('en');
+ for(let i=0;i<2;i++){
+  await openPicker(page);
+  await page.getByTestId('element-query').fill('SSp1');
+  await page.getByTestId('add-SSp1').click();
+ }
+ const calculate=page.getByTestId('calculate'),status=page.locator('.planning-search>[role=status]').first();
+ await navigate(page,'suggestions');await calculate.click();
+ await expect(status).toContainText('No compliant program exists',{timeout:20000});
+ await page.route('**/api/v1/searches/identity',()=>{});
+ await navigate(page,'suggestions');await calculate.click();
+ await expect(status).toContainText('Proving the maximum');
+ await expect(status).not.toContainText('No compliant program exists');
+});
+
+test('stale suggestions show one warning and acknowledge an update before it returns',async({page})=>{
+ await page.goto('/');
+ await page.getByLabel('Language').selectOption('en');
+ const calculate=page.getByTestId('calculate');
+ await navigate(page,'suggestions');await calculate.click();
+ await expect(page.locator('.planning-search')).toContainText('All highest-value variants found.',{timeout:20000});
+ await setEnabled(page,'T',false);
+ await navigate(page,'suggestions');
+ await expect(page.getByTestId('search-stale')).toBeVisible();
+ await expect(page.locator('.planning-search').getByText(/Outdated/)).toHaveCount(1);
+ await page.route('**/api/v1/searches/identity',()=>{});
+ await navigate(page,'suggestions');await calculate.click();
+ await expect(page.getByText('Proving the maximum…',{exact:true})).toBeVisible();
+ await expect(page.getByTestId('adopt-result').first()).toBeDisabled();
+});

@@ -1,3 +1,5 @@
+import {navigate} from './picker';
+import { openAbility, entryAction, editProgram } from './picker';
 import type { Page } from '@playwright/test';
 import { openPicker, setEnabled } from './picker';
 import { expect, test } from './search-fixture';
@@ -16,21 +18,21 @@ test.beforeEach(async ({ page }) => {
   await page.getByLabel('Language').selectOption('en');
   await page.getByLabel('Category').selectOption({ label: 'Adult Bronze' });
   for (const kind of ['T', 'S', 'Lz', 'W']) await setEnabled(page, kind, false);
-  await expect(suggestions(page)).toContainText('No proved program yet.');
+  await navigate(page,'suggestions');await expect(suggestions(page)).toHaveText('Find highest base value');
 });
 
 // Communication 2786. Two different change-foot spins at 2.40 each,
 // ChSq1 at 3.50 and four jumps at 0.50 give 10.30.
 async function calculateMaximum(page: Page) {
-  await page.getByTestId('calculate').click();
-  await expect(suggestions(page)).toContainText('All optimal compositions collected.', { timeout: 20000 });
+  await navigate(page,'suggestions');await page.getByTestId('calculate').click();
+  await expect(suggestions(page)).toContainText('All highest-value variants found.', { timeout: 20000 });
   await expect(page.getByTestId('search-maximum')).toContainText('10.30');
   await expect(page.getByTestId('adopt-result').first()).toBeEnabled();
 }
 
 test('three required Bronze spins have no solution until the duplicate requirements are released', async ({ page }) => {
   for (const code of ['CCSp1', 'CCSp1', 'CCSp1']) await add(page, code);
-  await page.getByTestId('complete-program').click();
+  await entryAction(page,'complete-program').click();
   await expect(suggestions(page)).toContainText(impossible, { timeout: 15000 });
   await expect(suggestions(page).getByRole('alert')).toHaveCount(0);
   await expect(page.getByTestId('search-maximum')).toHaveCount(0);
@@ -38,15 +40,19 @@ test('three required Bronze spins have no solution until the duplicate requireme
 
   const rows = page.getByTestId('program-entry');
   const retained = await rows.first().getAttribute('data-entry-id');
+  await editProgram(page);
   for (const index of [1, 2]) await rows.nth(index).getByRole('checkbox').uncheck();
   await calculateMaximum(page);
+  await page.getByTestId('result-details').first().locator('summary').click();
   await page.getByTestId('adopt-result').first().click();
-  await expect(rows.getByText('CCSp1', { exact: true })).toHaveCount(1);
+  await expect(rows.locator('code').filter({hasText:/^CCSp1$/})).toHaveCount(1);
+  await editProgram(page);
   await expect(page.locator(`[data-entry-id="${retained}"]`).getByRole('checkbox')).toBeChecked();
   await expect(page.getByTestId('assessment')).toContainText('Construction complies');
 });
 
 test('a rotation conflict identifies the required connection and permits correction', async ({ page }) => {
+  await openAbility(page);
   await page.getByText('More options', { exact: true }).click();
   const mixed = page.getByRole('switch');
   await mixed.check();
@@ -57,27 +63,30 @@ test('a rotation conflict identifies the required connection and permits correct
     await builder.getByRole('button', { name: 'Next part: ' + code, exact: true }).click();
   }
   await builder.getByRole('button', { name: 'Add connection 1Lo+1F', exact: true }).click();
-  await mixed.uncheck();
+  await openAbility(page);await mixed.uncheck();
   await expect(page.getByTestId('assessment')).toContainText('Personal conflicts');
-  await page.getByTestId('calculate').click();
+  await navigate(page,'suggestions');await page.getByTestId('calculate').click();
   const area = suggestions(page);
   await expect(area.getByRole('alert')).toContainText('Check the retained elements and planning restrictions.');
   await expect(area).toContainText('Retained: 1Lo+1F');
   await expect(area).not.toContainText(impossible);
   await expect(page.getByTestId('adopt-result')).toHaveCount(0);
-  await mixed.check();
+  await openAbility(page);await mixed.check();
   await calculateMaximum(page);
   await expect(area.getByRole('alert')).toHaveCount(0);
-  await expect(area.getByText('1Lo+1F', { exact: true })).toBeVisible();
+  await area.getByTestId('result-details').first().locator('summary').click();
+  await expect(area.locator('details[open] ol').getByText('1Lo+1F', { exact: true })).toBeVisible();
 });
 
 test('a compared program preserves element values and requirements through adoption', async ({ page }) => {
   for (const code of ['CCSp1', 'CLSp1', 'ChSq1', '1F']) await add(page, code);
+  await editProgram(page);
   await page.getByRole('button', { name: 'Remove', exact: true }).last().click();
   await calculateMaximum(page);
   const cards = suggestions(page).locator('[data-result-id]');
   const card = cards.filter({ has: page.getByText('1F+1Lo', { exact: true }) });
-  await expect(card).toContainText('Credited BV: 10.30');
+  await expect(page.getByTestId('search-maximum')).toContainText('10.30');
+  await card.locator('summary').click();
   for (const [code, value, origin] of [
     ['CCSp1', '2.40', 'Retained'], ['CLSp1', '2.40', 'Retained'], ['ChSq1', '3.50', 'Retained'],
     ['1F+1Lo', '1.00', 'Added'], ['1F', '0.50', 'Added'], ['1Lo', '0.50', 'Added'],
@@ -88,20 +97,22 @@ test('a compared program preserves element values and requirements through adopt
   }
   const order = await card.locator('code').allTextContents();
   await card.getByRole('checkbox').check();
+  await cards.getByRole('checkbox',{checked:false}).first().check();
   await page.getByTestId('open-comparison').click();
-  const comparison = page.getByTestId('program-comparison');
+  const comparison = page.getByTestId('program-comparison').locator('[data-result-id]').filter({has:page.getByText('1F+1Lo',{exact:true})});
   await comparison.locator('summary').click();
   await expect(comparison.locator('details code')).toHaveText(order);
   await comparison.getByTestId('adopt-comparison').click();
   await expect(page.getByTestId('program-entry').locator('code')).toHaveText(order);
   await expect(page.getByTestId('assessment')).toContainText('10.30');
-  await page.getByLabel('Program is fully described').uncheck();
+  await page.getByLabel('Check as a complete program').uncheck();
+  await editProgram(page);
   await page.getByRole('button', { name: 'Remove', exact: true }).nth(order.indexOf('1F')).click();
   await expect(page.getByTestId('assessment')).toContainText('9.80');
   await expect(comparison.getByTestId('adopt-comparison')).toBeEnabled();
   await page.getByLabel('Category').selectOption({ label: 'Adult Silver' });
   await expect(comparison.getByTestId('adopt-comparison')).toBeDisabled();
-  await expect(page.getByTestId('search-maximum')).toContainText('Outdated');
+  await navigate(page,'suggestions');await expect(page.getByTestId('search-maximum')).toContainText('Outdated');
 });
 
 test('service errors explain why a new calculation is necessary and preserve the plan', async ({ page }) => {
@@ -115,7 +126,7 @@ test('service errors explain why a new calculation is necessary and preserve the
     [500, 'internal_failure', 'The program could not be verified.'],
   ] as const) {
     await page.route('**/api/v1/searches', route => route.fulfill({ status, json: { code } }), { times: 1 });
-    await page.getByTestId('calculate').click();
+    await navigate(page,'suggestions');await page.getByTestId('calculate').click();
     await expect(area.getByRole('alert')).toContainText(message);
     await expect(area).not.toContainText(impossible);
     await expect(page.getByTestId('adopt-result')).toHaveCount(0);
@@ -141,13 +152,14 @@ test('a rejected command keeps the confirmed program and permits a fresh calcula
   });
   await page.route('**/api/v1/searches/*/pause', route =>
     route.fulfill({ status: 409, json: { code: 'invalid_transition' } }), { times: 1 });
-  await page.getByTestId('calculate').click();
+  await navigate(page,'suggestions');await page.getByTestId('calculate').click();
   const area = suggestions(page);
   await expect(area).toContainText('Maximum proved. Collecting alternatives', { timeout: 20000 });
   await expect(area).toContainText('Total unknown until collection finishes.');
   await page.getByTestId('collection-control').click();
   await expect(area.getByRole('alert')).toContainText('This action is unavailable');
   await expect(page.getByTestId('collection-control')).toHaveCount(0);
+  await page.getByTestId('result-details').first().locator('summary').click();
   await page.getByTestId('adopt-result').first().click();
   await expect(page.getByTestId('assessment')).toContainText('10.30');
   await page.unroute(updates);

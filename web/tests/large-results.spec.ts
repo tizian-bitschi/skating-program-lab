@@ -1,3 +1,4 @@
+import {navigate} from './picker';
 import {test,expect} from '@playwright/test';
 import {writeFile} from 'node:fs/promises';
 
@@ -25,7 +26,7 @@ test('synthetic 10000 HTTP records append without moving focus or losing selecti
  await page.route('**/api/v1/searches/synthetic-presentation',route=>route.fulfill({json:{}}));
  const cdp=await page.context().newCDPSession(page),memory:{count:number;cycle:number;usedSize:number}[]=[];
  async function sample(count:number,cycle=0){await cdp.send('HeapProfiler.collectGarbage');const heap=await cdp.send('Runtime.getHeapUsage');memory.push({count,cycle,usedSize:heap.usedSize});}
- await page.goto('/');await page.getByLabel('Language').selectOption('en');await sample(0);await page.getByTestId('calculate').click();
+ await page.goto('/');await page.getByLabel('Language').selectOption('en');await sample(0);await navigate(page,'suggestions');await page.getByTestId('calculate').click();
  const list=page.locator('.planning-search>.result-browser');
  await expect(list.locator('.search-results>li')).toHaveCount(20);
  const checkbox=list.getByRole('checkbox').first();await checkbox.check();await checkbox.focus();
@@ -43,7 +44,7 @@ test('synthetic 10000 HTTP records append without moving focus or losing selecti
  await page.getByTestId('open-comparison').click();await expect(page.getByTestId('program-comparison')).toContainText('SYNTHETIC 1');await expect(page.getByTestId('program-comparison')).toContainText('SYNTHETIC 10000');
  await page.getByTestId('close-comparison').click();await list.getByRole('spinbutton',{name:'Page'}).fill('1');await list.getByRole('spinbutton',{name:'Page'}).press('Enter');await expect(list.getByRole('checkbox').first()).toBeChecked();
  const batches=await page.evaluate(()=>(window as unknown as {syntheticMetrics:{batches:number[]}}).syntheticMetrics.batches);expect(batches.length).toBeGreaterThan(0);console.log(`synthetic batch presentation ms: ${JSON.stringify(batches)}`);expect(Math.max(...batches)).toBeLessThanOrEqual(200);
- for(let cycle=1;cycle<=3;cycle++){await page.reload();await expect(page.getByTestId('calculate')).toBeEnabled();await sample(0,cycle);delivered=0;await page.getByTestId('calculate').click();await expect.poll(()=>delivered).toBe(10000);await expect(list.locator('.result-pages')).toContainText('10000');await sample(10000,cycle);}
+ for(let cycle=1;cycle<=3;cycle++){await page.reload();await expect(page.getByTestId('calculate')).toBeEnabled();await sample(0,cycle);delivered=0;await navigate(page,'suggestions');await page.getByTestId('calculate').click();await expect.poll(()=>delivered).toBe(10000);await expect(list.locator('.result-pages')).toContainText('10000');await sample(10000,cycle);}
  await page.reload();await expect(page.getByTestId('calculate')).toBeEnabled();await sample(0,4);
  const observation=JSON.stringify({runtime:await page.evaluate(()=>navigator.userAgent),batches,memory,scope:'Clearly synthetic UI/HTTP data; CDP heap after explicit GC; no universal memory bound or leak claim'},null,2);
  await writeFile(testInfo.outputPath('synthetic-resource-observations.json'),observation);

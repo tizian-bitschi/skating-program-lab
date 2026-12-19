@@ -36,7 +36,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Feature and boundary | Instructions | Verification |
 | --- | --- | --- |
 | Six categories, versioned rules, table, source links, three languages | [Start and inspect a plan](program.md) | [Choose a profile and use the workspace](program-tests.md#choose-a-profile-and-use-the-workspace) |
-| Four areas, phone navigation, keyboard controls, two entry paths | [Workspace](program.md) | [Choose a profile and use the workspace](program-tests.md#choose-a-profile-and-use-the-workspace) |
+| Side menu, phone navigation and the More menu, keyboard controls, two entry paths | [Workspace](program.md) | [Choose a profile and use the workspace](program-tests.md#choose-a-profile-and-use-the-workspace) |
 | Jump, spin, step, Waltz and choreography limits, removal and undo | [Ability](program.md#adjust-ability) | [Set personal limits](program-tests.md#set-personal-limits) |
 | Element lookup, duplicates, requirements, order, draft, complete plan, credited values and findings | [Editor](program.md#edit-the-plan) | [Enter and assess a program](program-tests.md#enter-and-assess-a-program) |
 | Rotation direction, combinations, sequences, Euler and exact exclusions | [Connections](program.md#connect-jumps) | [Connect jumps and exclude exact connections](program-tests.md#connect-jumps-and-exclude-exact-connections) |
@@ -46,6 +46,13 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Exclusion from results, outdated values and recalculation | [Update suggestions](suggestions.md#exclude-a-connection-and-calculate-again) | [Exclusion and recalculation](suggestion-tests.md#exclusion-and-recalculation) |
 | Replacement, required occurrences and adoption undo | [Adoption](suggestions.md#use-a-program-and-undo-the-change) | [Adoption and undo](suggestion-tests.md#adoption-and-undo) |
 | Local save, reload, invalid data and recovery | [Workspace recovery](program.md#save-and-recover-a-workspace) | [Save and recover the workspace](program-tests.md#save-and-recover-the-workspace) |
+| Two starting points, group controls, limits and browser history | [Workspace](program.md) | [Workspace tests](program-tests.md#workspace-controls) |
+| Continuous entry, reading and editing, retention summary, guided corrections and draft check | [Editor](program.md#edit-the-plan) | [Editor tests](program-tests.md#workspace-controls) |
+| Differences by row, code filter, selection, comparison history, single warning and restart | [Compare programs](suggestions.md#compare-the-alternatives) | [Result tests](suggestion-tests.md#result-controls) |
+| Saved programs, versions, favorites, variants, trash and library recovery | [Save programs](program-library.md) | [Program library and history](program-tests.md#program-library-and-history) |
+| Undo and redo, keyboard shortcuts, print view and text export | [Undo and training](program-library.md#undo-and-redo) | [Program library and history](program-tests.md#program-library-and-history) |
+| Catalog modes, pasted connections, row replacement, level and drag controls | [Edit a program](program.md#edit-the-plan) | [Program library and history](program-tests.md#program-library-and-history) |
+| Jump and spin filters, distance from the current plan, BV difference and saved proposals | [Compare programs](suggestions.md#compare-the-alternatives) | [Result controls](suggestion-tests.md#result-controls) |
 
 ## Other interfaces
 
@@ -59,17 +66,46 @@ The [solver comparison](../solver-comparison.md) and [benchmarks](../senior-gran
 
 ## Screenshots
 
-The five English images below show the local application in Chrome 158 at 1060 × 1200 CSS pixels.
-Each image shows the relevant control or area. Use the [Bronze instructions](program.md#check-a-bronze-program)
-and the [Gold connection example](program.md#connect-jumps) to reproduce them.
+These 34 images show the English application in Chrome 158.
+The desktop viewport was 1440 × 1000 CSS pixels. The ability and full program images show the full page.
+The phone viewport was 390 × 844 CSS pixels.
 
 | Screen | What to check |
 | --- | --- |
-| [Element picker](images/picker.png) | Search by name and check the table value. |
+| [Desktop workspace](images/start.png) | Enter a program or set limits before a search. |
+| [Phone workspace](images/mobile.png) | Both tasks and the main navigation. |
+| [More](images/menu.png) | Training, ability, exclusions and sources. |
+| [Library](images/library.png) | Saved programs, copies and version controls. |
+| [Jumps](images/jumps.png) | Group settings and jump limits. |
+| [Spin settings](images/spin.png) | Four groups of spins. |
+| [Ability](images/limits.png) | Limits with entries in the plan. |
+| [Element picker](images/picker.png) | Search for Lutz. |
+| [Multiple entries](images/adding.png) | Count, last code and next search. |
 | [Bronze program](images/bronze.png) | Three required entries give 5.70 BV. |
-| [Rule finding](images/findings.png) | The second sit spin increases BV but violates the rule. |
-| [Original sources](images/sources.png) | Check profile, edition and source locations. |
-| [Gold connection](images/connection.png) | Finish a pair or select a third part. |
+| [Phone program](images/phone-plan.png) | Check the values in skating order. |
+| [Edit mode](images/edit.png) | Keep, move or remove an entry. |
+| [Element controls](images/row.png) | Replace an entry or change its level. |
+| [Silver draft](images/draft.png) | Check for a missing spin and select a correction. |
+| [Duplicate spin](images/error.png) | Find the affected row. |
+| [Category findings](images/findings.png) | Rule and source of a violation. |
+| [Original sources](images/sources.png) | Profile, edition and source locations. |
+| [Gold connection](images/connection.png) | Finish the pair or select a third part. |
+| [Sequence exclusion](images/phone-exclusion.png) | Restore the sequence or undo the exclusion. |
+| [Suggestions](images/results.png) | Different jumps for the same maximum. |
+| [Code filter](images/overview.png) | Restrict the list to a connection. |
+| [More filters](images/filters.png) | Jump and spin restrictions and sorting by similarity. |
+| [Phone selection](images/phone-results.png) | Select two programs. |
+| [Comparison](images/compare.png) | Current program and change in BV. |
+| [Phone comparison](images/phone-compare.png) | Read the differences before expansion. |
+| [Full program](images/detail.png) | Element values, origins and actions. |
+| [Saved variant](images/variant.png) | A separate copy of the proposed program. |
+| [Adoption](images/adoption.png) | Local save and undo. |
+| [Adopted program on a phone](images/phone-adoption.png) | Check the order and retained elements. |
+| [Outdated results](images/stale.png) | A single label applies to all results. |
+| [Paused collection](images/pause-desktop.png) | Continue or use confirmed programs. |
+| [Phone navigation](images/paused.png) | A pause stays visible in another area. |
+| [Training](images/training.png) | Program order, print and text export. |
+| [Phone training sheet](images/phone-training.png) | Program at the rink. |
 
 The archive contains 133 earlier screenshots. The number in each file name identifies the viewport width where applicable.
 The language suffixes are `de`, `en` and `ru`. Earlier screens can omit later controls.

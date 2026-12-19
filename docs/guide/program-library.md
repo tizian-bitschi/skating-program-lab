@@ -1,0 +1,80 @@
+# Save and use programs
+
+[User guide](README.md) · [Program entry](program.md) · [Suggestions](suggestions.md) · [Tests](program-tests.md#program-library-and-history)
+
+## Keep a version
+
+The browser saves the open workspace automatically. A version is a separate copy in **Library**.
+A change to the open program does not change a saved version.
+
+1. Select **Library**.
+2. For the first program, enter a **Program name**. For example, enter *Evening skate*.
+3. Select **Save version**.
+4. To save later changes, select **Save version** above the program.
+
+If you save without a name, the app supplies a name.
+An unchanged program does not need another version.
+The library shows the category, the check mode and the time of the last version.
+**Complete check** identifies the mode. Open the program to see the result.
+
+![A program, a copy and the controls for earlier versions](images/library.png)
+
+## Start or open a program
+
+Select **New program** for an empty draft with the current category, limits, rotation preference and exclusions.
+Select **Open** for the last version of a program.
+For an earlier version, expand **Edit** beside **Versions**. Select **Open version** for the applicable date and time.
+
+When you change programs, the app saves a changed draft before the switch.
+The app checks the selected version with the service before it opens the program.
+The display language stays the same. The change ends the previous search and starts a new edit history.
+Select **Save version** to keep an earlier version as the latest one after you change it.
+
+## Make a copy
+
+- To copy the last saved version, expand **Edit** and select **Duplicate**.
+- To keep the current changes separately, enter a name in **Variant**. Select **Save as variant**.
+- To save a suggestion, expand it and select **Save as variant**. The open program stays unchanged.
+
+[Saved suggestion](images/variant.png) · [Compare the alternatives](suggestions.md#compare-the-alternatives)
+
+Select the star to put a favorite first. Use **Rename** under **Edit** to change the program name.
+To remove a program and its versions, select **Move to trash**. Check the name and select **Move**.
+The open entries stay in the workspace if you remove the active program.
+To recover a program, expand **Trash** and select **Restore**.
+
+## Undo and redo
+
+Select **Undo** (Ctrl+Z) or **Redo** (Ctrl+Y or Ctrl+Shift+Z).
+On macOS, use Command instead of Ctrl.
+The buttons apply to the open workspace. They include changes to the category, limits, exclusions and program.
+An automatic removal after a limit change belongs to that change.
+The history contains up to 100 changes. A new edit clears the redo list.
+A reload or program switch clears the history.
+Use **Restore** for a program in the trash. Use the version list for saved programs.
+
+The separate **Undo adoption** button restores the previous program until the next edit.
+The text fields and the open element catalog use their own keyboard controls.
+
+## Take the plan to training
+
+1. Select **Training**. On a phone, select **More** and then **Training**.
+2. Check the name, category, program status and order.
+3. Select **Print / PDF** for the browser print dialog. Select a PDF destination if available.
+4. For a plain text copy, select **Download text**.
+
+The sheet shows the current program, including changes since the last version.
+It gives the base values for planning. It cannot give an official score.
+
+[Training sheet](images/training.png) · [Training on a phone](images/phone-training.png)
+
+## Local storage
+
+Use the same browser profile and application address for access to saved programs.
+The library stays in that browser. There is no account synchronization.
+A text or PDF export is a copy for reading. You cannot import it as a workspace.
+
+If another tab changes the library, use **Reload library** before you save again.
+If storage is full, keep the page open and check the available storage.
+If the library cannot be read, the app blocks library writes to protect the saved data.
+See [workspace recovery](program.md#save-and-recover-a-workspace) for problems with the active draft.

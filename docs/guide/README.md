@@ -23,8 +23,15 @@ See [local service settings](../c2-repertoire.md) for a different port.
 
 ## Choose a task
 
+Select the category. In **My program**, select **Add an element** to enter a plan in skating order.
+For suggestions, select **Adjust ability** and set your limits.
+The search starts only when you select **Find highest base value** or **Update suggestions**.
+See the [desktop](images/start.png) and [phone](images/mobile.png) examples.
+
 | Goal | Start here |
 | --- | --- |
+| Name a program, start a new one or keep an earlier version | [Library and versions](program-library.md) |
+| Use a program at the rink | [Training and export](program-library.md#take-the-plan-to-training) |
 | Check an existing program | [Enter a Bronze example and correct a violation](program.md) |
 | Set personal limits or allow mixed rotations | [Adjust ability](program.md#adjust-ability) |
 | Check jump counts, spin roles, levels, Waltz credit or required sequences | [Compare the six categories](categories.md) |
