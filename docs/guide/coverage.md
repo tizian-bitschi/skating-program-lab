@@ -2,6 +2,22 @@
 
 [User guide](README.md) · [Browser instructions](program.md) · [Library](library.md)
 
+## Find the test for a feature
+
+| Area | Expected results and named tests |
+| --- | --- |
+| Browser workspace | [Program entry, assessment, ability, exclusions and recovery](program-tests.md) |
+| Suggestions | [Calculation, comparison, adoption and search failures](suggestion-tests.md) |
+| Free Skating rules | [Six profiles, jump counts, spins, sequences and credit](category-tests.md) |
+| Rust library | [Selection, technical evidence, scoring, replay, search and ordered completion](library-tests.md) |
+
+Each row in these four tables gives a result that a user or caller can check.
+For a new feature, add a row with the expected result and the exact test name.
+Use the source title for a test with parameters.
+Run `python tools/check_guide_tests.py` from the repository root.
+This check detects missing test references and renamed tests.
+Review the assertions separately. A link alone cannot establish that a test detects incorrect behavior.
+
 ## Documentation review
 
 The review covers the application and library at commit `35e049b`.
@@ -19,17 +35,17 @@ Use the reports for the conditions of each test. Use the guide for the current w
 
 | Feature and boundary | Instructions | Verification |
 | --- | --- | --- |
-| Six categories, versioned rules, table, source links, three languages | [Start and inspect a plan](program.md) | [Profiles](../../web/tests/repertoire.spec.ts), [sources](../../web/tests/source-links.spec.ts) |
-| Four areas, phone navigation, keyboard controls, two entry paths | [Workspace](program.md) | [Panels](../../web/tests/panels.spec.ts), [layout](../../web/tests/layout.spec.ts) |
-| Jump, spin, step, Waltz and choreography limits, removal and undo | [Ability](program.md#adjust-ability) | [Sliders](../../web/tests/ability.spec.ts), [settings](../../web/tests/mixer.spec.ts) |
-| Element lookup, duplicates, requirements, order, draft, complete plan, credited values and findings | [Editor](program.md#edit-the-plan) | [Manual tests](../../web/tests/manual.spec.ts) |
-| Rotation direction, combinations, sequences, Euler and exact exclusions | [Connections](program.md#connect-jumps) | [Exclusion tests](../../web/tests/exclusions.spec.ts) |
-| Eligibility, repetitions, required roles, reduced values and zero credit | [Category tables](categories.md) | [Construction inventory](../specs/planning-compliance.md) |
-| Maximum proof, alternatives, pause, continue, cancel, retry and session loss | [Calculation](suggestions.md) | [Search tests](../../web/tests/search.spec.ts) |
-| Pagination, selection, common elements and differences | [Comparison](suggestions.md#compare-the-alternatives) | [Large lists](../../web/tests/large-results.spec.ts), [identity](../../web/tests/comparison-identity.spec.ts), [comparison](../../web/tests/comparison.spec.ts) |
-| Exclusion from results, outdated values and recalculation | [Update suggestions](suggestions.md#exclude-a-connection-and-calculate-again) | [Result exclusions](../../web/tests/suggestion-exclusions.spec.ts) |
-| Replacement, required occurrences and adoption undo | [Adoption](suggestions.md#use-a-program-and-undo-the-change) | [Adoption tests](../../web/tests/adoption.spec.ts) |
-| Local save, reload, invalid data and recovery | [Workspace recovery](program.md#save-and-recover-a-workspace) | [Storage](../../web/tests/workspace.spec.ts), [complete workflows](../../web/tests/continuation.spec.ts) |
+| Six categories, versioned rules, table, source links, three languages | [Start and inspect a plan](program.md) | [Choose a profile and use the workspace](program-tests.md#choose-a-profile-and-use-the-workspace) |
+| Four areas, phone navigation, keyboard controls, two entry paths | [Workspace](program.md) | [Choose a profile and use the workspace](program-tests.md#choose-a-profile-and-use-the-workspace) |
+| Jump, spin, step, Waltz and choreography limits, removal and undo | [Ability](program.md#adjust-ability) | [Set personal limits](program-tests.md#set-personal-limits) |
+| Element lookup, duplicates, requirements, order, draft, complete plan, credited values and findings | [Editor](program.md#edit-the-plan) | [Enter and assess a program](program-tests.md#enter-and-assess-a-program) |
+| Rotation direction, combinations, sequences, Euler and exact exclusions | [Connections](program.md#connect-jumps) | [Connect jumps and exclude exact connections](program-tests.md#connect-jumps-and-exclude-exact-connections) |
+| Eligibility, repetitions, required roles, reduced values and zero credit | [Category tables](categories.md) | [Profiles and base value](category-tests.md#profiles-and-base-value) |
+| Maximum proof, alternatives, pause, continue, cancel, retry and session loss | [Calculation](suggestions.md) | [Proof and collection](suggestion-tests.md#proof-and-collection) |
+| Pagination, selection, common elements and differences | [Comparison](suggestions.md#compare-the-alternatives) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
+| Exclusion from results, outdated values and recalculation | [Update suggestions](suggestions.md#exclude-a-connection-and-calculate-again) | [Exclusion and recalculation](suggestion-tests.md#exclusion-and-recalculation) |
+| Replacement, required occurrences and adoption undo | [Adoption](suggestions.md#use-a-program-and-undo-the-change) | [Adoption and undo](suggestion-tests.md#adoption-and-undo) |
+| Local save, reload, invalid data and recovery | [Workspace recovery](program.md#save-and-recover-a-workspace) | [Save and recover the workspace](program-tests.md#save-and-recover-the-workspace) |
 
 ## Other interfaces
 

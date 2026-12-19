@@ -8,10 +8,42 @@ permissions:
   contents: read
 
 jobs:
+  http:
+    runs-on: ubuntu-latest
+    env:
+      CARGO_PROFILE_TEST_OPT_LEVEL: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --manifest-path service/Cargo.toml --locked
+
+  browser:
+    runs-on: ubuntu-latest
+    env:
+      CARGO_PROFILE_DEV_OPT_LEVEL: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --prefix web
+      - run: npm run build --prefix web
+      - run: cargo build --manifest-path service/Cargo.toml --locked --bins --examples
+      - name: Test the browser with the local service and registered profile
+        working-directory: web
+        run: |
+          npx playwright install --with-deps chromium
+          export C2_BROWSER_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          npm test -- --workers=1
+
   rust:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: python3 tools/check_guide_tests.py
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy

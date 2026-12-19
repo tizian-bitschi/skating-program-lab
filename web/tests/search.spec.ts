@@ -50,7 +50,17 @@ test('semantic edits during namespace or creation waits cannot start or adopt st
 
 test('real collection pauses, continues, compares and adopts without losing focus',async({page})=>{
  test.setTimeout(90000);
- await page.goto('/');await page.getByLabel('Language').selectOption('en');await page.getByLabel('Category').selectOption('isu-adult-2026-27-silver');for(const kind of ['T','S','Lz'])await setEnabled(page,`${kind}`,false);for(const kind of ['F','Lo','A'])await setMaximum(page,`${kind}`,1);await setEnabled(page,'W',false);await page.getByTestId('calculate').click();
+ await page.goto('/');
+ await page.getByLabel('Language').selectOption('en');
+ await page.getByLabel('Category').selectOption('isu-adult-2026-27-silver');
+ // Use the larger Silver repertoire from collecting_owner_recovery in the HTTP tests.
+ // The smaller same-direction search can finish before the cancel request arrives.
+ await page.getByText('More options', { exact: true }).click();
+ await page.getByRole('switch').check();
+ for(const kind of ['T','S','Lz'])await setEnabled(page,kind,false);
+ for(const kind of ['F','Lo','A'])await setMaximum(page,kind,1);
+ await setEnabled(page,'W',false);
+ await page.getByTestId('calculate').click();
  const control=page.getByTestId('collection-control');await expect(control).toHaveText('Pause collection',{timeout:30000});await control.focus();await page.keyboard.press('Enter');await expect(control).toHaveText('Continue collection',{timeout:30000});await expect(control).toBeFocused();
  let disconnected=false;const reconnectReads:string[]=[];
  await page.route('**/api/v1/searches/*/updates?*',async route=>{reconnectReads.push(route.request().url());if(!disconnected){disconnected=true;await route.abort('failed');}else await route.continue();});

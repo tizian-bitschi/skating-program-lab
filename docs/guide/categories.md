@@ -1,6 +1,6 @@
 # Free Skating category rules for 2026/27
 
-[User guide](README.md) · [Manual entry](program.md) · [Suggestions](suggestions.md)
+[User guide](README.md) · [Manual entry](program.md) · [Suggestions](suggestions.md) · [Feature tests](category-tests.md)
 
 Select the category before you select elements. The planner checks the technical content of a singles program.
 It assumes that the skater meets the recognition conditions for each selected code.

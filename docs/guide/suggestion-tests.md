@@ -1,0 +1,68 @@
+# Tests for suggestions
+
+[Feature inventory](coverage.md) · [Find and compare programs](suggestions.md)
+
+Use the test title to find the case in the linked file. Titles with variables cover several screen widths or edits.
+Browser tests use the local service unless the row describes a simulated response.
+
+## [Calculate programs](suggestions.md#start-a-calculation)
+
+| Expected result | Test |
+| --- | --- |
+| Start without required elements or keep two required copies of the same jump. Each required copy survives adoption. | [`both planning paths preserve required occurrences and search ownership at ${width}px`](../../web/tests/panels.spec.ts) |
+| Calculation starts on request. The adopted Bronze program still has 10.30 BV after a fresh assessment. | [`explicit proof adopts a freshly assessed program and preserves retained identity`](../../web/tests/search.spec.ts) |
+| The calculation can use each built-in category and a separately registered profile. | [`proved adoption uses the six real profiles and an independently registered policy`](../../web/tests/search.spec.ts) |
+| With two Flips and two Loops, the same-direction preference gives three compositions. Mixed directions permit five at the same maximum. | [`Bronze mixed directions add two compositions at the same maximum`](../../web/tests/product-behavior.spec.ts) |
+| Results contain all expected whole-element compositions without duplicate deliveries. Each required occurrence keeps its identity. | [`every_finite_optimum_has_full_identity_provenance_and_replayable_deltas`](../../service/tests/search.rs) |
+
+## [Proof and collection](suggestions.md#read-the-calculation-status)
+
+| Expected result | Test |
+| --- | --- |
+| During proof, cancellation ends the calculation. The service rejects pause and continue. | [`collection_controls_reject_proof_and_wrong_receipt_action`](../../service/tests/search.rs) |
+| The confirmed count stops during a pause. It increases after continuation in the same session. | [`pause_continue_and_cancel_reach_the_same_collecting_owner`](../../service/tests/search.rs) |
+| Compare programs while paused. Retry interrupted controls. After cancellation, a confirmed program still passes assessment. | [`real collection pauses, continues, compares and adopts without losing focus`](../../web/tests/search.spec.ts) |
+| A rejected command ends the unavailable control. A confirmed program can still be adopted. The test simulates the collection phase and rejection with real Bronze results. | [`a rejected command keeps the confirmed program and permits a fresh calculation`](../../web/tests/suggestion-behavior.spec.ts) |
+
+## [Cards and comparison](suggestions.md#compare-the-alternatives)
+
+| Expected result | Test |
+| --- | --- |
+| Removing a Flip from the editor still permits a suggested solo Flip. The card gives the correct BV and origin for each element. Adoption from comparison keeps the chosen order. | [`a compared program preserves element values and requirements through adoption`](../../web/tests/suggestion-behavior.spec.ts) |
+| A sequence shows the direct step into the Axel. | [`real comparison differences, exclusions and localized focus at ${width}px`](../../web/tests/comparison.spec.ts) |
+| Common content uses the smallest shared occurrence count. Permutations match. Reversed connections differ. The test supplies synthetic programs. | [`whole-element multiplicity, compound order and uncapped selection`](../../web/tests/comparison-identity.spec.ts) |
+| A comparison keeps selections across pages and panel changes. Return restores the page, focus and reading position. | [`phone comparison returns to the selected result page and reading position`](../../web/tests/comparison.spec.ts) |
+| Twenty cards fit on one page. After more programs arrive, the first selection remains. The page field opens the last page. The test supplies 10,000 synthetic results. | [`synthetic 10000 HTTP records append without moving focus or losing selection`](../../web/tests/large-results.spec.ts) |
+
+## [Exclusion and recalculation](suggestions.md#exclude-a-connection-and-calculate-again)
+
+| Expected result | Test |
+| --- | --- |
+| Exclude a sequence and a pair from earlier results. Old cards cannot be adopted. After an explicit update, neither connection appears on any page. The solo and longer combination remain available. | [`collect pair and sequence exclusions from old cards and explicitly refresh the real Silver search`](../../web/tests/suggestion-exclusions.spec.ts) |
+| An exclusion from comparison removes duplicate occurrences. Undo restores them without losing later edits. | [`excluding a connection removes duplicate required occurrences and undo restores exact program without losing later edits`](../../web/tests/suggestion-exclusions.spec.ts) |
+| An exclusion stops the old calculation. A late reply cannot restore its results as current. | [`direct exclusions reject a delayed real collection response and dispose the obsolete session`](../../web/tests/suggestion-exclusions.spec.ts) |
+| Language and order changes keep the result current. An ability change prevents adoption. | [`explicit proof adopts a freshly assessed program and preserves retained identity`](../../web/tests/search.spec.ts) |
+| Changing completeness or removing an interchangeable entry keeps adoption available. Changing the category disables adoption and marks the maximum as outdated. | [`a compared program preserves element values and requirements through adoption`](../../web/tests/suggestion-behavior.spec.ts) |
+| A change to required occurrences prevents adoption. Recalculation uses the revised requirements. | [`releasing and adding requirements invalidates adoption and submits the new occurrences`](../../web/tests/adoption.spec.ts) |
+| Changing the rotation preference makes the old suggestions outdated. | [`Bronze mixed directions add two compositions at the same maximum`](../../web/tests/product-behavior.spec.ts) |
+
+## [Adoption and undo](suggestions.md#use-a-program-and-undo-the-change)
+
+| Expected result | Test |
+| --- | --- |
+| Adoption replaces interchangeable entries. Undo restores the previous draft or the previous adopted program, including duplicate requirements. | [`adopt A then B and undo preserves duplicate required occurrences at ${width}px`](../../web/tests/adoption.spec.ts) |
+| An edit to the program or a restriction ends the option to undo adoption. | [`adoption undo cannot overwrite a later ${edit} edit`](../../web/tests/adoption.spec.ts) |
+| Storage preserves the edited program after adoption and undo. Reload restores the plan without restarting the search. | [`${path} continuation journey at ${width}px`](../../web/tests/continuation.spec.ts) |
+
+## [Recovery](suggestions.md#recover-from-a-problem)
+
+| Expected result | Test |
+| --- | --- |
+| Three required Bronze spins give no solution and no maximum. Release two requirements to obtain a compliant program. | [`three required Bronze spins have no solution until the duplicate requirements are released`](../../web/tests/suggestion-behavior.spec.ts) |
+| A conflict with the rotation preference identifies the required connection. Allow mixed directions to recover. | [`a rotation conflict identifies the required connection and permits correction`](../../web/tests/suggestion-behavior.spec.ts) |
+| The service distinguishes an invalid requirement from a proved absence of solutions. | [`invalid_inputs_keep_correlation_and_are_distinct_from_infeasibility`](../../service/tests/search.rs) |
+| Busy service, unsupported profile, unavailable service and verification failure have separate messages. Simulated failures preserve the plan. A real calculation then succeeds. | [`service errors explain why a new calculation is necessary and preserve the plan`](../../web/tests/suggestion-behavior.spec.ts) |
+| Capacity limits reject new work while all owners are busy. | [`capacity_and_busy_owner_lease_are_enforced_without_a_solver_deadline`](../../service/tests/search.rs) |
+| A dropped reply during proof can be retried without a second calculation. Reload removes the maximum. | [`proof disconnection reconnects the page-held identity without another calculation`](../../web/tests/search.spec.ts) |
+| Loss of a session preserves confirmed results. Further collection needs a new calculation. | [`lost accepted creation retries its capability and expired sessions require explicit calculation`](../../web/tests/search.spec.ts) |
+| Contact during a pause renews the session. Inactivity releases capacity. The service test uses a shorter expiry interval. | [`paused_heartbeat_renews_the_lease_and_expiry_releases_the_owner`](../../service/tests/search.rs) |
