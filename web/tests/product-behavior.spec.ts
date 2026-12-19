@@ -6,6 +6,8 @@ async function add(page: Page, code: string) {
   await openPicker(page);
   await page.getByTestId('element-query').fill(code);
   await page.getByTestId('add-' + code).click();
+  // The dialog close handler restores focus before the next keyboard action.
+  await expect(page.getByTestId('open-element-picker')).toBeFocused();
 }
 
 test.beforeEach(async ({ page }) => {
@@ -61,6 +63,7 @@ test('Bronze mixed directions add two compositions at the same maximum', async (
   test.setTimeout(90000);
   await page.getByLabel('Category').selectOption({ label: 'Adult Bronze' });
   for (const code of ['CCSp1', 'CLSp1', 'ChSq1']) await add(page, code);
+  await expect(page.getByTestId('assessment')).toContainText('Credited BV: 8.30');
   for (const form of ['T', 'S', 'Lz', 'W']) await setEnabled(page, form, false);
 
   // Two Flips and two Loops, with at most one two-jump combination.
