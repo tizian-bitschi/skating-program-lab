@@ -13,6 +13,7 @@ import {connectionIdentity,connectionCode,connectionText} from './connection-tex
 import { computed,nextTick,onMounted,onUnmounted,ref,watch } from 'vue';
 import ManualEditor from './ManualEditor.vue';
 import ConnectionBuilder from './ConnectionBuilder.vue';
+import RestrictionList from './RestrictionList.vue';
 import SearchRequirements from './SearchRequirements.vue';
 import PlanningSearch from './PlanningSearch.vue';
 import { type ProgramEntry,type Form,type Profile,type Repertoire,type Limit,emptyLimits,fetchJson } from './api';
@@ -376,6 +377,7 @@ const limitSummary=computed(()=>{
  const count=activeLimits.value.length;
  return count?`${t('limits')}: ${count}`:t('none');
 });
+const longLimitSummary=computed(()=>activeLimits.value.length>2?limitSummary.value:undefined);
 const abilitySummary=computed(()=>{
  return [
   limitSummary.value,
@@ -638,21 +640,19 @@ watch([selected,limits],refresh,{deep:true});watch(locale,value=>{document.docum
    <div class="search-context" v-if="!search?.comparisonOpen">
     <button @click="reviewSetting('sources',$event)">{{ui.sources}} <strong v-if="profile">{{profileName(profile)}}</strong></button>
     <div>
-     <button id="review-ability" @click="reviewSetting('ability',$event)">{{ui.ability}} <strong v-if="activeLimits.length<=2">{{limitSummary}}</strong></button>
-     <component :is="activeLimits.length>2?'details':'div'" v-if="activeLimits.length">
-      <summary v-if="activeLimits.length>2">{{limitSummary}}</summary>
+     <button id="review-ability" @click="reviewSetting('ability',$event)">{{ui.ability}} <strong v-if="!longLimitSummary">{{limitSummary}}</strong></button>
+     <RestrictionList v-if="activeLimits.length" :summary="longLimitSummary">
       <button v-for="form in activeLimits" :key="form.id" @click="reviewSetting('ability',$event,form)">
        {{formName(locale,form.id)}} {{faderValue(form)?faderText(form):t('off').toLowerCase()}}
       </button>
-     </component>
+     </RestrictionList>
     </div>
     <button @click="reviewSetting('ability',$event,'rotation')">{{allowMixedDirections?panelLabels.both:panelLabels.same}}</button>
     <div>
      <button id="review-exclusions" @click="reviewSetting('exclusions',$event)">{{ui.exclusions}} <strong>{{excludedConnections.length}}</strong></button>
-     <component :is="excludedConnections.length>2?'details':'div'" v-if="excludedConnections.length">
-      <summary v-if="excludedConnections.length>2">{{ui.exclusions}} ({{excludedConnections.length}})</summary>
+     <RestrictionList v-if="excludedConnections.length" :summary="excludedConnections.length>2?ui.exclusions+' ('+excludedConnections.length+')':undefined">
       <button v-for="(key,i) in excludedConnections" :key="key" @click="reviewSetting('exclusions',$event,i)">{{connectionCode(key)}} {{exclusionsBuilder?.connectionName(key)}}</button>
-     </component>
+     </RestrictionList>
     </div>
     <button v-if="!entries.length" @click="reviewSetting('program',$event)">{{keepForSuggestions[locale]}} <strong>0</strong></button>
    </div>

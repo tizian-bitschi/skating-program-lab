@@ -269,6 +269,7 @@ test.describe('Suggestion requirements',()=>{
    expect(bounds.x).toBeGreaterThanOrEqual(0);
    expect(bounds.x+bounds.width).toBeLessThanOrEqual(width);
    await page.mouse.move(0,0);
+   await expect(page.getByTestId('calculate')).toBeEnabled();
    await page.screenshot({path:info.outputPath('requirements.png')});
    await restore.press('Enter');
    await expect(box).toBeChecked();
