@@ -97,7 +97,9 @@ for(const width of [1280,390,320])for(const path of ['discovery','required'] as 
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('skating-c2-workspace')!))).toEqual(saved);
  await navigate(page,'suggestions');await expect(page.getByTestId('adopt-result')).toHaveCount(0);await expect(page.getByTestId('open-comparison')).toHaveCount(0);
  for(const locale of ['en','de','ru']){
-  await page.getByLabel('Language').selectOption(locale);const calculate=page.getByTestId('calculate');await calculate.focus();await page.keyboard.press('Tab');await page.keyboard.press('Shift+Tab');await calculate.scrollIntoViewIfNeeded();
+  await page.getByLabel('Language').selectOption(locale);const calculate=page.getByTestId('calculate');
+  await expect(calculate).toBeEnabled();
+  await calculate.focus();await page.keyboard.press('Tab');await page.keyboard.press('Shift+Tab');await calculate.scrollIntoViewIfNeeded();
   await expect(page.getByTestId('calculate')).toBeVisible();await expect(calculate).toHaveCSS('outline-style','solid');
   const box=(await calculate.boundingBox())!;expect(box.height).toBeGreaterThanOrEqual(44);
   if(width<1100)expect(box.y+box.height).toBeLessThan((await page.getByTestId('panel-suggestions').boundingBox())!.y);
