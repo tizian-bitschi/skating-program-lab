@@ -22,6 +22,12 @@ test('pasting a combination uses the connection service and Back closes only the
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByTestId('program-entry').locator('code')).toHaveText('1Lz+1Lo');
   await expect(page.locator('#area-program')).toBeVisible();
+  const entry=page.getByTestId('program-entry');
+  await entry.getByRole('button').first().click();
+  await entry.getByRole('button',{name:'Replace'}).click();
+  await search.fill('1Lz+1T');
+  await page.getByRole('button',{name:'Replace 1Lz+1T',exact:true}).click();
+  await expect(entry.locator('code')).toHaveText(['1Lz+1T']);
 });
 
 test('row controls change level, replace in place, reorder and reset the empty plan', async ({page}) => {
@@ -120,7 +126,8 @@ test('reading the plan hides row actions and single entry clears only a successf
   await openPicker(page);
   await expect(query).toHaveValue('Lutz');
   const add = page.getByTestId('add-1Lz');
-  await expect(add).toHaveText('Add');
+  await expect(add).toHaveAccessibleName('Add 1Lz');
+  await expect(add).toHaveText('');
   await add.click();
   await expect(query).toBeHidden();
   await expect(query).toHaveValue('');

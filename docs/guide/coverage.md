@@ -37,6 +37,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | --- | --- | --- |
 | Six categories, versioned rules, table, source links, three languages | [Start and inspect a plan](program.md) | [Choose a profile and use the workspace](program-tests.md#choose-a-profile-and-use-the-workspace) |
 | Side menu, phone navigation and the More menu, keyboard controls, two entry paths | [Workspace](program.md) | [Choose a profile and use the workspace](program-tests.md#choose-a-profile-and-use-the-workspace) |
+| Phone icons, current page, addition and replacement of one occurrence | [Use the picker](program.md#check-a-bronze-program) | [Navigation and entry tests](program-tests.md#choose-a-profile-and-use-the-workspace) |
 | S patterns, free patterns, required steps, repeat sides and swipe | [Step generator](steps.md) | [Step patterns](program-tests.md#step-patterns) |
 | Phone practice, full tracing, pass selection and return from settings | [Practise on a phone](steps.md#practise-on-a-phone) | [Step patterns](program-tests.md#step-patterns) |
 | Full semicircles without a step, held edges and step count | [Glide on a lobe](steps.md#glide-on-a-lobe) | [Step patterns](program-tests.md#step-patterns) |
@@ -72,15 +73,16 @@ The [solver comparison](../solver-comparison.md) and [benchmarks](../senior-gran
 
 ## Screenshots
 
-These 44 images show the English application in Chrome.
-The desktop workspace and step generator views use 1280 × 800 CSS pixels.
+These 45 images show the English application in Chrome.
+The desktop workspace, Bronze program and edit mode use 1280 × 900 CSS pixels.
+The desktop step generator views use 1280 × 800 CSS pixels.
 The other desktop views use 1440 × 940 CSS pixels. The ability, full program and solo alternative images show the full page.
 The phone viewport was 390 × 844 CSS pixels.
 
 | Screen | What to check |
 | --- | --- |
 | [Desktop workspace](images/start.png) | Enter a program or set limits before a search. |
-| [Phone workspace](images/mobile.png) | Both tasks and the main navigation. |
+| [Phone workspace](images/mobile.png) | Both tasks and four icons with labels. |
 | [More](images/menu.png) | Training, step generator, ability, exclusions and sources. |
 | [Step generator](images/steps.png) | Select an S pattern and four required steps. |
 | [Glides](images/glides.png) | Hold the same edge on each semicircle. Only the two Rockers have step numbers. |
@@ -93,7 +95,8 @@ The phone viewport was 390 × 844 CSS pixels.
 | [Jumps](images/jumps.png) | Group settings and jump limits. |
 | [Spin settings](images/spin.png) | Regular spins and the choreographic spin. |
 | [Ability](images/limits.png) | Limits and available levels. |
-| [Element picker](images/picker.png) | Search for Lutz. |
+| [Element picker](images/picker.png) | Select **+** beside the Lutz. |
+| [Replacement](images/replace-element.png) | Select **Replace** beside the toe loop. |
 | [Multiple entries](images/adding.png) | Spin name, level and next search. |
 | [Bronze program](images/bronze.png) | Three required entries give 5.70 BV. |
 | [Phone program](images/phone-plan.png) | Check the values in skating order. |

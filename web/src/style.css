@@ -296,7 +296,7 @@ button:active{background:#c9e8e2}
  .panel-navigation button{padding:4px 2px;font-size:13px;min-height:52px;color:var(--muted)}
  .panel-navigation #panel-ability{margin:0}
  .panel-navigation button[aria-current]{color:#005a4c;background:#d8f4eb}
- .panel-navigation button[aria-current]:before{content:'';display:block;width:24px;height:3px;margin:-6px auto 5px;background:var(--accent)}
+ .panel-navigation button svg{display:block;margin:0 auto 2px}
  main{padding:16px 16px calc(100px + env(safe-area-inset-bottom))}
  .planning-panel{border:0;padding:0;background:transparent}
  body,:root{background:white}

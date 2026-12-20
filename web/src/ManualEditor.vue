@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ActionIcon from './ActionIcon.vue';
 import SourceReference from './SourceReference.vue';
 import {computed,ref,watch,nextTick,onMounted,onUnmounted} from 'vue';
 import ConnectionBuilder from './ConnectionBuilder.vue';
@@ -332,13 +333,13 @@ defineExpose({checkedPlan,assessment,openPicker,closePicker,pickerOpen,replaceEn
 </div>
 </section>
 <div class="program-tools">
-<button ref="pickerButton" data-testid="open-element-picker" class="manual-search" @click="openPicker">{{pickerLabels.open}}</button>
+<button ref="pickerButton" data-testid="open-element-picker" class="manual-search" @click="openPicker"><ActionIcon name="add"/><span>{{pickerLabels.open}}</span></button>
 <button v-if="entries.length" data-testid="edit-program" :aria-expanded="editing" aria-controls="planned-elements" @click="editing=!editing;selected=''">{{editing ? pickerLabels.close : tools.edit}}</button>
 </div>
-<dialog ref="picker" class="element-picker" :aria-label="pickerLabels.open" @cancel.prevent="closePicker" @keydown.esc.prevent="closePicker"><div class="picker-heading"><h2>{{replacing ? actions.swap : pickerLabels.open}}</h2><button data-testid="close-element-picker" @click="closePicker">{{pickerLabels.close}}</button></div><label class="manual-search">{{labels.search}}<input data-testid="element-query" v-model="query" type="search"></label>
+<dialog ref="picker" class="element-picker" :aria-label="replacing ? actions.swap : pickerLabels.open" @cancel.prevent="closePicker" @keydown.esc.prevent="closePicker"><div class="picker-heading"><h2>{{replacing ? actions.swap : pickerLabels.open}}</h2><button data-testid="close-element-picker" @click="closePicker">{{pickerLabels.close}}</button></div><label class="manual-search">{{labels.search}}<input data-testid="element-query" v-model="query" type="search"></label>
 <div class="modes">
 <button type="button" :aria-pressed="!connecting" @click="resetFilter">{{actions.single}}</button>
-<ConnectionBuilder ref="builder" @mode="connecting=$event" :context="context" :limits="limits" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @select="add" />
+<ConnectionBuilder ref="builder" :replacement-label="replacing ? actions.swap : undefined" @mode="connecting=$event" :context="context" :limits="limits" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @select="add" />
 </div>
 <div class="picker-tools">
   <select v-show="!connecting" :aria-label="tools.type" v-model="typeFilter">
@@ -355,7 +356,13 @@ defineExpose({checkedPlan,assessment,openPicker,closePicker,pickerOpen,replaceEn
  <span v-else-if="multi && added">{{tools.added}} · {{added}} · {{lastAdded}}</span>
 </div>
 <p role="status" v-if="!connecting && repertoire && !matches.length">{{tools.empty}}</p>
-<ul v-show="!connecting" class="element-choices" data-testid="repertoire"><li v-for="e in matches" :key="e.key"><code>{{e.code}}</code><span>{{formName(locale,e.form)}}<small v-if="e.level!=null && (e.family==='spin'||e.family==='step')">{{levelLabel(e.level)}}</small></span><span>{{number(e.baseHundredths)}}</span><button :data-testid="`add-${e.code}`" @click="add(e)" :aria-label="labels.add + ' ' + e.code">{{labels.add}}</button></li></ul>
+<ul v-show="!connecting" class="element-choices" data-testid="repertoire"><li v-for="e in matches" :key="e.key"><code>{{e.code}}</code><span>{{formName(locale,e.form)}}<small v-if="e.level!=null && (e.family==='spin'||e.family==='step')">{{levelLabel(e.level)}}</small></span><span>{{number(e.baseHundredths)}}</span>
+ <button v-if="replacing" :data-testid="`add-${e.code}`" :aria-label="actions.swap+' '+e.code" @click="add(e)">{{actions.swap}}</button>
+ <template v-else>
+  <button class="add-choice" :data-testid="`add-${e.code}`" :aria-label="labels.add+' '+e.code" @click="add(e)"><ActionIcon name="add"/></button>
+  <span role="tooltip">{{labels.add}} {{e.code}}</span>
+ </template>
+</li></ul>
 </dialog>
 <ol v-if="entries.length" id="planned-elements" class="program-list">
   <li v-for="(entry,index) in entries" :key="entry.id" data-testid="program-entry" :data-entry-id="entry.id" draggable="true"
@@ -414,7 +421,14 @@ defineExpose({checkedPlan,assessment,openPicker,closePicker,pickerOpen,replaceEn
 .picker-tools select {max-width:100%}
 .element-choices li {border-top:1px solid var(--line);overflow-wrap:anywhere}
 .element-choices li code {flex:0 0 5.5em}
-.element-choices li button {min-width:5em}
+.element-choices li {position:relative}
+.element-choices li button {min-height:44px}
+.element-choices li .add-choice {display:grid;place-items:center;min-width:44px;padding:0}
+.add-choice:focus-visible {outline-offset:-3px}
+.add-choice + [role=tooltip] {display:none;position:absolute;right:52px;padding:5px 8px;border-radius:4px;background:#122c3e;color:white;pointer-events:none}
+.add-choice:is(:hover,:focus-visible) + [role=tooltip] {display:block}
+.program-tools .manual-search span {min-width:0;flex:0 1 auto}
+.program-tools .manual-search svg {flex:none}
 .program-tools {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .program-tools .manual-search {flex:1}
 .program-tools button {min-width:0;overflow-wrap:anywhere}
@@ -442,6 +456,6 @@ defineExpose({checkedPlan,assessment,openPicker,closePicker,pickerOpen,replaceEn
   .entry-line {grid-template-columns:1.25em minmax(3.5em,22%) 1fr auto;font-size:.9rem;gap:5px}
   .entry-actions button {padding:6px}
   .element-choices li code {flex-basis:auto}
-  .element-choices li button {min-width:0}
+  .element-choices li span:first-of-type {min-width:6em}
 }
 </style>
