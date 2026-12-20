@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype #194</title>
+<style>
+body{max-width:42rem;margin:auto;padding:1rem;font:17px/1.5 system-ui;color:#162937}
+h1{font-size:1.55rem}h2{font-size:1.1rem}
+article{background:#e8f5f3;padding:1rem;border-left:4px solid teal;white-space:pre-line}
+button{padding:.65rem;margin:.2rem;border:1px solid teal;border-radius:.4rem;background:white;color:#006560;font:inherit;cursor:pointer}
+button[aria-pressed=true],button.next{background:#006560;color:white}button:disabled{opacity:.55;cursor:default}
+</style>
+<body>
+Throwaway prototype · #194
+<h1>Which whole elements stay common when you change the selection?</h1>
+<p>Compare Bronze programs. Change order, filter the list or add a third program. The credit exercise uses a simulated adjustment.</p>
+<article aria-live="polite" id="state"></article>
+<h2>Try an action</h2><div id="actions"></div>
+<h2>Walkthroughs</h2>Choose a case to start again.
+<div id="tabs"></div><p id="hint"></p><div id="steps"></div>
+<script>
+const initial=()=>({reverse:false,filter:false,third:false,adjust:false})
+function change(s,i){
+ return {...s,...[{reverse:!s.reverse},{filter:true},{filter:false},{third:true},{third:false},{adjust:true},{adjust:false}][i]}
+}
+function describe(s){
+ const names={'1S':'Salchow','1T':'Toe loop','1F':'Flip','1Lo':'Loop','1F+1Lo':'Flip + Loop','1Lo+1Lo':'Loop + Loop'}
+ const values={'1S':40,'1T':40,'1F':50,'1Lo':50,'1F+1Lo':100,'1Lo+1Lo':100,CCSp1:240,CLSp1:240,ChSq1:350}
+ const programs=['1F+1Lo 1F 1Lo 1S','1F+1Lo 1F 1Lo 1T','1Lo+1Lo 1F 1F 1S'].slice(0,s.third?3:2).map(p=>p.split(' ').concat('CCSp1','CLSp1','ChSq1'))
+ if(s.reverse)programs[1].reverse()
+ const rest=programs.map(p=>p.slice()),common=[]
+ for(const code of programs[0]){
+  if(rest.every(p=>p.includes(code))){
+   common.push(code)
+   rest.forEach(p=>p.splice(p.indexOf(code),1))
+  }
+ }
+ const bv=n=>(n/100).toFixed(2)+' BV'
+ return 'Filter · '+(s.filter?'Salchow (B hidden in results, still selected)':'All')+
+ '\nCommon elements · '+common.length+' · '+common.join('  ')+
+ programs.map((p,i)=>{
+  const credit=c=>i===1&&s.adjust&&c==='1F'?30:values[c]
+  const label=c=>names[c]+' ('+c+') '+bv(credit(c))
+  return '\n\nProgram '+'ABC'[i]+' · '+bv(p.reduce((a,c)=>a+credit(c),0))+
+   '\nDifferences · '+rest[i].map(label).join(', ')+
+   (s.adjust?'\nDifferent credit · '+label('1F'):'')+
+   '\nOrder · '+p.join('  ')
+ }).join('')
+}
+</script>
+<script>
+const labels=["Reverse B","Filter for Salchow","Clear filter","Include C","Exclude C","Adjust B Flip to 0.30 BV","Restore credit"]
+const cases=[["Two programs","Watch the six common elements when you reverse the order.",[0,1,2]],["Repeated Flip","C has two solo Flips. Count only the copies that all programs share.",[3,0,4]],["Credit","An adjustment must stay visible even when the code is common.",[5,3,6]]]
+const el=id=>document.getElementById(id)
+let current,scenario,index
+function button(parent,label,click){
+ const b=document.createElement('button')
+ b.textContent=label
+ b.onclick=click
+ el(parent).append(b)
+ return b
+}
+function run(action,guided){
+ current=change(current,action)
+ if(guided) index++
+ else scenario=null
+ render()
+}
+function start(i){
+ current=initial()
+ scenario=i
+ index=0
+ render()
+}
+function render(){
+ el('state').textContent=describe(current)
+ el('steps').replaceChildren()
+ Array.from(el('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===scenario))
+ const active=cases[scenario]
+ el('hint').textContent=active?active[1]:'Free play'
+ if(active)active[2].forEach((action,i)=>{
+  const b=button('steps',(i+1)+'. '+labels[action],()=>run(action,true))
+  b.disabled=i!==index
+  if(i===index)b.className='next'
+ })
+}
+labels.forEach((label,i)=>button('actions',label,()=>run(i,false)))
+cases.forEach(([title],i)=>button('tabs',title,()=>start(i)))
+start(0)
+</script></body></html>
