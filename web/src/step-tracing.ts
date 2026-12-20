@@ -22,10 +22,13 @@ function bow(edge:string){
 // Draw the small turn in its local frame. Both ends and their tangents
 // coincide with the surrounding circle. Positive x points towards its centre.
 const halfMark=14;
-function turnMark(step:Step,radius:number){
+function circleJoin(radius:number){
  const chord=Math.sqrt(radius*radius-halfMark*halfMark);
- const inset=radius-chord;
- const tangent=halfMark*radius/(radius+chord);
+ return {inset:radius-chord,tangent:halfMark*radius/(radius+chord)};
+}
+
+function turnMark(step:Step,radius:number){
+ const {inset,tangent}=circleJoin(radius);
  const start=`M${inset} -14`,end=`${inset} 14`;
  const enter=`0 -${tangent}`,leave=`0 ${tangent}`;
  switch(step){
@@ -38,6 +41,24 @@ function turnMark(step:Step,radius:number){
   case 'Twizzle':return `${start} Q${enter} 6 -7 Q-5 -3 0 0 Q6 4 -5 7 Q${leave} ${end}`;
   case 'Mohawk':return `${start} Q${enter} 4 2 M4 -2 Q${leave} ${end}`;
   default:throw new Error('Expected a turn on a lobe');
+ }
+}
+
+// Travel left to right in this frame. The first lobe is above the crossing.
+// Each end follows the tangent of its own arc, even for unequal free lobes.
+function axisMark(step:Step,entryRadius:number,exitRadius:number){
+ const entry=circleJoin(entryRadius),exit=circleJoin(exitRadius);
+ const start=`M${-halfMark} ${-entry.inset} C${-entry.tangent} 0`;
+ const end=`${exit.tangent} 0 ${halfMark} ${exit.inset}`;
+ switch(step){
+  case 'Rocker':
+  case 'Counter':{
+   const tip=step==='Rocker'?-9:9;
+   return `${start} -4 0 0 ${tip} C4 0 ${end}`;
+  }
+  case 'Choctaw':
+   return `${start} -8 -7 -4 -3.5 L6 5.25 M-6 5.25 L4 -3.5 C8 -7 ${end}`;
+  default:throw new Error('Expected a turn on the axis');
  }
 }
 
@@ -93,13 +114,15 @@ export function tracing(pattern:Pattern,repeat:boolean){
    break;
   }
   if(cap)curve+=arc(radius,axis+side*joinX,bottom-joinY);
-  curve+=arc(cap||radius,axis,bottom);
   if(to<edges.length){
-   // Keep the crossing tangent horizontal. The ring marks the step without
-   // bending the blade path away from the common tangent.
-   labels.push({x:axis,y:bottom,side,code:edges[to-1]+' '+codes[pattern.steps[to-1]],
-    mark:'M-3.5 0 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0',transform:`translate(${axis} ${bottom})`});
-  }
+   const next=lobe(heights[crossings[j+1]]-bottom);
+   const entryRadius=cap||radius,exitRadius=next.cap||next.radius;
+   const step=pattern.steps[to-1];
+   curve+=arc(entryRadius,axis+side*halfMark,bottom-circleJoin(entryRadius).inset);
+   curve+=` M${axis-side*halfMark} ${bottom+circleJoin(exitRadius).inset}`;
+   labels.push({x:axis,y:bottom,side,code:edges[to-1]+' '+codes[step],
+    mark:axisMark(step,entryRadius,exitRadius),transform:`translate(${axis} ${bottom}) scale(${-side} 1)`});
+  }else curve+=arc(cap||radius,axis,bottom);
  }
  const exit=edges[edges.length-1];
  const lastX=lastAxis?axis+bow(exit)*pitch:axis;
