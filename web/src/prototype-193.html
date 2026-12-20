@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Count the confirmed programs · Prototype</title>
+<style>
+body{font:17px/1.5 system-ui;color:#172734;max-width:40rem;margin:2rem auto;padding:0 1rem}
+h1,h2{line-height:1.2}small,b{color:#006454}dl{background:#edf6f3;padding:1rem}
+dt{font-weight:bold}dd{margin:0 0 .45rem}button{background:white;border:1px solid #006454;border-radius:.4rem;font:inherit;min-height:44px;padding:.45rem;margin:.2rem;color:#006454}
+button:hover,[aria-pressed=true]{color:white;background:#006454}button:disabled{background:#eee;color:#555;border-color:#ccc}
+</style>
+<small>THROWAWAY PROTOTYPE · #193</small>
+<h1>Count the confirmed programs</h1>
+<p>When can the confirmed count become a final total for a Bronze search with three maximum programs?</p>
+<dl id="panel" aria-live="polite"></dl>
+<h2>Try any action</h2><section id="free"></section>
+<h2>Walkthroughs</h2><nav></nav><p id="hint"></p><ol></ol>
+<script>
+const start = () => ({phase:'Collecting',count:1,filter:false,pending:false})
+function change(previous,action){
+  const s = structuredClone(previous)
+  switch(action){
+    case 0: // Receive next program
+      if(s.phase==='Collecting'&&s.count<3)s.count++
+      break
+    case 1: // Pause collection
+      if(s.phase==='Collecting')s.pending=true
+      break
+    case 2: // Confirm pause
+      if(s.pending){
+        s.pending=false
+        s.phase='Paused'
+      }
+      break
+    case 3: // Continue collection
+      if(s.phase==='Paused')s.phase='Collecting'
+      break
+    case 4: // Cancel calculation
+      if(['Collecting','Paused'].includes(s.phase)){
+        s.phase='Cancelled'
+        s.pending=false
+      }
+      break
+    case 5: // Confirm exhaustion
+      if(s.phase==='Collecting'&&s.count===3){
+        s.phase='Complete'
+        s.pending=false
+      }
+      break
+    case 6: // Show only program 3
+      s.filter=true
+      break
+    case 7: // Reset filters
+      s.filter=false
+      break
+  }
+  return s
+}
+</script>
+<script>
+const labels = ["Receive next program","Pause collection","Confirm pause","Continue collection","Cancel calculation","Confirm exhaustion","Show only program 3","Reset filters"]
+const tours = [["Complete","Even after three deliveries the service must confirm exhaustion.",[0,0,5]],["Pause","The service can deliver a program before it confirms pause. Check the filter after continuation.",[1,0,2,6,3,0,7,5]],["Cancel","Cancellation leaves a partial count. A late delivery has no effect.",[4,0,5]]]
+let state, tour, step
+function button(parent,label,run){
+  const el=document.createElement('button')
+  el.textContent=label
+  el.onclick=run
+  parent.append(el)
+  return el
+}
+const get=selector=>document.querySelector(selector)
+function render(){
+  const s=state
+  const fields={Maximum:'Proved · 8.30 + 2.00 = 10.30 BV',Collection:s.phase+(s.pending?' · pause requested':''),Confirmed:s.count+(s.phase==='Complete'?' total':' so far'),Filter:s.filter?'Program 3':'All programs','Visible in delivery order':s.filter?(s.count===3?'3':'No matches'):[1,2,3].slice(0,s.count).join(', ')}
+  get('dl').replaceChildren()
+  for (const [label,value] of Object.entries(fields)){
+    const dt=document.createElement('dt'),dd=document.createElement('dd')
+    dt.textContent=label
+    dd.textContent=value
+    get('dl').append(dt,dd)
+  }
+  get('nav').childNodes.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===tour)))
+  get('#hint').textContent=tour===null?'Select a walkthrough to start again.':tours[tour][1]
+  get('ol').replaceChildren()
+  if(tour!==null)tours[tour][2].forEach((a,i)=>{
+    const row=document.createElement('li')
+    get('ol').append(row)
+    button(row,(i<step?'✓ ':'')+labels[a],()=>{
+      state=change(state,a)
+      step++
+      render()
+    }).disabled=i!==step
+  })
+}
+function reset(i){
+  tour=i
+  step=0
+  state=start()
+  render()
+}
+labels.forEach((name,a)=>button(get('#free'),name,()=>{
+  tour=null
+  state=change(state,a)
+  render()
+}))
+button(get('#free'),'Reset',()=>reset(null))
+tours.forEach(([name],i)=>button(get('nav'),name,()=>reset(i)))
+reset(0)
+</script></html>
