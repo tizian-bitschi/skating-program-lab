@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Return from comparison · Prototype</title>
+<style>
+body{font:17px/1.5 system-ui;color:#172734;max-width:40rem;margin:2rem auto;padding:0 1rem}
+h1,h2{line-height:1.2}small,b{color:#006454}dl{background:#edf6f3;padding:1rem}
+dt{font-weight:bold}dd{margin:0 0 .45rem}button{background:white;border:1px solid #006454;border-radius:.4rem;font:inherit;min-height:44px;padding:.45rem;margin:.2rem;color:#006454}
+button:hover,[aria-pressed=true]{color:white;background:#006454}button:disabled{background:#eee;color:#555;border-color:#ccc}
+</style>
+<small>THROWAWAY PROTOTYPE · #191</small>
+<h1>Return from comparison</h1>
+<p>Can a comparison keep the selected program numbers, page and reading position as more results arrive?</p>
+<dl id="panel" aria-live="polite"></dl>
+<h2>Try any action</h2><section id="free"></section>
+<h2>Walkthroughs</h2><nav></nav><p id="hint"></p><ol></ol>
+<script>
+const start = () => ({count:35,selected:[],page:1,filter:false,compare:false,scroll:0,focus:'List'})
+function change(previous,action){
+  const s = structuredClone(previous)
+  switch(action){
+    case 0: // Select first on page
+      if(!s.compare){
+        const id=(s.page-1)*20+1
+        if(!s.selected.includes(id))s.selected.push(id)
+        s.focus='Program '+id
+      }
+      break
+    case 1: // Next page
+      if(!s.compare&&!s.filter&&s.page*20<s.count){
+        s.page++
+        s.scroll=0
+        s.focus='Page '+s.page
+      }
+      break
+    case 2: // Toggle filter for program 1
+      if(!s.compare){
+        s.filter=!s.filter
+        s.page=1
+        s.scroll=0
+        s.focus='Filter'
+      }
+      break
+    case 3: // Scroll down
+      if(!s.compare&&!s.filter)s.scroll+=180
+      break
+    case 4: // Compare
+      if(s.selected.length>=2){
+        s.compare=true
+        s.focus='Compare'
+      }
+      break
+    case 5: // Receive five more
+      s.count+=5
+      break
+    case 6: // Back to suggestions
+      s.compare=false
+      break
+    case 7: // Remove first selection
+      if(!s.compare)s.selected.shift()
+      break
+  }
+  return s
+}
+</script>
+<script>
+const labels = ["Select first on page","Next page","Toggle filter for program 1","Scroll down","Compare","Receive five more","Back to suggestions","Remove first selection"]
+const tours = [["Return","Compare programs 1 and 21. Check page, scroll offset and focus after return.",[0,1,0,3,4,5,6]],["Filter","The filter hides program 21. It stays selected.",[0,1,0,2,4,6,2]],["Single selection","A single program cannot open comparison.",[0,1,0,7,4]]]
+let state, tour, step
+function button(parent,label,run){
+  const el=document.createElement('button')
+  el.textContent=label
+  el.onclick=run
+  parent.append(el)
+  return el
+}
+const get=selector=>document.querySelector(selector)
+function render(){
+  const s=state
+  const fields={View:s.compare?'Comparison':'Suggestions','Delivered':s.count,'Selected programs':s.selected.join(', ')||'None','List page':s.page,'Programs on page':s.filter?'1 only':((s.page-1)*20+1)+' to '+Math.min(s.page*20,s.count),'List scroll':s.scroll+' px',Focus:s.compare?'Back to suggestions':s.focus}
+  get('dl').replaceChildren()
+  for (const [label,value] of Object.entries(fields)){
+    const dt=document.createElement('dt'),dd=document.createElement('dd')
+    dt.textContent=label
+    dd.textContent=value
+    get('dl').append(dt,dd)
+  }
+  get('nav').childNodes.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===tour)))
+  get('#hint').textContent=tour===null?'Select a walkthrough to start again.':tours[tour][1]
+  get('ol').replaceChildren()
+  if(tour!==null)tours[tour][2].forEach((a,i)=>{
+    const row=document.createElement('li')
+    get('ol').append(row)
+    button(row,(i<step?'✓ ':'')+labels[a],()=>{
+      state=change(state,a)
+      step++
+      render()
+    }).disabled=i!==step
+  })
+}
+function reset(i){
+  tour=i
+  step=0
+  state=start()
+  render()
+}
+labels.forEach((name,a)=>button(get('#free'),name,()=>{
+  tour=null
+  state=change(state,a)
+  render()
+}))
+button(get('#free'),'Reset',()=>reset(null))
+tours.forEach(([name],i)=>button(get('nav'),name,()=>reset(i)))
+reset(0)
+</script></html>
