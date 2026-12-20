@@ -131,6 +131,12 @@ The [repetition finding](images/toe-repetition.png) identifies all three rows.
 Select **Check for missing requirements**. The same finding stays in the list once.
 Replace one jump with `1S` to correct this repetition.
 
+In Senior Women, enter `2T`, `3T`, `3T`, `3T` in a new program.
+Two repetition findings apply to the last jump.
+Rows 2, 3 and 4 have the same code.
+Rows 1 to 4 have the same jump kind.
+Expand **Rule and source** for each finding to compare the references.
+
 ## Adjust ability
 
 Select the category first. A category change keeps existing rows, personal settings and exclusions.
@@ -186,6 +192,7 @@ A category change, exclusion edit or adoption clears it.
 ## Connect jumps
 
 Use **More options** in **Ability** to enable **Allow mixed rotation directions within a connection**.
+If you open a program with `1Lo+1F` and this option is off, **Personal conflicts** shows **Mixed rotation directions are off.**
 The default uses one direction within each connection. This preference does not link separate solo jumps.
 See [jump rules and Euler examples](categories.md#combinations-and-jump-sequences).
 

@@ -65,13 +65,20 @@ test('a rotation conflict identifies the required connection and permits correct
   await builder.getByRole('button', { name: 'Add connection 1Lo+1F', exact: true }).click();
   await openAbility(page);await mixed.uncheck();
   await expect(page.getByTestId('assessment')).toContainText('Personal conflicts');
+  await navigate(page,'program');
+  await page.reload();
+  for(const [lang,reason] of [['de','Verschiedene Drehrichtungen sind ausgeschaltet.'],['ru','Разные направления вращения отключены.'],['en','Mixed rotation directions are off.']] as const){
+    await page.getByLabel('Language').selectOption(lang);
+    await expect(page.getByTestId('assessment')).toContainText('1Lo+1F: '+reason);
+    await expect(page.getByTestId('assessment')).not.toContainText('rotationPreference');
+  }
   await navigate(page,'suggestions');await page.getByTestId('calculate').click();
   const area = suggestions(page);
   await expect(area.getByRole('alert')).toContainText('Check the retained elements and planning restrictions.');
   await expect(area).toContainText('Retained: 1Lo+1F');
   await expect(area).not.toContainText(impossible);
   await expect(page.getByTestId('adopt-result')).toHaveCount(0);
-  await openAbility(page);await mixed.check();
+  await openAbility(page);await page.getByText('More options', { exact: true }).click();await mixed.check();
   await calculateMaximum(page);
   await expect(area.getByRole('alert')).toHaveCount(0);
   await area.getByTestId('result-details').first().locator('summary').click();

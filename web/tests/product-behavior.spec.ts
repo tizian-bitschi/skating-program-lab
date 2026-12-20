@@ -325,7 +325,7 @@ test.describe('phone checks',()=>{
         await page.setViewportSize({width,height:width===390?844:800});
         await link.evaluate(el=>el.scrollIntoView({block:'center'}));
         expect(await result.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
-        for(const target of [source,link]){
+        for(const target of [source,link,page.getByTestId('edit-program')]){
           const box=(await target.boundingBox())!;
           expect(box.width).toBeGreaterThanOrEqual(44);
           expect(box.height).toBeGreaterThanOrEqual(44);
@@ -337,4 +337,23 @@ test.describe('phone checks',()=>{
       await source.press('Enter');
     }
   });
+});
+test('Senior keeps exact and same-kind repetitions on the same jump distinct',async({page})=>{
+  // Rule 612, pp. 70–71. The third 3T and the fourth toe loop are both row 4.
+  await page.getByLabel('Category').selectOption({label:'Senior Women'});
+  const response=page.waitForResponse(r=>r.url().endsWith('program-assessments')&&r.request().postDataJSON().entries.length===4);
+  for(const code of ['2T','3T','3T','3T'])await add(page,code);
+  const assessment=await (await response).json();
+  const repetitions=assessment.categoryFindings.filter((f:{ruleId:string})=>f.ruleId==='senior-repetition');
+  expect(repetitions).toHaveLength(2);
+  expect(repetitions[0].entryId).toBe(repetitions[1].entryId);
+  const result=page.getByTestId('assessment');
+  await expect(result.getByText('Toe loop (3T) occurs 3 times. Replace a repeated jump.')).toBeVisible();
+  await expect(result.getByText('Rows 2, 3, 4',{exact:true})).toBeVisible();
+  await expect(result.getByText('Replace one jump of this kind (Toe loop). All rotation counts contribute to this limit.')).toBeVisible();
+  await expect(result.getByText('Rows 1, 2, 3, 4',{exact:true})).toBeVisible();
+  const kind=result.getByRole('listitem').filter({hasText:'same-kind limit'});
+  await kind.getByText('Rule and source').click();
+  await expect(kind.getByRole('link')).toHaveCount(0);
+  await expect(result).toContainText('compounds, Euler and repetitions');
 });

@@ -73,7 +73,7 @@ Browser tests use the local service unless the row describes a simulated respons
 | Expected result | Test |
 | --- | --- |
 | Three required Bronze spins give no solution and no maximum. Release two requirements to obtain a compliant program. | [`three required Bronze spins have no solution until the duplicate requirements are released`](../../web/tests/suggestion-behavior.spec.ts) |
-| A conflict with the rotation preference identifies the required connection. Allow mixed directions to recover. | [`a rotation conflict identifies the required connection and permits correction`](../../web/tests/suggestion-behavior.spec.ts) |
+| After a reload, all three languages identify the required connection and explain the rotation preference. Allow mixed directions to recover. | [`a rotation conflict identifies the required connection and permits correction`](../../web/tests/suggestion-behavior.spec.ts) |
 | The service distinguishes an invalid requirement from a proved absence of solutions. | [`invalid_inputs_keep_correlation_and_are_distinct_from_infeasibility`](../../service/tests/search.rs) |
 | Busy service, unsupported profile, unavailable service and verification failure have separate messages. Simulated failures preserve the plan. A real calculation then succeeds. | [`service errors explain why a new calculation is necessary and preserve the plan`](../../web/tests/suggestion-behavior.spec.ts) |
 | Capacity limits reject new work while all owners are busy. | [`capacity_and_busy_owner_lease_are_enforced_without_a_solver_deadline`](../../service/tests/search.rs) |

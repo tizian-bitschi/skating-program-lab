@@ -22,8 +22,24 @@ export function groupFindings(plan:Assessment|undefined,locale:Locale,message:(k
   let entryIds=entryId?[entryId]:[];
   let text=message(translationKey);
   let subject:string|number|null|undefined=componentIndex;
+  // Senior uses the same rule ID and translation for two different Rule 612 citations.
+  const location=finding.source?.location;
+  const sameKind=ruleId==='isu-sports-2026-all-singles-kind-repetition' ||
+    (ruleId==='senior-repetition' && location?.endsWith('same-kind limit'));
+  const exact=ruleId==='isu-adult-2026-27-bronze-jump-repetition' ||
+    ruleId==='isu-adult-2026-27-jump-repetition' ||
+    (ruleId==='senior-repetition' && location?.includes('compounds, Euler and repetitions'));
   // The service flags excess occurrences. Include earlier matching jumps, even inside connections.
-  if(part && (ruleId==='isu-adult-2026-27-bronze-jump-repetition'||ruleId==='isu-adult-2026-27-jump-repetition')){
+  if(part && sameKind){
+   subject=part.form;
+   entryIds=plan.elements.filter(e=>e.parts.some(p=>p.form===part.form)).map(e=>e.entryId);
+   const name=formName(locale,part.form);
+   text={
+    en:'Replace one jump of this kind ('+name+'). All rotation counts contribute to this limit.',
+    de:'Tausche einen dieser Sprünge aus ('+name+'). Alle Drehzahlen zählen zusammen.',
+    ru:'Замените один прыжок этого вида ('+name+'). Учитываются все прыжки независимо от числа оборотов.'
+   }[locale];
+  }else if(part && exact){
    subject=part.code;
    const occurrences=plan.elements.flatMap(e=>e.parts.filter(p=>p.code===part.code).map(()=>e.entryId));
    entryIds=[...new Set(occurrences)];
@@ -43,7 +59,7 @@ export function groupFindings(plan:Assessment|undefined,locale:Locale,message:(k
     ru:'Этот вид вращения повторяется. Удалите одно вращение или выберите другой вид.'
    }[locale];
   }
-  groups.set(JSON.stringify([ruleId,translationKey,subject,entryIds]),{finding,entryIds,text});
+  groups.set(JSON.stringify([ruleId,translationKey,finding.source,subject,entryIds]),{finding,entryIds,text});
  }
  return [...groups.values()];
 }

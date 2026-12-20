@@ -285,6 +285,16 @@ async function undoAdoption(){
 }
 const checkedPlan=computed(()=>preview.value && typeof preview.value!=='string'?preview.value:assessment.value);
 const categoryGroups=computed(()=>groupFindings(checkedPlan.value,props.locale,message));
+function conflictText(f:Assessment['personalConflicts'][number]){
+ if(f.setting==='rotationPreference')return {
+  en:'Mixed rotation directions are off.',
+  de:'Verschiedene Drehrichtungen sind ausgeschaltet.',
+  ru:'Разные направления вращения отключены.'
+ }[props.locale];
+ const settings=Array.isArray(f.setting)?f.setting:[f.setting];
+ const names=settings.map(id=>id && formName(props.locale,id)).join(', ');
+ return [message(f.translationKey),names,f.maximum].filter(v=>v!=null && v!=='').join(' · ');
+}
 function positions(ids:string[]){
  return entries.value.flatMap((e,i)=>ids.includes(e.id)?[i+1]:[]).join(', ');
 }
@@ -322,7 +332,7 @@ defineExpose({entryName,checkedPlan,assessment,openPicker,closePicker,pickerOpen
   <template v-if="checkedPlan.personalConflicts.length">
    <h3>{{labels.personal}} ({{checkedPlan.personalConflicts.length}})</h3>
    <ul><li v-for="(f,i) in checkedPlan.personalConflicts" :key="i">
-    {{positions([f.entryId!])}} · {{entries.find(e=>e.id===f.entryId)?.code}}: {{message(f.translationKey)}} · {{Array.isArray(f.setting)?f.setting.join(", "):f.setting}} {{f.maximum??""}}
+    {{positions([f.entryId!])}} · {{entries.find(e=>e.id===f.entryId)?.code}}: {{conflictText(f)}}
    </li></ul>
   </template>
  </template>
@@ -424,7 +434,7 @@ defineExpose({entryName,checkedPlan,assessment,openPicker,closePicker,pickerOpen
 .program-tools .manual-search svg {flex:none}
 .program-tools {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .program-tools .manual-search {flex:1}
-.program-tools button {min-width:0;overflow-wrap:anywhere}
+.program-tools button {min-width:44px;overflow-wrap:anywhere}
 .program-check {margin-bottom:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 .check-options {display:flex;align-items:center;flex-wrap:wrap;column-gap:18px;font-size:.925rem}
 .program-check h3 {margin:8px 0 4px;font-size:1rem}
