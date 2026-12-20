@@ -22,6 +22,40 @@ async fn pattern(body: Value) -> (StatusCode, Value) {
 }
 
 #[tokio::test]
+async fn serpentine_places_each_step_and_closes_both_passes() {
+    let mut request = json!({"start":"LFO","length":4,"alternate":true,"serpentine":true,
+        "allowed":["ThreeTurn","Rocker","Loop","Choctaw"],"required":["ThreeTurn","Rocker","Loop","Choctaw"]});
+    let (status, result) = pattern(request.clone()).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(
+        result["placements"],
+        json!(["lobe", "axis", "lobe", "axis"])
+    );
+    assert_eq!(result["states"][4], "RBO");
+    assert_eq!(result["repeat"][4], "LFO");
+    request["required"] = json!([]);
+    request["allowed"] = json!(["Loop", "Counter"]);
+    request["alternate"] = json!(false);
+    for length in 1..=16 {
+        request["length"] = json!(length);
+        let (status, result) = pattern(request.clone()).await;
+        if length % 4 == 0 {
+            assert_eq!(status, StatusCode::OK);
+            assert_eq!(result["states"][length], "LFO");
+            assert_eq!(
+                result["steps"],
+                json!(["Loop", "Counter"].repeat(length / 2))
+            );
+        } else {
+            assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+            assert_eq!(result["code"], "noPattern");
+        }
+    }
+    request["allowed"] = json!(["Loop"]);
+    assert_eq!(pattern(request).await.1["code"], "noPattern");
+}
+
+#[tokio::test]
 async fn mohawk_switches_sides_then_returns_to_start() {
     let request =
         json!({"start":"LFO","length":1,"alternate":true,"allowed":["Mohawk"],"required":[]});

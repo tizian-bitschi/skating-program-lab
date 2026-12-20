@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed,ref} from 'vue';
+import {computed,ref,watch} from 'vue';
 import type {Locale} from './i18n';
 import {appText} from './app-text';
 
@@ -8,6 +8,9 @@ const kinds=['ThreeTurn','Bracket','Rocker','Counter','Loop','Twizzle','Mohawk',
 type Step=typeof kinds[number];
 const copy={
  de:{
+  lobe:'Bogen',axis:'Linie',
+  type:'Spurmuster',serpentine:'S-Muster',free:'Freie Folge',
+  guide:'Beginne auf dem Bogen. Wechsle an der Linie mit einer Wende, Gegenwende oder einem Choctaw auf den nächsten Bogen.',
   start:'Startkante',length:'Schritte am Stück',side:'Wiederholung',same:'Gleiche Seite',alternate:'Seitenwechsel',
   off:'Aus',allowed:'Erlaubt',required:'Pflicht',hint:'Pflichtschritte kommen mindestens einmal vor. Alle Schritte dürfen sich wiederholen.',
   create:'Folge erzeugen',edit:'Einstellungen ändern',next:'Nächste Folge',swipe:'Wische nach links oder rechts für die nächste Folge.',
@@ -17,6 +20,9 @@ const copy={
   names:{ThreeTurn:'Dreier',Bracket:'Gegendreier',Rocker:'Wende',Counter:'Gegenwende',Loop:'Schlinge',Twizzle:'Twizzle',Mohawk:'Mohawk',Choctaw:'Choctaw'} satisfies Record<Step,string>
  },
  en:{
+  lobe:'Lobe',axis:'Axis',
+  type:'Pattern type',serpentine:'S pattern',free:'Free pattern',
+  guide:'Start on a lobe. At the axis, use a Rocker, Counter or Choctaw to start the next lobe.',
   start:'Starting edge',length:'Length',side:'Repeat on',same:'Same side',alternate:'Alternate sides',
   off:'Off',allowed:'Allowed',required:'Required',hint:'Each required step occurs at least once. Any step can occur more than once.',
   create:'Generate pattern',edit:'Change settings',next:'Next pattern',swipe:'Swipe left or right for the next pattern.',
@@ -26,6 +32,9 @@ const copy={
   names:{ThreeTurn:'Three Turn',Bracket:'Bracket',Rocker:'Rocker',Counter:'Counter',Loop:'Loop',Twizzle:'Twizzle',Mohawk:'Mohawk',Choctaw:'Choctaw'} satisfies Record<Step,string>
  },
  ru:{
+  lobe:'Дуга',axis:'Ось',
+  type:'Рисунок',serpentine:'По змейке',free:'Свободный',
+  guide:'Начните на дуге. На оси перейдите на следующую дугу через крюк, выкрюк или чоктау.',
   start:'Начальное ребро',length:'Число шагов',side:'Повтор',same:'Та же сторона',alternate:'Смена стороны',
   off:'Выкл.',allowed:'Можно',required:'Обязательно',hint:'Каждый обязательный шаг встречается хотя бы один раз. Шаги могут повторяться.',
   create:'Составить связку',edit:'Изменить настройки',next:'Следующая связка',swipe:'Смахните влево или вправо для следующей связки.',
@@ -39,7 +48,11 @@ const t=computed(()=>copy[props.locale]);
 const modes=ref(kinds.map(()=>'allowed'));
 const allowed=computed(()=>kinds.filter((_,i)=>modes.value[i]!=='off'));
 const start=ref('LFO'),length=ref(4),side=ref('alternate');
-type Pattern={steps:Step[],states:string[],repeat:string[]};
+const layout=ref<'serpentine'|'free'>('serpentine');
+const serpentine=computed(()=>layout.value==='serpentine');
+const lengths=computed(()=>serpentine.value?[4,8,12,16]:Array.from({length:16},(_,i)=>i+1));
+watch(layout,()=>{if(!lengths.value.includes(length.value))length.value=4;});
+type Pattern={steps:Step[],states:string[],repeat:string[],placements?:('lobe'|'axis')[]};
 const pattern=ref<Pattern>(),busy=ref(false),problem=ref<'none'|'error'>();
 async function generate(animation?:Animation){
  if(busy.value)return;
@@ -49,7 +62,7 @@ async function generate(animation?:Animation){
   await animation?.finished;
   const response=await fetch('/api/v1/step-patterns',{
    method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({start:start.value,length:length.value,alternate:side.value==='alternate',
+   body:JSON.stringify({start:start.value,length:length.value,alternate:side.value==='alternate',serpentine:serpentine.value,
     allowed:allowed.value,required:kinds.filter((_,i)=>modes.value[i]==='required')})
   });
   const result=await response.json();
@@ -91,14 +104,16 @@ function finish(e:PointerEvent){
   <form v-if="!pattern" @submit.prevent="generate()" @change="problem=undefined">
    <fieldset :disabled="busy">
     <div class="settings">
+     <label>{{t.type}}<select v-model="layout"><option value="serpentine">{{t.serpentine}}</option><option value="free">{{t.free}}</option></select></label>
      <label>{{t.start}}<select v-model="start"><option v-for="s in ['LFO','LFI','LBO','LBI','RFO','RFI','RBO','RBI']" :key="s">{{s}}</option></select></label>
-     <label>{{t.length}}<select v-model="length"><option v-for="n in 16" :key="n" :value="n">{{n}}</option></select></label>
+     <label>{{t.length}}<select v-model="length"><option v-for="n in lengths" :key="n" :value="n">{{n}}</option></select></label>
      <label>{{t.side}}<select v-model="side"><option value="same">{{t.same}}</option><option value="alternate">{{t.alternate}}</option></select></label>
     </div>
     <p>{{t.key}}</p>
+    <p v-if="serpentine" class="guide">{{t.guide}}</p>
     <div class="choices">
      <label v-for="(kind,i) in kinds" :key="kind">{{t.names[kind]}}
-      <select v-model="modes[i]" :class="modes[i]">
+      <select v-model="modes[i]" :class="modes[i]" :aria-label="t.names[kind]">
        <option value="off">{{t.off}}</option><option value="allowed">{{t.allowed}}</option><option value="required">{{t.required}}</option>
       </select>
      </label>
@@ -113,7 +128,9 @@ function finish(e:PointerEvent){
      @pointerdown="begin" @pointermove="move" @pointerup="finish" @pointercancel="finish" @lostpointercapture="finish">
      <div class="row heading"><span>{{t.first}}</span><b>{{pattern.states[0]}}</b><b v-if="side==='alternate'">{{t.again}}<br>{{pattern.repeat[0]}}</b></div>
      <div v-for="(step,i) in pattern.steps" :key="i" class="row">
-      <span><small>{{i+1}}</small>{{t.names[step]}}</span>
+      <span class="step-name"><small>{{i+1}}</small>{{t.names[step]}}
+       <strong v-if="pattern.placements" class="placement">{{t[pattern.placements[i]]}}</strong>
+      </span>
       <b>{{pattern.states[i+1]}}</b><b v-if="side==='alternate'">{{pattern.repeat[i+1]}}</b>
      </div>
     </article>
@@ -133,7 +150,9 @@ function finish(e:PointerEvent){
 .practice{max-width:760px}
 fieldset{border:0;padding:0;margin:0;min-width:0}
 .settings,.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 24px}
-.settings{grid-template-columns:1fr 1fr 1.4fr}
+.settings{grid-template-columns:1.2fr 1fr 1fr 1.35fr;gap:12px}
+.settings label{align-content:end}
+.guide{background:var(--ice);color:var(--ink);border-left:3px solid var(--accent);padding:10px 12px}
 label{font-weight:600;display:grid;gap:6px;align-items:center}
 select{font-weight:400;width:100%;min-width:0}
 .choices label{grid-template-columns:1fr 54%;border-top:1px solid var(--line);padding-top:8px}
@@ -148,6 +167,8 @@ article:active{cursor:grabbing}
 .row{display:grid;grid-template-columns:minmax(0,1fr) 21% 30%;align-items:center;min-height:54px;font-size:1.15rem;border-top:1px solid var(--line)}
 .row:not(:has(b+b)){grid-template-columns:1fr 32%}
 .row span{padding-left:12px;font-weight:600}
+.step-name{display:grid;grid-template-columns:1.35rem 1fr;align-items:baseline;overflow-wrap:anywhere}
+.placement{grid-column:2;font-size:.85rem;color:var(--muted);font-weight:500}
 small{display:inline-block;width:2em;font-size:.8rem}
 .row b{text-align:center;letter-spacing:.04em}
 .row b+b{color:var(--accent)}
@@ -155,13 +176,20 @@ small{display:inline-block;width:2em;font-size:.8rem}
 .heading b+b{color:#8df3d7}
 .row:last-child{background:var(--ice)}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:820px){
+ .settings{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .settings select{padding-inline:6px}
+}
 @media(max-width:680px){
  .choices{grid-template-columns:1fr;gap:5px}
  .choices label{padding-top:5px}
- .settings{grid-template-columns:1fr 1.4fr;gap:8px}
- .settings label:last-child{grid-column:1/-1}
  .row{font-size:1rem}
  .heading b+b{font-size:.83rem;letter-spacing:0}
  .actions button,form button{width:100%}
+}
+@media(max-width:380px){
+ .settings{font-size:.9rem}
+ .settings label:last-child{grid-column:1/-1}
+ .settings label:nth-child(3){grid-column:1/-1;grid-template-columns:1fr 45%;align-items:center}
 }
 </style>

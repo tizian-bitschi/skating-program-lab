@@ -112,8 +112,11 @@ retains its existing dependencies and callers. See [C2 repertoire](c2-repertoire
 The [step generator](guide/steps.md) uses a separate, stateless Rust module in the service.
 `POST /api/v1/step-patterns` accepts a starting state, length, side option and allowed and required steps.
 The three state bits represent foot, direction and edge. Each step toggles a fixed subset of these bits.
-The generator reserves the required steps and computes the reachable changes for each remaining length.
-It can shuffle the result because the order of these changes has no effect on the final state.
+The optional `serpentine` flag defaults to false for existing clients. The browser selects true initially.
+The generator reserves required steps in compatible positions. It computes the reachable state changes
+for each prefix of the remaining positions. The order of the changes has no effect on the final state.
+For an S pattern, the generator interleaves the shuffled lobe and axis groups and returns
+`placements` in step order. Free patterns retain the original response fields.
 The service returns the ordered steps and both state paths. The browser keeps the current card in memory.
 
 `App.vue` owns the persisted workspace inputs and local-only fader previews.

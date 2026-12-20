@@ -9,6 +9,10 @@ Each link names a test in the selected file. Titles with variables cover several
 | Expected result | Test |
 | --- | --- |
 | All eight steps give the specified exits from each of the eight states. | [`original_eight_state_transition_table`](../../service/src/steps.rs) |
+| Only the steps on the axis reverse the curve. | [`only_axis_steps_reverse_the_curve`](../../service/src/steps.rs) |
+| The service returns the positions for an S pattern. It rejects incomplete groups of four and missing axis steps. | [`serpentine_places_each_step_and_closes_both_passes`](../../service/tests/steps.rs) |
+| The phone shows the S pattern by default. Each new card gives the positions and the repeat state. | [`S pattern alternates lobes and axis crossings on a phone`](../../web/tests/steps.spec.ts) |
+| Two lobes and two crossings accept two required steps of each type. Three required lobe steps do not fit. | [`serpentine_requires_a_step_on_each_lobe_and_crossing`](../../service/src/steps.rs) |
 | One Mohawk takes LFO to RBO. The repeat returns to LFO. | [`mohawk_switches_sides_then_returns_to_start`](../../service/tests/steps.rs) |
 | A four-step return with required Rocker and Loop needs two of each. These steps cannot change feet. | [`required_steps_fit_exact_length_or_report_no_pattern`](../../service/tests/steps.rs) |
 | A skater can correct the side, swipe the card and keep the settings. | [`swipe a repeatable step pattern and correct impossible settings`](../../web/tests/steps.spec.ts) |
