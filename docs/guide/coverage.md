@@ -37,6 +37,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | --- | --- | --- |
 | Six categories, versioned rules, table, source links, three languages | [Start and inspect a plan](program.md) | [Choose a profile and use the workspace](program-tests.md#choose-a-profile-and-use-the-workspace) |
 | Side menu, phone navigation and the More menu, keyboard controls, two entry paths | [Workspace](program.md) | [Choose a profile and use the workspace](program-tests.md#choose-a-profile-and-use-the-workspace) |
+| Random step patterns, required steps, repeat sides and swipe | [Step generator](steps.md) | [Step patterns](program-tests.md#step-patterns) |
 | Jump, spin, step, Waltz and choreography limits, removal and undo | [Ability](program.md#adjust-ability) | [Set personal limits](program-tests.md#set-personal-limits) |
 | Element lookup, duplicates, requirements, order, draft, complete plan, credited values and findings | [Editor](program.md#edit-the-plan) | [Enter and assess a program](program-tests.md#enter-and-assess-a-program) |
 | Rotation direction, combinations, sequences, Euler and exact exclusions | [Connections](program.md#connect-jumps) | [Connect jumps and exclude exact connections](program-tests.md#connect-jumps-and-exclude-exact-connections) |
@@ -68,15 +69,18 @@ The [solver comparison](../solver-comparison.md) and [benchmarks](../senior-gran
 
 ## Screenshots
 
-These 37 images show the English application in Chrome 158.
-The desktop viewport was 1440 × 940 CSS pixels. The ability, full program and solo alternative images show the full page.
+These 39 images show the English application in Chrome.
+The desktop workspace and step generator use 1280 × 800 CSS pixels.
+The other desktop views use 1440 × 940 CSS pixels. The ability, full program and solo alternative images show the full page.
 The phone viewport was 390 × 844 CSS pixels.
 
 | Screen | What to check |
 | --- | --- |
 | [Desktop workspace](images/start.png) | Enter a program or set limits before a search. |
 | [Phone workspace](images/mobile.png) | Both tasks and the main navigation. |
-| [More](images/menu.png) | Training, ability, exclusions and sources. |
+| [More](images/menu.png) | Training, step generator, ability, exclusions and sources. |
+| [Step generator](images/steps.png) | Select the length, side and steps. |
+| [Practice card](images/pattern.png) | Read the exit edges for both passes. |
 | [Library](images/library.png) | Saved programs, copies and version controls. |
 | [Jumps](images/jumps.png) | Group settings and jump limits. |
 | [Spin settings](images/spin.png) | Regular spins and the choreographic spin. |

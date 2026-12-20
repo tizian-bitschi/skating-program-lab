@@ -109,6 +109,13 @@ share the service origin. Profile registration and eligibility remain in Rust;
 TypeScript contains translations and presentation state only. The library
 retains its existing dependencies and callers. See [C2 repertoire](c2-repertoire.md).
 
+The [step generator](guide/steps.md) uses a separate, stateless Rust module in the service.
+`POST /api/v1/step-patterns` accepts a starting state, length, side option and allowed and required steps.
+The three state bits represent foot, direction and edge. Each step toggles a fixed subset of these bits.
+The generator reserves the required steps and computes the reachable changes for each remaining length.
+It can shuffle the result because the order of these changes has no effect on the final state.
+The service returns the ordered steps and both state paths. The browser keeps the current card in memory.
+
 `App.vue` owns the persisted workspace inputs and local-only fader previews.
 `ManualEditor.vue` owns stable ordered occurrences and revision-correlated
 automatic assessment, with a native modal element/connection picker.

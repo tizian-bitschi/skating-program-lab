@@ -4,6 +4,10 @@ Vocabulary for technical program planning under a selected competition profile.
 
 ## Language
 
+**Step pattern**:
+An ordered list of practice steps. The exit foot, direction and edge of each step give the entry state of the next step.
+The final state permits a repeat on the same side or on the opposite foot in the opposite direction.
+
 **Jump element**:
 A solo jump, jump combination or jump sequence occupying one jump-element place in a program.
 

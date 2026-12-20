@@ -30,6 +30,7 @@ See the [desktop](images/start.png) and [phone](images/mobile.png) examples.
 
 | Goal | Start here |
 | --- | --- |
+| Practise a sequence on one side or alternate sides | [Generate a step pattern](steps.md) |
 | Name a program, start a new one or keep an earlier version | [Library and versions](program-library.md) |
 | Use a program at the rink | [Training and export](program-library.md#take-the-plan-to-training) |
 | Check an existing program | [Enter a Bronze example and correct a violation](program.md) |
