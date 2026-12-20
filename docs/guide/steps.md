@@ -29,6 +29,32 @@ Swipe the card left or right, or select **Next pattern**, for another random dra
 The same pattern can occur again. Select **Change settings** to edit your selection.
 A reload clears the pattern and its settings.
 
+## Read and save the step tracing
+
+The [desktop card](images/step-tracing.png) shows the tracing next to the table.
+On a [phone](images/pattern.png), scroll down from the tracing to the table.
+Follow the numbers from the dot to the arrow. The dashed line marks the axis of an S pattern.
+The label gives the entry edge and the step. The table gives the exit edge.
+For example, **LFO 3** means a Three Turn from left forward outside. The exit is **LBI**.
+
+| Code | Step | Code | Step |
+| --- | --- | --- | --- |
+| 3 | Three Turn | Br | Bracket |
+| Rk | Rocker | Ctr | Counter |
+| Mo | Mohawk | Cho | Choctaw |
+| Tw | Twizzle | Loop | Loop |
+
+The codes follow the [FFSG diagram key, page 4](https://www.ffsg-csndg.org/wp-content/uploads/2024/03/RI_Diagrammes_Danses_Imposees_2014-15_v01.pdf#page=4).
+For a Loop, the label follows the [SAFSA forward loop diagram](https://safsa.org.za/wp-content/uploads/2025/10/SAFSA_Moves_in_the_Field_Tests_V6_JB_13102025.pdf#page=66).
+
+1. If you selected **Alternate sides**, select **First pass** or **Repeat**.
+   The tracing shows the entry edges for that pass. The table keeps both passes.
+2. Select **Download SVG** to save the selected tracing as a vector image.
+   Save it before you swipe. A new pattern starts with the first pass.
+
+The tracing is schematic. It does not specify distances, speed or the size of the lobes.
+Free patterns can have several steps on one curve. They have no fixed axis.
+
 ## What the generator checks
 
 The Rust service checks each transition and the state at the end of the pass.

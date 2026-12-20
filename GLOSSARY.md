@@ -11,6 +11,9 @@ The final state permits a repeat on the same side or on the opposite foot in the
 **Axis**:
 The straight reference line along a step pattern.
 
+**Step tracing**:
+A diagram of the blade path for one pass. Each numbered label gives the entry edge and step code.
+
 **Lobe**:
 A curve on one side of the axis. At the end of a lobe the pattern crosses the axis and curves the other way.
 

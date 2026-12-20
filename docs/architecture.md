@@ -118,6 +118,8 @@ for each prefix of the remaining positions. The order of the changes has no effe
 For an S pattern, the generator interleaves the shuffled lobe and axis groups and returns
 `placements` in step order. Free patterns retain the original response fields.
 The service returns the ordered steps and both state paths. The browser keeps the current card in memory.
+`StepTracing.vue` draws a schematic SVG for the selected pass. The browser uses the returned
+edges and step positions for the drawing. It saves the same SVG without a second request.
 
 `App.vue` owns the persisted workspace inputs and local-only fader previews.
 `ManualEditor.vue` owns stable ordered occurrences and revision-correlated
