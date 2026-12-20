@@ -54,7 +54,16 @@ Use **Open original source** to check the cited document where a link is availab
 
 ![The duplicate sit spin causes a violation. The finding identifies the code and the source page.](images/findings.png)
 
-To correct the violation, select **Edit**. Select **Remove** on the second `SSp1` row.
+Each [affected row](images/error.png) shows **Check this category rule** and **Replace**.
+A personal conflict shows **Conflicts with your limits** on the applicable row.
+A finding for the program as a whole does not mark a row.
+
+1. On row 4, select **Replace** (two opposite arrows).
+2. In the picker, select **Replace** beside `SSpB`.
+3. Check that the finding stays in the list. Both codes still specify a sit spin.
+4. Select the pencil (**Edit**).
+5. On row 4, select the trash can (**Remove**).
+
 Check that the total returns to **5.70** and the construction complies.
 
 To check the selected profile, select **Rules and sources**. On a phone, open **More** first.
@@ -71,8 +80,16 @@ To change the element, select **Replace**. In the catalog, select **Replace** be
 For example, select **Replace** beside [`1T`](images/replace-element.png) to change the selected jump to a toe loop.
 The number of entries stays the same.
 The replacement keeps its position and its **Keep for suggestions** setting.
+To cancel, press Escape. Focus returns to **Replace**. The program stays the same.
+For a connection, select the complete replacement.
+For example, enter `1T`, `1Lz+1T` and `1T` in Adult Bronze.
+Select **Replace** on row 2. Enter `1Lz+1Lo` and select **Replace 1Lz+1Lo**.
+Only the two solo toe loops remain in the repetition count.
+The app checks the program again. Other violations stay in the list.
 To change the order, drag the row to another position or use the arrow buttons.
-Select **Edit** to show the controls for all rows.
+Select the pencil (**Edit**) to show the controls for all rows.
+To see the action, position and code, move the pointer over an arrow or the trash can.
+You can also use Tab.
 Select **Done** to return to the [program list](images/phone-plan.png).
 The [edit view](images/edit.png) includes **Which elements stay?**.
 When you close this view, check which entries the search must keep below the list.
@@ -81,7 +98,7 @@ When you close this view, check which entries the search must keep below the lis
 | --- | --- |
 | **Add an element** | Search by part of a translated name or code. Clear the query to see all available individual choices. Select **Done** or press Escape to close without adding an element. |
 | **↑** or **↓** | Move one occurrence by one place. Its required status moves with it. Check the credited values again after a move. |
-| **Remove** | Remove this row. The same element can appear in a later calculation. |
+| Trash can (**Remove**) | Remove this row. The same element can appear in a later calculation. |
 | [**Allow replacement** in **Suggestions**](suggestions.md#release-one-occurrence) | Clear the check mark for this occurrence. **Undo release** selects the box again. |
 | **Keep for suggestions** | Keep this occurrence in suggestions. Clear the box to permit replacement. Both types of rows still count in the manual assessment. |
 | **Check as a complete program** | Check the complete plan, including missing requirements. Clear the box to work on a draft. This control does not start a search. |
@@ -129,7 +146,7 @@ For example, enter two `1T` jumps in a new Adult Bronze program.
 There is no repetition finding. Add a third `1T`.
 The [repetition finding](images/toe-repetition.png) identifies all three rows.
 Select **Check for missing requirements**. The same finding stays in the list once.
-Replace one jump with `1S` to correct this repetition.
+Select **Replace** on row 2. Select **Replace** beside `1S`. The order becomes `1T`, `1S`, `1T`.
 
 In Senior Women, enter `2T`, `3T`, `3T`, `3T` in a new program.
 Two repetition findings apply to the last jump.

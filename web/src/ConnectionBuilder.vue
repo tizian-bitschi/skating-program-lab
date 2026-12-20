@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ActionIcon from './ActionIcon.vue';
 import AddChoice from './AddChoice.vue';
 import {computed,nextTick,ref,watch} from 'vue';
 import {type Context,type Limits,fetchJson} from './api';
@@ -63,6 +64,7 @@ watch([prefix,()=>props.context,()=>props.limits,()=>props.excludedConnections,(
  <strong class="jump-kind">{{jumpKind(whole.directTransitionsAssumed)}}</strong>
  <div class="connection-choice">
   <button v-if="purpose==='exclude'||replacementLabel" :disabled="pending" @click="select(whole)">
+   <ActionIcon v-if="replacementLabel" name="replace"/>
    {{purpose==='exclude'?(whole.excluded?labels.restore:labels.exclude):replacementLabel}} {{whole.code}}
   </button>
   <span><code v-if="purpose!=='exclude'&&!replacementLabel">{{whole.code}}</code>{{name(whole.parts)}}</span>

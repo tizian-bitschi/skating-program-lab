@@ -25,7 +25,7 @@ test('undo and redo restore order, removed entries, and the previous limit as on
  await page.keyboard.press('Control+y');
  await expect(codes).toHaveText(['SSp1','1Lz']);
  await editProgram(page);
- await rows.first().getByRole('button',{name:'Remove',exact:true}).click();
+ await rows.first().getByRole('button',{name:'Remove · 1 · SSp1',exact:true}).click();
  await expect(codes).toHaveText(['1Lz']);
  await page.getByTestId('undo').click();
  await expect(codes).toHaveText(['SSp1','1Lz']);

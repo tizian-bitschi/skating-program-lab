@@ -57,7 +57,7 @@ for(const edit of ['remove','reorder','complete','ability','category','exclusion
   await expect(page.getByTestId('undo-adoption')).toBeVisible();
   const first=page.getByTestId('program-entry').first(),id=await first.getAttribute('data-entry-id');
   if(edit==='remove'||edit==='reorder')await editProgram(page);
-  if(edit==='remove')await first.getByRole('button',{name:'Remove',exact:true}).click();
+  if(edit==='remove')await first.getByRole('button',{name:'Remove · 1 · '+await first.locator('code').innerText(),exact:true}).click();
   if(edit==='reorder')await first.getByRole('button',{name:'Move down'}).click();
   if(edit==='complete')await page.getByLabel('Check as a complete program',{exact:true}).uncheck();
   if(edit==='ability')await setEnabled(page,'A',false);

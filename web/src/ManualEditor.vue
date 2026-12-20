@@ -86,7 +86,8 @@ function pickerHistory(event:PopStateEvent){
 }
 onMounted(()=>window.addEventListener('popstate',pickerHistory));
 onUnmounted(()=>window.removeEventListener('popstate',pickerHistory));
-function swap(entry:Entry) {
+function swap(entry:Entry,event:MouseEvent) {
+  (event.currentTarget as HTMLButtonElement).focus();
   replacing.value=entry.id;
   resetFilter();
   openPicker();
@@ -168,6 +169,11 @@ async function add(e:Pick<Element,'key'|'code'>) {
     const entry=entries.value.find(item=>item.id===replacing.value);
     if(entry) Object.assign(entry,{elementKey:e.key,code:e.code});
     closePicker();
+    // The correction button disappears when reassessment starts.
+    if(entry && !expanded(entry)){
+      await nextTick();
+      document.querySelector<HTMLElement>(`[data-entry-id="${CSS.escape(entry.id)}"] .entry-line`)?.focus();
+    }
     return;
   }
   entries.value.push({id:crypto.randomUUID(),elementKey:e.key,code:e.code,retained:true});
@@ -295,6 +301,14 @@ function conflictText(f:Assessment['personalConflicts'][number]){
  const names=settings.map(id=>id && formName(props.locale,id)).join(', ');
  return [message(f.translationKey),names,f.maximum].filter(v=>v!=null && v!=='').join(' · ');
 }
+const categoryIds=computed(()=>new Set(categoryGroups.value.flatMap(group=>group.entryIds)));
+const conflictIds=computed(()=>new Set(checkedPlan.value?.personalConflicts.map(f=>f.entryId)));
+function expanded(entry:Entry){
+ return editing.value || selected.value===entry.id;
+}
+function actionLabel(action:string,index:number,entry:Entry){
+ return [action,index+1,entry.code].join(' · ');
+}
 function positions(ids:string[]){
  return entries.value.flatMap((e,i)=>ids.includes(e.id)?[i+1]:[]).join(', ');
 }
@@ -345,7 +359,7 @@ defineExpose({entryName,checkedPlan,assessment,openPicker,closePicker,pickerOpen
 </section>
 <div class="program-tools">
 <button ref="pickerButton" data-testid="open-element-picker" class="manual-search" @click="openPicker"><ActionIcon name="add"/><span>{{pickerLabels.open}}</span></button>
-<button v-if="entries.length" data-testid="edit-program" :aria-expanded="editing" aria-controls="planned-elements" @click="editing=!editing;selected=''">{{editing ? pickerLabels.close : tools.edit}}</button>
+<button v-if="entries.length" data-testid="edit-program" :class="{'result-icon':!editing}" :aria-label="editing ? pickerLabels.close : tools.edit" :aria-expanded="editing" aria-controls="planned-elements" @click="editing=!editing;selected=''"><template v-if="editing">{{pickerLabels.close}}</template><ActionIcon v-else name="edit"/></button>
 </div>
 <dialog ref="picker" class="element-picker" :aria-label="replacing ? actions.swap : pickerLabels.open" @cancel.prevent="closePicker" @keydown.esc.prevent="closePicker"><div class="picker-heading"><h2>{{replacing ? actions.swap : pickerLabels.open}}</h2><button data-testid="close-element-picker" @click="closePicker">{{pickerLabels.close}}</button></div><label class="manual-search">{{labels.search}}<input data-testid="element-query" v-model="query" type="search"></label>
 <div class="modes">
@@ -368,34 +382,36 @@ defineExpose({entryName,checkedPlan,assessment,openPicker,closePicker,pickerOpen
 </div>
 <p role="status" v-if="!connecting && repertoire && !matches.length">{{tools.empty}}</p>
 <ul v-show="!connecting" class="element-choices" data-testid="repertoire"><li v-for="e in matches" :key="e.key"><code>{{e.code}}</code><span>{{formName(locale,e.form)}}<small v-if="e.level!=null && (e.family==='spin'||e.family==='step')">{{levelLabel(e.level)}}</small></span><span>{{number(e.baseHundredths)}}</span>
- <button v-if="replacing" :data-testid="`add-${e.code}`" :aria-label="actions.swap+' '+e.code" @click="add(e)">{{actions.swap}}</button>
+ <button v-if="replacing" :data-testid="`add-${e.code}`" :aria-label="actions.swap+' '+e.code" @click="add(e)" class="swap"><ActionIcon name="replace"/>{{actions.swap}}</button>
  <AddChoice v-else :data-testid="`add-${e.code}`" :label="labels.add+' '+e.code" @click="add(e)"/>
 </li></ul>
 </dialog>
 <ol v-if="entries.length" id="planned-elements" class="program-list">
   <li v-for="(entry,index) in entries" :key="entry.id" data-testid="program-entry" :data-entry-id="entry.id" draggable="true"
       @dragstart="startDrag(entry,$event)" @dragover.prevent @drop.prevent="moveHere(index)" @dragend="dragging=''">
-    <button class="entry-line" :aria-expanded="editing || selected===entry.id" :title="actions.edit"
+    <button class="entry-line" :aria-expanded="expanded(entry)" :title="actions.edit"
       @click="editing=false;selected=selected===entry.id?'':entry.id">
       <span class="entry-number">{{index+1}}</span>
       <code>{{entry.code}}</code>
       <span>{{entryName(entry)}}</span>
       <strong>{{number(checkedPlan?.elements.find(e=>e.entryId===entry.id)?.creditedHundredths)}}</strong>
     </button>
-    <div v-show="editing || selected===entry.id" class="entry-controls">
+    <div v-show="expanded(entry)" class="entry-controls">
       <label><input type="checkbox" v-model="entry.retained">{{keepForSuggestions[locale]}}</label>
       <select v-if="variants(entry).length>1" :aria-label="actions.level" :value="entry.elementKey" @change="changeLevel(entry,$event)">
         <option v-for="item in variants(entry)" :value="item.key" :key="item.key">{{item.code}}</option>
       </select>
-      <button @click="swap(entry)">{{actions.swap}}</button>
       <div class="entry-actions">
-        <button :disabled="index===0" :aria-label="labels.up" @click="edit(index,-1)">↑</button>
-        <button :disabled="index===entries.length-1" :aria-label="labels.down" @click="edit(index,1)">↓</button>
-        <button class="remove" @click="edit(index,0)">{{labels.remove}}</button>
+        <button class="result-icon" :disabled="index===0" :aria-label="actionLabel(labels.up,index,entry)" @click="edit(index,-1)"><ActionIcon name="up"/></button>
+        <button class="result-icon" :disabled="index===entries.length-1" :aria-label="actionLabel(labels.down,index,entry)" @click="edit(index,1)"><ActionIcon name="down"/></button>
+        <button class="result-icon remove" :aria-label="actionLabel(labels.remove,index,entry)" @click="edit(index,0)"><ActionIcon name="trash"/></button>
       </div>
     </div>
-    <div class="entry-finding" v-if="categoryGroups.some(group=>group.entryIds.includes(entry.id))">{{labels.violation}}</div>
-    <div class="entry-finding" v-if="checkedPlan?.personalConflicts.some(f=>f.entryId===entry.id)">{{labels.conflict}}</div>
+    <div v-if="expanded(entry) || categoryIds.has(entry.id) || conflictIds.has(entry.id)" class="correction">
+      <div class="entry-finding" v-if="categoryIds.has(entry.id)">{{labels.violation}}</div>
+      <div class="entry-finding" v-if="conflictIds.has(entry.id)">{{labels.conflict}}</div>
+      <button class="swap" :aria-label="actionLabel(actions.swap,index,entry)" @click="swap(entry,$event)"><ActionIcon name="replace"/>{{actions.swap}}</button>
+    </div>
   </li>
 </ol>
 
@@ -455,6 +471,10 @@ defineExpose({entryName,checkedPlan,assessment,openPicker,closePicker,pickerOpen
 .entry-controls label {flex-basis:auto;gap:4px}
 .entry-actions {flex:1;align-items:center;min-width:min(100%,225px)}
 .entry-actions .remove {color:#963114;margin-left:auto;border-color:transparent}
+.program-tools .result-icon::after,.entry-actions .remove::after {left:auto;right:0}
+.correction,.swap {display:flex;align-items:center;gap:6px}
+.correction {flex-wrap:wrap;margin:6px 0}
+.correction .swap {margin-left:auto}
 .entry-finding {color:#963114;font-size:.925rem;margin-top:6px;overflow-wrap:anywhere}
 .program-complete {padding:8px 0}
 @media(max-width:600px){

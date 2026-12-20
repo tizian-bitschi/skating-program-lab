@@ -93,3 +93,63 @@ for(const [locale,labels] of Object.entries(translations)){
   });
  }
 }
+
+for(const [locale,edit,done,up,down,remove] of [
+ ['de','Bearbeiten','Fertig','Nach oben','Nach unten','Entfernen'],
+ ['en','Edit','Done','Move up','Move down','Remove'],
+ ['ru','Изменить','Готово','Вверх','Вниз','Удалить']
+] as const){
+ test(`correct a repeated jump and move the chosen occurrence ${locale}`,async({page})=>{
+  const {replace}=translations[locale];
+  await page.goto('/');
+  await page.getByLabel('Language').selectOption(locale);
+  await page.getByTestId('open-element-picker').tap();
+  for(let i=0;i<3;i++)await page.getByTestId('add-1T').tap();
+  await page.getByTestId('close-element-picker').press('Enter');
+  const rows=page.getByTestId('program-entry');
+  const action=(verb:string,n:number)=>rows.getByRole('button',{name:verb+' · '+n+' · 1T',exact:true});
+  const toggle=page.getByTestId('edit-program');
+  for(const width of [320,360,390,1280]){
+   await page.setViewportSize({width,height:width===390?844:800});
+   for(const n of [1,2,3]){
+    const button=action(replace,n);
+    await button.evaluate(el=>el.scrollIntoView({block:'center'}));
+    await checkText(rows.nth(n-1));
+    await checkTarget(button);
+    await button.tap({trial:true});
+   }
+   await action(replace,2).tap();
+   await page.keyboard.press('Escape');
+   await expect(action(replace,2)).toBeFocused();
+   await expect(toggle).toHaveAccessibleName(edit);
+   await toggle.tap();
+   await expect(toggle).toHaveText(done);
+   await expect(action(up,1)).toBeDisabled();
+   await expect(action(down,3)).toBeDisabled();
+   for(const verb of [up,down,remove]){
+    const button=action(verb,2);
+    await button.evaluate(el=>el.scrollIntoView({block:'center'}));
+    await checkTarget(button);
+    await button.tap({trial:true});
+   }
+   await toggle.press('Enter');
+  }
+  const id=await rows.nth(1).getAttribute('data-entry-id');
+  await toggle.press('Enter');
+  await action(up,2).tap();
+  await expect(rows.first()).toHaveAttribute('data-entry-id',id!);
+  await action(down,1).press('Enter');
+  await expect(rows.nth(1)).toHaveAttribute('data-entry-id',id!);
+  await action(remove,2).tap();
+  await expect(rows).toHaveCount(2);
+  await expect(page.locator('[data-entry-id="'+id+'"]')).toHaveCount(0);
+  await page.getByTestId('undo').tap();
+  await expect(rows.nth(1)).toHaveAttribute('data-entry-id',id!);
+  await toggle.tap();
+  await action(replace,2).press('Enter');
+  await page.getByRole('button',{name:replace+' 1S',exact:true}).tap();
+  await expect(rows.locator('code')).toHaveText(['1T','1S','1T']);
+  await expect(rows.nth(1).getByRole('button',{name:/1S/})).toBeFocused();
+  await expect(rows.getByRole('button',{name:new RegExp('^'+replace)})).toHaveCount(0);
+ });
+}

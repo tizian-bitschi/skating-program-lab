@@ -1,5 +1,10 @@
 <script setup lang="ts">
 const paths={
+ edit:'M4 16 16 4a2.8 2.8 0 0 1 4 4L8 20l-5 1ZM14 6l4 4',
+ replace:'M3 7h17l-4-4M21 17H4l4 4',
+ up:'M12 20V4m-7 7 7-7 7 7',
+ down:'M12 4v16m-7-7 7 7 7-7',
+ trash:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
  compare:'M3 4h7v16H3ZM14 4h7v16h-7Z',
  back:'M20 12H4m7-7-7 7 7 7',
  previous:'M15 5l-7 7 7 7',

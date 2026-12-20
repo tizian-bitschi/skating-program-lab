@@ -88,7 +88,7 @@ test('a rotation conflict identifies the required connection and permits correct
 test('a compared program preserves element values and requirements through adoption', async ({ page }) => {
   for (const code of ['CCSp1', 'CLSp1', 'ChSq1', '1F']) await add(page, code);
   await editProgram(page);
-  await page.getByRole('button', { name: 'Remove', exact: true }).last().click();
+  await page.getByRole('button', { name: 'Remove · 4 · 1F', exact: true }).click();
   await calculateMaximum(page);
   const cards = suggestions(page).locator('[data-result-id]');
   const card = cards.filter({ has: page.getByText('1F+1Lo', { exact: true }) });
@@ -119,7 +119,7 @@ test('a compared program preserves element values and requirements through adopt
   await expect(page.getByTestId('assessment')).toContainText('10.30');
   await page.getByLabel('Check as a complete program').uncheck();
   await editProgram(page);
-  await page.getByRole('button', { name: 'Remove', exact: true }).nth(order.indexOf('1F')).click();
+  await page.getByRole('button', { name: 'Remove · '+(order.indexOf('1F')+1)+' · 1F', exact: true }).click();
   await expect(page.getByTestId('assessment')).toContainText('9.80');
   await expect(comparison.getByTestId('adopt-comparison')).toBeEnabled();
   await page.getByLabel('Category').selectOption({ label: 'Adult Silver' });

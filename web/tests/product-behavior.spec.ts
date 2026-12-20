@@ -8,7 +8,8 @@ import { openPicker, setEnabled } from './picker';
 async function add(page: Page, code: string) {
   await openPicker(page);
   await page.getByTestId('element-query').fill(code);
-  await page.getByTestId('add-' + code).click();
+  if(code.includes('+'))await page.getByRole('button',{name:'Add connection '+code,exact:true}).click();
+  else await page.getByTestId('add-' + code).click();
   // The dialog close handler restores focus before the next keyboard action.
   await expect(page.getByTestId('open-element-picker')).toBeFocused();
 }
@@ -57,11 +58,26 @@ test('Bronze explains a duplicate spin and clears the finding after removal', as
   await expect(verdict.getByText('spin-distinct-abbreviation', { exact: true })).toBeVisible();
   await expect(verdict.getByRole('link', { name: /Open original source/ })).toBeVisible();
 
+  // Adult Bronze requires distinct spin abbreviations, regardless of level.
+  const rows=page.getByTestId('program-entry');
+  const replace=rows.last().getByRole('button',{name:'Replace · 4 · SSp1',exact:true});
+  await expect(replace).toBeVisible();
+  await replace.press('Enter');
+  await page.keyboard.press('Escape');
+  await expect(replace).toBeFocused();
+  await expect(rows.locator('code')).toHaveText(['1Lz','SSp1','ChSq1','SSp1']);
+  await replace.click();
+  await page.getByRole('button',{name:'Replace SSpB',exact:true}).click();
+  await expect(rows.last().locator('code')).toHaveText('SSpB');
+  await expect(verdict.getByText(/This spin type repeats/)).toBeVisible();
   await editProgram(page);
-  await page.getByTestId('program-entry').last().getByRole('button', { name: 'Remove' }).click();
+  await rows.last().getByRole('button',{name:'Remove · 4 · SSpB',exact:true}).click();
   await expect(verdict).toContainText('Construction complies');
   await expect(verdict).toContainText('5.70');
   await expect(findings).toHaveCount(0);
+  await page.getByTestId('undo').click();
+  await expect(rows.locator('code')).toHaveText(['1Lz','SSp1','ChSq1','SSpB']);
+  await expect(verdict.getByText(/This spin type repeats/)).toBeVisible();
 });
 
 test('Bronze mixed directions add two compositions at the same maximum', async ({ page }) => {
@@ -142,6 +158,7 @@ test('a Silver draft keeps its credit when a missing role becomes a violation', 
   await expect(verdict).toContainText('Draft · Credited BV: 0.60');
   await page.getByLabel('Check as a complete program').check();
   await expect(verdict).toContainText('Construction breaks category rules · Credited BV: 0.60');
+  await expect(page.getByTestId('program-entry').getByRole('button',{name:/Replace/})).toHaveCount(0);
   await add(page, 'SSpB');
   await expect(verdict).toContainText('Construction complies with category rules · Credited BV: 1.90');
   await page.getByLabel('Language').selectOption('de');
@@ -356,4 +373,28 @@ test('Senior keeps exact and same-kind repetitions on the same jump distinct',as
   await kind.getByText('Rule and source').click();
   await expect(kind.getByRole('link')).toHaveCount(0);
   await expect(result).toContainText('compounds, Euler and repetitions');
+});
+
+test('replacing one affected connection keeps the other finding and all occurrence identities',async({page})=>{
+  // Adult Bronze counts listed jumps in combinations toward the two-jump repetition limit.
+  for(const code of ['1T','1Lz+1T','1T','SSp1','SSp1'])await add(page,code);
+  const rows=page.getByTestId('program-entry');
+  const ids=()=>rows.evaluateAll(items=>items.map(row=>row.dataset.entryId));
+  const before=await ids();
+  const result=page.getByTestId('assessment');
+  await expect(result).toContainText('Toe loop (1T) occurs 3 times');
+  await expect(result).toContainText('This spin type repeats');
+  await editProgram(page);
+  await rows.nth(1).getByRole('checkbox').uncheck();
+  await page.getByTestId('edit-program').click();
+  await rows.nth(1).getByRole('button',{name:'Replace · 2 · 1Lz+1T',exact:true}).click();
+  await page.getByTestId('element-query').fill('1Lz+1Lo');
+  await page.getByRole('button',{name:'Replace 1Lz+1Lo',exact:true}).click();
+  await expect(rows.locator('code')).toHaveText(['1T','1Lz+1Lo','1T','SSp1','SSp1']);
+  await expect(result).toContainText('This spin type repeats');
+  await expect(result).not.toContainText('Toe loop (1T) occurs');
+  await expect(rows.getByRole('button',{name:/^Replace/})).toHaveCount(2);
+  expect(await ids()).toEqual(before);
+  await editProgram(page);
+  for(let i=0;i<5;i++)await expect(rows.nth(i).getByRole('checkbox')).toBeChecked({checked:i!==1});
 });

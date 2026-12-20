@@ -56,12 +56,14 @@ Each link names a test in the selected file. Titles with variables cover several
 
 | Expected result | Test |
 | --- | --- |
+| [Replace a connection](program.md#edit-the-plan) to correct a jump repetition. The spin finding and required settings stay. | [`replacing one affected connection keeps the other finding and all occurrence identities`](../../web/tests/product-behavior.spec.ts) |
+| [Replace, move or remove one repeated jump](program.md#correct-a-violation) in each language. Escape returns focus. Undo restores the removed jump. | [`correct a repeated jump and move the chosen occurrence ${locale}`](../../web/tests/icons.spec.ts) |
 | Two toe loops in Bronze pass the repetition check. Three give one finding in both checks. | [`Bronze reports one repetition for three toe loops through a one-time check`](../../web/tests/product-behavior.spec.ts) |
 | The current draft keeps its BV when an earlier complete check finishes. | [`a late complete response cannot replace the edited draft`](../../web/tests/product-behavior.spec.ts) |
 | A disabled Lutz in a saved program gives one personal conflict. The compliant program keeps 5.70 BV. | [`a restored personal conflict preserves Bronze compliance and credit`](../../web/tests/product-behavior.spec.ts) |
 | In Senior Women, the last of `2T`, `3T`, `3T`, `3T` exceeds two limits. The findings show different rows and sources. | [`Senior keeps exact and same-kind repetitions on the same jump distinct`](../../web/tests/product-behavior.spec.ts) |
 | Four toe loops give two distinct findings. All three languages show the check mode and source. | [`localized check modes and original links stay readable`](../../web/tests/product-behavior.spec.ts) |
-| The Bronze example gives 5.70 BV. A duplicate sit spin gives 7.30 and a rule finding with the code and source. Removal clears it. | [`Bronze explains a duplicate spin and clears the finding after removal`](../../web/tests/product-behavior.spec.ts) |
+| The Bronze example gives 5.70 BV. A duplicate sit spin gives 7.30 and a rule finding with the code and source. A level change keeps the finding. Removal clears it. Undo restores it. | [`Bronze explains a duplicate spin and clears the finding after removal`](../../web/tests/product-behavior.spec.ts) |
 | A draft can omit a spin. Completion reports the missing role without removing credit. Adding the spin corrects the plan. German changes the number format and keeps both codes. | [`a Silver draft keeps its credit when a missing role becomes a violation`](../../web/tests/product-behavior.spec.ts) |
 | The second solo 4T earns 7.60 after a change of order. The first earns 9.50. The sum stays at 17.10. | [`Senior credit follows the second solo 4T after a move`](../../web/tests/product-behavior.spec.ts) |
 | Moving or removing a duplicate changes only the selected occurrence. The remaining Lutz keeps 0.60 BV after a category change. | [`manual edits preserve occurrences and assess automatically`](../../web/tests/manual.spec.ts) |

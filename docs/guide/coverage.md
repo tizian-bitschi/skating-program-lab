@@ -44,6 +44,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Full semicircles without a step, held edges and step count | [Glide on a lobe](steps.md#glide-on-a-lobe) | [Step patterns](program-tests.md#step-patterns) |
 | Step tracings, circular arcs, Rocker, Counter and Choctaw marks, entry edges, repeat view and SVG download | [Read and save the tracing](steps.md#read-and-save-the-step-tracing) | [Step patterns](program-tests.md#step-patterns) |
 | Jump, spin, step, Waltz and choreography limits, removal and undo | [Ability](program.md#adjust-ability) | [Set personal limits](program-tests.md#set-personal-limits) |
+| Direct replacement of an affected occurrence or whole connection, movement, removal and undo | [Correct a violation](program.md#correct-a-violation) | [Occurrence tests](program-tests.md#enter-and-assess-a-program) |
 | Draft, one-time and continuous checks, grouped findings, personal conflicts and original sources | [Read the result](program.md#edit-the-plan) | [Assessment tests](program-tests.md#enter-and-assess-a-program) |
 | Element lookup, duplicates, requirements, order, draft, complete plan, credited values and findings | [Editor](program.md#edit-the-plan) | [Enter and assess a program](program-tests.md#enter-and-assess-a-program) |
 | Rotation direction, combinations, sequences, Euler and exact exclusions | [Connections](program.md#connect-jumps) | [Connect jumps and exclude exact connections](program-tests.md#connect-jumps-and-exclude-exact-connections) |
@@ -81,13 +82,14 @@ The [solver comparison](../solver-comparison.md) and [benchmarks](../senior-gran
 
 These images show the English application in Chrome.
 The desktop workspace uses 1280 × 900 CSS pixels.
-Bronze program, Element controls, Original sources, Edit mode, Duplicate spin and Category findings use 1280 × 1024 CSS pixels.
-The last three images show the full page at heights of 1043, 1061 and 1168 pixels respectively.
+Bronze program uses 1280 × 920 CSS pixels.
+Original sources and Duplicate spin use 1280 × 1024 CSS pixels.
+Edit mode and Category findings use 1280 × 1240 CSS pixels.
 The desktop step generator views use 1280 × 800 CSS pixels.
 Suggestions, Code filter, More filters, Comparison, Outdated results and Paused collection use 1280 × 940 CSS pixels.
 Full program uses 1280 × 1200 CSS pixels.
 The other desktop views use a 1440 × 940 CSS pixel viewport.
-Phone program, Silver draft and Three toe loops use 390 × 1024 CSS pixels.
+Element controls, Replacement, Silver draft and Three toe loops use 390 × 1080 CSS pixels.
 The long sequence uses 320 × 800 CSS pixels.
 The full page for Ability measures 1440 × 1500 pixels. Checked alternative uses 390 × 1180 CSS pixels.
 The other phone views use a 390 × 844 CSS pixel viewport.
@@ -110,15 +112,15 @@ The other phone views use a 390 × 844 CSS pixel viewport.
 | [Spin settings](images/spin.png) | Regular spins and the choreographic spin. |
 | [Ability](images/limits.png) | Limits and available levels. |
 | [Element picker](images/picker.png) | Select **+** beside the Lutz. |
-| [Replacement](images/replace-element.png) | Select **Replace** beside the toe loop. |
+| [Replacement](images/replace-element.png) | Select **Replace** with the two arrows beside the toe loop. |
 | [Multiple entries](images/adding.png) | Spin name, level and next search. |
 | [Bronze program](images/bronze.png) | Three required entries give 5.70 BV. |
 | [Phone program](images/phone-plan.png) | Check the values in skating order. |
-| [Edit mode](images/edit.png) | Keep, move or remove an entry. |
+| [Edit mode](images/edit.png) | Use the arrows to move an entry or the trash can to remove it. |
 | [Element controls](images/row.png) | Replace an entry or change its level. |
 | [Silver draft](images/draft.png) | One-time complete check for a missing spin. |
-| [Three toe loops](images/toe-repetition.png) | One repetition finding for three rows. |
-| [Duplicate spin](images/error.png) | Find the affected row. |
+| [Three toe loops](images/toe-repetition.png) | One repetition finding and **Replace** on each of the three rows. |
+| [Duplicate spin](images/error.png) | Find **Replace** on rows 2 and 4. |
 | [Category findings](images/findings.png) | Rule and source of a violation. |
 | [Original sources](images/sources.png) | Profile, edition and source locations. |
 | [Gold connection](images/connection.png) | Select **+** for the pair or select a third part. |
