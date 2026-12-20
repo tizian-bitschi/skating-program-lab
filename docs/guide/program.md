@@ -9,6 +9,8 @@ Element codes stay the same. Names, messages and number formats follow the selec
 Use the side menu to change pages. Each page keeps its reading position while the app stays open.
 Below 1100 CSS pixels, use **Library**, **My program**, **Suggestions** and **More** at the bottom.
 The [phone menu](images/menu.png) gives access to **Training**, [Step generator](steps.md), **Ability**, **Exclusions** and **Rules and sources**.
+The green background shows the current page. For a page in **More**, the background of **More** is green.
+Open **More** to see which page is current.
 A page change keeps the open program and an active search.
 Use the browser Back and Forward buttons to return to a page.
 A reload keeps the page and saved inputs. It ends access to the live search.
@@ -24,12 +26,12 @@ To keep an existing plan, [save a version and start a new program](program-libra
 2. Select **My program**.
 3. Select **Add an element**.
 4. Enter `Lutz` in **Find an element by name or code**.
-5. On the `1Lz` row, select **Add**.
+5. On the `1Lz` row, select **+**.
 
    ![The name Lutz finds the single jump 1Lz with a table value of 0.60](images/picker.png)
 
 6. Enter `SSp1` in the empty search field.
-7. Select **Add** on the `SSp1` row.
+7. Select **+** on the `SSp1` row.
 8. Use the same procedure to add `ChSq1`.
 9. Select **Done**.
 10. Select **Check as a complete program**.
@@ -65,7 +67,9 @@ Compare the rule edition, table identifier and source locations with the event r
 Each row represents one occurrence of a whole element. Two identical rows are separate occurrences.
 Select an element to open [its controls](images/row.png).
 Select **Level** to change the level if other levels are available.
-To change the element, select **Replace**. Select the new element in the catalog.
+To change the element, select **Replace**. In the catalog, select **Replace** beside the new element.
+For example, select **Replace** beside [`1T`](images/replace-element.png) to change the selected jump to a toe loop.
+The number of entries stays the same.
 The replacement keeps its position and its **Keep for suggestions** setting.
 To change the order, drag the row to another position or use the arrow buttons.
 Select **Edit** to show the controls for all rows.
@@ -89,6 +93,7 @@ Wait for **Assessing…** to finish after each edit. The picker shows table valu
 The catalog opens at the right on a wide screen. On a phone it fills the screen.
 Back closes the catalog before it changes the page.
 Use **Reset filters** to clear the search and show all types.
+Select **+** to add one occurrence. To see the action and code, move the pointer over **+** or use Tab.
 The picker stays open after each addition. Clear **Keep picker open** for a single addition.
 Each addition clears the search text. Escape closes the picker and keeps any unused search text.
 Select an **Element type** to limit the list. Select **All types** to remove the filter.

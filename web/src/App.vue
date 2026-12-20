@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ActionIcon from './ActionIcon.vue';
 import ProgramLibrary from './ProgramLibrary.vue';
 import TrainingSheet from './TrainingSheet.vue';
 import StepGenerator from './StepGenerator.vue';
@@ -468,9 +469,13 @@ watch([selected,limits],refresh,{deep:true});watch(locale,value=>{document.docum
   <button v-for="panel in panels" :key="panel" :class="{'secondary-page':!primaryPanels.includes(panel)}"
    v-show="!narrow||more||primaryPanels.includes(panel)" :id="'panel-'+panel" :data-testid="'panel-'+panel"
    :aria-current="activePanel===panel?'page':undefined" :aria-controls="'area-'+panel" @click="showPanel(panel)">
+   <ActionIcon v-if="narrow&&(panel==='library'||panel==='program'||panel==='suggestions')" :name="panel"/>
    <span>{{ui[panel]}}</span><small v-if="panel==='suggestions'&&search?.paused">{{panelLabels.paused}}</small>
   </button>
-  <button v-if="narrow" id="panel-more" data-testid="panel-more" :aria-expanded="more" @click="more=!more">{{ui.more}}</button>
+  <button v-if="narrow" id="panel-more" data-testid="panel-more" :aria-expanded="more"
+   :aria-current="!primaryPanels.includes(activePanel)?'true':undefined" @click="more=!more">
+   <ActionIcon name="more"/>{{ui.more}}
+  </button>
  </nav>
  <main>
  <div class="workbar" v-if="(activePanel==='program' && (entries.length || library?.activeName || canUndo || canRedo)) || activePanel==='ability'">
