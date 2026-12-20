@@ -117,8 +117,8 @@ test('a one-time check follows the unchanged draft to training and is cleared by
   await page.getByTestId('add-'+code).click();
  }
  const preview=page.getByTestId('requirements-preview');
- await preview.locator('summary').click();
- await expect(preview).toContainText('Construction complies');
+ await preview.click();
+ await expect(page.getByTestId('assessment')).toContainText('Construction complies');
  await page.getByTestId('open-training').click();
  await expect(page.locator('.sheet')).toContainText('Compliant');
  await openPicker(page);

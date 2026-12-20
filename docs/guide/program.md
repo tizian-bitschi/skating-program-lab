@@ -45,8 +45,8 @@ A compliant program can have unused places.
 ### Correct a violation
 
 1. Add a second `SSp1` and close the picker.
-2. Expand **Category findings**.
-3. Expand `spin-distinct-abbreviation`.
+2. Under **Category findings**, check rows 2 and 4.
+3. Expand **Rule and source**. Find `spin-distinct-abbreviation`.
 
 The total increases to **7.30 BV**, but the two spins have the same abbreviation.
 A change of level alone cannot correct this violation.
@@ -108,18 +108,28 @@ Select **Done** or press Escape to end this mode.
 The program shows credited values for the current order. A dash means that no value is available.
 A value of 0.00 is a known value.
 
-- **Draft** permits omissions. Expand **Check for missing requirements** to check the entries as a complete program.
-  This check keeps the draft and the saved completeness setting. An edit clears the result.
-  The check opens existing category findings if they also apply to the complete plan.
-  **No additional findings.** means that the check found no other problems.
+- **Draft** permits missing elements. Select **Check for missing requirements**.
+  **One-time complete check** shows the result for the full program.
+  The check box stays clear. A change to the program or limits clears this result.
+  A change to **Keep for suggestions** alone has no effect on the check.
   In the [Silver draft](images/draft.png), select **Choose a spin** to see spins.
   For example, add `SSp1` and check again.
-- Read the status above **Add an element**. Check the applicable rows for corrections.
-  Expand **Category findings** for the rule and source.
-- **Construction breaks category rules** means the complete plan has a violation. Expand **Category findings**.
-- **Personal conflicts** identify a limit or preference. Check these separately from the category findings.
+- Select **Check as a complete program** for a **Continuous complete check**.
+  The app checks for missing requirements after each change.
+- **Construction breaks category rules** means the complete plan has a violation.
+  Read **Category findings** above **Add an element**.
+  Each finding shows the applicable rows if available.
+  Expand **Rule and source** for the rule ID and the document reference.
+  **Open original source** appears only if the app has a link for that edition.
+- **Personal conflicts** identify a limit or preference. They do not change the category result or the BV.
 - **Input cannot be assessed** gives no verdict. Check the category and the selected codes.
 - If assessment or repertoire loading fails, check the service. Select **Try again**.
+
+For example, enter two `1T` jumps in a new Adult Bronze program.
+There is no repetition finding. Add a third `1T`.
+The [repetition finding](images/toe-repetition.png) identifies all three rows.
+Select **Check for missing requirements**. The same finding stays in the list once.
+Replace one jump with `1S` to correct this repetition.
 
 ## Adjust ability
 

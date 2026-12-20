@@ -6,6 +6,7 @@ import {computed,ref,watch,nextTick,onMounted,onUnmounted} from 'vue';
 import ConnectionBuilder from './ConnectionBuilder.vue';
 import {type Context,type Limits,type Repertoire,type Element,type ProgramEntry,fetchJson} from './api';
 import {keepForSuggestions,type Locale,formName,partLabel} from './i18n';
+import {groupFindings,type Part,type Assessment} from './assessment-findings';
 import {guidance} from './manual-text';
 const props=defineProps<{savedMessage?:string;context?:Context;limits:Limits;repertoire?:Repertoire;locale:Locale;excludedConnections?:string[];allowMixedDirections?:boolean}>();
 type Entry=ProgramEntry;
@@ -113,17 +114,11 @@ function moveHere(index:number){
   const [entry]=entries.value.splice(from,1);
   entries.value.splice(index,0,entry!);
 }
-interface Part{code:string;form:string;level:number|null}
-interface Finding{translationKey?:string;setting?:string|string[];maximum?:number;entryId?:string;ruleId?:string;source?:import('./api').Source}
-interface Assessment{requestId:string;revision:number;construction:'draft'|'compliant'|'noncompliant'|'input_unavailable';totalHundredths:number|null;elements:{entryId:string;creditedHundredths:number|null;outcome:string;parts:Part[]}[];categoryFindings:Finding[];personalConflicts:Finding[]}
-function findingText(f:Finding){
- if(f.ruleId==='spin-distinct-abbreviation')return {
-  de:'Du hast diese Pirouette zweimal. Entferne eine oder wähle eine andere Pirouettenart.',
-  en:'This spin occurs twice. Remove one or choose a different spin type.',
-  ru:'Это вращение повторяется. Удалите одно или выберите другой тип вращения.'
- }[props.locale];
- return message(f.translationKey);
-}
+const checkLabels=computed(()=>({
+ en:{once:'One-time complete check',always:'Continuous complete check',draft:'Required elements can be missing in a draft.',source:'Rule and source',positions:'Rows'},
+ de:{once:'Einmalige vollständige Prüfung',always:'Fortlaufende vollständige Prüfung',draft:'Im Entwurf dürfen Pflichtelemente fehlen.',source:'Regel und Quelle',positions:'Zeilen'},
+ ru:{once:'Разовая полная проверка',always:'Постоянная полная проверка',draft:'В черновике могут отсутствовать обязательные элементы.',source:'Правило и источник',positions:'Строки'}
+}[props.locale]));
 function levelLabel(n:number){
  return n===0?{de:'Level B',en:'Basic level',ru:'Базовый уровень'}[props.locale]:
  {de:'Level',en:'Level',ru:'Уровень'}[props.locale]+' '+n;
@@ -167,10 +162,6 @@ const lastAdded=computed(()=>{
  const element=props.repertoire?.elements.find(item=>item.code===code);
  return element?formName(props.locale,element.form)+' ('+code+')':code;
 });
-function findingsFor(id:string) {
-  const result = assessment.value;
-  return result ? [...result.categoryFindings,...result.personalConflicts].filter(f => f.entryId === id) : [];
-}
 const number=(value:number|null|undefined)=>value==null?'—':new Intl.NumberFormat(props.locale,{minimumFractionDigits:2,maximumFractionDigits:2}).format(value/100);
 async function add(e:Pick<Element,'key'|'code'>) {
   if(replacing.value){
@@ -230,7 +221,7 @@ async function assess(own:number) {
     if (own === revision) checking.value=false;
   }
 }
-const categoryDetails = ref<HTMLDetailsElement>();
+
 const correction = computed(()=>({
  en:{spin:'Choose a spin',step:'Choose a sequence',jump:'Choose an Axel',silver:'Add a spin in one position without a flying entry.'},
  de:{spin:'Pirouette auswählen',step:'Schrittfolge auswählen',jump:'Axel auswählen',silver:'Ergänze eine Pirouette in einer Position ohne Einsprung.'},
@@ -247,22 +238,10 @@ function fixRequirement(kind:'spin'|'step'|'jump'){
  void openPicker();
 }
 const preview = ref<Assessment|'pending'|'failed'>();
-const previewFindings = computed(() => {
-  const full = preview.value;
-  if (!full || typeof full === 'string') return [];
-  return full.categoryFindings.filter(f => !assessment.value?.categoryFindings.some(
-    current => current.ruleId === f.ruleId && current.entryId === f.entryId && current.translationKey === f.translationKey
-  ));
-});
 const previewTitle = computed(() => ({
   en:'Check for missing requirements',
   de:'Einmal prüfen',
   ru:'Проверить недостающие элементы'
-}[props.locale]));
-const noExtraFindings = computed(() => ({
-  en:'No additional findings.',
-  de:'Keine weiteren Befunde.',
-  ru:'Новых замечаний нет.'
 }[props.locale]));
 async function previewRequirements() {
   if (!props.context || complete.value || !assessment.value || (preview.value && preview.value !== 'failed')) return;
@@ -270,10 +249,7 @@ async function previewRequirements() {
   preview.value = 'pending';
   try {
     const result = await requestAssessment(own,'complete');
-    if (own === revision){
-      preview.value = result;
-      if(categoryDetails.value && result.categoryFindings.length > previewFindings.value.length)categoryDetails.value.open=true;
-    }
+    if (own === revision) preview.value=result;
   } catch {
     if (own === revision) preview.value = 'failed';
   }
@@ -308,34 +284,52 @@ async function undoAdoption(){
  await nextTick();pickerButton.value?.focus();
 }
 const checkedPlan=computed(()=>preview.value && typeof preview.value!=='string'?preview.value:assessment.value);
+const categoryGroups=computed(()=>groupFindings(checkedPlan.value,props.locale,message));
+function positions(ids:string[]){
+ return entries.value.flatMap((e,i)=>ids.includes(e.id)?[i+1]:[]).join(', ');
+}
 defineExpose({entryName,checkedPlan,assessment,openPicker,closePicker,pickerOpen,replaceEntries,editEntries,adoptEntries});
 </script>
 <template>
 <div class="manual-editor"><p data-testid="adoption-feedback" tabindex="-1" role="status" aria-live="polite"><template v-if="adoptionState==='adopted'"><template v-if="adoptedPosition">{{locale==='de'?'Vorschlag':locale==='ru'?'Вариант':'Suggestion'}} {{adoptedPosition}} · </template></template>{{adoptionState?adoptionLabels[adoptionState]:''}}<small v-if="adoptionState==='adopted' && savedMessage">{{savedMessage}}</small></p><button v-if="adoptionUndo" data-testid="undo-adoption" @click="undoAdoption">{{adoptionLabels.undo}}</button>
 <section class="program-check" v-if="entries.length">
-<div data-testid="assessment"><div role="status" aria-live="polite"><p v-if="checking">{{labels.checking}}</p><p v-else-if="failed">{{inputFailure?labels.input_unavailable:labels.failed}} <button @click="schedule">{{labels.retry}}</button></p><template v-else-if="assessment"><p>{{labels[assessment.construction]}} · {{labels.total}}: <strong>{{number(assessment.totalHundredths)}}</strong></p></template></div><template v-if="assessment&&!checking&&!failed"><details ref="categoryDetails" v-if="assessment.categoryFindings.length"><summary>{{labels.category}} ({{assessment.categoryFindings.length}})</summary><ul><li v-for="(f,i) in assessment.categoryFindings" :key="i">{{findingText(f)}}
- <button v-if="correctionType(f.translationKey)" class="fix-requirement" @click="fixRequirement(correctionType(f.translationKey)!)">{{correction[correctionType(f.translationKey)!]}}</button>
- <details><summary>{{f.ruleId}}</summary><span v-if="f.entryId">{{entries.find(e=>e.id===f.entryId)?.code}}</span><small v-if="f.source"><SourceReference :source="f.source" :locale="locale" /></small></details></li></ul></details><details v-if="assessment.personalConflicts.length"><summary>{{labels.personal}} ({{assessment.personalConflicts.length}})</summary><ul><li v-for="(f,i) in assessment.personalConflicts" :key="i">{{entries.find(e=>e.id===f.entryId)?.code}}: {{findingText(f)}} · {{Array.isArray(f.setting)?f.setting.join(", "):f.setting}} {{f.maximum??""}}</li></ul></details></template></div>
+<div data-testid="assessment">
+ <div role="status">
+  <p v-if="checking || preview==='pending'">{{labels.checking}}</p>
+  <p v-else-if="failed">{{inputFailure?labels.input_unavailable:labels.failed}} <button @click="schedule">{{labels.retry}}</button></p>
+  <template v-else-if="checkedPlan">
+   <p v-if="complete || preview===checkedPlan">{{complete?checkLabels.always:checkLabels.once}}</p>
+   <p>{{labels[checkedPlan.construction]}} · {{labels.total}}: <strong>{{number(checkedPlan.totalHundredths)}}</strong></p>
+   <p v-if="checkedPlan.construction==='draft'">{{checkLabels.draft}}</p>
+   <p v-if="preview==='failed'">{{labels.failed}}</p>
+  </template>
+ </div>
+ <template v-if="checkedPlan">
+  <template v-if="categoryGroups.length">
+   <h3>{{labels.category}} ({{categoryGroups.length}})</h3>
+   <ul><li v-for="({finding,entryIds,text},i) in categoryGroups" :key="i">
+    <p>{{text}}</p>
+    <small v-if="entryIds.length">{{checkLabels.positions}} {{positions(entryIds)}}</small>
+    <button v-if="correctionType(finding.translationKey)" class="fix-requirement" @click="fixRequirement(correctionType(finding.translationKey)!)">{{correction[correctionType(finding.translationKey)!]}}</button>
+    <details>
+     <summary>{{checkLabels.source}}</summary>
+     <code>{{finding.ruleId}}</code>
+     <small v-if="finding.entryId">{{entries.find(e=>e.id===finding.entryId)?.code}}</small>
+     <small v-if="finding.source"><SourceReference :source="finding.source" :locale="locale"/></small>
+    </details>
+   </li></ul>
+  </template>
+  <template v-if="checkedPlan.personalConflicts.length">
+   <h3>{{labels.personal}} ({{checkedPlan.personalConflicts.length}})</h3>
+   <ul><li v-for="(f,i) in checkedPlan.personalConflicts" :key="i">
+    {{positions([f.entryId!])}} · {{entries.find(e=>e.id===f.entryId)?.code}}: {{message(f.translationKey)}} · {{Array.isArray(f.setting)?f.setting.join(", "):f.setting}} {{f.maximum??""}}
+   </li></ul>
+  </template>
+ </template>
+</div>
 <div class="check-options">
-<details v-if="!complete && assessment && !failed" data-testid="requirements-preview"
-  @toggle="($event.target as HTMLDetailsElement).open && previewRequirements()">
-  <summary>{{previewTitle}}</summary>
-  <div role="status">
-    <p v-if="preview==='pending'">{{labels.checking}}</p>
-    <p v-else-if="preview==='failed'">{{labels.failed}} <button @click="previewRequirements">{{labels.retry}}</button></p>
-    <template v-else-if="preview">
-      <ul v-if="previewFindings.length">
-        <li v-for="(finding,i) in previewFindings" :key="i">
-          <code v-if="finding.entryId">{{entries.find(entry=>entry.id===finding.entryId)?.code}}</code>
-          {{findingText(finding)}}
-          <button v-if="correctionType(finding.translationKey)" class="fix-requirement" @click="fixRequirement(correctionType(finding.translationKey)!)">{{correction[correctionType(finding.translationKey)!]}}</button>
-        </li>
-      </ul>
-      <p v-else-if="preview.construction==='noncompliant' && preview.categoryFindings.length">{{noExtraFindings}}</p>
-      <p v-else>{{labels[preview.construction]}}</p>
-    </template>
-  </div>
-</details>
+<button v-if="!complete && assessment && !failed && (!preview || typeof preview==='string')" data-testid="requirements-preview"
+ :disabled="preview==='pending'" @click="previewRequirements">{{preview==='failed'?labels.retry:previewTitle}}</button>
 <label class="program-complete"><input type="checkbox" v-model="complete">{{labels.complete}}</label>
 </div>
 </section>
@@ -376,7 +370,7 @@ defineExpose({entryName,checkedPlan,assessment,openPicker,closePicker,pickerOpen
       <span class="entry-number">{{index+1}}</span>
       <code>{{entry.code}}</code>
       <span>{{entryName(entry)}}</span>
-      <strong>{{number(assessment?.elements.find(e=>e.entryId===entry.id)?.creditedHundredths)}}</strong>
+      <strong>{{number(checkedPlan?.elements.find(e=>e.entryId===entry.id)?.creditedHundredths)}}</strong>
     </button>
     <div v-show="editing || selected===entry.id" class="entry-controls">
       <label><input type="checkbox" v-model="entry.retained">{{keepForSuggestions[locale]}}</label>
@@ -390,7 +384,8 @@ defineExpose({entryName,checkedPlan,assessment,openPicker,closePicker,pickerOpen
         <button class="remove" @click="edit(index,0)">{{labels.remove}}</button>
       </div>
     </div>
-    <div class="entry-finding" v-for="(finding,i) in findingsFor(entry.id)" :key="i">{{findingText(finding)}}</div>
+    <div class="entry-finding" v-if="categoryGroups.some(group=>group.entryIds.includes(entry.id))">{{labels.violation}}</div>
+    <div class="entry-finding" v-if="checkedPlan?.personalConflicts.some(f=>f.entryId===entry.id)">{{labels.conflict}}</div>
   </li>
 </ol>
 
@@ -432,8 +427,10 @@ defineExpose({entryName,checkedPlan,assessment,openPicker,closePicker,pickerOpen
 .program-tools button {min-width:0;overflow-wrap:anywhere}
 .program-check {margin-bottom:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 .check-options {display:flex;align-items:center;flex-wrap:wrap;column-gap:18px;font-size:.925rem}
-.check-options details[open] {flex-basis:100%}
-.check-options details[open] p {margin:0 0 8px}
+.program-check h3 {margin:8px 0 4px;font-size:1rem}
+.program-check ul {margin:0}
+.program-check small {display:block}
+.program-check code {white-space:normal;overflow-wrap:anywhere}
 .program-check summary {color:var(--accent)}
 .program-check label {display:flex;gap:8px;align-items:center;min-height:44px}
 .program-tools .manual-search {color:var(--accent);border-color:var(--accent);font-weight:600}

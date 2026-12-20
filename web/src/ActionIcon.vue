@@ -11,6 +11,7 @@ const paths={
  printer:'M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6z',
  download:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
  close:'M6 6l12 12M6 18 18 6',
+ external:'M14 4h6v6M20 4 10 14M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5',
  add:'M12 5v14M5 12h14',
  library:'M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z',
  program:'M10 5h11M10 12h11M10 19h11M3 4l1-1v4M3 11a1 1 0 1 1 2 0l-2 2h2M3 17h1a1 1 0 0 1 0 2 1 1 0 0 1 0 2H3',

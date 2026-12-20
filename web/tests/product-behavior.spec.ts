@@ -51,10 +51,10 @@ test('Bronze explains a duplicate spin and clears the finding after removal', as
   await expect(verdict).toContainText('Construction breaks');
   await expect(verdict).toContainText('7.30');
   const findings = verdict.getByText(/Category findings/);
-  await findings.click({ timeout: 5000 });
-  await expect(verdict.getByText(/This spin occurs twice/)).toBeVisible();
-  await verdict.getByText('spin-distinct-abbreviation', { exact: true }).click();
-  await expect(verdict.getByText('SSp1', { exact: true })).toBeVisible();
+  await expect(verdict).toContainText('Continuous complete check');
+  await expect(verdict.getByText(/This spin type repeats/)).toBeVisible();
+  await verdict.getByText('Rule and source').click();
+  await expect(verdict.getByText('spin-distinct-abbreviation', { exact: true })).toBeVisible();
   await expect(verdict.getByRole('link', { name: /Open original source/ })).toBeVisible();
 
   await editProgram(page);
@@ -219,6 +219,10 @@ const examples = [
 for (const { category, codes, credit, total } of examples) {
   test(`${category} shows the guide example with the correct credit for each entry`, async ({ page }) => {
     await page.getByLabel('Category').selectOption({ label: category });
+    if(category.startsWith('Senior')){
+      const id=category==='Senior Women'?'women':'men';
+      await expect(page.getByLabel('Category')).toHaveValue('isu-senior-2026-27-'+id+'-free');
+    }
     for (const code of codes) await add(page, code);
     await page.getByLabel('Check as a complete program').check();
     const verdict = page.getByTestId('assessment');
@@ -232,3 +236,105 @@ for (const { category, codes, credit, total } of examples) {
     }
   });
 }
+test('Bronze reports one repetition for three toe loops through a one-time check', async ({page})=>{
+  // ISU Adult 2026/27 Bronze permits two occurrences of the same listed jump.
+  const result=page.getByTestId('assessment');
+  await add(page,'1T');
+  await add(page,'1T');
+  await expect(result).toContainText('0.80');
+  await expect(result).not.toContainText('Category findings');
+  await add(page,'1T');
+  await expect(result).toContainText('Category findings (1)');
+  const explanation=page.getByText('Toe loop (1T) occurs 3 times. Replace a repeated jump.');
+  await expect(explanation).toBeVisible();
+  await page.getByTestId('requirements-preview').press('Enter');
+  await expect(result).toContainText('One-time complete check');
+  await expect(result).toContainText('Construction breaks');
+  await expect(result).not.toContainText(/Draft|complies|No additional/);
+  await expect(explanation).toBeVisible();
+  await expect(page.getByLabel('Check as a complete program')).not.toBeChecked();
+  await result.getByText('Rule and source').click();
+  await expect(result).toContainText('jump-repetition');
+  await expect(result.getByRole('link',{name:/Open original source/})).toHaveAttribute('href',/^https:/);
+});
+
+test('a late complete response cannot replace the edited draft',async({page})=>{
+  await add(page,'1T');
+  let release!:()=>void;
+  const gate=new Promise<void>(resolve=>release=resolve);
+  await page.route('**/api/v1/program-assessments',async route=>{
+    if(route.request().postDataJSON().submission!=='complete')return route.continue();
+    const response=await route.fetch();
+    await gate;
+    await route.fulfill({response});
+  });
+  const result=page.getByTestId('assessment');
+  await page.getByTestId('requirements-preview').click();
+  await expect(result).toContainText('Assessing');
+  await add(page,'1T');
+  await expect(result).toContainText('Draft · Credited BV: 0.80');
+  const late=page.waitForResponse(r=>r.url().endsWith('program-assessments')&&r.request().postDataJSON().submission==='complete');
+  release();
+  await (await late).finished();
+  await expect(result).toContainText('Draft · Credited BV: 0.80');
+});
+
+test('a restored personal conflict preserves Bronze compliance and credit',async({page})=>{
+  for(const code of ['1Lz','SSp1','ChSq1'])await add(page,code);
+  await page.getByLabel('Check as a complete program').check();
+  await expect(page.getByTestId('assessment')).toContainText('5.70');
+  await page.evaluate(()=>{
+    const key='skating-c2-workspace';
+    const saved=JSON.parse(localStorage.getItem(key)!);
+    saved.personalLimits.jumps.Lz={enabled:false};
+    localStorage.setItem(key,JSON.stringify(saved));
+  });
+  await page.reload();
+  await navigate(page,'program');
+  const result=page.getByTestId('assessment');
+  await expect(result).toContainText('Personal conflicts (1)');
+  await expect(result).toContainText('Construction complies with category rules · Credited BV: 5.70');
+  await expect(result).not.toContainText('Category findings');
+});
+
+test.describe('phone checks',()=>{
+  test.use({hasTouch:true});
+  test('localized check modes and original links stay readable',async({page})=>{
+    for(const code of ['1T','1T','1T','1T'])await add(page,code);
+    const result=page.getByTestId('assessment');
+    // Four 1T entries also exceed Rule 612 (pp. 70–71): three jumps of one kind.
+    await expect(result).toContainText('Category findings (2)');
+    await expect(result).toContainText('isu-sports-2026-all-singles-kind-repetition');
+    await expect(result.getByText(/Toe loop .* occurs 4 times/)).toBeVisible();
+    await page.getByLabel('Language').selectOption('de');
+    await page.setViewportSize({width:360,height:800});
+    await page.getByRole('button',{name:'Einmal prüfen'}).tap();
+    for(const [lang,mode,details,label,jump] of [
+      ['de','Einmalige vollständige Prüfung','Regel und Quelle','Originalquelle öffnen','Toeloop'],
+      ['en','One-time complete check','Rule and source','Open original source','Toe loop'],
+      ['ru','Разовая полная проверка','Правило и источник','Открыть оригинал источника','Тулуп']
+    ] as const){
+      await page.getByLabel('Language').selectOption(lang);
+      await expect(result).toContainText(mode);
+      await expect(result).toContainText(jump+' (1T)');
+      const source=result.getByText(details,{exact:true}).first();
+      await source.tap();
+      const link=result.getByRole('link',{name:new RegExp('^'+label+': ')});
+      await expect(link).toBeVisible();
+      for(const width of [320,360,390,1280]){
+        await page.setViewportSize({width,height:width===390?844:800});
+        await link.evaluate(el=>el.scrollIntoView({block:'center'}));
+        expect(await result.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+        for(const target of [source,link]){
+          const box=(await target.boundingBox())!;
+          expect(box.width).toBeGreaterThanOrEqual(44);
+          expect(box.height).toBeGreaterThanOrEqual(44);
+          expect(box.x).toBeGreaterThanOrEqual(0);
+          expect(box.x+box.width).toBeLessThanOrEqual(width);
+          await target.tap({trial:true});
+        }
+      }
+      await source.press('Enter');
+    }
+  });
+});

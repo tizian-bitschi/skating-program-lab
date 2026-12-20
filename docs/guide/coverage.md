@@ -44,6 +44,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Full semicircles without a step, held edges and step count | [Glide on a lobe](steps.md#glide-on-a-lobe) | [Step patterns](program-tests.md#step-patterns) |
 | Step tracings, circular arcs, Rocker, Counter and Choctaw marks, entry edges, repeat view and SVG download | [Read and save the tracing](steps.md#read-and-save-the-step-tracing) | [Step patterns](program-tests.md#step-patterns) |
 | Jump, spin, step, Waltz and choreography limits, removal and undo | [Ability](program.md#adjust-ability) | [Set personal limits](program-tests.md#set-personal-limits) |
+| Draft, one-time and continuous checks, grouped findings, personal conflicts and original sources | [Read the result](program.md#edit-the-plan) | [Assessment tests](program-tests.md#enter-and-assess-a-program) |
 | Element lookup, duplicates, requirements, order, draft, complete plan, credited values and findings | [Editor](program.md#edit-the-plan) | [Enter and assess a program](program-tests.md#enter-and-assess-a-program) |
 | Rotation direction, combinations, sequences, Euler and exact exclusions | [Connections](program.md#connect-jumps) | [Connect jumps and exclude exact connections](program-tests.md#connect-jumps-and-exclude-exact-connections) |
 | Eligibility, repetitions, required roles, reduced values and zero credit | [Category tables](categories.md) | [Profiles and base value](category-tests.md#profiles-and-base-value) |
@@ -110,7 +111,8 @@ The full page for Ability measures 1440 × 1500 pixels. Checked alternative uses
 | [Phone program](images/phone-plan.png) | Check the values in skating order. |
 | [Edit mode](images/edit.png) | Keep, move or remove an entry. |
 | [Element controls](images/row.png) | Replace an entry or change its level. |
-| [Silver draft](images/draft.png) | Check for a missing spin and select a correction. |
+| [Silver draft](images/draft.png) | One-time complete check for a missing spin. |
+| [Three toe loops](images/toe-repetition.png) | One repetition finding for three rows. |
 | [Duplicate spin](images/error.png) | Find the affected row. |
 | [Category findings](images/findings.png) | Rule and source of a violation. |
 | [Original sources](images/sources.png) | Profile, edition and source locations. |

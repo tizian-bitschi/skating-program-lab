@@ -78,21 +78,21 @@ test('checking the required Silver spin leaves the draft unchanged and resets af
   const addBox = await page.getByTestId('open-element-picker').boundingBox();
   expect(statusBox!.y + statusBox!.height).toBeLessThanOrEqual(addBox!.y);
   expect(checks).not.toContain('complete');
-  await preview.locator('summary').click();
+  await preview.click();
   await expect(draft.getByText('Add a spin in one position without a flying entry.',{exact:false})).toBeVisible();
-  await expect(preview).toContainText('No additional findings.');
-  await expect(preview.locator('li')).toHaveCount(0);
+  await expect(draft).toContainText('One-time complete check');
+  await expect(draft).not.toContainText('No additional findings.');
   expect(checks).toContain('complete');
   await expect(page.getByLabel('Check as a complete program')).not.toBeChecked();
-  await expect(draft).toContainText('Draft');
+  await expect(draft).toContainText('Construction breaks');
   await draft.getByRole('button',{name:'Choose a spin'}).click();
   await expect(page.getByLabel('Element type')).toHaveValue('spin');
   await page.getByTestId('add-SSp1').click();
   await page.getByTestId('close-element-picker').click();
-  await expect(preview).not.toHaveAttribute('open','');
-  await preview.locator('summary').click();
-  await expect(preview).toContainText('Construction complies');
   await expect(draft).toContainText('Draft');
+  await preview.click();
+  await expect(draft).toContainText('Construction complies');
+  await expect(draft).not.toContainText('Draft');
 });
 
 test('filter and paste several codes without reopening the picker', async ({page}) => {
@@ -116,8 +116,8 @@ test('filter and paste several codes without reopening the picker', async ({page
   await page.getByLabel('Check as a complete program').check();
   const rows = page.getByTestId('program-entry');
   await expect(rows.locator('code')).toHaveText(['1Lz','SSp1','ChSq1','SSp1']);
-  await expect(rows.last()).toContainText('This spin occurs twice');
-  await expect(rows.nth(1)).not.toContainText('This spin occurs twice');
+  await expect(rows.last()).toContainText('Check this category rule');
+  await expect(rows.nth(1)).toContainText('Check this category rule');
   await expect(page.getByTestId('assessment')).toContainText('7.30');
 });
 
