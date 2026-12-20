@@ -134,3 +134,43 @@ test.describe('touch interaction',()=>{
   await slider.press('Home');await slider.press('ArrowRight');await expect(slider).toHaveAttribute('aria-valuetext','Maximum: Basic');
  });
 });
+
+// Adult Bronze counts the listed 1T in a connection as another occurrence.
+test('all search paths count the toe loop inside a required connection',async({page})=>{
+ await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await setEnabled(page,'W',false);
+ await add(page,'1T');await add(page,'1T');await pair(page,'1Lz','1T');
+ await expect(page.getByTestId('assessment')).toContainText('occurs 3 times');
+ const before=await workspace(page);
+ const calls:string[]=[];
+ page.on('request',r=>{if(/api\/v1\/(searches|program-assessments)/.test(r.url()))calls.push(r.url());});
+ for(const path of ['complete-program','discover-programs']){
+  if(path==='discover-programs')await openAbility(page);
+  await page.getByTestId(path).click();
+  await expect(page.getByTestId('calculate')).toBeDisabled();
+  await expect(page.getByRole('alert')).toContainText('1, 2, 3');
+ }
+ expect(calls).toEqual([]);
+ await page.getByRole('button',{name:'Allow replacement of the whole connection · 3 · 1Lz+1T'}).click();
+ await expect(page.getByTestId('calculate')).toBeEnabled();
+ expect(await workspace(page)).toEqual({...before,entries:[...before.entries.slice(0,2),{...before.entries[2],retained:false}]});
+ await page.getByTestId('calculate').click();
+ await expect(page.getByTestId('adopt-result').first()).toBeEnabled({timeout:15000});
+});
+
+test('Suggestions releases a whole connection and follows its ID after a move',async({page})=>{
+ await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await add(page,'1T');await pair(page,'1Lz','1T');
+ const before=await workspace(page);
+ await navigate(page,'suggestions');
+ const group=page.getByRole('region',{name:'Keep for suggestions'});
+ await expect(group.getByRole('listitem')).toHaveCount(2);
+ await expect(group.getByRole('listitem').last()).toContainText(/Lutz.*Toe loop.*1Lz\+1T/);
+ await group.getByRole('checkbox',{name:'Keep for suggestions · 2 · 1Lz+1T'}).uncheck();
+ expect(await workspace(page)).toEqual({...before,entries:[before.entries[0],{...before.entries[1],retained:false}]});
+ await editProgram(page);
+ await page.getByTestId('program-entry').last().getByRole('button',{name:'Move up'}).click();
+ await navigate(page,'suggestions');
+ await group.getByRole('button',{name:'Undo release · 1 · 1Lz+1T'}).click();
+ expect((await workspace(page)).entries).toEqual([before.entries[1],before.entries[0]]);
+});

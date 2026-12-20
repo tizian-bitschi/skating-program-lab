@@ -1,3 +1,4 @@
+import {checkSearchBounds} from './search-fixture';
 import {navigate} from './picker';
 import {editProgram} from './picker';
 import { entryAction } from './picker';
@@ -14,6 +15,8 @@ async function silver(page:Page){
  await configureSilver(page);
 }
 
+test.describe('Outdated programs',()=>{
+ test.use({hasTouch:true,viewport:{width:360,height:800}});
 test('releasing and adding requirements invalidates adoption and submits the new occurrences',async({page})=>{
  test.setTimeout(90000);await silver(page);await entryAction(page,'specify-elements').click();
  await add(page,'1Lo');await add(page,'1Lo');
@@ -27,6 +30,15 @@ test('releasing and adding requirements invalidates adoption and submits the new
  await add(page,'1T');const changed=await program(page),required=changed.filter(e=>e.required);
  await navigate(page,'suggestions');await expect(page.getByTestId('search-stale')).toBeVisible();
  for(const button of await page.getByTestId('adopt-result').all())await expect(button).toBeDisabled();
+ const stale=page.getByTestId('adopt-result').first();
+ await stale.evaluate(el=>el.scrollIntoView({block:'center'}));
+ await stale.focus();
+ await expect(stale).not.toBeFocused();
+ await page.keyboard.press('Enter');
+ const box=(await stale.boundingBox())!;
+ await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+ await expect(page.getByTestId('search-stale')).toBeVisible();
+ expect(await program(page)).toEqual(changed);
  expect(creates).toBe(1);
  const submitted=page.waitForRequest(request=>new URL(request.url()).pathname==='/api/v1/searches'&&request.method()==='POST');
  await page.getByTestId('calculate').click();const input=(await submitted).postDataJSON();
@@ -37,6 +49,8 @@ test('releasing and adding requirements invalidates adoption and submits the new
  await page.getByTestId('undo-adoption').click();expect(await program(page)).toEqual(changed);expect(creates).toBe(2);
 });
 
+});
+
 for(const edit of ['remove','reorder','complete','ability','category','exclusion','rotation'] as const){
  test(`adoption undo cannot overwrite a later ${edit} edit`,async({page})=>{
   test.setTimeout(60000);await silver(page);await entryAction(page,'discover-programs').click();
@@ -44,7 +58,7 @@ for(const edit of ['remove','reorder','complete','ability','category','exclusion
   await expect(page.getByTestId('undo-adoption')).toBeVisible();
   const first=page.getByTestId('program-entry').first(),id=await first.getAttribute('data-entry-id');
   if(edit==='remove'||edit==='reorder')await editProgram(page);
-  if(edit==='remove')await first.getByRole('button',{name:'Remove',exact:true}).click();
+  if(edit==='remove')await first.getByRole('button',{name:'Remove · 1 · '+await first.locator('code').innerText(),exact:true}).click();
   if(edit==='reorder')await first.getByRole('button',{name:'Move down'}).click();
   if(edit==='complete')await page.getByLabel('Check as a complete program',{exact:true}).uncheck();
   if(edit==='ability')await setEnabled(page,'A',false);
@@ -63,16 +77,25 @@ for(const edit of ['remove','reorder','complete','ability','category','exclusion
 }
 
 test.describe('localized phone touch and keyboard adoption',()=>{
- test.use({hasTouch:true,viewport:{width:390,height:844}});
+ test.use({hasTouch:true});
+ for(const [width,height] of [[360,800],[390,844]] as const)
  for(const [locale,adopt,undo,restored,assessed] of [
-  ['en','Use this program','Undo adoption','Previous program restored.','Construction complies'],
-  ['de','Dieses Programm übernehmen','Übernahme rückgängig machen','Vorheriges Programm wiederhergestellt.','Kür erfüllt'],
-  ['ru','Использовать эту программу','Отменить принятие','Предыдущая программа восстановлена.','Построение соответствует']
+  ['en','Adopt program 1','Undo adoption','Previous program restored.','Construction complies'],
+  ['de','Programm 1 übernehmen','Übernahme rückgängig machen','Vorheriges Programm wiederhergestellt.','Kür erfüllt'],
+  ['ru','Принять программу 1','Отменить принятие','Предыдущая программа восстановлена.','Построение соответствует']
  ]){
-  test(`${locale} labels, touch targets and keyboard focus`,async({page},info)=>{
-   test.setTimeout(60000);await silver(page);await page.getByLabel('Language').selectOption(locale!);
+  test(`${locale} labels, touch targets and keyboard focus at ${width}px`,async({page},info)=>{
+   test.setTimeout(60000);await page.setViewportSize({width,height});await silver(page);await page.getByLabel('Language').selectOption(locale!);
    await entryAction(page,'discover-programs').tap();const action=page.getByTestId('adopt-result').first();
-   await showResult(page);await expect(action).toBeEnabled({timeout:30000});await expect(action).toHaveAccessibleName(adopt!);
+   await expect(action).toBeEnabled({timeout:30000});await expect(action).toBeVisible();await expect(action).toHaveText(adopt!);await expect(action).toHaveAccessibleName(adopt!);
+   const details=page.getByTestId('result-details').first();
+   const summary=details.locator('summary');
+   const bounds=(await summary.boundingBox())!;
+   await summary.tap({position:{x:bounds.width-14,y:bounds.height/2}});
+   await expect(details).toHaveJSProperty('open',true);
+   await expect(page.getByTestId('program-entry')).toHaveCount(0);
+   await summary.tap();
+   await expect(details).toHaveJSProperty('open',false);
    const box=(await action.boundingBox())!;expect(box.height).toBeGreaterThanOrEqual(44);expect(box.width).toBeGreaterThanOrEqual(44);
    await action.tap();const restore=page.getByRole('button',{name:undo!,exact:true});await expect(restore).toBeVisible();
    await expect(page.getByTestId('assessment')).toContainText(assessed!);
@@ -101,7 +124,7 @@ for(const width of [1280,390,320]){
   await page.screenshot({path:info.outputPath('original.png')});
   await entryAction(page,'complete-program').click();
   await expect(page.getByTestId('adopt-result').nth(1)).toBeEnabled({timeout:30000});
-  await showResult(page);await page.getByTestId('adopt-result').first().focus();await page.keyboard.press('Enter');
+  await page.getByTestId('adopt-result').first().focus();await page.keyboard.press('Enter');
   const a=await program(page);for(const occurrence of required)expect(a).toContainEqual(occurrence);
   expect(a.filter(e=>e.required)).toEqual(required);expect(a).not.toContainEqual(original[2]);
   await expect(page.getByTestId('assessment')).toContainText('Construction complies');
@@ -128,3 +151,298 @@ for(const width of [1280,390,320]){
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  });
 }
+
+test.describe('Bronze summary adoption',()=>{
+ test.use({hasTouch:true,viewport:{width:360,height:800}});
+ test('undo and reload recover two required toe loops and one optional toe loop',async({page})=>{
+  test.setTimeout(60000);
+  await page.goto('/');
+  await page.getByLabel('Language').selectOption('en');
+  await page.getByLabel('Category').selectOption({label:'Adult Bronze'});
+  for(let i=0;i<3;i++)await add(page,'1T');
+  await editProgram(page);
+  await page.getByTestId('program-entry').last().getByRole('checkbox').uncheck();
+  const draft=await program(page);
+  expect(draft.map(e=>e.required)).toEqual([true,true,false]);
+  const search=page.waitForRequest(r=>r.url().endsWith('/api/v1/searches')&&r.method()==='POST');
+  await entryAction(page,'complete-program').click();
+  expect((await search).postDataJSON().requiredElements.map((e:{id:string})=>e.id)).toEqual(draft.slice(0,2).map(e=>e.id));
+  const adopt=page.getByRole('button',{name:'Adopt program 1',exact:true});
+  await expect(adopt).toBeVisible({timeout:30000});
+  await adopt.tap();
+  await expect(page.getByTestId('assessment')).toContainText('Construction complies');
+  const adopted=await program(page);
+  expect(adopted.filter(e=>e.required)).toEqual(draft.slice(0,2));
+  expect(adopted.some(e=>!e.required)).toBe(true);
+  expect(adopted.map(e=>e.id)).not.toContain(draft[2]!.id);
+  await page.getByRole('button',{name:'Undo adoption',exact:true}).tap();
+  await expect(page.getByTestId('assessment')).toContainText('Draft');
+  expect(await program(page)).toEqual(draft);
+  await page.reload();
+  await expect(page.getByTestId('assessment')).toContainText('Draft');
+  expect(await program(page)).toEqual(draft);
+ });
+});
+
+// #197, US 14–16: three draft occurrences minus one released occurrence leaves
+// exactly the first two IDs. Equal codes do not make the IDs interchangeable.
+for(const reorder of [false,true]){
+ test(`release one Bronze toe loop in Suggestions (reordered: ${reorder})`,async({page})=>{
+  test.setTimeout(90000);
+  await page.goto('/');await page.getByLabel('Language').selectOption('en');
+  const searches:string[][]=[];
+  page.on('request',request=>{
+   if(new URL(request.url()).pathname==='/api/v1/searches'&&request.method()==='POST')
+    searches.push(request.postDataJSON().requiredElements.map((entry:{id:string})=>entry.id));
+  });
+  for(let i=0;i<3;i++)await add(page,'1T');
+  if(reorder){
+   await editProgram(page);
+   await page.getByTestId('program-entry').last().getByRole('button',{name:'Move up'}).click();
+  }
+  const original=await program(page);
+  const released=original.map((entry,index)=>({...entry,required:index<2}));
+  await navigate(page,'suggestions');
+  const release=page.getByRole('button',{name:'Allow replacement of the third toe loop · 3 · 1T',exact:true});
+  await expect(release).toBeVisible();
+  await release.click();
+  expect(await program(page)).toEqual(released);
+  await page.getByRole('button',{name:'Undo release · 3 · 1T',exact:true}).click();
+  expect(await program(page)).toEqual(original);
+  await release.click();
+  expect(searches).toEqual([]);
+  await page.getByTestId('calculate').click();
+  await showResult(page);
+  expect(searches).toEqual([original.slice(0,2).map(e=>e.id)]);
+  await page.getByTestId('adopt-result').first().click();
+  expect((await program(page)).filter(e=>e.required)).toEqual(original.slice(0,2));
+  await page.getByTestId('undo-adoption').click();
+  expect(await program(page)).toEqual(released);
+  await navigate(page,'suggestions');
+  await page.getByRole('button',{name:'Allow replacement · 1 · 1T'}).click();
+  await expect(page.getByTestId('search-stale')).toBeVisible();
+  await expect(page.getByTestId('adopt-result').first()).toBeDisabled();
+  await page.getByRole('button',{name:'Undo release · 1 · 1T'}).click();
+  expect(searches).toHaveLength(1);
+  await page.reload();
+  await expect(page.getByTestId('program-entry')).toHaveCount(3);
+  expect(await program(page)).toEqual(released);
+ });
+}
+
+test.describe('Suggestion requirements',()=>{
+ test.use({hasTouch:true});
+ for(const [width,height,locale,jump,keep,label,undo] of [
+  [360,800,'de','Toeloop','Für Vorschläge behalten','Dritten Toeloop zum Austausch freigeben','Freigabe rückgängig machen'],
+  [390,844,'de','Toeloop','Für Vorschläge behalten','Dritten Toeloop zum Austausch freigeben','Freigabe rückgängig machen'],
+  [320,800,'ru','Тулуп','Оставить в вариантах','Разрешить замену третьего тулупа','Отменить разрешение на замену'],
+  [390,844,'en','Toe loop','Keep for suggestions','Allow replacement of the third toe loop','Undo release'],
+  [1280,800,'en','Toe loop','Keep for suggestions','Allow replacement of the third toe loop','Undo release']
+ ] as const){
+  test(`release keeps the draft assessment at ${width}px in ${locale}`,async({page},info)=>{
+   await page.setViewportSize({width,height});
+   await page.goto('/');await page.getByLabel('Language').selectOption(locale);
+   for(let i=0;i<3;i++)await add(page,'1T');
+   const assessment=page.getByTestId('assessment');
+   await expect(assessment.locator('strong')).toBeVisible();
+   const before=await assessment.textContent();
+   await navigate(page,'suggestions');
+   const list=page.getByRole('region',{name:keep,exact:true});
+   const box=list.getByRole('checkbox',{name:keep+' · 3 · 1T'});
+   const button=list.getByRole('button',{name:label+' · 3 · 1T'});
+   await expect(page.getByTestId('calculate')).toBeDisabled();
+   await expect(button).toBeVisible();
+   await expect(list.getByRole('alert')).toContainText('1, 2, 3');
+   const target=await checkSearchBounds(button,width,height);
+   expect(Math.min(target.width,target.height)).toBeGreaterThanOrEqual(44);
+   await page.screenshot({path:info.outputPath('conflict.png')});
+   await expect(list.getByRole('listitem').last()).toContainText(jump);
+   await expect(box).toBeChecked();
+   if(locale==='en')await button.click();
+   else await button.tap();
+   await expect(box).not.toBeChecked();
+   expect(await assessment.textContent()).toBe(before);
+   const restore=list.getByRole('button',{name:undo+' · 3 · 1T'});
+   await restore.scrollIntoViewIfNeeded();
+   const bounds=(await restore.boundingBox())!;
+   expect(bounds.height).toBeGreaterThanOrEqual(44);
+   expect(bounds.x).toBeGreaterThanOrEqual(0);
+   expect(bounds.x+bounds.width).toBeLessThanOrEqual(width);
+   await page.mouse.move(0,0);
+   await expect(page.getByTestId('calculate')).toBeEnabled();
+   await page.screenshot({path:info.outputPath('requirements.png')});
+   await restore.press('Enter');
+   await expect(box).toBeChecked();
+  });
+ }
+});
+
+// The Adult announcement (pp. 9–11) and Handbook (pp. 28–30) count a called
+// Waltz as 1A. Rule 612 also counts all Axel rotations together.
+for(const [category,codes] of [
+ ['Adult Silver',['1A','1A','W']],
+ ['Adult Silver',['W','1A','1A']],
+ ['Adult Masters',['1A','1A','W(1A<<)']]
+] as const){
+ test(`called Waltz shares the Axel repetition in ${category} for ${codes}`,async({page})=>{
+  await page.goto('/');await page.getByLabel('Language').selectOption('en');
+  await page.getByLabel('Category').selectOption({label:category});
+  const response=page.waitForResponse(r=>r.url().endsWith('program-assessments')&&r.request().postDataJSON().entries.length===3);
+  for(const code of codes)await add(page,code);
+  const assessment=await (await response).json();
+  expect(assessment.elements.map((e:{parts:{code:string}[]})=>e.parts[0].code)).toEqual(codes);
+  expect(assessment.categoryFindings.some((f:{ruleId:string})=>f.ruleId.endsWith('jump-repetition'))).toBe(true);
+  const result=page.getByTestId('assessment');
+  await expect(result).toContainText('Axel (1A) occurs 3 times');
+  await expect(result).toContainText('Rows 1, 2, 3');
+  await expect(page.getByTestId('program-entry').getByText('Check this category rule')).toHaveCount(3);
+  await navigate(page,'suggestions');
+  await expect(page.getByRole('alert')).toContainText('1A · 3×');
+  await expect(page.getByRole('alert')).toContainText('1, 2, 3');
+  const index=codes.findIndex(code=>code.startsWith('W'));
+  await page.getByRole('button',{name:'Allow replacement · '+(index+1)+' · '+codes[index]}).click();
+  await expect(page.getByTestId('calculate')).toBeEnabled();
+  expect((await program(page)).map(e=>e.code)).toEqual(codes);
+ });
+}
+
+test('Bronze ignores standalone Waltz jumps for repetitions',async({page})=>{
+ await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ const response=page.waitForResponse(r=>r.url().endsWith('program-assessments')&&r.request().postDataJSON().entries.length===3);
+ for(let i=0;i<3;i++)await add(page,'W');
+ const assessment=await (await response).json();
+ expect(assessment.totalHundredths).toBe(0);
+ expect(assessment.categoryFindings.filter((f:{ruleId:string})=>f.ruleId.endsWith('repetition'))).toEqual([]);
+ await navigate(page,'suggestions');
+ await expect(page.getByTestId('calculate')).toBeEnabled();
+ await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+test('called Waltz shares the Axel kind across rotations',async({page})=>{
+ await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await page.getByLabel('Category').selectOption({label:'Senior Women'});
+ for(const code of ['W(1A<<)','1A','2A','3A'])await add(page,code);
+ const result=page.getByTestId('assessment');
+ await expect(result).toContainText('Replace one jump of this kind (Axel)');
+ await expect(result).toContainText('Rows 1, 2, 3, 4');
+});
+
+test('retry a failed subset check with a completed search',async({page})=>{
+ await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ for(const code of ['1T','1S'])await add(page,code);
+ await navigate(page,'suggestions');
+ await page.getByRole('button',{name:'Allow replacement · 2 · 1S'}).click();
+ await page.getByTestId('calculate').click();
+ await expect(page.getByText('All highest-value variants found.')).toBeVisible();
+ await navigate(page,'program');
+ await page.route('**/api/v1/program-assessments',route=>route.abort(),{times:1});
+ await navigate(page,'suggestions');
+ const retry=page.getByRole('button',{name:'Retry check'});
+ await expect(retry).toBeVisible();
+ await retry.click();
+ await expect(retry).toHaveCount(0);
+ await expect(page.getByTestId('calculate')).toBeEnabled();
+ await expect(page.getByTestId('adopt-result').first()).toBeEnabled();
+});
+
+test('Senior singles do not trigger the Adult repetition check',async({page})=>{
+ await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await page.getByLabel('Category').selectOption({label:'Senior Women'});
+ for(let i=0;i<3;i++)await add(page,'1T');
+ await expect(page.getByTestId('assessment').locator('strong')).toBeVisible();
+ await navigate(page,'suggestions');
+ await expect(page.getByTestId('calculate')).toBeEnabled();
+ await expect(page.getByRole('region',{name:'Keep for suggestions'}).getByRole('alert')).toHaveCount(0);
+});
+
+test('the required subset counts three toe loops without the optional Lutz',async({page})=>{
+ await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ for(const code of ['1T','1Lz','1T','1T'])await add(page,code);
+ await editProgram(page);
+ await page.getByTestId('program-entry').nth(1).getByRole('checkbox').uncheck();
+ await navigate(page,'suggestions');
+ await expect(page.getByRole('alert')).toContainText('1, 3, 4');
+ await page.getByRole('button',{name:'Allow replacement of the third toe loop · 4 · 1T'}).click();
+ await expect(page.getByTestId('calculate')).toBeEnabled();
+ expect((await program(page)).map(e=>e.required)).toEqual([true,false,true,false]);
+});
+
+test('a late subset check cannot clear a restored conflict',async({page})=>{
+ await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ for(let i=0;i<3;i++)await add(page,'1T');
+ await expect(page.getByTestId('assessment')).toContainText('occurs 3 times');
+ await navigate(page,'suggestions');
+ let resume!:()=>void;
+ const wait=new Promise<void>(resolve=>resume=resolve);
+ await page.route('**/api/v1/program-assessments',async route=>{
+  const response=await route.fetch();
+  await wait;
+  await route.fulfill({response});
+ },{times:1});
+ const received=page.waitForResponse('**/api/v1/program-assessments');
+ await page.getByRole('button',{name:'Allow replacement · 1 · 1T'}).click();
+ await expect(page.getByText('Checking required elements…')).toBeVisible();
+ await page.getByRole('button',{name:'Undo release · 1 · 1T'}).click();
+ resume();await received;
+ await expect(page.getByRole('alert')).toContainText('1, 2, 3');
+ await expect(page.getByTestId('calculate')).toBeDisabled();
+});
+
+test('retry a failed subset check or start normal service validation',async({page})=>{
+ await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ for(let i=0;i<3;i++)await add(page,'1T');
+ await expect(page.getByTestId('assessment')).toContainText('occurs 3 times');
+ await navigate(page,'suggestions');
+ await page.route('**/api/v1/program-assessments',route=>route.abort(),{times:2});
+ await page.getByRole('button',{name:'Allow replacement · 1 · 1T'}).click();
+ const retry=page.getByRole('button',{name:'Retry check'});
+ const second=page.waitForEvent('requestfailed');
+ await retry.click();await second;await expect(retry).toBeVisible();
+ await page.getByTestId('calculate').click();
+ await expect(page.getByTestId('adopt-result').first()).toBeEnabled({timeout:15000});
+});
+
+test('adopting an identical complete program requests a fresh assessment',async({page})=>{
+ await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await navigate(page,'suggestions');
+ await page.getByTestId('calculate').click();
+ const adopt=async()=>{
+  await showResult(page);
+  await page.getByTestId('adopt-result').first().click();
+  await expect(page.getByTestId('assessment')).toContainText('Construction complies');
+ };
+ await adopt();
+ await editProgram(page);
+ for(const box of await page.getByTestId('program-entry').getByRole('checkbox').all())await box.check();
+ await navigate(page,'suggestions');
+ await page.getByTestId('calculate').click();
+ await expect(page.getByTestId('adopt-result').first()).toBeEnabled();
+ await adopt();
+ const complete=await program(page);
+ expect(complete.every(e=>e.required)).toBe(true);
+ await navigate(page,'suggestions');
+ const fresh=page.waitForRequest(request=>request.url().endsWith('/api/v1/program-assessments')
+  &&request.postDataJSON().submission==='complete',{timeout:5000});
+ await Promise.all([fresh,adopt()]);
+ expect(await program(page)).toEqual(complete);
+});
+
+test('optional suggestions offer undo only for a release in this session',async({page})=>{
+ await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await navigate(page,'suggestions');
+ await page.getByTestId('calculate').click();
+ await showResult(page);
+ await page.getByTestId('adopt-result').first().click();
+ await navigate(page,'suggestions');
+ const undo=page.getByRole('button',{name:/^Undo release/});
+ const box=page.getByRole('checkbox',{name:/^Keep for suggestions · 1 ·/});
+ await expect(box).not.toBeChecked();
+ await expect(undo).toHaveCount(0);
+ await box.check();
+ await box.uncheck();
+ await expect(undo).toHaveCount(1);
+ await page.reload();
+ await navigate(page,'suggestions');
+ await expect(box).not.toBeChecked();
+ await expect(undo).toHaveCount(0);
+});

@@ -8,7 +8,8 @@ import { openPicker, setEnabled } from './picker';
 async function add(page: Page, code: string) {
   await openPicker(page);
   await page.getByTestId('element-query').fill(code);
-  await page.getByTestId('add-' + code).click();
+  if(code.includes('+'))await page.getByRole('button',{name:'Add connection '+code,exact:true}).click();
+  else await page.getByTestId('add-' + code).click();
   // The dialog close handler restores focus before the next keyboard action.
   await expect(page.getByTestId('open-element-picker')).toBeFocused();
 }
@@ -51,26 +52,47 @@ test('Bronze explains a duplicate spin and clears the finding after removal', as
   await expect(verdict).toContainText('Construction breaks');
   await expect(verdict).toContainText('7.30');
   const findings = verdict.getByText(/Category findings/);
-  await findings.click({ timeout: 5000 });
-  await expect(verdict.getByText(/This spin occurs twice/)).toBeVisible();
-  await verdict.getByText('spin-distinct-abbreviation', { exact: true }).click();
-  await expect(verdict.getByText('SSp1', { exact: true })).toBeVisible();
+  await expect(verdict).toContainText('Continuous complete check');
+  await expect(verdict.getByText(/This spin type repeats/)).toBeVisible();
+  await verdict.getByText('Rule and source').click();
+  await expect(verdict.getByText('spin-distinct-abbreviation', { exact: true })).toBeVisible();
   await expect(verdict.getByRole('link', { name: /Open original source/ })).toBeVisible();
 
+  // Adult Bronze requires distinct spin abbreviations, regardless of level.
+  const rows=page.getByTestId('program-entry');
+  const replace=rows.last().getByRole('button',{name:'Replace · 4 · SSp1',exact:true});
+  await expect(replace).toBeVisible();
+  await replace.press('Enter');
+  await page.keyboard.press('Escape');
+  await expect(replace).toBeFocused();
+  await expect(rows.locator('code')).toHaveText(['1Lz','SSp1','ChSq1','SSp1']);
+  await replace.click();
+  await page.getByRole('button',{name:'Replace SSpB',exact:true}).click();
+  await expect(rows.last().locator('code')).toHaveText('SSpB');
+  await expect(verdict.getByText(/This spin type repeats/)).toBeVisible();
   await editProgram(page);
-  await page.getByTestId('program-entry').last().getByRole('button', { name: 'Remove' }).click();
+  await rows.last().getByRole('button',{name:'Remove · 4 · SSpB',exact:true}).click();
   await expect(verdict).toContainText('Construction complies');
   await expect(verdict).toContainText('5.70');
   await expect(findings).toHaveCount(0);
+  await page.getByTestId('undo').click();
+  await expect(rows.locator('code')).toHaveText(['1Lz','SSp1','ChSq1','SSpB']);
+  await expect(verdict.getByText(/This spin type repeats/)).toBeVisible();
 });
 
 test('Bronze mixed directions add two compositions at the same maximum', async ({ page }) => {
   test.setTimeout(90000);
   await page.getByLabel('Category').selectOption({ label: 'Adult Bronze' });
   for (const code of ['CCSp1', 'CLSp1', 'ChSq1']) await add(page, code);
+  await page.locator('.work-title input').fill('Winter');
   await expect(page.getByTestId('assessment')).toContainText('Credited BV: 8.30');
   for (const form of ['T', 'S', 'Lz', 'W']) await setEnabled(page, form, false);
 
+  const ids = await page.getByTestId('program-entry').evaluateAll(rows => rows.map(row=>row.dataset.entryId));
+  expect(ids).toHaveLength(3);
+  // Adult Bronze 2026/27 and Communication 2786. 2 × 2.40 + 3.50 = 8.30.
+  // Only 1F and 1Lo remain, each at most twice. 4 × 0.50 adds 2.00.
+  // A second jump must be a Loop unless mixed directions are enabled.
   // Two Flips and two Loops, with at most one two-jump combination.
   // Compare whole elements independent of delivery order and skating order.
   const same = ['1F 1F 1Lo 1Lo', '1F 1F+1Lo 1Lo', '1F 1F 1Lo+1Lo'];
@@ -80,6 +102,9 @@ test('Bronze mixed directions add two compositions at the same maximum', async (
     const area = page.locator('.planning-search');
     await expect(area).toContainText('All highest-value variants found.', { timeout: 30000 });
     await expect(page.getByTestId('search-maximum')).toContainText('10.30');
+    await expect(area.getByText('Confirmed programs: ' + expected.length, {exact:true})).toBeVisible();
+    await expect(area.getByText('Numbered in order of arrival. All have the same BV.')).toBeVisible();
+    await expect(page.getByTestId('search-maximum')).toContainText('+2.00 BV vs. Winter (8.30 BV)');
     const cards = area.locator('[data-result-id]');
     await expect(cards).toHaveCount(expected.length);
     const jumps = await cards.evaluateAll(nodes => nodes.map(node =>
@@ -94,6 +119,13 @@ test('Bronze mixed directions add two compositions at the same maximum', async (
   await page.getByRole('switch').check();
   await navigate(page,'suggestions');await expect(page.getByTestId('search-stale')).toBeVisible();
   await checkPrograms(mixed);
+  const chosen = page.locator('[data-result-id]').filter({has:page.getByText('1F+1F',{exact:true})});
+  await chosen.locator('summary').click();
+  const assessment = page.waitForResponse(r=>r.url().endsWith('/api/v1/program-assessments') &&
+    r.request().postDataJSON().submission==='complete');
+  await chosen.getByTestId('adopt-result').click();
+  expect(await (await assessment).json()).toMatchObject({construction:'compliant', totalHundredths:1030});
+  for (const id of ids) await expect(page.locator('[data-entry-id="'+id+'"]')).toBeVisible();
 });
 
 test('a named spin search respects the level limit and preserves reduced values', async ({ page }) => {
@@ -126,6 +158,7 @@ test('a Silver draft keeps its credit when a missing role becomes a violation', 
   await expect(verdict).toContainText('Draft · Credited BV: 0.60');
   await page.getByLabel('Check as a complete program').check();
   await expect(verdict).toContainText('Construction breaks category rules · Credited BV: 0.60');
+  await expect(page.getByTestId('program-entry').getByRole('button',{name:/Replace/})).toHaveCount(0);
   await add(page, 'SSpB');
   await expect(verdict).toContainText('Construction complies with category rules · Credited BV: 1.90');
   await page.getByLabel('Language').selectOption('de');
@@ -203,6 +236,10 @@ const examples = [
 for (const { category, codes, credit, total } of examples) {
   test(`${category} shows the guide example with the correct credit for each entry`, async ({ page }) => {
     await page.getByLabel('Category').selectOption({ label: category });
+    if(category.startsWith('Senior')){
+      const id=category==='Senior Women'?'women':'men';
+      await expect(page.getByLabel('Category')).toHaveValue('isu-senior-2026-27-'+id+'-free');
+    }
     for (const code of codes) await add(page, code);
     await page.getByLabel('Check as a complete program').check();
     const verdict = page.getByTestId('assessment');
@@ -214,5 +251,171 @@ for (const { category, codes, credit, total } of examples) {
     for (const [index, value] of credit.entries()) {
       await expect(rows.nth(index).getByText(value, { exact: true })).toBeVisible();
     }
+    await navigate(page,'library');
+    await page.getByLabel('Program name',{exact:true}).filter({visible:true}).fill('Example');
+    await page.getByTestId('library-save').click();
+    await page.getByTestId('library-new').click();
+    await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
+    await navigate(page,'library');
+    const saved=page.getByTestId('library-program').filter({hasText:'Example'});
+    await expect(saved).toContainText(category+' · Complete check');
+    await expect(saved).toContainText('Credited BV: '+total);
+    await expect(saved).toContainText('Category findings: 0');
+    await expect(saved).toContainText('Personal conflicts: 0');
   });
 }
+test('Bronze reports one repetition for three toe loops through a one-time check', async ({page})=>{
+  // ISU Adult 2026/27 Bronze permits two occurrences of the same listed jump.
+  const result=page.getByTestId('assessment');
+  await add(page,'1T');
+  await add(page,'1T');
+  await expect(result).toContainText('0.80');
+  await expect(result).not.toContainText('Category findings');
+  await add(page,'1T');
+  await expect(result).toContainText('Category findings (1)');
+  const explanation=page.getByText('Toe loop (1T) occurs 3 times. Replace a repeated jump.');
+  await expect(explanation).toBeVisible();
+  await page.getByTestId('requirements-preview').press('Enter');
+  await expect(result).toContainText('One-time complete check');
+  await expect(result).toContainText('Construction breaks');
+  await expect(result).not.toContainText(/Draft|complies|No additional/);
+  await navigate(page,'library');
+  await expect(page.getByText(/Adult Bronze · One-time complete check/)).toBeVisible();
+  await navigate(page,'program');
+  await expect(explanation).toBeVisible();
+  await expect(page.getByLabel('Check as a complete program')).not.toBeChecked();
+  await result.getByText('Rule and source').click();
+  await expect(result).toContainText('jump-repetition');
+  await expect(result.getByRole('link',{name:/Open original source/})).toHaveAttribute('href',/^https:/);
+});
+
+test('a late complete response cannot replace the edited draft',async({page})=>{
+  await add(page,'1T');
+  let release!:()=>void;
+  const gate=new Promise<void>(resolve=>release=resolve);
+  await page.route('**/api/v1/program-assessments',async route=>{
+    if(route.request().postDataJSON().submission!=='complete')return route.continue();
+    const response=await route.fetch();
+    await gate;
+    await route.fulfill({response});
+  });
+  const result=page.getByTestId('assessment');
+  await page.getByTestId('requirements-preview').click();
+  await expect(result).toContainText('Assessing');
+  await add(page,'1T');
+  await expect(result).toContainText('Draft · Credited BV: 0.80');
+  const late=page.waitForResponse(r=>r.url().endsWith('program-assessments')&&r.request().postDataJSON().submission==='complete');
+  release();
+  await (await late).finished();
+  await expect(result).toContainText('Draft · Credited BV: 0.80');
+});
+
+test('a restored personal conflict preserves Bronze compliance and credit',async({page})=>{
+  for(const code of ['1Lz','SSp1','ChSq1'])await add(page,code);
+  await page.getByLabel('Check as a complete program').check();
+  await expect(page.getByTestId('assessment')).toContainText('5.70');
+  await page.evaluate(()=>{
+    const key='skating-c2-workspace';
+    const saved=JSON.parse(localStorage.getItem(key)!);
+    saved.personalLimits.jumps.Lz={enabled:false};
+    localStorage.setItem(key,JSON.stringify(saved));
+  });
+  await page.reload();
+  await navigate(page,'program');
+  const result=page.getByTestId('assessment');
+  await expect(result).toContainText('Personal conflicts (1)');
+  await expect(result).toContainText('Construction complies with category rules · Credited BV: 5.70');
+  await expect(result).not.toContainText('Category findings');
+  await navigate(page,'library');
+  await expect(page.getByText('Personal conflicts: 1',{exact:true})).toBeVisible();
+  await expect(page.getByText('Category findings: 0',{exact:true})).toBeVisible();
+  await expect(page.getByText('Credited BV: 5.70',{exact:true})).toBeVisible();
+});
+
+test.describe('phone checks',()=>{
+  test.use({hasTouch:true});
+  test('localized check modes and original links stay readable',async({page})=>{
+    for(const code of ['1T','1T','1T','1T'])await add(page,code);
+    const result=page.getByTestId('assessment');
+    // Four 1T entries also exceed Rule 612 (pp. 70–71): three jumps of one kind.
+    await expect(result).toContainText('Category findings (2)');
+    await navigate(page,'library');
+    await expect(page.getByText('Category findings: 2',{exact:true})).toBeVisible();
+    await navigate(page,'program');
+    await expect(result).toContainText('isu-sports-2026-all-singles-kind-repetition');
+    await expect(result.getByText(/Toe loop .* occurs 4 times/)).toBeVisible();
+    await page.getByLabel('Language').selectOption('de');
+    await page.setViewportSize({width:360,height:800});
+    await page.getByRole('button',{name:'Einmal prüfen'}).tap();
+    for(const [lang,mode,details,label,jump] of [
+      ['de','Einmalige vollständige Prüfung','Regel und Quelle','Originalquelle öffnen','Toeloop'],
+      ['en','One-time complete check','Rule and source','Open original source','Toe loop'],
+      ['ru','Разовая полная проверка','Правило и источник','Открыть оригинал источника','Тулуп']
+    ] as const){
+      await page.getByLabel('Language').selectOption(lang);
+      await expect(result).toContainText(mode);
+      await expect(result).toContainText(jump+' (1T)');
+      const source=result.getByText(details,{exact:true}).first();
+      await source.tap();
+      const link=result.getByRole('link',{name:new RegExp('^'+label+': ')});
+      await expect(link).toBeVisible();
+      for(const width of [320,360,390,1280]){
+        await page.setViewportSize({width,height:width===390?844:800});
+        await link.evaluate(el=>el.scrollIntoView({block:'center'}));
+        expect(await result.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+        for(const target of [source,link,page.getByTestId('edit-program')]){
+          const box=(await target.boundingBox())!;
+          expect(box.width).toBeGreaterThanOrEqual(44);
+          expect(box.height).toBeGreaterThanOrEqual(44);
+          expect(box.x).toBeGreaterThanOrEqual(0);
+          expect(box.x+box.width).toBeLessThanOrEqual(width);
+          await target.tap({trial:true});
+        }
+      }
+      await source.press('Enter');
+    }
+  });
+});
+test('Senior keeps exact and same-kind repetitions on the same jump distinct',async({page})=>{
+  // Rule 612, pp. 70–71. The third 3T and the fourth toe loop are both row 4.
+  await page.getByLabel('Category').selectOption({label:'Senior Women'});
+  const response=page.waitForResponse(r=>r.url().endsWith('program-assessments')&&r.request().postDataJSON().entries.length===4);
+  for(const code of ['2T','3T','3T','3T'])await add(page,code);
+  const assessment=await (await response).json();
+  const repetitions=assessment.categoryFindings.filter((f:{ruleId:string})=>f.ruleId==='senior-repetition');
+  expect(repetitions).toHaveLength(2);
+  expect(repetitions[0].entryId).toBe(repetitions[1].entryId);
+  const result=page.getByTestId('assessment');
+  await expect(result.getByText('Toe loop (3T) occurs 3 times. Replace a repeated jump.')).toBeVisible();
+  await expect(result.getByText('Rows 2, 3, 4',{exact:true})).toBeVisible();
+  await expect(result.getByText('Replace one jump of this kind (Toe loop). All rotation counts contribute to this limit.')).toBeVisible();
+  await expect(result.getByText('Rows 1, 2, 3, 4',{exact:true})).toBeVisible();
+  const kind=result.getByRole('listitem').filter({hasText:'same-kind limit'});
+  await kind.getByText('Rule and source').click();
+  await expect(kind.getByRole('link')).toHaveCount(0);
+  await expect(result).toContainText('compounds, Euler and repetitions');
+});
+
+test('replacing one affected connection keeps the other finding and all occurrence identities',async({page})=>{
+  // Adult Bronze counts listed jumps in combinations toward the two-jump repetition limit.
+  for(const code of ['1T','1Lz+1T','1T','SSp1','SSp1'])await add(page,code);
+  const rows=page.getByTestId('program-entry');
+  const ids=()=>rows.evaluateAll(items=>items.map(row=>row.dataset.entryId));
+  const before=await ids();
+  const result=page.getByTestId('assessment');
+  await expect(result).toContainText('Toe loop (1T) occurs 3 times');
+  await expect(result).toContainText('This spin type repeats');
+  await editProgram(page);
+  await rows.nth(1).getByRole('checkbox').uncheck();
+  await page.getByTestId('edit-program').click();
+  await rows.nth(1).getByRole('button',{name:'Replace · 2 · 1Lz+1T',exact:true}).click();
+  await page.getByTestId('element-query').fill('1Lz+1Lo');
+  await page.getByRole('button',{name:'Replace 1Lz+1Lo',exact:true}).click();
+  await expect(rows.locator('code')).toHaveText(['1T','1Lz+1Lo','1T','SSp1','SSp1']);
+  await expect(result).toContainText('This spin type repeats');
+  await expect(result).not.toContainText('Toe loop (1T) occurs');
+  await expect(rows.getByRole('button',{name:/^Replace/})).toHaveCount(2);
+  expect(await ids()).toEqual(before);
+  await editProgram(page);
+  for(let i=0;i<5;i++)await expect(rows.nth(i).getByRole('checkbox')).toBeChecked({checked:i!==1});
+});

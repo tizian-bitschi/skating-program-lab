@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import ActionIcon from './ActionIcon.vue';
+import {appText} from './app-text';
 import {computed} from 'vue';
 import {type Locale,partLabel} from './i18n';
 import {connectionIdentity,connectionText} from './connection-text';
 export interface ResultEntry {elementKey:string;code:string;requiredId:string|null}
 export interface ResultAssessment {totalHundredths:number;elements:{creditedHundredths:number|null;parts:{form:string;code?:string;family?:string;level:number|null}[]}[]}
-const props=defineProps<{position:number;saveLabel:string;keepLabel?:string;overlap?:string;comparison?:boolean;adoptLabel:string;replace:string;replaceable:string;same:string;variable?:number[];entries:ResultEntry[];assessment:ResultAssessment;locale:Locale;excludedConnections:string[];stale:boolean;retained:string;added:string}>();
+const props=defineProps<{position:number;keepLabel?:string;overlap?:string;comparison?:boolean;adoptLabel:string;replace:string;replaceable:string;same:string;variable?:number[];creditChanges?:number[];entries:ResultEntry[];assessment:ResultAssessment;locale:Locale;excludedConnections:string[];stale:boolean;retained:string;added:string}>();
 const emit=defineEmits<{exclude:[key:string];variant:[];adopt:[]}>();
 const labels=computed(()=>connectionText[props.locale]);
 const excluded=computed(()=>new Set(props.excludedConnections.map(connectionIdentity)));
@@ -23,10 +25,12 @@ const description=computed(()=>{
 // Show the complete jump layout. Different spins and sequences follow the jumps.
 const summaryCodes=computed(()=>{
  const rows=props.entries.filter((_,i)=>props.variable?.includes(i)||
-  (!props.comparison && props.assessment.elements[i]?.parts.some(part=>part.family==='jump'||part.form==='W')));
- if(rows.length)return rows.map(row=>row.code);
- return props.comparison?[props.same]:props.entries.map(row=>row.code);
+  props.assessment.elements[i]?.parts.some(part=>part.family==='jump'||part.form==='W'));
+ return (rows.length?rows:props.entries).map(row=>row.code);
 });
+const changes=computed(()=>[...(props.variable??[]),...(props.creditChanges??[])]);
+const creditLabel=computed(()=>({en:'Different credit',de:'Abweichender Basiswert',ru:'Разная базовая стоимость'}[props.locale]));
+const name=(index:number)=>props.assessment.elements[index]?.parts.map(part=>partLabel(props.locale,part)).join(' + ');
 const counts=computed(()=>{
  const rows=props.assessment.elements;
  const jumps=rows.flatMap(row=>row.parts).filter(p=>p.family==='jump'||p.form==='W').length;
@@ -39,16 +43,24 @@ const counts=computed(()=>{
 });
 </script>
 <template>
+<div class="program-choice">
 <details data-testid="result-details">
  <summary>
   <strong>{{labels.program}} {{position}}</strong> <span class="kind">{{description}}</span>
-  <span class="codes">{{summaryCodes.join(' · ')}}</span>
+  <template v-if="comparison">
+   <span v-if="!variable?.length" class="codes">{{same}}</span>
+   <span v-for="index in changes" :key="index" class="change">
+    <span><small v-if="creditChanges?.includes(index)">{{creditLabel}}</small>{{name(index)}} <span class="codes">{{entries[index]!.code}}</span></span>
+    <span>{{number(assessment.elements[index]?.creditedHundredths)}} BV</span>
+   </span>
+  </template>
+  <span v-else class="codes">{{summaryCodes.join(' · ')}}</span>
   <small class="counts">{{counts}}</small>
  </summary>
 <p v-if="comparison && overlap">{{keepLabel}} · {{overlap}}</p>
 <ol class="suggestion-elements">
  <li v-for="(_,index) in entries" :key="index" :class="{variable:variable?.includes(index)}">
-  <div class="suggestion-element-heading"><span>{{assessment.elements[index]?.parts.map(part=>partLabel(locale,part)).join(' + ')}}</span><strong>{{number(assessment.elements[index]?.creditedHundredths)}}</strong></div>
+  <div class="suggestion-element-heading"><span>{{name(index)}}</span><strong>{{number(assessment.elements[index]?.creditedHundredths)}}</strong></div>
   <code>{{entries[index]!.code}}</code><small class="provenance">{{entries[index]!.requiredId?retained:added}}</small>
   <template v-if="(assessment.elements[index]?.parts.length??0)>1">
    <small v-if="entries[index]!.elementKey.endsWith(':true')">{{labels.sequence}}</small>
@@ -57,20 +69,26 @@ const counts=computed(()=>{
  </li>
 </ol>
 <p v-if="replaceable && !stale">{{replace}} {{replaceable}}</p>
-<button :data-testid="comparison?'adopt-comparison':'adopt-result'" aria-describedby="adoption-hint" :disabled="stale" @click="emit('adopt')">{{adoptLabel}}</button>
-<button :data-testid="comparison?'save-comparison-variant':'save-result-variant'" :disabled="stale" @click="emit('variant')">{{saveLabel}}</button>
+<button :data-testid="comparison?'save-comparison-variant':'save-result-variant'" :disabled="stale" @click="emit('variant')"><ActionIcon name="copy"/><span class="copy-source">{{appText[locale].copy}} · {{appText[locale].suggestion}} {{position}}</span></button>
 </details>
+<button class="adopt" :data-testid="comparison?'adopt-comparison':'adopt-result'" aria-describedby="adoption-hint" :disabled="stale" @click="emit('adopt')">{{adoptLabel.replace('{number}',String(position))}}</button>
+</div>
 </template>
 
 <style scoped>
-details{flex:1;min-width:0;overflow-wrap:anywhere}
+.program-choice{flex:1;min-width:0;overflow-wrap:anywhere}
 details[open]{padding-bottom:14px}
 summary{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 12px;min-height:56px;padding:12px 10px 12px 0;list-style:none}
 summary::-webkit-details-marker{display:none}
 summary:after{content:'›';font-size:22px;grid-area:1/3/3/4;transform:rotate(90deg)}
+.comparison-open summary:after{grid-row:1}
 details[open] summary:after{transform:rotate(-90deg)}
 .kind,.counts{color:var(--muted);font-size:13px;font-weight:400}
 .codes{grid-column:1/3;font:600 15px/1.5 Consolas,monospace;color:var(--ink);white-space:normal}
+.change{grid-column:1/3;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;color:var(--ink);font-size:15px}
+.change>span:first-child{min-width:0;flex:1}
+.change small{display:block}
+.change .codes{display:block;color:var(--muted);font-weight:400}
 .counts{display:none;grid-column:1/3}
 details[open] .counts,.comparison-open .counts{display:block}
 p{color:var(--muted);font-size:.875rem}
@@ -83,12 +101,12 @@ p{color:var(--muted);font-size:.875rem}
 .suggestion-elements .variable code{text-decoration:underline;text-underline-offset:3px}
 .suggestion-elements button{padding:0 10px;margin:0;min-height:36px;width:fit-content;font-size:13px;color:var(--muted);background:var(--surface)}
 .suggestion-elements button:after{content:attr(data-icon) ' ' attr(data-short)}
-details>button{margin:3px 6px 3px 0;font-size:14px}
-details>button:first-of-type:not(:disabled){background:var(--accent);color:white;border-color:var(--accent)}
+.adopt,details>button{margin:3px 0 8px;min-height:44px;max-width:100%;font-size:14px}
+.adopt:not(:disabled){background:var(--accent);color:white;border-color:var(--accent)}
 @media(max-width:600px){
  summary{column-gap:5px;font-size:14px}
  .kind{font-size:12px;text-align:right}
  .codes{font-size:14px}
- details>button{width:100%}
+ .adopt,details>button{width:100%}
 }
 </style>

@@ -30,14 +30,52 @@ async function calculateMaximum(page: Page) {
   await expect(page.getByTestId('adopt-result').first()).toBeEnabled();
 }
 
-test('three required Bronze spins have no solution until the duplicate requirements are released', async ({ page }) => {
+test('direct calculation from program and ability reveals a conflict after comparison', async ({page}) => {
+  await page.setViewportSize({width:360,height:800});
+  await calculateMaximum(page);
+  const cards = suggestions(page).locator('>.result-browser');
+  await cards.getByRole('checkbox').first().check();
+  await cards.getByRole('checkbox').nth(1).check();
+  await page.getByTestId('open-comparison').click();
+  const comparison = page.getByTestId('program-comparison');
+  await expect(comparison).toBeVisible();
+  let creates = 0;
+  page.on('request', request => {
+    if (new URL(request.url()).pathname === '/api/v1/searches' && request.method() === 'POST') creates++;
+  });
+  await setEnabled(page,'T',true);
+  for (let i=0;i<3;i++) await add(page,'1T');
+  const release = page.getByRole('button',{name:/Allow replacement of the third toe loop/});
+  for (const [panel,action] of [['program','complete-program'],['ability','discover-programs']] as const) {
+    await navigate(page,panel);
+    await entryAction(page,action).click();
+    await expect(release).toBeVisible();
+    await expect(comparison).toBeHidden();
+    await page.goBack();
+    await expect(page.getByTestId('panel-'+panel)).toHaveAttribute('aria-current','page');
+    await page.goForward();
+    await expect(release).toBeVisible();
+    if (panel === 'program') await page.getByTestId('open-comparison').click();
+  }
+  await release.click();
+  await expect(page.getByRole('button',{name:/Undo release/})).toBeVisible();
+  expect(creates).toBe(0);
+});
+
+test('three required Bronze spins have no solution until the duplicate requirements are released', async ({ page },info) => {
   for (const code of ['CCSp1', 'CCSp1', 'CCSp1']) await add(page, code);
   await entryAction(page,'complete-program').click();
   await expect(suggestions(page)).toContainText(impossible, { timeout: 15000 });
+  await expect(suggestions(page)).toContainText('Too many required spins');
+  await expect(suggestions(page)).toContainText('The spin type repeats');
+  await expect(suggestions(page)).toContainText('spin-distinct-abbreviation');
+  await expect(suggestions(page)).toContainText('3 · CCSp1');
+  await expect(suggestions(page).getByRole('button',{name:'Review exclusions'})).toBeVisible();
   await expect(suggestions(page).getByRole('alert')).toHaveCount(0);
   await expect(page.getByTestId('search-maximum')).toHaveCount(0);
   await expect(page.getByTestId('adopt-result')).toHaveCount(0);
 
+  await page.screenshot({path:info.outputPath('diagnostics.png'),fullPage:true});
   const rows = page.getByTestId('program-entry');
   const retained = await rows.first().getAttribute('data-entry-id');
   await editProgram(page);
@@ -49,6 +87,28 @@ test('three required Bronze spins have no solution until the duplicate requireme
   await editProgram(page);
   await expect(page.locator(`[data-entry-id="${retained}"]`).getByRole('checkbox')).toBeChecked();
   await expect(page.getByTestId('assessment')).toContainText('Construction complies');
+});
+
+test('infeasibility without diagnostics offers review and keeps the requirements',async({page})=>{
+  for(let i=0;i<3;i++)await add(page,'CCSp1');
+  await page.route('**/api/v1/searches/*/updates?*',async route=>{
+    const response=await route.fetch();
+    await route.fulfill({response,json:{...await response.json(),diagnostics:[]}});
+  });
+  await entryAction(page,'complete-program').click();
+  const area=suggestions(page);
+  await expect(area).toContainText(impossible);
+  await expect(area).not.toContainText('spin-count');
+  await area.getByRole('button',{name:'Review exclusions'}).click();
+  await expect(page.locator('#area-exclusions')).toBeVisible();
+  await page.goBack();
+  await expect(area.getByRole('button',{name:'Review exclusions'})).toBeFocused();
+  await expect(page.getByRole('region',{name:'Keep for suggestions'}).getByRole('checkbox',{checked:true})).toHaveCount(3);
+  await area.getByRole('button',{name:'Review ability'}).click();
+  await expect(page.getByTestId('ability-summary')).toBeVisible();
+  await page.goBack();
+  await expect(area.getByRole('button',{name:'Review ability'})).toBeFocused();
+  await expect(area).toContainText(impossible);
 });
 
 test('a rotation conflict identifies the required connection and permits correction', async ({ page }) => {
@@ -65,13 +125,21 @@ test('a rotation conflict identifies the required connection and permits correct
   await builder.getByRole('button', { name: 'Add connection 1Lo+1F', exact: true }).click();
   await openAbility(page);await mixed.uncheck();
   await expect(page.getByTestId('assessment')).toContainText('Personal conflicts');
+  await navigate(page,'program');
+  await page.reload();
+  for(const [lang,reason] of [['de','Verschiedene Drehrichtungen sind ausgeschaltet.'],['ru','Разные направления вращения отключены.'],['en','Mixed rotation directions are off.']] as const){
+    await page.getByLabel('Language').selectOption(lang);
+    await expect(page.getByTestId('assessment')).toContainText('1Lo+1F: '+reason);
+    await expect(page.getByTestId('assessment')).not.toContainText('rotationPreference');
+  }
   await navigate(page,'suggestions');await page.getByTestId('calculate').click();
   const area = suggestions(page);
   await expect(area.getByRole('alert')).toContainText('Check the retained elements and planning restrictions.');
-  await expect(area).toContainText('Retained: 1Lo+1F');
+  await expect(area).toContainText('1 · 1Lo+1F');
+  await expect(area).toContainText('Mixed rotation directions are off.');
   await expect(area).not.toContainText(impossible);
   await expect(page.getByTestId('adopt-result')).toHaveCount(0);
-  await openAbility(page);await mixed.check();
+  await openAbility(page);await page.getByText('More options', { exact: true }).click();await mixed.check();
   await calculateMaximum(page);
   await expect(area.getByRole('alert')).toHaveCount(0);
   await area.getByTestId('result-details').first().locator('summary').click();
@@ -81,7 +149,7 @@ test('a rotation conflict identifies the required connection and permits correct
 test('a compared program preserves element values and requirements through adoption', async ({ page }) => {
   for (const code of ['CCSp1', 'CLSp1', 'ChSq1', '1F']) await add(page, code);
   await editProgram(page);
-  await page.getByRole('button', { name: 'Remove', exact: true }).last().click();
+  await page.getByRole('button', { name: 'Remove · 4 · 1F', exact: true }).click();
   await calculateMaximum(page);
   const cards = suggestions(page).locator('[data-result-id]');
   const card = cards.filter({ has: page.getByText('1F+1Lo', { exact: true }) });
@@ -102,12 +170,17 @@ test('a compared program preserves element values and requirements through adopt
   const comparison = page.getByTestId('program-comparison').locator('[data-result-id]').filter({has:page.getByText('1F+1Lo',{exact:true})});
   await comparison.locator('summary').click();
   await expect(comparison.locator('details code')).toHaveText(order);
+  await comparison.locator('summary').click();
+  await expect(comparison.locator('details')).toHaveJSProperty('open', false);
+  const assessment = page.waitForResponse(r => r.url().endsWith('/api/v1/program-assessments') &&
+    r.request().postDataJSON().submission === 'complete');
   await comparison.getByTestId('adopt-comparison').click();
+  expect(await (await assessment).json()).toMatchObject({construction:'compliant', totalHundredths:1030});
   await expect(page.getByTestId('program-entry').locator('code')).toHaveText(order);
   await expect(page.getByTestId('assessment')).toContainText('10.30');
   await page.getByLabel('Check as a complete program').uncheck();
   await editProgram(page);
-  await page.getByRole('button', { name: 'Remove', exact: true }).nth(order.indexOf('1F')).click();
+  await page.getByRole('button', { name: 'Remove · '+(order.indexOf('1F')+1)+' · 1F', exact: true }).click();
   await expect(page.getByTestId('assessment')).toContainText('9.80');
   await expect(comparison.getByTestId('adopt-comparison')).toBeEnabled();
   await page.getByLabel('Category').selectOption({ label: 'Adult Silver' });

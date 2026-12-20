@@ -12,6 +12,13 @@ Each link names a test in the selected file. Titles with variables cover several
 | Only the steps on the axis reverse the curve. | [`only_axis_steps_reverse_the_curve`](../../service/src/steps.rs) |
 | The service supports lengths from 2 to 16 with a Loop and Counter on the same side. It rejects a pattern without axis steps. | [`serpentine_places_each_step_and_closes_both_passes`](../../service/tests/steps.rs) |
 | Two Rockers permit a same-side repeat. One additional Mohawk permits a repeat on the opposite side. | [`empty_lobes_keep_the_edge_and_do_not_count_as_steps`](../../service/tests/steps.rs) |
+| Back returns to the same position on the sheet and puts the focus on **Practise steps**. **Close** returns to **?**. | [`return from step practice ${locale} ${width}`](../../web/tests/app-workflow.spec.ts) |
+| After a reload, the note gives the same order and both paths as the first card. No new generation request occurs. | [`a training note restores both passes from the sheet without generation`](../../web/tests/library.spec.ts) |
+| If the browser cannot save the first version, the dialog shows an error. The exercise stays available. | [`a failed first version keeps the training note dialog and original card`](../../web/tests/library.spec.ts) |
+| A full store keeps the first pattern and the new card that starts on RFI. An invalid edge leaves 1Lz available. | [`failed replacement preserves the training note and visible exercise, damage spares the plan`](../../web/tests/library.spec.ts) |
+| The original keeps its note after recovery. A copy has no note. A switch in another tab prevents replacement. | [`training note follows versions and trash recovery, a switch blocks stale confirmation`](../../web/tests/library.spec.ts) |
+| [ISU Communication 2786](../rule-sources.md), pages 2 and 8, gives 0.60 for 1Lz and 1.60 for SSp1. The sum stays at 2.20. Both entries stay required. The search result and text file stay available. | [`attach, replace and remove keep the search, requirements, versions and training export`](../../web/tests/app-workflow.spec.ts) |
+| Step practice keeps the search result, saved data and text export. The tracing has a separate SVG file. | [`a saved suggestion leaves the current draft unchanged and training exports the original order`](../../web/tests/app-workflow.spec.ts) |
 | The card shows the held edges. Two numbered steps with two glides give two full semicircles. | [`two axis steps draw two complete unnumbered glides`](../../web/tests/steps.spec.ts) |
 | The phone shows the S pattern by default. Each new card gives the positions and the repeat state. | [`S pattern alternates lobes and axis crossings on a phone`](../../web/tests/steps.spec.ts) |
 | On a phone, the path starts at the bottom. The card and actions fit the screen. A skater can switch views and return from settings without a new draw. | [`phone practice shows the entire pass from the bottom and keeps both actions in reach`](../../web/tests/steps.spec.ts) |
@@ -44,6 +51,8 @@ Each link names a test in the selected file. Titles with variables cover several
 | The original document link identifies the table edition in each language. | [`original source edition link preserves exact reference`](../../web/tests/source-links.spec.ts) |
 | A saved language takes priority. An unsupported browser language gives English. | [`saved locale wins over browser locale; unsupported browser falls back to English`](../../web/tests/workspace.spec.ts) |
 | The program, suggestions and exclusions have separate pages in each language. | [`desktop gives the program, suggestions and exclusions separate pages with one scroll`](../../web/tests/layout.spec.ts) |
+| Each phone destination has a label. More identifies the current page after a return from practice. | [`labelled destinations and current child ${locale} ${width}`](../../web/tests/icons.spec.ts) |
+| Each selection adds one entry. Replace changes only the second of two identical entries. | [`add once and replace only the selected entry ${locale} ${width}`](../../web/tests/icons.spec.ts) |
 | Keyboard navigation opens the selected phone area without hiding active controls. | [`phone navigation exposes full panels with keyboard focus and bottom clearance`](../../web/tests/layout.spec.ts) |
 | Switching areas preserves the element query and the active search. | [`phone panel changes preserve an in-flight real search and editor query`](../../web/tests/panels.spec.ts) |
 | Both starting paths use the correct required entries. Selection and page position survive navigation. | [`both planning paths preserve required occurrences and search ownership at ${width}px`](../../web/tests/panels.spec.ts) |
@@ -52,7 +61,15 @@ Each link names a test in the selected file. Titles with variables cover several
 
 | Expected result | Test |
 | --- | --- |
-| The Bronze example gives 5.70 BV. A duplicate sit spin gives 7.30 and a rule finding with the code and source. Removal clears it. | [`Bronze explains a duplicate spin and clears the finding after removal`](../../web/tests/product-behavior.spec.ts) |
+| [Replace a connection](program.md#edit-the-plan) to correct a jump repetition. The spin finding and required settings stay. | [`replacing one affected connection keeps the other finding and all occurrence identities`](../../web/tests/product-behavior.spec.ts) |
+| [Replace, move or remove one repeated jump](program.md#correct-a-violation) in each language. Escape returns focus. Undo restores the removed jump. | [`correct a repeated jump and move the chosen occurrence ${locale}`](../../web/tests/icons.spec.ts) |
+| Two toe loops in Bronze pass the repetition check. Three give one finding in both checks. | [`Bronze reports one repetition for three toe loops through a one-time check`](../../web/tests/product-behavior.spec.ts) |
+| The current draft keeps its BV when an earlier complete check finishes. | [`a late complete response cannot replace the edited draft`](../../web/tests/product-behavior.spec.ts) |
+| A disabled Lutz in a saved program gives one personal conflict. The compliant program keeps 5.70 BV. | [`a restored personal conflict preserves Bronze compliance and credit`](../../web/tests/product-behavior.spec.ts) |
+| The [called Waltz](../specs/waltz-planning.md) and three Axels with different rotations count as four jumps of one kind. | [`called Waltz shares the Axel kind across rotations`](../../web/tests/adoption.spec.ts) |
+| In Senior Women, the last of `2T`, `3T`, `3T`, `3T` exceeds two limits. The findings show different rows and sources. | [`Senior keeps exact and same-kind repetitions on the same jump distinct`](../../web/tests/product-behavior.spec.ts) |
+| Four toe loops give two distinct findings. All three languages show the check mode and source. | [`localized check modes and original links stay readable`](../../web/tests/product-behavior.spec.ts) |
+| The Bronze example gives 5.70 BV. A duplicate sit spin gives 7.30 and a rule finding with the code and source. A level change keeps the finding. Removal clears it. Undo restores it. | [`Bronze explains a duplicate spin and clears the finding after removal`](../../web/tests/product-behavior.spec.ts) |
 | A draft can omit a spin. Completion reports the missing role without removing credit. Adding the spin corrects the plan. German changes the number format and keeps both codes. | [`a Silver draft keeps its credit when a missing role becomes a violation`](../../web/tests/product-behavior.spec.ts) |
 | The second solo 4T earns 7.60 after a change of order. The first earns 9.50. The sum stays at 17.10. | [`Senior credit follows the second solo 4T after a move`](../../web/tests/product-behavior.spec.ts) |
 | Moving or removing a duplicate changes only the selected occurrence. The remaining Lutz keeps 0.60 BV after a category change. | [`manual edits preserve occurrences and assess automatically`](../../web/tests/manual.spec.ts) |
@@ -111,9 +128,14 @@ Each link names a test in the selected file. Titles with variables cover several
 | Expected result | Test |
 | --- | --- |
 | Back and Forward keep the search and restore the active area. | [`phone history restores focus and reading position without restarting the search`](../../web/tests/workspace-ux.spec.ts) |
+| Both tasks keep the search idle. The Axel limit applies in Silver, has no effect in Bronze and stays off in Silver after a reload. | [`entry shows the selected category and current repertoire without starting a search`](../../web/tests/workspace-ux.spec.ts) |
+| Both tasks and the category control are available in all three languages. The page shows the default settings and the purpose of the search. | [`both entry paths explain the search at ${width}px`](../../web/tests/workspace-ux.spec.ts) |
 | The desktop has one search action and four spin groups. | [`desktop starts with the plan and one search action, preserving access to limits`](../../web/tests/workspace-ux.spec.ts) |
 | Both phone actions and the limit settings are available. | [`phone offers both paths and a shortcut to edit limits before calculation`](../../web/tests/workspace-ux.spec.ts) |
 | The complete check does not change the Silver draft. | [`checking the required Silver spin leaves the draft unchanged and resets after edits`](../../web/tests/editor-ux.spec.ts) |
+| The first toe loop stays after you remove the connection and the second toe loop. A reload keeps the first ID. | [`undo keeps earlier occurrences and removes one whole connection per step`](../../web/tests/editor-ux.spec.ts) |
+| The list shows the last of 20 codes. Home returns to the first code. | [`long picker order scrolls to the latest code and back to the first`](../../web/tests/editor-ux.spec.ts) |
+| Clear search keeps the type. Reset filters shows all types. Both actions keep two entries. A new visit disables undo. | [`clear only the query and keep both toe loops ${locale} ${width}`](../../web/tests/editor-ux.spec.ts) |
 | The picker accepts spaces and stays open for more entries. | [`filter and paste several codes without reopening the picker`](../../web/tests/editor-ux.spec.ts) |
 | The search for a connection part accepts spaces and reports an empty result. | [`pasted connection parts accept surrounding spaces and explain no match`](../../web/tests/editor-ux.spec.ts) |
 | Group changes preserve stored maxima. Entries prevent bulk changes. | [`group controls preserve maxima, undo restores individual settings and an entered plan blocks bulk changes`](../../web/tests/mixer.spec.ts) |
@@ -124,14 +146,22 @@ Each link names a test in the selected file. Titles with variables cover several
 
 | Expected result | Test |
 | --- | --- |
+| Each latest version has the [guide total](categories.md) and both counts are zero. | [`${category} shows the guide example with the correct credit for each entry`](../../web/tests/product-behavior.spec.ts) |
+| After a workspace save failure, the active row shows `1T · 1Lz` and 1.00 BV. The saved version still contains only `1T`. | [`active library row matches the draft after a workspace write fails`](../../web/tests/library.spec.ts) |
+| Two checks can run together. A failed check shows unknown values. A late result cannot replace 5.10 BV. | [`library checks limit requests and discard late values after a version change`](../../web/tests/library.spec.ts) |
+| A personal conflict does not change 5.70 BV or add a category finding. | [`a restored personal conflict preserves Bronze compliance and credit`](../../web/tests/product-behavior.spec.ts) |
 | An earlier version opens without loss of changes. | [`saving, switching and reading older versions preserve edited programs across reloads`](../../web/tests/library.spec.ts) |
 | Favorites, copies and restored programs remain available on a phone. | [`phone favorites, named variants, rename, duplicate and reversible deletion`](../../web/tests/library.spec.ts) |
 | Invalid data prevents writes to the library. | [`an invalid saved version blocks writes and leaves the working program intact`](../../web/tests/library.spec.ts) |
+| A local save keeps both entries after a reload. The first version still contains only 1T. | [`draft storage and version history report different changes`](../../web/tests/library.spec.ts) |
+| The star keeps focus after a change of order. The copy keeps 1T and 0.40 BV. The original adds 1S for 0.80 BV. | [`save, copy and rename only the target at ${width}px`](../../web/tests/library.spec.ts) |
+| A second tab changes the library. Reload the library before you write again. | [`another tab cannot silently replace a saved version`](../../web/tests/library.spec.ts) |
+| If the switch fails, the original keeps 1T and 1S after a reload. Its copy keeps only 1T. | [`failed switch keeps the original draft and copy separate when ${blocked} storage is full`](../../web/tests/library.spec.ts) |
 | A failed write leaves the previous version intact. | [`failed library writes preserve the last valid version`](../../web/tests/library.spec.ts) |
 | Undo restores order and the entries removed by a limit change. Redo applies the change again. | [`undo and redo restore order, removed entries, and the previous limit as one edit`](../../web/tests/app-workflow.spec.ts) |
 | A copy of a suggestion preserves the open draft. The training text contains the ordered entries and BV. | [`a saved suggestion leaves the current draft unchanged and training exports the original order`](../../web/tests/app-workflow.spec.ts) |
 | Back closes the catalog first and then returns to the previous page. | [`phone Back closes the catalog and then returns to the previous tool`](../../web/tests/app-workflow.spec.ts) |
-| A pasted connection opens the builder. Reset removes the filter. | [`pasting a combination uses the connection service and Back closes only the catalogue`](../../web/tests/editor-ux.spec.ts) |
+| The plus button adds the connection once. Replace changes the connection in the same row. | [`pasting a combination uses the connection service and Back closes only the catalogue`](../../web/tests/editor-ux.spec.ts) |
 | A change of level and a replacement preserve the occurrence. An empty program returns to draft mode. | [`row controls change level, replace in place, reorder and reset the empty plan`](../../web/tests/editor-ux.spec.ts) |
 
 ## First use

@@ -115,7 +115,7 @@ For a Gold step sequence, include a skating movement such as a spiral. Features 
 ## Check a program against a known example
 
 Use the default personal settings. Enter each code as a separate element in the order shown.
-Mark the program as complete. Each example passes the construction check. The examples do not use all available places.
+Select **Check as a complete program**. Each example passes the construction check and has no personal conflicts. The examples do not use all available places.
 
 | Category | Elements in order | Credited BV |
 | --- | --- | ---: |
@@ -123,7 +123,8 @@ Mark the program as complete. Each example passes the construction check. The ex
 | Silver | `1A`, `CCoSp2`, `SSpB`, `ChSq1` | 8.90 |
 | Gold | `2Lo`, `CCoSp3`, `FSSp2`, `StSq2`, `ChSp1` | 14.30 |
 | Masters | `1A`, `CCoSp4`, `FSSp2`, `StSq4`, `ChSp1` | 15.70 |
-| Senior Women and Men | `3A`, `3A`, `CCoSp4`, `FSSp2`, `StSq4`, `ChSq1`, `ChSp1` | 32.50 |
+| Senior Women | `3A`, `3A`, `CCoSp4`, `FSSp2`, `StSq4`, `ChSq1`, `ChSp1` | 32.50 |
+| Senior Men | `3A`, `3A`, `CCoSp4`, `FSSp2`, `StSq4`, `ChSq1`, `ChSp1` | 32.50 |
 
 Read the BV and the construction result separately.
 For example, a Silver draft with only `1Lz` has 0.60 BV. It still needs a nonflying spin in one position.

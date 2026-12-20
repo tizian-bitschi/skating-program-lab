@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import ActionIcon from './ActionIcon.vue';
+import AddChoice from './AddChoice.vue';
 import {computed,nextTick,ref,watch} from 'vue';
 import {type Context,type Limits,fetchJson} from './api';
 import {connectionText} from './connection-text';
 import {type Locale,formName} from './i18n';
-const props=defineProps<{context?:Context;limits:Limits;locale:Locale;excludedConnections?:string[];allowMixedDirections?:boolean;purpose?:'add'|'exclude'}>();
+const props=defineProps<{context?:Context;limits:Limits;locale:Locale;excludedConnections?:string[];allowMixedDirections?:boolean;replacementLabel?:string;purpose?:'add'|'exclude'}>();
 const emit=defineEmits<{mode:[open:boolean];select:[whole:{key:string;code:string}];change:[keys:string[]]}>();
 const copy={en:{title:'Excluded connections',build:'Build a connection',next:'Next part',add:'Add connection',exclude:'Exclude connection',restore:'Restore connection',edit:'Change from this part',reset:'Start again',sequence:'Direct step into Axel assumed',failed:'Connection choices unavailable. Try again.',retry:'Try again',empty:'No connections excluded.'},de:{title:'Ausgeschlossene Sprungkombinationen und Sprungsequenzen',build:'Sprungkombi oder Sprungsequenz',next:'Nächster Teil',add:'Hinzufügen',exclude:'Ausschließen',restore:'Wieder zulassen',edit:'Ab diesem Teil ändern',reset:'Neu beginnen',sequence:'Direkter Schritt in den Axel angenommen',failed:'Sprungauswahl nicht verfügbar. Erneut versuchen.',retry:'Erneut versuchen',empty:'Keine Sprungkombinationen oder Sprungsequenzen ausgeschlossen.'},ru:{title:'Исключённые каскады и комбинации',build:'Каскад или комбинация',next:'Следующая часть',add:'Добавить',exclude:'Исключить',restore:'Восстановить',edit:'Изменить с этой части',reset:'Начать заново',sequence:'Предполагается прямой шаг в аксель',failed:'Варианты прыжков недоступны. Повторите попытку.',retry:'Повторить',empty:'Нет исключённых каскадов и комбинаций.'}};
 const labels=computed(()=>copy[props.locale]),prefix=ref<string[]>([]),query=ref(''),failed=ref(false),pending=ref(false),root=ref<HTMLElement>();
@@ -40,7 +42,11 @@ function openCode(text:string) {
   query.value='';
 }
 function closeBuilder(){ if(builder.value) builder.value.open=false; }
-defineExpose({openCode,closeBuilder});
+function connectionName(key:string){
+ const whole=known.value[key];
+ return whole?name(whole.parts):'';
+}
+defineExpose({openCode,closeBuilder,connectionName});
 watch([prefix,()=>props.context,()=>props.limits,()=>props.excludedConnections,()=>props.allowMixedDirections],load,{deep:true,immediate:true});
 </script>
 <template>
@@ -58,12 +64,26 @@ watch([prefix,()=>props.context,()=>props.limits,()=>props.excludedConnections,(
  {{locale==='de'?'Diese Sprünge passen nicht zusammen. Ändere einen Sprung.':locale==='ru'?'Нет соединений. Измените прыжок.':'No matching connection. Change a jump.'}}
 </p>
 <p v-if="failed" role="alert">{{labels.failed}} <button @click="load">{{labels.retry}}</button></p>
-<div v-for="whole in options?.completions" :key="whole.key"><strong class="jump-kind">{{jumpKind(whole.directTransitionsAssumed)}}</strong><button :disabled="pending" @click="select(whole)">{{purpose==='exclude'?(whole.excluded?labels.restore:labels.exclude):labels.add}} {{whole.code}}</button> <span>{{name(whole.parts)}}</span> <small v-if="whole.directTransitionsAssumed">{{labels.sequence}}</small></div>
+<div v-for="whole in options?.completions" :key="whole.key">
+ <strong class="jump-kind">{{jumpKind(whole.directTransitionsAssumed)}}</strong>
+ <div class="connection-choice">
+  <button v-if="purpose==='exclude'||replacementLabel" :disabled="pending" @click="select(whole)">
+   <ActionIcon v-if="replacementLabel" name="replace"/>
+   {{purpose==='exclude'?(whole.excluded?labels.restore:labels.exclude):replacementLabel}} {{whole.code}}
+  </button>
+  <span><code v-if="purpose!=='exclude'&&!replacementLabel">{{whole.code}}</code>{{name(whole.parts)}}</span>
+  <AddChoice v-if="purpose!=='exclude'&&!replacementLabel" :label="labels.add+' '+whole.code" :disabled="pending" @click="select(whole)"/>
+ </div>
+ <small v-if="whole.directTransitionsAssumed">{{labels.sequence}}</small>
+</div>
 </details></div>
 </template>
 
 
 <style scoped>
+.connection-choice {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.connection-choice code {display:block}
+.connection-choice span {flex:1 1 9em;overflow-wrap:anywhere}
 .jump-kind{display:block;margin-bottom:6px}
 .connection-options {margin:12px 0}
 .connection-builder label {display:flex;align-items:center;gap:8px;flex-wrap:wrap}

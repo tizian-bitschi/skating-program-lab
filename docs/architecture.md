@@ -121,6 +121,7 @@ The generator distributes the lobe steps among the crossings and returns `placem
 The browser shows a glide before an initial axis step or between consecutive axis steps.
 The glide adds no state transition or numbered step. Free patterns retain the original response fields.
 The service returns the ordered steps and both state paths. The browser keeps the current card in memory.
+An explicit action saves a [training note](adr/0004-training-note.md) under the program ID.
 `StepTracing.vue` draws a schematic SVG for the selected pass. The browser uses the returned
 edges and step positions for the drawing. It rotates the path and keeps the text upright.
 `StepGenerator.vue` measures the available space and scales the tracing and rows together.
@@ -140,8 +141,26 @@ The app keeps the active workspace format at version 1. The separate `skating-c2
 key contains named copies of the same input data. This keeps existing workspaces readable.
 `ProgramLibrary.vue` checks the stored library before a write. `App.vue` checks the profile
 and requests a service assessment before it opens a saved program.
+The library displays the live editor assessment for the open draft.
+`library-assessments.ts` checks up to two other saved plans at a time while the library is visible.
+The page keeps results in memory by assessment input. A late result applies only to the same input.
 A change of program starts a new search component and clears the local edit history.
 `plan-history.ts` holds up to 100 changes in memory. It excludes language changes.
 The Training page uses the editor assessment. It does not calculate scores. See
 [C2 acceptance observations](c2-acceptance.md) for measured growth and remaining gates.
 
+
+## Browser icons and controls
+
+[ActionIcon](../web/src/ActionIcon.vue) supplies the SVG paths for navigation and element entry.
+Use the 24 × 24 view box, rounded strokes and `currentColor`. Hide the SVG from assistive technology.
+Keep the event handler, keyboard focus and state on the button. Give the button at least 44 × 44 CSS pixels.
+For an icon without text, give the button a local name and show it on hover and keyboard focus.
+Use an icon alone only when the target and action are clear. Use the external link symbol only for external links.
+
+[App](../web/src/App.vue) controls the menu and page history.
+[AddChoice](../web/src/AddChoice.vue) supplies the plus button and tooltip for individual elements and connections.
+[ManualEditor](../web/src/ManualEditor.vue) controls the picker and supplies the replacement action to the connection builder.
+Keep the labels on navigation buttons and on actions for replacement, release, search, adoption and undo.
+The views for exclusions, versions, copies and exports keep their own text labels and behavior.
+The step generator controls the tracing and its tools.

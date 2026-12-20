@@ -1,5 +1,5 @@
 import {navigate} from './picker';
-import {test,expect} from './search-fixture';
+import {test,expect,searchScreens,checkSearchBounds} from './search-fixture';
 import {openPicker,setEnabled} from './picker';
 
 test('Bronze shortlist shows the different whole jumps before adoption',async({page})=>{
@@ -19,6 +19,8 @@ test('Bronze shortlist shows the different whole jumps before adoption',async({p
  await expect(cards.getByRole('checkbox')).toHaveCount(3);
  await expect(rows.filter({hasText:'1F+1Lo'})).toHaveCount(1);
  await expect(rows.filter({hasText:'CCSp1'})).toHaveCount(0);
+ await cards.first().getByRole('checkbox').check();
+ const proof=await page.getByTestId('search-maximum').textContent();
  await page.getByTestId('more-filters').locator('summary').click();
  await page.getByTestId('filter-spin').fill(' csp1 ');
  await expect(cards).toHaveCount(0);
@@ -26,6 +28,7 @@ test('Bronze shortlist shows the different whole jumps before adoption',async({p
  await expect(cards).toHaveCount(3);
  await page.getByTestId('filter-no-connections').check();
  await expect(cards).toHaveCount(1);
+ await expect(page.getByText('Matches among received programs: 1 / 3')).toBeVisible();
  await expect(rows).toContainText('Jumps: 4 · Connections: 0');
  await page.getByTestId('filter-avoid').fill('Lz, 1A');
  await expect(cards).toHaveCount(1);
@@ -34,7 +37,12 @@ test('Bronze shortlist shows the different whole jumps before adoption',async({p
  await page.getByTestId('filter-avoid').fill(' f ');
  await expect(cards).toHaveCount(0);
  await expect(page.getByText('No matching programs.')).toBeVisible();
- await page.getByTestId('filter-reset').click();
+ const reset=page.getByRole('button',{name:'Reset filters',exact:true});
+ await expect(reset.locator('svg')).toHaveAttribute('aria-hidden','true');
+ await reset.press('Enter');
+ await expect(cards.first().getByRole('checkbox')).toBeChecked();
+ await expect(page.getByTestId('search-maximum')).toHaveText(proof!);
+ await expect(page.getByText('Confirmed programs: 3')).toBeVisible();
  await expect(cards).toHaveCount(3);
  await page.getByTestId('filter-nearest').check();
  await expect(rows.first()).toContainText('Connections: 1');
@@ -69,7 +77,7 @@ test('Bronze shortlist shows the different whole jumps before adoption',async({p
  }
  const strip=page.getByTestId('program-comparison').getByTestId('result-details').locator('summary');
  await expect(strip.locator('strong')).toHaveText(['Program 1','Program 3']);
- await expect(strip.locator('.codes')).toHaveText([/1(F|Lo)/,/1(F|Lo)/]);
+ for(const summary of await strip.all())await expect(summary).toContainText(/1(F|Lo)/);
  await expect(strip.first()).not.toContainText('CCSp1');
  await expect(strip.first()).not.toContainText('ChSq1');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
@@ -139,4 +147,51 @@ test('stale suggestions show one warning and acknowledge an update before it ret
  await navigate(page,'suggestions');await calculate.click();
  await expect(page.getByText('Proving the maximum…',{exact:true})).toBeVisible();
  await expect(page.getByTestId('adopt-result').first()).toBeDisabled();
+});
+
+test.describe('Confirmed programs',()=>{
+ test.use({hasTouch:true});
+ test('localized totals and filter reset keep the selected program',async({page})=>{
+  test.setTimeout(60000);
+  await page.goto('/');
+  await page.getByLabel('Language').selectOption('en');
+  for(const kind of ['T','S','Lz','W'])await setEnabled(page,kind,false);
+  await navigate(page,'suggestions');
+  let starts=0;
+  page.on('request',r=>{if(r.url().endsWith('/api/v1/searches')&&r.method()==='POST')starts++;});
+  await page.getByTestId('calculate').click();
+  await expect(page.getByText('All highest-value variants found.')).toBeVisible({timeout:20000});
+  const first=page.locator('.search-results').getByRole('checkbox').first();
+  await first.check();
+  const max=page.getByTestId('search-maximum');
+  await expect(max).not.toContainText('+');
+  for(const [locale,total,label] of [
+   ['de','Bestätigte Programme','Filter zurücksetzen'],
+   ['ru','Подтверждённые программы','Сбросить фильтры'],
+   ['en','Confirmed programs','Reset filters']
+  ]){
+   await page.getByLabel('Language').selectOption(locale);
+   for(const [width,height] of searchScreens){
+    await page.setViewportSize({width,height});
+    await page.getByTestId('result-filter').fill('absent');
+    const reset=page.getByRole('button',{name:label,exact:true});
+    const count=page.getByText(new RegExp('^'+total+': [1-9]'));
+    await expect(count).toBeVisible();
+    for(const element of [max,count,reset])await checkSearchBounds(element,width,height);
+    expect((await reset.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    if(width===360||width===390)await reset.tap();
+    else await reset.press('Enter');
+    await expect(first).toBeChecked();
+    await expect(count).toBeVisible();
+   }
+  }
+  expect(starts).toBe(1);
+  await page.locator('.search-results').getByRole('checkbox').nth(1).check();
+  await page.getByTestId('open-comparison').click();
+  const reference=page.getByTestId('comparison-reference');
+  await expect(reference).toBeVisible();
+  await expect(reference).not.toContainText('Change in BV');
+  await expect(reference).not.toContainText('+');
+  await expect(reference).not.toContainText('0.00 BV');
+ });
 });

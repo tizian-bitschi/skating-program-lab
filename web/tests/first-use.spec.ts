@@ -21,6 +21,9 @@ test('Silver solo preference yields a checked program when the maximum needs con
  await page.getByTestId('discover-programs').click();
  const alternative=page.getByTestId('solo-alternative');
  await expect(alternative.getByTestId('solo-use')).toBeVisible({timeout:30000});
+ await expect(alternative).toContainText('Für diese Variante ist kein Höchstwert nachgewiesen.');
+ await expect(alternative.getByTestId('search-maximum')).toHaveCount(0);
+ await expect(page.getByText('Keine passende Kür.')).toBeVisible();
  const codes=await alternative.locator('code').allTextContents();
  expect(codes).toContain('ChSq1');
  expect(codes).toContain('SSp1');
@@ -114,8 +117,8 @@ test('a one-time check follows the unchanged draft to training and is cleared by
   await page.getByTestId('add-'+code).click();
  }
  const preview=page.getByTestId('requirements-preview');
- await preview.locator('summary').click();
- await expect(preview).toContainText('Construction complies');
+ await preview.click();
+ await expect(page.getByTestId('assessment')).toContainText('Construction complies');
  await page.getByTestId('open-training').click();
  await expect(page.locator('.sheet')).toContainText('Compliant');
  await openPicker(page);

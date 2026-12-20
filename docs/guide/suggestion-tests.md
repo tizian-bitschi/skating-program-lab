@@ -12,8 +12,41 @@ Browser tests use the local service unless the row describes a simulated respons
 | Start without required elements or keep two required copies of the same jump. Each required copy survives adoption. | [`both planning paths preserve required occurrences and search ownership at ${width}px`](../../web/tests/panels.spec.ts) |
 | Calculation starts on request. The adopted Bronze program still has 10.30 BV after a fresh assessment. | [`explicit proof adopts a freshly assessed program and preserves retained identity`](../../web/tests/search.spec.ts) |
 | The calculation can use each built-in category and a separately registered profile. | [`proved adoption uses the six real profiles and an independently registered policy`](../../web/tests/search.spec.ts) |
-| With two Flips and two Loops, the same-direction preference gives three compositions. Mixed directions permit five at the same maximum. | [`Bronze mixed directions add two compositions at the same maximum`](../../web/tests/product-behavior.spec.ts) |
+| With two Flips and two Loops, the same-direction preference gives three compositions. Mixed directions permit five at the same maximum. Check the difference from Winter and the required entries after adoption. | [`Bronze mixed directions add two compositions at the same maximum`](../../web/tests/product-behavior.spec.ts) |
 | Results contain all expected whole-element compositions without duplicate deliveries. Each required occurrence keeps its identity. | [`every_finite_optimum_has_full_identity_provenance_and_replayable_deltas`](../../service/tests/search.rs) |
+
+## Search settings
+
+| Expected result | Test |
+| --- | --- |
+| Each control opens its destination. Back restores focus. | [`each search setting opens its control and Back restores the caller`](../../web/tests/restrictions.spec.ts) |
+| The six summaries agree with the [Adult announcement](../rules/isu-adult-2026-27.md) and [Senior Rule 612](../rules/isu-senior-2026-27.md). | [`six category summaries give the season and the jump, spin and sequence requirements`](../../web/tests/restrictions.spec.ts) |
+| The Gold example keeps the two solo jumps. The source opens at the correct address. The test intercepts the external request. | [`named limits and exact exclusions preserve required connections and undo`](../../web/tests/restrictions.spec.ts) |
+
+## Conflict recovery
+
+| Expected result | Browser test |
+| --- | --- |
+| The [Adult rules](../rules/isu-adult-2026-27.md) count two solo toe loops and one in a connection as three. All search paths use the draft check. Release the connection to keep both solo jumps. | [`all search paths count the toe loop inside a required connection`](../../web/tests/ability.spec.ts) |
+| With an interchangeable Lutz, the affected positions are 1, 3 and 4. | [`the required subset counts three toe loops without the optional Lutz`](../../web/tests/adoption.spec.ts) |
+| The [Senior rules](../rules/isu-senior-2026-27.md) do not apply the Adult limit to three single toe loops. | [`Senior singles do not trigger the Adult repetition check`](../../web/tests/adoption.spec.ts) |
+| A delayed response for two jumps cannot remove the warning for three jumps. | [`a late subset check cannot clear a restored conflict`](../../web/tests/adoption.spec.ts) |
+| In Silver and Masters, a [called Waltz](../specs/waltz-planning.md) and two single Axels count as three occurrences. Both checks show all three positions. | [`called Waltz shares the Axel repetition in ${category} for ${codes}`](../../web/tests/adoption.spec.ts) |
+| The Bronze check ignores three `W` entries. | [`Bronze ignores standalone Waltz jumps for repetitions`](../../web/tests/adoption.spec.ts) |
+| After a simulated failure, retry the check and keep the confirmed programs. | [`retry a failed subset check with a completed search`](../../web/tests/adoption.spec.ts) |
+| After a simulated connection failure, retry the check or start a calculation. | [`retry a failed subset check or start normal service validation`](../../web/tests/adoption.spec.ts) |
+| If the response gives no cause, check both links. The three requirements stay selected. | [`infeasibility without diagnostics offers review and keeps the requirements`](../../web/tests/suggestion-behavior.spec.ts) |
+
+## Release and undo
+
+| Expected result | Browser test |
+| --- | --- |
+| After a comparison, both direct actions show the repeated toe loop. Back returns to the previous panel. Release does not start a search. | [`direct calculation from program and ability reveals a conflict after comparison`](../../web/tests/suggestion-behavior.spec.ts) |
+| In the [Bronze example](suggestions.md#release-one-occurrence), three entries minus one release leave two required IDs. Only an explicit calculation sends them. Undo and reload restore all three entries with the first two required. | [`release one Bronze toe loop in Suggestions (reordered: ${reorder})`](../../web/tests/adoption.spec.ts) |
+| The assessment stays available after release. The localized controls identify the position and code. | [`release keeps the draft assessment at ${width}px in ${locale}`](../../web/tests/adoption.spec.ts) |
+| Only entries that you release in this session show **Undo release**. | [`optional suggestions offer undo only for a release in this session`](../../web/tests/adoption.spec.ts) |
+| When you open a saved version, **Undo release** is not available for optional entries. | [`opening a saved optional entry does not offer undo release`](../../web/tests/library.spec.ts) |
+| Release applies to the complete `1Lz+1T` connection. Undo after a move restores its requirement at the new position. | [`Suggestions releases a whole connection and follows its ID after a move`](../../web/tests/ability.spec.ts) |
 
 ## [Proof and collection](suggestions.md#read-the-calculation-status)
 
@@ -21,16 +54,19 @@ Browser tests use the local service unless the row describes a simulated respons
 | --- | --- |
 | During proof, cancellation ends the calculation. The service rejects pause and continue. | [`collection_controls_reject_proof_and_wrong_receipt_action`](../../service/tests/search.rs) |
 | The confirmed count stops during a pause. It increases after continuation in the same session. | [`pause_continue_and_cancel_reach_the_same_collecting_owner`](../../service/tests/search.rs) |
-| Compare programs while paused. Retry interrupted controls. After cancellation, a confirmed program still passes assessment. | [`real collection pauses, continues, compares and adopts without losing focus`](../../web/tests/search.spec.ts) |
+| Check the partial count and the pending pause. Compare, adopt and undo while paused. Retry interrupted controls. After cancellation, a confirmed program still passes assessment. | [`real collection pauses, continues, compares and adopts without losing focus`](../../web/tests/search.spec.ts) |
 | A rejected command ends the unavailable control. A confirmed program can still be adopted. The test simulates the collection phase and rejection with real Bronze results. | [`a rejected command keeps the confirmed program and permits a fresh calculation`](../../web/tests/suggestion-behavior.spec.ts) |
 
 ## [Cards and comparison](suggestions.md#compare-the-alternatives)
 
 | Expected result | Test |
 | --- | --- |
-| Removing a Flip from the editor still permits a suggested solo Flip. The card gives the correct BV and origin for each element. Adoption from comparison keeps the chosen order. | [`a compared program preserves element values and requirements through adoption`](../../web/tests/suggestion-behavior.spec.ts) |
-| A sequence shows the direct step into the Axel. | [`real comparison differences, exclusions and localized focus at ${width}px`](../../web/tests/comparison.spec.ts) |
-| Common content uses the smallest shared occurrence count. Permutations match. Reversed connections differ. The test supplies synthetic programs. | [`whole-element multiplicity, compound order and uncapped selection`](../../web/tests/comparison-identity.spec.ts) |
+| Removing a Flip from the editor still permits a suggested solo Flip. The card gives the correct BV and origin for each element. Adoption from a closed comparison summary keeps the chosen order. A new complete check gives 10.30 BV. | [`a compared program preserves element values and requirements through adoption`](../../web/tests/suggestion-behavior.spec.ts) |
+| With only Lutz off, check [all eight programs at 10.70 BV](suggestions.md#example-with-eight-bronze-programs). Compare the Salchow and toe loop by name in three languages. Filter, compare three programs, adopt and undo. | [`Bronze without Lutz compares eight layouts by name at ${width}px`](../../web/tests/comparison.spec.ts) |
+| With Lutz off, expand the first selected Bronze program. The complete German Flip name must fit inside the row and screen. | [`German Flip fits the first expanded Bronze comparison program`](../../web/tests/comparison.spec.ts) |
+| The list and comparison show complete names, codes and values in three languages. The controls have a minimum size of 44 × 44 CSS pixels. A sequence shows the direct step into the Axel. | [`real comparison differences, exclusions and localized focus at ${width}px`](../../web/tests/comparison.spec.ts) |
+| Common content uses the smallest shared occurrence count. Permutations match. The summary shows differences in credit separately. Reversed connections differ. The test supplies synthetic programs. | [`whole-element multiplicity, compound order and uncapped selection`](../../web/tests/comparison-identity.spec.ts) |
+| Select programs 1 to 21. After you remove program 21, the comparison shows all 20 remaining programs. | [`comparison returns to page one after deselecting program 21`](../../web/tests/comparison.spec.ts) |
 | A comparison keeps selections across pages and panel changes. Return restores the page, focus and reading position. | [`phone comparison returns to the selected result page and reading position`](../../web/tests/comparison.spec.ts) |
 | One page contains up to 20 program rows. After more programs arrive, the first selection remains. The page field opens the last page. The test supplies 10,000 synthetic results. | [`synthetic 10000 HTTP records append without moving focus or losing selection`](../../web/tests/large-results.spec.ts) |
 
@@ -43,13 +79,16 @@ Browser tests use the local service unless the row describes a simulated respons
 | An exclusion stops the old calculation. A late reply cannot restore its results as current. | [`direct exclusions reject a delayed real collection response and dispose the obsolete session`](../../web/tests/suggestion-exclusions.spec.ts) |
 | Language and order changes keep the result current. An ability change prevents adoption. | [`explicit proof adopts a freshly assessed program and preserves retained identity`](../../web/tests/search.spec.ts) |
 | Changing completeness or removing an interchangeable entry keeps adoption available. Changing the category disables adoption and marks the maximum as outdated. | [`a compared program preserves element values and requirements through adoption`](../../web/tests/suggestion-behavior.spec.ts) |
-| A change to required occurrences prevents adoption. Recalculation uses the revised requirements. | [`releasing and adding requirements invalidates adoption and submits the new occurrences`](../../web/tests/adoption.spec.ts) |
+| A change to required occurrences prevents adoption by touch and keyboard. Recalculation uses the revised requirements. | [`releasing and adding requirements invalidates adoption and submits the new occurrences`](../../web/tests/adoption.spec.ts) |
 | Changing the rotation preference makes the old suggestions outdated. | [`Bronze mixed directions add two compositions at the same maximum`](../../web/tests/product-behavior.spec.ts) |
 
 ## [Adoption and undo](suggestions.md#use-a-program-and-undo-the-change)
 
 | Expected result | Test |
 | --- | --- |
+| The arrow only opens details. The numbered button works with details closed in English, German and Russian. | [`${locale} labels, touch targets and keyboard focus at ${width}px`](../../web/tests/adoption.spec.ts) |
+| The first two required Bronze toe loops keep their IDs. Undo and reload restore all three entries and their flags. | [`undo and reload recover two required toe loops and one optional toe loop`](../../web/tests/adoption.spec.ts) |
+| Each adoption starts a new complete assessment, even if the program stays the same. | [`adopting an identical complete program requests a fresh assessment`](../../web/tests/adoption.spec.ts) |
 | Adoption replaces interchangeable entries. Undo restores the previous draft or the previous adopted program, including duplicate requirements. | [`adopt A then B and undo preserves duplicate required occurrences at ${width}px`](../../web/tests/adoption.spec.ts) |
 | An edit to the program or a restriction ends the option to undo adoption. | [`adoption undo cannot overwrite a later ${edit} edit`](../../web/tests/adoption.spec.ts) |
 | Storage preserves the edited program after adoption and undo. Reload restores the plan without restarting the search. | [`${path} continuation journey at ${width}px`](../../web/tests/continuation.spec.ts) |
@@ -58,8 +97,8 @@ Browser tests use the local service unless the row describes a simulated respons
 
 | Expected result | Test |
 | --- | --- |
-| Three required Bronze spins give no solution and no maximum. Release two requirements to obtain a compliant program. | [`three required Bronze spins have no solution until the duplicate requirements are released`](../../web/tests/suggestion-behavior.spec.ts) |
-| A conflict with the rotation preference identifies the required connection. Allow mixed directions to recover. | [`a rotation conflict identifies the required connection and permits correction`](../../web/tests/suggestion-behavior.spec.ts) |
+| The result lists the spin count and the repeated spin type with their rule IDs. Three required Bronze spins give no solution and no maximum. Release two requirements to obtain a compliant program. | [`three required Bronze spins have no solution until the duplicate requirements are released`](../../web/tests/suggestion-behavior.spec.ts) |
+| After a reload, all three languages identify the required connection and explain the rotation preference. Allow mixed directions to recover. | [`a rotation conflict identifies the required connection and permits correction`](../../web/tests/suggestion-behavior.spec.ts) |
 | The service distinguishes an invalid requirement from a proved absence of solutions. | [`invalid_inputs_keep_correlation_and_are_distinct_from_infeasibility`](../../service/tests/search.rs) |
 | Busy service, unsupported profile, unavailable service and verification failure have separate messages. Simulated failures preserve the plan. A real calculation then succeeds. | [`service errors explain why a new calculation is necessary and preserve the plan`](../../web/tests/suggestion-behavior.spec.ts) |
 | Capacity limits reject new work while all owners are busy. | [`capacity_and_busy_owner_lease_are_enforced_without_a_solver_deadline`](../../service/tests/search.rs) |
@@ -71,6 +110,7 @@ Browser tests use the local service unless the row describes a simulated respons
 
 | Expected result | Test |
 | --- | --- |
+| The total stays visible in three languages. A filter reset keeps the selection and calculation. An empty program has no BV difference. | [`localized totals and filter reset keep the selected program`](../../web/tests/results-ux.spec.ts) |
 | Filters respect jump types, spin codes and connections. The comparison of two selections shows the current BV, change and shared content. | [`Bronze shortlist shows the different whole jumps before adoption`](../../web/tests/results-ux.spec.ts) |
 | A filter keeps the original numbers and the selection across pages. | [`filter includes jump parts across pages and preserves program numbers and selection`](../../web/tests/results-ux.spec.ts) |
 | A new search immediately removes the previous failure message. | [`restart clears an infeasible verdict while the next identity request is pending`](../../web/tests/results-ux.spec.ts) |

@@ -8,6 +8,9 @@ Vocabulary for technical program planning under a selected competition profile.
 An ordered list of practice steps. The exit foot, direction and edge of each step give the entry state of the next step.
 The final state permits a repeat on the same side or on the opposite foot in the opposite direction.
 
+**Training note**:
+One step pattern that the browser keeps for a saved program. All versions of that program use the same note.
+
 **Axis**:
 The straight reference line along a step pattern.
 

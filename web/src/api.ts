@@ -14,3 +14,31 @@ export async function fetchJson<T>(path:string,body?:unknown):Promise<T>{
 }
 
 export interface ProgramEntry {id:string;elementKey:string;code:string;retained:boolean}
+
+export interface Part {code:string;form:string;level:number|null}
+export interface Finding {
+ translationKey?:string;setting?:string|string[];maximum?:number;entryId?:string;
+ componentIndex?:number|null;ruleId?:string;source?:Source
+}
+export interface Assessment {
+ requestId:string;revision:number;context:Context;construction:'draft'|'compliant'|'noncompliant'|'input_unavailable';
+ totalHundredths:number|null;
+ elements:{entryId:string;creditedHundredths:number|null;outcome:string;parts:Part[]}[];
+ categoryFindings:Finding[];personalConflicts:Finding[]
+}
+
+export interface AssessmentInput {
+ context:Context;
+ personalLimits:Limits;
+ entries:Pick<ProgramEntry,'id'|'elementKey'>[];
+ submission:'draft'|'complete';
+ excludedConnections:string[];
+ allowMixedDirections:boolean;
+}
+
+export async function assessProgram(input:AssessmentInput,revision:number){
+ const requestId=crypto.randomUUID();
+ const result=await fetchJson<Assessment>('/api/v1/program-assessments',{...input,requestId,revision});
+ if(result.requestId!==requestId||result.revision!==revision)throw Error('assessment_mismatch');
+ return result;
+}

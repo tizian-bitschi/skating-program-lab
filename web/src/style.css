@@ -121,8 +121,11 @@ td:nth-child(2){white-space:nowrap}
 .panel-navigation #panel-ability{margin-top:24px}
 .panel-navigation #panel-sources{margin-top:18px}
 main{width:100%;max-width:1170px;min-width:0;margin:0 auto;padding:24px clamp(20px,4vw,70px) 48px;overflow-wrap:anywhere}
+button:has(>.copy-source),button[data-testid=save-version],button[data-testid=library-save]{display:inline-flex;align-items:center;gap:6px;max-width:100%}
+button:has(>.copy-source)>svg{flex:none}
+.copy-source{overflow-wrap:anywhere}
 .workbar,.work-actions,.search-context{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.workbar,.search-context{justify-content:space-between}
+.workbar{justify-content:space-between}
 .workbar{margin-bottom:20px}
 .work-title{min-width:0}
 .work-title small,.work-title strong{display:block}
@@ -140,6 +143,9 @@ main{width:100%;max-width:1170px;min-width:0;margin:0 auto;padding:24px clamp(20
 .main-action{background:var(--accent);color:white;border-color:var(--accent)}
 .main-action:hover{background:#0e3c67}
 .ability-submit{position:sticky;bottom:0;background:white;border-top:1px solid var(--line);padding:12px 0}
+.search-context button{min-height:44px;text-align:left;overflow-wrap:anywhere;font-size:14px}
+.search-context>div{display:flex;flex-wrap:wrap;gap:4px;max-width:100%}
+.search-context summary{padding:10px 6px;min-height:44px;cursor:pointer}
 .search-context{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:14px}
 #area-program>.main-action{margin-top:8px}
 .app-toast{color:#145c4b;background:#e4f6ed;padding:10px 14px}
@@ -228,7 +234,9 @@ button:active{background:#c9e8e2}
 .page-heading,.workbar,.work-title{display:flex;align-items:center;gap:12px;justify-content:space-between}
 .page-heading{margin:0 0 14px}
 .page-heading h1{margin:0}
-.text-action,.search-context button{border:none;background:none;padding:6px;font-size:14px}
+#panel-training,[data-testid=open-training]{display:flex;align-items:center;gap:8px;min-height:44px}
+#panel-training svg{flex:none;margin:0}
+.text-action{border:none;background:none;padding:6px;font-size:14px}
 .work-title{flex:1}
 .work-title input{width:100%;max-width:330px;font-size:16px;background:white}
 .work-actions button[data-testid=save-version]{background:#fff}
@@ -240,6 +248,8 @@ button:active{background:#c9e8e2}
 .plan-start>div:first-child{background:var(--ice)}
 .plan-start>div p{line-height:1.55}
 .plan-start button{min-height:48px;justify-content:center;text-align:center}
+.plan-start .text-action{align-self:flex-start;text-decoration:underline;padding-inline:0;margin-bottom:6px}
+.plan-start small{margin-top:12px;color:var(--muted);font-size:14px}
 .plan-start .program-tools .manual-search{background:var(--accent);border-color:var(--accent);color:white}
 .plan-start .main-action{background:#163e60;border-color:#163e60}
 .app-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:8;width:max-content;max-width:90vw;padding:12px 18px;font-weight:600;background:#103d37;color:white;border-radius:8px;pointer-events:none;margin:0}
@@ -270,7 +280,11 @@ button:active{background:#c9e8e2}
 #area-program .entry-actions button{background:#fff}
 .sources summary{font-weight:600}
 .result-pages{display:grid;grid-template-columns:44px auto 1fr 44px;column-gap:6px;font-size:14px;padding-block:4px}
-.result-pages button{padding:0;font-size:23px}
+.result-icon{position:relative;display:grid;place-items:center;min-width:44px;padding:0}
+.result-icon svg{pointer-events:none}
+.result-icon:is(:hover,:focus-visible)::after{content:attr(aria-label);position:absolute;bottom:calc(100% + 4px);left:0;z-index:4;width:max-content;max-width:65vw;padding:5px 8px;border-radius:4px;background:#122c3e;color:white;font-size:14px;pointer-events:none}
+.comparison-open > .result-icon::after{left:52px;bottom:auto;top:50%;transform:translateY(-50%)}
+.result-pages .result-icon:last-child::after{left:auto;right:0}
 .result-pages label{padding:0;gap:0}
 .result-pages>span{text-align:center;color:var(--muted)}
 .result-pages input[type=number]{width:60px;padding:4px;text-align:center}
@@ -291,12 +305,12 @@ button:active{background:#c9e8e2}
  .navbar label{display:block;min-width:0}
  .navbar label:first-of-type{flex:1}
  .navbar label span,.navbar strong span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
- .navbar select{font-size:15px;min-height:42px;width:100%;padding:5px 6px}
+ .navbar select{font-size:15px;min-height:44px;width:100%;padding:5px 6px}
  .panel-navigation{background:#fff;padding-inline:5px}
  .panel-navigation button{padding:4px 2px;font-size:13px;min-height:52px;color:var(--muted)}
  .panel-navigation #panel-ability{margin:0}
  .panel-navigation button[aria-current]{color:#005a4c;background:#d8f4eb}
- .panel-navigation button[aria-current]:before{content:'';display:block;width:24px;height:3px;margin:-6px auto 5px;background:var(--accent)}
+ .panel-navigation button svg{display:block;margin:0 auto 2px}
  main{padding:16px 16px calc(100px + env(safe-area-inset-bottom))}
  .planning-panel{border:0;padding:0;background:transparent}
  body,:root{background:white}
@@ -321,8 +335,10 @@ button:active{background:#c9e8e2}
  .ability-feedback.quiet{margin-bottom:8px}
 }
 @media(max-width:480px){
- .work-actions button[aria-keyshortcuts]{min-width:40px;padding:0}
- .work-actions button[data-testid=save-version]{max-width:100px;line-height:1.15}
+ .work-actions button[aria-keyshortcuts]{min-width:44px;padding:0}
+ .workbar{flex-wrap:wrap}
+ .work-title{flex-basis:100%}
+ .work-actions button[data-testid=save-version]{line-height:1.15}
  .navbar strong:before{width:24px;height:13px}
 }
 @media print{.app-frame{background:none}}
@@ -346,7 +362,7 @@ button:active{background:#c9e8e2}
 #area-suggestions .compare-bar{position:sticky;top:0;display:flex;align-items:center;min-height:44px;background:white;color:var(--muted);font-size:14px;z-index:3;gap:6px;flex-wrap:wrap;padding:4px 0}
 #area-suggestions .compare-bar:has([data-testid=open-comparison]){padding:8px 0}
 #area-suggestions .compare-bar>span:before{content:'☑';padding-right:7px;color:var(--accent)}
-#area-suggestions .compare-bar button{width:100%}
+#area-suggestions .compare-bar button{width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
 #area-suggestions .search-results{border-top:1px solid var(--line);margin:8px 0}
 #area-suggestions .search-results>li{padding:3px 4px;gap:5px}
 #area-suggestions .search-results>li:has(details[open]){background:#f6fafb;border-radius:8px;padding:4px 10px}
@@ -366,7 +382,6 @@ button:active{background:#c9e8e2}
  html{scroll-padding-top:72px}
  #area-suggestions .search-results>li{padding-inline:0;gap:0}
  #area-suggestions .search-results>li:has(details[open]){padding:2px 4px}
- #area-suggestions .search-results>li .compare-toggle{width:36px}
  #area-suggestions .populated.finished .search-status{padding:7px 10px;display:grid;gap:0}
  #area-suggestions .populated.finished .search-actions{margin:8px 3px 0 0}
  #area-suggestions .populated.finished .search-actions button{padding-inline:8px}
@@ -381,12 +396,11 @@ button:active{background:#c9e8e2}
 @media(max-width:480px){
  #area-suggestions .filters>.solo-filter{flex-basis:100%}
  #area-suggestions .search-status{font-size:13px}
- #area-suggestions .search-results>li:has(details[open]) .suggestion-elements{margin-left:-26px}
  #area-suggestions .search-results>li:has(details[open]) .suggestion-elements button{grid-column:1/-1}
 }
 
 /* Keep the active task above the first fold even when the keyboard opens. */
-#area-suggestions .solo.finished .search-status,#area-suggestions .solo .filters>.code-filter,#area-suggestions .solo .filters details,#area-suggestions .solo .filters [data-testid=filter-reset]{display:none}
+#area-suggestions .solo .filters>.code-filter,#area-suggestions .solo .filters details{display:none}
 #area-suggestions .solo .filters{margin-bottom:10px}
 #area-suggestions .solo-plan li{border-bottom:1px solid #c7e2d9}
 #area-suggestions .solo-plan code{display:inline-block;min-width:5rem}
@@ -431,7 +445,6 @@ button:active{background:#c9e8e2}
  #area-suggestions .filters>.code-filter input{font-size:13px;padding:4px 6px}
  #area-suggestions .filters .code-filter{margin:0}
  #area-suggestions .filters summary{font-size:13px}
- #area-suggestions .search-results>li details[open] .suggestion-elements{margin-left:-30px}
  #area-suggestions .search-results>li details[open] .suggestion-elements li{display:grid;grid-template-columns:1fr auto;gap:2px 6px}
  #area-suggestions .search-results>li details[open] .suggestion-elements button{font-size:12px;min-height:44px}
  .plan-start{margin-top:12px!important}

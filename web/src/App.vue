@@ -1,7 +1,10 @@
 <script setup lang="ts">
+import ActionIcon from './ActionIcon.vue';
+import {assessmentInput} from './library-assessments';
 import ProgramLibrary from './ProgramLibrary.vue';
 import TrainingSheet from './TrainingSheet.vue';
 import StepGenerator from './StepGenerator.vue';
+import {categorySummary} from './category-summary';
 import {appText} from './app-text';
 import {usePlanHistory} from './plan-history';
 import {restoreOccurrences} from './program-entries';
@@ -11,9 +14,11 @@ import {connectionIdentity,connectionCode,connectionText} from './connection-tex
 import { computed,nextTick,onMounted,onUnmounted,ref,watch } from 'vue';
 import ManualEditor from './ManualEditor.vue';
 import ConnectionBuilder from './ConnectionBuilder.vue';
+import RestrictionList from './RestrictionList.vue';
+import SearchRequirements from './SearchRequirements.vue';
 import PlanningSearch from './PlanningSearch.vue';
-import { type ProgramEntry,type Form,type Profile,type Repertoire,type Limit,emptyLimits,fetchJson } from './api';
-import { type Locale,type TextKey,browserLocale,formName,text } from './i18n';
+import { type ProgramEntry,type Form,type Profile,type Repertoire,type Limit,emptyLimits,fetchJson,assessProgram } from './api';
+import { type Locale,type TextKey,browserLocale,formName,text,keepForSuggestions } from './i18n';
 import {parseWorkspace,serializeWorkspace,workspaceKey,workspaceText,type Workspace} from './workspace';
 const editor=ref<InstanceType<typeof ManualEditor>>(),entries=ref<ProgramEntry[]>([]),complete=ref(false),excludedConnections=ref<string[]>([]),allowMixedDirections=ref(false);
 const exclusionLabels=computed(()=>connectionText[locale.value]);
@@ -24,6 +29,16 @@ const exclusionFeedback=computed(()=>{
 });
 const exclusionUndo=ref<{key:string;before:ProgramEntry[];removed:ProgramEntry[]}>();
 function replaceProgram(next:ProgramEntry[]){entries.value=next;editor.value?.editEntries(next);}
+const releasedIds=ref(new Set<string>());
+watch(entries,(next,previous)=>{
+ for(const entry of next){
+  if(entry.retained)releasedIds.value.delete(entry.id);
+  else if(previous.some(old=>old.id===entry.id && old.retained))releasedIds.value.add(entry.id);
+ }
+});
+function setRequired(id:string,required:boolean){
+ replaceProgram(entries.value.map(entry=>entry.id===id?{...entry,retained:required}:entry));
+}
 function changeExclusions(keys:string[]){
  abilityUndo.value=undefined;abilityNotice.value=undefined;
  const added=keys.filter(key=>!excludedConnections.value.includes(key));
@@ -48,18 +63,22 @@ async function undoExclusion(){
  replaceProgram(restored);exclusionUndo.value=undefined;exclusionNotice.value='undone';
  await nextTick();document.getElementById('exclusion-feedback')?.focus({preventScroll:true});
 }
-const loadingWorkspace=ref(true),ready=ref(false),storageState=ref<'saved'|'access'|'save'|'invalid'|'context'>();
+const loadingWorkspace=ref(true),ready=ref(false),storageState=ref<'conflict'|'pending'|'saved'|'access'|'save'|'invalid'|'context'>();
 function onProgramChange(next:ProgramEntry[],fullyDescribed:boolean){entries.value=next;complete.value=fullyDescribed;}
 const locale=ref<Locale>(browserLocale());
 const t=(key:TextKey)=>text(locale.value,key);
 const profiles=ref<Profile[]>([]),selected=ref(''),repertoire=ref<Repertoire>(),limits=ref(emptyLimits());
 const pending=ref(false),failure=ref(false);let revision=0;
-const panels=['library','program','suggestions','training','steps','ability','exclusions','sources'] as const;
+const primaryPanels=['library','program','suggestions'] as const;
+const panels=[...primaryPanels,'training','steps','ability','exclusions','sources'] as const;
 type Panel=typeof panels[number];
-const primaryPanels:readonly Panel[]=['library','program','suggestions'];
+function isPrimary(panel:Panel):panel is typeof primaryPanels[number]{
+ return primaryPanels.some(id=>id===panel);
+}
 const narrow=ref(matchMedia('(max-width:1099px)').matches);
 const activePanel=ref<Panel>('program'),search=ref<InstanceType<typeof PlanningSearch>>();
 const abilitySettings=ref<HTMLDetailsElement>();
+const categoryControl=ref<HTMLSelectElement>();
 const phoneLayout=matchMedia('(max-width:1099px)');
 const panelCopy={
  en:{
@@ -101,16 +120,11 @@ const hasPlan=computed(()=>Boolean(entries.value.length || excludedConnections.v
  || Object.keys(limits.value.jumps).length || Object.keys(limits.value.spins).length || limits.value.steps
  || Object.keys(limits.value.unlevelledElements).length));
 const stageText=computed(()=>({
- de:{name:'Name der Kür',solo:'Nur Solosprünge',soloName:'Solosprünge',assistedSolo:'Kür mit Solosprüngen suchen',print:'Trainingsblatt',variant:'Vorschlag'},
- en:{name:'Program name',solo:'Solo jumps only',soloName:'Solo jumps',assistedSolo:'Find a program with solo jumps',print:'Training sheet',variant:'Suggestion'},
- ru:{name:'Название',solo:'Только отдельные прыжки',soloName:'Отдельные прыжки',assistedSolo:'Подобрать программу с отдельными прыжками',print:'Лист тренировки',variant:'Вариант'}
+ de:{name:'Name der Kür',solo:'Nur Solosprünge',soloName:'Solosprünge',assistedSolo:'Kür mit Solosprüngen suchen'},
+ en:{name:'Program name',solo:'Solo jumps only',soloName:'Solo jumps',assistedSolo:'Find a program with solo jumps'},
+ ru:{name:'Название',solo:'Только отдельные прыжки',soloName:'Отдельные прыжки',assistedSolo:'Подобрать программу с отдельными прыжками'}
 }[locale.value]));
 const draftName=ref('');
-const naming=computed(()=>({
- de:{save:'Speichern'},
- en:{save:'Save'},
- ru:{save:'Сохранить'}
-}[locale.value]));
 const pathLabels=computed(()=>({
  de:{guide:'Gib deine Elemente in der Reihenfolge ein, in der du sie läufst.',limits:'Welche Elemente kannst du?'},
  en:{guide:'Add your elements in skating order.',limits:'Which elements can you do?'},
@@ -123,6 +137,7 @@ const library=ref<InstanceType<typeof ProgramLibrary>>();
 const more=ref(false);
 const programName=computed(()=>draftName.value.trim()||library.value?.activeName||ui.value.unnamed);
 const toast=ref('');
+watch(()=>library.value?.error,()=>{toast.value='';});
 let toastTimer:ReturnType<typeof setTimeout>;
 function notify(text:string){
  clearTimeout(toastTimer);
@@ -143,12 +158,17 @@ function comparisonChanged(open:boolean){
 }
 const originalRestoration=history.scrollRestoration;
 activePanel.value=savedPanel(history.state)??'program';
-async function showPanel(panel:Panel,fromHistory=false){
+
+let practiceFromSheet=false;
+async function showPanel(panel:Panel,source:'menu'|'history'|'practice'='menu'){
  toast.value='';
  more.value=false;
+ const returning=panel==='training'&&activePanel.value==='steps'&&practiceFromSheet;
+ practiceFromSheet=source==='practice';
+ if(source==='menu'&&panel==='suggestions')settingCaller=undefined;
  const changed=panel!==activePanel.value;
  if(changed)readingPositions[activePanel.value]=window.scrollY;
- if(changed&&!fromHistory)history.pushState({planningPanel:panel,comparison:panel==='suggestions'&&!!search.value?.comparisonOpen},'');
+ if(changed&&source!=='history')history.pushState({planningPanel:panel,comparison:panel==='suggestions'&&!!search.value?.comparisonOpen},'');
  activePanel.value=panel;
  await nextTick();
  if(panel==='ability'&&abilitySettings.value)abilitySettings.value.open=true;
@@ -157,17 +177,43 @@ async function showPanel(panel:Panel,fromHistory=false){
   if(builder)builder.open=true;
  }
  window.scrollTo(0,changed?readingPositions[panel]??0:0);
- const button=document.getElementById('panel-'+panel);
+ const button=document.getElementById(returning?'practise-steps':'panel-'+panel);
  const target=button?.getClientRects().length ? button : document.getElementById('panel-more');
  target?.focus({preventScroll:true});
+}
+const exclusionsBuilder=ref<InstanceType<typeof ConnectionBuilder>>();
+let settingCaller:{button:HTMLElement;group:string}|undefined;
+async function reviewSetting(panel:'program'|'ability'|'exclusions'|'sources',event:Event,target?:'rotation'|Form|number){
+ settingCaller={button:event.currentTarget as HTMLElement,group:panel};
+ if(typeof target==='object'){
+  activeGroup.value=groups.find(([group])=>formGroups(group).some(part=>part.forms.includes(target)))![0];
+ }
+ await showPanel(panel);
+ if(target==='rotation')document.querySelector<HTMLDetailsElement>('.rotation-options')!.open=true;
+ const targets={
+  program:'#program',sources:'#area-sources h1',
+  exclusions:'#area-exclusions [data-restore], #area-exclusions .connection-builder>summary',
+  ability:target==='rotation'?'.rotation-preference input':'.group-selector [aria-pressed=true]'
+ };
+ const control=typeof target==='object'?document.getElementById('fader-'+target.id):
+  typeof target==='number'?document.querySelectorAll<HTMLElement>('#area-exclusions [data-restore]')[target]:
+  document.querySelector<HTMLElement>(targets[panel]);
+ control?.focus();
+ control?.scrollIntoView({block:'center'});
 }
 async function restorePanel(event:PopStateEvent){
  if(event.state?.picker||editor.value?.pickerOpen)return;
  const panel=savedPanel(event.state);
  if(!panel)return;
  const list=search.value;
- if(panel!==activePanel.value)await showPanel(panel,true);
+ if(panel!==activePanel.value)await showPanel(panel,'history');
  if(panel==='suggestions'&&list){
+  if(settingCaller){
+   const {button,group}=settingCaller;
+   const fallback=document.getElementById('review-'+group)??document.getElementById('suggestions');
+   (button.isConnected?button:fallback)?.focus();
+  }
+  settingCaller=undefined;
   if(event.state?.comparison && list.comparedCount>=2)await list.openComparison();
   else if(list.comparisonOpen)await list.closeComparison();
  }
@@ -183,28 +229,42 @@ function shortcuts(event:KeyboardEvent){
   moveHistory(key==='y'||event.shiftKey);
  }
 }
+function workspaceChanged(event:StorageEvent){
+ if(!ready.value||event.storageArea!==localStorage||(event.key!==workspaceKey&&event.key!==null))return;
+ ready.value=false;
+ storageState.value='conflict';
+ toast.value='';
+}
 onMounted(()=>{
+ window.addEventListener('storage',workspaceChanged);
  history.scrollRestoration='manual';
  history.replaceState({planningPanel:activePanel.value},'');
  window.addEventListener('keydown',shortcuts);
  window.addEventListener('popstate',restorePanel);
  phoneLayout.addEventListener('change',layoutChanged);
- if(activePanel.value!=='program')void showPanel(activePanel.value,true);
+ if(activePanel.value!=='program')void showPanel(activePanel.value,'history');
 });
 onUnmounted(()=>{
+ window.removeEventListener('storage',workspaceChanged);
  clearTimeout(toastTimer);
  window.removeEventListener('keydown',shortcuts);
  window.removeEventListener('popstate',restorePanel);
  phoneLayout.removeEventListener('change',layoutChanged);
  history.scrollRestoration=originalRestoration;
 });
-async function calculate(){readingPositions.suggestions=0;await showPanel('suggestions');await search.value?.calculate();}
+async function calculate(){
+ if(search.value)search.value.comparisonOpen=false;
+ readingPositions.suggestions=0;
+ await showPanel('suggestions');
+ await search.value?.calculate();
+}
 async function adoptProgram(next:ProgramEntry[],position:number){
  abilityUndo.value=undefined;changedAbilityForms.clear();exclusionUndo.value=undefined;
  editor.value?.adoptEntries(next,position);readingPositions.program=0;await showPanel('program');
  document.querySelector<HTMLElement>('[data-testid=adoption-feedback]')?.focus({preventScroll:true});
 }
 const profile=computed(()=>profiles.value.find(p=>p.context.profile===selected.value));
+const rules=computed(()=>profile.value&&categorySummary(locale.value,profile.value.label));
 const groups=[['jump','jumps'],['spin','spins'],['other','other']] as const;
 function limit(form:Form):Limit|undefined {if(form.family==='jump')return limits.value.jumps[form.id];if(form.family==='spin')return limits.value.spins[form.id];if(form.family==='step')return limits.value.steps;const enabled=limits.value.unlevelledElements[form.id];return enabled===undefined?undefined:{enabled};}
 function setLimit(form:Form,value?:Limit){
@@ -320,11 +380,17 @@ function undoGroup(){
  for(const {form,previous} of groupUndo.value??[])setLimit(form,previous);
  groupUndo.value=undefined;
 }
-const abilitySummary=computed(()=>{
+const activeLimits=computed(()=>repertoire.value?.context.profile===selected.value
+ ? repertoire.value.forms.filter(form=>form.available&&faderValue(form)<faderStops(form).length) : []);
+const limitSummary=computed(()=>{
  if(pending.value||!repertoire.value)return t('loading');
- const count=repertoire.value.forms.filter(form=>form.available&&faderValue(form)<faderStops(form).length).length;
+ const count=activeLimits.value.length;
+ return count?`${t('limits')}: ${count}`:t('none');
+});
+const longLimitSummary=computed(()=>activeLimits.value.length>2?limitSummary.value:undefined);
+const abilitySummary=computed(()=>{
  return [
-  count?`${t('limits')}: ${count}`:t('none'),
+  limitSummary.value,
   allowMixedDirections.value?panelLabels.value.both:panelLabels.value.same,
   excludedConnections.value.length?`${panelLabels.value.exclusions}: ${excludedConnections.value.length}`:''
  ].filter(Boolean).join(' · ');
@@ -358,12 +424,22 @@ const currentWorkspace=computed<Workspace|undefined>(()=>profile.value?{
  excludedConnections:excludedConnections.value,allowMixedDirections:allowMixedDirections.value,locale:locale.value
 }:undefined);
 let mergeRemoval=false;
-function saveWorkspace(){
+const draftStatus=computed(()=>{
+ const t=workspaceText[locale.value];
+ if(storageState.value!=='saved'||library.value?.error)return;
+ const name=draftName.value.trim();
+ const version=library.value?.activeId?(library.value.isDirty?t.changed:''):t.first;
+ return [t.saved,version,name&&name!==library.value?.activeName?t.name:''].filter(Boolean).join(' ');
+});
+async function saveWorkspace(){
  const current=currentWorkspace.value;
  if(!current||loadingWorkspace.value&&!ready.value)return;
  timeline.record(current,mergeRemoval);
  mergeRemoval=false;
  if(!ready.value)return;
+ storageState.value='pending';
+ await nextTick();
+ if(!ready.value||current!==currentWorkspace.value)return;
  try{localStorage.setItem(workspaceKey,serializeWorkspace(current));storageState.value='saved';}
  catch{storageState.value='save';ready.value=false;}
 }
@@ -394,9 +470,9 @@ function saveVersion(){
 }
 function saveVariant(next:ProgramEntry[],position:number){
  const w=currentWorkspace.value;
- const label=position?stageText.value.variant+' '+position:stageText.value.soloName;
+ const label=position?ui.value.suggestion+' '+position:stageText.value.soloName;
  const name=[draftName.value.trim()||library.value?.activeName,label].filter(Boolean).join(' · ');
- if(w&&library.value?.saveVariant({...w,entries:next,complete:true},name))notify(label+' · '+ui.value.variant);
+ if(ready.value&&w&&library.value?.saveVariant({...w,entries:next,complete:true},name))notify(label+' · '+ui.value.variant);
  else void showPanel('library');
 }
 async function validateWorkspace(saved:Workspace){
@@ -406,7 +482,24 @@ async function validateWorkspace(saved:Workspace){
  const known=(family:string)=>restored.forms.filter(f=>f.family===family).map(f=>f.id);
  if(Object.keys(saved.personalLimits.jumps).some(k=>!known('jump').includes(k))||Object.keys(saved.personalLimits.spins).some(k=>!known('spin').includes(k))||Object.keys(saved.personalLimits.unlevelledElements).some(k=>!known('unlevelled').includes(k)))throw new Error('invalid_workspace');
  if(saved.entries.some(e=>!e.elementKey.endsWith(`:${e.code}:true`)&&!e.elementKey.endsWith(`:${e.code}:false`)))throw new Error('invalid_workspace');
- await fetchJson('/api/v1/program-assessments',{requestId:crypto.randomUUID(),revision:0,context:saved.context,personalLimits:saved.personalLimits,entries:saved.entries.map(({id,elementKey})=>({id,elementKey})),submission:saved.complete?'complete':'draft',excludedConnections:saved.excludedConnections,allowMixedDirections:saved.allowMixedDirections});
+ await assessProgram(assessmentInput(saved),0);
+}
+function storeProgramSwitch(w:Workspace,id:string){
+ // Keep the old draft and its owner together if either storage key rejects the switch.
+ try{
+  const previous=localStorage.getItem(workspaceKey);
+  const target=serializeWorkspace(w);
+  localStorage.setItem(workspaceKey,target);
+  if(library.value?.activate(id))return true;
+  if(localStorage.getItem(workspaceKey)===target){
+   if(previous===null)localStorage.removeItem(workspaceKey);
+   else localStorage.setItem(workspaceKey,previous);
+  }
+ }catch{
+  storageState.value='save';
+  ready.value=false;
+ }
+ return false;
 }
 async function openLibraryProgram(w:Workspace,id:string){
  if(loadingWorkspace.value)return;
@@ -414,14 +507,16 @@ async function openLibraryProgram(w:Workspace,id:string){
  loadingError.value=false;
  try{
   await validateWorkspace(w);
-  if(!library.value?.activate(id))return;
+  if(!ready.value||library.value?.error||!storeProgramSwitch(w,id))return;
   ready.value=false;
   session.value++;draftName.value='';
   timeline.reset();
   applyWorkspace(w);
   await nextTick();
+  releasedIds.value.clear();
   ready.value=true;
-  saveWorkspace();
+  timeline.record(w);
+  storageState.value='saved';
   readingPositions.program=0;
   await showPanel('program');
  }catch{loadingError.value=true;}
@@ -437,15 +532,19 @@ async function restoreWorkspace(){
   try{await validateWorkspace(saved);}catch{storageState.value='context';return;}
   applyWorkspace(saved);
  }else selected.value=profiles.value[0]?.context.profile??'';
- await nextTick();ready.value=true;timeline.reset();saveWorkspace();
+ await nextTick();ready.value=true;timeline.reset();await saveWorkspace();
 }
 async function replaceWorkspace(){
  // Only this explicit action replaces a rejected snapshot. setItem stays atomic on quota failure.
  selected.value=profiles.value[0]?.context.profile??'';limits.value=emptyLimits();excludedConnections.value=[];allowMixedDirections.value=false;editor.value?.replaceEntries([],false);
- await nextTick();ready.value=true;timeline.reset();saveWorkspace();await focusAfterRecovery();
+ await nextTick();ready.value=true;timeline.reset();await saveWorkspace();await focusAfterRecovery();
 }
-async function focusAfterRecovery(){await nextTick();if(storageState.value==='saved')document.querySelector<HTMLSelectElement>('.navbar select')?.focus();}
-async function retryWorkspace(){if(storageState.value==='save'){ready.value=true;saveWorkspace();}else await restoreWorkspace();await focusAfterRecovery();}
+async function focusAfterRecovery(){await nextTick();if(storageState.value==='saved')categoryControl.value?.focus();}
+async function retryWorkspace(){
+ if(storageState.value==='conflict'){window.location.reload();return;}
+ if(storageState.value==='save'){ready.value=true;await saveWorkspace();}else await restoreWorkspace();
+ await focusAfterRecovery();
+}
 async function initialize(){loadingWorkspace.value=true;failure.value=false;try{profiles.value=await fetchJson<Profile[]>('/api/v1/profiles');await restoreWorkspace();}catch{failure.value=true;}finally{loadingWorkspace.value=false;}}
 watch([selected,limits,entries,complete,excludedConnections,allowMixedDirections,locale],saveWorkspace,{deep:true});
 watch(selected,()=>{faderPreview.value={};changedAbilityForms.clear();abilityUndo.value=undefined;abilityNotice.value=undefined;});
@@ -457,7 +556,7 @@ watch([selected,limits],refresh,{deep:true});watch(locale,value=>{document.docum
  <header v-if="activePanel!=='steps'||!narrow" class="navbar">
   <strong><span>Skating Program Lab</span></strong>
   <label v-if="activePanel!=='steps'"><span>{{t('category')}} · 2026/27</span>
-   <select v-model="selected" :disabled="loadingWorkspace" :aria-label="t('category')">
+   <select ref="categoryControl" v-model="selected" :disabled="loadingWorkspace" :aria-label="t('category')">
     <option v-for="p in profiles" :key="p.context.profile" :value="p.context.profile">{{profileName(p)}}</option>
    </select>
   </label>
@@ -465,12 +564,17 @@ watch([selected,limits],refresh,{deep:true});watch(locale,value=>{document.docum
  </header>
  <div v-if="more" class="menu-shade" @click="more=false"></div>
  <nav class="panel-navigation" :aria-label="panelLabels.navigation">
-  <button v-for="panel in panels" :key="panel" :class="{'secondary-page':!primaryPanels.includes(panel)}"
-   v-show="!narrow||more||primaryPanels.includes(panel)" :id="'panel-'+panel" :data-testid="'panel-'+panel"
+  <button v-for="panel in panels" :key="panel" :class="{'secondary-page':!isPrimary(panel)}"
+   v-show="!narrow||more||isPrimary(panel)" :id="'panel-'+panel" :data-testid="'panel-'+panel"
    :aria-current="activePanel===panel?'page':undefined" :aria-controls="'area-'+panel" @click="showPanel(panel)">
+   <ActionIcon v-if="narrow&&isPrimary(panel)" :name="panel"/>
+   <ActionIcon v-if="panel==='training'" name="clipboard"/>
    <span>{{ui[panel]}}</span><small v-if="panel==='suggestions'&&search?.paused">{{panelLabels.paused}}</small>
   </button>
-  <button v-if="narrow" id="panel-more" data-testid="panel-more" :aria-expanded="more" @click="more=!more">{{ui.more}}</button>
+  <button v-if="narrow" id="panel-more" data-testid="panel-more" :aria-expanded="more"
+   :aria-current="!isPrimary(activePanel)?'true':undefined" @click="more=!more">
+   <ActionIcon name="more"/>{{ui.more}}
+  </button>
  </nav>
  <main>
  <div class="workbar" v-if="(activePanel==='program' && (entries.length || library?.activeName || canUndo || canRedo)) || activePanel==='ability'">
@@ -481,19 +585,27 @@ watch([selected,limits],refresh,{deep:true});watch(locale,value=>{document.docum
    <button v-if="activePanel==='ability' && abilityUndo && !abilityUndo.removed.length" data-testid="undo-ability" :aria-label="abilityLabels.undo" :title="abilityLabels.undo" @click="undoAbility">↶</button>
    <button v-show="activePanel!=='ability'||!abilityUndo||abilityUndo.removed.length" data-testid="undo" aria-keyshortcuts="Control+z Meta+z" :aria-label="ui.undo" :title="historyHint(false)" :disabled="!canUndo||loadingWorkspace" @click="moveHistory(false)">↶</button>
    <button data-testid="redo" aria-keyshortcuts="Control+y Meta+Shift+z" :aria-label="ui.redo" :title="historyHint(true)" :disabled="!canRedo||loadingWorkspace" @click="moveHistory(true)">↷</button>
-   <button v-if="activePanel==='program'" :aria-label="ui.save" data-testid="save-version" :disabled="!ready||loadingWorkspace" @click="saveVersion">{{narrow?naming.save:ui.save}}</button>
+   <button v-if="activePanel==='program'" :aria-label="ui.save" data-testid="save-version" :disabled="!ready||loadingWorkspace" @click="saveVersion"><ActionIcon name="save"/>{{ui.save}}</button>
   </div>
  </div>
- <p v-if="toast" class="app-toast" role="status">{{toast}}</p>
+ <p v-if="toast&&!library?.error&&ready" class="app-toast" role="status">{{toast}}</p>
  <p v-if="failure" role="alert">{{t('failure')}} <button @click="profiles.length?refresh():initialize()">{{t('retry')}}</button></p>
  <p v-if="loadingError" role="alert">{{ui.error}}</p>
- <p v-if="storageState" v-show="storageState!=='saved'||(hasPlan && (activePanel==='program'||activePanel==='ability'))" data-testid="workspace-storage" :class="{'storage-saved':storageState==='saved'}" :role="storageState==='saved'?'status':'alert'">{{workspaceText[locale][storageState]}} <template v-if="storageState!=='saved'"><button @click="retryWorkspace">{{workspaceText[locale].retry}}</button> <button @click="replaceWorkspace">{{workspaceText[locale].replace}}</button></template></p>
+ <p v-if="library?.problem && activePanel!=='library'" role="alert">{{library.problem}} <button @click="showPanel('library')">{{ui.library}}</button></p>
+ <p v-if="storageState==='saved'||storageState==='pending'" v-show="!library?.error && (hasPlan||library?.activeName||draftName||canUndo||storageState==='pending') && ['program','library','ability'].includes(activePanel)" data-testid="workspace-storage" class="storage-saved" role="status">{{draftStatus||workspaceText[locale].pending}}</p>
+ <p v-else-if="storageState" data-testid="workspace-storage" role="alert">
+  {{workspaceText[locale][storageState]}}
+  <button @click="retryWorkspace">{{workspaceText[locale].retry}}</button>
+  <button v-if="storageState!=='conflict'" @click="replaceWorkspace">{{workspaceText[locale].replace}}</button>
+ </p>
  <div v-if="exclusionFeedback" v-show="activePanel==='exclusions'||activePanel==='suggestions'||activePanel==='program'" class="exclusion-feedback"><p id="exclusion-feedback" tabindex="-1" data-testid="exclusion-feedback" role="status">{{exclusionFeedback}}</p><button v-if="exclusionUndo" data-testid="undo-exclusion" @click="undoExclusion">{{exclusionLabels.undo}}</button></div>
  <div v-if="abilityFeedback" v-show="(activePanel==='ability'||activePanel==='program') && (abilityUndo?.removed.length || abilityNotice==='undone')" :class="['ability-feedback',{quiet:!abilityUndo?.removed.length}]"><p id="ability-feedback" tabindex="-1" data-testid="ability-feedback" role="status">{{abilityFeedback}}</p><button v-if="abilityUndo?.removed.length" data-testid="undo-ability" @click="undoAbility">{{abilityLabels.undo}}</button></div>
 
  <div class="workspace" :aria-busy="loadingWorkspace">
   <section id="area-steps" class="planning-panel" v-show="activePanel==='steps'" :aria-label="ui.steps">
-   <StepGenerator :locale="locale" :compact="narrow">
+   <StepGenerator :locale="locale" :compact="narrow" :active="activePanel==='steps'"
+    :program-id="library?.activeId??null" :program-name="library?.activeName||programName"
+    :can-save="ready&&!loadingWorkspace&&!library?.error" @first-version="library?.saveCurrent()">
     <label v-if="activePanel==='steps'&&narrow">{{t('language')}}
      <select v-model="locale" aria-label="Language"><option value="de">Deutsch</option><option value="en">English</option><option value="ru">Русский</option></select>
     </label>
@@ -501,20 +613,24 @@ watch([selected,limits],refresh,{deep:true});watch(locale,value=>{document.docum
   </section>
   <section id="area-library" class="planning-panel" tabindex="-1" v-show="activePanel==='library'">
    <fieldset class="editor-guard" :disabled="loadingWorkspace">
-    <ProgramLibrary :draft-name="draftName" @name="draftName=$event" :profiles="profiles" :category-label="profileName" ref="library" :locale="locale" :workspace="ready?currentWorkspace:undefined" @open="openLibraryProgram"/>
+    <ProgramLibrary :visible="activePanel==='library'" :draft-check="editor?.libraryCheck" :draft-name="draftName" @name="draftName=$event" :profiles="profiles" :category-label="profileName" ref="library" :locale="locale" :workspace="currentWorkspace" :writable="ready" @open="openLibraryProgram"/>
    </fieldset>
   </section>
   <section id="area-program" class="planning-panel" tabindex="-1" v-show="activePanel==='program'" :aria-label="panelLabels.program">
-   <div class="page-heading"><h1 id="program">{{entries.length?panelLabels.program:ui.start}}</h1>
-   <button v-if="entries.length" data-testid="open-training" class="text-action" @click="showPanel('training')">{{stageText.print}} ↗</button></div>
+   <div class="page-heading"><h1 id="program" tabindex="-1">{{entries.length?panelLabels.program:ui.start}}</h1>
+   <button v-if="entries.length" data-testid="open-training" class="text-action" @click="showPanel('training')"><ActionIcon name="clipboard"/>{{ui.training}}</button></div>
    <div :class="{'plan-start':!entries.length}">
     <div>
      <template v-if="!entries.length"><h2>{{ui.direct}}</h2><p>{{pathLabels.guide}}</p></template>
-     <fieldset :disabled="loadingWorkspace" class="editor-guard"><ManualEditor :saved-message="storageState==='saved'?workspaceText[locale].saved:undefined" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" ref="editor" @change="onProgramChange" @assessed="applyAbilityAssessment" :context="profile?.context" :limits="limits" :repertoire="repertoire" :locale="locale" /></fieldset>
+     <fieldset :disabled="loadingWorkspace" class="editor-guard"><ManualEditor :saved-message="draftStatus" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" ref="editor" @change="onProgramChange" @assessed="applyAbilityAssessment" :context="profile?.context" :limits="limits" :repertoire="repertoire" :locale="locale" /></fieldset>
     </div>
     <div v-if="!entries.length">
-     <h2>{{ui.assisted}}</h2><p>{{ui.skills}}</p>
+     <h2>{{profile ? ui.assisted + ' ' + profileName(profile) : ui.suggestions}}</h2>
+     <button class="text-action" :disabled="loadingWorkspace" @click="categoryControl?.focus()">{{ui.changeCategory}}</button>
+     <p>{{ui.skills}}</p>
+     <p v-if="profile && !failure">{{abilitySummary}}</p>
      <button class="main-action" data-testid="start-ability" @click="showPanel('ability')">{{ui.adjust}}</button>
+     <small>{{ui.prediction}}</small>
     </div>
    </div>
    <template v-if="entries.length">
@@ -569,25 +685,47 @@ watch([selected,limits],refresh,{deep:true});watch(locale,value=>{document.docum
     <label v-if="search" class="solo-opt"><input type="checkbox" data-testid="ability-solo" v-model="search.noConnections">{{stageText.solo}}</label><button class="main-action" data-testid="discover-programs" :disabled="loadingWorkspace||pending||!profile||search?.busy" @click="calculate">{{search?.noConnections?stageText.assistedSolo:panelLabels.calculate}}</button></div>
   </section>
   <section id="area-suggestions" class="planning-panel" tabindex="-1" v-show="activePanel==='suggestions'" :aria-label="panelLabels.suggestions">
-   <div class="page-heading"><h1 id="suggestions">{{search?.comparisonOpen?ui.compare:panelLabels.suggestions}}</h1>
-   <button v-if="search?.hasResults && !search.comparisonOpen" class="text-action" @click="showPanel('ability')">{{ui.ability}} ↗</button></div>
-   <div class="search-context" v-if="!search?.comparisonOpen && !search?.hasResults">
-    <span>{{abilitySummary}}</span>
-    <button data-testid="adjust-search" @click="showPanel('ability')">{{ui.adjust}}</button>
-    <span v-if="entries.length">{{keepSummary}}</span>
+   <div class="page-heading"><h1 id="suggestions" tabindex="-1">{{search?.comparisonOpen?ui.compare:panelLabels.suggestions}}</h1>
    </div>
-   <PlanningSearch :key="session" :repertoire="repertoire" @variant="saveVariant" :current-bv="editor?.assessment?.totalHundredths" @comparison="comparisonChanged" ref="search" :context="loadingWorkspace?undefined:profile?.context" :limits="limits" :entries="entries" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @adopt="adoptProgram" @exclude="excludeConnection" />
+   <div class="search-context" v-if="!search?.comparisonOpen">
+    <button @click="reviewSetting('sources',$event)">{{ui.sources}} <strong v-if="profile">{{profileName(profile)}}</strong></button>
+    <div>
+     <button id="review-ability" @click="reviewSetting('ability',$event)">{{ui.ability}} <strong v-if="!longLimitSummary">{{limitSummary}}</strong></button>
+     <RestrictionList v-if="activeLimits.length" :summary="longLimitSummary">
+      <button v-for="form in activeLimits" :key="form.id" @click="reviewSetting('ability',$event,form)">
+       {{formName(locale,form.id)}} {{faderValue(form)?faderText(form):t('off').toLowerCase()}}
+      </button>
+     </RestrictionList>
+    </div>
+    <button @click="reviewSetting('ability',$event,'rotation')">{{allowMixedDirections?panelLabels.both:panelLabels.same}}</button>
+    <div>
+     <button id="review-exclusions" @click="reviewSetting('exclusions',$event)">{{ui.exclusions}} <strong>{{excludedConnections.length}}</strong></button>
+     <RestrictionList v-if="excludedConnections.length" :summary="excludedConnections.length>2?ui.exclusions+' ('+excludedConnections.length+')':undefined">
+      <button v-for="(key,i) in excludedConnections" :key="key" @click="reviewSetting('exclusions',$event,i)">{{connectionCode(key)}} {{exclusionsBuilder?.connectionName(key)}}</button>
+     </RestrictionList>
+    </div>
+    <button v-if="!entries.length" @click="reviewSetting('program',$event)">{{keepForSuggestions[locale]}} <strong>0</strong></button>
+   </div>
+   <SearchRequirements v-if="activePanel==='suggestions' && entries.length && !search?.comparisonOpen && editor"
+    :conflicts="search?.conflicts ?? []" :entries="entries" :locale="locale" :released-ids="releasedIds" :entry-name="editor.entryName" :summary="keepSummary" @change="setRequired"/>
+   <PlanningSearch @review="reviewSetting" :active="activePanel==='suggestions'" :draft="complete ? undefined : editor?.assessment" :program-name="programName" :key="session" :repertoire="repertoire" @variant="saveVariant" :current-bv="editor?.assessment?.totalHundredths" @comparison="comparisonChanged" ref="search" :context="loadingWorkspace?undefined:profile?.context" :limits="limits" :entries="entries" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @adopt="adoptProgram" @exclude="excludeConnection" />
   </section>
   <section id="area-exclusions" class="planning-panel" tabindex="-1" v-show="activePanel==='exclusions'" :aria-label="panelLabels.exclusions">
    <h1>{{panelLabels.exclusions}}</h1>
-   <fieldset :disabled="loadingWorkspace" class="editor-guard"><ConnectionBuilder purpose="exclude" :context="profile?.context" :limits="limits" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @change="changeExclusions" /></fieldset>
+   <fieldset :disabled="loadingWorkspace" class="editor-guard"><ConnectionBuilder ref="exclusionsBuilder" purpose="exclude" :context="profile?.context" :limits="limits" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @change="changeExclusions" /></fieldset>
   </section>
   <section id="area-training" class="planning-panel" tabindex="-1" v-show="activePanel==='training'">
-   <TrainingSheet v-if="profile&&entries.length" :name="programName" :category="profileName(profile)" :locale="locale" :entries="entries" :assessment="editor?.checkedPlan"/>
+   <TrainingSheet @practice="showPanel('steps','practice')" v-if="profile&&entries.length" :name="programName" :category="profileName(profile)" :locale="locale" :entries="entries" :assessment="editor?.checkedPlan"/>
    <template v-else><h1>{{ui.training}}</h1><p>{{ui.emptyTraining}}</p><button @click="showPanel('program')">{{ui.program}}</button></template>
   </section>
   <section id="area-sources" class="planning-panel" tabindex="-1" v-show="activePanel==='sources'">
-   <h1>{{ui.sources}}</h1>
+   <h1 tabindex="-1">{{profile ? profileName(profile)+' · 2026/27' : ui.sources}}</h1>
+   <button class="text-action" @click="categoryControl?.focus()">{{ui.changeCategory}}</button>
+   <template v-if="rules">
+    <h2>{{t('jumps')}}</h2><p>{{rules[0]}}</p>
+    <h2>{{t('spins')}}</h2><p>{{rules[1]}}</p>
+    <h2>{{t('other')}}</h2><p>{{rules[2]}}</p>
+   </template>
    <details class="sources" open><summary>{{t('source')}}</summary><p v-if="profile">{{profile.context.profile}} · {{profile.context.ruleEdition}} · {{profile.context.scoringTable}}</p><ul><li v-for="source in profile?.sources" :key="source.document+source.location"><SourceReference :source="source" :locale="locale" /></li></ul></details>
   </section>
  </div>

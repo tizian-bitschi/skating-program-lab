@@ -8,7 +8,9 @@ Element codes stay the same. Names, messages and number formats follow the selec
 
 Use the side menu to change pages. Each page keeps its reading position while the app stays open.
 Below 1100 CSS pixels, use **Library**, **My program**, **Suggestions** and **More** at the bottom.
-The [phone menu](images/menu.png) gives access to **Training**, [Step generator](steps.md), **Ability**, **Exclusions** and **Rules and sources**.
+The [phone menu](images/menu.png) gives access to **Training sheet**, [Step generator](steps.md), **Ability**, **Exclusions** and **Rules and sources**.
+The green background shows the current page. For a page in **More**, the background of **More** is green.
+Open **More** to see which page is current.
 A page change keeps the open program and an active search.
 Use the browser Back and Forward buttons to return to a page.
 A reload keeps the page and saved inputs. It ends access to the live search.
@@ -24,14 +26,14 @@ To keep an existing plan, [save a version and start a new program](program-libra
 2. Select **My program**.
 3. Select **Add an element**.
 4. Enter `Lutz` in **Find an element by name or code**.
-5. On the `1Lz` row, select **Add**.
+5. On the `1Lz` row, select **+**.
 
    ![The name Lutz finds the single jump 1Lz with a table value of 0.60](images/picker.png)
 
 6. Enter `SSp1` in the empty search field.
-7. Select **Add** on the `SSp1` row.
+7. Select **+** on the `SSp1` row.
 8. Use the same procedure to add `ChSq1`.
-9. Select **Done**.
+9. Select **Back to program (3)**.
 10. Select **Check as a complete program**.
 
 The assessment shows **Construction complies with category rules**.
@@ -43,8 +45,8 @@ A compliant program can have unused places.
 ### Correct a violation
 
 1. Add a second `SSp1` and close the picker.
-2. Expand **Category findings**.
-3. Expand `spin-distinct-abbreviation`.
+2. Under **Category findings**, check rows 2 and 4.
+3. Expand **Rule and source**. Find `spin-distinct-abbreviation`.
 
 The total increases to **7.30 BV**, but the two spins have the same abbreviation.
 A change of level alone cannot correct this violation.
@@ -52,10 +54,21 @@ Use **Open original source** to check the cited document where a link is availab
 
 ![The duplicate sit spin causes a violation. The finding identifies the code and the source page.](images/findings.png)
 
-To correct the violation, select **Edit**. Select **Remove** on the second `SSp1` row.
+Each [affected row](images/error.png) shows **Check this category rule** and **Replace**.
+A personal conflict shows **Conflicts with your limits** on the applicable row.
+A finding for the program as a whole does not mark a row.
+
+1. On row 4, select **Replace** (two opposite arrows).
+2. In the picker, select **Replace** beside `SSpB`.
+3. Check that the finding stays in the list. Both codes still specify a sit spin.
+4. Select the pencil (**Edit**).
+5. On row 4, select the trash can (**Remove**).
+
 Check that the total returns to **5.70** and the construction complies.
 
 To check the selected profile, select **Rules and sources**. On a phone, open **More** first.
+Check the season, category, jumps, spins and sequences.
+Select **Open original source** to open the document in a separate tab.
 Compare the rule edition, table identifier and source locations with the event requirements.
 
 ![Bronze profile, technical announcement, scoring table and links to the original documents](images/sources.png)
@@ -65,19 +78,30 @@ Compare the rule edition, table identifier and source locations with the event r
 Each row represents one occurrence of a whole element. Two identical rows are separate occurrences.
 Select an element to open [its controls](images/row.png).
 Select **Level** to change the level if other levels are available.
-To change the element, select **Replace**. Select the new element in the catalog.
+To change the element, select **Replace**. In the catalog, select **Replace** beside the new element.
+For example, select **Replace** beside [`1T`](images/replace-element.png) to change the selected jump to a toe loop.
+The number of entries stays the same.
 The replacement keeps its position and its **Keep for suggestions** setting.
+To cancel, press Escape. Focus returns to **Replace**. The program stays the same.
+For a connection, select the complete replacement.
+For example, enter `1T`, `1Lz+1T` and `1T` in Adult Bronze.
+Select **Replace** on row 2. Enter `1Lz+1Lo` and select **Replace 1Lz+1Lo**.
+Only the two solo toe loops remain in the repetition count.
+The app checks the program again. Other violations stay in the list.
 To change the order, drag the row to another position or use the arrow buttons.
-Select **Edit** to show the controls for all rows.
+Select the pencil (**Edit**) to show the controls for all rows.
+To see the action, position and code, move the pointer over an arrow or the trash can.
+You can also use Tab.
 Select **Done** to return to the [program list](images/phone-plan.png).
 The [edit view](images/edit.png) includes **Which elements stay?**.
 When you close this view, check which entries the search must keep below the list.
 
 | Control | Effect |
 | --- | --- |
-| **Add an element** | Search by part of a translated name or code. Clear the query to see all available individual choices. Select **Done** or press Escape to close without adding an element. |
+| **Add an element** | Search by part of a translated name or code. Select **Reset filters** to see all available individual choices. Press Escape to close without a new entry. |
 | **↑** or **↓** | Move one occurrence by one place. Its required status moves with it. Check the credited values again after a move. |
-| **Remove** | Remove this row. The same element can appear in a later calculation. |
+| Trash can (**Remove**) | Remove this row. The same element can appear in a later calculation. |
+| [**Allow replacement** in **Suggestions**](suggestions.md#release-one-occurrence) | Clear the check mark for this occurrence. **Undo release** selects the box again. |
 | **Keep for suggestions** | Keep this occurrence in suggestions. Clear the box to permit replacement. Both types of rows still count in the manual assessment. |
 | **Check as a complete program** | Check the complete plan, including missing requirements. Clear the box to work on a draft. This control does not start a search. |
 | **Find highest base value** in **Suggestions** | [Start a search](suggestions.md) that can move required elements and replace all other entries. |
@@ -88,7 +112,9 @@ Use [Undo and Redo](program-library.md#undo-and-redo) for recent edits.
 Wait for **Assessing…** to finish after each edit. The picker shows table values.
 The catalog opens at the right on a wide screen. On a phone it fills the screen.
 Back closes the catalog before it changes the page.
-Use **Reset filters** to clear the search and show all types.
+Use **×** (**Clear search**) to clear only the search field. The selected type and the program stay the same.
+Use the filter symbol with a cross (**Reset filters**) to clear the search and show all types.
+Select **+** to add one occurrence. To see the action and code, move the pointer over **+** or use Tab.
 The picker stays open after each addition. Clear **Keep picker open** for a single addition.
 Each addition clears the search text. Escape closes the picker and keeps any unused search text.
 Select an **Element type** to limit the list. Select **All types** to remove the filter.
@@ -97,28 +123,78 @@ The fixed 1 in `ChSp1` and `ChSq1` is part of the code. It does not indicate a l
 The two search fields ignore spaces at the start and end of the text.
 If you add an element from the list without a query, the list keeps its position.
 After a search, the field clears for the next code.
-Select **Done** or press Escape to end this mode.
+Select **Back to program** or press Escape to end this mode.
+
+### Correct the last addition
+
+With **Keep picker open** selected, read the count and codes in program order.
+The count includes entries from earlier visits. The last code stays in view.
+To see earlier codes in a long list, scroll up in the list or select the list and press Home.
+
+1. In an empty program, select **+** beside `1T` twice.
+2. Check [the two entries](images/adding.png). The picker shows **2 elements · 1T → 1T**.
+3. If the second entry was an error, select **Undo last addition**.
+4. Check for **1 element · 1T**.
+5. Select **Back to program (1)**.
+
+Each use of **Undo last addition** removes one entry from this visit, starting with the last.
+A connection counts as one entry. When no additions from this visit remain, the button is disabled.
+If you close the picker and open it again, you cannot remove earlier entries with this button.
+
+### Read the assessment
 
 The program shows credited values for the current order. A dash means that no value is available.
 A value of 0.00 is a known value.
 
-- **Draft** permits omissions. Expand **Check for missing requirements** to check the entries as a complete program.
-  This check keeps the draft and the saved completeness setting. An edit clears the result.
-  The check opens existing category findings if they also apply to the complete plan.
-  **No additional findings.** means that the check found no other problems.
+- **Draft** permits missing elements. Select **Check for missing requirements**.
+  **One-time complete check** shows the result for the full program.
+  The check box stays clear. A change to the program or limits clears this result.
+  A change to **Keep for suggestions** alone has no effect on the check.
   In the [Silver draft](images/draft.png), select **Choose a spin** to see spins.
   For example, add `SSp1` and check again.
-- Read the status above **Add an element**. Check the applicable rows for corrections.
-  Expand **Category findings** for the rule and source.
-- **Construction breaks category rules** means the complete plan has a violation. Expand **Category findings**.
-- **Personal conflicts** identify a limit or preference. Check these separately from the category findings.
+- Select **Check as a complete program** for a **Continuous complete check**.
+  The app checks for missing requirements after each change.
+- **Construction breaks category rules** means the complete plan has a violation.
+  Read **Category findings** above **Add an element**.
+  Each finding shows the applicable rows if available.
+  Expand **Rule and source** for the rule ID and the document reference.
+  **Open original source** appears only if the app has a link for that edition.
+- **Personal conflicts** identify a limit or preference. They do not change the category result or the BV.
 - **Input cannot be assessed** gives no verdict. Check the category and the selected codes.
 - If assessment or repertoire loading fails, check the service. Select **Try again**.
+
+For example, enter two `1T` jumps in a new Adult Bronze program.
+There is no repetition finding. Add a third `1T`.
+The [repetition finding](images/toe-repetition.png) identifies all three rows.
+Select **Check for missing requirements**. The same finding stays in the list once.
+Select **Replace** on row 2. Select **Replace** beside `1S`. The order becomes `1T`, `1S`, `1T`.
+
+In Adult Silver, enter `1A`, `1A`, `W`.
+The repetition check counts the [Waltz jump](../specs/waltz-planning.md) as a single Axel.
+All three rows have the same repetition finding. The third row keeps the code `W`.
+In Adult Masters, `W(1A<<)` counts as a single Axel.
+In Adult Bronze, the check ignores `W`.
+
+In Senior Women, enter `2T`, `3T`, `3T`, `3T` in a new program.
+Two repetition findings apply to the last jump.
+Rows 2, 3 and 4 have the same code.
+Rows 1 to 4 have the same jump kind.
+Expand **Rule and source** for each finding to compare the references.
 
 ## Adjust ability
 
 Select the category first. A category change keeps existing rows, personal settings and exclusions.
 The app checks the plan again. A choice from the previous category can now be invalid.
+
+Try this example with an empty plan and the default settings.
+
+1. Select **Adult Silver**.
+2. Under **Suggestions for Adult Silver**, select **Adjust ability**.
+3. Set **Axel** to **Off**.
+4. Return to **My program**. The summary shows **My limits: 1**.
+5. Select **Change category**.
+6. Select **Adult Bronze**. The summary shows **All permitted elements** because Bronze excludes the Axel.
+7. Select **Adult Silver** again. The Axel stays off after a reload.
 
 Select **Ability**. On a phone, select **More** first.
 Select one group at a time. For an empty plan, use **Disable all** to start with an empty group.
@@ -160,6 +236,7 @@ A category change, exclusion edit or adoption clears it.
 ## Connect jumps
 
 Use **More options** in **Ability** to enable **Allow mixed rotation directions within a connection**.
+If you open a program with `1Lo+1F` and this option is off, **Personal conflicts** shows **Mixed rotation directions are off.**
 The default uses one direction within each connection. This preference does not link separate solo jumps.
 See [jump rules and Euler examples](categories.md#combinations-and-jump-sequences).
 
@@ -169,8 +246,9 @@ For this example, select **Adult Gold** with Lutz and Loop enabled.
 2. Select **Build a connection**. The parts replace the list of individual elements.
 3. Under **Find a part by name or code**, select `1Lz`.
 4. Select `1Lo`.
-5. To finish the pair, select **Add connection 1Lz+1Lo**.
-6. Select **Done**. To add another connection, open the builder again and select the parts.
+5. To finish the pair, select **+** beside `1Lz+1Lo`.
+   To replace an entry, select **Replace 1Lz+1Lo**.
+6. If the picker stays open, select **Back to program**. To add another connection, open the builder again and select the parts.
 
 ![The builder offers the pair and also shows possible next parts](images/connection.png)
 
@@ -207,7 +285,13 @@ The exact identity includes jump order and the direct-step assumption.
 
 ## Save and recover a workspace
 
-After you add an element, check for **Workspace saved locally.** This message applies to the draft. The app saves one workspace in local browser storage.
+After an edit, wait for **Draft saved on this device** before you close the page.
+**Saving draft…** means that the write is still in progress.
+Use the same browser profile and site to open the draft again.
+
+**No version yet** identifies a draft without a saved version.
+**Changed since the last version** means that the open program differs from its latest version.
+If you enter a name, select **Save version** to keep the name after a reload.
 For named versions, use the [local library](program-library.md). A different browser profile, host or port uses separate storage.
 
 | After reload | What to expect |

@@ -1,11 +1,15 @@
 <script setup lang="ts">
+import ActionIcon from './ActionIcon.vue';
 import {computed,ref,watch,watchEffect} from 'vue';
 import type {Locale} from './i18n';
 import {appText} from './app-text';
 import StepTracing from './StepTracing.vue';
+import TrainingNote from './TrainingNote.vue';
+import type {Exercise} from './training-note';
 import {glideBefore,kinds,type Step,type Pattern} from './step-tracing';
 
-const props=defineProps<{locale:Locale,compact:boolean}>();
+const props=defineProps<{locale:Locale,compact:boolean,active:boolean,programId:string|null,programName:string,canSave:boolean}>();
+defineEmits<{firstVersion:[]}>();
 const copy={
  de:{
   help:'Hilfe',close:'Schließen',settings:'Einstellungen',end:'Ende',zoom:'Nur Spurenbild',both:'Spur und Schritte',cancel:'Zur Folge',read:'Lies von unten nach oben. 1 und 2 wechseln zwischen den Durchgängen.',
@@ -62,12 +66,26 @@ const diagram=ref<InstanceType<typeof StepTracing>>();
 const repeat=ref(false);
 const pattern=ref<Pattern>(),busy=ref(false),problem=ref<'none'|'error'>();
 const help=ref<HTMLDialogElement>();
+function openHelp(event:MouseEvent){
+ (event.currentTarget as HTMLButtonElement).focus({preventScroll:true});
+ help.value?.showModal();
+}
 const stage=ref<HTMLElement>();
 const size=ref({width:340,height:440});
 const expanded=ref(false);
 const previous=ref<{
  pattern:Pattern,layout:'serpentine'|'free',start:string,length:number,side:string,modes:string[]
 }>();
+function restore({pattern:saved,modes:selection}:Exercise){
+ layout.value=saved.placements?'serpentine':'free';
+ start.value=saved.states[0];
+ length.value=saved.steps.length;
+ side.value=saved.states[0]===saved.repeat[0]?'same':'alternate';
+ modes.value=[...selection];
+ pattern.value=saved;
+ previous.value=problem.value=undefined;
+ repeat.value=expanded.value=false;
+}
 function edit(){
  if(!pattern.value)return;
  previous.value={pattern:pattern.value,layout:layout.value,start:start.value,length:length.value,side:side.value,modes:[...modes.value]};
@@ -168,7 +186,7 @@ function finish(e:PointerEvent){
  <div v-if="!pattern" class="practice-title">
   <p v-if="compact&&(problem||!allowed.length)" role="alert">{{problem?t[problem]:t.empty}}</p>
   <h1 v-else>{{appText[locale].steps}}</h1>
-  <button v-if="compact" class="tool" :aria-label="t.help" @click="help?.showModal()">?</button>
+  <button v-if="compact" class="tool" :aria-label="t.help" @click="openHelp">?</button>
  </div>
  <dialog v-if="compact" ref="help" :aria-label="t.help">
   <h2>{{appText[locale].steps}}</h2>
@@ -178,10 +196,10 @@ function finish(e:PointerEvent){
   <p>{{t.hint}}</p>
   <p>{{t.swipe}}</p>
   <slot/>
-  <button class="main-action" @click="help?.close()">{{t.close}}</button>
+  <button class="main-action" @click="help?.close()"><ActionIcon name="close"/>{{t.close}}</button>
  </dialog>
  <div class="practice" :aria-busy="busy">
-  <form v-if="!pattern" @submit.prevent="generate()" @change="problem=undefined">
+  <form v-if="!pattern" id="pattern-settings" @submit.prevent="generate()" @change="problem=undefined">
    <fieldset :disabled="busy">
     <div class="settings">
      <label>{{t.type}}<select v-model="layout"><option value="serpentine">{{t.serpentine}}</option><option value="free">{{t.free}}</option></select></label>
@@ -199,11 +217,6 @@ function finish(e:PointerEvent){
      </label>
     </div>
     <p v-if="!compact">{{allowed.length?t.hint:t.empty}}</p>
-    <div class="actions">
-     <button v-if="compact" type="button" class="short-help tool" :aria-label="t.help" @click="help?.showModal()">?</button>
-     <button v-if="previous" type="button" @click="cancel">{{t.cancel}}</button>
-     <button class="main-action" :disabled="!allowed.length">{{t.create}}</button>
-    </div>
    </fieldset>
   </form>
   <div v-else class="deck">
@@ -219,9 +232,9 @@ function finish(e:PointerEvent){
       <path :d="expanded?'M9 3v6H3m18 0h-6V3M3 15h6v6m6 0v-6h6':'M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6'"/>
      </svg>
     </button>
-    <button v-if="compact" class="tool" :aria-label="t.help" @click="help?.showModal()">?</button>
-    <button :class="{tool:compact}" :aria-label="t.download" :title="t.download" @click="diagram?.download()">
-     <svg v-if="compact" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+    <button v-if="compact" class="tool" :aria-label="t.help" @click="openHelp">?</button>
+    <button :class="{tool:compact}" :aria-label="t.download" @click="diagram?.download()">
+     <ActionIcon v-if="compact" name="download"/>
      <span v-else>{{t.download}}</span>
     </button>
    </div>
@@ -262,11 +275,21 @@ function finish(e:PointerEvent){
    </div>
    </div>
    <p v-if="!compact" class="swipe">{{t.swipe}}</p>
-   <div class="actions">
+   <p v-if="!compact">{{t.note}} {{t.key}}</p>
+  </div>
+  <div class="actions">
+   <template v-if="pattern">
     <button :disabled="busy" :aria-label="t.edit" @click="edit">{{compact?t.settings:t.edit}}</button>
     <button class="main-action" :disabled="busy" @click="generate()">{{t.next}}</button>
-   </div>
-   <p v-if="!compact">{{t.note}} {{t.key}}</p>
+   </template>
+   <template v-else>
+    <button v-if="compact" type="button" class="short-help tool" :aria-label="t.help" @click="openHelp">?</button>
+    <button v-if="previous" type="button" :disabled="busy" @click="cancel">{{t.cancel}}</button>
+    <button form="pattern-settings" class="main-action" :disabled="busy||!allowed.length">{{t.create}}</button>
+   </template>
+   <TrainingNote v-if="active" :locale="locale" :program-id="programId" :program-name="programName"
+    :can-save="canSave" :busy="busy" :exercise="pattern?{pattern,modes}:undefined" :close="t.close"
+    @first-version="$emit('firstVersion')" @restore="restore"/>
   </div>
   <p v-if="problem&&(!compact||pattern)" role="alert">{{t[problem]}}</p>
  </div>
@@ -313,9 +336,9 @@ small{display:inline-block;width:2em;font-size:.8rem}
 .glide span{padding-left:calc(12px + 1.35rem);overflow-wrap:anywhere}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 @media(min-width:1100px){
- .deck .main-action{order:-1}
- .practice:has(.deck),.deck{height:100%}
- .deck{display:flex;flex-direction:column}
+ .practice:has(.deck) .main-action{order:-1}
+ .practice:has(.deck){height:100%;display:flex;flex-direction:column}
+ .deck{display:flex;flex-direction:column;min-height:0;flex:1}
  .stage{flex:1;min-height:0;display:grid;align-items:center}
  article{height:calc(var(--card) + 2px)}
  article svg,.passes-table{height:var(--card)}
@@ -326,7 +349,7 @@ small{display:inline-block;width:2em;font-size:.8rem}
 }
 @media(min-width:1100px) and (max-height:820px){
  .deck p{display:none}
- .deck .actions{margin-top:12px}
+ .actions{margin-top:12px}
  form p,[role=alert]{margin-block:6px;padding-block:6px}
  .choices{row-gap:3px}
  .choices label{padding-top:3px}
@@ -338,7 +361,10 @@ small{display:inline-block;width:2em;font-size:.8rem}
  .practice-title h1{font-size:1.2rem;margin:0}
  .practice,.deck,.stage{display:flex;flex-direction:column;min-height:0;flex:1}
  .deck,.practice{gap:8px}
- .tool{width:44px;height:44px;padding:0;display:grid;place-items:center;font-size:1.2rem;border-color:var(--line)}
+ .tool{position:relative;flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center;font-size:1.2rem;border-color:var(--line)}
+ .tool:is(:hover,:focus-visible)::after{content:attr(aria-label);position:absolute;right:0;bottom:100%;z-index:2;background:#122c3e;color:white;font-size:14px;padding:5px 8px;border-radius:4px;width:max-content;pointer-events:none}
+ .practice-title .tool::after{top:100%;bottom:auto}
+ .short-help::after{left:0;right:auto}
  .stage{order:-1}
  .trace-tools{margin:0;flex-wrap:nowrap;gap:6px}
  .trace-tools strong,.passes{flex:1;margin:0}
@@ -376,7 +402,7 @@ small{display:inline-block;width:2em;font-size:.8rem}
  .split .mobile-table{flex-wrap:wrap}
  .split .mobile-table>*{flex:0 0 calc(100% / var(--column-rows) - .1px);width:50%}
  .actions{flex-wrap:nowrap}
- .actions button{flex:1;min-width:0;padding:6px;font-size:clamp(14px,4vw,16px);line-height:1.15;min-height:48px}
+ .actions button{flex:1;min-width:0;padding:6px 2px;font-size:clamp(14px,4vw,16px);line-height:1.15;min-height:48px;overflow-wrap:anywhere}
  .actions .main-action{flex:1.15}
  .actions .short-help{display:none;flex:none}
  form,fieldset{display:flex;flex-direction:column;min-height:0;flex:1}
@@ -389,7 +415,7 @@ small{display:inline-block;width:2em;font-size:.8rem}
  form p,[role=alert]{margin:0;font-size:14px;padding:5px}
  dialog{border:0;border-radius:16px;padding:20px;width:min(92vw,400px);color:var(--ink)}
  dialog::backdrop{background:#122c3e99}
- dialog button{width:100%;margin-top:16px}
+ dialog button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:16px}
  dialog :slotted(label){display:flex;align-items:center;justify-content:space-between}
 }
 @media(min-height:740px) and (max-width:1099px){
