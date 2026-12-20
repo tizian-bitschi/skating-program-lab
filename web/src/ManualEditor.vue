@@ -287,7 +287,10 @@ function schedule(){
   checking.value=true;
   timer=setTimeout(()=>assess(own),120);
 }
-watch([entries,complete,()=>props.context,()=>props.limits,()=>props.excludedConnections,()=>props.allowMixedDirections],()=>{emit('change',entries.value.map(e=>({...e})),complete.value);schedule();},{deep:true});
+watch([entries,complete],()=>emit('change',entries.value.map(e=>({...e})),complete.value),{deep:true});
+// Search requirements do not affect the manual assessment.
+const assessmentEntries=computed(()=>JSON.stringify(entries.value.map(({id,elementKey})=>[id,elementKey])));
+watch([assessmentEntries,complete,()=>props.context,()=>props.limits,()=>props.excludedConnections,()=>props.allowMixedDirections],schedule,{deep:true});
 function replaceEntries(next:ProgramEntry[],fullyDescribed=complete.value){adoptionUndo.value=undefined;adoptionState.value=undefined;entries.value=next.map(entry=>({...entry}));complete.value=next.length>0 && fullyDescribed;selected.value="";}
 function editEntries(next:ProgramEntry[]){invalidateAdoption();entries.value=next.map(entry=>({...entry}));}
 function adoptEntries(next:ProgramEntry[],position:number){
@@ -302,7 +305,7 @@ async function undoAdoption(){
  await nextTick();pickerButton.value?.focus();
 }
 const checkedPlan=computed(()=>preview.value && typeof preview.value!=='string'?preview.value:assessment.value);
-defineExpose({checkedPlan,assessment,openPicker,closePicker,pickerOpen,replaceEntries,editEntries,adoptEntries});
+defineExpose({entryName,checkedPlan,assessment,openPicker,closePicker,pickerOpen,replaceEntries,editEntries,adoptEntries});
 </script>
 <template>
 <div class="manual-editor"><p data-testid="adoption-feedback" tabindex="-1" role="status" aria-live="polite"><template v-if="adoptionState==='adopted'"><template v-if="adoptedPosition">{{locale==='de'?'Vorschlag':locale==='ru'?'Вариант':'Suggestion'}} {{adoptedPosition}} · </template></template>{{adoptionState?adoptionLabels[adoptionState]:''}}<small v-if="adoptionState==='adopted' && savedMessage">{{savedMessage}}</small></p><button v-if="adoptionUndo" data-testid="undo-adoption" @click="undoAdoption">{{adoptionLabels.undo}}</button>

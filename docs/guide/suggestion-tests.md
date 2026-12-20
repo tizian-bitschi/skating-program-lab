@@ -15,6 +15,14 @@ Browser tests use the local service unless the row describes a simulated respons
 | With two Flips and two Loops, the same-direction preference gives three compositions. Mixed directions permit five at the same maximum. | [`Bronze mixed directions add two compositions at the same maximum`](../../web/tests/product-behavior.spec.ts) |
 | Results contain all expected whole-element compositions without duplicate deliveries. Each required occurrence keeps its identity. | [`every_finite_optimum_has_full_identity_provenance_and_replayable_deltas`](../../service/tests/search.rs) |
 
+## Release and undo
+
+| Expected result | Browser test |
+| --- | --- |
+| In the [Bronze example](suggestions.md#release-one-occurrence), three entries minus one release leave two required IDs. Only an explicit calculation sends them. Undo and reload restore all three entries with the first two required. | [`release one Bronze toe loop in Suggestions (reordered: ${reorder})`](../../web/tests/adoption.spec.ts) |
+| The assessment stays available after release. The localized controls identify the position and code. | [`release keeps the draft assessment at ${width}px in ${locale}`](../../web/tests/adoption.spec.ts) |
+| Release applies to the complete `1Lz+1T` connection. Undo after a move restores its requirement at the new position. | [`Suggestions releases a whole connection and follows its ID after a move`](../../web/tests/ability.spec.ts) |
+
 ## [Proof and collection](suggestions.md#read-the-calculation-status)
 
 | Expected result | Test |

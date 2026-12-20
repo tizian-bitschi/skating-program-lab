@@ -20,6 +20,29 @@ Each entry that you add manually is required by default. To keep two identical e
 The calculation can move required entries. It keeps the order of jumps inside each connection.
 It can replace all interchangeable entries. Removing an entry from the editor does not exclude it from suggestions.
 
+### Release one occurrence
+
+1. In **Adult Bronze**, add three separate `1T` entries to an empty program.
+2. Open **Suggestions**.
+3. At position 3, select **Allow replacement**.
+4. Make sure that only positions 1 and 2 have a check mark.
+5. To keep the first two jumps, select **Find highest base value**.
+
+![Three toe loops with only the first two required](images/requirements.png)
+
+Before the calculation, you can select **Undo release** to require the third jump again.
+The **Keep for suggestions** box shows the same setting in **My program** and **Suggestions**.
+For a connection, this setting applies to all jumps in the connection together.
+If you move an entry, its setting moves with it.
+
+The draft keeps all three jumps and the same assessment.
+A change to a requirement makes previous results outdated.
+Start the calculation when you finish the changes.
+
+If you release only the third jump, the search must keep the first two occurrences.
+After you [use a suggestion](#use-a-program-and-undo-the-change), select **Undo adoption** to restore the three jumps.
+After you reload the page, the search can still replace the third jump.
+
 ### Example with a known result
 
 Start with an empty Adult Bronze program and the default settings.

@@ -182,3 +182,89 @@ test.describe('Bronze summary adoption',()=>{
   expect(await program(page)).toEqual(draft);
  });
 });
+
+// #197, US 14–16: three draft occurrences minus one released occurrence leaves
+// exactly the first two IDs. Equal codes do not make the IDs interchangeable.
+for(const reorder of [false,true]){
+ test(`release one Bronze toe loop in Suggestions (reordered: ${reorder})`,async({page})=>{
+  test.setTimeout(90000);
+  await page.goto('/');await page.getByLabel('Language').selectOption('en');
+  const searches:string[][]=[];
+  page.on('request',request=>{
+   if(new URL(request.url()).pathname==='/api/v1/searches'&&request.method()==='POST')
+    searches.push(request.postDataJSON().requiredElements.map((entry:{id:string})=>entry.id));
+  });
+  for(let i=0;i<3;i++)await add(page,'1T');
+  if(reorder){
+   await editProgram(page);
+   await page.getByTestId('program-entry').last().getByRole('button',{name:'Move up'}).click();
+  }
+  const original=await program(page);
+  const released=original.map((entry,index)=>({...entry,required:index<2}));
+  await navigate(page,'suggestions');
+  const release=page.getByRole('button',{name:'Allow replacement · 3 · 1T',exact:true});
+  await expect(release).toBeVisible();
+  await release.click();
+  expect(await program(page)).toEqual(released);
+  await page.getByRole('button',{name:'Undo release · 3 · 1T',exact:true}).click();
+  expect(await program(page)).toEqual(original);
+  await release.click();
+  expect(searches).toEqual([]);
+  await page.getByTestId('calculate').click();
+  await showResult(page);
+  expect(searches).toEqual([original.slice(0,2).map(e=>e.id)]);
+  await page.getByTestId('adopt-result').first().click();
+  expect((await program(page)).filter(e=>e.required)).toEqual(original.slice(0,2));
+  await page.getByTestId('undo-adoption').click();
+  expect(await program(page)).toEqual(released);
+  await navigate(page,'suggestions');
+  await page.getByRole('button',{name:'Allow replacement · 1 · 1T'}).click();
+  await expect(page.getByTestId('search-stale')).toBeVisible();
+  await expect(page.getByTestId('adopt-result').first()).toBeDisabled();
+  await page.getByRole('button',{name:'Undo release · 1 · 1T'}).click();
+  expect(searches).toHaveLength(1);
+  await page.reload();
+  await expect(page.getByTestId('program-entry')).toHaveCount(3);
+  expect(await program(page)).toEqual(released);
+ });
+}
+
+test.describe('Suggestion requirements',()=>{
+ test.use({hasTouch:true});
+ for(const [width,height,locale,jump,keep,release,undo] of [
+  [360,800,'de','Toeloop','Für Vorschläge behalten','Zum Austausch freigeben','Freigabe rückgängig machen'],
+  [390,844,'de','Toeloop','Für Vorschläge behalten','Zum Austausch freigeben','Freigabe rückgängig machen'],
+  [320,800,'ru','Тулуп','Оставить в вариантах','Разрешить замену','Отменить разрешение на замену'],
+  [390,844,'en','Toe loop','Keep for suggestions','Allow replacement','Undo release'],
+  [1280,800,'en','Toe loop','Keep for suggestions','Allow replacement','Undo release']
+ ] as const){
+  test(`release keeps the draft assessment at ${width}px in ${locale}`,async({page},info)=>{
+   await page.setViewportSize({width,height});
+   await page.goto('/');await page.getByLabel('Language').selectOption(locale);
+   for(let i=0;i<3;i++)await add(page,'1T');
+   const assessment=page.getByTestId('assessment');
+   await expect(assessment.locator('strong')).toBeVisible();
+   const before=await assessment.textContent();
+   await navigate(page,'suggestions');
+   const list=page.getByRole('region',{name:keep,exact:true});
+   const box=list.getByRole('checkbox',{name:keep+' · 3 · 1T'});
+   const button=list.getByRole('button',{name:release+' · 3 · 1T'});
+   await expect(list.getByRole('listitem').last()).toContainText(jump);
+   await expect(box).toBeChecked();
+   if(locale==='en')await button.click();
+   else await button.tap();
+   await expect(box).not.toBeChecked();
+   expect(await assessment.textContent()).toBe(before);
+   const restore=list.getByRole('button',{name:undo+' · 3 · 1T'});
+   await restore.scrollIntoViewIfNeeded();
+   const bounds=(await restore.boundingBox())!;
+   expect(bounds.height).toBeGreaterThanOrEqual(44);
+   expect(bounds.x).toBeGreaterThanOrEqual(0);
+   expect(bounds.x+bounds.width).toBeLessThanOrEqual(width);
+   await page.mouse.move(0,0);
+   await page.screenshot({path:info.outputPath('requirements.png')});
+   await restore.press('Enter');
+   await expect(box).toBeChecked();
+  });
+ }
+});

@@ -82,6 +82,7 @@ When you close this view, check which entries the search must keep below the lis
 | **Add an element** | Search by part of a translated name or code. Clear the query to see all available individual choices. Select **Done** or press Escape to close without adding an element. |
 | **↑** or **↓** | Move one occurrence by one place. Its required status moves with it. Check the credited values again after a move. |
 | **Remove** | Remove this row. The same element can appear in a later calculation. |
+| [**Allow replacement** in **Suggestions**](suggestions.md#release-one-occurrence) | Clear the check mark for this occurrence. **Undo release** selects the box again. |
 | **Keep for suggestions** | Keep this occurrence in suggestions. Clear the box to permit replacement. Both types of rows still count in the manual assessment. |
 | **Check as a complete program** | Check the complete plan, including missing requirements. Clear the box to work on a draft. This control does not start a search. |
 | **Find highest base value** in **Suggestions** | [Start a search](suggestions.md) that can move required elements and replace all other entries. |

@@ -12,6 +12,7 @@ import {connectionIdentity,connectionCode,connectionText} from './connection-tex
 import { computed,nextTick,onMounted,onUnmounted,ref,watch } from 'vue';
 import ManualEditor from './ManualEditor.vue';
 import ConnectionBuilder from './ConnectionBuilder.vue';
+import SearchRequirements from './SearchRequirements.vue';
 import PlanningSearch from './PlanningSearch.vue';
 import { type ProgramEntry,type Form,type Profile,type Repertoire,type Limit,emptyLimits,fetchJson } from './api';
 import { type Locale,type TextKey,browserLocale,formName,text } from './i18n';
@@ -25,6 +26,9 @@ const exclusionFeedback=computed(()=>{
 });
 const exclusionUndo=ref<{key:string;before:ProgramEntry[];removed:ProgramEntry[]}>();
 function replaceProgram(next:ProgramEntry[]){entries.value=next;editor.value?.editEntries(next);}
+function setRequired(id:string,required:boolean){
+ replaceProgram(entries.value.map(entry=>entry.id===id?{...entry,retained:required}:entry));
+}
 function changeExclusions(keys:string[]){
  abilityUndo.value=undefined;abilityNotice.value=undefined;
  const added=keys.filter(key=>!excludedConnections.value.includes(key));
@@ -582,8 +586,9 @@ watch([selected,limits],refresh,{deep:true});watch(locale,value=>{document.docum
    <div class="search-context" v-if="!search?.comparisonOpen && !search?.hasResults">
     <span>{{abilitySummary}}</span>
     <button data-testid="adjust-search" @click="showPanel('ability')">{{ui.adjust}}</button>
-    <span v-if="entries.length">{{keepSummary}}</span>
    </div>
+   <SearchRequirements v-if="activePanel==='suggestions' && entries.length && !search?.comparisonOpen && editor"
+    :entries="entries" :locale="locale" :entry-name="editor.entryName" :summary="keepSummary" @change="setRequired"/>
    <PlanningSearch :key="session" :repertoire="repertoire" @variant="saveVariant" :current-bv="editor?.assessment?.totalHundredths" @comparison="comparisonChanged" ref="search" :context="loadingWorkspace?undefined:profile?.context" :limits="limits" :entries="entries" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @adopt="adoptProgram" @exclude="excludeConnection" />
   </section>
   <section id="area-exclusions" class="planning-panel" tabindex="-1" v-show="activePanel==='exclusions'" :aria-label="panelLabels.exclusions">

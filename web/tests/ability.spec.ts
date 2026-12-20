@@ -134,3 +134,20 @@ test.describe('touch interaction',()=>{
   await slider.press('Home');await slider.press('ArrowRight');await expect(slider).toHaveAttribute('aria-valuetext','Maximum: Basic');
  });
 });
+
+test('Suggestions releases a whole connection and follows its ID after a move',async({page})=>{
+ await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await add(page,'1T');await pair(page,'1Lz','1T');
+ const before=await workspace(page);
+ await navigate(page,'suggestions');
+ const group=page.getByRole('region',{name:'Keep for suggestions'});
+ await expect(group.getByRole('listitem')).toHaveCount(2);
+ await expect(group.getByRole('listitem').last()).toContainText(/Lutz.*Toe loop.*1Lz\+1T/);
+ await group.getByRole('checkbox',{name:'Keep for suggestions · 2 · 1Lz+1T'}).uncheck();
+ expect(await workspace(page)).toEqual({...before,entries:[before.entries[0],{...before.entries[1],retained:false}]});
+ await editProgram(page);
+ await page.getByTestId('program-entry').last().getByRole('button',{name:'Move up'}).click();
+ await navigate(page,'suggestions');
+ await group.getByRole('button',{name:'Undo release · 1 · 1Lz+1T'}).click();
+ expect((await workspace(page)).entries).toEqual([before.entries[1],before.entries[0]]);
+});
