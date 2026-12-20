@@ -248,7 +248,7 @@ For this example, select **Adult Gold** with Lutz and Loop enabled.
 4. Select `1Lo`.
 5. To finish the pair, select **+** beside `1Lz+1Lo`.
    To replace an entry, select **Replace 1Lz+1Lo**.
-6. Select **Back to program**. To add another connection, open the builder again and select the parts.
+6. If the picker stays open, select **Back to program**. To add another connection, open the builder again and select the parts.
 
 ![The builder offers the pair and also shows possible next parts](images/connection.png)
 
