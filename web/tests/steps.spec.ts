@@ -53,6 +53,51 @@ test('opposite starting feet mirror the lobes and keep both crossings on the axi
  }
 });
 
+test('rockers point into the entry lobe, counters point out and choctaws cross',async({page})=>{
+ await page.goto('/');
+ await page.getByLabel('Language').selectOption('en');
+ await navigate(page,'steps');
+ const panel=page.locator('#area-steps');
+ await panel.getByLabel('Repeat on').selectOption('same');
+ await panel.getByLabel('Length').selectOption('2');
+ for(const name of ['Three Turn','Bracket','Twizzle','Loop','Mohawk']){
+  await panel.getByLabel(name,{exact:true}).selectOption('off');
+ }
+ for(const mode of ['serpentine','free']){
+  await panel.getByLabel('Pattern type').selectOption(mode);
+  for(const step of ['Rocker','Counter','Choctaw']){
+   for(const name of ['Rocker','Counter','Choctaw']){
+    await panel.getByLabel(name,{exact:true}).selectOption(name===step?'required':'off');
+   }
+   await panel.getByText('Generate pattern').click();
+   const svg=panel.getByRole('img',{name:'Step tracing'});
+   await expect(svg.locator('.step-mark')).toHaveCount(2);
+   const shapes=await svg.evaluate(el=>{
+    const blade=el.querySelector('.blade') as SVGPathElement;
+    return Array.from(el.querySelectorAll<SVGPathElement>('.step-mark'),mark=>{
+     const transform=mark.transform.baseVal.consolidate()!.matrix;
+     const entry=mark.getPointAtLength(0).matrixTransform(transform);
+     const exit=mark.getPointAtLength(mark.getTotalLength()).matrixTransform(transform);
+     const {y,height}=mark.getBBox();
+     return {leftToRight:entry.x<exit.x,box:{y,height},
+      crosses:mark.isPointInStroke(new DOMPoint(0,0)),
+      underneath:blade.isPointInStroke(new DOMPoint(transform.e,transform.f)),
+      strokes:mark.getAttribute('d')!.match(/M/gi)?.length};
+    });
+   });
+   expect(shapes.map(s=>s.leftToRight)).toEqual([true,false]);
+   for(const shape of shapes){
+    expect(shape.underneath).toBe(false);
+    expect(shape.strokes).toBe(step==='Choctaw'?2:1);
+    expect(shape.crosses).toBe(step==='Choctaw');
+    if(step==='Rocker')expect(shape.box.y).toBeLessThan(-6);
+    if(step==='Counter')expect(shape.box.y+shape.box.height).toBeGreaterThan(6);
+   }
+   await panel.getByText('Change settings').click();
+  }
+ }
+});
+
 test('the tracing follows circular lobes and crosses the axis at right angles',async({page})=>{
  await page.goto('/');
  await page.getByLabel('Language').selectOption('en');
@@ -82,13 +127,19 @@ test('the tracing follows circular lobes and crosses the axis at right angles',a
     const mid=(lo+hi)/2;
     if(path.getPointAtLength(mid).y<y)lo=mid;else hi=mid;
    }
-   const a=path.getPointAtLength(lo-0.5),b=path.getPointAtLength(hi+0.5);
-   return Math.atan2(Math.abs(b.x-a.x),Math.abs(b.y-a.y))*180/Math.PI;
+   // The step replaces the middle of the crossing. Project each circular
+   // tangent through the remaining angle to the axis.
+   return [lo-0.1,hi+0.1].map(s=>{
+    const a=path.getPointAtLength(s-0.05),b=path.getPointAtLength(s+0.05);
+    const angle=Math.atan2(Math.abs(b.x-a.x),Math.abs(b.y-a.y));
+    const remaining=Math.asin(Math.abs(path.getPointAtLength(s).x-axis)/radius);
+    return (angle+remaining)*180/Math.PI;
+   });
   });
   return {angles,error:Math.max(...errors)};
  });
  expect(distances.angles).toHaveLength(4);
- for(const angle of distances.angles)expect(angle).toBeGreaterThan(89);
+ for(const angle of distances.angles.flat())expect(Math.abs(angle-90)).toBeLessThan(1);
  expect(distances.error).toBeLessThan(0.05);
 });
 
@@ -134,15 +185,18 @@ test('two axis steps draw two complete unnumbered glides',async({page})=>{
  const geometry=await card.locator('.blade').evaluate((p:SVGPathElement)=>{
   const start=p.getPointAtLength(0);
   const radius=(p.getPointAtLength(p.getTotalLength()).y-start.y)/5;
-  return [1,2,3,4].map(i=>{
-   const point=p.getPointAtLength(i*Math.PI*radius/2);
-   return [(point.x-start.x)/radius,(point.y-start.y)/radius];
+  // Measure each crown by height. The blade path excludes the two turn marks.
+  return [1,3].map(i=>{
+   let lo=0,hi=p.getTotalLength();
+   for(let j=0;j<24;j++){
+    const mid=(lo+hi)/2;
+    if(p.getPointAtLength(mid).y<start.y+i*radius)lo=mid;else hi=mid;
+   }
+   return (p.getPointAtLength(lo).x-start.x)/radius;
   });
  });
- geometry.forEach(([x,y],i)=>{
-  expect(x).toBeCloseTo([-1,0,1,0][i],2);
-  expect(y).toBeCloseTo(i+1,2);
- });
+ expect(geometry[0]).toBeCloseTo(-1,2);
+ expect(geometry[1]).toBeCloseTo(1,2);
 });
 
 test('S pattern alternates lobes and axis crossings on a phone',async({page})=>{

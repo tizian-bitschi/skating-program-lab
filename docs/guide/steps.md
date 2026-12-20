@@ -46,8 +46,16 @@ You finish on LFO. Both lobes have the same size as lobes with a step.
 The [desktop card](images/step-tracing.png) shows the tracing next to the table.
 On a [phone](images/pattern.png), scroll down from the tracing to the table.
 Follow the numbers from the dot to the arrow. The dashed line marks the axis of an S pattern.
-Each lobe follows a semicircle with its centre on the axis. At each small ring, the tracing
-crosses the axis at 90°. The next arc starts in the same direction and curves the other way.
+Each lobe follows a semicircle with its centre on the axis. The circular arcs approach the axis
+at 90°. At the crossing, look for the blade marks of the step.
+
+- A Rocker (**Rk**) has a point towards the centre of the entry lobe.
+- A Counter (**Ctr**) has a point away from the centre of the entry lobe.
+- A Choctaw (**Cho**) has two short tracks that cross at the change of foot.
+
+Compare the [Rocker and Counter tracings](https://safsa.org.za/wp-content/uploads/2025/10/SAFSA_Moves_in_the_Field_Tests_V6_JB_13102025.pdf#page=19)
+with the [Choctaw tracing](https://safsa.org.za/wp-content/uploads/2025/10/SAFSA_Moves_in_the_Field_Tests_V6_JB_13102025.pdf#page=17).
+
 The last quarter circle shows the exit after the final crossing.
 The label gives the entry edge and the step. The table gives the exit edge.
 For example, **LFO 3** means a Three Turn from left forward outside. The exit is **LBI**.
