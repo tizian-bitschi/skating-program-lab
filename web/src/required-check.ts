@@ -1,6 +1,6 @@
 import {computed,ref,watch} from 'vue';
 import {fetchJson,type Context,type Limits,type ProgramEntry} from './api';
-import {adultRepetition,jumpOccurrences,type Assessment} from './assessment-findings';
+import {adultRepetition,findingPart,jumpOccurrences,type Assessment} from './assessment-findings';
 
 export interface Conflict {code:string;ids:string[]}
 
@@ -8,7 +8,7 @@ function repetitions(plan:Assessment){
  const conflicts=new Map<string,Conflict>();
  for(const finding of plan.categoryFindings){
   if(!adultRepetition(finding.ruleId))continue;
-  const part=plan.elements.find(e=>e.entryId===finding.entryId)?.parts[finding.componentIndex??0];
+  const part=findingPart(plan,finding);
   if(part?.code)conflicts.set(part.code,{code:part.code,ids:jumpOccurrences(plan,part.code)});
  }
  return [...conflicts.values()];

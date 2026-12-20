@@ -254,7 +254,7 @@ defineExpose({conflicts,invalidate,calculate,busy,paused,hasResults,comparedCoun
 <div class="planning-search" :class="{populated:hasResults,finished:update?.status==='completed',comparing:comparisonOpen,solo:showSolo}">
 
  <p v-if="checking" role="status">{{checkText.checking}}</p>
- <p v-else-if="checkFailed && !busy && (!update || stale)" role="alert">{{checkText.failed}} <button @click="check">{{checkText.retry}}</button></p>
+ <p v-else-if="checkFailed && !busy" role="alert">{{checkText.failed}} <button @click="check">{{checkText.retry}}</button></p>
  <div class="search-actions">
  <button v-show="!busy || !identity" ref="calculateButton" :class="{primary:!hasResults||stale}" data-testid="calculate" :disabled="!context||busy||checking||!!conflicts.length" @click="calculate">{{stale?connectionLabels.update:hasResults?actionText.again:labels.calculate}}</button>
  <button v-if="busy&&identity" :disabled="cancelRequested||pendingControl?.action==='cancel'" @click="control('cancel')">{{labels.cancel}}</button>

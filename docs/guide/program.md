@@ -148,6 +148,12 @@ The [repetition finding](images/toe-repetition.png) identifies all three rows.
 Select **Check for missing requirements**. The same finding stays in the list once.
 Select **Replace** on row 2. Select **Replace** beside `1S`. The order becomes `1T`, `1S`, `1T`.
 
+In Adult Silver, enter `1A`, `1A`, `W`.
+The repetition check counts the [Waltz jump](../specs/waltz-planning.md) as a single Axel.
+All three rows have the same repetition finding. The third row keeps the code `W`.
+In Adult Masters, `W(1A<<)` counts as a single Axel.
+In Adult Bronze, the check ignores `W`.
+
 In Senior Women, enter `2T`, `3T`, `3T`, `3T` in a new program.
 Two repetition findings apply to the last jump.
 Rows 2, 3 and 4 have the same code.

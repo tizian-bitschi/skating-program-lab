@@ -276,6 +276,74 @@ test.describe('Suggestion requirements',()=>{
  }
 });
 
+// The Adult announcement (pp. 9–11) and Handbook (pp. 28–30) count a called
+// Waltz as 1A. Rule 612 also counts all Axel rotations together.
+for(const [category,codes] of [
+ ['Adult Silver',['1A','1A','W']],
+ ['Adult Silver',['W','1A','1A']],
+ ['Adult Masters',['1A','1A','W(1A<<)']]
+] as const){
+ test(`called Waltz shares the Axel repetition in ${category} for ${codes}`,async({page})=>{
+  await page.goto('/');await page.getByLabel('Language').selectOption('en');
+  await page.getByLabel('Category').selectOption({label:category});
+  const response=page.waitForResponse(r=>r.url().endsWith('program-assessments')&&r.request().postDataJSON().entries.length===3);
+  for(const code of codes)await add(page,code);
+  const assessment=await (await response).json();
+  expect(assessment.elements.map((e:{parts:{code:string}[]})=>e.parts[0].code)).toEqual(codes);
+  expect(assessment.categoryFindings.some((f:{ruleId:string})=>f.ruleId.endsWith('jump-repetition'))).toBe(true);
+  const result=page.getByTestId('assessment');
+  await expect(result).toContainText('Axel (1A) occurs 3 times');
+  await expect(result).toContainText('Rows 1, 2, 3');
+  await expect(page.getByTestId('program-entry').getByText('Check this category rule')).toHaveCount(3);
+  await navigate(page,'suggestions');
+  await expect(page.getByRole('alert')).toContainText('1A · 3×');
+  await expect(page.getByRole('alert')).toContainText('1, 2, 3');
+  const index=codes.findIndex(code=>code.startsWith('W'));
+  await page.getByRole('button',{name:'Allow replacement · '+(index+1)+' · '+codes[index]}).click();
+  await expect(page.getByTestId('calculate')).toBeEnabled();
+  expect((await program(page)).map(e=>e.code)).toEqual(codes);
+ });
+}
+
+test('Bronze ignores standalone Waltz jumps for repetitions',async({page})=>{
+ await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ const response=page.waitForResponse(r=>r.url().endsWith('program-assessments')&&r.request().postDataJSON().entries.length===3);
+ for(let i=0;i<3;i++)await add(page,'W');
+ const assessment=await (await response).json();
+ expect(assessment.totalHundredths).toBe(0);
+ expect(assessment.categoryFindings.filter((f:{ruleId:string})=>f.ruleId.endsWith('repetition'))).toEqual([]);
+ await navigate(page,'suggestions');
+ await expect(page.getByTestId('calculate')).toBeEnabled();
+ await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+test('called Waltz shares the Axel kind across rotations',async({page})=>{
+ await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await page.getByLabel('Category').selectOption({label:'Senior Women'});
+ for(const code of ['W(1A<<)','1A','2A','3A'])await add(page,code);
+ const result=page.getByTestId('assessment');
+ await expect(result).toContainText('Replace one jump of this kind (Axel)');
+ await expect(result).toContainText('Rows 1, 2, 3, 4');
+});
+
+test('retry a failed subset check with a completed search',async({page})=>{
+ await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ for(const code of ['1T','1S'])await add(page,code);
+ await navigate(page,'suggestions');
+ await page.getByRole('button',{name:'Allow replacement · 2 · 1S'}).click();
+ await page.getByTestId('calculate').click();
+ await expect(page.getByText('All highest-value variants found.')).toBeVisible();
+ await navigate(page,'program');
+ await page.route('**/api/v1/program-assessments',route=>route.abort(),{times:1});
+ await navigate(page,'suggestions');
+ const retry=page.getByRole('button',{name:'Retry check'});
+ await expect(retry).toBeVisible();
+ await retry.click();
+ await expect(retry).toHaveCount(0);
+ await expect(page.getByTestId('calculate')).toBeEnabled();
+ await expect(page.getByTestId('adopt-result').first()).toBeEnabled();
+});
+
 test('Senior singles do not trigger the Adult repetition check',async({page})=>{
  await page.goto('/');await page.getByLabel('Language').selectOption('en');
  await page.getByLabel('Category').selectOption({label:'Senior Women'});

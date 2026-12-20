@@ -1,6 +1,6 @@
 import {guidance} from './manual-text';
 import {formName,type Locale} from './i18n';
-import type {Source} from './api';
+import type {Context,Source} from './api';
 
 export interface Part {code:string;form:string;level:number|null}
 interface Finding {
@@ -8,7 +8,7 @@ interface Finding {
  componentIndex?:number|null;ruleId?:string;source?:Source
 }
 export interface Assessment {
- requestId:string;revision:number;construction:'draft'|'compliant'|'noncompliant'|'input_unavailable';
+ requestId:string;revision:number;context:Context;construction:'draft'|'compliant'|'noncompliant'|'input_unavailable';
  totalHundredths:number|null;
  elements:{entryId:string;creditedHundredths:number|null;outcome:string;parts:Part[]}[];
  categoryFindings:Finding[];personalConflicts:Finding[]
@@ -28,8 +28,20 @@ export function conflictText(f:Assessment['personalConflicts'][number],locale:Lo
 export function adultRepetition(ruleId?:string){
  return ruleId==='isu-adult-2026-27-bronze-jump-repetition' || ruleId==='isu-adult-2026-27-jump-repetition';
 }
+// The assessment keeps the original code. Only a called Waltz counts as 1A.
+function repetitionParts(plan:Assessment,element:Assessment['elements'][number]){
+ // Bronze W is a standalone movement. The service reports zero BV for both treatments.
+ if(plan.context.profile==='isu-adult-2026-27-bronze' && element.parts[0]?.code==='W')return [];
+ return element.parts.map(part=>part.form==='W'?{...part,code:'1A',form:'A'}:part);
+}
+
+export function findingPart(plan:Assessment,finding:Finding){
+ const element=plan.elements.find(e=>e.entryId===finding.entryId);
+ return element && repetitionParts(plan,element)[finding.componentIndex??0];
+}
+
 export function jumpOccurrences(plan:Assessment,code:string){
- return plan.elements.flatMap(e=>e.parts.filter(p=>p.code===code).map(()=>e.entryId));
+ return plan.elements.flatMap(e=>repetitionParts(plan,e).filter(p=>p.code===code).map(()=>e.entryId));
 }
 
 export function groupFindings(plan:Assessment|undefined,locale:Locale,message:(key?:string)=>string){
@@ -37,7 +49,7 @@ export function groupFindings(plan:Assessment|undefined,locale:Locale,message:(k
  if(!plan)return [];
  for(const finding of plan.categoryFindings){
   const {ruleId,entryId,componentIndex,translationKey}=finding;
-  const part=plan.elements.find(e=>e.entryId===entryId)?.parts[componentIndex??0];
+  const part=findingPart(plan,finding);
   let entryIds=entryId?[entryId]:[];
   let text=message(translationKey);
   let subject:string|number|null|undefined=componentIndex;
@@ -50,7 +62,7 @@ export function groupFindings(plan:Assessment|undefined,locale:Locale,message:(k
   // The service flags excess occurrences. Include earlier matching jumps, even inside connections.
   if(part && sameKind){
    subject=part.form;
-   entryIds=plan.elements.filter(e=>e.parts.some(p=>p.form===part.form)).map(e=>e.entryId);
+   entryIds=plan.elements.filter(e=>repetitionParts(plan,e).some(p=>p.form===part.form)).map(e=>e.entryId);
    const name=formName(locale,part.form);
    text={
     en:'Replace one jump of this kind ('+name+'). All rotation counts contribute to this limit.',

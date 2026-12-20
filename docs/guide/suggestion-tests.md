@@ -23,6 +23,9 @@ Browser tests use the local service unless the row describes a simulated respons
 | With an interchangeable Lutz, the affected positions are 1, 3 and 4. | [`the required subset counts three toe loops without the optional Lutz`](../../web/tests/adoption.spec.ts) |
 | The [Senior rules](../rules/isu-senior-2026-27.md) do not apply the Adult limit to three single toe loops. | [`Senior singles do not trigger the Adult repetition check`](../../web/tests/adoption.spec.ts) |
 | A delayed response for two jumps cannot remove the warning for three jumps. | [`a late subset check cannot clear a restored conflict`](../../web/tests/adoption.spec.ts) |
+| In Silver and Masters, a [called Waltz](../specs/waltz-planning.md) and two single Axels count as three occurrences. Both checks show all three positions. | [`called Waltz shares the Axel repetition in ${category} for ${codes}`](../../web/tests/adoption.spec.ts) |
+| The Bronze check ignores three `W` entries. | [`Bronze ignores standalone Waltz jumps for repetitions`](../../web/tests/adoption.spec.ts) |
+| After a simulated failure, retry the check and keep the confirmed programs. | [`retry a failed subset check with a completed search`](../../web/tests/adoption.spec.ts) |
 | After a simulated connection failure, retry the check or start a calculation. | [`retry a failed subset check or start normal service validation`](../../web/tests/adoption.spec.ts) |
 | If the response gives no cause, check both links. The three requirements stay selected. | [`infeasibility without diagnostics offers review and keeps the requirements`](../../web/tests/suggestion-behavior.spec.ts) |
 

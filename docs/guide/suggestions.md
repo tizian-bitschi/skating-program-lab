@@ -35,6 +35,8 @@ A missing element or a problem with an interchangeable entry does not prevent a 
 
 If the check fails, select **Retry check**.
 You can also select **Find highest base value**. The service checks the request again.
+If you return to current results, **Retry check** checks the required entries again.
+You can still use the confirmed programs.
 
 ### Release one occurrence
 

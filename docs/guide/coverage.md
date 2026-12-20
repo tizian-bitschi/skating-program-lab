@@ -88,6 +88,7 @@ Original sources and Duplicate spin use 1280 × 1024 CSS pixels.
 Edit mode and Category findings use 1280 × 1240 CSS pixels.
 The desktop step generator views use 1280 × 800 CSS pixels.
 Suggestions, Code filter, More filters, Comparison, Outdated results and Paused collection use 1280 × 940 CSS pixels.
+Search diagnostics shows the full page at 1280 × 829 pixels.
 Full program uses 1280 × 1200 CSS pixels.
 The other desktop views use a 1440 × 940 CSS pixel viewport.
 Element controls, Replacement, Silver draft and Three toe loops use 390 × 1080 CSS pixels.
