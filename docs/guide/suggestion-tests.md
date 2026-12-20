@@ -21,6 +21,7 @@ Browser tests use the local service unless the row describes a simulated respons
 | --- | --- |
 | In the [Bronze example](suggestions.md#release-one-occurrence), three entries minus one release leave two required IDs. Only an explicit calculation sends them. Undo and reload restore all three entries with the first two required. | [`release one Bronze toe loop in Suggestions (reordered: ${reorder})`](../../web/tests/adoption.spec.ts) |
 | The assessment stays available after release. The localized controls identify the position and code. | [`release keeps the draft assessment at ${width}px in ${locale}`](../../web/tests/adoption.spec.ts) |
+| Only entries that you release in this session show **Undo release**. | [`optional suggestions offer undo only for a release in this session`](../../web/tests/adoption.spec.ts) |
 | Release applies to the complete `1Lz+1T` connection. Undo after a move restores its requirement at the new position. | [`Suggestions releases a whole connection and follows its ID after a move`](../../web/tests/ability.spec.ts) |
 
 ## [Proof and collection](suggestions.md#read-the-calculation-status)
@@ -60,6 +61,7 @@ Browser tests use the local service unless the row describes a simulated respons
 | --- | --- |
 | The arrow only opens details. The numbered button works with details closed in English, German and Russian. | [`${locale} labels, touch targets and keyboard focus at ${width}px`](../../web/tests/adoption.spec.ts) |
 | The first two required Bronze toe loops keep their IDs. Undo and reload restore all three entries and their flags. | [`undo and reload recover two required toe loops and one optional toe loop`](../../web/tests/adoption.spec.ts) |
+| Each adoption starts a new complete assessment, even if the program stays the same. | [`adopting an identical complete program requests a fresh assessment`](../../web/tests/adoption.spec.ts) |
 | Adoption replaces interchangeable entries. Undo restores the previous draft or the previous adopted program, including duplicate requirements. | [`adopt A then B and undo preserves duplicate required occurrences at ${width}px`](../../web/tests/adoption.spec.ts) |
 | An edit to the program or a restriction ends the option to undo adoption. | [`adoption undo cannot overwrite a later ${edit} edit`](../../web/tests/adoption.spec.ts) |
 | Storage preserves the edited program after adoption and undo. Reload restores the plan without restarting the search. | [`${path} continuation journey at ${width}px`](../../web/tests/continuation.spec.ts) |

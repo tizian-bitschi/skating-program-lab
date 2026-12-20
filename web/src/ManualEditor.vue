@@ -5,7 +5,7 @@ import SourceReference from './SourceReference.vue';
 import {computed,ref,watch,nextTick,onMounted,onUnmounted} from 'vue';
 import ConnectionBuilder from './ConnectionBuilder.vue';
 import {type Context,type Limits,type Repertoire,type Element,type ProgramEntry,fetchJson} from './api';
-import {type Locale,formName,partLabel} from './i18n';
+import {keepForSuggestions,type Locale,formName,partLabel} from './i18n';
 import {guidance} from './manual-text';
 const props=defineProps<{savedMessage?:string;context?:Context;limits:Limits;repertoire?:Repertoire;locale:Locale;excludedConnections?:string[];allowMixedDirections?:boolean}>();
 type Entry=ProgramEntry;
@@ -140,9 +140,9 @@ function partName(part:Part){return partLabel(props.locale,part);}
 function entryName(entry:Entry){const parts=assessment.value?.elements.find(e=>e.entryId===entry.id)?.parts;const solo=props.repertoire?.elements.find(e=>e.code===entry.code);return parts?.map(partName).join(' + ')??(solo?formName(props.locale,solo.form):entry.code);}
 const assessment=ref<Assessment>(),checking=ref(false),failed=ref(false),inputFailure=ref(false);let revision=0,timer:ReturnType<typeof setTimeout>;
 const tools = computed(() => ({
-  en: {type:'Element type', all:'All types', jumps:'Jumps', spins:'Spins', other:'Steps & choreography', multi:'Keep picker open', empty:'No match. Check the filter or search term.', edit:'Edit', keep:'Keep for suggestions', added:'Added'},
-  de: {type:'Elementart', all:'Alle Arten', jumps:'Sprünge', spins:'Pirouetten', other:'Schritte & Choreo', multi:'Auswahl offen lassen', empty:'Kein Treffer. Filter oder Suchbegriff prüfen.', edit:'Bearbeiten', keep:'Für Vorschläge behalten', added:'Hinzugefügt'},
-  ru: {type:'Тип элемента', all:'Все типы', jumps:'Прыжки', spins:'Вращения', other:'Шаги и хореография', multi:'Оставить окно открытым', empty:'Нет совпадений. Проверьте фильтр или запрос.', edit:'Изменить', keep:'Оставить в вариантах', added:'Добавлено'}
+  en: {type:'Element type', all:'All types', jumps:'Jumps', spins:'Spins', other:'Steps & choreography', multi:'Keep picker open', empty:'No match. Check the filter or search term.', edit:'Edit', added:'Added'},
+  de: {type:'Elementart', all:'Alle Arten', jumps:'Sprünge', spins:'Pirouetten', other:'Schritte & Choreo', multi:'Auswahl offen lassen', empty:'Kein Treffer. Filter oder Suchbegriff prüfen.', edit:'Bearbeiten', added:'Hinzugefügt'},
+  ru: {type:'Тип элемента', all:'Все типы', jumps:'Прыжки', spins:'Вращения', other:'Шаги и хореография', multi:'Оставить окно открытым', empty:'Нет совпадений. Проверьте фильтр или запрос.', edit:'Изменить', added:'Добавлено'}
 }[props.locale]));
 const typeFilter = ref('all');
 const multi = ref(true);
@@ -290,10 +290,13 @@ function schedule(){
 watch([entries,complete],()=>emit('change',entries.value.map(e=>({...e})),complete.value),{deep:true});
 // Search requirements do not affect the manual assessment.
 const assessmentEntries=computed(()=>JSON.stringify(entries.value.map(({id,elementKey})=>[id,elementKey])));
-watch([assessmentEntries,complete,()=>props.context,()=>props.limits,()=>props.excludedConnections,()=>props.allowMixedDirections],schedule,{deep:true});
+// Even an identical adoption needs a fresh complete check.
+const adoptionRevision=ref(0);
+watch([assessmentEntries,adoptionRevision,complete,()=>props.context,()=>props.limits,()=>props.excludedConnections,()=>props.allowMixedDirections],schedule,{deep:true});
 function replaceEntries(next:ProgramEntry[],fullyDescribed=complete.value){adoptionUndo.value=undefined;adoptionState.value=undefined;entries.value=next.map(entry=>({...entry}));complete.value=next.length>0 && fullyDescribed;selected.value="";}
 function editEntries(next:ProgramEntry[]){invalidateAdoption();entries.value=next.map(entry=>({...entry}));}
 function adoptEntries(next:ProgramEntry[],position:number){
+ adoptionRevision.value++;
  adoptedPosition.value=position;
  editing.value=false;const before=programSnapshot();replaceEntries(next,true);
  adoptionUndo.value={before,after:JSON.stringify(programSnapshot())};adoptionState.value='adopted';
@@ -376,7 +379,7 @@ defineExpose({entryName,checkedPlan,assessment,openPicker,closePicker,pickerOpen
       <strong>{{number(assessment?.elements.find(e=>e.entryId===entry.id)?.creditedHundredths)}}</strong>
     </button>
     <div v-show="editing || selected===entry.id" class="entry-controls">
-      <label><input type="checkbox" v-model="entry.retained">{{tools.keep}}</label>
+      <label><input type="checkbox" v-model="entry.retained">{{keepForSuggestions[locale]}}</label>
       <select v-if="variants(entry).length>1" :aria-label="actions.level" :value="entry.elementKey" @change="changeLevel(entry,$event)">
         <option v-for="item in variants(entry)" :value="item.key" :key="item.key">{{item.code}}</option>
       </select>

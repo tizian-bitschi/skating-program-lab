@@ -268,3 +268,48 @@ test.describe('Suggestion requirements',()=>{
   });
  }
 });
+
+test('adopting an identical complete program requests a fresh assessment',async({page})=>{
+ await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await navigate(page,'suggestions');
+ await page.getByTestId('calculate').click();
+ const adopt=async()=>{
+  await showResult(page);
+  await page.getByTestId('adopt-result').first().click();
+  await expect(page.getByTestId('assessment')).toContainText('Construction complies');
+ };
+ await adopt();
+ await editProgram(page);
+ for(const box of await page.getByTestId('program-entry').getByRole('checkbox').all())await box.check();
+ await navigate(page,'suggestions');
+ await page.getByTestId('calculate').click();
+ await expect(page.getByTestId('adopt-result').first()).toBeEnabled();
+ await adopt();
+ const complete=await program(page);
+ expect(complete.every(e=>e.required)).toBe(true);
+ await navigate(page,'suggestions');
+ const fresh=page.waitForRequest(request=>request.url().endsWith('/api/v1/program-assessments')
+  &&request.postDataJSON().submission==='complete',{timeout:5000});
+ await Promise.all([fresh,adopt()]);
+ expect(await program(page)).toEqual(complete);
+});
+
+test('optional suggestions offer undo only for a release in this session',async({page})=>{
+ await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await navigate(page,'suggestions');
+ await page.getByTestId('calculate').click();
+ await showResult(page);
+ await page.getByTestId('adopt-result').first().click();
+ await navigate(page,'suggestions');
+ const undo=page.getByRole('button',{name:/^Undo release/});
+ const box=page.getByRole('checkbox',{name:/^Keep for suggestions · 1 ·/});
+ await expect(box).not.toBeChecked();
+ await expect(undo).toHaveCount(0);
+ await box.check();
+ await box.uncheck();
+ await expect(undo).toHaveCount(1);
+ await page.reload();
+ await navigate(page,'suggestions');
+ await expect(box).not.toBeChecked();
+ await expect(undo).toHaveCount(0);
+});

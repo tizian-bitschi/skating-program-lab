@@ -1,37 +1,38 @@
 <script setup lang="ts">
 import {computed} from 'vue';
 import type {ProgramEntry} from './api';
-import type {Locale} from './i18n';
+import {keepForSuggestions,type Locale} from './i18n';
 
 const props=defineProps<{
  entries:ProgramEntry[];
+ releasedIds:ReadonlySet<string>;
  entryName:(entry:ProgramEntry)=>string;
  locale:Locale;
  summary?:string;
 }>();
 defineEmits<{change:[id:string,required:boolean]}>();
 const labels=computed(()=>({
- en:{keep:'Keep for suggestions',release:'Allow replacement',undo:'Undo release',
+ en:{release:'Allow replacement',undo:'Undo release',
   help:'Required elements can move. Each connection stays together in the same jump order.'},
- de:{keep:'Für Vorschläge behalten',release:'Zum Austausch freigeben',undo:'Freigabe rückgängig machen',
+ de:{release:'Zum Austausch freigeben',undo:'Freigabe rückgängig machen',
   help:'Markierte Elemente können den Platz wechseln. Jede Verbindung bleibt mit derselben Sprungfolge erhalten.'},
- ru:{keep:'Оставить в вариантах',release:'Разрешить замену',undo:'Отменить разрешение на замену',
+ ru:{release:'Разрешить замену',undo:'Отменить разрешение на замену',
   help:'Отмеченные элементы могут менять место. Каждый каскад и каждая комбинация сохраняют состав и порядок прыжков.'}
 }[props.locale]));
 </script>
 <template>
- <section class="requirements" :aria-label="labels.keep">
+ <section class="requirements" :aria-label="keepForSuggestions[locale]">
   <h2>{{summary}}</h2>
   <p>{{labels.help}}</p>
   <ol>
    <li v-for="(entry,index) in entries" :key="entry.id">
     <strong>{{index+1}} · {{entryName(entry)}} · <code>{{entry.code}}</code></strong>
     <label>
-     <input type="checkbox" :checked="entry.retained" :aria-label="labels.keep+' · '+(index+1)+' · '+entry.code"
+     <input type="checkbox" :checked="entry.retained" :aria-label="keepForSuggestions[locale]+' · '+(index+1)+' · '+entry.code"
       @change="$emit('change',entry.id,!entry.retained)">
-     {{labels.keep}}
+     {{keepForSuggestions[locale]}}
     </label>
-    <button @click="$emit('change',entry.id,!entry.retained)"
+    <button v-if="entry.retained || releasedIds.has(entry.id)" @click="$emit('change',entry.id,!entry.retained)"
      :aria-label="(entry.retained?labels.release:labels.undo)+' · '+(index+1)+' · '+entry.code">
      {{entry.retained?labels.release:labels.undo}}
     </button>

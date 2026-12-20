@@ -26,6 +26,13 @@ const exclusionFeedback=computed(()=>{
 });
 const exclusionUndo=ref<{key:string;before:ProgramEntry[];removed:ProgramEntry[]}>();
 function replaceProgram(next:ProgramEntry[]){entries.value=next;editor.value?.editEntries(next);}
+const releasedIds=ref(new Set<string>());
+watch(entries,(next,previous)=>{
+ for(const entry of next){
+  if(entry.retained)releasedIds.value.delete(entry.id);
+  else if(previous.some(old=>old.id===entry.id && old.retained))releasedIds.value.add(entry.id);
+ }
+});
 function setRequired(id:string,required:boolean){
  replaceProgram(entries.value.map(entry=>entry.id===id?{...entry,retained:required}:entry));
 }
@@ -424,7 +431,7 @@ async function openLibraryProgram(w:Workspace,id:string){
   await validateWorkspace(w);
   if(!library.value?.activate(id))return;
   ready.value=false;
-  session.value++;draftName.value='';
+  session.value++;releasedIds.value.clear();draftName.value='';
   timeline.reset();
   applyWorkspace(w);
   await nextTick();
@@ -588,7 +595,7 @@ watch([selected,limits],refresh,{deep:true});watch(locale,value=>{document.docum
     <button data-testid="adjust-search" @click="showPanel('ability')">{{ui.adjust}}</button>
    </div>
    <SearchRequirements v-if="activePanel==='suggestions' && entries.length && !search?.comparisonOpen && editor"
-    :entries="entries" :locale="locale" :entry-name="editor.entryName" :summary="keepSummary" @change="setRequired"/>
+    :entries="entries" :locale="locale" :released-ids="releasedIds" :entry-name="editor.entryName" :summary="keepSummary" @change="setRequired"/>
    <PlanningSearch :key="session" :repertoire="repertoire" @variant="saveVariant" :current-bv="editor?.assessment?.totalHundredths" @comparison="comparisonChanged" ref="search" :context="loadingWorkspace?undefined:profile?.context" :limits="limits" :entries="entries" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @adopt="adoptProgram" @exclude="excludeConnection" />
   </section>
   <section id="area-exclusions" class="planning-panel" tabindex="-1" v-show="activePanel==='exclusions'" :aria-label="panelLabels.exclusions">
