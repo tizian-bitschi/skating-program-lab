@@ -15,6 +15,8 @@ A change to the open program does not change a saved version.
 If you save without a name, the app supplies a name.
 An unchanged program does not need another version.
 The active row shows the current category, name and entries. It can differ from the last saved version.
+If the browser cannot save the workspace, this row still shows the draft and its assessment.
+To save a version, first [restore workspace storage](program.md#save-and-recover-a-workspace).
 Use **Save version** to keep changes to the name. The draft can show **Changed since the last version** after a successful local save.
 
 ## Compare programs in Library

@@ -10,7 +10,7 @@ import {createProgram,differs,emptyLibrary,latest,libraryKey,parseLibrary,preser
 import type {Locale} from './i18n';
 import {workspaceText,type Workspace} from './workspace';
 
-const props=defineProps<{visible:boolean;draftCheck?:LibraryCheck;locale:Locale;draftName:string;workspace?:Workspace;profiles:Profile[];categoryLabel:(profile:Profile)=>string}>();
+const props=defineProps<{visible:boolean;draftCheck?:LibraryCheck;locale:Locale;draftName:string;workspace?:Workspace;writable:boolean;profiles:Profile[];categoryLabel:(profile:Profile)=>string}>();
 const emit=defineEmits<{name:[value:string];open:[workspace:Workspace,id:string]}>();
 const labels=computed(()=>({
  de:{
@@ -82,7 +82,7 @@ const isDirty=computed(()=>{
   Object.keys(l.spins).length||Object.keys(l.jumps).length||Object.keys(l.unlevelledElements).length);
 });
 function write(mutate:(next:Library)=>void){
- if(error.value)return false;
+ if(!props.writable||!props.workspace||error.value)return false;
  try{
   if(localStorage.getItem(libraryKey)!==source){error.value='conflict';return false;}
   const next=source===null?emptyLibrary():parseLibrary(source);
@@ -186,7 +186,7 @@ defineExpose({activeId,activeName,isDirty,saveCurrent,newProgram,saveVariant,act
  <div class="library">
   <h2>{{labels.title}}</h2>
   <div v-if="error" role="alert">{{labels[error]}} <button @click="load">{{labels.retry}}</button></div>
-  <fieldset v-else :disabled="!workspace">
+  <fieldset v-else :disabled="!writable||!workspace">
    <div class="toolbar">
     <strong v-if="current">{{draftName.trim()||activeName}}</strong>
     <input v-else :value="draftName" @input="emit('name',($event.target as HTMLInputElement).value)" :aria-label="labels.name" :placeholder="labels.name" maxlength="100" @keydown.enter.prevent="saveCurrent()">
@@ -195,7 +195,7 @@ defineExpose({activeId,activeName,isDirty,saveCurrent,newProgram,saveVariant,act
     <button data-testid="library-variant" @click="storeVariant"><ActionIcon name="copy"/><span class="copy-source">{{appText[locale].copy}} · {{draftSource}}</span></button>
     <button data-testid="library-new" @click="newProgram">{{labels.create}}</button>
    </div>
-   <p v-if="workspace" role="status">{{isDirty?labels.hint:notice}}</p>
+   <p v-if="writable&&workspace" role="status">{{isDirty?labels.hint:notice}}</p>
   <div v-if="workspace&&!current&&isDirty" class="draft-card">
    <strong>{{draftName.trim()||labels.current}}</strong> · {{contextName(workspace,true)}}
    <LibraryAssessment :locale="locale" :check="draftCheck"/>

@@ -2,6 +2,7 @@ import {test,expect,type Page} from '@playwright/test';
 import {checkText,checkTarget} from './control-bounds';
 import {navigate,openPicker} from './picker';
 import {libraryKey,parseLibrary} from '../src/library';
+import {workspaceKey} from '../src/workspace';
 
 async function start(page:Page){
  await page.goto('/');
@@ -210,6 +211,24 @@ async function blockWrite(page:Page,key:string){
   };
  },key);
 }
+
+test('active library row matches the draft after a workspace write fails',async({page})=>{
+ await start(page);
+ await add(page,'1T');
+ await save(page,'Winter');
+ const original=await read(page);
+ await navigate(page,'program');
+ await blockWrite(page,workspaceKey);
+ await add(page,'1Lz');
+ await expect(page.getByTestId('workspace-storage')).toContainText('Workspace could not be saved');
+ await navigate(page,'library');
+ const active=page.getByTestId('library-program');
+ await expect(active).toContainText('Credited BV: 1.00');
+ await expect(active).toContainText('1T · 1Lz');
+ await expect(active).toContainText('Changed since the last version');
+ await expect(page.getByTestId('library-save')).toBeDisabled();
+ expect(await read(page)).toEqual(original);
+});
 
 test('failed library writes preserve the last valid version',async({page})=>{
  await start(page);
