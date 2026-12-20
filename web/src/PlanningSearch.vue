@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import ActionIcon from './ActionIcon.vue';
 import {computed,nextTick,onBeforeUnmount,onMounted,ref,watch} from 'vue';
 import ActionIcon from './ActionIcon.vue';
 import SoloAlternative from './SoloAlternative.vue';
