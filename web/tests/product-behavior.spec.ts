@@ -68,9 +68,15 @@ test('Bronze mixed directions add two compositions at the same maximum', async (
   test.setTimeout(90000);
   await page.getByLabel('Category').selectOption({ label: 'Adult Bronze' });
   for (const code of ['CCSp1', 'CLSp1', 'ChSq1']) await add(page, code);
+  await page.locator('.work-title input').fill('Winter');
   await expect(page.getByTestId('assessment')).toContainText('Credited BV: 8.30');
   for (const form of ['T', 'S', 'Lz', 'W']) await setEnabled(page, form, false);
 
+  const ids = await page.getByTestId('program-entry').evaluateAll(rows => rows.map(row=>row.dataset.entryId));
+  expect(ids).toHaveLength(3);
+  // Adult Bronze 2026/27 and Communication 2786. 2 × 2.40 + 3.50 = 8.30.
+  // Only 1F and 1Lo remain, each at most twice. 4 × 0.50 adds 2.00.
+  // A second jump must be a Loop unless mixed directions are enabled.
   // Two Flips and two Loops, with at most one two-jump combination.
   // Compare whole elements independent of delivery order and skating order.
   const same = ['1F 1F 1Lo 1Lo', '1F 1F+1Lo 1Lo', '1F 1F 1Lo+1Lo'];
@@ -80,6 +86,9 @@ test('Bronze mixed directions add two compositions at the same maximum', async (
     const area = page.locator('.planning-search');
     await expect(area).toContainText('All highest-value variants found.', { timeout: 30000 });
     await expect(page.getByTestId('search-maximum')).toContainText('10.30');
+    await expect(area.getByText('Confirmed programs: ' + expected.length, {exact:true})).toBeVisible();
+    await expect(area.getByText('Numbered in order of arrival. All have the same BV.')).toBeVisible();
+    await expect(page.getByTestId('search-maximum')).toContainText('+2.00 BV vs. Winter (8.30 BV)');
     const cards = area.locator('[data-result-id]');
     await expect(cards).toHaveCount(expected.length);
     const jumps = await cards.evaluateAll(nodes => nodes.map(node =>
@@ -94,6 +103,13 @@ test('Bronze mixed directions add two compositions at the same maximum', async (
   await page.getByRole('switch').check();
   await navigate(page,'suggestions');await expect(page.getByTestId('search-stale')).toBeVisible();
   await checkPrograms(mixed);
+  const chosen = page.locator('[data-result-id]').filter({has:page.getByText('1F+1F',{exact:true})});
+  await chosen.locator('summary').click();
+  const assessment = page.waitForResponse(r=>r.url().endsWith('/api/v1/program-assessments') &&
+    r.request().postDataJSON().submission==='complete');
+  await chosen.getByTestId('adopt-result').click();
+  expect(await (await assessment).json()).toMatchObject({construction:'compliant', totalHundredths:1030});
+  for (const id of ids) await expect(page.locator('[data-entry-id="'+id+'"]')).toBeVisible();
 });
 
 test('a named spin search respects the level limit and preserves reduced values', async ({ page }) => {

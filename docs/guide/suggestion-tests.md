@@ -12,7 +12,7 @@ Browser tests use the local service unless the row describes a simulated respons
 | Start without required elements or keep two required copies of the same jump. Each required copy survives adoption. | [`both planning paths preserve required occurrences and search ownership at ${width}px`](../../web/tests/panels.spec.ts) |
 | Calculation starts on request. The adopted Bronze program still has 10.30 BV after a fresh assessment. | [`explicit proof adopts a freshly assessed program and preserves retained identity`](../../web/tests/search.spec.ts) |
 | The calculation can use each built-in category and a separately registered profile. | [`proved adoption uses the six real profiles and an independently registered policy`](../../web/tests/search.spec.ts) |
-| With two Flips and two Loops, the same-direction preference gives three compositions. Mixed directions permit five at the same maximum. | [`Bronze mixed directions add two compositions at the same maximum`](../../web/tests/product-behavior.spec.ts) |
+| With two Flips and two Loops, the same-direction preference gives three compositions. Mixed directions permit five at the same maximum. Check the difference from Winter and the required entries after adoption. | [`Bronze mixed directions add two compositions at the same maximum`](../../web/tests/product-behavior.spec.ts) |
 | Results contain all expected whole-element compositions without duplicate deliveries. Each required occurrence keeps its identity. | [`every_finite_optimum_has_full_identity_provenance_and_replayable_deltas`](../../service/tests/search.rs) |
 
 ## Release and undo
@@ -31,7 +31,7 @@ Browser tests use the local service unless the row describes a simulated respons
 | --- | --- |
 | During proof, cancellation ends the calculation. The service rejects pause and continue. | [`collection_controls_reject_proof_and_wrong_receipt_action`](../../service/tests/search.rs) |
 | The confirmed count stops during a pause. It increases after continuation in the same session. | [`pause_continue_and_cancel_reach_the_same_collecting_owner`](../../service/tests/search.rs) |
-| Compare, adopt and undo while paused. Retry interrupted controls. After cancellation, a confirmed program still passes assessment. | [`real collection pauses, continues, compares and adopts without losing focus`](../../web/tests/search.spec.ts) |
+| Check the partial count and the pending pause. Compare, adopt and undo while paused. Retry interrupted controls. After cancellation, a confirmed program still passes assessment. | [`real collection pauses, continues, compares and adopts without losing focus`](../../web/tests/search.spec.ts) |
 | A rejected command ends the unavailable control. A confirmed program can still be adopted. The test simulates the collection phase and rejection with real Bronze results. | [`a rejected command keeps the confirmed program and permits a fresh calculation`](../../web/tests/suggestion-behavior.spec.ts) |
 
 ## [Cards and comparison](suggestions.md#compare-the-alternatives)
@@ -84,6 +84,7 @@ Browser tests use the local service unless the row describes a simulated respons
 
 | Expected result | Test |
 | --- | --- |
+| The total stays visible in three languages. A filter reset keeps the selection and calculation. An empty program has no BV difference. | [`localized totals and filter reset keep the selected program`](../../web/tests/results-ux.spec.ts) |
 | Filters respect jump types, spin codes and connections. The comparison of two selections shows the current BV, change and shared content. | [`Bronze shortlist shows the different whole jumps before adoption`](../../web/tests/results-ux.spec.ts) |
 | A filter keeps the original numbers and the selection across pages. | [`filter includes jump parts across pages and preserves program numbers and selection`](../../web/tests/results-ux.spec.ts) |
 | A new search immediately removes the previous failure message. | [`restart clears an infeasible verdict while the next identity request is pending`](../../web/tests/results-ux.spec.ts) |

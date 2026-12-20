@@ -21,6 +21,9 @@ test('Silver solo preference yields a checked program when the maximum needs con
  await page.getByTestId('discover-programs').click();
  const alternative=page.getByTestId('solo-alternative');
  await expect(alternative.getByTestId('solo-use')).toBeVisible({timeout:30000});
+ await expect(alternative).toContainText('Für diese Variante ist kein Höchstwert nachgewiesen.');
+ await expect(alternative.getByTestId('search-maximum')).toHaveCount(0);
+ await expect(page.getByText('Keine passende Kür.')).toBeVisible();
  const codes=await alternative.locator('code').allTextContents();
  expect(codes).toContain('ChSq1');
  expect(codes).toContain('SSp1');

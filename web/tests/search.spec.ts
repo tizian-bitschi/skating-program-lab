@@ -1,7 +1,7 @@
 import {navigate} from './picker';
 import { openAbility,editProgram } from './picker';
 import {openPicker,setMaximum,setEnabled} from './picker';
-import {test,expect} from './search-fixture';
+import {test,expect,searchScreens,checkSearchBounds} from './search-fixture';
 test('explicit proof adopts a freshly assessed program and preserves retained identity',async({page})=>{
  await page.goto('/');await page.getByLabel('Language').selectOption('en');
  let creates=0;page.on('request',r=>{if(r.url().endsWith('/api/v1/searches')&&r.method()==='POST')creates++;});
@@ -64,7 +64,27 @@ test('real collection pauses, continues, compares and adopts without losing focu
  for(const kind of ['F','Lo','A'])await setMaximum(page,kind,1);
  await setEnabled(page,'W',false);
  await navigate(page,'suggestions');await page.getByTestId('calculate').click();
- const control=page.getByTestId('collection-control');await expect(control).toHaveText('Pause collection',{timeout:30000});await control.focus();await page.keyboard.press('Enter');await expect(control).toHaveText('Continue collection',{timeout:30000});await expect(control).toBeFocused();
+ const control=page.getByTestId('collection-control');
+ const partial=page.getByText(/^Programs confirmed so far: \d+/);
+ await expect(control).toHaveAccessibleName('Pause collection',{timeout:30000});
+ await expect(partial).toBeVisible();
+ let releasePause!:()=>void;
+ const waitForPause=new Promise<void>(resolve=>releasePause=resolve);
+ await page.route('**/api/v1/searches/*/pause',async route=>{
+  const response=await route.fetch();
+  await waitForPause;
+  await route.fulfill({response});
+ },{times:1});
+ await control.press('Enter');
+ await expect(page.getByText('Pause requested…')).toBeVisible();
+ await expect(control).toBeDisabled();
+ await expect(control).toHaveAccessibleName('Pause collection');
+ releasePause();
+ await expect(control).toHaveText('Continue collection',{timeout:30000});
+ await expect(control).toBeFocused();
+ await expect(partial).toBeVisible();
+ await expect(page.getByTestId('search-maximum')).not.toContainText('+');
+ await expect(control.locator('svg')).toHaveAttribute('aria-hidden','true');
  let disconnected=false;const reconnectReads:string[]=[];
  await page.route('**/api/v1/searches/*/updates?*',async route=>{reconnectReads.push(route.request().url());if(!disconnected){disconnected=true;await route.abort('failed');}else await route.continue();});
  await page.getByRole('button',{name:'Retry connection',exact:true}).click();await expect(control).toHaveText('Continue collection');await expect.poll(()=>reconnectReads.length).toBeGreaterThanOrEqual(2);expect(reconnectReads[0]).toBe(reconnectReads[1]);await page.unroute('**/api/v1/searches/*/updates?*');
@@ -75,8 +95,22 @@ test('real collection pauses, continues, compares and adopts without losing focu
  await navigate(page,'suggestions');
  await expect(control).toHaveText('Continue collection');
  await page.getByTestId('close-comparison').click();const before=await page.locator('.planning-search>.result-browser .search-results > li').first().getAttribute('data-result-id');
- for(const [locale,label] of [['de','Sammlung fortsetzen'],['ru','Продолжить сбор'],['en','Continue collection']]){await page.getByLabel('Language').selectOption(locale);await expect(control).toHaveText(label);}
- await control.focus();await page.keyboard.press('Enter');await expect(control).toHaveText('Pause collection',{timeout:10000});await expect(control).toBeFocused();await expect(page.locator('.planning-search>.result-browser .search-results > li').first()).toHaveAttribute('data-result-id',before!);
+ for(const [locale,label,count,cancel] of [
+  ['de','Sammlung fortsetzen','Bisher bestätigt','Berechnung abbrechen'],
+  ['ru','Продолжить сбор','Подтверждено на данный момент','Отменить расчёт'],
+  ['en','Continue collection','Programs confirmed so far','Cancel calculation']
+ ]){
+  await page.getByLabel('Language').selectOption(locale);
+  await expect(control).toHaveAccessibleName(label);
+  await expect(page.getByText(new RegExp('^'+count+':'))).toBeVisible();
+  await expect(page.getByRole('button',{name:cancel,exact:true})).toBeVisible();
+  for(const [width,height] of searchScreens){
+   await page.setViewportSize({width,height});
+   const box=await checkSearchBounds(control,width,height);
+   expect(box.height).toBeGreaterThanOrEqual(44);
+  }
+ }
+ await control.focus();await page.keyboard.press('Enter');await expect(control).toHaveText('Pause collection',{timeout:10000});await expect(partial).toBeVisible();await expect(control).toBeFocused();await expect(page.locator('.planning-search>.result-browser .search-results > li').first()).toHaveAttribute('data-result-id',before!);
  let releaseOld=()=>{},seenOld=()=>{};const oldHeld=new Promise<void>(r=>releaseOld=r),oldSeen=new Promise<void>(r=>seenOld=r);let holdOld=true;
  await page.route('**/api/v1/searches/*/updates?*',async route=>{const response=await route.fetch();if(holdOld){holdOld=false;seenOld();await oldHeld;}await route.fulfill({response});});await oldSeen;
  let lost=true;const commands:string[]=[];await page.route('**/api/v1/searches/*/pause',async route=>{commands.push(route.request().postData()!);const response=await route.fetch();if(lost){lost=false;await route.abort('failed');}else await route.fulfill({response});});
@@ -84,7 +118,7 @@ test('real collection pauses, continues, compares and adopts without losing focu
  const continueCommands:string[]=[];await page.route('**/api/v1/searches/*/continue',async route=>{continueCommands.push(route.request().postData()!);const response=await route.fetch();if(continueCommands.length===1)await route.abort('failed');else await route.fulfill({response});});
  await control.click();await page.getByRole('button',{name:'Retry connection',exact:true}).click();await expect(control).toHaveText('Pause collection');expect(continueCommands).toHaveLength(2);expect(continueCommands[0]).toBe(continueCommands[1]);
  const cancelCommands:string[]=[];await page.route('**/api/v1/searches/*/cancel',async route=>{cancelCommands.push(route.request().postData()!);const response=await route.fetch();if(cancelCommands.length===1)await route.abort('failed');else await route.fulfill({response});});
- await page.getByRole('button',{name:'Cancel calculation',exact:true}).click();await page.getByRole('button',{name:'Retry connection',exact:true}).click();expect(cancelCommands).toHaveLength(2);expect(cancelCommands[0]).toBe(cancelCommands[1]);await expect(page.getByText('Calculation cancelled.',{exact:true})).toBeVisible({timeout:10000});await page.locator('.planning-search>.result-browser').getByTestId('result-details').first().locator('summary').click();await page.getByTestId('adopt-result').first().focus();await page.keyboard.press('Enter');await expect(page.getByTestId('assessment')).toContainText('Construction complies');
+ await page.getByRole('button',{name:'Cancel calculation',exact:true}).click();await page.getByRole('button',{name:'Retry connection',exact:true}).click();expect(cancelCommands).toHaveLength(2);expect(cancelCommands[0]).toBe(cancelCommands[1]);await expect(page.getByText('Calculation cancelled.',{exact:true})).toBeVisible({timeout:10000});await expect(partial).toBeVisible();await expect(partial).not.toContainText('until collection finishes');await expect(control).toHaveCount(0);await page.locator('.planning-search>.result-browser').getByTestId('result-details').first().locator('summary').click();await page.getByTestId('adopt-result').first().focus();await page.keyboard.press('Enter');await expect(page.getByTestId('assessment')).toContainText('Construction complies');
 });
 
 test('lost accepted creation retries its capability and expired sessions require explicit calculation',async({page})=>{
