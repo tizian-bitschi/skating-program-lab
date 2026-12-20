@@ -121,6 +121,9 @@ td:nth-child(2){white-space:nowrap}
 .panel-navigation #panel-ability{margin-top:24px}
 .panel-navigation #panel-sources{margin-top:18px}
 main{width:100%;max-width:1170px;min-width:0;margin:0 auto;padding:24px clamp(20px,4vw,70px) 48px;overflow-wrap:anywhere}
+button:has(>.copy-source),button[data-testid=save-version],button[data-testid=library-save]{display:inline-flex;align-items:center;gap:6px;max-width:100%}
+button:has(>.copy-source)>svg{flex:none}
+.copy-source{overflow-wrap:anywhere}
 .workbar,.work-actions,.search-context{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .workbar{justify-content:space-between}
 .workbar{margin-bottom:20px}
@@ -332,8 +335,10 @@ button:active{background:#c9e8e2}
  .ability-feedback.quiet{margin-bottom:8px}
 }
 @media(max-width:480px){
- .work-actions button[aria-keyshortcuts]{min-width:40px;padding:0}
- .work-actions button[data-testid=save-version]{max-width:100px;line-height:1.15}
+ .work-actions button[aria-keyshortcuts]{min-width:44px;padding:0}
+ .workbar{flex-wrap:wrap}
+ .work-title{flex-basis:100%}
+ .work-actions button[data-testid=save-version]{line-height:1.15}
  .navbar strong:before{width:24px;height:13px}
 }
 @media print{.app-frame{background:none}}

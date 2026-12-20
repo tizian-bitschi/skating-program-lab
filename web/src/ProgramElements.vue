@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import ActionIcon from './ActionIcon.vue';
+import {appText} from './app-text';
 import {computed} from 'vue';
 import {type Locale,partLabel} from './i18n';
 import {connectionIdentity,connectionText} from './connection-text';
 export interface ResultEntry {elementKey:string;code:string;requiredId:string|null}
 export interface ResultAssessment {totalHundredths:number;elements:{creditedHundredths:number|null;parts:{form:string;code?:string;family?:string;level:number|null}[]}[]}
-const props=defineProps<{position:number;saveLabel:string;keepLabel?:string;overlap?:string;comparison?:boolean;adoptLabel:string;replace:string;replaceable:string;same:string;variable?:number[];creditChanges?:number[];entries:ResultEntry[];assessment:ResultAssessment;locale:Locale;excludedConnections:string[];stale:boolean;retained:string;added:string}>();
+const props=defineProps<{position:number;keepLabel?:string;overlap?:string;comparison?:boolean;adoptLabel:string;replace:string;replaceable:string;same:string;variable?:number[];creditChanges?:number[];entries:ResultEntry[];assessment:ResultAssessment;locale:Locale;excludedConnections:string[];stale:boolean;retained:string;added:string}>();
 const emit=defineEmits<{exclude:[key:string];variant:[];adopt:[]}>();
 const labels=computed(()=>connectionText[props.locale]);
 const excluded=computed(()=>new Set(props.excludedConnections.map(connectionIdentity)));
@@ -67,7 +69,7 @@ const counts=computed(()=>{
  </li>
 </ol>
 <p v-if="replaceable && !stale">{{replace}} {{replaceable}}</p>
-<button :data-testid="comparison?'save-comparison-variant':'save-result-variant'" :disabled="stale" @click="emit('variant')">{{saveLabel}}</button>
+<button :data-testid="comparison?'save-comparison-variant':'save-result-variant'" :disabled="stale" @click="emit('variant')"><ActionIcon name="copy"/><span class="copy-source">{{appText[locale].copy}} · {{appText[locale].suggestion}} {{position}}</span></button>
 </details>
 <button class="adopt" :data-testid="comparison?'adopt-comparison':'adopt-result'" aria-describedby="adoption-hint" :disabled="stale" @click="emit('adopt')">{{adoptLabel.replace('{number}',String(position))}}</button>
 </div>

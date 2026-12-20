@@ -45,7 +45,10 @@ test('a saved suggestion leaves the current draft unchanged and training exports
  await page.getByTestId('complete-program').click();
  const first=page.getByTestId('result-details').first();
  await first.locator('summary').click({timeout:30000});
- await first.getByTestId('save-result-variant').click();
+ const draft=()=>page.evaluate(()=>localStorage.getItem('skating-c2-workspace'));
+ const original=await draft();
+ await first.getByRole('button',{name:'Make a copy · Suggestion 1'}).click();
+ expect(await draft()).toBe(original);
  await navigate(page,'library');
  await expect(page.getByTestId('library-program')).toHaveCount(1);
  await navigate(page,'training');

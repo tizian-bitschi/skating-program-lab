@@ -153,7 +153,7 @@ This alternative has its own BV. It can have a lower value. It has no proof of a
 If a required connection prevents this change, clear **Keep for suggestions** on that row.
 Clear other code filters to see the alternative. If this procedure fails, other programs can still exist.
 The solo preference stays active for a new calculation in the same open program.
-A program switch or a reload resets the preference. The saved variant keeps its actual elements.
+A program switch or a reload resets the preference. The saved copy keeps its actual elements.
 
 [Silver settings](images/solo-config.png) · [Program after use](images/solo-used.png)
 
@@ -279,7 +279,7 @@ Language changes, changes to interchangeable entries, reordering and the program
 
 ## Use a program and undo the change
 
-To keep a proposal without changing the open program, expand it and select **Save as variant**.
+To keep a proposal without changing the open program, expand it and select **Make a copy** with the suggestion number or the name of the solo program.
 The saved name includes the suggestion number or the solo jump label. Open [**Library**](program-library.md#make-a-copy) to see the copy.
 
 Expand **Adoption and exclusions** for the effects of these actions.

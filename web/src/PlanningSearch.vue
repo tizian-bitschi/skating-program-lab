@@ -58,9 +58,9 @@ const summary=computed(()=>({
  ru:{partial:'Подтверждено на данный момент',against:'по сравнению с',matches:'Совпадения среди полученных программ'}
 }[props.locale]));
 const view=computed(()=>({
- en:{filters:'Filters',solo:'No connections',spin:'Spin code',avoid:'Avoid jump',nearest:'Closest to my program',reset:'Reset filters',none:'No matching programs.',current:'My program',common:'Shared by all selected programs',retained:'Required',delta:'Change in BV',saved:'Save as variant',keep:'Same as my program',order:'Numbered in order of arrival. All have the same BV.'},
- de:{filters:'Filter',solo:'Nur Solosprünge',spin:'Pirouettencode',avoid:'Sprung vermeiden',nearest:'Meiner Kür am ähnlichsten',reset:'Filter zurücksetzen',none:'Keine passende Kür.',current:'Meine Kür',common:'In allen ausgewählten Küren',retained:'Festgelegt',delta:'BV-Differenz',saved:'Als Variante speichern',keep:'Wie in meiner Kür',order:'Nummern zeigen die Reihenfolge des Eingangs. Alle bestätigten Küren haben denselben Basiswert.'},
- ru:{filters:'Фильтры',solo:'Только отдельные прыжки',spin:'Код вращения',avoid:'Исключить прыжок',nearest:'Ближе к моей программе',reset:'Сбросить фильтры',none:'Нет подходящих программ.',current:'Моя программа',common:'Во всех выбранных программах',retained:'Обязательные',delta:'Разница в стоимости',saved:'Сохранить как вариант',keep:'Как в моей программе',order:'Номера отражают порядок получения. Базовая стоимость одинакова.'}
+ en:{filters:'Filters',solo:'No connections',spin:'Spin code',avoid:'Avoid jump',nearest:'Closest to my program',reset:'Reset filters',none:'No matching programs.',current:'My program',common:'Shared by all selected programs',retained:'Required',delta:'Change in BV',keep:'Same as my program',order:'Numbered in order of arrival. All have the same BV.'},
+ de:{filters:'Filter',solo:'Nur Solosprünge',spin:'Pirouettencode',avoid:'Sprung vermeiden',nearest:'Meiner Kür am ähnlichsten',reset:'Filter zurücksetzen',none:'Keine passende Kür.',current:'Meine Kür',common:'In allen ausgewählten Küren',retained:'Festgelegt',delta:'BV-Differenz',keep:'Wie in meiner Kür',order:'Nummern zeigen die Reihenfolge des Eingangs. Alle bestätigten Küren haben denselben Basiswert.'},
+ ru:{filters:'Фильтры',solo:'Только отдельные прыжки',spin:'Код вращения',avoid:'Исключить прыжок',nearest:'Ближе к моей программе',reset:'Сбросить фильтры',none:'Нет подходящих программ.',current:'Моя программа',common:'Во всех выбранных программах',retained:'Обязательные',delta:'Разница в стоимости',keep:'Как в моей программе',order:'Номера отражают порядок получения. Базовая стоимость одинакова.'}
 }[props.locale]));
 
 // Count each matching whole element at most once, even for repeated entries.
@@ -229,7 +229,7 @@ function pagehide(){const owner=identity;generation++;stopPolling();identity=und
 onMounted(()=>window.addEventListener('pagehide',pagehide));
 onBeforeUnmount(()=>{window.removeEventListener('pagehide',pagehide);invalidate();});
 const detailProps=computed(()=>({
- saveLabel:view.value.saved,locale:props.locale,excludedConnections:props.excludedConnections,retained:labels.value.retained,
+ locale:props.locale,excludedConnections:props.excludedConnections,retained:labels.value.retained,
  added:labels.value.added,adoptLabel:labels.value.adopt,replaceable:replaceable.value,
  stale:stale.value,replace:tools.value.replace,same:comparisonLabels.value.same
 }));

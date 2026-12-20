@@ -64,7 +64,8 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Continuous entry, reading and editing, retention summary, guided corrections and draft check | [Editor](program.md#edit-the-plan) | [Editor tests](program-tests.md#workspace-controls) |
 | Partial and final counts, common BV, delivery order and filter reset | [Calculation status](suggestions.md#read-the-calculation-status) and [filters](suggestions.md#compare-the-alternatives) | [Proof and collection](suggestion-tests.md#proof-and-collection) and [result controls](suggestion-tests.md#result-controls) |
 | Differences by row, code filter, selection, comparison history, single warning and restart | [Compare programs](suggestions.md#compare-the-alternatives) | [Result tests](suggestion-tests.md#result-controls) |
-| Saved programs, versions, favorites, variants, trash and library recovery | [Save programs](program-library.md) | [Program library and history](program-tests.md#program-library-and-history) |
+| Draft status, versions, independent copies, rename and changes in another tab | [Make a copy](program-library.md#make-a-copy) | [Program library and history](program-tests.md#program-library-and-history) |
+| Saved programs, favorites, trash and library recovery | [Save programs](program-library.md) | [Program library and history](program-tests.md#program-library-and-history) |
 | Undo and redo, keyboard shortcuts, print view and text export | [Undo and training](program-library.md#undo-and-redo) | [Program library and history](program-tests.md#program-library-and-history) |
 | Catalog modes, pasted connections, row replacement, level and drag controls | [Edit a program](program.md#edit-the-plan) | [Program library and history](program-tests.md#program-library-and-history) |
 | Jump and spin filters, distance from the current plan, BV difference and saved proposals | [Compare programs](suggestions.md#compare-the-alternatives) | [Result controls](suggestion-tests.md#result-controls) |
@@ -111,7 +112,7 @@ The other phone views use a 390 × 844 CSS pixel viewport.
 | [Tracing only](images/steps-full.png) | Read all the step codes on the selected pass. |
 | [Long pattern](images/steps-long.png) | Check the complete list and the controls for a 16-step pass. |
 | [Step tracing](images/step-tracing.png) | Compare the Rocker point with the crossing tracks of the Choctaw. Select a pass and download the SVG. |
-| [Library](images/library.png) | Saved programs, copies and version controls. |
+| [Library](images/library.png) | The source of a copy, the pencil and the version list. |
 | [Jumps](images/jumps.png) | Group settings and jump limits. |
 | [Spin settings](images/spin.png) | Regular spins and the choreographic spin. |
 | [Ability](images/limits.png) | Limits and available levels. |
@@ -119,8 +120,8 @@ The other phone views use a 390 × 844 CSS pixel viewport.
 | [Replacement](images/replace-element.png) | Select **Replace** with the two arrows beside the toe loop. |
 | [Multiple entries](images/adding.png) | Two toe loops, the return count, the undo button and the next search. |
 | [Bronze program](images/bronze.png) | Three required entries give 5.70 BV. |
-| [Phone program](images/phone-plan.png) | Check the values in skating order. |
 | [Edit mode](images/edit.png) | Use the arrows to move an entry or the trash can to remove it. |
+| [Phone program](images/phone-plan.png) | Check the local save and the values in skating order. |
 | [Element controls](images/row.png) | Replace an entry or change its level. |
 | [Silver draft](images/draft.png) | One-time complete check for a missing spin. |
 | [Three toe loops](images/toe-repetition.png) | One repetition finding and **Replace** on each of the three rows. |
@@ -145,8 +146,8 @@ The other phone views use a 390 × 844 CSS pixel viewport.
 | [Phone comparison](images/phone-compare.png) | Read the differences. Use the back arrow to return to page 2. |
 | [Long sequence](images/phone-sequence.png) | Check the complete code and credited BV on a narrow screen. |
 | [Full program](images/detail.png) | Element values, origins and actions. |
-| [Saved variant](images/variant.png) | A separate copy of the proposed program. |
-| [Adoption](images/adoption.png) | Local save and undo. |
+| [Saved suggestion](images/variant.png) | A separate copy of the proposed program. |
+| [Adoption](images/adoption.png) | Local save, changes since the last version and undo. |
 | [Adopted program on a phone](images/phone-adoption.png) | Check the order and retained elements. |
 | [Outdated results](images/stale.png) | A single warning applies to all results. The adoption buttons are disabled. |
 | [Paused collection](images/pause-desktop.png) | Check the partial count and select **Continue collection**. |

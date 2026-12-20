@@ -4,18 +4,18 @@
 
 ## Keep a version
 
-The browser saves the open workspace automatically. A version is a separate copy in **Library**.
+The browser saves the open draft automatically. A version keeps one state of a program in **Library**.
 A change to the open program does not change a saved version.
 
 1. In **My program**, add an element. Enter a name above the list or select **Library**.
 2. For the first program, enter a **Program name**. For example, enter *Evening skate*.
 3. Select **Save version**.
-4. To save later changes, select **Save version** above the program. On a phone, select **Save**.
+4. To save later changes, select **Save version** above the program.
 
 If you save without a name, the app supplies a name.
 An unchanged program does not need another version.
 The active row shows the current category, name and entries. It can differ from the last saved version.
-Use **Save version** to keep changes to the name. The library identifies unsaved version changes.
+Use **Save version** to keep changes to the name. The draft can show **Changed since the last version** after a successful local save.
 **Complete check** identifies the mode. Open the program to see the result.
 
 ![A program, a copy and the controls for earlier versions](images/library.png)
@@ -33,13 +33,21 @@ Select **Save version** to keep an earlier version as the latest one after you c
 
 ## Make a copy
 
-- Expand **Edit** and select **Duplicate**. The copy uses the active draft or the last saved version of another program.
-- To keep the current changes separately, enter a name in **Variant**. Select **Save as variant**.
-- To save a suggestion, expand it and select **Save as variant**. The open program stays unchanged.
+Check the source after **Make a copy**. Each copy starts a separate program with one version.
+The original program stays open.
+
+- In **Library**, select **Make a copy** with **Draft** to copy the open entries and settings.
+  For a named program, you can enter a name for the copy first.
+- For a different program, expand **Edit**. Select **Make a copy** with its name to copy its latest version.
+- For a suggestion, expand the program. Select **Make a copy** with the correct suggestion number.
+
+For example, save *Winter* with 1T. Make a copy.
+Select the pencil beside *Winter · Copy*. Enter *Summer* and select **Rename**.
+Add 1S to *Winter* and select **Save version**. *Summer* still contains only 1T.
 
 [Saved suggestion](images/variant.png) · [Compare the alternatives](suggestions.md#compare-the-alternatives)
 
-Select the star to put a favorite first. Use **Rename** under **Edit** to change the program name.
+Select the star to put a favorite first.
 To remove a program and its versions, select **Move to trash**. Check the name and select **Move**.
 The open entries stay in the workspace if you remove the active program.
 To recover a program, expand **Trash** and select **Restore**.
@@ -86,6 +94,8 @@ The library stays in that browser. There is no account synchronization.
 A text or PDF export is a copy for reading. You cannot import it as a workspace.
 
 If another tab changes the library, use **Reload library** before you save again.
+If another tab changes the draft, automatic saves stop in this tab.
+**Retry local workspace** reloads the page. This replaces your edits with the stored draft and ends the search.
 If storage is full, keep the page open and check the available storage.
 If the library cannot be read, the app blocks library writes to protect the saved data.
 See [workspace recovery](program.md#save-and-recover-a-workspace) for problems with the active draft.

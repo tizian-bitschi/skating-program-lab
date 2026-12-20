@@ -1,4 +1,5 @@
 import {test,expect,type Page} from '@playwright/test';
+import {checkText,checkTarget} from './control-bounds';
 import {navigate,openPicker} from './picker';
 import {libraryKey,parseLibrary} from '../src/library';
 
@@ -63,7 +64,14 @@ test('saving, switching and reading older versions preserve edited programs acro
  await page.reload();
  await navigate(page,'library');
  await expect(autumn).toContainText('Active');
+ await expect(page.getByTestId('workspace-storage')).toContainText('Changed since the last version');
+ const other=page.getByTestId('library-program').filter({hasText:'ChSq1'});
+ await other.locator('summary').click();
+ await other.getByRole('button',{name:'Make a copy · Program',exact:true}).click();
+ await expect(page.getByTestId('library-program')).toHaveCount(3);
  const saved=await read(page);
+ expect(saved.programs[2].versions[0].workspace.entries.map(e=>e.code)).toEqual(['ChSq1']);
+ expect(saved.activeId).toBe(saved.programs[0].id);
  expect(saved.programs[0].versions[1].workspace.entries.map(e=>e.code)).toEqual(['1Lz','SSp1']);
  expect(saved.programs[1].versions.at(-1)?.workspace.entries.map(e=>e.code)).toEqual(['ChSq1']);
 });
@@ -82,7 +90,7 @@ test('phone favorites, named variants, rename, duplicate and reversible deletion
  await original.locator('summary').click();
  await original.getByTestId('library-rename').click();
  await original.getByLabel('Program name').fill('Summer');
- await original.getByRole('button',{name:'Rename'}).click();
+ await original.getByRole('button',{name:'Rename',exact:true}).click();
  await original.getByTestId('library-duplicate').click();
  await expect(programs).toHaveCount(3);
  await original.getByTestId('library-delete').click();
@@ -129,5 +137,102 @@ test('failed library writes preserve the last valid version',async({page})=>{
  },libraryKey);
  await page.getByTestId('library-variant').click();
  await expect(page.locator('.library [role=alert]')).toContainText('Save failed');
+ await expect(page.getByText(/Draft saved on this device|^Saved$/)).not.toBeVisible();
  expect(await read(page)).toEqual(original);
+});
+
+test('draft storage and version history report different changes',async({page})=>{
+ await start(page);
+ await add(page,'1T');
+ const status=page.getByTestId('workspace-storage');
+ await expect(status).toContainText('Draft saved on this device');
+ await expect(status).toContainText('Only in this browser profile on this site');
+ await expect(status).toContainText('No version yet');
+ await page.getByRole('textbox',{name:'Program name'}).fill('Winter');
+ await expect(status).toContainText('Name not saved');
+ await page.getByRole('button',{name:'Save version',exact:true}).click();
+ await expect(status).not.toContainText('No version yet');
+ await add(page,'1S');
+ await expect(status).toContainText('Changed since the last version');
+ await page.reload();
+ await expect(status).toContainText('Changed since the last version');
+ await expect(page.getByTestId('program-entry')).toHaveCount(2);
+ expect((await read(page)).programs[0].versions[0].workspace.entries.map(e=>e.code)).toEqual(['1T']);
+});
+
+test('another tab cannot silently replace a saved version',async({page,context})=>{
+ await start(page);
+ await add(page,'1T');
+ await save(page,'Winter');
+ const second=await context.newPage();
+ await start(second);
+ await add(second,'1S');
+ const draft=page.getByTestId('workspace-storage');
+ await expect(draft).toContainText('Draft changed in another tab');
+ await expect(draft).not.toContainText('Draft saved on this device');
+ await second.getByTestId('save-version').click();
+ await expect(second.getByText('Version saved.',{exact:true})).toBeVisible();
+ await expect(page.getByRole('alert').filter({hasText:'library'})).toContainText('another tab');
+ await expect(page.getByText('Saved',{exact:true})).not.toBeVisible();
+ await page.getByRole('button',{name:'Reload library'}).click();
+ await expect(draft).toContainText('Draft changed in another tab');
+ await Promise.all([page.waitForEvent('load'),page.getByRole('button',{name:'Retry local workspace'}).click()]);
+ await expect(draft).toContainText('Draft saved on this device');
+ await expect(page.getByTestId('library-program')).toContainText('1T · 1S');
+ const saved=await read(page);
+ expect(saved.programs[0].versions.map(v=>v.workspace.entries.map(e=>e.code))).toEqual([['1T'],['1T','1S']]);
+});
+
+test.describe('localized version and copy actions',()=>{
+ test.use({hasTouch:true});
+ for(const [width,height] of [[320,800],[360,800],[390,844],[1280,900]]){
+  test(`save, copy and rename only the target at ${width}px`,async({page},info)=>{
+   await page.setViewportSize({width,height});
+   await start(page);
+   await add(page,'1T');
+   const name='Winter';
+   await page.getByRole('textbox',{name:'Program name'}).fill(name);
+   const button=page.getByTestId('save-version');
+   for(const [locale,save,copy,rename,draft,saved] of [
+    ['de','Version speichern','Als Kopie anlegen','Umbenennen','Entwurf','Entwurf auf diesem Gerät gespeichert'],
+    ['ru','Сохранить версию','Создать копию','Переименовать','Черновик','Черновик сохранён на этом устройстве'],
+    ['en','Save version','Make a copy','Rename','Draft','Draft saved on this device']
+   ]){
+    await page.getByLabel('Language').selectOption(locale);
+    await expect(button).toHaveText(save);
+    await expect(button).toHaveAccessibleName(save);
+    await checkText(button);
+    await checkTarget(button);
+    await expect(page.getByTestId('workspace-storage')).toContainText(saved);
+    if(locale==='de')await button.press('Enter');
+    await navigate(page,'library');
+    const original=page.getByTestId('library-program').first();
+    const make=page.getByTestId('library-variant');
+    await expect(make).toHaveAccessibleName(copy+' · '+draft+' · Winter');
+    await checkText(make);
+    await checkTarget(make);
+    const pencil=original.getByTestId('library-rename');
+    await expect(pencil).toHaveAccessibleName(rename+' · Winter');
+    await checkTarget(pencil);
+    if(locale==='en'){
+     await make.tap();
+     await expect(page.getByTestId('library-program')).toHaveCount(2);
+     await page.screenshot({path:info.outputPath('library.png'),fullPage:true});
+    }
+    await navigate(page,'program');
+   }
+   await add(page,'1S');
+   await button.tap();
+   await navigate(page,'library');
+   const copy=page.getByTestId('library-program').filter({hasText:'Winter · Copy'});
+   await copy.getByRole('button',{name:'Rename · Winter · Copy'}).tap();
+   await copy.getByLabel('Program name').fill('Summer');
+   await copy.getByLabel('Program name').press('Enter');
+   const data=await read(page);
+   expect(data.programs.map(p=>[p.name,p.versions.map(v=>v.workspace.entries.map(e=>e.code))])).toEqual([
+    ['Winter',[['1T'],['1T','1S']]],['Summer',[['1T']]]
+   ]);
+   expect(data.activeId).toBe(data.programs[0].id);
+  });
+ }
 });

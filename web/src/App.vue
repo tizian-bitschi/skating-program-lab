@@ -62,7 +62,7 @@ async function undoExclusion(){
  replaceProgram(restored);exclusionUndo.value=undefined;exclusionNotice.value='undone';
  await nextTick();document.getElementById('exclusion-feedback')?.focus({preventScroll:true});
 }
-const loadingWorkspace=ref(true),ready=ref(false),storageState=ref<'saved'|'access'|'save'|'invalid'|'context'>();
+const loadingWorkspace=ref(true),ready=ref(false),storageState=ref<'conflict'|'pending'|'saved'|'access'|'save'|'invalid'|'context'>();
 function onProgramChange(next:ProgramEntry[],fullyDescribed:boolean){entries.value=next;complete.value=fullyDescribed;}
 const locale=ref<Locale>(browserLocale());
 const t=(key:TextKey)=>text(locale.value,key);
@@ -119,16 +119,11 @@ const hasPlan=computed(()=>Boolean(entries.value.length || excludedConnections.v
  || Object.keys(limits.value.jumps).length || Object.keys(limits.value.spins).length || limits.value.steps
  || Object.keys(limits.value.unlevelledElements).length));
 const stageText=computed(()=>({
- de:{name:'Name der Kür',solo:'Nur Solosprünge',soloName:'Solosprünge',assistedSolo:'Kür mit Solosprüngen suchen',variant:'Vorschlag'},
- en:{name:'Program name',solo:'Solo jumps only',soloName:'Solo jumps',assistedSolo:'Find a program with solo jumps',variant:'Suggestion'},
- ru:{name:'Название',solo:'Только отдельные прыжки',soloName:'Отдельные прыжки',assistedSolo:'Подобрать программу с отдельными прыжками',variant:'Вариант'}
+ de:{name:'Name der Kür',solo:'Nur Solosprünge',soloName:'Solosprünge',assistedSolo:'Kür mit Solosprüngen suchen'},
+ en:{name:'Program name',solo:'Solo jumps only',soloName:'Solo jumps',assistedSolo:'Find a program with solo jumps'},
+ ru:{name:'Название',solo:'Только отдельные прыжки',soloName:'Отдельные прыжки',assistedSolo:'Подобрать программу с отдельными прыжками'}
 }[locale.value]));
 const draftName=ref('');
-const naming=computed(()=>({
- de:{save:'Speichern'},
- en:{save:'Save'},
- ru:{save:'Сохранить'}
-}[locale.value]));
 const pathLabels=computed(()=>({
  de:{guide:'Gib deine Elemente in der Reihenfolge ein, in der du sie läufst.',limits:'Welche Elemente kannst du?'},
  en:{guide:'Add your elements in skating order.',limits:'Which elements can you do?'},
@@ -141,6 +136,7 @@ const library=ref<InstanceType<typeof ProgramLibrary>>();
 const more=ref(false);
 const programName=computed(()=>draftName.value.trim()||library.value?.activeName||ui.value.unnamed);
 const toast=ref('');
+watch(()=>library.value?.error,()=>{toast.value='';});
 let toastTimer:ReturnType<typeof setTimeout>;
 function notify(text:string){
  clearTimeout(toastTimer);
@@ -232,7 +228,14 @@ function shortcuts(event:KeyboardEvent){
   moveHistory(key==='y'||event.shiftKey);
  }
 }
+function workspaceChanged(event:StorageEvent){
+ if(!ready.value||event.storageArea!==localStorage||(event.key!==workspaceKey&&event.key!==null))return;
+ ready.value=false;
+ storageState.value='conflict';
+ toast.value='';
+}
 onMounted(()=>{
+ window.addEventListener('storage',workspaceChanged);
  history.scrollRestoration='manual';
  history.replaceState({planningPanel:activePanel.value},'');
  window.addEventListener('keydown',shortcuts);
@@ -241,6 +244,7 @@ onMounted(()=>{
  if(activePanel.value!=='program')void showPanel(activePanel.value,'history');
 });
 onUnmounted(()=>{
+ window.removeEventListener('storage',workspaceChanged);
  clearTimeout(toastTimer);
  window.removeEventListener('keydown',shortcuts);
  window.removeEventListener('popstate',restorePanel);
@@ -414,12 +418,22 @@ const currentWorkspace=computed<Workspace|undefined>(()=>profile.value?{
  excludedConnections:excludedConnections.value,allowMixedDirections:allowMixedDirections.value,locale:locale.value
 }:undefined);
 let mergeRemoval=false;
-function saveWorkspace(){
+const draftStatus=computed(()=>{
+ const t=workspaceText[locale.value];
+ if(storageState.value!=='saved'||library.value?.error)return;
+ const name=draftName.value.trim();
+ const version=library.value?.activeId?(library.value.isDirty?t.changed:''):t.first;
+ return [t.saved,version,name&&name!==library.value?.activeName?t.name:''].filter(Boolean).join(' ');
+});
+async function saveWorkspace(){
  const current=currentWorkspace.value;
  if(!current||loadingWorkspace.value&&!ready.value)return;
  timeline.record(current,mergeRemoval);
  mergeRemoval=false;
  if(!ready.value)return;
+ storageState.value='pending';
+ await nextTick();
+ if(!ready.value||current!==currentWorkspace.value)return;
  try{localStorage.setItem(workspaceKey,serializeWorkspace(current));storageState.value='saved';}
  catch{storageState.value='save';ready.value=false;}
 }
@@ -450,9 +464,9 @@ function saveVersion(){
 }
 function saveVariant(next:ProgramEntry[],position:number){
  const w=currentWorkspace.value;
- const label=position?stageText.value.variant+' '+position:stageText.value.soloName;
+ const label=position?ui.value.suggestion+' '+position:stageText.value.soloName;
  const name=[draftName.value.trim()||library.value?.activeName,label].filter(Boolean).join(' · ');
- if(w&&library.value?.saveVariant({...w,entries:next,complete:true},name))notify(label+' · '+ui.value.variant);
+ if(ready.value&&w&&library.value?.saveVariant({...w,entries:next,complete:true},name))notify(label+' · '+ui.value.variant);
  else void showPanel('library');
 }
 async function validateWorkspace(saved:Workspace){
@@ -478,7 +492,7 @@ async function openLibraryProgram(w:Workspace,id:string){
   await nextTick();
   releasedIds.value.clear();
   ready.value=true;
-  saveWorkspace();
+  await saveWorkspace();
   readingPositions.program=0;
   await showPanel('program');
  }catch{loadingError.value=true;}
@@ -494,15 +508,19 @@ async function restoreWorkspace(){
   try{await validateWorkspace(saved);}catch{storageState.value='context';return;}
   applyWorkspace(saved);
  }else selected.value=profiles.value[0]?.context.profile??'';
- await nextTick();ready.value=true;timeline.reset();saveWorkspace();
+ await nextTick();ready.value=true;timeline.reset();await saveWorkspace();
 }
 async function replaceWorkspace(){
  // Only this explicit action replaces a rejected snapshot. setItem stays atomic on quota failure.
  selected.value=profiles.value[0]?.context.profile??'';limits.value=emptyLimits();excludedConnections.value=[];allowMixedDirections.value=false;editor.value?.replaceEntries([],false);
- await nextTick();ready.value=true;timeline.reset();saveWorkspace();await focusAfterRecovery();
+ await nextTick();ready.value=true;timeline.reset();await saveWorkspace();await focusAfterRecovery();
 }
 async function focusAfterRecovery(){await nextTick();if(storageState.value==='saved')categoryControl.value?.focus();}
-async function retryWorkspace(){if(storageState.value==='save'){ready.value=true;saveWorkspace();}else await restoreWorkspace();await focusAfterRecovery();}
+async function retryWorkspace(){
+ if(storageState.value==='conflict'){window.location.reload();return;}
+ if(storageState.value==='save'){ready.value=true;await saveWorkspace();}else await restoreWorkspace();
+ await focusAfterRecovery();
+}
 async function initialize(){loadingWorkspace.value=true;failure.value=false;try{profiles.value=await fetchJson<Profile[]>('/api/v1/profiles');await restoreWorkspace();}catch{failure.value=true;}finally{loadingWorkspace.value=false;}}
 watch([selected,limits,entries,complete,excludedConnections,allowMixedDirections,locale],saveWorkspace,{deep:true});
 watch(selected,()=>{faderPreview.value={};changedAbilityForms.clear();abilityUndo.value=undefined;abilityNotice.value=undefined;});
@@ -543,13 +561,19 @@ watch([selected,limits],refresh,{deep:true});watch(locale,value=>{document.docum
    <button v-if="activePanel==='ability' && abilityUndo && !abilityUndo.removed.length" data-testid="undo-ability" :aria-label="abilityLabels.undo" :title="abilityLabels.undo" @click="undoAbility">↶</button>
    <button v-show="activePanel!=='ability'||!abilityUndo||abilityUndo.removed.length" data-testid="undo" aria-keyshortcuts="Control+z Meta+z" :aria-label="ui.undo" :title="historyHint(false)" :disabled="!canUndo||loadingWorkspace" @click="moveHistory(false)">↶</button>
    <button data-testid="redo" aria-keyshortcuts="Control+y Meta+Shift+z" :aria-label="ui.redo" :title="historyHint(true)" :disabled="!canRedo||loadingWorkspace" @click="moveHistory(true)">↷</button>
-   <button v-if="activePanel==='program'" :aria-label="ui.save" data-testid="save-version" :disabled="!ready||loadingWorkspace" @click="saveVersion">{{narrow?naming.save:ui.save}}</button>
+   <button v-if="activePanel==='program'" :aria-label="ui.save" data-testid="save-version" :disabled="!ready||loadingWorkspace" @click="saveVersion"><ActionIcon name="save"/>{{ui.save}}</button>
   </div>
  </div>
- <p v-if="toast" class="app-toast" role="status">{{toast}}</p>
+ <p v-if="toast&&!library?.error&&ready" class="app-toast" role="status">{{toast}}</p>
  <p v-if="failure" role="alert">{{t('failure')}} <button @click="profiles.length?refresh():initialize()">{{t('retry')}}</button></p>
  <p v-if="loadingError" role="alert">{{ui.error}}</p>
- <p v-if="storageState" v-show="storageState!=='saved'||(hasPlan && (activePanel==='program'||activePanel==='ability'))" data-testid="workspace-storage" :class="{'storage-saved':storageState==='saved'}" :role="storageState==='saved'?'status':'alert'">{{workspaceText[locale][storageState]}} <template v-if="storageState!=='saved'"><button @click="retryWorkspace">{{workspaceText[locale].retry}}</button> <button @click="replaceWorkspace">{{workspaceText[locale].replace}}</button></template></p>
+ <p v-if="library?.problem && activePanel!=='library'" role="alert">{{library.problem}} <button @click="showPanel('library')">{{ui.library}}</button></p>
+ <p v-if="storageState==='saved'||storageState==='pending'" v-show="!library?.error && (hasPlan||library?.activeName||draftName||canUndo||storageState==='pending') && ['program','library','ability'].includes(activePanel)" data-testid="workspace-storage" class="storage-saved" role="status">{{draftStatus||workspaceText[locale].pending}}</p>
+ <p v-else-if="storageState" data-testid="workspace-storage" role="alert">
+  {{workspaceText[locale][storageState]}}
+  <button @click="retryWorkspace">{{workspaceText[locale].retry}}</button>
+  <button v-if="storageState!=='conflict'" @click="replaceWorkspace">{{workspaceText[locale].replace}}</button>
+ </p>
  <div v-if="exclusionFeedback" v-show="activePanel==='exclusions'||activePanel==='suggestions'||activePanel==='program'" class="exclusion-feedback"><p id="exclusion-feedback" tabindex="-1" data-testid="exclusion-feedback" role="status">{{exclusionFeedback}}</p><button v-if="exclusionUndo" data-testid="undo-exclusion" @click="undoExclusion">{{exclusionLabels.undo}}</button></div>
  <div v-if="abilityFeedback" v-show="(activePanel==='ability'||activePanel==='program') && (abilityUndo?.removed.length || abilityNotice==='undone')" :class="['ability-feedback',{quiet:!abilityUndo?.removed.length}]"><p id="ability-feedback" tabindex="-1" data-testid="ability-feedback" role="status">{{abilityFeedback}}</p><button v-if="abilityUndo?.removed.length" data-testid="undo-ability" @click="undoAbility">{{abilityLabels.undo}}</button></div>
 
@@ -572,7 +596,7 @@ watch([selected,limits],refresh,{deep:true});watch(locale,value=>{document.docum
    <div :class="{'plan-start':!entries.length}">
     <div>
      <template v-if="!entries.length"><h2>{{ui.direct}}</h2><p>{{pathLabels.guide}}</p></template>
-     <fieldset :disabled="loadingWorkspace" class="editor-guard"><ManualEditor :saved-message="storageState==='saved'?workspaceText[locale].saved:undefined" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" ref="editor" @change="onProgramChange" @assessed="applyAbilityAssessment" :context="profile?.context" :limits="limits" :repertoire="repertoire" :locale="locale" /></fieldset>
+     <fieldset :disabled="loadingWorkspace" class="editor-guard"><ManualEditor :saved-message="draftStatus" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" ref="editor" @change="onProgramChange" @assessed="applyAbilityAssessment" :context="profile?.context" :limits="limits" :repertoire="repertoire" :locale="locale" /></fieldset>
     </div>
     <div v-if="!entries.length">
      <h2>{{profile ? ui.assisted + ' ' + profileName(profile) : ui.suggestions}}</h2>

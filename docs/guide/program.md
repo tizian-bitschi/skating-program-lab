@@ -285,7 +285,13 @@ The exact identity includes jump order and the direct-step assumption.
 
 ## Save and recover a workspace
 
-After you add an element, check for **Workspace saved locally.** This message applies to the draft. The app saves one workspace in local browser storage.
+After an edit, wait for **Draft saved on this device** before you close the page.
+**Saving draft…** means that the write is still in progress.
+Use the same browser profile and site to open the draft again.
+
+**No version yet** identifies a draft without a saved version.
+**Changed since the last version** means that the open program differs from its latest version.
+If you enter a name, select **Save version** to keep the name after a reload.
 For named versions, use the [local library](program-library.md). A different browser profile, host or port uses separate storage.
 
 | After reload | What to expect |

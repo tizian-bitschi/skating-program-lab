@@ -8,7 +8,7 @@ test('workspace reload preserves entries, retention, limits and locale without a
 
 test('corrupt snapshot stays intact until explicit replacement',async({page})=>{
  await page.addInitScript(()=>localStorage.setItem('skating-c2-workspace','{broken'));
- await page.goto('/');await page.getByLabel('Language').selectOption('en');await expect(page.getByTestId('workspace-storage')).toContainText('corrupt');expect(await page.evaluate(()=>localStorage.getItem('skating-c2-workspace'))).toBe('{broken');await page.getByRole('button',{name:'Replace saved workspace with a new empty workspace',exact:true}).focus();await page.keyboard.press('Enter');await expect(page.getByTestId('workspace-storage')).toContainText('Workspace saved');await expect(page.getByTestId('program-entry')).toHaveCount(0);await expect(page.getByLabel('Category')).toBeFocused();
+ await page.goto('/');await page.getByLabel('Language').selectOption('en');await expect(page.getByTestId('workspace-storage')).toContainText('corrupt');expect(await page.evaluate(()=>localStorage.getItem('skating-c2-workspace'))).toBe('{broken');await page.getByRole('button',{name:'Replace saved workspace with a new empty workspace',exact:true}).focus();await page.keyboard.press('Enter');await expect(page.getByTestId('workspace-storage')).toContainText('Draft saved on this device');await expect(page.getByTestId('program-entry')).toHaveCount(0);await expect(page.getByLabel('Category')).toBeFocused();
 });
 
 test('unsupported schema and missing context never fall back or overwrite',async({page})=>{
@@ -22,9 +22,14 @@ test('unsupported schema and missing context never fall back or overwrite',async
 test('quota failure preserves previous save and explicit retry saves current edits',async({page})=>{
  await page.goto('/');await page.getByLabel('Language').selectOption('en');await expect(page.getByTestId('workspace-storage')).toContainText('saved');
  const before=await page.evaluate(()=>localStorage.getItem('skating-c2-workspace'));
- await page.evaluate(()=>{const original=Storage.prototype.setItem;Object.assign(window,{restoreStorage:()=>{Storage.prototype.setItem=original;}});Storage.prototype.setItem=function(){throw new DOMException('Quota exceeded','QuotaExceededError');};});
- await openPicker(page);await page.getByTestId('element-query').fill('1Lz');await page.getByTestId('add-1Lz').click();await expect(page.getByTestId('workspace-storage')).toContainText('could not be saved');expect(await page.evaluate(()=>localStorage.getItem('skating-c2-workspace'))).toBe(before);
- await page.evaluate(()=>(window as unknown as {restoreStorage:()=>void}).restoreStorage());await page.getByRole('button',{name:'Retry local workspace'}).click();await expect(page.getByTestId('workspace-storage')).toContainText('saved locally');await page.reload();await expect(page.getByTestId('program-entry')).toContainText('1Lz');
+ await page.evaluate(()=>{const original=Storage.prototype.setItem;Object.assign(window,{restoreStorage:()=>{Storage.prototype.setItem=original;}});Storage.prototype.setItem=function(){
+  sessionStorage.pendingStatus=document.querySelector('[data-testid=workspace-storage]')?.textContent;
+  throw new DOMException('Quota exceeded','QuotaExceededError');
+ };});
+ await openPicker(page);await page.getByTestId('element-query').fill('1Lz');await page.getByTestId('add-1Lz').click();await expect(page.getByTestId('workspace-storage')).toContainText('could not be saved');await expect(page.getByText(/Draft saved on this device/)).toHaveCount(0);
+ expect(await page.evaluate(()=>sessionStorage.pendingStatus)).toBe('Saving draft…');
+ expect(await page.evaluate(()=>localStorage.getItem('skating-c2-workspace'))).toBe(before);
+ await page.evaluate(()=>(window as unknown as {restoreStorage:()=>void}).restoreStorage());await page.getByRole('button',{name:'Retry local workspace'}).click();await expect(page.getByTestId('workspace-storage')).toContainText('Draft saved on this device');await page.reload();await expect(page.getByTestId('program-entry')).toContainText('1Lz');
 });
 
 test('inaccessible storage reports failure and retains its snapshot',async({page})=>{
