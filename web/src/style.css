@@ -272,7 +272,11 @@ button:active{background:#c9e8e2}
 #area-program .entry-actions button{background:#fff}
 .sources summary{font-weight:600}
 .result-pages{display:grid;grid-template-columns:44px auto 1fr 44px;column-gap:6px;font-size:14px;padding-block:4px}
-.result-pages button{padding:0;font-size:23px}
+.result-icon{position:relative;display:grid;place-items:center;min-width:44px;padding:0}
+.result-icon svg{pointer-events:none}
+.result-icon:is(:hover,:focus-visible)::after{content:attr(aria-label);position:absolute;bottom:calc(100% + 4px);left:0;z-index:4;width:max-content;max-width:65vw;padding:5px 8px;border-radius:4px;background:#122c3e;color:white;font-size:14px;pointer-events:none}
+.comparison-open > .result-icon::after{left:52px;bottom:auto;top:50%;transform:translateY(-50%)}
+.result-pages .result-icon:last-child::after{left:auto;right:0}
 .result-pages label{padding:0;gap:0}
 .result-pages>span{text-align:center;color:var(--muted)}
 .result-pages input[type=number]{width:60px;padding:4px;text-align:center}
@@ -348,7 +352,7 @@ button:active{background:#c9e8e2}
 #area-suggestions .compare-bar{position:sticky;top:0;display:flex;align-items:center;min-height:44px;background:white;color:var(--muted);font-size:14px;z-index:3;gap:6px;flex-wrap:wrap;padding:4px 0}
 #area-suggestions .compare-bar:has([data-testid=open-comparison]){padding:8px 0}
 #area-suggestions .compare-bar>span:before{content:'☑';padding-right:7px;color:var(--accent)}
-#area-suggestions .compare-bar button{width:100%}
+#area-suggestions .compare-bar button{width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
 #area-suggestions .search-results{border-top:1px solid var(--line);margin:8px 0}
 #area-suggestions .search-results>li{padding:3px 4px;gap:5px}
 #area-suggestions .search-results>li:has(details[open]){background:#f6fafb;border-radius:8px;padding:4px 10px}
@@ -368,7 +372,6 @@ button:active{background:#c9e8e2}
  html{scroll-padding-top:72px}
  #area-suggestions .search-results>li{padding-inline:0;gap:0}
  #area-suggestions .search-results>li:has(details[open]){padding:2px 4px}
- #area-suggestions .search-results>li .compare-toggle{width:36px}
  #area-suggestions .populated.finished .search-status{padding:7px 10px;display:grid;gap:0}
  #area-suggestions .populated.finished .search-actions{margin:8px 3px 0 0}
  #area-suggestions .populated.finished .search-actions button{padding-inline:8px}
@@ -383,7 +386,6 @@ button:active{background:#c9e8e2}
 @media(max-width:480px){
  #area-suggestions .filters>.solo-filter{flex-basis:100%}
  #area-suggestions .search-status{font-size:13px}
- #area-suggestions .search-results>li:has(details[open]) .suggestion-elements{margin-left:-26px}
  #area-suggestions .search-results>li:has(details[open]) .suggestion-elements button{grid-column:1/-1}
 }
 
@@ -433,7 +435,6 @@ button:active{background:#c9e8e2}
  #area-suggestions .filters>.code-filter input{font-size:13px;padding:4px 6px}
  #area-suggestions .filters .code-filter{margin:0}
  #area-suggestions .filters summary{font-size:13px}
- #area-suggestions .search-results>li details[open] .suggestion-elements{margin-left:-30px}
  #area-suggestions .search-results>li details[open] .suggestion-elements li{display:grid;grid-template-columns:1fr auto;gap:2px 6px}
  #area-suggestions .search-results>li details[open] .suggestion-elements button{font-size:12px;min-height:44px}
  .plan-start{margin-top:12px!important}

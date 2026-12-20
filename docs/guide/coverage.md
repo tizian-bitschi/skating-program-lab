@@ -47,7 +47,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Rotation direction, combinations, sequences, Euler and exact exclusions | [Connections](program.md#connect-jumps) | [Connect jumps and exclude exact connections](program-tests.md#connect-jumps-and-exclude-exact-connections) |
 | Eligibility, repetitions, required roles, reduced values and zero credit | [Category tables](categories.md) | [Profiles and base value](category-tests.md#profiles-and-base-value) |
 | Maximum proof, alternatives, pause, continue, cancel, retry and session loss | [Calculation](suggestions.md) | [Proof and collection](suggestion-tests.md#proof-and-collection) |
-| Pagination, selection, common elements and differences | [Comparison](suggestions.md#compare-the-alternatives) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
+| Pagination, selection, complete rows on a phone, common elements and differences | [Comparison](suggestions.md#compare-the-alternatives) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
 | Exclusion from results, outdated values and recalculation | [Update suggestions](suggestions.md#exclude-a-connection-and-calculate-again) | [Exclusion and recalculation](suggestion-tests.md#exclusion-and-recalculation) |
 | Adoption from a numbered summary in the list or comparison, required occurrences and undo after replacement | [Adoption](suggestions.md#use-a-program-and-undo-the-change) | [Adoption and undo](suggestion-tests.md#adoption-and-undo) |
 | Release one required occurrence or a whole connection | [Release one occurrence](suggestions.md#release-one-occurrence) | [Release and undo](suggestion-tests.md#release-and-undo) |
@@ -81,7 +81,7 @@ The desktop step generator views use 1280 × 800 CSS pixels.
 Suggestions, Code filter, More filters, Comparison, Outdated results and Paused collection use 1280 × 940 CSS pixels.
 Full program uses 1280 × 1200 CSS pixels.
 The other desktop views use a 1440 × 940 CSS pixel viewport.
-The phone views use a 390 × 844 CSS pixel viewport.
+The phone views use a 390 × 844 CSS pixel viewport. The long sequence uses 320 × 800 CSS pixels.
 Two images show the full page. Ability measures 1440 × 1500 pixels. Checked alternative measures 390 × 904 pixels.
 
 | Screen | What to check |
@@ -120,9 +120,10 @@ Two images show the full page. Ability measures 1440 × 1500 pixels. Checked alt
 | [Suggestions](images/results.png) | Different jumps for the same maximum. |
 | [Code filter](images/overview.png) | Restrict the list to a connection. |
 | [More filters](images/filters.png) | Jump and spin restrictions and sorting by similarity. |
-| [Phone selection](images/phone-results.png) | Select two programs or adopt one directly. |
+| [Phone selection](images/phone-results.png) | Compare programs 1 and 21 or adopt one directly. |
 | [Comparison](images/compare.png) | Current program and change in BV. |
-| [Phone comparison](images/phone-compare.png) | Read the differences and adopt a program with the details closed. |
+| [Phone comparison](images/phone-compare.png) | Read the differences. Use the back arrow to return to page 2. |
+| [Long sequence](images/phone-sequence.png) | Check the complete code and credited BV on a narrow screen. |
 | [Full program](images/detail.png) | Element values, origins and actions. |
 | [Saved variant](images/variant.png) | A separate copy of the proposed program. |
 | [Adoption](images/adoption.png) | Local save and undo. |

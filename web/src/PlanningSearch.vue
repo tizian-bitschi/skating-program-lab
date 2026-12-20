@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ActionIcon from './ActionIcon.vue';
 import {computed,nextTick,onBeforeUnmount,onMounted,ref,watch} from 'vue';
 import SoloAlternative from './SoloAlternative.vue';
 import ResultList from './ResultList.vue';
@@ -78,7 +79,7 @@ const filterLabel=computed(()=>({
 }[props.locale]));
 const compared=computed(()=>results.value.filter(r=>selected.value.includes(r.id)));
 const comparisonOpen=ref(false),openButton=ref<HTMLButtonElement>(),backButton=ref<HTMLButtonElement>();
-const comparisonLabels=computed(()=>({en:{open:'Open comparison',back:'Back to suggestions',differences:'Differences',same:'Same whole-element composition'},de:{open:'Vergleich öffnen',back:'Zurück zu Vorschlägen',differences:'Unterschiede',same:'Gleiche Zusammenstellung ganzer Elemente'},ru:{open:'Открыть сравнение',back:'Назад к вариантам',differences:'Различия',same:'Одинаковый состав целых элементов'}}[props.locale]));
+const comparisonLabels=computed(()=>({en:{back:'Back to suggestions',differences:'Differences',same:'Same whole-element composition'},de:{back:'Zurück zu Vorschlägen',differences:'Unterschiede',same:'Gleiche Zusammenstellung ganzer Elemente'},ru:{back:'Назад к вариантам',differences:'Различия',same:'Одинаковый состав целых элементов'}}[props.locale]));
 let browsingY=0;
 async function openComparison(){if(comparisonOpen.value||compared.value.length<2)return;browsingY=window.scrollY;comparisonOpen.value=true;await nextTick();backButton.value?.focus({preventScroll:true});backButton.value?.scrollIntoView({block:'center'});}
 async function closeComparison(){if(!comparisonOpen.value)return;comparisonOpen.value=false;await nextTick();openButton.value?.focus({preventScroll:true});window.scrollTo(0,browsingY);}
@@ -196,7 +197,7 @@ defineExpose({invalidate,calculate,busy,paused,hasResults,comparedCount,noConnec
   </button>
  </div>
  <section v-if="compared.length>1" v-show="comparisonOpen" :aria-label="labels.comparison" data-testid="program-comparison" :class="{'comparison-open':comparisonOpen}">
- <button ref="backButton" data-testid="close-comparison" @click="closeComparison();emit('comparison',false)">{{comparisonLabels.back}}</button>
+ <button ref="backButton" class="result-icon" :aria-label="comparisonLabels.back" data-testid="close-comparison" @click="closeComparison();emit('comparison',false)"><ActionIcon name="back"/></button>
  <dl class="reference" data-testid="comparison-reference">
   <dt>{{view.current}}</dt><dd>{{entries.map(e=>e.code).join(' · ') || '—'}} · {{number(currentBv)}} BV</dd>
   <template v-if="difference"><dt>{{view.delta}}</dt><dd>{{difference}}</dd></template>
@@ -243,7 +244,7 @@ defineExpose({invalidate,calculate,busy,paused,hasResults,comparedCount,noConnec
  <div class="compare-bar" v-if="!comparisonOpen && results.length>1 && (matches.length||compared.length>1) && !showSolo">
  <span v-if="!compared.length">{{actionText.compare}}</span>
  <p v-if="compared.length===1" class="next-choice">{{nextChoice}}</p>
- <button v-if="compared.length>1" v-show="!comparisonOpen" ref="openButton" :class="{primary:!stale}" data-testid="open-comparison" @click="openComparison();emit('comparison',true)">{{comparisonLabels.open}} ({{compared.length}})</button>
+ <button v-if="compared.length>1" v-show="!comparisonOpen" ref="openButton" :class="{primary:!stale}" data-testid="open-comparison" @click="openComparison();emit('comparison',true)"><ActionIcon name="compare"/> {{labels.compare}} ({{compared.length}})</button>
  </div>
  <ResultList :key="filterKey" :split="splitElements" v-show="!comparisonOpen" :results="matches" :locale="locale" v-slot="{result,parts}">
   <label class="compare-toggle">
