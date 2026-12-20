@@ -4,6 +4,8 @@ import type {Locale} from './i18n';
 import {appText} from './app-text';
 
 const props=defineProps<{locale:Locale}>();
+const kinds=['ThreeTurn','Bracket','Rocker','Counter','Loop','Twizzle','Mohawk','Choctaw'] as const;
+type Step=typeof kinds[number];
 const copy={
  de:{
   start:'Startkante',length:'Schritte am Stück',side:'Wiederholung',same:'Gleiche Seite',alternate:'Seitenwechsel',
@@ -12,7 +14,7 @@ const copy={
   first:'Start',again:'Wiederholung',empty:'Wähle mindestens einen Schritt aus.',none:'Keine passende Folge. Ändere die Länge, die Pflichtschritte oder die Seite.',
   error:'Die Verbindung zum Dienst ist fehlgeschlagen. Versuche es erneut.',
   key:'L/R = links/rechts · F/B = vorwärts/rückwärts · O/I = außen/innen',
-  names:['Dreier','Gegendreier','Wende','Gegenwende','Schlinge','Twizzle','Mohawk','Choctaw']
+  names:{ThreeTurn:'Dreier',Bracket:'Gegendreier',Rocker:'Wende',Counter:'Gegenwende',Loop:'Schlinge',Twizzle:'Twizzle',Mohawk:'Mohawk',Choctaw:'Choctaw'} satisfies Record<Step,string>
  },
  en:{
   start:'Starting edge',length:'Length',side:'Repeat on',same:'Same side',alternate:'Alternate sides',
@@ -21,7 +23,7 @@ const copy={
   first:'Start',again:'Repeat',empty:'Select at least one step.',none:'No pattern fits. Change the length, required steps or side.',
   error:'Cannot reach the service. Try again.',
   key:'L/R = left/right · F/B = forward/backward · O/I = outside/inside',
-  names:['Three Turn','Bracket','Rocker','Counter','Loop','Twizzle','Mohawk','Choctaw']
+  names:{ThreeTurn:'Three Turn',Bracket:'Bracket',Rocker:'Rocker',Counter:'Counter',Loop:'Loop',Twizzle:'Twizzle',Mohawk:'Mohawk',Choctaw:'Choctaw'} satisfies Record<Step,string>
  },
  ru:{
   start:'Начальное ребро',length:'Число шагов',side:'Повтор',same:'Та же сторона',alternate:'Смена стороны',
@@ -30,15 +32,14 @@ const copy={
   first:'Старт',again:'Повтор',empty:'Выберите хотя бы один шаг.',none:'Нет подходящей связки. Измените длину, обязательные шаги или сторону.',
   error:'Нет связи с сервером. Повторите попытку.',
   key:'L/R = левая/правая · F/B = вперёд/назад · O/I = наружу/внутрь',
-  names:['Тройка','Скобка','Крюк','Выкрюк','Петля','Твизл','Моухок','Чоктау']
+  names:{ThreeTurn:'Тройка',Bracket:'Скобка',Rocker:'Крюк',Counter:'Выкрюк',Loop:'Петля',Twizzle:'Твизл',Mohawk:'Моухок',Choctaw:'Чоктау'} satisfies Record<Step,string>
  }
 };
 const t=computed(()=>copy[props.locale]);
-const kinds=['ThreeTurn','Bracket','Rocker','Counter','Loop','Twizzle','Mohawk','Choctaw'];
 const modes=ref(kinds.map(()=>'allowed'));
 const allowed=computed(()=>kinds.filter((_,i)=>modes.value[i]!=='off'));
 const start=ref('LFO'),length=ref(4),side=ref('alternate');
-type Pattern={steps:string[],states:string[],repeat:string[]};
+type Pattern={steps:Step[],states:string[],repeat:string[]};
 const pattern=ref<Pattern>(),busy=ref(false),problem=ref<'none'|'error'>();
 async function generate(animation?:Animation){
  if(busy.value)return;
@@ -96,7 +97,7 @@ function finish(e:PointerEvent){
     </div>
     <p>{{t.key}}</p>
     <div class="choices">
-     <label v-for="(kind,i) in kinds" :key="kind">{{t.names[i]}}
+     <label v-for="(kind,i) in kinds" :key="kind">{{t.names[kind]}}
       <select v-model="modes[i]" :class="modes[i]">
        <option value="off">{{t.off}}</option><option value="allowed">{{t.allowed}}</option><option value="required">{{t.required}}</option>
       </select>
@@ -112,7 +113,7 @@ function finish(e:PointerEvent){
      @pointerdown="begin" @pointermove="move" @pointerup="finish" @pointercancel="finish" @lostpointercapture="finish">
      <div class="row heading"><span>{{t.first}}</span><b>{{pattern.states[0]}}</b><b v-if="side==='alternate'">{{t.again}}<br>{{pattern.repeat[0]}}</b></div>
      <div v-for="(step,i) in pattern.steps" :key="i" class="row">
-      <span><small>{{i+1}}</small>{{t.names[kinds.indexOf(step)]}}</span>
+      <span><small>{{i+1}}</small>{{t.names[step]}}</span>
       <b>{{pattern.states[i+1]}}</b><b v-if="side==='alternate'">{{pattern.repeat[i+1]}}</b>
      </div>
     </article>

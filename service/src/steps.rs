@@ -57,7 +57,14 @@ pub(super) async fn generate(
         .position(|&s| s == settings.start)
         .ok_or_else(|| input_error(None, "invalidPattern", "start"))?;
     let delta = if settings.alternate { 0b110 } else { 0 };
-    let steps = compose(settings, delta)?;
+    let steps = compose(settings, delta).map_err(|error| match error {
+        PatternError::Invalid => input_error(None, "invalidPattern", "steps"),
+        PatternError::Impossible => input_error(None, "noPattern", "steps"),
+        PatternError::RandomUnavailable => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(json!({"code":"randomUnavailable"})),
+        ),
+    })?;
     Ok(Json(
         json!({"states":trace(start,&steps),"repeat":trace(start^delta,&steps),"steps":steps}),
     ))
@@ -71,7 +78,13 @@ fn unique(steps: &[Step]) -> bool {
             .all(|(i, s)| !steps[..i].contains(s))
 }
 
-fn compose(settings: Settings, delta: usize) -> Result<Vec<Step>, ApiError> {
+enum PatternError {
+    Invalid,
+    Impossible,
+    RandomUnavailable,
+}
+
+fn compose(settings: Settings, delta: usize) -> Result<Vec<Step>, PatternError> {
     let Settings {
         allowed,
         required: mut steps,
@@ -84,10 +97,11 @@ fn compose(settings: Settings, delta: usize) -> Result<Vec<Step>, ApiError> {
         || !unique(&steps)
         || !steps.iter().all(|s| allowed.contains(s))
     {
-        return Err(input_error(None, "invalidPattern", "steps"));
+        return Err(PatternError::Invalid);
     }
-    let impossible = || input_error(None, "noPattern", "steps");
-    let free = length.checked_sub(steps.len()).ok_or_else(impossible)?;
+    let free = length
+        .checked_sub(steps.len())
+        .ok_or(PatternError::Impossible)?;
     // XOR commutes. Reserve required steps once, then fill the remaining slots.
     let mut target = steps.iter().fold(delta, |state, s| state ^ s.mask());
     let mut reachable = vec![[false; 8]; free + 1];
@@ -98,17 +112,12 @@ fn compose(settings: Settings, delta: usize) -> Result<Vec<Step>, ApiError> {
         }
     }
     if !reachable[free][target] {
-        return Err(impossible());
+        return Err(PatternError::Impossible);
     }
     let index = |size: usize| {
         getrandom::u32()
             .map(|word| word as usize % size)
-            .map_err(|_| {
-                (
-                    StatusCode::INTERNAL_SERVER_ERROR,
-                    Json(json!({"code":"randomUnavailable"})),
-                )
-            })
+            .map_err(|_| PatternError::RandomUnavailable)
     };
     for n in (1..=free).rev() {
         let choices: Vec<_> = allowed

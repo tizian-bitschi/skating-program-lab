@@ -69,8 +69,9 @@ The [solver comparison](../solver-comparison.md) and [benchmarks](../senior-gran
 
 ## Screenshots
 
-These 37 images show the English application in Chrome 158.
-The desktop viewport was 1440 × 940 CSS pixels. The ability, full program and solo alternative images show the full page.
+These 39 images show the English application in Chrome.
+The desktop workspace and step generator use 1280 × 800 CSS pixels.
+The other desktop views use 1440 × 940 CSS pixels. The ability, full program and solo alternative images show the full page.
 The phone viewport was 390 × 844 CSS pixels.
 
 | Screen | What to check |
