@@ -67,6 +67,8 @@ A finding for the program as a whole does not mark a row.
 Check that the total returns to **5.70** and the construction complies.
 
 To check the selected profile, select **Rules and sources**. On a phone, open **More** first.
+Check the season, category, jumps, spins and sequences.
+Select **Open original source** to open the document in a separate tab.
 Compare the rule edition, table identifier and source locations with the event requirements.
 
 ![Bronze profile, technical announcement, scoring table and links to the original documents](images/sources.png)

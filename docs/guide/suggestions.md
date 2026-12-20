@@ -6,6 +6,27 @@ The calculation finds the highest credited base value (BV) for the selected cate
 All confirmed programs have this BV. The program number gives the order of delivery.
 It does not indicate difficulty, execution quality or a preference between programs.
 
+## Check the search settings
+
+Open **Suggestions**. Select **Rules and sources** to check the [category requirements](categories.md).
+Select **Change category** to go to the category list.
+Use the browser Back button to return to **Suggestions**.
+
+- **Ability** shows **All permitted elements** until you set a lower limit.
+  Select a named limit to go to its control.
+- Select **Same direction** to change the rotation preference.
+- **Exclusions** shows the number of excluded connections. Select a connection to find **Restore connection**.
+- If a list has more than two limits or exclusions, select the count to see all names.
+- With an empty program, select **Keep for suggestions 0** to open **My program**.
+  With entries, use the [check boxes](#check-the-required-entries) in **Suggestions**.
+
+For example, select **Adult Gold**. Set **Toe loop** to **Single**.
+Exclude `1Lz+1Lo`. The two solo jumps stay available.
+Add `1F+1Lo` to **My program**. Keep the connection for suggestions.
+Check the [settings and required connection](images/restrictions.png).
+A lower limit can remove a whole connection. Use **Undo ability change** to restore it.
+Changes do not start a calculation.
+
 ## Start a calculation
 
 1. Select the category. Check the summary in **Ability**.

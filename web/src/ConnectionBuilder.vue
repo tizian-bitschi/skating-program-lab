@@ -42,7 +42,11 @@ function openCode(text:string) {
   query.value='';
 }
 function closeBuilder(){ if(builder.value) builder.value.open=false; }
-defineExpose({openCode,closeBuilder});
+function connectionName(key:string){
+ const whole=known.value[key];
+ return whole?name(whole.parts):'';
+}
+defineExpose({openCode,closeBuilder,connectionName});
 watch([prefix,()=>props.context,()=>props.limits,()=>props.excludedConnections,()=>props.allowMixedDirections],load,{deep:true,immediate:true});
 </script>
 <template>

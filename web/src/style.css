@@ -122,7 +122,7 @@ td:nth-child(2){white-space:nowrap}
 .panel-navigation #panel-sources{margin-top:18px}
 main{width:100%;max-width:1170px;min-width:0;margin:0 auto;padding:24px clamp(20px,4vw,70px) 48px;overflow-wrap:anywhere}
 .workbar,.work-actions,.search-context{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.workbar,.search-context{justify-content:space-between}
+.workbar{justify-content:space-between}
 .workbar{margin-bottom:20px}
 .work-title{min-width:0}
 .work-title small,.work-title strong{display:block}
@@ -140,6 +140,9 @@ main{width:100%;max-width:1170px;min-width:0;margin:0 auto;padding:24px clamp(20
 .main-action{background:var(--accent);color:white;border-color:var(--accent)}
 .main-action:hover{background:#0e3c67}
 .ability-submit{position:sticky;bottom:0;background:white;border-top:1px solid var(--line);padding:12px 0}
+.search-context button{min-height:44px;text-align:left;overflow-wrap:anywhere;font-size:14px}
+.search-context>div{display:flex;flex-wrap:wrap;gap:4px;max-width:100%}
+.search-context summary{padding:10px 6px;min-height:44px;cursor:pointer}
 .search-context{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:14px}
 #area-program>.main-action{margin-top:8px}
 .app-toast{color:#145c4b;background:#e4f6ed;padding:10px 14px}
@@ -230,7 +233,7 @@ button:active{background:#c9e8e2}
 .page-heading h1{margin:0}
 #panel-training,[data-testid=open-training]{display:flex;align-items:center;gap:8px;min-height:44px}
 #panel-training svg{flex:none;margin:0}
-.text-action,.search-context button{border:none;background:none;padding:6px;font-size:14px}
+.text-action{border:none;background:none;padding:6px;font-size:14px}
 .work-title{flex:1}
 .work-title input{width:100%;max-width:330px;font-size:16px;background:white}
 .work-actions button[data-testid=save-version]{background:#fff}

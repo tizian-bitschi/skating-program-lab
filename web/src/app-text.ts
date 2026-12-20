@@ -1,7 +1,7 @@
 export const appText = {
  de: {
   steps:'Schrittegenerator',
-  library:'Bibliothek', program:'Aktuelle Kür', suggestions:'Vorschläge', ability:'Mein Können', exclusions:'Ausschlüsse',
+  library:'Bibliothek', program:'Aktuelle Kür', suggestions:'Vorschläge', ability:'Können', exclusions:'Ausschlüsse',
   training:'Trainingsblatt', practice:'Schritte üben', sources:'Regeln und Quellen', more:'Mehr', undo:'Rückgängig', redo:'Wiederholen', save:'Version speichern',
   unnamed:'Neue Kür', saved:'Version gesichert.', variant:'Variante in der Bibliothek gespeichert.', error:'Diese Version lässt sich nicht öffnen. Prüfe die Kategorie und die Verbindung zum Dienst.',
   start:'Wie möchtest du deine Kür planen?', direct:'Ich kenne meine Elemente', assisted:'Vorschläge für',

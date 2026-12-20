@@ -69,10 +69,14 @@ test('infeasibility without diagnostics offers review and keeps the requirements
   await expect(area).not.toContainText('spin-count');
   await area.getByRole('button',{name:'Review exclusions'}).click();
   await expect(page.locator('#area-exclusions')).toBeVisible();
-  await navigate(page,'suggestions');
+  await page.goBack();
+  await expect(area.getByRole('button',{name:'Review exclusions'})).toBeFocused();
   await expect(page.getByRole('region',{name:'Keep for suggestions'}).getByRole('checkbox',{checked:true})).toHaveCount(3);
   await area.getByRole('button',{name:'Review ability'}).click();
   await expect(page.getByTestId('ability-summary')).toBeVisible();
+  await page.goBack();
+  await expect(area.getByRole('button',{name:'Review ability'})).toBeFocused();
+  await expect(area).toContainText(impossible);
 });
 
 test('a rotation conflict identifies the required connection and permits correction', async ({ page }) => {

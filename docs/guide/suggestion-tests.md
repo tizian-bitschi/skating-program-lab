@@ -15,6 +15,14 @@ Browser tests use the local service unless the row describes a simulated respons
 | With two Flips and two Loops, the same-direction preference gives three compositions. Mixed directions permit five at the same maximum. Check the difference from Winter and the required entries after adoption. | [`Bronze mixed directions add two compositions at the same maximum`](../../web/tests/product-behavior.spec.ts) |
 | Results contain all expected whole-element compositions without duplicate deliveries. Each required occurrence keeps its identity. | [`every_finite_optimum_has_full_identity_provenance_and_replayable_deltas`](../../service/tests/search.rs) |
 
+## Search settings
+
+| Expected result | Test |
+| --- | --- |
+| Each control opens its destination. Back restores focus. | [`each search setting opens its control and Back restores the caller`](../../web/tests/restrictions.spec.ts) |
+| The six summaries agree with the [Adult announcement](../rules/isu-adult-2026-27.md) and [Senior Rule 612](../rules/isu-senior-2026-27.md). | [`six category summaries give the season and the jump, spin and sequence requirements`](../../web/tests/restrictions.spec.ts) |
+| The Gold example keeps the two solo jumps. The source opens at the correct address. The test intercepts the external request. | [`named limits and exact exclusions preserve required connections and undo`](../../web/tests/restrictions.spec.ts) |
+
 ## Conflict recovery
 
 | Expected result | Browser test |

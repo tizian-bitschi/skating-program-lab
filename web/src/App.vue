@@ -3,6 +3,7 @@ import ActionIcon from './ActionIcon.vue';
 import ProgramLibrary from './ProgramLibrary.vue';
 import TrainingSheet from './TrainingSheet.vue';
 import StepGenerator from './StepGenerator.vue';
+import {categorySummary} from './category-summary';
 import {appText} from './app-text';
 import {usePlanHistory} from './plan-history';
 import {restoreOccurrences} from './program-entries';
@@ -15,7 +16,7 @@ import ConnectionBuilder from './ConnectionBuilder.vue';
 import SearchRequirements from './SearchRequirements.vue';
 import PlanningSearch from './PlanningSearch.vue';
 import { type ProgramEntry,type Form,type Profile,type Repertoire,type Limit,emptyLimits,fetchJson } from './api';
-import { type Locale,type TextKey,browserLocale,formName,text } from './i18n';
+import { type Locale,type TextKey,browserLocale,formName,text,keepForSuggestions } from './i18n';
 import {parseWorkspace,serializeWorkspace,workspaceKey,workspaceText,type Workspace} from './workspace';
 const editor=ref<InstanceType<typeof ManualEditor>>(),entries=ref<ProgramEntry[]>([]),complete=ref(false),excludedConnections=ref<string[]>([]),allowMixedDirections=ref(false);
 const exclusionLabels=computed(()=>connectionText[locale.value]);
@@ -166,6 +167,7 @@ async function showPanel(panel:Panel,source:'menu'|'history'|'practice'='menu'){
  more.value=false;
  const returning=panel==='training'&&activePanel.value==='steps'&&practiceFromSheet;
  practiceFromSheet=source==='practice';
+ if(source==='menu'&&panel==='suggestions')settingCaller=undefined;
  const changed=panel!==activePanel.value;
  if(changed)readingPositions[activePanel.value]=window.scrollY;
  if(changed&&source!=='history')history.pushState({planningPanel:panel,comparison:panel==='suggestions'&&!!search.value?.comparisonOpen},'');
@@ -181,6 +183,26 @@ async function showPanel(panel:Panel,source:'menu'|'history'|'practice'='menu'){
  const target=button?.getClientRects().length ? button : document.getElementById('panel-more');
  target?.focus({preventScroll:true});
 }
+const exclusionsBuilder=ref<InstanceType<typeof ConnectionBuilder>>();
+let settingCaller:{button:HTMLElement;group:string}|undefined;
+async function reviewSetting(panel:'program'|'ability'|'exclusions'|'sources',event:Event,target?:'rotation'|Form|number){
+ settingCaller={button:event.currentTarget as HTMLElement,group:panel};
+ if(typeof target==='object'){
+  activeGroup.value=groups.find(([group])=>formGroups(group).some(part=>part.forms.includes(target)))![0];
+ }
+ await showPanel(panel);
+ if(target==='rotation')document.querySelector<HTMLDetailsElement>('.rotation-options')!.open=true;
+ const targets={
+  program:'#program',sources:'#area-sources h1',
+  exclusions:'#area-exclusions [data-restore], #area-exclusions .connection-builder>summary',
+  ability:target==='rotation'?'.rotation-preference input':'.group-selector [aria-pressed=true]'
+ };
+ const control=typeof target==='object'?document.getElementById('fader-'+target.id):
+  typeof target==='number'?document.querySelectorAll<HTMLElement>('#area-exclusions [data-restore]')[target]:
+  document.querySelector<HTMLElement>(targets[panel]);
+ control?.focus();
+ control?.scrollIntoView({block:'center'});
+}
 async function restorePanel(event:PopStateEvent){
  if(event.state?.picker||editor.value?.pickerOpen)return;
  const panel=savedPanel(event.state);
@@ -188,6 +210,12 @@ async function restorePanel(event:PopStateEvent){
  const list=search.value;
  if(panel!==activePanel.value)await showPanel(panel,'history');
  if(panel==='suggestions'&&list){
+  if(settingCaller){
+   const {button,group}=settingCaller;
+   const fallback=document.getElementById('review-'+group)??document.getElementById('suggestions');
+   (button.isConnected?button:fallback)?.focus();
+  }
+  settingCaller=undefined;
   if(event.state?.comparison && list.comparedCount>=2)await list.openComparison();
   else if(list.comparisonOpen)await list.closeComparison();
  }
@@ -225,6 +253,7 @@ async function adoptProgram(next:ProgramEntry[],position:number){
  document.querySelector<HTMLElement>('[data-testid=adoption-feedback]')?.focus({preventScroll:true});
 }
 const profile=computed(()=>profiles.value.find(p=>p.context.profile===selected.value));
+const rules=computed(()=>profile.value&&categorySummary(locale.value,profile.value.label));
 const groups=[['jump','jumps'],['spin','spins'],['other','other']] as const;
 function limit(form:Form):Limit|undefined {if(form.family==='jump')return limits.value.jumps[form.id];if(form.family==='spin')return limits.value.spins[form.id];if(form.family==='step')return limits.value.steps;const enabled=limits.value.unlevelledElements[form.id];return enabled===undefined?undefined:{enabled};}
 function setLimit(form:Form,value?:Limit){
@@ -340,11 +369,16 @@ function undoGroup(){
  for(const {form,previous} of groupUndo.value??[])setLimit(form,previous);
  groupUndo.value=undefined;
 }
-const abilitySummary=computed(()=>{
+const activeLimits=computed(()=>repertoire.value?.context.profile===selected.value
+ ? repertoire.value.forms.filter(form=>form.available&&faderValue(form)<faderStops(form).length) : []);
+const limitSummary=computed(()=>{
  if(pending.value||!repertoire.value)return t('loading');
- const count=repertoire.value.forms.filter(form=>form.available&&faderValue(form)<faderStops(form).length).length;
+ const count=activeLimits.value.length;
+ return count?`${t('limits')}: ${count}`:t('none');
+});
+const abilitySummary=computed(()=>{
  return [
-  count?`${t('limits')}: ${count}`:t('none'),
+  limitSummary.value,
   allowMixedDirections.value?panelLabels.value.both:panelLabels.value.same,
   excludedConnections.value.length?`${panelLabels.value.exclusions}: ${excludedConnections.value.length}`:''
  ].filter(Boolean).join(' · ');
@@ -531,7 +565,7 @@ watch([selected,limits],refresh,{deep:true});watch(locale,value=>{document.docum
    </fieldset>
   </section>
   <section id="area-program" class="planning-panel" tabindex="-1" v-show="activePanel==='program'" :aria-label="panelLabels.program">
-   <div class="page-heading"><h1 id="program">{{entries.length?panelLabels.program:ui.start}}</h1>
+   <div class="page-heading"><h1 id="program" tabindex="-1">{{entries.length?panelLabels.program:ui.start}}</h1>
    <button v-if="entries.length" data-testid="open-training" class="text-action" @click="showPanel('training')"><ActionIcon name="clipboard"/>{{ui.training}}</button></div>
    <div :class="{'plan-start':!entries.length}">
     <div>
@@ -599,26 +633,49 @@ watch([selected,limits],refresh,{deep:true});watch(locale,value=>{document.docum
     <label v-if="search" class="solo-opt"><input type="checkbox" data-testid="ability-solo" v-model="search.noConnections">{{stageText.solo}}</label><button class="main-action" data-testid="discover-programs" :disabled="loadingWorkspace||pending||!profile||search?.busy" @click="calculate">{{search?.noConnections?stageText.assistedSolo:panelLabels.calculate}}</button></div>
   </section>
   <section id="area-suggestions" class="planning-panel" tabindex="-1" v-show="activePanel==='suggestions'" :aria-label="panelLabels.suggestions">
-   <div class="page-heading"><h1 id="suggestions">{{search?.comparisonOpen?ui.compare:panelLabels.suggestions}}</h1>
-   <button v-if="search?.hasResults && !search.comparisonOpen" class="text-action" @click="showPanel('ability')">{{ui.ability}} ↗</button></div>
-   <div class="search-context" v-if="!search?.comparisonOpen && !search?.hasResults">
-    <span>{{abilitySummary}}</span>
-    <button data-testid="adjust-search" @click="showPanel('ability')">{{ui.adjust}}</button>
+   <div class="page-heading"><h1 id="suggestions" tabindex="-1">{{search?.comparisonOpen?ui.compare:panelLabels.suggestions}}</h1>
+   </div>
+   <div class="search-context" v-if="!search?.comparisonOpen">
+    <button @click="reviewSetting('sources',$event)">{{ui.sources}} <strong v-if="profile">{{profileName(profile)}}</strong></button>
+    <div>
+     <button id="review-ability" @click="reviewSetting('ability',$event)">{{ui.ability}} <strong v-if="activeLimits.length<=2">{{limitSummary}}</strong></button>
+     <component :is="activeLimits.length>2?'details':'div'" v-if="activeLimits.length">
+      <summary v-if="activeLimits.length>2">{{limitSummary}}</summary>
+      <button v-for="form in activeLimits" :key="form.id" @click="reviewSetting('ability',$event,form)">
+       {{formName(locale,form.id)}} {{faderValue(form)?faderText(form):t('off').toLowerCase()}}
+      </button>
+     </component>
+    </div>
+    <button @click="reviewSetting('ability',$event,'rotation')">{{allowMixedDirections?panelLabels.both:panelLabels.same}}</button>
+    <div>
+     <button id="review-exclusions" @click="reviewSetting('exclusions',$event)">{{ui.exclusions}} <strong>{{excludedConnections.length}}</strong></button>
+     <component :is="excludedConnections.length>2?'details':'div'" v-if="excludedConnections.length">
+      <summary v-if="excludedConnections.length>2">{{ui.exclusions}} ({{excludedConnections.length}})</summary>
+      <button v-for="(key,i) in excludedConnections" :key="key" @click="reviewSetting('exclusions',$event,i)">{{connectionCode(key)}} {{exclusionsBuilder?.connectionName(key)}}</button>
+     </component>
+    </div>
+    <button v-if="!entries.length" @click="reviewSetting('program',$event)">{{keepForSuggestions[locale]}} <strong>0</strong></button>
    </div>
    <SearchRequirements v-if="activePanel==='suggestions' && entries.length && !search?.comparisonOpen && editor"
     :conflicts="search?.conflicts ?? []" :entries="entries" :locale="locale" :released-ids="releasedIds" :entry-name="editor.entryName" :summary="keepSummary" @change="setRequired"/>
-   <PlanningSearch @review="showPanel" :active="activePanel==='suggestions'" :draft="complete ? undefined : editor?.assessment" :program-name="programName" :key="session" :repertoire="repertoire" @variant="saveVariant" :current-bv="editor?.assessment?.totalHundredths" @comparison="comparisonChanged" ref="search" :context="loadingWorkspace?undefined:profile?.context" :limits="limits" :entries="entries" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @adopt="adoptProgram" @exclude="excludeConnection" />
+   <PlanningSearch @review="reviewSetting" :active="activePanel==='suggestions'" :draft="complete ? undefined : editor?.assessment" :program-name="programName" :key="session" :repertoire="repertoire" @variant="saveVariant" :current-bv="editor?.assessment?.totalHundredths" @comparison="comparisonChanged" ref="search" :context="loadingWorkspace?undefined:profile?.context" :limits="limits" :entries="entries" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @adopt="adoptProgram" @exclude="excludeConnection" />
   </section>
   <section id="area-exclusions" class="planning-panel" tabindex="-1" v-show="activePanel==='exclusions'" :aria-label="panelLabels.exclusions">
    <h1>{{panelLabels.exclusions}}</h1>
-   <fieldset :disabled="loadingWorkspace" class="editor-guard"><ConnectionBuilder purpose="exclude" :context="profile?.context" :limits="limits" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @change="changeExclusions" /></fieldset>
+   <fieldset :disabled="loadingWorkspace" class="editor-guard"><ConnectionBuilder ref="exclusionsBuilder" purpose="exclude" :context="profile?.context" :limits="limits" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @change="changeExclusions" /></fieldset>
   </section>
   <section id="area-training" class="planning-panel" tabindex="-1" v-show="activePanel==='training'">
    <TrainingSheet @practice="showPanel('steps','practice')" v-if="profile&&entries.length" :name="programName" :category="profileName(profile)" :locale="locale" :entries="entries" :assessment="editor?.checkedPlan"/>
    <template v-else><h1>{{ui.training}}</h1><p>{{ui.emptyTraining}}</p><button @click="showPanel('program')">{{ui.program}}</button></template>
   </section>
   <section id="area-sources" class="planning-panel" tabindex="-1" v-show="activePanel==='sources'">
-   <h1>{{ui.sources}}</h1>
+   <h1 tabindex="-1">{{profile ? profileName(profile)+' · 2026/27' : ui.sources}}</h1>
+   <button class="text-action" @click="categoryControl?.focus()">{{ui.changeCategory}}</button>
+   <template v-if="rules">
+    <h2>{{t('jumps')}}</h2><p>{{rules[0]}}</p>
+    <h2>{{t('spins')}}</h2><p>{{rules[1]}}</p>
+    <h2>{{t('other')}}</h2><p>{{rules[2]}}</p>
+   </template>
    <details class="sources" open><summary>{{t('source')}}</summary><p v-if="profile">{{profile.context.profile}} · {{profile.context.ruleEdition}} · {{profile.context.scoringTable}}</p><ul><li v-for="source in profile?.sources" :key="source.document+source.location"><SourceReference :source="source" :locale="locale" /></li></ul></details>
   </section>
  </div>

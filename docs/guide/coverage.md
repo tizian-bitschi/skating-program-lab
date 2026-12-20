@@ -55,6 +55,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Pagination, selection, complete rows on a phone, common elements and differences | [Comparison](suggestions.md#compare-the-alternatives) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
 | Exclusion from results, outdated values and recalculation | [Update suggestions](suggestions.md#exclude-a-connection-and-calculate-again) | [Exclusion and recalculation](suggestion-tests.md#exclusion-and-recalculation) |
 | Adoption from a numbered summary in the list or comparison, required occurrences and undo after replacement | [Adoption](suggestions.md#use-a-program-and-undo-the-change) | [Adoption and undo](suggestion-tests.md#adoption-and-undo) |
+| Active limits, exclusions and category rules | [Check the search settings](suggestions.md#check-the-search-settings) | [Search settings](suggestion-tests.md#search-settings) |
 | Check required entries, release a repeated jump and review search diagnostics | [Check the required entries](suggestions.md#check-the-required-entries) and [recovery](suggestions.md#recover-from-a-problem) | [Conflict recovery](suggestion-tests.md#conflict-recovery) |
 | Release one required occurrence or a whole connection | [Release one occurrence](suggestions.md#release-one-occurrence) | [Release and undo](suggestion-tests.md#release-and-undo) |
 | Local save, reload, invalid data and recovery | [Workspace recovery](program.md#save-and-recover-a-workspace) | [Save and recover the workspace](program-tests.md#save-and-recover-the-workspace) |
@@ -85,7 +86,7 @@ The [solver comparison](../solver-comparison.md) and [benchmarks](../senior-gran
 These images show the English application in Chrome.
 The desktop workspace uses 1280 × 900 CSS pixels.
 Bronze program uses 1280 × 920 CSS pixels.
-Original sources and Duplicate spin use 1280 × 1024 CSS pixels.
+Original sources shows the full page at 1280 × 1174 pixels. Duplicate spin uses 1280 × 1024 CSS pixels.
 Edit mode and Category findings use 1280 × 1240 CSS pixels.
 The desktop step generator views use 1280 × 800 CSS pixels.
 Suggestions, Code filter, More filters, Comparison, Outdated results and Paused collection use 1280 × 940 CSS pixels.
@@ -125,7 +126,8 @@ The other phone views use a 390 × 844 CSS pixel viewport.
 | [Three toe loops](images/toe-repetition.png) | One repetition finding and **Replace** on each of the three rows. |
 | [Duplicate spin](images/error.png) | Find **Replace** on rows 2 and 4. |
 | [Category findings](images/findings.png) | Rule and source of a violation. |
-| [Original sources](images/sources.png) | Profile, edition and source locations. |
+| [Original sources](images/sources.png) | Bronze requirements, edition and source locations. |
+| [Search settings](images/restrictions.png) | Gold limits, an exclusion and a required connection. |
 | [Gold connection](images/connection.png) | Select **+** for the pair or select a third part. |
 | [Sequence exclusion](images/phone-exclusion.png) | Restore the sequence or undo the exclusion. |
 | [Solo settings](images/solo-config.png) | Allow only solo jumps in the results. |
