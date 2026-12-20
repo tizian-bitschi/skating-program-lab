@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype #198</title>
+<style>
+body{max-width:46rem;margin:auto;padding:1rem;font:1rem/1.5 system-ui;color:#162739}
+h1{font-size:1.55rem}h2{font-size:1.12rem}
+dl{background:#edf6f6;padding:1rem;display:grid;grid-template-columns:42% 58%}
+dt{font-weight:bold}dd{margin:0}dt,dd{padding:.35rem;overflow-wrap:anywhere}
+button{color:#05655d;border:1px solid;border-radius:.35rem;background:white;margin:3px;padding:.6rem;font:inherit;cursor:pointer}
+button[aria-pressed=true],#steps button:enabled{color:white;background:#05655d}
+button:disabled{opacity:.55;cursor:default}
+</style>
+<small>THROWAWAY PROTOTYPE · #198 · Simulation only</small>
+<h1>Can I release one toe loop and keep all three in my draft?</h1>
+<p>Adult Bronze permits two occurrences here. Each button changes one requirement. A calculation records the requested entries only.</p>
+<dl id="panel" aria-live="polite"></dl>
+<h2>Try any action</h2><section id="free"></section>
+<h2>Follow an example</h2><nav></nav>
+<p id="hint"></p><section id="steps"></section><p id="result" aria-live="polite"></p>
+<script>
+const initial = {"required":[true,true,true],"requests":[]}
+function change(state,action) {
+  const s = structuredClone(state)
+  switch(action) {
+    case 0: case 1: case 2: s.required[action]=!s.required[action]; break
+    case 3: if(s.required.filter(Boolean).length<=2) s.requests.push(s.required.flatMap((on,i)=>on?[i+1]:[]))
+  }
+  return s
+}
+function fields(s) {
+  return { ...Object.fromEntries(s.required.map((on,i)=>['Row '+(i+1)+' · 1T',on?'Required':'Optional'])),
+    'Required subset':s.required.every(Boolean)?'Three toe loops · release one':'Within the repetition limit',
+    'Search count':s.requests.length,'Rows required at last start':s.requests.length?(s.requests.at(-1).join(', ')||'None'):'No search' }
+}
+</script>
+<script>
+const actions = ["Toggle first requirement","Toggle second requirement","Toggle third requirement","Calculate"]
+const examples = [
+  [
+    "Release one",
+    "Watch the search count before and after Calculate.",
+    [
+      2,
+      3
+    ]
+  ],
+  [
+    "Choose another",
+    "Restore the third and release the first instead.",
+    [
+      2,
+      2,
+      0,
+      3
+    ]
+  ],
+  [
+    "Blocked",
+    "Try to calculate with all three required.",
+    [
+      3,
+      1,
+      3
+    ]
+  ]
+]
+const select = q => document.querySelector(q)
+let current, example, step
+function button(parent,label,click) {
+  const b = document.createElement('button')
+  b.textContent = label
+  b.onclick = click
+  select(parent).append(b)
+  return b
+}
+function render() {
+  const panel = select('#panel')
+  panel.replaceChildren()
+  for (const [label,value] of Object.entries(fields(current))) {
+    const title = document.createElement('dt'), data = document.createElement('dd')
+    title.textContent = label
+    data.textContent = value
+    panel.append(title,data)
+  }
+  document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',i===example))
+  select('#steps').replaceChildren()
+  const guide = examples[example]
+  select('#hint').textContent = guide ? guide[1] : 'Select an example to start again.'
+  select('#result').textContent = guide && step===guide[2].length ? 'Release changes only the chosen requirement. Calculate starts a separate search.' : ''
+  if(guide) guide[2].forEach((action,i)=>{
+    const b = button('#steps',(i+1)+'. '+actions[action],()=>{
+      current = change(current,action)
+      step++
+      render()
+      select('#steps button:enabled')?.focus()
+    })
+    b.disabled = step!==i
+  })
+}
+function reset(i) {
+  current=initial
+  example=i
+  step=0
+  render()
+}
+actions.forEach((label,i)=>button('#free',label,()=>{
+  example=-1
+  current=change(current,i)
+  render()
+}))
+button('#free','Reset',()=>reset(-1))
+examples.forEach(([label],i)=>button('nav',label,()=>reset(i)))
+reset(0)
+</script></html>
