@@ -52,6 +52,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Adoption from a numbered summary in the list or comparison, required occurrences and undo after replacement | [Adoption](suggestions.md#use-a-program-and-undo-the-change) | [Adoption and undo](suggestion-tests.md#adoption-and-undo) |
 | Release one required occurrence or a whole connection | [Release one occurrence](suggestions.md#release-one-occurrence) | [Release and undo](suggestion-tests.md#release-and-undo) |
 | Local save, reload, invalid data and recovery | [Workspace recovery](program.md#save-and-recover-a-workspace) | [Save and recover the workspace](program-tests.md#save-and-recover-the-workspace) |
+| Category, permitted elements and search objective on an empty plan | [Choose a task](README.md#choose-a-task) | [Workspace tests](program-tests.md#workspace-controls) |
 | Two starting points, group controls, limits and browser history | [Workspace](program.md) | [Workspace tests](program-tests.md#workspace-controls) |
 | Continuous entry, reading and editing, retention summary, guided corrections and draft check | [Editor](program.md#edit-the-plan) | [Editor tests](program-tests.md#workspace-controls) |
 | Differences by row, code filter, selection, comparison history, single warning and restart | [Compare programs](suggestions.md#compare-the-alternatives) | [Result tests](suggestion-tests.md#result-controls) |
@@ -85,8 +86,8 @@ Two images show the full page. Ability measures 1440 × 1500 pixels. Checked alt
 
 | Screen | What to check |
 | --- | --- |
-| [Desktop workspace](images/start.png) | Enter a program or set limits before a search. |
-| [Phone workspace](images/mobile.png) | Both tasks and four icons with labels. |
+| [Desktop workspace](images/start.png) | Enter a program or check the category and search objective. |
+| [Phone workspace](images/mobile.png) | Both tasks, the default settings the category control and four icons with labels. |
 | [More](images/menu.png) | Training, step generator, ability, exclusions and sources. |
 | [Step generator](images/steps.png) | Select an S pattern and four required steps. |
 | [Glides](images/glides.png) | Hold the same edge on each semicircle. Only the two Rockers have step numbers. |

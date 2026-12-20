@@ -75,6 +75,7 @@ function isPrimary(panel:Panel):panel is typeof primaryPanels[number]{
 const narrow=ref(matchMedia('(max-width:1099px)').matches);
 const activePanel=ref<Panel>('program'),search=ref<InstanceType<typeof PlanningSearch>>();
 const abilitySettings=ref<HTMLDetailsElement>();
+const categoryControl=ref<HTMLSelectElement>();
 const phoneLayout=matchMedia('(max-width:1099px)');
 const panelCopy={
  en:{
@@ -459,7 +460,7 @@ async function replaceWorkspace(){
  selected.value=profiles.value[0]?.context.profile??'';limits.value=emptyLimits();excludedConnections.value=[];allowMixedDirections.value=false;editor.value?.replaceEntries([],false);
  await nextTick();ready.value=true;timeline.reset();saveWorkspace();await focusAfterRecovery();
 }
-async function focusAfterRecovery(){await nextTick();if(storageState.value==='saved')document.querySelector<HTMLSelectElement>('.navbar select')?.focus();}
+async function focusAfterRecovery(){await nextTick();if(storageState.value==='saved')categoryControl.value?.focus();}
 async function retryWorkspace(){if(storageState.value==='save'){ready.value=true;saveWorkspace();}else await restoreWorkspace();await focusAfterRecovery();}
 async function initialize(){loadingWorkspace.value=true;failure.value=false;try{profiles.value=await fetchJson<Profile[]>('/api/v1/profiles');await restoreWorkspace();}catch{failure.value=true;}finally{loadingWorkspace.value=false;}}
 watch([selected,limits,entries,complete,excludedConnections,allowMixedDirections,locale],saveWorkspace,{deep:true});
@@ -472,7 +473,7 @@ watch([selected,limits],refresh,{deep:true});watch(locale,value=>{document.docum
  <header v-if="activePanel!=='steps'||!narrow" class="navbar">
   <strong><span>Skating Program Lab</span></strong>
   <label v-if="activePanel!=='steps'"><span>{{t('category')}} · 2026/27</span>
-   <select v-model="selected" :disabled="loadingWorkspace" :aria-label="t('category')">
+   <select ref="categoryControl" v-model="selected" :disabled="loadingWorkspace" :aria-label="t('category')">
     <option v-for="p in profiles" :key="p.context.profile" :value="p.context.profile">{{profileName(p)}}</option>
    </select>
   </label>
@@ -532,8 +533,12 @@ watch([selected,limits],refresh,{deep:true});watch(locale,value=>{document.docum
      <fieldset :disabled="loadingWorkspace" class="editor-guard"><ManualEditor :saved-message="storageState==='saved'?workspaceText[locale].saved:undefined" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" ref="editor" @change="onProgramChange" @assessed="applyAbilityAssessment" :context="profile?.context" :limits="limits" :repertoire="repertoire" :locale="locale" /></fieldset>
     </div>
     <div v-if="!entries.length">
-     <h2>{{ui.assisted}}</h2><p>{{ui.skills}}</p>
+     <h2>{{profile ? ui.assisted + ' ' + profileName(profile) : ui.suggestions}}</h2>
+     <button class="text-action" :disabled="loadingWorkspace" @click="categoryControl?.focus()">{{ui.changeCategory}}</button>
+     <p>{{ui.skills}}</p>
+     <p v-if="profile && !failure">{{abilitySummary}}</p>
      <button class="main-action" data-testid="start-ability" @click="showPanel('ability')">{{ui.adjust}}</button>
+     <small>{{ui.prediction}}</small>
     </div>
    </div>
    <template v-if="entries.length">

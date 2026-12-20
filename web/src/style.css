@@ -240,6 +240,8 @@ button:active{background:#c9e8e2}
 .plan-start>div:first-child{background:var(--ice)}
 .plan-start>div p{line-height:1.55}
 .plan-start button{min-height:48px;justify-content:center;text-align:center}
+.plan-start .text-action{align-self:flex-start;text-decoration:underline;padding-inline:0;margin-bottom:6px}
+.plan-start small{margin-top:12px;color:var(--muted);font-size:14px}
 .plan-start .program-tools .manual-search{background:var(--accent);border-color:var(--accent);color:white}
 .plan-start .main-action{background:#163e60;border-color:#163e60}
 .app-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:8;width:max-content;max-width:90vw;padding:12px 18px;font-weight:600;background:#103d37;color:white;border-radius:8px;pointer-events:none;margin:0}
@@ -291,7 +293,7 @@ button:active{background:#c9e8e2}
  .navbar label{display:block;min-width:0}
  .navbar label:first-of-type{flex:1}
  .navbar label span,.navbar strong span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
- .navbar select{font-size:15px;min-height:42px;width:100%;padding:5px 6px}
+ .navbar select{font-size:15px;min-height:44px;width:100%;padding:5px 6px}
  .panel-navigation{background:#fff;padding-inline:5px}
  .panel-navigation button{padding:4px 2px;font-size:13px;min-height:52px;color:var(--muted)}
  .panel-navigation #panel-ability{margin:0}
