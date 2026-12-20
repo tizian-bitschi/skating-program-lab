@@ -98,7 +98,7 @@ When you close this view, check which entries the search must keep below the lis
 
 | Control | Effect |
 | --- | --- |
-| **Add an element** | Search by part of a translated name or code. Clear the query to see all available individual choices. Press Escape to close without a new entry. |
+| **Add an element** | Search by part of a translated name or code. Select **Reset filters** to see all available individual choices. Press Escape to close without a new entry. |
 | **↑** or **↓** | Move one occurrence by one place. Its required status moves with it. Check the credited values again after a move. |
 | Trash can (**Remove**) | Remove this row. The same element can appear in a later calculation. |
 | [**Allow replacement** in **Suggestions**](suggestions.md#release-one-occurrence) | Clear the check mark for this occurrence. **Undo release** selects the box again. |
