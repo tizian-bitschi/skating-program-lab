@@ -39,6 +39,7 @@ const counts=computed(()=>{
 });
 </script>
 <template>
+<div class="program-choice">
 <details data-testid="result-details">
  <summary>
   <strong>{{labels.program}} {{position}}</strong> <span class="kind">{{description}}</span>
@@ -57,13 +58,14 @@ const counts=computed(()=>{
  </li>
 </ol>
 <p v-if="replaceable && !stale">{{replace}} {{replaceable}}</p>
-<button :data-testid="comparison?'adopt-comparison':'adopt-result'" aria-describedby="adoption-hint" :disabled="stale" @click="emit('adopt')">{{adoptLabel}}</button>
 <button :data-testid="comparison?'save-comparison-variant':'save-result-variant'" :disabled="stale" @click="emit('variant')">{{saveLabel}}</button>
 </details>
+<button class="adopt" :data-testid="comparison?'adopt-comparison':'adopt-result'" aria-describedby="adoption-hint" :disabled="stale" @click="emit('adopt')">{{adoptLabel.replace('{number}',String(position))}}</button>
+</div>
 </template>
 
 <style scoped>
-details{flex:1;min-width:0;overflow-wrap:anywhere}
+.program-choice{flex:1;min-width:0;overflow-wrap:anywhere}
 details[open]{padding-bottom:14px}
 summary{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 12px;min-height:56px;padding:12px 10px 12px 0;list-style:none}
 summary::-webkit-details-marker{display:none}
@@ -83,12 +85,12 @@ p{color:var(--muted);font-size:.875rem}
 .suggestion-elements .variable code{text-decoration:underline;text-underline-offset:3px}
 .suggestion-elements button{padding:0 10px;margin:0;min-height:36px;width:fit-content;font-size:13px;color:var(--muted);background:var(--surface)}
 .suggestion-elements button:after{content:attr(data-icon) ' ' attr(data-short)}
-details>button{margin:3px 6px 3px 0;font-size:14px}
-details>button:first-of-type:not(:disabled){background:var(--accent);color:white;border-color:var(--accent)}
+.adopt,details>button{margin:3px 0 8px;min-height:44px;max-width:100%;font-size:14px}
+.adopt:not(:disabled){background:var(--accent);color:white;border-color:var(--accent)}
 @media(max-width:600px){
  summary{column-gap:5px;font-size:14px}
  .kind{font-size:12px;text-align:right}
  .codes{font-size:14px}
- details>button{width:100%}
+ .adopt,details>button{width:100%}
 }
 </style>

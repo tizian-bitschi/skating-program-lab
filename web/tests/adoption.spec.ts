@@ -14,6 +14,8 @@ async function silver(page:Page){
  await configureSilver(page);
 }
 
+test.describe('Outdated programs',()=>{
+ test.use({hasTouch:true,viewport:{width:360,height:800}});
 test('releasing and adding requirements invalidates adoption and submits the new occurrences',async({page})=>{
  test.setTimeout(90000);await silver(page);await entryAction(page,'specify-elements').click();
  await add(page,'1Lo');await add(page,'1Lo');
@@ -27,6 +29,15 @@ test('releasing and adding requirements invalidates adoption and submits the new
  await add(page,'1T');const changed=await program(page),required=changed.filter(e=>e.required);
  await navigate(page,'suggestions');await expect(page.getByTestId('search-stale')).toBeVisible();
  for(const button of await page.getByTestId('adopt-result').all())await expect(button).toBeDisabled();
+ const stale=page.getByTestId('adopt-result').first();
+ await stale.evaluate(el=>el.scrollIntoView({block:'center'}));
+ await stale.focus();
+ await expect(stale).not.toBeFocused();
+ await page.keyboard.press('Enter');
+ const box=(await stale.boundingBox())!;
+ await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+ await expect(page.getByTestId('search-stale')).toBeVisible();
+ expect(await program(page)).toEqual(changed);
  expect(creates).toBe(1);
  const submitted=page.waitForRequest(request=>new URL(request.url()).pathname==='/api/v1/searches'&&request.method()==='POST');
  await page.getByTestId('calculate').click();const input=(await submitted).postDataJSON();
@@ -35,6 +46,8 @@ test('releasing and adding requirements invalidates adoption and submits the new
  const adopted=await program(page);for(const occurrence of required)expect(adopted).toContainEqual(occurrence);
  expect(adopted.some(e=>e.id===original[0]!.id)).toBe(false);
  await page.getByTestId('undo-adoption').click();expect(await program(page)).toEqual(changed);expect(creates).toBe(2);
+});
+
 });
 
 for(const edit of ['remove','reorder','complete','ability','category','exclusion','rotation'] as const){
@@ -63,16 +76,25 @@ for(const edit of ['remove','reorder','complete','ability','category','exclusion
 }
 
 test.describe('localized phone touch and keyboard adoption',()=>{
- test.use({hasTouch:true,viewport:{width:390,height:844}});
+ test.use({hasTouch:true});
+ for(const [width,height] of [[360,800],[390,844]] as const)
  for(const [locale,adopt,undo,restored,assessed] of [
-  ['en','Use this program','Undo adoption','Previous program restored.','Construction complies'],
-  ['de','Dieses Programm übernehmen','Übernahme rückgängig machen','Vorheriges Programm wiederhergestellt.','Kür erfüllt'],
-  ['ru','Использовать эту программу','Отменить принятие','Предыдущая программа восстановлена.','Построение соответствует']
+  ['en','Adopt program 1','Undo adoption','Previous program restored.','Construction complies'],
+  ['de','Programm 1 übernehmen','Übernahme rückgängig machen','Vorheriges Programm wiederhergestellt.','Kür erfüllt'],
+  ['ru','Принять программу 1','Отменить принятие','Предыдущая программа восстановлена.','Построение соответствует']
  ]){
-  test(`${locale} labels, touch targets and keyboard focus`,async({page},info)=>{
-   test.setTimeout(60000);await silver(page);await page.getByLabel('Language').selectOption(locale!);
+  test(`${locale} labels, touch targets and keyboard focus at ${width}px`,async({page},info)=>{
+   test.setTimeout(60000);await page.setViewportSize({width,height});await silver(page);await page.getByLabel('Language').selectOption(locale!);
    await entryAction(page,'discover-programs').tap();const action=page.getByTestId('adopt-result').first();
-   await showResult(page);await expect(action).toBeEnabled({timeout:30000});await expect(action).toHaveAccessibleName(adopt!);
+   await expect(action).toBeEnabled({timeout:30000});await expect(action).toBeVisible();await expect(action).toHaveText(adopt!);await expect(action).toHaveAccessibleName(adopt!);
+   const details=page.getByTestId('result-details').first();
+   const summary=details.locator('summary');
+   const bounds=(await summary.boundingBox())!;
+   await summary.tap({position:{x:bounds.width-14,y:bounds.height/2}});
+   await expect(details).toHaveJSProperty('open',true);
+   await expect(page.getByTestId('program-entry')).toHaveCount(0);
+   await summary.tap();
+   await expect(details).toHaveJSProperty('open',false);
    const box=(await action.boundingBox())!;expect(box.height).toBeGreaterThanOrEqual(44);expect(box.width).toBeGreaterThanOrEqual(44);
    await action.tap();const restore=page.getByRole('button',{name:undo!,exact:true});await expect(restore).toBeVisible();
    await expect(page.getByTestId('assessment')).toContainText(assessed!);
@@ -101,7 +123,7 @@ for(const width of [1280,390,320]){
   await page.screenshot({path:info.outputPath('original.png')});
   await entryAction(page,'complete-program').click();
   await expect(page.getByTestId('adopt-result').nth(1)).toBeEnabled({timeout:30000});
-  await showResult(page);await page.getByTestId('adopt-result').first().focus();await page.keyboard.press('Enter');
+  await page.getByTestId('adopt-result').first().focus();await page.keyboard.press('Enter');
   const a=await program(page);for(const occurrence of required)expect(a).toContainEqual(occurrence);
   expect(a.filter(e=>e.required)).toEqual(required);expect(a).not.toContainEqual(original[2]);
   await expect(page.getByTestId('assessment')).toContainText('Construction complies');
@@ -128,3 +150,35 @@ for(const width of [1280,390,320]){
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  });
 }
+
+test.describe('Bronze summary adoption',()=>{
+ test.use({hasTouch:true,viewport:{width:360,height:800}});
+ test('undo and reload recover two required toe loops and one optional toe loop',async({page})=>{
+  test.setTimeout(60000);
+  await page.goto('/');
+  await page.getByLabel('Language').selectOption('en');
+  await page.getByLabel('Category').selectOption({label:'Adult Bronze'});
+  for(let i=0;i<3;i++)await add(page,'1T');
+  await editProgram(page);
+  await page.getByTestId('program-entry').last().getByRole('checkbox').uncheck();
+  const draft=await program(page);
+  expect(draft.map(e=>e.required)).toEqual([true,true,false]);
+  const search=page.waitForRequest(r=>r.url().endsWith('/api/v1/searches')&&r.method()==='POST');
+  await entryAction(page,'complete-program').click();
+  expect((await search).postDataJSON().requiredElements.map((e:{id:string})=>e.id)).toEqual(draft.slice(0,2).map(e=>e.id));
+  const adopt=page.getByRole('button',{name:'Adopt program 1',exact:true});
+  await expect(adopt).toBeVisible({timeout:30000});
+  await adopt.tap();
+  await expect(page.getByTestId('assessment')).toContainText('Construction complies');
+  const adopted=await program(page);
+  expect(adopted.filter(e=>e.required)).toEqual(draft.slice(0,2));
+  expect(adopted.some(e=>!e.required)).toBe(true);
+  expect(adopted.map(e=>e.id)).not.toContain(draft[2]!.id);
+  await page.getByRole('button',{name:'Undo adoption',exact:true}).tap();
+  await expect(page.getByTestId('assessment')).toContainText('Draft');
+  expect(await program(page)).toEqual(draft);
+  await page.reload();
+  await expect(page.getByTestId('assessment')).toContainText('Draft');
+  expect(await program(page)).toEqual(draft);
+ });
+});

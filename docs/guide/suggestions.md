@@ -157,16 +157,23 @@ To keep a proposal without changing the open program, expand it and select **Sav
 The saved name includes the suggestion number or the solo jump label. Open [**Library**](program-library.md#make-a-copy) to see the copy.
 
 Expand **Adoption and exclusions** for the effects of these actions.
-Check **Replaces** for the codes of interchangeable entries.
+To see the codes of interchangeable entries, expand a program and read **Replaces**.
+The arrow opens or closes the details. It does not change your program.
+During a pause, you can still adopt a confirmed program.
+If the results are outdated, select **Update suggestions** first.
 See the [adopted program](images/adoption.png).
 
-1. Expand a current program in the list or comparison. Select **Use this program**.
-2. In **My program**, check the order and the new assessment.
-3. To restore the previous program, select **Undo adoption** before the next edit.
+1. In the list or comparison, find the program number.
+2. Select the numbered button below the summary. For example, select **Adopt program 1** for **Program 1**.
+3. In **My program**, check the order and the new assessment.
+4. To restore the previous program, select **Undo adoption** above the entries before the next edit.
 
 The editor shows the selected program number. It replaces all interchangeable entries. Required occurrences keep their identity and required status.
 The new entries are interchangeable. The editor marks the program as fully described and assesses it again.
 The usual automatic save applies to adoption and undo.
+For example, start with three `1T` entries. Clear **Keep for suggestions** for the third entry.
+After adoption, select **Undo adoption**. The first two entries are still required. The third is interchangeable.
+After a successful save, reload the page to see these three entries again.
 
 Undo restores the previous entries, their order, their required status and the previous completeness setting.
 If you adopt A and then B, undo restores A. Only one undo is available.

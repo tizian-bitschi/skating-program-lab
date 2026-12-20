@@ -102,7 +102,12 @@ test('a compared program preserves element values and requirements through adopt
   const comparison = page.getByTestId('program-comparison').locator('[data-result-id]').filter({has:page.getByText('1F+1Lo',{exact:true})});
   await comparison.locator('summary').click();
   await expect(comparison.locator('details code')).toHaveText(order);
+  await comparison.locator('summary').click();
+  await expect(comparison.locator('details')).toHaveJSProperty('open', false);
+  const assessment = page.waitForResponse(r => r.url().endsWith('/api/v1/program-assessments') &&
+    r.request().postDataJSON().submission === 'complete');
   await comparison.getByTestId('adopt-comparison').click();
+  expect(await (await assessment).json()).toMatchObject({construction:'compliant', totalHundredths:1030});
   await expect(page.getByTestId('program-entry').locator('code')).toHaveText(order);
   await expect(page.getByTestId('assessment')).toContainText('10.30');
   await page.getByLabel('Check as a complete program').uncheck();
