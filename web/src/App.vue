@@ -55,9 +55,12 @@ const locale=ref<Locale>(browserLocale());
 const t=(key:TextKey)=>text(locale.value,key);
 const profiles=ref<Profile[]>([]),selected=ref(''),repertoire=ref<Repertoire>(),limits=ref(emptyLimits());
 const pending=ref(false),failure=ref(false);let revision=0;
-const panels=['library','program','suggestions','training','steps','ability','exclusions','sources'] as const;
+const primaryPanels=['library','program','suggestions'] as const;
+const panels=[...primaryPanels,'training','steps','ability','exclusions','sources'] as const;
 type Panel=typeof panels[number];
-const primaryPanels:readonly Panel[]=['library','program','suggestions'];
+function isPrimary(panel:Panel):panel is typeof primaryPanels[number]{
+ return primaryPanels.some(id=>id===panel);
+}
 const narrow=ref(matchMedia('(max-width:1099px)').matches);
 const activePanel=ref<Panel>('program'),search=ref<InstanceType<typeof PlanningSearch>>();
 const abilitySettings=ref<HTMLDetailsElement>();
@@ -466,14 +469,14 @@ watch([selected,limits],refresh,{deep:true});watch(locale,value=>{document.docum
  </header>
  <div v-if="more" class="menu-shade" @click="more=false"></div>
  <nav class="panel-navigation" :aria-label="panelLabels.navigation">
-  <button v-for="panel in panels" :key="panel" :class="{'secondary-page':!primaryPanels.includes(panel)}"
-   v-show="!narrow||more||primaryPanels.includes(panel)" :id="'panel-'+panel" :data-testid="'panel-'+panel"
+  <button v-for="panel in panels" :key="panel" :class="{'secondary-page':!isPrimary(panel)}"
+   v-show="!narrow||more||isPrimary(panel)" :id="'panel-'+panel" :data-testid="'panel-'+panel"
    :aria-current="activePanel===panel?'page':undefined" :aria-controls="'area-'+panel" @click="showPanel(panel)">
-   <ActionIcon v-if="narrow&&(panel==='library'||panel==='program'||panel==='suggestions')" :name="panel"/>
+   <ActionIcon v-if="narrow&&isPrimary(panel)" :name="panel"/>
    <span>{{ui[panel]}}</span><small v-if="panel==='suggestions'&&search?.paused">{{panelLabels.paused}}</small>
   </button>
   <button v-if="narrow" id="panel-more" data-testid="panel-more" :aria-expanded="more"
-   :aria-current="!primaryPanels.includes(activePanel)?'true':undefined" @click="more=!more">
+   :aria-current="!isPrimary(activePanel)?'true':undefined" @click="more=!more">
    <ActionIcon name="more"/>{{ui.more}}
   </button>
  </nav>

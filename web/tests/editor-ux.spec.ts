@@ -11,7 +11,12 @@ test('pasting a combination uses the connection service and Back closes only the
   const search=page.getByTestId('element-query');
   await search.fill('1lz + 1lo');
   await expect(page.getByTestId('repertoire')).toBeHidden();
-  await page.getByRole('button',{name:'Add connection 1Lz+1Lo',exact:true}).click();
+  const add=page.getByRole('button',{name:'Add connection 1Lz+1Lo',exact:true});
+  await expect(add).toHaveText('');
+  await expect(page.getByRole('dialog').getByText('1Lz+1Lo',{exact:true})).toBeVisible();
+  await add.hover();
+  await expect(page.getByRole('tooltip',{name:'Add connection 1Lz+1Lo'})).toBeVisible();
+  await add.locator('svg').click();
   await expect(search).toHaveValue('');
   await page.getByLabel('Element type').selectOption('spin');
   await search.fill('Lutz');

@@ -106,7 +106,7 @@ The phone viewport was 390 × 844 CSS pixels.
 | [Duplicate spin](images/error.png) | Find the affected row. |
 | [Category findings](images/findings.png) | Rule and source of a violation. |
 | [Original sources](images/sources.png) | Profile, edition and source locations. |
-| [Gold connection](images/connection.png) | Finish the pair or select a third part. |
+| [Gold connection](images/connection.png) | Select **+** for the pair or select a third part. |
 | [Sequence exclusion](images/phone-exclusion.png) | Restore the sequence or undo the exclusion. |
 | [Solo settings](images/solo-config.png) | Allow only solo jumps in the results. |
 | [Checked alternative](images/solo.png) | The checked layout can have a lower BV. |

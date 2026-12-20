@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AddChoice from './AddChoice.vue';
 import ActionIcon from './ActionIcon.vue';
 import SourceReference from './SourceReference.vue';
 import {computed,ref,watch,nextTick,onMounted,onUnmounted} from 'vue';
@@ -358,10 +359,7 @@ defineExpose({checkedPlan,assessment,openPicker,closePicker,pickerOpen,replaceEn
 <p role="status" v-if="!connecting && repertoire && !matches.length">{{tools.empty}}</p>
 <ul v-show="!connecting" class="element-choices" data-testid="repertoire"><li v-for="e in matches" :key="e.key"><code>{{e.code}}</code><span>{{formName(locale,e.form)}}<small v-if="e.level!=null && (e.family==='spin'||e.family==='step')">{{levelLabel(e.level)}}</small></span><span>{{number(e.baseHundredths)}}</span>
  <button v-if="replacing" :data-testid="`add-${e.code}`" :aria-label="actions.swap+' '+e.code" @click="add(e)">{{actions.swap}}</button>
- <template v-else>
-  <button class="add-choice" :data-testid="`add-${e.code}`" :aria-label="labels.add+' '+e.code" @click="add(e)"><ActionIcon name="add"/></button>
-  <span role="tooltip">{{labels.add}} {{e.code}}</span>
- </template>
+ <AddChoice v-else :data-testid="`add-${e.code}`" :label="labels.add+' '+e.code" @click="add(e)"/>
 </li></ul>
 </dialog>
 <ol v-if="entries.length" id="planned-elements" class="program-list">
@@ -421,12 +419,6 @@ defineExpose({checkedPlan,assessment,openPicker,closePicker,pickerOpen,replaceEn
 .picker-tools select {max-width:100%}
 .element-choices li {border-top:1px solid var(--line);overflow-wrap:anywhere}
 .element-choices li code {flex:0 0 5.5em}
-.element-choices li {position:relative}
-.element-choices li button {min-height:44px}
-.element-choices li .add-choice {display:grid;place-items:center;min-width:44px;padding:0}
-.add-choice:focus-visible {outline-offset:-3px}
-.add-choice + [role=tooltip] {display:none;position:absolute;right:52px;padding:5px 8px;border-radius:4px;background:#122c3e;color:white;pointer-events:none}
-.add-choice:is(:hover,:focus-visible) + [role=tooltip] {display:block}
 .program-tools .manual-search span {min-width:0;flex:0 1 auto}
 .program-tools .manual-search svg {flex:none}
 .program-tools {display:flex;align-items:center;gap:12px;flex-wrap:wrap}

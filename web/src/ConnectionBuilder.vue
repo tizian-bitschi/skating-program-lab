@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AddChoice from './AddChoice.vue';
 import {computed,nextTick,ref,watch} from 'vue';
 import {type Context,type Limits,fetchJson} from './api';
 import {connectionText} from './connection-text';
@@ -58,12 +59,25 @@ watch([prefix,()=>props.context,()=>props.limits,()=>props.excludedConnections,(
  {{locale==='de'?'Diese Sprünge passen nicht zusammen. Ändere einen Sprung.':locale==='ru'?'Нет соединений. Измените прыжок.':'No matching connection. Change a jump.'}}
 </p>
 <p v-if="failed" role="alert">{{labels.failed}} <button @click="load">{{labels.retry}}</button></p>
-<div v-for="whole in options?.completions" :key="whole.key"><strong class="jump-kind">{{jumpKind(whole.directTransitionsAssumed)}}</strong><button :disabled="pending" @click="select(whole)">{{purpose==='exclude'?(whole.excluded?labels.restore:labels.exclude):replacementLabel??labels.add}} {{whole.code}}</button> <span>{{name(whole.parts)}}</span> <small v-if="whole.directTransitionsAssumed">{{labels.sequence}}</small></div>
+<div v-for="whole in options?.completions" :key="whole.key">
+ <strong class="jump-kind">{{jumpKind(whole.directTransitionsAssumed)}}</strong>
+ <div class="connection-choice">
+  <button v-if="purpose==='exclude'||replacementLabel" :disabled="pending" @click="select(whole)">
+   {{purpose==='exclude'?(whole.excluded?labels.restore:labels.exclude):replacementLabel}} {{whole.code}}
+  </button>
+  <span><code v-if="purpose!=='exclude'&&!replacementLabel">{{whole.code}}</code>{{name(whole.parts)}}</span>
+  <AddChoice v-if="purpose!=='exclude'&&!replacementLabel" :label="labels.add+' '+whole.code" :disabled="pending" @click="select(whole)"/>
+ </div>
+ <small v-if="whole.directTransitionsAssumed">{{labels.sequence}}</small>
+</div>
 </details></div>
 </template>
 
 
 <style scoped>
+.connection-choice {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.connection-choice code {display:block}
+.connection-choice span {flex:1 1 9em;overflow-wrap:anywhere}
 .jump-kind{display:block;margin-bottom:6px}
 .connection-options {margin:12px 0}
 .connection-builder label {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
