@@ -1,6 +1,93 @@
 import { openAbility, openPicker, navigate } from './picker';
 import { test, expect } from '@playwright/test';
 
+test('entry shows the selected category and current repertoire without starting a search', async ({page}) => {
+  const searches:string[] = [];
+  page.on('request', request => {
+    if (request.url().includes('/api/v1/searches')) searches.push(request.url());
+  });
+  await page.goto('/');
+  await page.getByLabel('Language').selectOption('de');
+  await expect(page.getByRole('heading', {name:'Vorschläge für Adult Bronze'})).toBeVisible();
+  const defaults = page.getByText('Alle erlaubten Elemente · Gleiche Drehrichtung', {exact:true}).filter({visible:true});
+  await expect(defaults).toBeVisible();
+  // The 2026/27 Adult jump table permits 1A in Silver but excludes it in Bronze.
+  const category = page.getByRole('combobox', {name:'Kategorie'});
+  const change = page.getByRole('button', {name:'Kategorie ändern'});
+  await change.press('Enter');
+  await expect(category).toBeFocused();
+  await category.selectOption({label:'Adult Silber'});
+  await page.getByRole('button', {name:'Können anpassen'}).press('Enter');
+  await expect(page.getByTestId('fader-A')).toBeEnabled();
+  await page.getByTestId('fader-A').press('Home');
+  await navigate(page,'program');
+  const restricted = page.getByText('Meine Grenzen: 1 · Gleiche Drehrichtung', {exact:true}).filter({visible:true});
+  await expect(restricted).toBeVisible();
+  await category.selectOption({label:'Adult Bronze'});
+  await expect(page.getByTestId('fader-A')).toBeDisabled();
+  await expect(defaults).toBeVisible();
+  await category.selectOption({label:'Adult Silber'});
+  await expect(restricted).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', {name:'Vorschläge für Adult Silber'})).toBeVisible();
+  await expect(restricted).toBeVisible();
+  await page.getByTestId('start-ability').click();
+  await expect(page.getByTestId('fader-A')).toHaveValue('0');
+  await navigate(page,'program');
+  await page.getByRole('button',{name:'Element hinzufügen'}).press('Enter');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  expect(searches).toEqual([]);
+});
+
+test.describe('entry controls', () => {
+  test.use({hasTouch:true});
+  for (const [width,height] of [[320,740],[360,800],[390,844],[1280,800]]) {
+    test(`both entry paths explain the search at ${width}px`, async ({page},info) => {
+      await page.setViewportSize({width,height});
+      await page.goto('/');
+      for (const [locale, heading, manual, change, adjust, defaults, objective, disclaimer] of [
+        ['de','Vorschläge für Adult Bronze','Element hinzufügen','Kategorie ändern','Können anpassen','Alle erlaubten Elemente','höchsten angerechneten Basiswert','offizielle Wertung'],
+        ['ru','Варианты для Adult Бронза','Добавить элемент','Изменить категорию','Настроить навыки','Максимум категории','наибольшую зачтённую базовую стоимость','официальную оценку'],
+        ['en','Suggestions for Adult Bronze','Add an element','Change category','Adjust ability','All permitted elements','highest credited base value','official score']
+      ]) {
+        await page.getByLabel('Language').selectOption(locale);
+        await expect(page.getByRole('heading',{name:heading})).toBeVisible();
+        for (const text of [defaults,objective,disclaimer]) {
+          await expect(page.getByText(text).filter({visible:true})).toBeVisible();
+        }
+        await page.evaluate(()=>window.scrollTo(0,0));
+        if (locale==='en' && (width===390 || width===1280)) await page.screenshot({path:info.outputPath('entry.png')});
+        const bottom=width<1280 ? (await page.getByRole('navigation').boundingBox())!.y : height;
+        for (const name of [manual,change,adjust]) {
+          const button=page.getByRole('button',{name,exact:true});
+          await expect(button).toBeVisible();
+          const box=(await button.boundingBox())!;
+          expect(box.width).toBeGreaterThanOrEqual(44);
+          expect(box.height).toBeGreaterThanOrEqual(44);
+          expect(box.x).toBeGreaterThanOrEqual(0);
+          expect(box.x+box.width).toBeLessThanOrEqual(width);
+          expect(box.y+box.height).toBeLessThanOrEqual(bottom);
+          expect(await button.evaluate(el=>{
+            const bounds=el.getBoundingClientRect();
+            const range=document.createRange();
+            range.selectNodeContents(el);
+            return Array.from(range.getClientRects()).every(line=>line.left>=bounds.left && line.right<=bounds.right);
+          })).toBe(true);
+        }
+        await page.getByRole('button',{name:change}).tap();
+        await expect(page.getByRole('combobox').first()).toBeFocused();
+        await page.getByRole('button',{name:adjust}).tap();
+        await expect(page.getByTestId('fader-T')).toBeVisible();
+        await navigate(page,'program');
+        await page.getByRole('button',{name:manual}).tap();
+        await expect(page.getByRole('dialog')).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(page.getByRole('button',{name:manual})).toBeFocused();
+      }
+    });
+  }
+});
+
 test('phone history restores focus and reading position without restarting the search', async ({page}) => {
   const phone = {width: 390, height: 844};
   await page.setViewportSize(phone);

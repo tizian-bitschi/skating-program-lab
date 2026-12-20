@@ -120,6 +120,16 @@ A value of 0.00 is a known value.
 Select the category first. A category change keeps existing rows, personal settings and exclusions.
 The app checks the plan again. A choice from the previous category can now be invalid.
 
+Try this example with an empty plan and the default settings.
+
+1. Select **Adult Silver**.
+2. Under **Suggestions for Adult Silver**, select **Adjust ability**.
+3. Set **Axel** to **Off**.
+4. Return to **My program**. The summary shows **My limits: 1**.
+5. Select **Change category**.
+6. Select **Adult Bronze**. The summary shows **All permitted elements** because Bronze excludes the Axel.
+7. Select **Adult Silver** again. The Axel stays off after a reload.
+
 Select **Ability**. On a phone, select **More** first.
 Select one group at a time. For an empty plan, use **Disable all** to start with an empty group.
 Enable the forms that you can use. **Enable all** restores available forms with their stored limits.

@@ -23,8 +23,16 @@ See [local service settings](../c2-repertoire.md) for a different port.
 
 ## Choose a task
 
-Select the category. In **My program**, select **Add an element** to enter a plan in skating order.
-For suggestions, select **Adjust ability** and set your limits.
+Open **My program** with an empty plan. The second card shows the category for both tasks.
+For example, a new workspace shows **Suggestions for Adult Bronze**.
+Select **Change category** to move to the category list.
+
+- To enter a plan in skating order, select **Add an element**.
+- To prepare a search for the highest credited base value, select **Adjust ability**.
+  Set limits for the elements that you can do.
+
+The default settings permit all elements in the category and one rotation direction in each connection.
+The [summary](program.md#adjust-ability) changes with the category and your settings.
 The search starts only when you select **Find highest base value** or **Update suggestions**.
 See the [desktop](images/start.png) and [phone](images/mobile.png) examples.
 
