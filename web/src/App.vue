@@ -603,7 +603,9 @@ watch([selected,limits],refresh,{deep:true});watch(locale,value=>{document.docum
 
  <div class="workspace" :aria-busy="loadingWorkspace">
   <section id="area-steps" class="planning-panel" v-show="activePanel==='steps'" :aria-label="ui.steps">
-   <StepGenerator :locale="locale" :compact="narrow">
+   <StepGenerator :locale="locale" :compact="narrow" :active="activePanel==='steps'"
+    :program-id="library?.activeId??null" :program-name="library?.activeName||programName"
+    :can-save="ready&&!loadingWorkspace&&!library?.error" @first-version="library?.saveCurrent()">
     <label v-if="activePanel==='steps'&&narrow">{{t('language')}}
      <select v-model="locale" aria-label="Language"><option value="de">Deutsch</option><option value="en">English</option><option value="ru">Русский</option></select>
     </label>

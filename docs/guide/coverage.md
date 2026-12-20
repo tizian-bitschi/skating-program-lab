@@ -40,6 +40,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Full program order, last addition from this visit and search controls | [Correct the last addition](program.md#correct-the-last-addition) | [Program entry tests](program-tests.md#enter-and-assess-a-program) |
 | Phone icons, current page, addition and replacement of one occurrence | [Use the picker](program.md#check-a-bronze-program) | [Navigation and entry tests](program-tests.md#choose-a-profile-and-use-the-workspace) |
 | Step practice from the training sheet, return position, help and separate downloads | [Training sheet](program-library.md#take-the-plan-to-training) | [Step patterns](program-tests.md#step-patterns) |
+| One local training note per program, replacement, removal and recovery | [Keep a training note](steps.md#keep-a-training-note) | [Step patterns](program-tests.md#step-patterns) |
 | S patterns, free patterns, required steps, repeat sides and swipe | [Step generator](steps.md) | [Step patterns](program-tests.md#step-patterns) |
 | Phone practice, full tracing, pass selection and return from settings | [Practise on a phone](steps.md#practise-on-a-phone) | [Step patterns](program-tests.md#step-patterns) |
 | Full semicircles without a step, held edges and step count | [Glide on a lobe](steps.md#glide-on-a-lobe) | [Step patterns](program-tests.md#step-patterns) |
@@ -110,6 +111,8 @@ The other phone views use a 390 × 844 CSS pixel viewport.
 | [Phone settings](images/step-settings.png) | Edit the selection or return to the previous pattern. |
 | [Help](images/step-help.png) | Check the edge codes and close the dialog. |
 | [Practice card](images/pattern.png) | Read the steps from the bottom and select a pass below the tracing. |
+| [Training note](images/training-note.png) | Check the program name before you attach a pattern. |
+| [Saved note](images/note-saved.png) | Open, replace or remove the note for Winter. |
 | [Tracing only](images/steps-full.png) | Read all the step codes on the selected pass. |
 | [Long pattern](images/steps-long.png) | Check the complete list and the controls for a 16-step pass. |
 | [Step tracing](images/step-tracing.png) | Compare the Rocker point with the crossing tracks of the Choctaw. Select a pass and download the SVG. |

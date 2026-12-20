@@ -35,7 +35,29 @@ You finish at RBO. Select **Repeat** (on a phone, **2 · RBO**) for the same ste
 Swipe the card left or right, or select **Next pattern**, for another random draw.
 The same pattern can occur again. Select **Change settings** (**Settings** on a phone) to edit your selection.
 Select **Back to pattern** to discard your edits and return to the same pass.
-A reload clears the pattern and its settings.
+A reload clears the current card. You can open a saved training note again.
+
+## Keep a training note
+
+1. Generate a pattern. Select [**Training note**](images/training-note.png).
+2. If the draft has no saved version, select **Save version**.
+   The browser gives an unnamed program a name.
+3. Check the name of the saved program. For example, check for *Winter*.
+4. Select **Attach pattern**. Check the [message](images/note-saved.png). Select **Close**.
+
+To repeat the exercise, open *Winter* in the same browser profile at the same address.
+On the training sheet, select **Practise steps**. Select **Training note**, then **Open pattern**.
+The card shows the saved steps and edges without a new calculation.
+For **Alternate sides**, select **Repeat** for the second pass.
+
+Each saved program can have one local note. To change it, generate another pattern.
+Select **Training note**, then **Replace pattern**. Check the program name.
+Select **Confirm replacement** or **Cancel**. To delete the note, select **Remove note**.
+Help, pass selection and SVG downloads keep the note unchanged.
+
+If a write fails, the previous note and the current card stay available.
+Check the available storage and the active program. If the note is damaged, you can still open the program.
+Select **Remove note** to delete the damaged data.
 
 ## Practise on a phone
 

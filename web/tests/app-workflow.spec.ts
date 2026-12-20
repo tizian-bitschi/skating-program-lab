@@ -102,6 +102,11 @@ test('phone Back closes the catalog and then returns to the previous tool',async
 
 test.describe('training sheet',()=>{
  test.use({hasTouch:true});
+ const notes:Record<string,string[]>={
+  en:['Training note','Attach pattern','Replace pattern','Remove note','Cancel','Confirm replacement','Repeat'],
+  de:['Notiz','Folge hinzufügen','Folge ersetzen','Notiz entfernen','Abbrechen','Ersetzen bestätigen','Wiederholung'],
+  ru:['Заметка','Добавить связку','Заменить связку','Удалить заметку','Отмена','Подтвердить замену','Повтор']
+ };
  const labels={
   de:['Trainingsblatt','Schritte üben','Folge erzeugen','Hilfe','Schließen','SVG speichern','Text herunterladen','Drucken / PDF'],
   en:['Training sheet','Practise steps','Generate pattern','Help','Close','Download SVG','Download text','Print / PDF'],
@@ -116,6 +121,9 @@ test.describe('training sheet',()=>{
     await add(page,'1Lz');
     const longSheet=locale==='de'&&width===360;
     if(longSheet)for(let i=0;i<11;i++)await add(page,'1T');
+    const name='Winter'.repeat(16);
+    await page.getByLabel('Program name',{exact:true}).filter({visible:true}).fill(name);
+    await page.getByTestId('save-version').click();
     await page.getByLabel('Language').selectOption(locale);
     const open=page.getByTestId('open-training');
     await expect(open).toHaveAccessibleName(sheet);
@@ -143,6 +151,24 @@ test.describe('training sheet',()=>{
     else await page.keyboard.press('Enter');
     await button(generate).tap();
     await expect(button(svg)).toBeVisible();
+    const [note,attach,replace,remove,cancel,confirm,repeat]=notes[locale];
+    const saved=()=>page.evaluate(()=>({...localStorage}));
+    const before=await saved();
+    await checkText(button(note));
+    await checkTarget(button(note));
+    await button(note).tap();
+    const heading=page.getByRole('dialog').getByRole('heading');
+    await expect(heading).toContainText(name);
+    await checkText(heading);
+    await checkText(button(attach));
+    await checkTarget(button(attach));
+    expect(await saved()).toEqual(before);
+    await button(attach).tap();
+    const attached=await saved();
+    expect(attached).not.toEqual(before);
+    await button(close).tap();
+    await button(repeat).tap();
+    await Promise.all([page.waitForEvent('download'),button(svg).tap()]);
     if(width<1100){
      await checkTarget(button(help));
      await checkTarget(button(svg));
@@ -152,10 +178,68 @@ test.describe('training sheet',()=>{
      await button(close).press('Enter');
      await expect(button(help)).toBeFocused();
     }
+    expect(await saved()).toEqual(attached);
+    await button(note).press('Enter');
+    for(const control of [replace,remove]){
+     await checkText(button(control));
+     await checkTarget(button(control));
+    }
+    await button(replace).press('Enter');
+    await expect(button(cancel)).toBeFocused();
+    await checkText(button(confirm));
+    await checkTarget(button(confirm));
+    await page.keyboard.press('Enter');
+    await expect(button(replace)).toBeFocused();
+    expect(await saved()).toEqual(attached);
+    await button(close).press('Enter');
+    await expect(button(note)).toBeFocused();
     await page.goBack();
     await expect(button(practice)).toBeFocused();
     await expect.poll(()=>page.evaluate(()=>scrollY)).toBe(offset);
    });
   }
+ }
+});
+
+test('attach, replace and remove keep the search, requirements, versions and training export',async({page})=>{
+ await add(page,'1Lz');
+ await add(page,'SSp1');
+ await page.getByTestId('save-version').click();
+ await page.getByTestId('complete-program').click();
+ const first=page.getByTestId('result-details').first();
+ await expect(first).toBeVisible({timeout:30000});
+ const program=()=>page.evaluate(()=>[localStorage['skating-c2-workspace'],localStorage['skating-c2-library']]);
+ const before=await program();
+ const button=(name:string)=>page.getByRole('button',{name,exact:true});
+ async function exportPlan(){
+  await navigate(page,'training');
+  await expect(page.locator('.sheet code')).toHaveText(['1Lz','SSp1']);
+  await expect(page.locator('.sheet .total')).toContainText('2.20');
+  const [file]=await Promise.all([page.waitForEvent('download'),button('Download text').click()]);
+  return readFile(await file.path(),'utf8');
+ }
+ const text=await exportPlan();
+ for(const action of ['Attach pattern','Replace pattern','Remove note']){
+  await button('Practise steps').click();
+  if(action==='Replace pattern'){
+   await button('Change settings').click();
+   await page.getByLabel('Starting edge').selectOption('RFI');
+  }
+  if(action!=='Remove note')await button('Generate pattern').click();
+  await button('Training note').click();
+  await button(action).click();
+  if(action==='Replace pattern'){
+   await button('Confirm replacement').click();
+   await expect(button('Replace pattern')).toBeFocused();
+   await button('Open pattern').click();
+   await expect(page.locator('#area-steps article')).toContainText('RFI');
+  }else await button('Close').click();
+  expect(await program()).toEqual(before);
+  expect(await exportPlan()).toBe(text);
+  await navigate(page,'suggestions');
+  await expect(first).toBeVisible();
+  await expect(page.getByRole('checkbox',{name:/^Keep for suggestions · 1 ·/})).toBeChecked();
+  await expect(page.getByRole('checkbox',{name:/^Keep for suggestions · 2 ·/})).toBeChecked();
+  await navigate(page,'training');
  }
 });

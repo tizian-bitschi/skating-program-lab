@@ -4,9 +4,12 @@ import {computed,ref,watch,watchEffect} from 'vue';
 import type {Locale} from './i18n';
 import {appText} from './app-text';
 import StepTracing from './StepTracing.vue';
+import TrainingNote from './TrainingNote.vue';
+import type {Exercise} from './training-note';
 import {glideBefore,kinds,type Step,type Pattern} from './step-tracing';
 
-const props=defineProps<{locale:Locale,compact:boolean}>();
+const props=defineProps<{locale:Locale,compact:boolean,active:boolean,programId:string|null,programName:string,canSave:boolean}>();
+defineEmits<{firstVersion:[]}>();
 const copy={
  de:{
   help:'Hilfe',close:'Schließen',settings:'Einstellungen',end:'Ende',zoom:'Nur Spurenbild',both:'Spur und Schritte',cancel:'Zur Folge',read:'Lies von unten nach oben. 1 und 2 wechseln zwischen den Durchgängen.',
@@ -73,6 +76,16 @@ const expanded=ref(false);
 const previous=ref<{
  pattern:Pattern,layout:'serpentine'|'free',start:string,length:number,side:string,modes:string[]
 }>();
+function restore({pattern:saved,modes:selection}:Exercise){
+ layout.value=saved.placements?'serpentine':'free';
+ start.value=saved.states[0];
+ length.value=saved.steps.length;
+ side.value=saved.states[0]===saved.repeat[0]?'same':'alternate';
+ modes.value=[...selection];
+ pattern.value=saved;
+ previous.value=problem.value=undefined;
+ repeat.value=expanded.value=false;
+}
 function edit(){
  if(!pattern.value)return;
  previous.value={pattern:pattern.value,layout:layout.value,start:start.value,length:length.value,side:side.value,modes:[...modes.value]};
@@ -186,7 +199,7 @@ function finish(e:PointerEvent){
   <button class="main-action" @click="help?.close()"><ActionIcon name="close"/>{{t.close}}</button>
  </dialog>
  <div class="practice" :aria-busy="busy">
-  <form v-if="!pattern" @submit.prevent="generate()" @change="problem=undefined">
+  <form v-if="!pattern" id="pattern-settings" @submit.prevent="generate()" @change="problem=undefined">
    <fieldset :disabled="busy">
     <div class="settings">
      <label>{{t.type}}<select v-model="layout"><option value="serpentine">{{t.serpentine}}</option><option value="free">{{t.free}}</option></select></label>
@@ -204,11 +217,6 @@ function finish(e:PointerEvent){
      </label>
     </div>
     <p v-if="!compact">{{allowed.length?t.hint:t.empty}}</p>
-    <div class="actions">
-     <button v-if="compact" type="button" class="short-help tool" :aria-label="t.help" @click="openHelp">?</button>
-     <button v-if="previous" type="button" @click="cancel">{{t.cancel}}</button>
-     <button class="main-action" :disabled="!allowed.length">{{t.create}}</button>
-    </div>
    </fieldset>
   </form>
   <div v-else class="deck">
@@ -267,11 +275,21 @@ function finish(e:PointerEvent){
    </div>
    </div>
    <p v-if="!compact" class="swipe">{{t.swipe}}</p>
-   <div class="actions">
+   <p v-if="!compact">{{t.note}} {{t.key}}</p>
+  </div>
+  <div class="actions">
+   <template v-if="pattern">
     <button :disabled="busy" :aria-label="t.edit" @click="edit">{{compact?t.settings:t.edit}}</button>
     <button class="main-action" :disabled="busy" @click="generate()">{{t.next}}</button>
-   </div>
-   <p v-if="!compact">{{t.note}} {{t.key}}</p>
+   </template>
+   <template v-else>
+    <button v-if="compact" type="button" class="short-help tool" :aria-label="t.help" @click="openHelp">?</button>
+    <button v-if="previous" type="button" :disabled="busy" @click="cancel">{{t.cancel}}</button>
+    <button form="pattern-settings" class="main-action" :disabled="busy||!allowed.length">{{t.create}}</button>
+   </template>
+   <TrainingNote v-if="active" :locale="locale" :program-id="programId" :program-name="programName"
+    :can-save="canSave" :busy="busy" :exercise="pattern?{pattern,modes}:undefined" :close="t.close"
+    @first-version="$emit('firstVersion')" @restore="restore"/>
   </div>
   <p v-if="problem&&(!compact||pattern)" role="alert">{{t[problem]}}</p>
  </div>
@@ -318,9 +336,9 @@ small{display:inline-block;width:2em;font-size:.8rem}
 .glide span{padding-left:calc(12px + 1.35rem);overflow-wrap:anywhere}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 @media(min-width:1100px){
- .deck .main-action{order:-1}
- .practice:has(.deck),.deck{height:100%}
- .deck{display:flex;flex-direction:column}
+ .practice:has(.deck) .main-action{order:-1}
+ .practice:has(.deck){height:100%;display:flex;flex-direction:column}
+ .deck{display:flex;flex-direction:column;min-height:0;flex:1}
  .stage{flex:1;min-height:0;display:grid;align-items:center}
  article{height:calc(var(--card) + 2px)}
  article svg,.passes-table{height:var(--card)}
@@ -331,7 +349,7 @@ small{display:inline-block;width:2em;font-size:.8rem}
 }
 @media(min-width:1100px) and (max-height:820px){
  .deck p{display:none}
- .deck .actions{margin-top:12px}
+ .actions{margin-top:12px}
  form p,[role=alert]{margin-block:6px;padding-block:6px}
  .choices{row-gap:3px}
  .choices label{padding-top:3px}
@@ -384,7 +402,7 @@ small{display:inline-block;width:2em;font-size:.8rem}
  .split .mobile-table{flex-wrap:wrap}
  .split .mobile-table>*{flex:0 0 calc(100% / var(--column-rows) - .1px);width:50%}
  .actions{flex-wrap:nowrap}
- .actions button{flex:1;min-width:0;padding:6px;font-size:clamp(14px,4vw,16px);line-height:1.15;min-height:48px}
+ .actions button{flex:1;min-width:0;padding:6px 2px;font-size:clamp(14px,4vw,16px);line-height:1.15;min-height:48px;overflow-wrap:anywhere}
  .actions .main-action{flex:1.15}
  .actions .short-help{display:none;flex:none}
  form,fieldset{display:flex;flex-direction:column;min-height:0;flex:1}

@@ -108,6 +108,10 @@ The focus returns to **Practise steps**.
 The exercise does not change your program, its assessment, your search results or your saved versions.
 **Download text** gives the program. **Download SVG** gives the tracing of the selected pass.
 
+You can [keep one training note](steps.md#keep-a-training-note) with a saved program.
+All versions use the same note. If you restore the program from the trash, you also recover the note.
+A copy starts without a note. Program exports do not include the note.
+
 The sheet shows the current program, including changes since the last version.
 If you checked a draft once, the sheet shows that result until you change the input.
 The text download message identifies the requested file. Check the downloads in your browser.

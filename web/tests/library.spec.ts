@@ -201,17 +201,21 @@ test('an invalid saved version blocks writes and leaves the working program inta
  await expect(page.getByTestId('program-entry')).toContainText('1Lz');
 });
 
-test('failed library writes preserve the last valid version',async({page})=>{
- await start(page);
- await save(page,'A');
- const original=await read(page);
+async function blockWrite(page:Page,key:string){
  await page.evaluate(key=>{
   const set=Storage.prototype.setItem;
   Storage.prototype.setItem=function(k,v){
    if(k===key)throw new DOMException('Full','QuotaExceededError');
    set.call(this,k,v);
   };
- },libraryKey);
+ },key);
+}
+
+test('failed library writes preserve the last valid version',async({page})=>{
+ await start(page);
+ await save(page,'A');
+ const original=await read(page);
+ await blockWrite(page,libraryKey);
  await page.getByTestId('library-variant').click();
  await expect(page.locator('.library [role=alert]')).toContainText('Save failed');
  await expect(page.getByText(/Draft saved on this device|^Saved$/)).not.toBeVisible();
@@ -384,3 +388,130 @@ for(const blocked of ['workspace','library']){
   expect(after.programs[0].versions.map(v=>v.workspace.entries.map(e=>e.code))).toEqual([['1T'],['1T','1S']]);
  });
 }
+
+test('a training note restores both passes from the sheet without generation',async({page})=>{
+ await start(page);
+ await add(page,'1Lz');
+ await navigate(page,'training');
+ const button=(name:string)=>page.getByRole('button',{name,exact:true});
+ await button('Practise steps').click();
+ await button('Generate pattern').click();
+ const card=page.locator('#area-steps article');
+ const original=await card.innerText();
+ await expect(button('Training note')).toBeVisible();
+ await button('Training note').click();
+ await page.getByRole('dialog').getByRole('button',{name:'Save version'}).click();
+ const library=await read(page);
+ await expect(page.getByRole('dialog')).toContainText(library.programs[0].name);
+ await button('Attach pattern').click();
+ await button('Close').click();
+ await page.goBack();
+ await expect(button('Practise steps')).toBeFocused();
+ await page.reload();
+ const requests:string[]=[];
+ page.on('request',req=>requests.push(req.url()));
+ await navigate(page,'training');
+ await button('Practise steps').click();
+ await button('Training note').click();
+ await button('Open pattern').click();
+ await expect(card).toHaveText(original,{useInnerText:true});
+ await button('Repeat').click();
+ await expect(button('Repeat')).toHaveAttribute('aria-pressed','true');
+ expect(requests.filter(url=>url.includes('step-patterns'))).toEqual([]);
+ expect(await read(page)).toEqual(library);
+});
+
+const action=(page:Page,name:string)=>page.getByRole('button',{name,exact:true});
+test('a failed first version keeps the training note dialog and original card',async({page})=>{
+ await start(page);
+ await add(page,'1Lz');
+ await navigate(page,'steps');
+ await action(page,'Generate pattern').click();
+ const card=page.locator('#area-steps article');
+ const original=await card.innerText();
+ await action(page,'Training note').click();
+ await blockWrite(page,libraryKey);
+ await action(page,'Save version').click();
+ await expect(page.getByRole('dialog').getByRole('alert')).toBeVisible();
+ await action(page,'Close').click();
+ await expect(card).toBeVisible();
+ expect(await card.innerText()).toBe(original);
+});
+
+async function attach(page:Page){
+ await start(page);
+ await add(page,'1Lz');
+ await save(page,'Winter');
+ await navigate(page,'steps');
+ await action(page,'Generate pattern').click();
+ await action(page,'Training note').click();
+ await action(page,'Attach pattern').click();
+ await action(page,'Close').click();
+ const key='skating-c2-note-v1:'+(await read(page)).activeId;
+ const stored=()=>page.evaluate(k=>localStorage.getItem(k)!,key);
+ return {key,stored};
+}
+
+test('failed replacement preserves the training note and visible exercise, damage spares the plan',async({page})=>{
+ const {key,stored}=await attach(page);
+ const original=await stored();
+ await action(page,'Change settings').click();
+ await page.getByLabel('Starting edge').selectOption('RFI');
+ await action(page,'Generate pattern').click();
+ const card=page.locator('#area-steps article');
+ const visible=await card.innerText();
+ expect(visible).toContain('RFI');
+ await blockWrite(page,key);
+ for(const name of ['Training note','Replace pattern','Confirm replacement'])await action(page,name).press('Enter');
+ await expect(page.getByRole('dialog')).toContainText('Cannot update');
+ expect(await stored()).toBe(original);
+ await action(page,'Close').click();
+ expect(await card.innerText()).toBe(visible);
+ const invalid=JSON.parse(original);
+ invalid.pattern.states[1]='?';
+ await page.evaluate(({key,invalid})=>localStorage[key]=JSON.stringify(invalid),{key,invalid});
+ await page.reload();
+ await navigate(page,'program');
+ await expect(page.getByTestId('program-entry')).toContainText('1Lz');
+ await navigate(page,'steps');
+ await action(page,'Training note').click();
+ await expect(page.getByRole('dialog')).toContainText('Cannot read this note');
+ await expect(action(page,'Open pattern')).toHaveCount(0);
+ await action(page,'Remove note').click();
+ expect(await stored()).toBeNull();
+});
+
+test('training note follows versions and trash recovery, a switch blocks stale confirmation',async({page,context})=>{
+ const {stored}=await attach(page);
+ const original=await stored();
+ await add(page,'SSp1');
+ await page.getByTestId('save-version').click();
+ await navigate(page,'library');
+ await page.getByTestId('library-variant').click();
+ const winter=page.getByTestId('library-program').filter({hasText:'Active'});
+ await winter.locator('summary').click();
+ await winter.getByTestId('library-delete').click();
+ await winter.getByTestId('library-confirm').click();
+ await page.locator('.library .trash summary').click();
+ await page.getByTestId('library-restore').click();
+ const restored=page.getByTestId('library-program').filter({has:page.getByRole('heading',{name:'Winter',exact:true})});
+ await restored.locator('summary').click();
+ await restored.getByTestId('library-version').last().click();
+ await expect(page.getByTestId('program-entry')).toHaveCount(1);
+ await navigate(page,'steps');
+ await action(page,'Training note').click();
+ await action(page,'Open pattern').click();
+ await action(page,'Training note').click();
+ await action(page,'Replace pattern').click();
+ const other=await context.newPage();
+ await other.goto('/');
+ await navigate(other,'library');
+ await other.getByTestId('library-program').filter({hasText:'Winter · Copy'}).getByTestId('library-open').click();
+ await expect(other.getByTestId('program-entry')).toHaveCount(2);
+ await navigate(other,'steps');
+ await expect(action(other,'Training note')).toHaveCount(0);
+ await expect(action(page,'Confirm replacement')).toBeDisabled();
+ expect(await stored()).toBe(original);
+ const copy='skating-c2-note-v1:'+(await read(other)).activeId;
+ expect(await other.evaluate(key=>localStorage.getItem(key),copy)).toBeNull();
+});
