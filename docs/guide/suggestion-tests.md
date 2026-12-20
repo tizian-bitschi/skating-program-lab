@@ -15,6 +15,17 @@ Browser tests use the local service unless the row describes a simulated respons
 | With two Flips and two Loops, the same-direction preference gives three compositions. Mixed directions permit five at the same maximum. Check the difference from Winter and the required entries after adoption. | [`Bronze mixed directions add two compositions at the same maximum`](../../web/tests/product-behavior.spec.ts) |
 | Results contain all expected whole-element compositions without duplicate deliveries. Each required occurrence keeps its identity. | [`every_finite_optimum_has_full_identity_provenance_and_replayable_deltas`](../../service/tests/search.rs) |
 
+## Conflict recovery
+
+| Expected result | Browser test |
+| --- | --- |
+| The [Adult rules](../rules/isu-adult-2026-27.md) count two solo toe loops and one in a connection as three. All search paths use the draft check. Release the connection to keep both solo jumps. | [`all search paths count the toe loop inside a required connection`](../../web/tests/ability.spec.ts) |
+| With an interchangeable Lutz, the affected positions are 1, 3 and 4. | [`the required subset counts three toe loops without the optional Lutz`](../../web/tests/adoption.spec.ts) |
+| The [Senior rules](../rules/isu-senior-2026-27.md) do not apply the Adult limit to three single toe loops. | [`Senior singles do not trigger the Adult repetition check`](../../web/tests/adoption.spec.ts) |
+| A delayed response for two jumps cannot remove the warning for three jumps. | [`a late subset check cannot clear a restored conflict`](../../web/tests/adoption.spec.ts) |
+| After a simulated connection failure, retry the check or start a calculation. | [`retry a failed subset check or start normal service validation`](../../web/tests/adoption.spec.ts) |
+| If the response gives no cause, check both links. The three requirements stay selected. | [`infeasibility without diagnostics offers review and keeps the requirements`](../../web/tests/suggestion-behavior.spec.ts) |
+
 ## Release and undo
 
 | Expected result | Browser test |
@@ -73,7 +84,7 @@ Browser tests use the local service unless the row describes a simulated respons
 
 | Expected result | Test |
 | --- | --- |
-| Three required Bronze spins give no solution and no maximum. Release two requirements to obtain a compliant program. | [`three required Bronze spins have no solution until the duplicate requirements are released`](../../web/tests/suggestion-behavior.spec.ts) |
+| The result lists the spin count and the repeated spin type with their rule IDs. Three required Bronze spins give no solution and no maximum. Release two requirements to obtain a compliant program. | [`three required Bronze spins have no solution until the duplicate requirements are released`](../../web/tests/suggestion-behavior.spec.ts) |
 | After a reload, all three languages identify the required connection and explain the rotation preference. Allow mixed directions to recover. | [`a rotation conflict identifies the required connection and permits correction`](../../web/tests/suggestion-behavior.spec.ts) |
 | The service distinguishes an invalid requirement from a proved absence of solutions. | [`invalid_inputs_keep_correlation_and_are_distinct_from_infeasibility`](../../service/tests/search.rs) |
 | Busy service, unsupported profile, unavailable service and verification failure have separate messages. Simulated failures preserve the plan. A real calculation then succeeds. | [`service errors explain why a new calculation is necessary and preserve the plan`](../../web/tests/suggestion-behavior.spec.ts) |

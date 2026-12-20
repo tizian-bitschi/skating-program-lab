@@ -606,8 +606,8 @@ watch([selected,limits],refresh,{deep:true});watch(locale,value=>{document.docum
     <button data-testid="adjust-search" @click="showPanel('ability')">{{ui.adjust}}</button>
    </div>
    <SearchRequirements v-if="activePanel==='suggestions' && entries.length && !search?.comparisonOpen && editor"
-    :entries="entries" :locale="locale" :released-ids="releasedIds" :entry-name="editor.entryName" :summary="keepSummary" @change="setRequired"/>
-   <PlanningSearch :program-name="programName" :key="session" :repertoire="repertoire" @variant="saveVariant" :current-bv="editor?.assessment?.totalHundredths" @comparison="comparisonChanged" ref="search" :context="loadingWorkspace?undefined:profile?.context" :limits="limits" :entries="entries" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @adopt="adoptProgram" @exclude="excludeConnection" />
+    :conflicts="search?.conflicts ?? []" :entries="entries" :locale="locale" :released-ids="releasedIds" :entry-name="editor.entryName" :summary="keepSummary" @change="setRequired"/>
+   <PlanningSearch @review="showPanel" :active="activePanel==='suggestions'" :draft="complete ? undefined : editor?.assessment" :program-name="programName" :key="session" :repertoire="repertoire" @variant="saveVariant" :current-bv="editor?.assessment?.totalHundredths" @comparison="comparisonChanged" ref="search" :context="loadingWorkspace?undefined:profile?.context" :limits="limits" :entries="entries" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @adopt="adoptProgram" @exclude="excludeConnection" />
   </section>
   <section id="area-exclusions" class="planning-panel" tabindex="-1" v-show="activePanel==='exclusions'" :aria-label="panelLabels.exclusions">
    <h1>{{panelLabels.exclusions}}</h1>

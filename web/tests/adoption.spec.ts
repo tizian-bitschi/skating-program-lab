@@ -1,3 +1,4 @@
+import {checkSearchBounds} from './search-fixture';
 import {navigate} from './picker';
 import {editProgram} from './picker';
 import { entryAction } from './picker';
@@ -202,7 +203,7 @@ for(const reorder of [false,true]){
   const original=await program(page);
   const released=original.map((entry,index)=>({...entry,required:index<2}));
   await navigate(page,'suggestions');
-  const release=page.getByRole('button',{name:'Allow replacement · 3 · 1T',exact:true});
+  const release=page.getByRole('button',{name:'Allow replacement of the third toe loop · 3 · 1T',exact:true});
   await expect(release).toBeVisible();
   await release.click();
   expect(await program(page)).toEqual(released);
@@ -231,12 +232,12 @@ for(const reorder of [false,true]){
 
 test.describe('Suggestion requirements',()=>{
  test.use({hasTouch:true});
- for(const [width,height,locale,jump,keep,release,undo] of [
-  [360,800,'de','Toeloop','Für Vorschläge behalten','Zum Austausch freigeben','Freigabe rückgängig machen'],
-  [390,844,'de','Toeloop','Für Vorschläge behalten','Zum Austausch freigeben','Freigabe rückgängig machen'],
-  [320,800,'ru','Тулуп','Оставить в вариантах','Разрешить замену','Отменить разрешение на замену'],
-  [390,844,'en','Toe loop','Keep for suggestions','Allow replacement','Undo release'],
-  [1280,800,'en','Toe loop','Keep for suggestions','Allow replacement','Undo release']
+ for(const [width,height,locale,jump,keep,label,undo] of [
+  [360,800,'de','Toeloop','Für Vorschläge behalten','Dritten Toeloop zum Austausch freigeben','Freigabe rückgängig machen'],
+  [390,844,'de','Toeloop','Für Vorschläge behalten','Dritten Toeloop zum Austausch freigeben','Freigabe rückgängig machen'],
+  [320,800,'ru','Тулуп','Оставить в вариантах','Разрешить замену третьего тулупа','Отменить разрешение на замену'],
+  [390,844,'en','Toe loop','Keep for suggestions','Allow replacement of the third toe loop','Undo release'],
+  [1280,800,'en','Toe loop','Keep for suggestions','Allow replacement of the third toe loop','Undo release']
  ] as const){
   test(`release keeps the draft assessment at ${width}px in ${locale}`,async({page},info)=>{
    await page.setViewportSize({width,height});
@@ -248,7 +249,13 @@ test.describe('Suggestion requirements',()=>{
    await navigate(page,'suggestions');
    const list=page.getByRole('region',{name:keep,exact:true});
    const box=list.getByRole('checkbox',{name:keep+' · 3 · 1T'});
-   const button=list.getByRole('button',{name:release+' · 3 · 1T'});
+   const button=list.getByRole('button',{name:label+' · 3 · 1T'});
+   await expect(page.getByTestId('calculate')).toBeDisabled();
+   await expect(button).toBeVisible();
+   await expect(list.getByRole('alert')).toContainText('1, 2, 3');
+   const target=await checkSearchBounds(button,width,height);
+   expect(Math.min(target.width,target.height)).toBeGreaterThanOrEqual(44);
+   await page.screenshot({path:info.outputPath('conflict.png')});
    await expect(list.getByRole('listitem').last()).toContainText(jump);
    await expect(box).toBeChecked();
    if(locale==='en')await button.click();
@@ -267,6 +274,63 @@ test.describe('Suggestion requirements',()=>{
    await expect(box).toBeChecked();
   });
  }
+});
+
+test('Senior singles do not trigger the Adult repetition check',async({page})=>{
+ await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await page.getByLabel('Category').selectOption({label:'Senior Women'});
+ for(let i=0;i<3;i++)await add(page,'1T');
+ await expect(page.getByTestId('assessment').locator('strong')).toBeVisible();
+ await navigate(page,'suggestions');
+ await expect(page.getByTestId('calculate')).toBeEnabled();
+ await expect(page.getByRole('region',{name:'Keep for suggestions'}).getByRole('alert')).toHaveCount(0);
+});
+
+test('the required subset counts three toe loops without the optional Lutz',async({page})=>{
+ await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ for(const code of ['1T','1Lz','1T','1T'])await add(page,code);
+ await editProgram(page);
+ await page.getByTestId('program-entry').nth(1).getByRole('checkbox').uncheck();
+ await navigate(page,'suggestions');
+ await expect(page.getByRole('alert')).toContainText('1, 3, 4');
+ await page.getByRole('button',{name:'Allow replacement of the third toe loop · 4 · 1T'}).click();
+ await expect(page.getByTestId('calculate')).toBeEnabled();
+ expect((await program(page)).map(e=>e.required)).toEqual([true,false,true,false]);
+});
+
+test('a late subset check cannot clear a restored conflict',async({page})=>{
+ await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ for(let i=0;i<3;i++)await add(page,'1T');
+ await expect(page.getByTestId('assessment')).toContainText('occurs 3 times');
+ await navigate(page,'suggestions');
+ let resume!:()=>void;
+ const wait=new Promise<void>(resolve=>resume=resolve);
+ await page.route('**/api/v1/program-assessments',async route=>{
+  const response=await route.fetch();
+  await wait;
+  await route.fulfill({response});
+ },{times:1});
+ const received=page.waitForResponse('**/api/v1/program-assessments');
+ await page.getByRole('button',{name:'Allow replacement · 1 · 1T'}).click();
+ await expect(page.getByText('Checking required elements…')).toBeVisible();
+ await page.getByRole('button',{name:'Undo release · 1 · 1T'}).click();
+ resume();await received;
+ await expect(page.getByRole('alert')).toContainText('1, 2, 3');
+ await expect(page.getByTestId('calculate')).toBeDisabled();
+});
+
+test('retry a failed subset check or start normal service validation',async({page})=>{
+ await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ for(let i=0;i<3;i++)await add(page,'1T');
+ await expect(page.getByTestId('assessment')).toContainText('occurs 3 times');
+ await navigate(page,'suggestions');
+ await page.route('**/api/v1/program-assessments',route=>route.abort(),{times:2});
+ await page.getByRole('button',{name:'Allow replacement · 1 · 1T'}).click();
+ const retry=page.getByRole('button',{name:'Retry check'});
+ const second=page.waitForEvent('requestfailed');
+ await retry.click();await second;await expect(retry).toBeVisible();
+ await page.getByTestId('calculate').click();
+ await expect(page.getByTestId('adopt-result').first()).toBeEnabled({timeout:15000});
 });
 
 test('adopting an identical complete program requests a fresh assessment',async({page})=>{

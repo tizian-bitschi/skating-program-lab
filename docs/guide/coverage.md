@@ -54,6 +54,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Pagination, selection, complete rows on a phone, common elements and differences | [Comparison](suggestions.md#compare-the-alternatives) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
 | Exclusion from results, outdated values and recalculation | [Update suggestions](suggestions.md#exclude-a-connection-and-calculate-again) | [Exclusion and recalculation](suggestion-tests.md#exclusion-and-recalculation) |
 | Adoption from a numbered summary in the list or comparison, required occurrences and undo after replacement | [Adoption](suggestions.md#use-a-program-and-undo-the-change) | [Adoption and undo](suggestion-tests.md#adoption-and-undo) |
+| Check required entries, release a repeated jump and review search diagnostics | [Check the required entries](suggestions.md#check-the-required-entries) and [recovery](suggestions.md#recover-from-a-problem) | [Conflict recovery](suggestion-tests.md#conflict-recovery) |
 | Release one required occurrence or a whole connection | [Release one occurrence](suggestions.md#release-one-occurrence) | [Release and undo](suggestion-tests.md#release-and-undo) |
 | Local save, reload, invalid data and recovery | [Workspace recovery](program.md#save-and-recover-a-workspace) | [Save and recover the workspace](program-tests.md#save-and-recover-the-workspace) |
 | Category, permitted elements and search objective on an empty plan | [Choose a task](README.md#choose-a-task) | [Workspace tests](program-tests.md#workspace-controls) |
@@ -128,6 +129,8 @@ The other phone views use a 390 × 844 CSS pixel viewport.
 | [Solo settings](images/solo-config.png) | Allow only solo jumps in the results. |
 | [Checked alternative](images/solo.png) | The checked layout can have a lower BV. |
 | [Solo program](images/solo-used.png) | Check the actual elements after adoption. |
+| [Repeated jump](images/search-conflict.png) | Three required toe loops in Adult Bronze. |
+| [Search diagnostics](images/search-diagnostics.png) | Rule IDs and positions for three required spins. |
 | [Required entries on a phone](images/requirements.png) | Only the first two toe loops are required. |
 | [Suggestions](images/results.png) | Three confirmed programs at 10.30 BV and the difference from Winter. |
 | [Code filter](images/overview.png) | Restrict the list to a connection. |

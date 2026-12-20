@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import {computed,nextTick,onBeforeUnmount,onMounted,ref,watch} from 'vue';
+import {useRequiredCheck} from './required-check';
+import {conflictText,type Assessment} from './assessment-findings';
 import ActionIcon from './ActionIcon.vue';
 import SoloAlternative from './SoloAlternative.vue';
 import ResultList from './ResultList.vue';
@@ -7,13 +9,19 @@ import ProgramElements, {type ResultEntry,type ResultAssessment} from './Program
 import {connectionText} from './connection-text';
 import {type Context,type Repertoire,type Limits,type ProgramEntry} from './api';
 import {type Locale} from './i18n';
-const props=defineProps<{programName:string;currentBv?:number|null;repertoire?:Repertoire;context?:Context;limits:Limits;entries:ProgramEntry[];locale:Locale;excludedConnections:string[];allowMixedDirections:boolean}>();
-const emit=defineEmits<{adopt:[entries:ProgramEntry[],position:number];variant:[entries:ProgramEntry[],position:number];exclude:[key:string];comparison:[open:boolean]}>();
+const props=defineProps<{active:boolean;draft?:Assessment;programName:string;currentBv?:number|null;repertoire?:Repertoire;context?:Context;limits:Limits;entries:ProgramEntry[];locale:Locale;excludedConnections:string[];allowMixedDirections:boolean}>();
+const emit=defineEmits<{review:[panel:'ability'|'exclusions'];adopt:[entries:ProgramEntry[],position:number];variant:[entries:ProgramEntry[],position:number];exclude:[key:string];comparison:[open:boolean]}>();
 const copy={
  en:{service_unavailable:'The service is unavailable. Your confirmed programs remain available. Start a new calculation when the service returns.',control_invalid:'This action is unavailable for the current calculation state.',pause:'Pause collection',continue:'Continue collection',paused:'Collection paused. Confirmed programs remain available.',pauseRequested:'Pause requested…',continueRequested:'Continue requested…',unknown:'Total unknown until collection finishes.',compare:'Compare',comparison:'Selected programs',calculate:'Find highest base value',cancel:'Cancel calculation',retry:'Retry connection',proving:'Proving the maximum…',collecting:'Maximum proved. Collecting alternatives…',completed:'All highest-value variants found.',cancelled:'Calculation cancelled.',infeasible:'No compliant program exists for these constraints.',failed:'Calculation failed.',maximum:'Proved maximum BV',adopt:'Adopt program {number}',retained:'Retained',added:'Added',stale:'These results refer to earlier constraints. Calculate again to use a current program.',count:'Confirmed programs',requested:'Cancellation requested…',connection:'Connection interrupted. The current search identity is retained.',request_invalid:'Check the retained elements and planning restrictions.',unsupported_search:'This planning context does not support calculation.',internal_failure:'The program could not be verified. Start a new calculation.',search_capacity:'The service is busy. This calculation has not started.',session_unavailable:'This session is unavailable. Start a new calculation.',newCalculation:'Start a new calculation'},
  de:{service_unavailable:'Der Dienst ist nicht verfügbar. Programme bleiben erhalten. Nach der Wiederherstellung eine neue Berechnung starten.',control_invalid:'Diese Aktion ist im aktuellen Berechnungszustand nicht verfügbar.',pause:'Sammlung pausieren',continue:'Sammlung fortsetzen',paused:'Sammlung pausiert. Bestätigte Programme bleiben verfügbar.',pauseRequested:'Pause angefordert…',continueRequested:'Fortsetzung angefordert…',unknown:'Gesamtzahl noch offen.',compare:'Vergleichen',comparison:'Ausgewählte Programme',calculate:'Höchsten Basiswert suchen',cancel:'Berechnung abbrechen',retry:'Verbindung erneut versuchen',proving:'Suche nach dem höchsten Basiswert…',collecting:'Höchster Basiswert gefunden. Suche nach weiteren Varianten…',completed:'Alle Varianten mit höchstem Basiswert gefunden.',cancelled:'Berechnung abgebrochen.',infeasible:'Für diese Vorgaben existiert kein regelkonformes Programm.',failed:'Berechnung fehlgeschlagen.',maximum:'Höchster Basiswert',adopt:'Programm {number} übernehmen',retained:'Beibehalten',added:'Ergänzt',stale:'Vorgaben geändert. Aktualisiere die Vorschläge vor der Übernahme.',count:'Bestätigte Programme',requested:'Abbruch angefordert…',connection:'Verbindung unterbrochen. Die Identität der laufenden Suche bleibt erhalten.',request_invalid:'Beibehaltene Elemente und persönliche Vorgaben prüfen.',unsupported_search:'Dieser Planungskontext unterstützt keine Berechnung.',internal_failure:'Das Programm ließ sich nicht verifizieren. Neue Berechnung starten.',search_capacity:'Der Dienst ist ausgelastet. Diese Berechnung wurde nicht gestartet.',session_unavailable:'Diese Sitzung ist nicht verfügbar. Neue Berechnung starten.',newCalculation:'Neue Berechnung starten'},
  ru:{service_unavailable:'Сервис недоступен. Подтверждённые программы сохранены. Когда сервис станет доступен, запустите новый расчёт.',control_invalid:'Это действие недоступно в текущем состоянии расчёта.',pause:'Приостановить сбор',continue:'Продолжить сбор',paused:'Сбор приостановлен. Подтверждённые программы доступны.',pauseRequested:'Запрошена пауза…',continueRequested:'Запрошено продолжение…',unknown:'Общее число неизвестно до завершения сбора.',compare:'Сравнить',comparison:'Выбранные программы',calculate:'Найти максимальную базовую стоимость',cancel:'Отменить расчёт',retry:'Повторить подключение',proving:'Доказательство максимума…',collecting:'Максимум доказан. Поиск альтернатив…',completed:'Найдены все варианты с максимальной базовой стоимостью.',cancelled:'Расчёт отменён.',infeasible:'Для этих ограничений нет программы, соответствующей правилам.',failed:'Расчёт завершился с ошибкой.',maximum:'Доказанная максимальная базовая стоимость',adopt:'Принять программу {number}',retained:'Сохранено',added:'Добавлено',stale:'Эти результаты относятся к прежним ограничениям. Запустите новый расчёт.',count:'Подтверждённые программы',requested:'Запрошена отмена…',connection:'Соединение прервано. Идентификатор текущего поиска сохранён.',request_invalid:'Проверьте обязательные элементы и личные ограничения.',unsupported_search:'Расчёт недоступен для выбранных правил.',internal_failure:'Не удалось проверить программу. Запустите новый расчёт.',search_capacity:'Сервис занят. Этот расчёт не запущен.',session_unavailable:'Сессия недоступна. Запустите новый расчёт.',newCalculation:'Начать новый расчёт'}
 };
+const {plan,checking,checkFailed,conflicts,check,ready}=useRequiredCheck(props);
+const checkText=computed(()=>({
+ en:{retry:'Retry check',failed:'Could not check the required elements. You can still start a calculation for the service to check them.',checking:'Checking required elements…'},
+ de:{retry:'Erneut prüfen',failed:'Prüfung der Vorgaben fehlgeschlagen. Du kannst die Berechnung trotzdem starten. Der Dienst prüft deine Vorgaben dabei erneut.',checking:'Vorgaben werden geprüft…'},
+ ru:{retry:'Проверить ещё раз',failed:'Не удалось проверить обязательные элементы. Можно начать расчёт. Сервис проверит элементы ещё раз.',checking:'Проверка обязательных элементов…'}
+}[props.locale]));
 const labels=computed(()=>copy[props.locale]);
 const connectionLabels=computed(()=>connectionText[props.locale]);
 const adoptionHint=computed(()=>({
@@ -23,7 +31,7 @@ const adoptionHint=computed(()=>({
 }[props.locale]));
 interface Result {id:string;entries:ResultEntry[];assessment:ResultAssessment}
 interface Identity {id:string;accessToken:string;requestId:string;revision:number}
-interface Update {id:string;requestId:string;revision:number;status:'running'|'paused'|'completed'|'cancelled'|'infeasible'|'failed';phase:'proving'|'collecting'|'terminal';maximumBaseHundredths:number|null;confirmedCount:number;cursor:number;results:Result[];failure?:{code:string;entryIds?:string[]};controlRequested?:string}
+interface Update {id:string;requestId:string;revision:number;status:'running'|'paused'|'completed'|'cancelled'|'infeasible'|'failed';phase:'proving'|'collecting'|'terminal';maximumBaseHundredths:number|null;confirmedCount:number;cursor:number;results:Result[];diagnostics?:{ruleId?:string|null;entryIds:string[]}[];failure?:{code:string;entryIds?:string[]};controlRequested?:string}
 const results=ref<Result[]>([]),update=ref<Update>(),stale=ref(false),busy=ref(false),connection=ref(false),problem=ref(''),cancelRequested=ref(false);
 const selected=ref<string[]>([]);
 const availableNow=computed(()=>({
@@ -163,20 +171,60 @@ function number(value:number|null|undefined){return value==null?'—':new Intl.N
 function stopPolling(){pollSequence++;if(timer)clearTimeout(timer);timer=undefined;}
 async function release(owner:Identity){try{await request(`/api/v1/searches/${owner.id}`,'DELETE',undefined,owner);}catch{/* The independent service lease reaches disconnected owners. */}}
 function invalidate(){generation++;stopPolling();if(identity)void release(identity);identity=undefined;creation=undefined;busy.value=false;connection.value=false;cancelRequested.value=false;pendingControl.value=undefined;if(results.value.length||update.value?.maximumBaseHundredths!=null)stale.value=true;}
-watch(signature,invalidate);
+watch(signature,()=>{
+ invalidate();
+ problem.value='';
+ if(!stale.value)update.value=undefined;
+});
+const invalidRequest=computed(()=>['invalid_cursor','creation_conflict','invalid_entry_id','malformed_json','request_invalid'].includes(problem.value));
+const needsReview=computed(()=>invalidRequest.value||(!stale.value&&update.value?.status==='infeasible'));
+const reviewText=computed(()=>({
+ en:{help:'Check your requirements and restrictions.',limits:'Review ability',excluded:'Review exclusions',personal:'Personal conflict',spinCount:'Too many required spins',spinType:'The spin type repeats'},
+ de:{help:'Prüfe deine Vorgaben und Einschränkungen.',limits:'Können prüfen',excluded:'Ausschlüsse prüfen',personal:'Persönlicher Konflikt',spinCount:'Zu viele Pirouetten festgelegt',spinType:'Die Pirouettenart wiederholt sich'},
+ ru:{help:'Проверьте обязательные элементы и ограничения.',limits:'Проверить навыки',excluded:'Проверить исключения',personal:'Личное ограничение',spinCount:'Слишком много обязательных вращений',spinType:'Тип вращения повторяется'}
+}[props.locale]));
+const diagnostics=computed(()=>{
+ const report=update.value;
+ if(!report||stale.value)return [];
+ const rows=new Set<string>();
+ const describe=(ids:string[])=>props.entries.flatMap((e,i)=>e.retained&&ids.includes(e.id)?[(i+1)+' · '+e.code]:[]).join(', ');
+ const rules=new Map<string,string[]>();
+ const covered=new Set<string>();
+ for(const {ruleId,entryIds} of report.diagnostics??[]){
+  if(!ruleId)continue;
+  rules.set(ruleId,[...rules.get(ruleId)??[],...entryIds]);
+  for(const id of entryIds)covered.add(id);
+ }
+ const reasons:Record<string,string>={'spin-count':reviewText.value.spinCount,'spin-distinct-abbreviation':reviewText.value.spinType};
+ for(const [id,ids] of rules){
+  rows.add([reasons[id],describe(ids),id].filter(Boolean).join(' — '));
+ }
+ for(const id of report.failure?.entryIds??[]){
+  if(covered.has(id))continue;
+  const conflicts=plan.value?.personalConflicts.filter(f=>f.entryId===id)??[];
+  const label=describe([id]);
+  if(!label)continue;
+  if(!conflicts.length)rows.add(label);
+  for(const f of conflicts)rows.add(reviewText.value.personal+' · '+label+' — '+conflictText(f,props.locale));
+ }
+ return [...rows];
+});
 function failed(error:unknown){problem.value=error instanceof Error?error.message:'connection';connection.value=!(error instanceof Error)||error instanceof TypeError;if(!connection.value){busy.value=false;pendingControl.value=undefined;stopPolling();if(problem.value==='session_unavailable'){identity=undefined;creation=undefined;}}}
 async function poll(own:number){if(!identity||own!==generation)return;stopPolling();const sequence=pollSequence,owner=identity;try{const next=await request<Update>(`/api/v1/searches/${owner.id}/updates?after=${cursor}&limit=100`,'GET',undefined,owner);if(own!==generation||sequence!==pollSequence||next.id!==owner.id||next.requestId!==owner.requestId||next.revision!==owner.revision)return;
  pendingControl.value=undefined;connection.value=false;problem.value='';update.value=next;cursor=next.cursor;const known=new Set(results.value.map(r=>r.id));for(const r of next.results)if(!known.has(r.id)){results.value.push(r);known.add(r.id);}busy.value=next.status==='running'||next.status==='paused';cancelRequested.value=next.controlRequested==='cancel';if(next.failure)problem.value=next.failure.code;
  if(busy.value||cursor<next.confirmedCount)timer=setTimeout(()=>poll(own),cursor<next.confirmedCount?0:1000);
  }catch(error){if(own===generation&&sequence===pollSequence)failed(error);}}
 async function submit(){if(!creation)return;const current=creation;busy.value=true;connection.value=false;problem.value='';try{const owner=await request<Identity>('/api/v1/searches','POST',current.body);if(current.generation!==generation){void release(owner);return;}if(creation!==current)return;identity=owner;creation=undefined;results.value=[];selected.value=[];const keepSolo=noConnections.value;resetFilters();noConnections.value=keepSolo;comparisonOpen.value=false;update.value=undefined;stale.value=false;cursor=0;void poll(generation);}catch(error){if(current.generation===generation){busy.value=false;failed(error);}}}
-async function calculate(){if(busy.value)return;invalidate();if(!props.context)return;if(!stale.value)update.value=undefined;const own=generation;const input=JSON.parse(JSON.stringify({context:props.context,personalLimits:props.limits,requiredElements:props.entries.filter(e=>e.retained).map(({id,elementKey})=>({id,elementKey})),allowMixedDirections:props.allowMixedDirections,excludedConnections:props.excludedConnections}));busy.value=true;problem.value='';try{const namespace=await request<{creationNamespace:string}>('/api/v1/searches/identity');if(own!==generation)return;const bytes=crypto.getRandomValues(new Uint8Array(32));const retryKey=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');creation={generation:own,body:JSON.parse(JSON.stringify({creationKey:`${namespace.creationNamespace}:${retryKey}`,requestId:crypto.randomUUID(),revision:own,...input}))};await submit();}catch(error){if(own===generation){busy.value=false;failed(error);}}}
+async function calculate(){
+ const before=generation;
+ if(!await ready()||before!==generation||!props.active||busy.value||conflicts.value.length)return;
+ invalidate();if(!props.context)return;if(!stale.value)update.value=undefined;const own=generation;const input=JSON.parse(JSON.stringify({context:props.context,personalLimits:props.limits,requiredElements:props.entries.filter(e=>e.retained).map(({id,elementKey})=>({id,elementKey})),allowMixedDirections:props.allowMixedDirections,excludedConnections:props.excludedConnections}));busy.value=true;problem.value='';try{const namespace=await request<{creationNamespace:string}>('/api/v1/searches/identity');if(own!==generation)return;const bytes=crypto.getRandomValues(new Uint8Array(32));const retryKey=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');creation={generation:own,body:JSON.parse(JSON.stringify({creationKey:`${namespace.creationNamespace}:${retryKey}`,requestId:crypto.randomUUID(),revision:own,...input}))};await submit();}catch(error){if(own===generation){busy.value=false;failed(error);}}}
 async function retry(){if(pendingControl.value)await sendControl();else if(creation)await submit();else if(identity)await poll(generation);else await calculate();}
 async function control(action:'pause'|'continue'|'cancel'){if(action!=='cancel'&&(pendingControl.value||update.value?.controlRequested))return;pendingControl.value={action,commandId:crypto.randomUUID()};await sendControl();}
 async function sendControl(){if(!identity||!pendingControl.value)return;stopPolling();const own=generation,owner=identity,command=pendingControl.value;try{await request(`/api/v1/searches/${owner.id}/${command.action}`,'POST',{commandId:command.commandId},owner);if(own===generation&&pendingControl.value===command)void poll(own);}catch(error){if(own===generation&&pendingControl.value===command)failed(error);}}
 function adopt(result:Result,save=false){if(stale.value)return;const projection=result.entries.map(e=>({id:e.requiredId??crypto.randomUUID(),elementKey:e.elementKey,code:e.code,retained:e.requiredId!==null}));if(save)emit('variant',projection,results.value.indexOf(result)+1);else emit('adopt',projection,results.value.indexOf(result)+1);}
 const stateMessage=computed(()=>{if(problem.value==='session_unavailable')return labels.value.session_unavailable;const s=update.value;if(!s||stale.value&&busy.value)return busy.value?labels.value.proving:'';if(s.status==='running')return labels.value[s.phase==='collecting'?'collecting':'proving'];return labels.value[s.status];});
-const errorMessage=computed(()=>{const code=problem.value;if(['invalid_command','invalid_transition','command_conflict'].includes(code))return labels.value.control_invalid;if(['invalid_cursor','creation_conflict','invalid_entry_id','malformed_json'].includes(code))return labels.value.request_invalid;return labels.value[code as keyof typeof copy.en]??(connection.value?labels.value.connection:labels.value.service_unavailable);});
+const errorMessage=computed(()=>{const code=problem.value;if(['invalid_command','invalid_transition','command_conflict'].includes(code))return labels.value.control_invalid;if(invalidRequest.value)return labels.value.request_invalid;return labels.value[code as keyof typeof copy.en]??(connection.value?labels.value.connection:labels.value.service_unavailable);});
 function pagehide(){const owner=identity;generation++;stopPolling();identity=undefined;creation=undefined;pendingControl.value=undefined;busy.value=false;connection.value=false;if(owner){problem.value='session_unavailable';void fetch(`/api/v1/searches/${owner.id}`,{method:'DELETE',headers:{Authorization:`Bearer ${owner.accessToken}`},keepalive:true}).catch(()=>{});}}
 onMounted(()=>window.addEventListener('pagehide',pagehide));
 onBeforeUnmount(()=>{window.removeEventListener('pagehide',pagehide);invalidate();});
@@ -200,13 +248,15 @@ const showSolo=computed(()=>noConnections.value&&!stale.value&&!comparisonOpen.v
  !matches.value.length&&!query.value.length&&!spinCode.value&&!avoidCode.value.length);
 const hasResults=computed(()=>results.value.length>0);
 const comparedCount=computed(()=>compared.value.length);
-defineExpose({invalidate,calculate,busy,paused,hasResults,comparedCount,noConnections,comparisonOpen,openComparison,closeComparison});
+defineExpose({conflicts,invalidate,calculate,busy,paused,hasResults,comparedCount,noConnections,comparisonOpen,openComparison,closeComparison});
 </script>
 <template>
 <div class="planning-search" :class="{populated:hasResults,finished:update?.status==='completed',comparing:comparisonOpen,solo:showSolo}">
 
+ <p v-if="checking" role="status">{{checkText.checking}}</p>
+ <p v-else-if="checkFailed && !busy && (!update || stale)" role="alert">{{checkText.failed}} <button @click="check">{{checkText.retry}}</button></p>
  <div class="search-actions">
- <button v-show="!busy || !identity" ref="calculateButton" :class="{primary:!hasResults||stale}" data-testid="calculate" :disabled="!context||busy" @click="calculate">{{stale?connectionLabels.update:hasResults?actionText.again:labels.calculate}}</button>
+ <button v-show="!busy || !identity" ref="calculateButton" :class="{primary:!hasResults||stale}" data-testid="calculate" :disabled="!context||busy||checking||!!conflicts.length" @click="calculate">{{stale?connectionLabels.update:hasResults?actionText.again:labels.calculate}}</button>
  <button v-if="busy&&identity" :disabled="cancelRequested||pendingControl?.action==='cancel'" @click="control('cancel')">{{labels.cancel}}</button>
  <button v-if="update?.phase==='collecting'&&busy&&!stale" data-testid="collection-control" :aria-disabled="!!pendingControl||!!update.controlRequested"
   class="labelled" @click="control(paused?'continue':'pause')">
@@ -225,7 +275,14 @@ defineExpose({invalidate,calculate,busy,paused,hasResults,comparedCount,noConnec
  </div>
  <p v-if="!showSolo && busy && !stale && results.length && !connection && !problem" data-testid="available-now">{{availableNow}}</p>
  <p v-if="connection||problem" role="alert">{{errorMessage}} <button v-if="connection" @click="retry">{{labels.retry}}</button></p>
- <ul v-if="update?.failure?.entryIds?.length"><li v-for="id in update.failure.entryIds" :key="id">{{labels.retained}}: {{entries.find(e=>e.id===id)?.code??id}}</li></ul>
+ <div v-if="needsReview">
+  <ul v-if="diagnostics.length"><li v-for="row in diagnostics" :key="row">{{row}}</li></ul>
+  <p>{{reviewText.help}}</p>
+  <div class="search-actions">
+  <button @click="emit('review','ability')">{{reviewText.limits}}</button>
+  <button @click="emit('review','exclusions')">{{reviewText.excluded}}</button>
+  </div>
+ </div>
  <p v-if="stale" data-testid="search-stale" role="status">{{labels.stale}}</p>
  <p v-if="reloaded && !update && !busy && !problem" data-testid="workspace-result-boundary">{{workspaceBoundary}}</p>
 

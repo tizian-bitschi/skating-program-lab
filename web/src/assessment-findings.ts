@@ -1,3 +1,4 @@
+import {guidance} from './manual-text';
 import {formName,type Locale} from './i18n';
 import type {Source} from './api';
 
@@ -13,6 +14,24 @@ export interface Assessment {
  categoryFindings:Finding[];personalConflicts:Finding[]
 }
 
+export function conflictText(f:Assessment['personalConflicts'][number],locale:Locale){
+ if(f.setting==='rotationPreference')return {
+  en:'Mixed rotation directions are off.',
+  de:'Verschiedene Drehrichtungen sind ausgeschaltet.',
+  ru:'Разные направления вращения отключены.'
+ }[locale];
+ const settings=Array.isArray(f.setting)?f.setting:[f.setting];
+ const names=settings.map(id=>id && formName(locale,id)).join(', ');
+ return [guidance[locale][f.translationKey as keyof typeof guidance.en],names,f.maximum].filter(v=>v!=null && v!=='').join(' · ');
+}
+
+export function adultRepetition(ruleId?:string){
+ return ruleId==='isu-adult-2026-27-bronze-jump-repetition' || ruleId==='isu-adult-2026-27-jump-repetition';
+}
+export function jumpOccurrences(plan:Assessment,code:string){
+ return plan.elements.flatMap(e=>e.parts.filter(p=>p.code===code).map(()=>e.entryId));
+}
+
 export function groupFindings(plan:Assessment|undefined,locale:Locale,message:(key?:string)=>string){
  const groups=new Map<string,{finding:Finding;entryIds:string[];text:string}>();
  if(!plan)return [];
@@ -26,8 +45,7 @@ export function groupFindings(plan:Assessment|undefined,locale:Locale,message:(k
   const location=finding.source?.location;
   const sameKind=ruleId==='isu-sports-2026-all-singles-kind-repetition' ||
     (ruleId==='senior-repetition' && location?.endsWith('same-kind limit'));
-  const exact=ruleId==='isu-adult-2026-27-bronze-jump-repetition' ||
-    ruleId==='isu-adult-2026-27-jump-repetition' ||
+  const exact=adultRepetition(ruleId) ||
     (ruleId==='senior-repetition' && location?.includes('compounds, Euler and repetitions'));
   // The service flags excess occurrences. Include earlier matching jumps, even inside connections.
   if(part && sameKind){
@@ -41,7 +59,7 @@ export function groupFindings(plan:Assessment|undefined,locale:Locale,message:(k
    }[locale];
   }else if(part && exact){
    subject=part.code;
-   const occurrences=plan.elements.flatMap(e=>e.parts.filter(p=>p.code===part.code).map(()=>e.entryId));
+   const occurrences=jumpOccurrences(plan,part.code);
    entryIds=[...new Set(occurrences)];
    const name=formName(locale,part.form)+' ('+part.code+')';
    const n=occurrences.length;

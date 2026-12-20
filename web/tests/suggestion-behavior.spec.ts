@@ -30,14 +30,20 @@ async function calculateMaximum(page: Page) {
   await expect(page.getByTestId('adopt-result').first()).toBeEnabled();
 }
 
-test('three required Bronze spins have no solution until the duplicate requirements are released', async ({ page }) => {
+test('three required Bronze spins have no solution until the duplicate requirements are released', async ({ page },info) => {
   for (const code of ['CCSp1', 'CCSp1', 'CCSp1']) await add(page, code);
   await entryAction(page,'complete-program').click();
   await expect(suggestions(page)).toContainText(impossible, { timeout: 15000 });
+  await expect(suggestions(page)).toContainText('Too many required spins');
+  await expect(suggestions(page)).toContainText('The spin type repeats');
+  await expect(suggestions(page)).toContainText('spin-distinct-abbreviation');
+  await expect(suggestions(page)).toContainText('3 · CCSp1');
+  await expect(suggestions(page).getByRole('button',{name:'Review exclusions'})).toBeVisible();
   await expect(suggestions(page).getByRole('alert')).toHaveCount(0);
   await expect(page.getByTestId('search-maximum')).toHaveCount(0);
   await expect(page.getByTestId('adopt-result')).toHaveCount(0);
 
+  await page.screenshot({path:info.outputPath('diagnostics.png'),fullPage:true});
   const rows = page.getByTestId('program-entry');
   const retained = await rows.first().getAttribute('data-entry-id');
   await editProgram(page);
@@ -49,6 +55,24 @@ test('three required Bronze spins have no solution until the duplicate requireme
   await editProgram(page);
   await expect(page.locator(`[data-entry-id="${retained}"]`).getByRole('checkbox')).toBeChecked();
   await expect(page.getByTestId('assessment')).toContainText('Construction complies');
+});
+
+test('infeasibility without diagnostics offers review and keeps the requirements',async({page})=>{
+  for(let i=0;i<3;i++)await add(page,'CCSp1');
+  await page.route('**/api/v1/searches/*/updates?*',async route=>{
+    const response=await route.fetch();
+    await route.fulfill({response,json:{...await response.json(),diagnostics:[]}});
+  });
+  await entryAction(page,'complete-program').click();
+  const area=suggestions(page);
+  await expect(area).toContainText(impossible);
+  await expect(area).not.toContainText('spin-count');
+  await area.getByRole('button',{name:'Review exclusions'}).click();
+  await expect(page.locator('#area-exclusions')).toBeVisible();
+  await navigate(page,'suggestions');
+  await expect(page.getByRole('region',{name:'Keep for suggestions'}).getByRole('checkbox',{checked:true})).toHaveCount(3);
+  await area.getByRole('button',{name:'Review ability'}).click();
+  await expect(page.getByTestId('ability-summary')).toBeVisible();
 });
 
 test('a rotation conflict identifies the required connection and permits correction', async ({ page }) => {
@@ -75,7 +99,8 @@ test('a rotation conflict identifies the required connection and permits correct
   await navigate(page,'suggestions');await page.getByTestId('calculate').click();
   const area = suggestions(page);
   await expect(area.getByRole('alert')).toContainText('Check the retained elements and planning restrictions.');
-  await expect(area).toContainText('Retained: 1Lo+1F');
+  await expect(area).toContainText('1 · 1Lo+1F');
+  await expect(area).toContainText('Mixed rotation directions are off.');
   await expect(area).not.toContainText(impossible);
   await expect(page.getByTestId('adopt-result')).toHaveCount(0);
   await openAbility(page);await page.getByText('More options', { exact: true }).click();await mixed.check();

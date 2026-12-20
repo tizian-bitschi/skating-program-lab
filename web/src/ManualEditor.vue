@@ -6,7 +6,7 @@ import {computed,ref,watch,nextTick,onMounted,onUnmounted} from 'vue';
 import ConnectionBuilder from './ConnectionBuilder.vue';
 import {type Context,type Limits,type Repertoire,type Element,type ProgramEntry,fetchJson} from './api';
 import {keepForSuggestions,type Locale,formName,partLabel} from './i18n';
-import {groupFindings,type Part,type Assessment} from './assessment-findings';
+import {conflictText,groupFindings,type Part,type Assessment} from './assessment-findings';
 import {guidance} from './manual-text';
 const props=defineProps<{savedMessage?:string;context?:Context;limits:Limits;repertoire?:Repertoire;locale:Locale;excludedConnections?:string[];allowMixedDirections?:boolean}>();
 type Entry=ProgramEntry;
@@ -291,16 +291,6 @@ async function undoAdoption(){
 }
 const checkedPlan=computed(()=>preview.value && typeof preview.value!=='string'?preview.value:assessment.value);
 const categoryGroups=computed(()=>groupFindings(checkedPlan.value,props.locale,message));
-function conflictText(f:Assessment['personalConflicts'][number]){
- if(f.setting==='rotationPreference')return {
-  en:'Mixed rotation directions are off.',
-  de:'Verschiedene Drehrichtungen sind ausgeschaltet.',
-  ru:'Разные направления вращения отключены.'
- }[props.locale];
- const settings=Array.isArray(f.setting)?f.setting:[f.setting];
- const names=settings.map(id=>id && formName(props.locale,id)).join(', ');
- return [message(f.translationKey),names,f.maximum].filter(v=>v!=null && v!=='').join(' · ');
-}
 const categoryIds=computed(()=>new Set(categoryGroups.value.flatMap(group=>group.entryIds)));
 const conflictIds=computed(()=>new Set(checkedPlan.value?.personalConflicts.map(f=>f.entryId)));
 function expanded(entry:Entry){
@@ -346,7 +336,7 @@ defineExpose({entryName,checkedPlan,assessment,openPicker,closePicker,pickerOpen
   <template v-if="checkedPlan.personalConflicts.length">
    <h3>{{labels.personal}} ({{checkedPlan.personalConflicts.length}})</h3>
    <ul><li v-for="(f,i) in checkedPlan.personalConflicts" :key="i">
-    {{positions([f.entryId!])}} · {{entries.find(e=>e.id===f.entryId)?.code}}: {{conflictText(f)}}
+    {{positions([f.entryId!])}} · {{entries.find(e=>e.id===f.entryId)?.code}}: {{conflictText(f,locale)}}
    </li></ul>
   </template>
  </template>

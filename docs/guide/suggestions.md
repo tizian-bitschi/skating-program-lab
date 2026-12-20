@@ -20,13 +20,31 @@ Each entry that you add manually is required by default. To keep two identical e
 The calculation can move required entries. It keeps the order of jumps inside each connection.
 It can replace all interchangeable entries. Removing an entry from the editor does not exclude it from suggestions.
 
+### Check the required entries
+
+The app checks the required entries with the current category and personal limits.
+It uses the draft assessment if it applies to these entries.
+Otherwise, the service checks only the required entries.
+The check also applies when you start a calculation from **Ability** or **My program**.
+
+The [Adult rules](../rules/isu-adult-2026-27.md) permit each listed jump twice.
+For example, two solo `1T` entries and `1Lz+1T` give three toe loops.
+If all three entries are required, the calculation cannot start.
+Select **Allow replacement of the whole connection** or release one solo jump.
+A missing element or a problem with an interchangeable entry does not prevent a calculation.
+
+If the check fails, select **Retry check**.
+You can also select **Find highest base value**. The service checks the request again.
+
 ### Release one occurrence
 
 1. In **Adult Bronze**, add three separate `1T` entries to an empty program.
 2. Open **Suggestions**.
-3. At position 3, select **Allow replacement**.
+3. At position 3, select **Allow replacement of the third toe loop**. To release a different occurrence, select **Allow replacement** in its row.
 4. Make sure that only positions 1 and 2 have a check mark.
 5. To keep the first two jumps, select **Find highest base value**.
+
+[Three required toe loops before release](images/search-conflict.png)
 
 ![Three toe loops with only the first two required](images/requirements.png)
 
@@ -269,6 +287,13 @@ Any program or restriction change ends this option. This includes reordering and
 [Original draft](../evidence/166/original-390.png) · [Program B](../evidence/166/adopted-390.png) · [Program A after undo](../evidence/166/restored-390.png)
 
 ## Recover from a problem
+
+If the service gives a rule ID, check the positions and codes beside it.
+For example, [three required spins](images/search-diagnostics.png) can exceed the spin limit and repeat a spin type.
+A personal conflict can identify a connection that needs mixed rotation directions.
+If there is no specific cause, check the required entries.
+Select **Review ability** or **Review exclusions** to check your restrictions.
+The app keeps each restriction until you change it.
 
 | Message or condition | Action |
 | --- | --- |
