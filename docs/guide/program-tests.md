@@ -10,9 +10,15 @@ Each link names a test in the selected file. Titles with variables cover several
 | --- | --- |
 | All eight steps give the specified exits from each of the eight states. | [`original_eight_state_transition_table`](../../service/src/steps.rs) |
 | Only the steps on the axis reverse the curve. | [`only_axis_steps_reverse_the_curve`](../../service/src/steps.rs) |
-| The service returns the positions for an S pattern. It rejects incomplete groups of four and missing axis steps. | [`serpentine_places_each_step_and_closes_both_passes`](../../service/tests/steps.rs) |
+| The service supports lengths from 2 to 16 with a Loop and Counter on the same side. It rejects a pattern without axis steps. | [`serpentine_places_each_step_and_closes_both_passes`](../../service/tests/steps.rs) |
+| Two Rockers permit a same-side repeat. One additional Mohawk permits a repeat on the opposite side. | [`empty_lobes_keep_the_edge_and_do_not_count_as_steps`](../../service/tests/steps.rs) |
+| The card shows the held edges. Two numbered steps with two glides give two full semicircles. | [`two axis steps draw two complete unnumbered glides`](../../web/tests/steps.spec.ts) |
 | The phone shows the S pattern by default. Each new card gives the positions and the repeat state. | [`S pattern alternates lobes and axis crossings on a phone`](../../web/tests/steps.spec.ts) |
-| Two lobes and two crossings accept two required steps of each type. Three required lobe steps do not fit. | [`serpentine_requires_a_step_on_each_lobe_and_crossing`](../../service/src/steps.rs) |
+| The tracing and SVG file give the entry edge and code for each step of the selected pass. | [`tracing labels use the entry edge of the selected pass and export as SVG`](../../web/tests/steps.spec.ts) |
+| A change of starting foot reflects the lobes across the same axis. | [`opposite starting feet mirror the lobes and keep both crossings on the axis`](../../web/tests/steps.spec.ts) |
+| The arcs between turns have a constant radius. The path crosses the axis at 90°. | [`the tracing follows circular lobes and crosses the axis at right angles`](../../web/tests/steps.spec.ts) |
+| A free pattern with 16 loops stays on one side and finishes in a horizontal direction. | [`a long free lobe keeps all turns on the same side and returns horizontally`](../../web/tests/steps.spec.ts) |
+| Two lobes and two crossings accept two required steps of each type. Three required lobe steps do not fit. | [`serpentine_permits_at_most_one_step_per_lobe`](../../service/src/steps.rs) |
 | One Mohawk takes LFO to RBO. The repeat returns to LFO. | [`mohawk_switches_sides_then_returns_to_start`](../../service/tests/steps.rs) |
 | A four-step return with required Rocker and Loop needs two of each. These steps cannot change feet. | [`required_steps_fit_exact_length_or_report_no_pattern`](../../service/tests/steps.rs) |
 | A skater can correct the side, swipe the card and keep the settings. | [`swipe a repeatable step pattern and correct impossible settings`](../../web/tests/steps.spec.ts) |

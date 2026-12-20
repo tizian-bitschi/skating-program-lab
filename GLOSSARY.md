@@ -11,8 +11,14 @@ The final state permits a repeat on the same side or on the opposite foot in the
 **Axis**:
 The straight reference line along a step pattern.
 
+**Step tracing**:
+A diagram of the blade path for one pass. Each numbered label gives the entry edge and step code.
+
 **Lobe**:
 A curve on one side of the axis. At the end of a lobe the pattern crosses the axis and curves the other way.
+
+**Glide**:
+In an S pattern, a full lobe on the same foot, direction and edge without a numbered step.
 
 **Jump element**:
 A solo jump, jump combination or jump sequence occupying one jump-element place in a program.

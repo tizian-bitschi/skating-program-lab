@@ -2,15 +2,16 @@
 import {computed,ref,watch} from 'vue';
 import type {Locale} from './i18n';
 import {appText} from './app-text';
+import StepTracing from './StepTracing.vue';
+import {glideBefore,kinds,type Step,type Pattern} from './step-tracing';
 
 const props=defineProps<{locale:Locale}>();
-const kinds=['ThreeTurn','Bracket','Rocker','Counter','Loop','Twizzle','Mohawk','Choctaw'] as const;
-type Step=typeof kinds[number];
 const copy={
  de:{
+  tracing:'Spurenbild',download:'SVG speichern',pass:'Erster Durchgang',note:'Schematische Spur mit Einlaufkante und Schrittkürzel.',
   lobe:'Bogen',axis:'Linie',
   type:'Spurmuster',serpentine:'S-Muster',free:'Freie Folge',
-  guide:'Beginne auf dem Bogen. Wechsle an der Linie mit einer Wende, Gegenwende oder einem Choctaw auf den nächsten Bogen.',
+  glide:'Gleiten',guide:'Auf jedem Halbkreis machst du einen Schritt oder gleitest auf derselben Kante. Gleiten zählt nicht als Schritt. An der Linie wechselst du mit Wende, Gegenwende oder Choctaw den Bogen.',
   start:'Startkante',length:'Schritte am Stück',side:'Wiederholung',same:'Gleiche Seite',alternate:'Seitenwechsel',
   off:'Aus',allowed:'Erlaubt',required:'Pflicht',hint:'Pflichtschritte kommen mindestens einmal vor. Alle Schritte dürfen sich wiederholen.',
   create:'Folge erzeugen',edit:'Einstellungen ändern',next:'Nächste Folge',swipe:'Wische nach links oder rechts für die nächste Folge.',
@@ -20,9 +21,10 @@ const copy={
   names:{ThreeTurn:'Dreier',Bracket:'Gegendreier',Rocker:'Wende',Counter:'Gegenwende',Loop:'Schlinge',Twizzle:'Twizzle',Mohawk:'Mohawk',Choctaw:'Choctaw'} satisfies Record<Step,string>
  },
  en:{
+  tracing:'Step tracing',download:'Download SVG',pass:'First pass',note:'Schematic tracing with entry edges and step codes.',
   lobe:'Lobe',axis:'Axis',
   type:'Pattern type',serpentine:'S pattern',free:'Free pattern',
-  guide:'Start on a lobe. At the axis, use a Rocker, Counter or Choctaw to start the next lobe.',
+  glide:'Glide',guide:'On each lobe, do one step or glide on the same edge. A glide does not count as a step. At the axis, use a Rocker, Counter or Choctaw.',
   start:'Starting edge',length:'Length',side:'Repeat on',same:'Same side',alternate:'Alternate sides',
   off:'Off',allowed:'Allowed',required:'Required',hint:'Each required step occurs at least once. Any step can occur more than once.',
   create:'Generate pattern',edit:'Change settings',next:'Next pattern',swipe:'Swipe left or right for the next pattern.',
@@ -32,9 +34,10 @@ const copy={
   names:{ThreeTurn:'Three Turn',Bracket:'Bracket',Rocker:'Rocker',Counter:'Counter',Loop:'Loop',Twizzle:'Twizzle',Mohawk:'Mohawk',Choctaw:'Choctaw'} satisfies Record<Step,string>
  },
  ru:{
+  tracing:'Рисунок следа',download:'Скачать SVG',pass:'Первый проход',note:'Схема следа с указанием входного ребра и обозначения шага.',
   lobe:'Дуга',axis:'Ось',
   type:'Рисунок',serpentine:'По змейке',free:'Свободный',
-  guide:'Начните на дуге. На оси перейдите на следующую дугу через крюк, выкрюк или чоктау.',
+  glide:'Скольжение',guide:'На каждой дуге выполните один шаг или скользите на том же ребре. Скольжение не считается шагом. На оси выполните крюк, выкрюк или чоктау.',
   start:'Начальное ребро',length:'Число шагов',side:'Повтор',same:'Та же сторона',alternate:'Смена стороны',
   off:'Выкл.',allowed:'Можно',required:'Обязательно',hint:'Каждый обязательный шаг встречается хотя бы один раз. Шаги могут повторяться.',
   create:'Составить связку',edit:'Изменить настройки',next:'Следующая связка',swipe:'Смахните влево или вправо для следующей связки.',
@@ -50,9 +53,10 @@ const allowed=computed(()=>kinds.filter((_,i)=>modes.value[i]!=='off'));
 const start=ref('LFO'),length=ref(4),side=ref('alternate');
 const layout=ref<'serpentine'|'free'>('serpentine');
 const serpentine=computed(()=>layout.value==='serpentine');
-const lengths=computed(()=>serpentine.value?[4,8,12,16]:Array.from({length:16},(_,i)=>i+1));
+const lengths=computed(()=>Array.from({length:16},(_,i)=>i+1).slice(serpentine.value?1:0));
 watch(layout,()=>{if(!lengths.value.includes(length.value))length.value=4;});
-type Pattern={steps:Step[],states:string[],repeat:string[],placements?:('lobe'|'axis')[]};
+const diagram=ref<InstanceType<typeof StepTracing>>();
+const repeat=ref(false);
 const pattern=ref<Pattern>(),busy=ref(false),problem=ref<'none'|'error'>();
 async function generate(animation?:Animation){
  if(busy.value)return;
@@ -67,6 +71,7 @@ async function generate(animation?:Animation){
   });
   const result=await response.json();
   if(response.ok){
+   repeat.value=false;
    pattern.value=result;
    if(document.querySelector('#panel-steps[aria-current]'))window.scrollTo(0,0);
   }else problem.value=result.code==='noPattern'?'none':'error';
@@ -123,15 +128,32 @@ function finish(e:PointerEvent){
    </fieldset>
   </form>
   <div v-else class="deck">
+   <div class="trace-tools">
+    <h2>{{t.tracing}}</h2>
+    <div v-if="side==='alternate'" class="passes">
+     <button :aria-pressed="!repeat" @click="repeat=false">{{t.pass}}</button>
+     <button :aria-pressed="repeat" @click="repeat=true">{{t.again}}</button>
+    </div>
+    <button @click="diagram?.download()">{{t.download}}</button>
+   </div>
    <div class="clip" aria-live="polite">
     <article :style="{transform:'translateX('+offset+'px) rotate('+offset/35+'deg)'}"
      @pointerdown="begin" @pointermove="move" @pointerup="finish" @pointercancel="finish" @lostpointercapture="finish">
+     <StepTracing ref="diagram" :pattern="pattern" :repeat="repeat" :title="t.tracing"/>
+     <div class="passes-table">
      <div class="row heading"><span>{{t.first}}</span><b>{{pattern.states[0]}}</b><b v-if="side==='alternate'">{{t.again}}<br>{{pattern.repeat[0]}}</b></div>
-     <div v-for="(step,i) in pattern.steps" :key="i" class="row">
+     <template v-for="(step,i) in pattern.steps" :key="i">
+     <div v-if="glideBefore(pattern,i)" class="row glide">
+      <span>{{t.glide}}</span>
+      <b>{{pattern.states[i]}}</b><b v-if="side==='alternate'">{{pattern.repeat[i]}}</b>
+     </div>
+     <div class="row">
       <span class="step-name"><small>{{i+1}}</small>{{t.names[step]}}
        <strong v-if="pattern.placements" class="placement">{{t[pattern.placements[i]]}}</strong>
       </span>
       <b>{{pattern.states[i+1]}}</b><b v-if="side==='alternate'">{{pattern.repeat[i+1]}}</b>
+     </div>
+     </template>
      </div>
     </article>
    </div>
@@ -140,7 +162,7 @@ function finish(e:PointerEvent){
     <button class="main-action" :disabled="busy" @click="generate()">{{t.next}}</button>
     <button :disabled="busy" @click="pattern=undefined;problem=undefined">{{t.edit}}</button>
    </div>
-   <p>{{t.key}}</p>
+   <p>{{t.note}} {{t.key}}</p>
   </div>
   <p v-if="problem" role="alert">{{t[problem]}}</p>
  </div>
@@ -160,7 +182,15 @@ select{font-weight:400;width:100%;min-width:0}
 .off,p,small{color:var(--muted)}
 p{font-size:.92rem;margin:14px 0}
 [role=alert]{color:#a32222;font-weight:600}
-.deck{max-width:540px}
+.trace-tools,.passes{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.trace-tools{margin-bottom:12px}
+.trace-tools h2{margin:0 auto 0 0;font-size:1.12rem}
+.passes{margin-right:12px}
+.passes [aria-pressed=true]{background:var(--ink);color:white}
+article{display:grid;grid-template-columns: minmax(280px,340px) minmax(0,1fr);align-items:center}
+article svg{width:100%;height:auto;display:block;max-width:340px;margin:auto}
+.passes-table{align-self:stretch;border-left:1px solid var(--line)}
+.passes-table .row{min-height:58px}
 .clip{overflow:hidden;background:var(--ice);border-radius:12px}
 article{touch-action:pan-y pinch-zoom;user-select:none;cursor:grab;background:white;border:1px solid var(--border);border-radius:12px;overflow:hidden}
 article:active{cursor:grabbing}
@@ -172,11 +202,18 @@ article:active{cursor:grabbing}
 small{display:inline-block;width:2em;font-size:.8rem}
 .row b{text-align:center;letter-spacing:.04em}
 .row b+b{color:var(--accent)}
-.heading{background:var(--ink);color:white;padding-block:10px;border:0;align-items:end}
+.heading{background:var(--ink);color:white;border:0;align-items:center}
 .heading b+b{color:#8df3d7}
 .row:last-child{background:var(--ice)}
+.row.glide{background:#f3f7f8;color:var(--muted);font-size:.92rem}
+.glide span{padding-left:calc(12px + 1.35rem);overflow-wrap:anywhere}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:820px){
+ .deck{max-width:540px}
+ article{display:block}
+ .passes{order:1;width:100%;margin:0}
+ .passes button{flex:1;padding-inline:5px}
+ .passes-table{border-left:0}
  .settings{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  .settings select{padding-inline:6px}
 }

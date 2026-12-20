@@ -64,6 +64,7 @@ test('a saved suggestion leaves the current draft unchanged and training exports
 });
 test('phone Back closes the catalog and then returns to the previous tool',async({page})=>{
  await page.setViewportSize({width:390,height:844});
+ await expect(page.getByTestId('panel-more')).toBeVisible();
  await navigate(page,'ability');
  await navigate(page,'program');
  await page.getByTestId('open-element-picker').click();

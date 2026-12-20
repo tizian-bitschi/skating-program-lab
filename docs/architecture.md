@@ -115,9 +115,14 @@ The three state bits represent foot, direction and edge. Each step toggles a fix
 The optional `serpentine` flag defaults to false for existing clients. The browser selects true initially.
 The generator reserves required steps in compatible positions. It computes the reachable state changes
 for each prefix of the remaining positions. The order of the changes has no effect on the final state.
-For an S pattern, the generator interleaves the shuffled lobe and axis groups and returns
-`placements` in step order. Free patterns retain the original response fields.
+For an S pattern, the generator tries even crossing counts in random order. Each crossing
+requires an axis step. The preceding lobe permits one step or a glide.
+The generator distributes the lobe steps among the crossings and returns `placements` in step order.
+The browser shows a glide before an initial axis step or between consecutive axis steps.
+The glide adds no state transition or numbered step. Free patterns retain the original response fields.
 The service returns the ordered steps and both state paths. The browser keeps the current card in memory.
+`StepTracing.vue` draws a schematic SVG for the selected pass. The browser uses the returned
+edges and step positions for the drawing. It saves the same SVG without a second request.
 
 `App.vue` owns the persisted workspace inputs and local-only fader previews.
 `ManualEditor.vue` owns stable ordered occurrences and revision-correlated
