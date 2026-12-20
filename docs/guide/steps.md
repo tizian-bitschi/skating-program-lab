@@ -3,20 +3,26 @@
 Open **Step generator**. On a phone, select **More** first.
 The generator is independent of your category, program and ability settings.
 
-1. Select the **Starting edge**. The first letter gives the foot (L or R).
+1. Select **Pattern type**. The default **S pattern** alternates between a lobe and the axis.
+   Select **Free pattern** to remove this position limit.
+2. Select the **Starting edge**. The first letter gives the foot (L or R).
    The second gives the direction (F for forward or B for backward).
    The last gives the edge (O for outside or I for inside).
-2. Set **Length** to the number of steps in one pass, from 1 to 16.
-3. Under **Repeat on**, select **Same side** to finish in the starting state.
+3. Set **Length** to the number of steps in one pass.
+   For an S pattern, select 4, 8, 12 or 16. For a free pattern, select 1 to 16.
+   If you switch to an S pattern with an incompatible length, the length changes to 4.
+4. Under **Repeat on**, select **Same side** to finish in the starting state.
    Select **Alternate sides** to change foot and direction and keep the edge.
-4. Set each step to **Off**, **Allowed** or **Required**.
+5. Set each step to **Off**, **Allowed** or **Required**.
    A required step occurs at least once. A permitted step can occur more than once.
-5. Select **Generate pattern**. If no pattern fits, change the length, step selection or side.
-   For example, one Mohawk changes sides. Two consecutive Mohawks return to the starting state.
+6. Select **Generate pattern**. If no pattern fits, change the length, step selection or side.
+   For example, four steps in an S pattern give only two places for steps on a lobe.
+   In a free pattern, one Mohawk changes sides. Two consecutive Mohawks return to the starting state.
 
 See the [settings](images/steps.png) and the [practice card](images/pattern.png).
 Read down the first column of edge codes. Each row gives the state after that step.
-In the example, start at LFO. Do a Loop, Three Turn, Choctaw and Rocker.
+In the example, start at LFO. Do a Three Turn on the first lobe and a Rocker on the axis.
+Do a Loop on the second lobe and a Choctaw on the axis.
 You finish at RBO. Follow **Repeat** for the same steps from RBO to LFO.
 
 Swipe the card left or right, or select **Next pattern**, for another random draw.
@@ -27,6 +33,10 @@ A reload clears the pattern and its settings.
 
 The Rust service checks each transition and the state at the end of the pass.
 It assumes that you can continue on the exit edge without an intermediate step.
+For an S pattern, the card shows **Lobe** or **Axis** below each step.
+Each crossing reverses the curve. Both repeat options need the original curvature at the end.
+Thus each pass needs an even number of crossings. One step on each lobe and one at each
+crossing give four steps per complete S.
 
 | Step | Changes from entry to exit |
 | --- | --- |
@@ -36,5 +46,22 @@ It assumes that you can continue on the exit edge without an intermediate step.
 | Mohawk | Foot and direction |
 | Choctaw | Foot, direction and edge |
 
-The check does not cover speed, balance, the path on the ice or competition credit.
+The check does not cover speed, balance, exact distances or competition credit.
 The pattern does not add a step sequence to your program.
+
+## Read the tracings
+
+The axis is an imaginary straight line along the exercise. A lobe is a curve on one side of it.
+In this exercise a step on the axis connects two lobes with opposite curvature.
+The blade still follows a curve on each side of the axis.
+
+| Step | Position | Reason and source |
+| --- | --- | --- |
+| Three Turn, Bracket | Lobe | Each turn stays on the same lobe. The cusps point in opposite directions. See the [turn tracings](https://patinageromand.ch/wp-content/uploads/2022/07/Presentation-sur-les-pas-.pdf#page=11). |
+| Rocker, Counter | Axis | Each turn connects opposite curves. See the [rockers](https://safsa.org.za/wp-content/uploads/2025/10/SAFSA_Moves_in_the_Field_Tests_V6_JB_13102025.pdf#page=74) and [counters](https://safsa.org.za/wp-content/uploads/2025/10/SAFSA_Moves_in_the_Field_Tests_V6_JB_13102025.pdf#page=62). |
+| Mohawk | Lobe | The foot changes on a continuous curve. See the [British Ice Skating exercise](https://www.iceskating.org.uk/_files/ugd/edc78b_b0a72830e7334d6d91c96cfaedd690a3.pdf#page=4). |
+| Choctaw | Axis | The change of foot and edge reverses the curve. Compare the [Mohawk and Choctaw tracings](https://safsa.org.za/wp-content/uploads/2025/10/SAFSA_Moves_in_the_Field_Tests_V6_JB_13102025.pdf#page=17). |
+| Loop | Lobe | The small loop is at the top of the larger curve. See [forward loops](https://safsa.org.za/wp-content/uploads/2025/10/SAFSA_Moves_in_the_Field_Tests_V6_JB_13102025.pdf#page=66). |
+| Twizzle | Lobe | This exercise uses full revolutions on a lobe. See [backward twizzles](https://safsa.org.za/wp-content/uploads/2025/10/SAFSA_Moves_in_the_Field_Tests_V6_JB_13102025.pdf#page=70). Other placements are possible. |
+
+These positions apply to this practice pattern. They are not competition requirements.

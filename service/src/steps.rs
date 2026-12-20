@@ -17,7 +17,24 @@ enum Step {
     Choctaw,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+enum Placement {
+    Lobe,
+    Axis,
+}
+
 impl Step {
+    // See the exercise tracings in docs/guide/steps.md.
+    fn placement(self) -> Placement {
+        match self {
+            Self::Rocker | Self::Counter | Self::Choctaw => Placement::Axis,
+            Self::ThreeTurn | Self::Bracket | Self::Loop | Self::Twizzle | Self::Mohawk => {
+                Placement::Lobe
+            }
+        }
+    }
+
     fn mask(self) -> usize {
         match self {
             Self::ThreeTurn | Self::Bracket => 0b011,
@@ -35,6 +52,8 @@ pub(super) struct Settings {
     start: String,
     length: usize,
     alternate: bool,
+    #[serde(default)]
+    serpentine: bool,
     allowed: Vec<Step>,
     required: Vec<Step>,
 }
@@ -57,6 +76,7 @@ pub(super) async fn generate(
         .position(|&s| s == settings.start)
         .ok_or_else(|| input_error(None, "invalidPattern", "start"))?;
     let delta = if settings.alternate { 0b110 } else { 0 };
+    let serpentine = settings.serpentine;
     let steps = compose(settings, delta).map_err(|error| match error {
         PatternError::Invalid => input_error(None, "invalidPattern", "steps"),
         PatternError::Impossible => input_error(None, "noPattern", "steps"),
@@ -65,9 +85,15 @@ pub(super) async fn generate(
             Json(json!({"code":"randomUnavailable"})),
         ),
     })?;
-    Ok(Json(
-        json!({"states":trace(start,&steps),"repeat":trace(start^delta,&steps),"steps":steps}),
-    ))
+    let mut result = json!({
+        "states": trace(start, &steps),
+        "repeat": trace(start ^ delta, &steps),
+        "steps": steps
+    });
+    if serpentine {
+        result["placements"] = json!(steps.iter().map(|s| s.placement()).collect::<Vec<_>>());
+    }
+    Ok(Json(result))
 }
 
 fn unique(steps: &[Step]) -> bool {
@@ -78,6 +104,7 @@ fn unique(steps: &[Step]) -> bool {
             .all(|(i, s)| !steps[..i].contains(s))
 }
 
+#[derive(Debug)]
 enum PatternError {
     Invalid,
     Impossible,
@@ -87,28 +114,54 @@ enum PatternError {
 fn compose(settings: Settings, delta: usize) -> Result<Vec<Step>, PatternError> {
     let Settings {
         allowed,
-        required: mut steps,
+        required,
         length,
+        serpentine,
         ..
     } = settings;
     if !(1..=16).contains(&length)
         || allowed.is_empty()
         || !unique(&allowed)
-        || !unique(&steps)
-        || !steps.iter().all(|s| allowed.contains(s))
+        || !unique(&required)
+        || !required.iter().all(|s| allowed.contains(s))
     {
         return Err(PatternError::Invalid);
     }
-    let free = length
-        .checked_sub(steps.len())
-        .ok_or(PatternError::Impossible)?;
-    // XOR commutes. Reserve required steps once, then fill the remaining slots.
-    let mut target = steps.iter().fold(delta, |state, s| state ^ s.mask());
+    if serpentine && !length.is_multiple_of(4) {
+        return Err(PatternError::Impossible);
+    }
+    // Reserve required steps in matching slots. Permutations within one
+    // placement preserve both the path layout and the combined XOR mask.
+    let mut slots: Vec<_> = (0..length)
+        .map(|i| {
+            serpentine.then_some(if i % 2 == 0 {
+                Placement::Lobe
+            } else {
+                Placement::Axis
+            })
+        })
+        .collect();
+    for step in &required {
+        let index = slots
+            .iter()
+            .position(|p| p.is_none_or(|p| p == step.placement()))
+            .ok_or(PatternError::Impossible)?;
+        slots.remove(index);
+    }
+    let free = slots.len();
+    let candidates = |i: usize| {
+        let slot = slots[i];
+        allowed
+            .iter()
+            .copied()
+            .filter(move |step| slot.is_none_or(|p| p == step.placement()))
+    };
+    let mut target = required.iter().fold(delta, |state, s| state ^ s.mask());
     let mut reachable = vec![[false; 8]; free + 1];
     reachable[0][0] = true;
     for n in 1..=free {
         for state in 0..8 {
-            reachable[n][state] = allowed.iter().any(|s| reachable[n - 1][state ^ s.mask()]);
+            reachable[n][state] = candidates(n - 1).any(|s| reachable[n - 1][state ^ s.mask()]);
         }
     }
     if !reachable[free][target] {
@@ -119,10 +172,9 @@ fn compose(settings: Settings, delta: usize) -> Result<Vec<Step>, PatternError> 
             .map(|word| word as usize % size)
             .map_err(|_| PatternError::RandomUnavailable)
     };
+    let mut steps = required;
     for n in (1..=free).rev() {
-        let choices: Vec<_> = allowed
-            .iter()
-            .copied()
+        let choices: Vec<_> = candidates(n - 1)
             .filter(|s| reachable[n - 1][target ^ s.mask()])
             .collect();
         let step = choices[index(choices.len())?];
@@ -132,6 +184,16 @@ fn compose(settings: Settings, delta: usize) -> Result<Vec<Step>, PatternError> 
     for i in (1..length).rev() {
         steps.swap(i, index(i + 1)?);
     }
+    if serpentine {
+        let (lobes, axes): (Vec<_>, Vec<_>) = steps
+            .into_iter()
+            .partition(|s| s.placement() == Placement::Lobe);
+        return Ok(lobes
+            .into_iter()
+            .zip(axes)
+            .flat_map(|(l, a)| [l, a])
+            .collect());
+    }
     Ok(steps)
 }
 
@@ -139,6 +201,44 @@ fn compose(settings: Settings, delta: usize) -> Result<Vec<Step>, PatternError> 
 mod tests {
     use super::*;
     use Step::*;
+
+    #[test]
+    fn serpentine_requires_a_step_on_each_lobe_and_crossing() {
+        let settings = |required: Vec<Step>| Settings {
+            start: "LFO".into(),
+            length: 4,
+            alternate: true,
+            serpentine: true,
+            allowed: vec![ThreeTurn, Loop, Rocker, Choctaw, Mohawk],
+            required,
+        };
+        let steps = compose(settings(vec![Rocker, ThreeTurn, Choctaw, Loop]), 6)
+            .expect("Two lobes and two crossings");
+        assert_eq!(trace(0, &steps)[4], "RBO");
+        assert_eq!(trace(6, &steps)[4], "LFO");
+        for [lobe, axis] in steps.as_chunks::<2>().0 {
+            assert!(matches!(lobe, ThreeTurn | Loop));
+            assert!(matches!(axis, Rocker | Choctaw));
+        }
+        assert!(matches!(
+            compose(settings(vec![ThreeTurn, Loop, Mohawk]), 6),
+            Err(PatternError::Impossible)
+        ));
+    }
+
+    #[test]
+    fn only_axis_steps_reverse_the_curve() {
+        // Changing one or three of foot, direction and edge reverses curvature.
+        for step in [
+            ThreeTurn, Bracket, Rocker, Counter, Loop, Twizzle, Mohawk, Choctaw,
+        ] {
+            assert_eq!(
+                step.placement() == Placement::Axis,
+                step.mask().count_ones() % 2 == 1,
+                "{step:?}"
+            );
+        }
+    }
 
     #[test]
     fn original_eight_state_transition_table() {

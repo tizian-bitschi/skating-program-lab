@@ -8,6 +8,12 @@ Vocabulary for technical program planning under a selected competition profile.
 An ordered list of practice steps. The exit foot, direction and edge of each step give the entry state of the next step.
 The final state permits a repeat on the same side or on the opposite foot in the opposite direction.
 
+**Axis**:
+The straight reference line along a step pattern.
+
+**Lobe**:
+A curve on one side of the axis. At the end of a lobe the pattern crosses the axis and curves the other way.
+
 **Jump element**:
 A solo jump, jump combination or jump sequence occupying one jump-element place in a program.
 
