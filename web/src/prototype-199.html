@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype | Start a program</title>
+<style>
+body{max-width:45rem;margin:auto;padding:1rem;font:1rem/1.5 system-ui;color:#162e35}
+small,h2{font-size:1rem;color:#006359}
+h1{font-size:1.55rem;margin:.5rem 0}
+section{padding:1rem;background:#eef7f6;border-radius:.5rem}
+dl{margin:0}dt{font-weight:bold}dd{margin:0 0 .4rem}
+button{border:1px solid #006359;border-radius:.4rem;padding:.6rem;margin:.2rem;font:inherit;background:white;color:#006359;cursor:pointer}
+button[aria-pressed=true],#steps button:enabled{color:white;background:#006359}
+button:disabled{opacity:.55;cursor:default}
+</style>
+<small>THROWAWAY PROTOTYPE · #199</small>
+<h1>Start a program</h1>
+<p>Do the entry paths and the category selection keep the search idle? Try a personal limit in Adult Silver and check it after a simulated reload. A search finds the highest credited base value within your limits. It cannot predict execution or an official score.</p>
+<section aria-live="polite"><dl id="fields"></dl><strong id="note"></strong></section>
+<h2>Try any action</h2>
+<div id="choices"></div>
+<h2>Choose a walkthrough to start again</h2>
+<div id="tabs"></div>
+<p id="hint"></p>
+<div id="steps"></div>
+<script>
+const actions={manual:'Add an element',suggest:'Suggestions',ability:'Ability',limit:'Switch Axel limit on or off',silver:'Adult Silver',bronze:'Adult Bronze',home:'My program',reload:'Simulate reload',search:'Start search'}
+const initial={category:'Bronze',limited:false,page:'My program',searches:0}
+function change(s,key){
+  if(key==='reload'||key==='home')return {...s,page:'My program'}
+  if(key==='manual'||key==='suggest'||key==='ability')return {...s,page:actions[key]}
+  if(key==='silver'||key==='bronze')return {...s,category:key==='silver'?'Silver':'Bronze',page:'My program'}
+  if(key==='limit'&&s.category==='Silver'&&s.page===actions.ability)return {...s,limited:!s.limited}
+  if(key==='search'&&s.page===actions.suggest)return {...s,searches:s.searches+1}
+  return s
+}
+</script>
+<script>
+function describe(s){return {Destination:s.page,Category:'Adult '+s.category,Repertoire:(s.category==='Silver'&&s.limited?'No Axel':'All permitted elements')+' · Same rotation direction','Saved Silver limit':s.limited?'No Axel':'None','Searches started':s.searches}}
+const cases=[
+ ['Entry paths','Check when the search count changes.',['manual','home','suggest','search']],
+ ['Category change','Bronze excludes the Axel. The limit applies again in Silver.',['silver','ability','limit','bronze','silver','reload']],
+ ['Unavailable actions','Try to change the Axel limit in Bronze or start a search from Ability.',['ability','limit','search']]
+]
+let state, scenario, step
+function start(index){
+  state=initial
+  scenario=index
+  step=0
+  show('Ready')
+}
+function act(key,guided){
+  const next=change(state,key)
+  const blocked=next===state
+  state=next
+  if(guided) step++
+  else scenario=-1
+  show(actions[key]+(blocked?' — unavailable in this state':''))
+}
+function show(message){
+  fields.innerHTML=Object.entries(describe(state)).map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')
+  note.textContent=message
+  tabs.replaceChildren()
+  cases.forEach(([title],i)=>{
+    const tab=button(tabs,title,()=>start(i))
+    tab.setAttribute('aria-pressed',i===scenario)
+  })
+  steps.replaceChildren()
+  hint.textContent=cases[scenario]?.[1]??'Choose a walkthrough above to reset.'
+  cases[scenario]?.[2].forEach((key,i)=>{
+    button(steps,(i+1)+'. '+actions[key],()=>act(key,true)).disabled=i!==step
+  })
+}
+function button(group,label,run){
+  const b=document.createElement('button')
+  b.textContent=label
+  b.onclick=run
+  group.append(b)
+  return b
+}
+for(const key in actions) button(choices,actions[key],()=>act(key,false))
+button(choices,'Reset',()=>start(-1))
+start(0)
+</script>
+</html>
