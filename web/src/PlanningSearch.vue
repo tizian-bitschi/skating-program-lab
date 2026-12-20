@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import ActionIcon from './ActionIcon.vue';
 import {computed,nextTick,onBeforeUnmount,onMounted,ref,watch} from 'vue';
+import ActionIcon from './ActionIcon.vue';
 import SoloAlternative from './SoloAlternative.vue';
 import ResultList from './ResultList.vue';
 import ProgramElements, {type ResultEntry,type ResultAssessment} from './ProgramElements.vue';
 import {connectionText} from './connection-text';
 import {type Context,type Repertoire,type Limits,type ProgramEntry} from './api';
 import {type Locale} from './i18n';
-const props=defineProps<{currentBv?:number|null;repertoire?:Repertoire;context?:Context;limits:Limits;entries:ProgramEntry[];locale:Locale;excludedConnections:string[];allowMixedDirections:boolean}>();
+const props=defineProps<{programName:string;currentBv?:number|null;repertoire?:Repertoire;context?:Context;limits:Limits;entries:ProgramEntry[];locale:Locale;excludedConnections:string[];allowMixedDirections:boolean}>();
 const emit=defineEmits<{adopt:[entries:ProgramEntry[],position:number];variant:[entries:ProgramEntry[],position:number];exclude:[key:string];comparison:[open:boolean]}>();
 const copy={
  en:{service_unavailable:'The service is unavailable. Your confirmed programs remain available. Start a new calculation when the service returns.',control_invalid:'This action is unavailable for the current calculation state.',pause:'Pause collection',continue:'Continue collection',paused:'Collection paused. Confirmed programs remain available.',pauseRequested:'Pause requested…',continueRequested:'Continue requested…',unknown:'Total unknown until collection finishes.',compare:'Compare',comparison:'Selected programs',calculate:'Find highest base value',cancel:'Cancel calculation',retry:'Retry connection',proving:'Proving the maximum…',collecting:'Maximum proved. Collecting alternatives…',completed:'All highest-value variants found.',cancelled:'Calculation cancelled.',infeasible:'No compliant program exists for these constraints.',failed:'Calculation failed.',maximum:'Proved maximum BV',adopt:'Adopt program {number}',retained:'Retained',added:'Added',stale:'These results refer to earlier constraints. Calculate again to use a current program.',count:'Confirmed programs',requested:'Cancellation requested…',connection:'Connection interrupted. The current search identity is retained.',request_invalid:'Check the retained elements and planning restrictions.',unsupported_search:'This planning context does not support calculation.',internal_failure:'The program could not be verified. Start a new calculation.',search_capacity:'The service is busy. This calculation has not started.',session_unavailable:'This session is unavailable. Start a new calculation.',newCalculation:'Start a new calculation'},
@@ -44,9 +45,14 @@ const filterKey=computed(()=>JSON.stringify([query.value,noConnections.value,avo
 const filtered=computed(()=>Boolean(query.value.length||noConnections.value||avoidCode.value.length||spinCode.value||nearest.value));
 function resetFilters(){codeFilter.value='';avoid.value='';spin.value='';nearest.value=false;noConnections.value=false;}
 
+const summary=computed(()=>({
+ en:{partial:'Programs confirmed so far',against:'vs.',matches:'Matches among received programs'},
+ de:{partial:'Bisher bestätigt',against:'gegenüber',matches:'Treffer unter den empfangenen Programmen'},
+ ru:{partial:'Подтверждено на данный момент',against:'по сравнению с',matches:'Совпадения среди полученных программ'}
+}[props.locale]));
 const view=computed(()=>({
  en:{filters:'Filters',solo:'No connections',spin:'Spin code',avoid:'Avoid jump',nearest:'Closest to my program',reset:'Reset filters',none:'No matching programs.',current:'My program',common:'Shared by all selected programs',retained:'Required',delta:'Change in BV',saved:'Save as variant',keep:'Same as my program',order:'Numbered in order of arrival. All have the same BV.'},
- de:{filters:'Filter',solo:'Nur Solosprünge',spin:'Pirouettencode',avoid:'Sprung vermeiden',nearest:'Meiner Kür am ähnlichsten',reset:'Filter zurücksetzen',none:'Keine passende Kür.',current:'Meine Kür',common:'In allen ausgewählten Küren',retained:'Festgelegt',delta:'BV-Differenz',saved:'Als Variante speichern',keep:'Wie in meiner Kür',order:'Nummern zeigen die Reihenfolge der Ergebnisse. Der Basiswert ist gleich.'},
+ de:{filters:'Filter',solo:'Nur Solosprünge',spin:'Pirouettencode',avoid:'Sprung vermeiden',nearest:'Meiner Kür am ähnlichsten',reset:'Filter zurücksetzen',none:'Keine passende Kür.',current:'Meine Kür',common:'In allen ausgewählten Küren',retained:'Festgelegt',delta:'BV-Differenz',saved:'Als Variante speichern',keep:'Wie in meiner Kür',order:'Nummern zeigen die Reihenfolge des Eingangs. Alle bestätigten Küren haben denselben Basiswert.'},
  ru:{filters:'Фильтры',solo:'Только отдельные прыжки',spin:'Код вращения',avoid:'Исключить прыжок',nearest:'Ближе к моей программе',reset:'Сбросить фильтры',none:'Нет подходящих программ.',current:'Моя программа',common:'Во всех выбранных программах',retained:'Обязательные',delta:'Разница в стоимости',saved:'Сохранить как вариант',keep:'Как в моей программе',order:'Номера отражают порядок получения. Базовая стоимость одинакова.'}
 }[props.locale]));
 
@@ -104,7 +110,7 @@ const shared=computed(()=>{
 });
 const difference=computed(()=>{
  const maximum=update.value?.maximumBaseHundredths;
- if(stale.value||props.currentBv==null||maximum==null)return '';
+ if(stale.value||!props.entries.length||props.currentBv==null||maximum==null)return '';
  const delta=maximum-props.currentBv;
  return (delta>0?'+':'')+number(delta);
 });
@@ -139,14 +145,14 @@ function invalidate(){generation++;stopPolling();if(identity)void release(identi
 watch(signature,invalidate);
 function failed(error:unknown){problem.value=error instanceof Error?error.message:'connection';connection.value=!(error instanceof Error)||error instanceof TypeError;if(!connection.value){busy.value=false;pendingControl.value=undefined;stopPolling();if(problem.value==='session_unavailable'){identity=undefined;creation=undefined;}}}
 async function poll(own:number){if(!identity||own!==generation)return;stopPolling();const sequence=pollSequence,owner=identity;try{const next=await request<Update>(`/api/v1/searches/${owner.id}/updates?after=${cursor}&limit=100`,'GET',undefined,owner);if(own!==generation||sequence!==pollSequence||next.id!==owner.id||next.requestId!==owner.requestId||next.revision!==owner.revision)return;
- connection.value=false;problem.value='';update.value=next;cursor=next.cursor;const known=new Set(results.value.map(r=>r.id));for(const r of next.results)if(!known.has(r.id)){results.value.push(r);known.add(r.id);}busy.value=next.status==='running'||next.status==='paused';cancelRequested.value=next.controlRequested==='cancel';if(next.failure)problem.value=next.failure.code;
+ pendingControl.value=undefined;connection.value=false;problem.value='';update.value=next;cursor=next.cursor;const known=new Set(results.value.map(r=>r.id));for(const r of next.results)if(!known.has(r.id)){results.value.push(r);known.add(r.id);}busy.value=next.status==='running'||next.status==='paused';cancelRequested.value=next.controlRequested==='cancel';if(next.failure)problem.value=next.failure.code;
  if(busy.value||cursor<next.confirmedCount)timer=setTimeout(()=>poll(own),cursor<next.confirmedCount?0:1000);
  }catch(error){if(own===generation&&sequence===pollSequence)failed(error);}}
 async function submit(){if(!creation)return;const current=creation;busy.value=true;connection.value=false;problem.value='';try{const owner=await request<Identity>('/api/v1/searches','POST',current.body);if(current.generation!==generation){void release(owner);return;}if(creation!==current)return;identity=owner;creation=undefined;results.value=[];selected.value=[];const keepSolo=noConnections.value;resetFilters();noConnections.value=keepSolo;comparisonOpen.value=false;update.value=undefined;stale.value=false;cursor=0;void poll(generation);}catch(error){if(current.generation===generation){busy.value=false;failed(error);}}}
 async function calculate(){if(busy.value)return;invalidate();if(!props.context)return;if(!stale.value)update.value=undefined;const own=generation;const input=JSON.parse(JSON.stringify({context:props.context,personalLimits:props.limits,requiredElements:props.entries.filter(e=>e.retained).map(({id,elementKey})=>({id,elementKey})),allowMixedDirections:props.allowMixedDirections,excludedConnections:props.excludedConnections}));busy.value=true;problem.value='';try{const namespace=await request<{creationNamespace:string}>('/api/v1/searches/identity');if(own!==generation)return;const bytes=crypto.getRandomValues(new Uint8Array(32));const retryKey=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');creation={generation:own,body:JSON.parse(JSON.stringify({creationKey:`${namespace.creationNamespace}:${retryKey}`,requestId:crypto.randomUUID(),revision:own,...input}))};await submit();}catch(error){if(own===generation){busy.value=false;failed(error);}}}
 async function retry(){if(pendingControl.value)await sendControl();else if(creation)await submit();else if(identity)await poll(generation);else await calculate();}
 async function control(action:'pause'|'continue'|'cancel'){if(action!=='cancel'&&(pendingControl.value||update.value?.controlRequested))return;pendingControl.value={action,commandId:crypto.randomUUID()};await sendControl();}
-async function sendControl(){if(!identity||!pendingControl.value)return;stopPolling();const own=generation,owner=identity,command=pendingControl.value;try{await request(`/api/v1/searches/${owner.id}/${command.action}`,'POST',{commandId:command.commandId},owner);if(own===generation&&pendingControl.value===command){pendingControl.value=undefined;void poll(own);}}catch(error){if(own===generation&&pendingControl.value===command)failed(error);}}
+async function sendControl(){if(!identity||!pendingControl.value)return;stopPolling();const own=generation,owner=identity,command=pendingControl.value;try{await request(`/api/v1/searches/${owner.id}/${command.action}`,'POST',{commandId:command.commandId},owner);if(own===generation&&pendingControl.value===command)void poll(own);}catch(error){if(own===generation&&pendingControl.value===command)failed(error);}}
 function adopt(result:Result,save=false){if(stale.value)return;const projection=result.entries.map(e=>({id:e.requiredId??crypto.randomUUID(),elementKey:e.elementKey,code:e.code,retained:e.requiredId!==null}));if(save)emit('variant',projection,results.value.indexOf(result)+1);else emit('adopt',projection,results.value.indexOf(result)+1);}
 const stateMessage=computed(()=>{if(problem.value==='session_unavailable')return labels.value.session_unavailable;const s=update.value;if(!s||stale.value&&busy.value)return busy.value?labels.value.proving:'';if(s.status==='running')return labels.value[s.phase==='collecting'?'collecting':'proving'];return labels.value[s.status];});
 const errorMessage=computed(()=>{const code=problem.value;if(['invalid_command','invalid_transition','command_conflict'].includes(code))return labels.value.control_invalid;if(['invalid_cursor','creation_conflict','invalid_entry_id','malformed_json'].includes(code))return labels.value.request_invalid;return labels.value[code as keyof typeof copy.en]??(connection.value?labels.value.connection:labels.value.service_unavailable);});
@@ -181,10 +187,21 @@ defineExpose({invalidate,calculate,busy,paused,hasResults,comparedCount,noConnec
  <div class="search-actions">
  <button v-show="!busy || !identity" ref="calculateButton" :class="{primary:!hasResults||stale}" data-testid="calculate" :disabled="!context||busy" @click="calculate">{{stale?connectionLabels.update:hasResults?actionText.again:labels.calculate}}</button>
  <button v-if="busy&&identity" :disabled="cancelRequested||pendingControl?.action==='cancel'" @click="control('cancel')">{{labels.cancel}}</button>
- <button v-if="update?.phase==='collecting'&&busy&&!stale" data-testid="collection-control" :aria-disabled="!!pendingControl||!!update.controlRequested" @click="control(update.status==='paused'?'continue':'pause')">{{update.status==='paused'?labels.continue:labels.pause}}</button>
+ <button v-if="update?.phase==='collecting'&&busy&&!stale" data-testid="collection-control" :aria-disabled="!!pendingControl||!!update.controlRequested"
+  class="labelled" @click="control(paused?'continue':'pause')">
+  <ActionIcon :name="paused?'play':'pause'"/>{{paused?labels.continue:labels.pause}}
+ </button>
  </div>
- <div class="search-status" role="status" aria-live="polite"><p :class="{'visually-hidden':update?.status==='completed'&&!busy}" v-if="(busy || (update && !stale)) && !problem">{{stateMessage}}</p><p v-if="update?.controlRequested==='pause'||pendingControl?.action==='pause'">{{labels.pauseRequested}}</p><p v-if="update?.controlRequested==='continue'||pendingControl?.action==='continue'">{{labels.continueRequested}}</p><p v-if="(cancelRequested||pendingControl?.action==='cancel')&&busy">{{labels.requested}}</p><p v-if="update?.maximumBaseHundredths!=null && !showSolo" data-testid="search-maximum">{{actionText.bv}}<span v-if="stale"> · {{connectionLabels.outdated}}</span>: <strong>{{number(update.maximumBaseHundredths)}}</strong>
- <span v-if="difference && entries.length && !comparisonOpen" class="gain">{{difference}} BV</span></p><p v-if="update && update.confirmedCount && !showSolo" class="confirmed" :class="{'visually-hidden':results.length>20 && update.status==='completed'}">{{labels.count}}: {{update.confirmedCount}}<span v-if="update.status!=='completed'"> · {{labels.unknown}}</span></p></div>
+ <div class="search-status" role="status" aria-live="polite">
+  <p v-if="(busy || (update && !stale)) && !problem">{{stateMessage}}</p>
+  <p v-if="update?.controlRequested==='pause'||pendingControl?.action==='pause'">{{labels.pauseRequested}}</p>
+  <p v-if="update?.controlRequested==='continue'||pendingControl?.action==='continue'">{{labels.continueRequested}}</p>
+  <p v-if="(cancelRequested||pendingControl?.action==='cancel')&&busy">{{labels.requested}}</p>
+  <p v-if="update?.maximumBaseHundredths!=null" data-testid="search-maximum">{{actionText.bv}}<span v-if="stale"> · {{connectionLabels.outdated}}</span>: <strong>{{number(update.maximumBaseHundredths)}}</strong>
+   <span v-if="difference && !comparisonOpen && !showSolo" class="gain">{{difference}} BV {{summary.against}} {{programName}} ({{number(currentBv)}} BV)</span></p>
+  <p v-if="update?.maximumBaseHundredths!=null" class="confirmed">{{update.status==='completed'?labels.count:summary.partial}}: {{update.confirmedCount}}<span v-if="busy && !stale"> · {{labels.unknown}}</span></p>
+  <p v-if="results.length && !showSolo && !comparisonOpen">{{view.order}}</p>
+ </div>
  <p v-if="!showSolo && busy && !stale && results.length && !connection && !problem" data-testid="available-now">{{availableNow}}</p>
  <p v-if="connection||problem" role="alert">{{errorMessage}} <button v-if="connection" @click="retry">{{labels.retry}}</button></p>
  <ul v-if="update?.failure?.entryIds?.length"><li v-for="id in update.failure.entryIds" :key="id">{{labels.retained}}: {{entries.find(e=>e.id===id)?.code??id}}</li></ul>
@@ -199,7 +216,7 @@ defineExpose({invalidate,calculate,busy,paused,hasResults,comparedCount,noConnec
  <section v-if="compared.length>1" v-show="comparisonOpen" :aria-label="labels.comparison" data-testid="program-comparison" :class="{'comparison-open':comparisonOpen}">
  <button ref="backButton" class="result-icon" :aria-label="comparisonLabels.back" data-testid="close-comparison" @click="closeComparison();emit('comparison',false)"><ActionIcon name="back"/></button>
  <dl class="reference" data-testid="comparison-reference">
-  <dt>{{view.current}}</dt><dd>{{entries.map(e=>e.code).join(' · ') || '—'}} · {{number(currentBv)}} BV</dd>
+  <dt>{{view.current}} · {{programName}}</dt><dd>{{entries.map(e=>e.code).join(' · ') || '—'}}<template v-if="entries.length && currentBv!=null"> · {{number(currentBv)}} BV</template></dd>
   <template v-if="difference"><dt>{{view.delta}}</dt><dd>{{difference}}</dd></template>
  </dl>
  <h3>{{comparisonLabels.differences}}</h3>
@@ -234,8 +251,8 @@ defineExpose({invalidate,calculate,busy,paused,hasResults,comparedCount,noConnec
    <label><input type="checkbox" v-model="nearest" data-testid="filter-nearest" :disabled="!entries.length">{{view.nearest}}</label>
   </details>
   <template v-if="filtered">
-   <output v-if="!showSolo">{{matches.length ? matches.length+' / '+results.length : view.none}}</output>
-   <button data-testid="filter-reset" @click="resetFilters">{{view.reset}}</button>
+   <output>{{summary.matches}}: {{matches.length}} / {{results.length}} <span v-if="!matches.length" class="empty-filter">{{view.none}}</span></output>
+   <button data-testid="filter-reset" @click="resetFilters" class="labelled"><ActionIcon name="resetFilters"/>{{view.reset}}</button>
   </template>
  </div>
  <SoloAlternative v-if="showSolo && context && repertoire" :source="results[0]!" :repertoire="repertoire"
@@ -256,7 +273,6 @@ defineExpose({invalidate,calculate,busy,paused,hasResults,comparedCount,noConnec
  </ResultList>
  <details v-if="results.length" class="search-hints">
   <summary>{{tools.hints}}</summary>
-  <p>{{view.order}}</p>
   <p>{{connectionLabels.scope}}</p>
   <p id="adoption-hint">{{adoptionHint}}</p>
  </details>
@@ -264,6 +280,9 @@ defineExpose({invalidate,calculate,busy,paused,hasResults,comparedCount,noConnec
 </template>
 
 <style scoped>
+.empty-filter{display:block}
+.labelled{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.labelled :deep(svg){flex:none}
 .gain{background:white;border-radius:6px;padding:2px 6px;font-weight:650;font-size:14px}
 .filters,.filters label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .filters details[open]{flex-basis:100%}

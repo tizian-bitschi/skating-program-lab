@@ -390,7 +390,7 @@ button:active{background:#c9e8e2}
 }
 
 /* Keep the active task above the first fold even when the keyboard opens. */
-#area-suggestions .solo.finished .search-status,#area-suggestions .solo .filters>.code-filter,#area-suggestions .solo .filters details,#area-suggestions .solo .filters [data-testid=filter-reset]{display:none}
+#area-suggestions .solo .filters>.code-filter,#area-suggestions .solo .filters details{display:none}
 #area-suggestions .solo .filters{margin-bottom:10px}
 #area-suggestions .solo-plan li{border-bottom:1px solid #c7e2d9}
 #area-suggestions .solo-plan code{display:inline-block;min-width:5rem}

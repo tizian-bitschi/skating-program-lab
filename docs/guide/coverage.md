@@ -55,6 +55,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Category, permitted elements and search objective on an empty plan | [Choose a task](README.md#choose-a-task) | [Workspace tests](program-tests.md#workspace-controls) |
 | Two starting points, group controls, limits and browser history | [Workspace](program.md) | [Workspace tests](program-tests.md#workspace-controls) |
 | Continuous entry, reading and editing, retention summary, guided corrections and draft check | [Editor](program.md#edit-the-plan) | [Editor tests](program-tests.md#workspace-controls) |
+| Partial and final counts, common BV, delivery order and filter reset | [Calculation status](suggestions.md#read-the-calculation-status) and [filters](suggestions.md#compare-the-alternatives) | [Proof and collection](suggestion-tests.md#proof-and-collection) and [result controls](suggestion-tests.md#result-controls) |
 | Differences by row, code filter, selection, comparison history, single warning and restart | [Compare programs](suggestions.md#compare-the-alternatives) | [Result tests](suggestion-tests.md#result-controls) |
 | Saved programs, versions, favorites, variants, trash and library recovery | [Save programs](program-library.md) | [Program library and history](program-tests.md#program-library-and-history) |
 | Undo and redo, keyboard shortcuts, print view and text export | [Undo and training](program-library.md#undo-and-redo) | [Program library and history](program-tests.md#program-library-and-history) |
@@ -82,7 +83,7 @@ Suggestions, Code filter, More filters, Comparison, Outdated results and Paused 
 Full program uses 1280 × 1200 CSS pixels.
 The other desktop views use a 1440 × 940 CSS pixel viewport.
 The phone views use a 390 × 844 CSS pixel viewport. The long sequence uses 320 × 800 CSS pixels.
-Two images show the full page. Ability measures 1440 × 1500 pixels. Checked alternative measures 390 × 904 pixels.
+The full page for Ability measures 1440 × 1500 pixels. Checked alternative uses 390 × 1180 CSS pixels.
 
 | Screen | What to check |
 | --- | --- |
@@ -117,10 +118,10 @@ Two images show the full page. Ability measures 1440 × 1500 pixels. Checked alt
 | [Checked alternative](images/solo.png) | The checked layout can have a lower BV. |
 | [Solo program](images/solo-used.png) | Check the actual elements after adoption. |
 | [Required entries on a phone](images/requirements.png) | Only the first two toe loops are required. |
-| [Suggestions](images/results.png) | Different jumps for the same maximum. |
+| [Suggestions](images/results.png) | Three confirmed programs at 10.30 BV and the difference from Winter. |
 | [Code filter](images/overview.png) | Restrict the list to a connection. |
 | [More filters](images/filters.png) | Jump and spin restrictions and sorting by similarity. |
-| [Phone selection](images/phone-results.png) | Compare programs 1 and 21 or adopt one directly. |
+| [Phone selection](images/phone-results.png) | Select two programs or adopt one directly. |
 | [Comparison](images/compare.png) | Current program and change in BV. |
 | [Phone comparison](images/phone-compare.png) | Read the differences. Use the back arrow to return to page 2. |
 | [Long sequence](images/phone-sequence.png) | Check the complete code and credited BV on a narrow screen. |
@@ -129,7 +130,7 @@ Two images show the full page. Ability measures 1440 × 1500 pixels. Checked alt
 | [Adoption](images/adoption.png) | Local save and undo. |
 | [Adopted program on a phone](images/phone-adoption.png) | Check the order and retained elements. |
 | [Outdated results](images/stale.png) | A single warning applies to all results. The adoption buttons are disabled. |
-| [Paused collection](images/pause-desktop.png) | Continue or adopt a confirmed program during a pause. |
+| [Paused collection](images/pause-desktop.png) | Check the partial count and select **Continue collection**. |
 | [Phone navigation](images/paused.png) | A pause stays visible in another area. |
 | [Training](images/training.png) | Program order, print and text export. |
 | [Phone training sheet](images/phone-training.png) | Program at the rink. |

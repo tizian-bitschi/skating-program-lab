@@ -58,11 +58,18 @@ Start with an empty Adult Bronze program and the default settings.
 
 The three required elements give 8.30 BV. Two single Flips and two single Loops add 2.00 BV.
 The [browser example](../../web/tests/search.spec.ts) gives a maximum of **10.30 BV**.
-For example, you can use four solo jumps or combine one Flip with one Loop.
+The default setting permits three jump layouts.
+
+| Jump elements | BV |
+| --- | --- |
+| `1F`, `1F`, `1Lo`, `1Lo` | 2.00 |
+| `1F+1Lo`, `1F`, `1Lo` | 2.00 |
+| `1Lo+1Lo`, `1F`, `1F` | 2.00 |
 
 To reproduce the [five compositions in the service test](../../service/tests/search.rs),
 enable mixed rotation directions under **More options**. Calculate again.
-This also permits `1F+1F` and `1Lo+1F`. The maximum stays at 10.30 BV.
+You can now combine both Flips and keep the two Loops separate.
+You can also use `1Lo+1F` with one solo Flip and one solo Loop. The maximum stays at 10.30 BV.
 
 ## Read the calculation status
 
@@ -74,9 +81,14 @@ This also permits `1F+1F` and `1Lo+1F`. The maximum stays at 10.30 BV.
 | **All highest-value variants found.** | The confirmed count now gives the total number of optimal compositions. Different orders of the same whole elements count once. |
 | **Calculation cancelled.** | Collection cannot resume. Any proved maximum and confirmed programs remain available on this page. The list can be incomplete. |
 
+**Programs confirmed so far** gives a partial count during collection, during a pause and after cancellation.
+Only **All highest-value variants found.** gives a final total under **Confirmed programs**.
+The program numbers show the sequence in which the browser received the results.
+
 To stop collection temporarily, select **Pause collection** after proof.
 To end the calculation, select **Cancel calculation**. This action also works during a pause.
 On a phone, the **Suggestions** button shows **Paused** during a pause. See the [paused search](images/paused.png).
+The pause symbol identifies **Pause collection**. The play symbol identifies **Continue collection**.
 Wait for confirmation. A request message means that the service has yet to confirm the action.
 
 The calculation has no fixed end time or limit on the total number of programs.
@@ -109,7 +121,9 @@ A program switch or a reload resets the preference. The saved variant keeps its 
 Read the maximum BV above the list. All confirmed programs have this BV.
 Each row shows the program number, jump layout and codes of other elements that differ on this page.
 Expand the row to see the full program, jump count and number of connections.
-The maximum applies to the full search. The difference in BV refers to the current program.
+The maximum applies to the full search. The difference is the maximum minus the BV of the named current program.
+For example, **+2.00 BV vs. Winter (8.30 BV)** gives a maximum of 10.30 BV.
+If the program is empty or its BV is unknown, the list and the comparison omit the difference.
 The expanded row shows the order, credited values and actions.
 An underline marks the codes that differ. **Retained** identifies a required occurrence.
 **Added** identifies a choice that the calculation made.
@@ -128,7 +142,13 @@ Use **Spin code** for an exact code, for example `CCSp1`.
 **Closest to my program** sorts the results by the number of additions and removals.
 This count includes duplicates and ignores order. It does not measure difficulty.
 These filters apply to received programs. They do not change the maximum.
-Use **Reset filters** to restore the full list and its original order.
+**Matches among received programs** gives the number of matches and the number of programs in the browser.
+For example, **1 / 3** means that one of three programs meets the filter conditions.
+The service can confirm more programs before the browser receives them.
+If no program meets the conditions, the count starts with zero.
+Use the cross in a search field to clear that field.
+Select **Reset filters** (filter with a cross) to restore the full list and its original order.
+The calculation, proof and selection stay the same.
 
 [Code filter](images/overview.png) · [Suggestions](images/results.png) · [Phone selection](images/phone-results.png)
 

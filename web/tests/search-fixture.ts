@@ -1,4 +1,4 @@
-import {test as base} from '@playwright/test';
+import {expect, type Locator, test as base} from '@playwright/test';
 export {expect} from '@playwright/test';
 
 // Also release sessions whose creation response arrived after input invalidation.
@@ -13,3 +13,15 @@ export const test=base.extend<{searchCleanup:void}>({
   for(const owner of await Promise.all(owners))if(owner)await page.request.delete(`${owner.origin}/api/v1/searches/${owner.id}`,{headers:{Authorization:`Bearer ${owner.accessToken}`}});
  },{auto:true}]
 });
+
+export const searchScreens=[[320,740],[360,800],[390,844],[1280,940]] as const;
+
+export async function checkSearchBounds(element:Locator,width:number,height:number){
+ await element.evaluate(el=>el.scrollIntoView({block:'center'}));
+ const box=(await element.boundingBox())!;
+ expect(box.x).toBeGreaterThanOrEqual(0);
+ expect(box.x+box.width).toBeLessThanOrEqual(width);
+ expect(box.y+box.height).toBeLessThanOrEqual(height-64);
+ expect(await element.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+ return box;
+}
