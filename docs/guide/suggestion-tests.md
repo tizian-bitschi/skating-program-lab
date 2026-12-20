@@ -41,6 +41,7 @@ Browser tests use the local service unless the row describes a simulated respons
 
 | Expected result | Browser test |
 | --- | --- |
+| After a comparison, both direct actions show the repeated toe loop. Back returns to the previous panel. Release does not start a search. | [`direct calculation from program and ability reveals a conflict after comparison`](../../web/tests/suggestion-behavior.spec.ts) |
 | In the [Bronze example](suggestions.md#release-one-occurrence), three entries minus one release leave two required IDs. Only an explicit calculation sends them. Undo and reload restore all three entries with the first two required. | [`release one Bronze toe loop in Suggestions (reordered: ${reorder})`](../../web/tests/adoption.spec.ts) |
 | The assessment stays available after release. The localized controls identify the position and code. | [`release keeps the draft assessment at ${width}px in ${locale}`](../../web/tests/adoption.spec.ts) |
 | Only entries that you release in this session show **Undo release**. | [`optional suggestions offer undo only for a release in this session`](../../web/tests/adoption.spec.ts) |

@@ -35,6 +35,9 @@ Changes do not start a calculation.
 4. In **Suggestions**, select **Find highest base value**. To repeat a completed search, select **Search again**. For outdated results, select **Update suggestions**.
 
 **Ability** and a program with entries also give direct access to the same search.
+A calculation from **My program** or **Ability** closes the comparison.
+If required jumps repeat too often, **Suggestions** shows the conflict.
+Use the browser Back button to return to the previous panel.
 Each path uses your limits, rotation preference, exclusions and required elements.
 
 Each entry that you add manually is required by default. To keep two identical entries, require both.

@@ -50,6 +50,6 @@ export function useRequiredCheck(props:{
   await pending;
   return !checking.value;
  }
- return {checking,checkFailed,plan,check,ready,
+ return {required,checking,checkFailed,plan,check,ready,
   conflicts:computed(()=>plan.value?repetitions(plan.value):[])};
 }

@@ -251,7 +251,12 @@ onUnmounted(()=>{
  phoneLayout.removeEventListener('change',layoutChanged);
  history.scrollRestoration=originalRestoration;
 });
-async function calculate(){readingPositions.suggestions=0;await showPanel('suggestions');await search.value?.calculate();}
+async function calculate(){
+ if(search.value)search.value.comparisonOpen=false;
+ readingPositions.suggestions=0;
+ await showPanel('suggestions');
+ await search.value?.calculate();
+}
 async function adoptProgram(next:ProgramEntry[],position:number){
  abilityUndo.value=undefined;changedAbilityForms.clear();exclusionUndo.value=undefined;
  editor.value?.adoptEntries(next,position);readingPositions.program=0;await showPanel('program');

@@ -30,6 +30,38 @@ async function calculateMaximum(page: Page) {
   await expect(page.getByTestId('adopt-result').first()).toBeEnabled();
 }
 
+test('direct calculation from program and ability reveals a conflict after comparison', async ({page}) => {
+  await page.setViewportSize({width:360,height:800});
+  await calculateMaximum(page);
+  const cards = suggestions(page).locator('>.result-browser');
+  await cards.getByRole('checkbox').first().check();
+  await cards.getByRole('checkbox').nth(1).check();
+  await page.getByTestId('open-comparison').click();
+  const comparison = page.getByTestId('program-comparison');
+  await expect(comparison).toBeVisible();
+  let creates = 0;
+  page.on('request', request => {
+    if (new URL(request.url()).pathname === '/api/v1/searches' && request.method() === 'POST') creates++;
+  });
+  await setEnabled(page,'T',true);
+  for (let i=0;i<3;i++) await add(page,'1T');
+  const release = page.getByRole('button',{name:/Allow replacement of the third toe loop/});
+  for (const [panel,action] of [['program','complete-program'],['ability','discover-programs']] as const) {
+    await navigate(page,panel);
+    await entryAction(page,action).click();
+    await expect(release).toBeVisible();
+    await expect(comparison).toBeHidden();
+    await page.goBack();
+    await expect(page.getByTestId('panel-'+panel)).toHaveAttribute('aria-current','page');
+    await page.goForward();
+    await expect(release).toBeVisible();
+    if (panel === 'program') await page.getByTestId('open-comparison').click();
+  }
+  await release.click();
+  await expect(page.getByRole('button',{name:/Undo release/})).toBeVisible();
+  expect(creates).toBe(0);
+});
+
 test('three required Bronze spins have no solution until the duplicate requirements are released', async ({ page },info) => {
   for (const code of ['CCSp1', 'CCSp1', 'CCSp1']) await add(page, code);
   await entryAction(page,'complete-program').click();
