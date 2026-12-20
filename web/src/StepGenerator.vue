@@ -3,7 +3,7 @@ import {computed,ref,watch} from 'vue';
 import type {Locale} from './i18n';
 import {appText} from './app-text';
 import StepTracing from './StepTracing.vue';
-import {kinds,type Step,type Pattern} from './step-tracing';
+import {glideBefore,kinds,type Step,type Pattern} from './step-tracing';
 
 const props=defineProps<{locale:Locale}>();
 const copy={
@@ -11,7 +11,7 @@ const copy={
   tracing:'Spurenbild',download:'SVG speichern',pass:'Erster Durchgang',note:'Schematische Spur mit Einlaufkante und Schrittkürzel.',
   lobe:'Bogen',axis:'Linie',
   type:'Spurmuster',serpentine:'S-Muster',free:'Freie Folge',
-  guide:'Beginne auf dem Bogen. Wechsle an der Linie mit einer Wende, Gegenwende oder einem Choctaw auf den nächsten Bogen.',
+  glide:'Gleiten',guide:'Auf jedem Halbkreis machst du einen Schritt oder gleitest auf derselben Kante. Gleiten zählt nicht als Schritt. An der Linie wechselst du mit Wende, Gegenwende oder Choctaw den Bogen.',
   start:'Startkante',length:'Schritte am Stück',side:'Wiederholung',same:'Gleiche Seite',alternate:'Seitenwechsel',
   off:'Aus',allowed:'Erlaubt',required:'Pflicht',hint:'Pflichtschritte kommen mindestens einmal vor. Alle Schritte dürfen sich wiederholen.',
   create:'Folge erzeugen',edit:'Einstellungen ändern',next:'Nächste Folge',swipe:'Wische nach links oder rechts für die nächste Folge.',
@@ -24,7 +24,7 @@ const copy={
   tracing:'Step tracing',download:'Download SVG',pass:'First pass',note:'Schematic tracing with entry edges and step codes.',
   lobe:'Lobe',axis:'Axis',
   type:'Pattern type',serpentine:'S pattern',free:'Free pattern',
-  guide:'Start on a lobe. At the axis, use a Rocker, Counter or Choctaw to start the next lobe.',
+  glide:'Glide',guide:'On each lobe, do one step or glide on the same edge. A glide does not count as a step. At the axis, use a Rocker, Counter or Choctaw.',
   start:'Starting edge',length:'Length',side:'Repeat on',same:'Same side',alternate:'Alternate sides',
   off:'Off',allowed:'Allowed',required:'Required',hint:'Each required step occurs at least once. Any step can occur more than once.',
   create:'Generate pattern',edit:'Change settings',next:'Next pattern',swipe:'Swipe left or right for the next pattern.',
@@ -37,7 +37,7 @@ const copy={
   tracing:'Рисунок следа',download:'Скачать SVG',pass:'Первый проход',note:'Схема следа с указанием входного ребра и обозначения шага.',
   lobe:'Дуга',axis:'Ось',
   type:'Рисунок',serpentine:'По змейке',free:'Свободный',
-  guide:'Начните на дуге. На оси перейдите на следующую дугу через крюк, выкрюк или чоктау.',
+  glide:'Скольжение',guide:'На каждой дуге выполните один шаг или скользите на том же ребре. Скольжение не считается шагом. На оси выполните крюк, выкрюк или чоктау.',
   start:'Начальное ребро',length:'Число шагов',side:'Повтор',same:'Та же сторона',alternate:'Смена стороны',
   off:'Выкл.',allowed:'Можно',required:'Обязательно',hint:'Каждый обязательный шаг встречается хотя бы один раз. Шаги могут повторяться.',
   create:'Составить связку',edit:'Изменить настройки',next:'Следующая связка',swipe:'Смахните влево или вправо для следующей связки.',
@@ -53,7 +53,7 @@ const allowed=computed(()=>kinds.filter((_,i)=>modes.value[i]!=='off'));
 const start=ref('LFO'),length=ref(4),side=ref('alternate');
 const layout=ref<'serpentine'|'free'>('serpentine');
 const serpentine=computed(()=>layout.value==='serpentine');
-const lengths=computed(()=>serpentine.value?[4,8,12,16]:Array.from({length:16},(_,i)=>i+1));
+const lengths=computed(()=>Array.from({length:16},(_,i)=>i+1).slice(serpentine.value?1:0));
 watch(layout,()=>{if(!lengths.value.includes(length.value))length.value=4;});
 const diagram=ref<InstanceType<typeof StepTracing>>();
 const repeat=ref(false);
@@ -142,12 +142,18 @@ function finish(e:PointerEvent){
      <StepTracing ref="diagram" :pattern="pattern" :repeat="repeat" :title="t.tracing"/>
      <div class="passes-table">
      <div class="row heading"><span>{{t.first}}</span><b>{{pattern.states[0]}}</b><b v-if="side==='alternate'">{{t.again}}<br>{{pattern.repeat[0]}}</b></div>
-     <div v-for="(step,i) in pattern.steps" :key="i" class="row">
+     <template v-for="(step,i) in pattern.steps" :key="i">
+     <div v-if="glideBefore(pattern,i)" class="row glide">
+      <span>{{t.glide}}</span>
+      <b>{{pattern.states[i]}}</b><b v-if="side==='alternate'">{{pattern.repeat[i]}}</b>
+     </div>
+     <div class="row">
       <span class="step-name"><small>{{i+1}}</small>{{t.names[step]}}
        <strong v-if="pattern.placements" class="placement">{{t[pattern.placements[i]]}}</strong>
       </span>
       <b>{{pattern.states[i+1]}}</b><b v-if="side==='alternate'">{{pattern.repeat[i+1]}}</b>
      </div>
+     </template>
      </div>
     </article>
    </div>
@@ -199,6 +205,8 @@ small{display:inline-block;width:2em;font-size:.8rem}
 .heading{background:var(--ink);color:white;border:0;align-items:center}
 .heading b+b{color:#8df3d7}
 .row:last-child{background:var(--ice)}
+.row.glide{background:#f3f7f8;color:var(--muted);font-size:.92rem}
+.glide span{padding-left:calc(12px + 1.35rem);overflow-wrap:anywhere}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:820px){
  .deck{max-width:540px}

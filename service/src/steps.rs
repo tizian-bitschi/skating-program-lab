@@ -127,21 +127,61 @@ fn compose(settings: Settings, delta: usize) -> Result<Vec<Step>, PatternError> 
     {
         return Err(PatternError::Invalid);
     }
-    if serpentine && !length.is_multiple_of(4) {
-        return Err(PatternError::Impossible);
+    if !serpentine {
+        return fill_slots(&allowed, &required, vec![None; length], delta);
     }
+    // Each crossing needs one axis step and permits zero or one lobe step.
+    // Both repeat modes preserve curvature, so crossings come in pairs.
+    let mut counts: Vec<_> = (2..=length)
+        .step_by(2)
+        .filter(|&n| length - n <= n)
+        .collect();
+    while !counts.is_empty() {
+        let axes = counts.swap_remove(random_index(counts.len())?);
+        let mut slots = vec![Some(Placement::Axis); axes];
+        slots.resize(length, Some(Placement::Lobe));
+        let steps = match fill_slots(&allowed, &required, slots, delta) {
+            Ok(steps) => steps,
+            Err(PatternError::Impossible) => continue,
+            Err(error) => return Err(error),
+        };
+        let (lobes, crossings): (Vec<_>, Vec<_>) = steps
+            .into_iter()
+            .partition(|s| s.placement() == Placement::Lobe);
+        let mut crowns: Vec<_> = lobes.into_iter().map(Some).collect();
+        crowns.resize(axes, None);
+        shuffle(&mut crowns)?;
+        return Ok(crowns
+            .into_iter()
+            .zip(crossings)
+            .flat_map(|(lobe, axis)| lobe.into_iter().chain([axis]))
+            .collect());
+    }
+    Err(PatternError::Impossible)
+}
+
+fn random_index(size: usize) -> Result<usize, PatternError> {
+    getrandom::u32()
+        .map(|word| word as usize % size)
+        .map_err(|_| PatternError::RandomUnavailable)
+}
+
+fn shuffle<T>(items: &mut [T]) -> Result<(), PatternError> {
+    for i in (1..items.len()).rev() {
+        items.swap(i, random_index(i + 1)?);
+    }
+    Ok(())
+}
+
+fn fill_slots(
+    allowed: &[Step],
+    required: &[Step],
+    mut slots: Vec<Option<Placement>>,
+    delta: usize,
+) -> Result<Vec<Step>, PatternError> {
     // Reserve required steps in matching slots. Permutations within one
     // placement preserve both the path layout and the combined XOR mask.
-    let mut slots: Vec<_> = (0..length)
-        .map(|i| {
-            serpentine.then_some(if i % 2 == 0 {
-                Placement::Lobe
-            } else {
-                Placement::Axis
-            })
-        })
-        .collect();
-    for step in &required {
+    for step in required {
         let index = slots
             .iter()
             .position(|p| p.is_none_or(|p| p == step.placement()))
@@ -167,33 +207,16 @@ fn compose(settings: Settings, delta: usize) -> Result<Vec<Step>, PatternError> 
     if !reachable[free][target] {
         return Err(PatternError::Impossible);
     }
-    let index = |size: usize| {
-        getrandom::u32()
-            .map(|word| word as usize % size)
-            .map_err(|_| PatternError::RandomUnavailable)
-    };
-    let mut steps = required;
+    let mut steps = required.to_vec();
     for n in (1..=free).rev() {
         let choices: Vec<_> = candidates(n - 1)
             .filter(|s| reachable[n - 1][target ^ s.mask()])
             .collect();
-        let step = choices[index(choices.len())?];
+        let step = choices[random_index(choices.len())?];
         steps.push(step);
         target ^= step.mask();
     }
-    for i in (1..length).rev() {
-        steps.swap(i, index(i + 1)?);
-    }
-    if serpentine {
-        let (lobes, axes): (Vec<_>, Vec<_>) = steps
-            .into_iter()
-            .partition(|s| s.placement() == Placement::Lobe);
-        return Ok(lobes
-            .into_iter()
-            .zip(axes)
-            .flat_map(|(l, a)| [l, a])
-            .collect());
-    }
+    shuffle(&mut steps)?;
     Ok(steps)
 }
 
@@ -203,7 +226,7 @@ mod tests {
     use Step::*;
 
     #[test]
-    fn serpentine_requires_a_step_on_each_lobe_and_crossing() {
+    fn serpentine_permits_at_most_one_step_per_lobe() {
         let settings = |required: Vec<Step>| Settings {
             start: "LFO".into(),
             length: 4,

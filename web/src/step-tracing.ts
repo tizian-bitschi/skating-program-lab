@@ -3,6 +3,10 @@ export const kinds=['ThreeTurn','Bracket','Rocker','Counter','Loop','Twizzle','M
 export type Step=typeof kinds[number];
 export type Pattern={steps:Step[],states:string[],repeat:string[],placements?:('lobe'|'axis')[]};
 
+export function glideBefore(pattern:Pattern,index:number){
+ return pattern.placements?.[index]==='axis' && pattern.placements[index-1]!=='lobe';
+}
+
 const codes:Record<Step,string>={
  ThreeTurn:'3',Bracket:'Br',Rocker:'Rk',Counter:'Ctr',Loop:'Loop',Twizzle:'Tw',Mohawk:'Mo',Choctaw:'Cho'
 };
@@ -52,24 +56,28 @@ function lobe(height:number){
 export function tracing(pattern:Pattern,repeat:boolean){
  const edges=repeat?pattern.repeat:pattern.states;
  const crossings=[0];
+ const heights=[startY];
  for(let i=1;i<edges.length;i++){
+  heights.push(heights[i-1]+pitch*(glideBefore(pattern,i-1)?2:1));
   const crosses=pattern.placements?pattern.placements[i-1]==='axis':bow(edges[i-1])!==bow(edges[i]);
   if(crosses)crossings.push(i);
  }
  const lastAxis=crossings.at(-1)===pattern.steps.length;
  // After a final crossing show the exit to the crown of the next lobe.
  crossings.push(edges.length+(lastAxis?1:0));
+ const lastY=heights[edges.length-1]+pitch;
+ heights.push(lastY,lastY+pitch);
  const labels=[];
  let curve=`M${axis} ${startY}`;
  for(let j=1;j<crossings.length;j++){
   const from=crossings[j-1],to=crossings[j];
   const side=bow(edges[from]);
-  const top=startY+pitch*from,bottom=startY+pitch*to;
+  const top=heights[from],bottom=heights[to];
   const {radius,cap,joinX,joinY}=lobe(bottom-top);
   const arc=(r:number,x:number,y:number)=>` A${r} ${r} 0 0 ${side<0?0:1} ${x} ${y}`;
   if(cap)curve+=arc(cap,axis+side*joinX,top+joinY);
   for(let i=from+1;i<to && i<edges.length;i++){
-   const y=startY+i*pitch;
+   const y=heights[i];
    const angle=Math.asin((y-(top+bottom)/2)/radius);
    const cx=axis+side*(Math.min(pitch,radius)-radius);
    const x=cx+side*radius*Math.cos(angle);
@@ -93,7 +101,6 @@ export function tracing(pattern:Pattern,repeat:boolean){
     mark:'M-3.5 0 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0',transform:`translate(${axis} ${bottom})`});
   }
  }
- const lastY=startY+pitch*edges.length;
  const exit=edges[edges.length-1];
  const lastX=lastAxis?axis+bow(exit)*pitch:axis;
  return {curve,labels,lastX,lastY,exitAngle:lastAxis?0:bow(exit)*90,height:lastY+29,entry:edges[0],exit};

@@ -3,20 +3,22 @@
 Open **Step generator**. On a phone, select **More** first.
 The generator is independent of your category, program and ability settings.
 
-1. Select **Pattern type**. The default **S pattern** alternates between a lobe and the axis.
+1. Select **Pattern type**. In the default **S pattern**, each lobe ends with a step on the axis.
+   On the lobe, do one step or glide on the same edge.
    Select **Free pattern** to remove this position limit.
 2. Select the **Starting edge**. The first letter gives the foot (L or R).
    The second gives the direction (F for forward or B for backward).
    The last gives the edge (O for outside or I for inside).
 3. Set **Length** to the number of steps in one pass.
-   For an S pattern, select 4, 8, 12 or 16. For a free pattern, select 1 to 16.
+   For an S pattern, select 2 to 16. A glide does not count as a step.
+   For a free pattern, select 1 to 16.
    If you switch to an S pattern with an incompatible length, the length changes to 4.
 4. Under **Repeat on**, select **Same side** to finish in the starting state.
    Select **Alternate sides** to change foot and direction and keep the edge.
 5. Set each step to **Off**, **Allowed** or **Required**.
    A required step occurs at least once. A permitted step can occur more than once.
 6. Select **Generate pattern**. If no pattern fits, change the length, step selection or side.
-   For example, four steps in an S pattern give only two places for steps on a lobe.
+   For example, four steps in an S pattern give at most two places for steps on a lobe.
    In a free pattern, one Mohawk changes sides. Two consecutive Mohawks return to the starting state.
 
 See the [settings](images/steps.png) and the [practice card](images/pattern.png).
@@ -28,6 +30,16 @@ You finish at RBO. Follow **Repeat** for the same steps from RBO to LFO.
 Swipe the card left or right, or select **Next pattern**, for another random draw.
 The same pattern can occur again. Select **Change settings** to edit your selection.
 A reload clears the pattern and its settings.
+
+## Glide on a lobe
+
+When the table shows **Glide**, hold the indicated edge for the full semicircle.
+The tracing shows the curve without a step number. Do the next numbered step at the axis.
+
+For the [two-step example](images/glides.png), select **Same side**, **LFO** and a length of 2.
+Set Rocker to **Required** and Counter to **Off**.
+Glide on LFO to the first Rocker. Glide on LBO to the second Rocker.
+You finish on LFO. Both lobes have the same size as lobes with a step.
 
 ## Read and save the step tracing
 
@@ -65,8 +77,10 @@ The Rust service checks each transition and the state at the end of the pass.
 It assumes that you can continue on the exit edge without an intermediate step.
 For an S pattern, the card shows **Lobe** or **Axis** below each step.
 Each crossing reverses the curve. Both repeat options need the original curvature at the end.
-Thus each pass needs an even number of crossings. One step on each lobe and one at each
-crossing give four steps per complete S.
+Thus each pass needs an even number of crossings. A complete S has two crossings
+and zero, one or two steps on its lobes. The generator selects a combination that also
+meets the length, required steps and repeat conditions. For example, a four-step pass
+with **Alternate sides** needs a step on both lobes.
 
 | Step | Changes from entry to exit |
 | --- | --- |

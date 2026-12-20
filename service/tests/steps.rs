@@ -22,6 +22,31 @@ async fn pattern(body: Value) -> (StatusCode, Value) {
 }
 
 #[tokio::test]
+async fn empty_lobes_keep_the_edge_and_do_not_count_as_steps() {
+    let mut request = json!({"start":"LFO","length":2,"alternate":false,"serpentine":true,
+        "allowed":["Rocker"],"required":["Rocker"]});
+    let (status, result) = pattern(request.clone()).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(result["steps"], json!(["Rocker", "Rocker"]));
+    assert_eq!(result["placements"], json!(["axis", "axis"]));
+    assert_eq!(result["states"], json!(["LFO", "LBO", "LFO"]));
+
+    request["alternate"] = json!(true);
+    assert_eq!(pattern(request.clone()).await.1["code"], "noPattern");
+    request["length"] = json!(3);
+    request["allowed"] = json!(["Rocker", "Mohawk"]);
+    request["required"] = json!(["Rocker", "Mohawk"]);
+    let (status, result) = pattern(request).await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(
+        result["steps"] == json!(["Mohawk", "Rocker", "Rocker"])
+            || result["steps"] == json!(["Rocker", "Mohawk", "Rocker"])
+    );
+    assert_eq!(result["states"][3], "RBO");
+    assert_eq!(result["repeat"][3], "LFO");
+}
+
+#[tokio::test]
 async fn serpentine_places_each_step_and_closes_both_passes() {
     let mut request = json!({"start":"LFO","length":4,"alternate":true,"serpentine":true,
         "allowed":["ThreeTurn","Rocker","Loop","Choctaw"],"required":["ThreeTurn","Rocker","Loop","Choctaw"]});
@@ -39,13 +64,13 @@ async fn serpentine_places_each_step_and_closes_both_passes() {
     for length in 1..=16 {
         request["length"] = json!(length);
         let (status, result) = pattern(request.clone()).await;
-        if length % 4 == 0 {
+        if length >= 2 {
             assert_eq!(status, StatusCode::OK);
             assert_eq!(result["states"][length], "LFO");
-            assert_eq!(
-                result["steps"],
-                json!(["Loop", "Counter"].repeat(length / 2))
-            );
+            let steps = result["steps"].as_array().unwrap();
+            assert_eq!(steps.len(), length);
+            assert_eq!(steps[length - 1], "Counter");
+            assert!(!steps.windows(2).any(|p| p[0] == "Loop" && p[1] == "Loop"));
         } else {
             assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
             assert_eq!(result["code"], "noPattern");

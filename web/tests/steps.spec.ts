@@ -38,6 +38,7 @@ test('opposite starting feet mirror the lobes and keep both crossings on the axi
  for(const name of ['Three Turn','Bracket','Counter','Twizzle','Mohawk','Choctaw']){
   await panel.getByLabel(name,{exact:true}).selectOption('off');
  }
+ await panel.getByLabel('Loop',{exact:true}).selectOption('required');
  for(const foot of ['L','R']){
   await panel.getByLabel('Starting edge').selectOption(foot+'FO');
   await panel.getByText('Generate pattern').click();
@@ -58,7 +59,7 @@ test('the tracing follows circular lobes and crosses the axis at right angles',a
  await navigate(page,'steps');
  const panel=page.locator('#area-steps');
  await panel.getByLabel('Length').selectOption('8');
- for(const name of ['Rocker','Counter','Choctaw'])await panel.getByLabel(name,{exact:true}).selectOption('required');
+ for(const name of ['Three Turn','Bracket','Loop','Mohawk','Rocker','Counter','Choctaw'])await panel.getByLabel(name,{exact:true}).selectOption('required');
  await panel.getByText('Generate pattern').click();
  const svg=panel.getByRole('img',{name:'Step tracing'});
  const distances=await svg.evaluate(el=>{
@@ -115,6 +116,35 @@ test('a long free lobe keeps all turns on the same side and returns horizontally
  expect(Math.abs(result.dy)).toBeLessThan(0.01);
 });
 
+test('two axis steps draw two complete unnumbered glides',async({page})=>{
+ await page.setViewportSize({width:320,height:780});
+ await page.goto('/');
+ await page.getByLabel('Language').selectOption('en');
+ await navigate(page,'steps');
+ const panel=page.locator('#area-steps');
+ await panel.getByLabel('Length').selectOption('2');
+ await panel.getByLabel('Repeat on').selectOption('same');
+ await panel.getByLabel('Rocker',{exact:true}).selectOption('required');
+ await panel.getByLabel('Counter',{exact:true}).selectOption('off');
+ await panel.getByText('Generate pattern').click();
+ const card=panel.getByRole('article');
+ await expect(card.locator('.glide')).toHaveText(['GlideLFO','GlideLBO']);
+ await expect(card.locator('.step-name small')).toHaveText(['1','2']);
+ await expect(card.locator('text.code')).toHaveText(['LFO Rk','LBO Rk']);
+ const geometry=await card.locator('.blade').evaluate((p:SVGPathElement)=>{
+  const start=p.getPointAtLength(0);
+  const radius=(p.getPointAtLength(p.getTotalLength()).y-start.y)/5;
+  return [1,2,3,4].map(i=>{
+   const point=p.getPointAtLength(i*Math.PI*radius/2);
+   return [(point.x-start.x)/radius,(point.y-start.y)/radius];
+  });
+ });
+ geometry.forEach(([x,y],i)=>{
+  expect(x).toBeCloseTo([-1,0,1,0][i],2);
+  expect(y).toBeCloseTo(i+1,2);
+ });
+});
+
 test('S pattern alternates lobes and axis crossings on a phone',async({page})=>{
  await page.setViewportSize({width:320,height:780});
  await page.goto('/');
@@ -122,7 +152,7 @@ test('S pattern alternates lobes and axis crossings on a phone',async({page})=>{
  await navigate(page,'steps');
  const panel=page.locator('#area-steps');
  await expect(panel.getByLabel('Pattern type')).toHaveValue('serpentine');
- await expect(panel.getByLabel('Length').locator('option')).toHaveText(['4','8','12','16']);
+ await expect(panel.getByLabel('Length').locator('option')).toHaveText(Array.from({length:15},(_,i)=>String(i+2)));
  for(const name of ['Three Turn','Choctaw','Loop','Rocker']){
   await panel.getByLabel(name,{exact:true}).selectOption('required');
  }
