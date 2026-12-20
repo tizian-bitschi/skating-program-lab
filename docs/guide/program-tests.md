@@ -128,6 +128,9 @@ Each link names a test in the selected file. Titles with variables cover several
 | The desktop has one search action and four spin groups. | [`desktop starts with the plan and one search action, preserving access to limits`](../../web/tests/workspace-ux.spec.ts) |
 | Both phone actions and the limit settings are available. | [`phone offers both paths and a shortcut to edit limits before calculation`](../../web/tests/workspace-ux.spec.ts) |
 | The complete check does not change the Silver draft. | [`checking the required Silver spin leaves the draft unchanged and resets after edits`](../../web/tests/editor-ux.spec.ts) |
+| The first toe loop stays after you remove the connection and the second toe loop. A reload keeps the first ID. | [`undo keeps earlier occurrences and removes one whole connection per step`](../../web/tests/editor-ux.spec.ts) |
+| The list shows the last of 20 codes. Home returns to the first code. | [`long picker order scrolls to the latest code and back to the first`](../../web/tests/editor-ux.spec.ts) |
+| Clear search keeps the type. Reset filters shows all types. Both actions keep two entries. A new visit disables undo. | [`clear only the query and keep both toe loops ${locale} ${width}`](../../web/tests/editor-ux.spec.ts) |
 | The picker accepts spaces and stays open for more entries. | [`filter and paste several codes without reopening the picker`](../../web/tests/editor-ux.spec.ts) |
 | The search for a connection part accepts spaces and reports an empty result. | [`pasted connection parts accept surrounding spaces and explain no match`](../../web/tests/editor-ux.spec.ts) |
 | Group changes preserve stored maxima. Entries prevent bulk changes. | [`group controls preserve maxima, undo restores individual settings and an entered plan blocks bulk changes`](../../web/tests/mixer.spec.ts) |

@@ -33,7 +33,7 @@ To keep an existing plan, [save a version and start a new program](program-libra
 6. Enter `SSp1` in the empty search field.
 7. Select **+** on the `SSp1` row.
 8. Use the same procedure to add `ChSq1`.
-9. Select **Done**.
+9. Select **Back to program (3)**.
 10. Select **Check as a complete program**.
 
 The assessment shows **Construction complies with category rules**.
@@ -96,7 +96,7 @@ When you close this view, check which entries the search must keep below the lis
 
 | Control | Effect |
 | --- | --- |
-| **Add an element** | Search by part of a translated name or code. Clear the query to see all available individual choices. Select **Done** or press Escape to close without adding an element. |
+| **Add an element** | Search by part of a translated name or code. Clear the query to see all available individual choices. Press Escape to close without a new entry. |
 | **↑** or **↓** | Move one occurrence by one place. Its required status moves with it. Check the credited values again after a move. |
 | Trash can (**Remove**) | Remove this row. The same element can appear in a later calculation. |
 | [**Allow replacement** in **Suggestions**](suggestions.md#release-one-occurrence) | Clear the check mark for this occurrence. **Undo release** selects the box again. |
@@ -110,7 +110,8 @@ Use [Undo and Redo](program-library.md#undo-and-redo) for recent edits.
 Wait for **Assessing…** to finish after each edit. The picker shows table values.
 The catalog opens at the right on a wide screen. On a phone it fills the screen.
 Back closes the catalog before it changes the page.
-Use **Reset filters** to clear the search and show all types.
+Use **×** (**Clear search**) to clear only the search field. The selected type and the program stay the same.
+Use the filter symbol with a cross (**Reset filters**) to clear the search and show all types.
 Select **+** to add one occurrence. To see the action and code, move the pointer over **+** or use Tab.
 The picker stays open after each addition. Clear **Keep picker open** for a single addition.
 Each addition clears the search text. Escape closes the picker and keeps any unused search text.
@@ -120,7 +121,25 @@ The fixed 1 in `ChSp1` and `ChSq1` is part of the code. It does not indicate a l
 The two search fields ignore spaces at the start and end of the text.
 If you add an element from the list without a query, the list keeps its position.
 After a search, the field clears for the next code.
-Select **Done** or press Escape to end this mode.
+Select **Back to program** or press Escape to end this mode.
+
+### Correct the last addition
+
+With **Keep picker open** selected, read the count and codes in program order.
+The count includes entries from earlier visits. The last code stays in view.
+To see earlier codes in a long list, scroll up in the list or select the list and press Home.
+
+1. In an empty program, select **+** beside `1T` twice.
+2. Check [the two entries](images/adding.png). The picker shows **2 elements · 1T → 1T**.
+3. If the second entry was an error, select **Undo last addition**.
+4. Check for **1 element · 1T**.
+5. Select **Back to program (1)**.
+
+Each use of **Undo last addition** removes one entry from this visit, starting with the last.
+A connection counts as one entry. When no additions from this visit remain, the button is disabled.
+If you close the picker and open it again, you cannot remove earlier entries with this button.
+
+### Read the assessment
 
 The program shows credited values for the current order. A dash means that no value is available.
 A value of 0.00 is a known value.
@@ -227,7 +246,7 @@ For this example, select **Adult Gold** with Lutz and Loop enabled.
 4. Select `1Lo`.
 5. To finish the pair, select **+** beside `1Lz+1Lo`.
    To replace an entry, select **Replace 1Lz+1Lo**.
-6. Select **Done**. To add another connection, open the builder again and select the parts.
+6. Select **Back to program**. To add another connection, open the builder again and select the parts.
 
 ![The builder offers the pair and also shows possible next parts](images/connection.png)
 

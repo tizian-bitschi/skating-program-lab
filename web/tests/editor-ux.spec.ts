@@ -1,3 +1,4 @@
+import {checkTarget,checkText} from './control-bounds';
 import {test, expect} from '@playwright/test';
 import {openPicker} from './picker';
 
@@ -187,4 +188,102 @@ test('editing shows which occurrences the next search keeps', async ({page}) => 
   await boxes.last().uncheck();
   await edit.click();
   await expect(summary).toHaveText('All entries can change');
+});
+
+test('undo keeps earlier occurrences and removes one whole connection per step',async({page})=>{
+  const open=page.getByTestId('open-element-picker');
+  const dialog=page.getByRole('dialog');
+  const query=page.getByTestId('element-query');
+  const undo=dialog.getByRole('button',{name:'Undo last addition'});
+  const rows=page.getByTestId('program-entry');
+  await openPicker(page);
+  await page.getByTestId('add-1T').click();
+  await expect(open).toBeFocused();
+  const first=await rows.first().getAttribute('data-entry-id');
+  await open.press('Enter');
+  await page.getByTestId('add-1T').click();
+  await expect(dialog.getByRole('status')).toHaveText('2 elements · 1T → 1T');
+  await query.fill('1Lz+1Lo');
+  await dialog.getByRole('button',{name:'Add connection 1Lz+1Lo'}).click();
+  await expect(dialog.getByRole('status')).toHaveText('3 elements · 1T → 1T → 1Lz+1Lo');
+  await undo.press('Enter');
+  await expect(dialog.getByRole('status')).toHaveText('2 elements · 1T → 1T');
+  await undo.press('Enter');
+  await expect(dialog.getByRole('status')).toHaveText('1 element · 1T');
+  await expect(undo).toBeDisabled();
+  await expect(query).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(open).toBeFocused();
+  await expect(rows).toHaveAttribute('data-entry-id',first!);
+  await page.reload();
+  await expect(rows).toHaveAttribute('data-entry-id',first!);
+  await expect(rows.locator('code')).toHaveText(['1T']);
+});
+
+test.describe('multiple entry',()=>{
+  test.use({hasTouch:true});
+  for(const [locale,summary,undoName,returnName,clearName,resetName] of [
+    ['de','2 Elemente · 1T → 1T','Letztes zurücknehmen','Zur Kür (2)','Suchfeld leeren','Filter löschen'],
+    ['en','2 elements · 1T → 1T','Undo last addition','Back to program (2)','Clear search','Reset filters'],
+    ['ru','2 элемента · 1T → 1T','Отменить последнее добавление','К программе (2)','Очистить поиск','Сбросить фильтры']
+  ] as const){
+    for(const [width,height] of [[320,800],[360,800],[390,844],[1280,800]] as const){
+      test(`clear only the query and keep both toe loops ${locale} ${width}`,async({page})=>{
+        await page.setViewportSize({width,height});
+        await page.getByLabel('Language').selectOption(locale);
+        const open=page.getByTestId('open-element-picker');
+        await open.tap();
+        const dialog=page.getByRole('dialog');
+        const query=page.getByTestId('element-query');
+        const filter=dialog.getByRole('combobox');
+        await filter.selectOption('jump');
+        const add=page.getByTestId('add-1T');
+        await add.tap();
+        await add.tap();
+        const order=dialog.getByRole('status');
+        await expect(order).toHaveText(summary);
+        await checkText(order);
+        await query.fill(locale==='ru'?'Лутц':'Lutz');
+        await expect(page.getByTestId('add-1Lz')).toBeVisible();
+        const button=(name:string)=>dialog.getByRole('button',{name,exact:true});
+        const undo=button(undoName),back=button(returnName),clear=button(clearName),reset=button(resetName);
+        for(const target of [undo,back,clear,reset]){
+          await expect(target).toBeVisible();
+          await checkTarget(target);
+          await checkText(target);
+        }
+        await clear.tap();
+        await expect(query).toBeFocused();
+        await expect(query).toHaveValue('');
+        await expect(filter).toHaveValue('jump');
+        await reset.press('Enter');
+        await expect(filter).toHaveValue('all');
+        await expect(order).toHaveText(summary);
+        await back.tap();
+        await expect(open).toBeFocused();
+        await open.press('Enter');
+        await expect(undo).toBeDisabled();
+        await page.goBack();
+        await expect(open).toBeFocused();
+        await expect(page.getByTestId('program-entry').locator('code')).toHaveText(['1T','1T']);
+      });
+    }
+  }
+});
+
+test('long picker order scrolls to the latest code and back to the first',async({page})=>{
+  await page.setViewportSize({width:320,height:800});
+  await page.getByTestId('open-element-picker').click();
+  const order=page.getByRole('dialog').getByRole('status');
+  const codes=['1Lz',...Array<string>(18).fill('SSp1'),'1T'];
+  for(const code of codes)await page.getByTestId('add-'+code).click();
+  await expect(order).toHaveText('20 elements · '+codes.join(' → '));
+  const edge=()=>order.evaluate(e=>e.scrollHeight-e.clientHeight-e.scrollTop);
+  expect(await edge()).toBeLessThanOrEqual(1);
+  await order.press('Home');
+  await expect.poll(()=>order.evaluate(e=>e.scrollTop)).toBe(0);
+  expect(await edge()).toBeGreaterThan(0);
+  await page.getByRole('button',{name:'Undo last addition'}).click();
+  await expect(order).toHaveText('19 elements · '+codes.slice(0,-1).join(' → '));
+  expect(await edge()).toBeLessThanOrEqual(1);
 });

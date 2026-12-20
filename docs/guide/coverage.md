@@ -37,6 +37,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | --- | --- | --- |
 | Six categories, versioned rules, table, source links, three languages | [Start and inspect a plan](program.md) | [Choose a profile and use the workspace](program-tests.md#choose-a-profile-and-use-the-workspace) |
 | Side menu, phone navigation and the More menu, keyboard controls, two entry paths | [Workspace](program.md) | [Choose a profile and use the workspace](program-tests.md#choose-a-profile-and-use-the-workspace) |
+| Full program order, last addition from this visit and search controls | [Correct the last addition](program.md#correct-the-last-addition) | [Program entry tests](program-tests.md#enter-and-assess-a-program) |
 | Phone icons, current page, addition and replacement of one occurrence | [Use the picker](program.md#check-a-bronze-program) | [Navigation and entry tests](program-tests.md#choose-a-profile-and-use-the-workspace) |
 | Step practice from the training sheet, return position, help and separate downloads | [Training sheet](program-library.md#take-the-plan-to-training) | [Step patterns](program-tests.md#step-patterns) |
 | S patterns, free patterns, required steps, repeat sides and swipe | [Step generator](steps.md) | [Step patterns](program-tests.md#step-patterns) |
@@ -113,9 +114,9 @@ The other phone views use a 390 × 844 CSS pixel viewport.
 | [Jumps](images/jumps.png) | Group settings and jump limits. |
 | [Spin settings](images/spin.png) | Regular spins and the choreographic spin. |
 | [Ability](images/limits.png) | Limits and available levels. |
-| [Element picker](images/picker.png) | Select **+** beside the Lutz. |
+| [Element picker](images/picker.png) | Clear the search, reset the filters or select **+** beside the Lutz. |
 | [Replacement](images/replace-element.png) | Select **Replace** with the two arrows beside the toe loop. |
-| [Multiple entries](images/adding.png) | Spin name, level and next search. |
+| [Multiple entries](images/adding.png) | Two toe loops, the return count, the undo button and the next search. |
 | [Bronze program](images/bronze.png) | Three required entries give 5.70 BV. |
 | [Phone program](images/phone-plan.png) | Check the values in skating order. |
 | [Edit mode](images/edit.png) | Use the arrows to move an entry or the trash can to remove it. |

@@ -36,10 +36,15 @@ const selected = ref('');
 const replacing = ref('');
 const dragging = ref('');
 const actions = computed(() => ({
-  en:{single:'Single element',reset:'Reset filters',swap:'Replace',level:'Level',edit:'Edit element'},
-  de:{single:'Einzelelement',reset:'Filter löschen',swap:'Austauschen',level:'Level',edit:'Element bearbeiten'},
-  ru:{single:'Один элемент',reset:'Сбросить фильтры',swap:'Заменить',level:'Уровень',edit:'Изменить элемент'}
+  en:{single:'Single element',clear:'Clear search',reset:'Reset filters',swap:'Replace',level:'Level',edit:'Edit element'},
+  de:{single:'Einzelelement',clear:'Suchfeld leeren',reset:'Filter löschen',swap:'Austauschen',level:'Level',edit:'Element bearbeiten'},
+  ru:{single:'Один элемент',clear:'Очистить поиск',reset:'Сбросить фильтры',swap:'Заменить',level:'Уровень',edit:'Изменить элемент'}
 }[props.locale]));
+const searchInput=ref<HTMLInputElement>();
+function clearQuery(){
+  query.value='';
+  searchInput.value?.focus();
+}
 function resetFilter(){
   typeFilter.value='all';
   query.value='';
@@ -49,7 +54,7 @@ function showPicker(){
   if(!picker.value || picker.value.open)return;
   pickerOpen.value=true;
   picker.value.showModal();
-  picker.value.querySelector<HTMLInputElement>('[data-testid=element-query]')?.focus();
+  searchInput.value?.focus();
 }
 function openPicker(){
   if(pickerOpen.value){
@@ -71,7 +76,7 @@ function dismiss(){
   picker.value?.close();
   pickerOpen.value=false;
   multi.value=true;
-  added.value=0;
+  visitIds.value=[];
   if(replacing.value)resetFilter();
   replacing.value='';
 }
@@ -136,14 +141,41 @@ function partName(part:Part){return partLabel(props.locale,part);}
 function entryName(entry:Entry){const parts=assessment.value?.elements.find(e=>e.entryId===entry.id)?.parts;const solo=props.repertoire?.elements.find(e=>e.code===entry.code);return parts?.map(partName).join(' + ')??(solo?formName(props.locale,solo.form):entry.code);}
 const assessment=ref<Assessment>(),checking=ref(false),failed=ref(false),inputFailure=ref(false);let revision=0,timer:ReturnType<typeof setTimeout>;
 const tools = computed(() => ({
-  en: {type:'Element type', all:'All types', jumps:'Jumps', spins:'Spins', other:'Steps & choreography', multi:'Keep picker open', empty:'No match. Check the filter or search term.', edit:'Edit', added:'Added'},
-  de: {type:'Elementart', all:'Alle Arten', jumps:'Sprünge', spins:'Pirouetten', other:'Schritte & Choreo', multi:'Auswahl offen lassen', empty:'Kein Treffer. Filter oder Suchbegriff prüfen.', edit:'Bearbeiten', added:'Hinzugefügt'},
-  ru: {type:'Тип элемента', all:'Все типы', jumps:'Прыжки', spins:'Вращения', other:'Шаги и хореография', multi:'Оставить окно открытым', empty:'Нет совпадений. Проверьте фильтр или запрос.', edit:'Изменить', added:'Добавлено'}
+  en: {type:'Element type', all:'All types', jumps:'Jumps', spins:'Spins', other:'Steps & choreography', multi:'Keep picker open', empty:'No match. Check the filter or search term.', edit:'Edit', undo:'Undo last addition'},
+  de: {type:'Elementart', all:'Alle Arten', jumps:'Sprünge', spins:'Pirouetten', other:'Schritte & Choreo', multi:'Auswahl offen lassen', empty:'Kein Treffer. Filter oder Suchbegriff prüfen.', edit:'Bearbeiten', undo:'Letztes zurücknehmen'},
+  ru: {type:'Тип элемента', all:'Все типы', jumps:'Прыжки', spins:'Вращения', other:'Шаги и хореография', multi:'Оставить окно открытым', empty:'Нет совпадений. Проверьте фильтр или запрос.', edit:'Изменить', undo:'Отменить последнее добавление'}
 }[props.locale]));
 const typeFilter = ref('all');
 const multi = ref(true);
 const editing = ref(false);
-const added = ref(0);
+const visitIds = ref<string[]>([]);
+const order = ref<HTMLElement>();
+const lastAddition = computed(()=>{
+  const remaining=new Set(entries.value.map(entry=>entry.id));
+  return [...visitIds.value].reverse().find(id=>remaining.has(id));
+});
+const multiple = computed(()=>multi.value && !replacing.value);
+const receipt = computed(()=>{
+  const n=entries.value.length;
+  const plural=new Intl.PluralRules(props.locale).select(n);
+  const noun={
+    en:plural==='one'?'element':'elements',
+    de:plural==='one'?'Element':'Elemente',
+    ru:plural==='one'?'элемент':plural==='few'?'элемента':'элементов'
+  }[props.locale];
+  return n+' '+noun+(n?' · '+entries.value.map(entry=>entry.code).join(' → '):'');
+});
+const returnLabel = computed(()=>({en:'Back to program',de:'Zur Kür',ru:'К программе'}[props.locale])+' ('+entries.value.length+')');
+watch([receipt,pickerOpen,multiple],()=>{
+  if(order.value)order.value.scrollTop=order.value.scrollHeight;
+},{flush:'post'});
+async function undoAddition(){
+  const index=entries.value.findIndex(entry=>entry.id===lastAddition.value);
+  if(index<0)return;
+  entries.value.splice(index,1);
+  await nextTick();
+  if(!lastAddition.value)searchInput.value?.focus();
+}
 watch(query,text=>{
   if(text.includes('+')) builder.value?.openCode(text);
   else if(connecting.value)builder.value?.closeBuilder();
@@ -158,11 +190,6 @@ const matches = computed(() => {
       && `${e.code} ${formName(props.locale,e.form)}`.toLocaleLowerCase().includes(text);
   }) ?? [];
 });
-const lastAdded=computed(()=>{
- const code=entries.value.at(-1)?.code;
- const element=props.repertoire?.elements.find(item=>item.code===code);
- return element?formName(props.locale,element.form)+' ('+code+')':code;
-});
 const number=(value:number|null|undefined)=>value==null?'—':new Intl.NumberFormat(props.locale,{minimumFractionDigits:2,maximumFractionDigits:2}).format(value/100);
 async function add(e:Pick<Element,'key'|'code'>) {
   if(replacing.value){
@@ -176,14 +203,15 @@ async function add(e:Pick<Element,'key'|'code'>) {
     }
     return;
   }
-  entries.value.push({id:crypto.randomUUID(),elementKey:e.key,code:e.code,retained:true});
+  const id=crypto.randomUUID();
+  entries.value.push({id,elementKey:e.key,code:e.code,retained:true});
   const hadQuery=!!query.value||e.code.includes('+');
   query.value = '';
   if (!multi.value) return closePicker();
-  added.value++;
+  visitIds.value.push(id);
   await nextTick();
   if(hadQuery){
-    picker.value?.querySelector<HTMLInputElement>('[data-testid=element-query]')?.focus({preventScroll:true});
+    searchInput.value?.focus({preventScroll:true});
     picker.value?.querySelector('.element-choices')?.scrollTo(0,0);
   }
 }
@@ -351,7 +379,16 @@ defineExpose({entryName,checkedPlan,assessment,openPicker,closePicker,pickerOpen
 <button ref="pickerButton" data-testid="open-element-picker" class="manual-search" @click="openPicker"><ActionIcon name="add"/><span>{{pickerLabels.open}}</span></button>
 <button v-if="entries.length" data-testid="edit-program" :class="{'result-icon':!editing}" :aria-label="editing ? pickerLabels.close : tools.edit" :aria-expanded="editing" aria-controls="planned-elements" @click="editing=!editing;selected=''"><template v-if="editing">{{pickerLabels.close}}</template><ActionIcon v-else name="edit"/></button>
 </div>
-<dialog ref="picker" class="element-picker" :aria-label="replacing ? actions.swap : pickerLabels.open" @cancel.prevent="closePicker" @keydown.esc.prevent="closePicker"><div class="picker-heading"><h2>{{replacing ? actions.swap : pickerLabels.open}}</h2><button data-testid="close-element-picker" @click="closePicker">{{pickerLabels.close}}</button></div><label class="manual-search">{{labels.search}}<input data-testid="element-query" v-model="query" type="search"></label>
+<dialog ref="picker" class="element-picker" :aria-label="replacing ? actions.swap : pickerLabels.open" @cancel.prevent="closePicker" @keydown.esc.prevent="closePicker"><div class="picker-heading"><h2>{{replacing ? actions.swap : pickerLabels.open}}</h2><button data-testid="close-element-picker" @click="closePicker">{{multiple ? returnLabel : pickerLabels.close}}</button></div>
+<div v-if="multiple" class="picker-summary">
+ <div ref="order" class="picker-order" role="status" tabindex="0">{{receipt}}</div>
+ <button :disabled="!lastAddition" @click="undoAddition">{{tools.undo}}</button>
+</div>
+<div class="manual-search">
+ <label for="element-query">{{labels.search}}</label>
+ <input id="element-query" ref="searchInput" data-testid="element-query" v-model="query" type="search">
+ <button v-if="query" class="result-icon" :aria-label="actions.clear" @click="clearQuery"><ActionIcon name="close"/></button>
+</div>
 <div class="modes">
 <button type="button" :aria-pressed="!connecting" @click="resetFilter">{{actions.single}}</button>
 <ConnectionBuilder ref="builder" :replacement-label="replacing ? actions.swap : undefined" @mode="connecting=$event" :context="context" :limits="limits" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @select="add" />
@@ -363,12 +400,11 @@ defineExpose({entryName,checkedPlan,assessment,openPicker,closePicker,pickerOpen
     <option value="spin">{{tools.spins}}</option>
     <option value="other">{{tools.other}}</option>
   </select>
-  <button v-if="query || typeFilter!=='all'" @click="resetFilter">{{actions.reset}}</button>
+  <button v-if="query || typeFilter!=='all'" class="result-icon" :aria-label="actions.reset" @click="resetFilter(); searchInput?.focus()"><ActionIcon name="resetFilters"/></button>
   <label v-show="!replacing"><input type="checkbox" data-testid="continuous-entry" v-model="multi">{{tools.multi}}</label>
 </div>
-<div v-if="!connecting" class="picker-receipt" role="status">
+<div v-if="!connecting" class="picker-receipt">
  <span v-if="typeFilter==='spin'||(query.trim() && matches.some(e=>e.family==='spin'))">{{spinHelp}}</span>
- <span v-else-if="multi && added">{{tools.added}} · {{added}} · {{lastAdded}}</span>
 </div>
 <p role="status" v-if="!connecting && repertoire && !matches.length">{{tools.empty}}</p>
 <ul v-show="!connecting" class="element-choices" data-testid="repertoire"><li v-for="e in matches" :key="e.key"><code>{{e.code}}</code><span>{{formName(locale,e.form)}}<small v-if="e.level!=null && (e.family==='spin'||e.family==='step')">{{levelLabel(e.level)}}</small></span><span>{{number(e.baseHundredths)}}</span>
@@ -408,7 +444,13 @@ defineExpose({entryName,checkedPlan,assessment,openPicker,closePicker,pickerOpen
 </div>
 </template>
 <style scoped>
-.picker-receipt{color:var(--muted);font-size:14px;min-height:24px}
+.picker-receipt{color:var(--muted);font-size:14px}
+.picker-receipt:empty{display:none}
+.picker-heading h2{margin:0}
+.picker-heading button{flex:none;max-width:50%}
+.picker-summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.picker-order{flex:1 1 14rem;line-height:1.5;max-height:4.5em;overflow:auto;overflow-wrap:anywhere;font-weight:600}
+.picker-summary button{font-size:.9rem}
 .element-choices small{display:block;color:var(--muted);font-weight:600}
 .element-choices>li{min-height:56px}
 .element-choices>li button{align-self:center}
@@ -433,7 +475,13 @@ defineExpose({entryName,checkedPlan,assessment,openPicker,closePicker,pickerOpen
 .picker-tools,.picker-tools label,.entry-controls {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .picker-tools,.entry-controls {justify-content:space-between;margin-top:8px}
 .picker-tools label {min-height:44px}
-.picker-tools select {max-width:100%}
+.picker-tools select {max-width:calc(100% - 52px)}
+.element-picker .manual-search label{flex-basis:100%}
+.element-picker .manual-search input{flex:1}
+.manual-search input::-webkit-search-cancel-button{display:none}
+.element-picker .result-icon::after{left:auto;right:0}
+.picker-tools .result-icon{margin-left:auto}
+.element-picker .picker-tools .result-icon::after{max-width:min(65vw,160px)}
 .element-choices li {border-top:1px solid var(--line);overflow-wrap:anywhere}
 .element-choices li code {flex:0 0 5.5em}
 .program-tools .manual-search span {min-width:0;flex:0 1 auto}
