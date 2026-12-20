@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype #202</title>
+<style>
+body{max-width:46rem;margin:auto;padding:1rem;font:1rem/1.5 system-ui;color:#162739}
+h1{font-size:1.55rem}h2{font-size:1.12rem}
+dl{background:#edf6f6;padding:1rem;display:grid;grid-template-columns:42% 58%}
+dt{font-weight:bold}dd{margin:0}dt,dd{padding:.35rem;overflow-wrap:anywhere}
+button{color:#05655d;border:1px solid;border-radius:.35rem;background:white;margin:3px;padding:.6rem;font:inherit;cursor:pointer}
+button[aria-pressed=true],#steps button:enabled{color:white;background:#05655d}
+button:disabled{opacity:.55;cursor:default}
+</style>
+<small>THROWAWAY PROTOTYPE · #202 · Simulation only</small>
+<h1>Does a successful draft save also create a version?</h1>
+<p>Edit Winter and simulate the browser response. Compare the draft you can recover with the version in the library.</p>
+<dl id="panel" aria-live="polite"></dl>
+<h2>Try any action</h2><section id="free"></section>
+<h2>Follow an example</h2><nav></nav>
+<p id="hint"></p><section id="steps"></section><p id="result" aria-live="polite"></p>
+<script>
+const initial = {"draft":"1T","saved":"1T","versions":[],"status":"Draft saved on this device"}
+function change(state,action) {
+  const s = structuredClone(state)
+  switch(action) {
+    case 0: s.draft+=' → 1Lo'; s.status='Saving draft…'; break
+    case 1: if(s.status==='Saving draft…'){s.saved=s.draft; s.status='Draft saved on this device'} break
+    case 2: if(s.status==='Saving draft…') s.status='Write failed'; break
+    case 3: if(s.status==='Write failed') s.status='Saving draft…'; break
+    case 4: if(s.versions.at(-1)!==s.draft) s.versions.push(s.draft); break
+    case 5: s.draft=s.saved; s.status='Draft saved on this device'
+  }
+  return s
+}
+function fields(s) {
+  return { 'Winter':s.draft,'Browser write':s.status,'After reload':s.saved,
+    'Version history':s.versions.join(' / ')||'None','Comparison':!s.versions.length?'No version yet':s.versions.at(-1)===s.draft?'Matches last version':'Changed since the last version' }
+}
+</script>
+<script>
+const actions = ["Add 1Lo","Write succeeds","Write fails","Retry local workspace","Save version","Reload"]
+const examples = [
+  [
+    "Two saves",
+    "Compare the history before and after a draft write.",
+    [
+      4,
+      0,
+      1,
+      4
+    ]
+  ],
+  [
+    "Retry",
+    "Check that the old draft survives until retry succeeds.",
+    [
+      0,
+      2,
+      3,
+      1,
+      5
+    ]
+  ],
+  [
+    "Failed write",
+    "Try to complete a failed write without retry. Reload loses the edit.",
+    [
+      0,
+      2,
+      1,
+      5
+    ]
+  ]
+]
+const select = q => document.querySelector(q)
+let current, example, step
+function button(parent,label,click) {
+  const b = document.createElement('button')
+  b.textContent = label
+  b.onclick = click
+  select(parent).append(b)
+  return b
+}
+function render() {
+  const panel = select('#panel')
+  panel.replaceChildren()
+  for (const [label,value] of Object.entries(fields(current))) {
+    const title = document.createElement('dt'), data = document.createElement('dd')
+    title.textContent = label
+    data.textContent = value
+    panel.append(title,data)
+  }
+  document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',i===example))
+  select('#steps').replaceChildren()
+  const guide = examples[example]
+  select('#hint').textContent = guide ? guide[1] : 'Select an example to start again.'
+  select('#result').textContent = guide && step===guide[2].length ? 'A successful write protects the draft. Save version updates the history separately.' : ''
+  if(guide) guide[2].forEach((action,i)=>{
+    const b = button('#steps',(i+1)+'. '+actions[action],()=>{
+      current = change(current,action)
+      step++
+      render()
+      select('#steps button:enabled')?.focus()
+    })
+    b.disabled = step!==i
+  })
+}
+function reset(i) {
+  current=initial
+  example=i
+  step=0
+  render()
+}
+actions.forEach((label,i)=>button('#free',label,()=>{
+  example=-1
+  current=change(current,i)
+  render()
+}))
+button('#free','Reset',()=>reset(-1))
+examples.forEach(([label],i)=>button('nav',label,()=>reset(i)))
+reset(0)
+</script></html>
