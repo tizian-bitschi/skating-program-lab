@@ -174,7 +174,8 @@ For this example, select **Adult Gold** with Lutz and Loop enabled.
 2. Select **Build a connection**. The parts replace the list of individual elements.
 3. Under **Find a part by name or code**, select `1Lz`.
 4. Select `1Lo`.
-5. To finish the pair, select **Add connection 1Lz+1Lo**.
+5. To finish the pair, select **+** beside `1Lz+1Lo`.
+   To replace an entry, select **Replace 1Lz+1Lo**.
 6. Select **Done**. To add another connection, open the builder again and select the parts.
 
 ![The builder offers the pair and also shows possible next parts](images/connection.png)

@@ -133,7 +133,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | Undo restores order and the entries removed by a limit change. Redo applies the change again. | [`undo and redo restore order, removed entries, and the previous limit as one edit`](../../web/tests/app-workflow.spec.ts) |
 | A copy of a suggestion preserves the open draft. The training text contains the ordered entries and BV. | [`a saved suggestion leaves the current draft unchanged and training exports the original order`](../../web/tests/app-workflow.spec.ts) |
 | Back closes the catalog first and then returns to the previous page. | [`phone Back closes the catalog and then returns to the previous tool`](../../web/tests/app-workflow.spec.ts) |
-| A pasted connection opens the builder. Reset removes the filter. | [`pasting a combination uses the connection service and Back closes only the catalogue`](../../web/tests/editor-ux.spec.ts) |
+| The plus button adds the connection once. Replace changes the connection in the same row. | [`pasting a combination uses the connection service and Back closes only the catalogue`](../../web/tests/editor-ux.spec.ts) |
 | A change of level and a replacement preserve the occurrence. An empty program returns to draft mode. | [`row controls change level, replace in place, reorder and reset the empty plan`](../../web/tests/editor-ux.spec.ts) |
 
 ## First use
