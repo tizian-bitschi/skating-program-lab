@@ -1,0 +1,30 @@
+import {test,expect} from '@playwright/test';
+import {navigate} from './picker';
+
+test('swipe a repeatable step pattern and correct impossible settings',async({page})=>{
+ await page.setViewportSize({width:360,height:800});
+ await page.goto('/');
+ await page.getByLabel('Language').selectOption('en');
+ await navigate(page,'steps');
+ const panel=page.locator('#area-steps');
+ await panel.getByLabel('Length').selectOption('1');
+ await panel.getByLabel('Mohawk').selectOption('required');
+ await panel.getByLabel('Repeat on').selectOption('same');
+ await panel.getByText('Generate pattern').click();
+ await expect(panel.getByRole('alert')).toContainText('No pattern');
+ await panel.getByLabel('Repeat on').selectOption('alternate');
+ await panel.getByText('Generate pattern').click();
+ const card=panel.getByRole('article');
+ await expect(card).toContainText('Mohawk');
+ await expect(card).toContainText('RBO');
+ const box=(await card.boundingBox())!;
+ const next=page.waitForResponse('**/api/v1/step-patterns');
+ await page.mouse.move(box.x+200,box.y+55);
+ await page.mouse.down();
+ await page.mouse.move(box.x+50,box.y+55,{steps:5});
+ await page.mouse.up();
+ expect((await next).ok()).toBeTruthy();
+ await panel.getByText('Change settings').click();
+ await expect(panel.getByLabel('Mohawk')).toHaveValue('required');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});

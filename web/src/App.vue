@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import ProgramLibrary from './ProgramLibrary.vue';
 import TrainingSheet from './TrainingSheet.vue';
+import StepGenerator from './StepGenerator.vue';
 import {appText} from './app-text';
 import {usePlanHistory} from './plan-history';
 import {restoreOccurrences} from './program-entries';
@@ -53,7 +54,7 @@ const locale=ref<Locale>(browserLocale());
 const t=(key:TextKey)=>text(locale.value,key);
 const profiles=ref<Profile[]>([]),selected=ref(''),repertoire=ref<Repertoire>(),limits=ref(emptyLimits());
 const pending=ref(false),failure=ref(false);let revision=0;
-const panels=['library','program','suggestions','training','ability','exclusions','sources'] as const;
+const panels=['library','program','suggestions','training','steps','ability','exclusions','sources'] as const;
 type Panel=typeof panels[number];
 const primaryPanels:readonly Panel[]=['library','program','suggestions'];
 const narrow=ref(matchMedia('(max-width:1099px)').matches);
@@ -491,6 +492,9 @@ watch([selected,limits],refresh,{deep:true});watch(locale,value=>{document.docum
  <div v-if="abilityFeedback" v-show="(activePanel==='ability'||activePanel==='program') && (abilityUndo?.removed.length || abilityNotice==='undone')" :class="['ability-feedback',{quiet:!abilityUndo?.removed.length}]"><p id="ability-feedback" tabindex="-1" data-testid="ability-feedback" role="status">{{abilityFeedback}}</p><button v-if="abilityUndo?.removed.length" data-testid="undo-ability" @click="undoAbility">{{abilityLabels.undo}}</button></div>
 
  <div class="workspace" :aria-busy="loadingWorkspace">
+  <section id="area-steps" class="planning-panel" v-show="activePanel==='steps'" :aria-label="ui.steps">
+   <StepGenerator :locale="locale"/>
+  </section>
   <section id="area-library" class="planning-panel" tabindex="-1" v-show="activePanel==='library'">
    <fieldset class="editor-guard" :disabled="loadingWorkspace">
     <ProgramLibrary :draft-name="draftName" @name="draftName=$event" :profiles="profiles" :category-label="profileName" ref="library" :locale="locale" :workspace="ready?currentWorkspace:undefined" @open="openLibraryProgram"/>

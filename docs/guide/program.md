@@ -8,7 +8,7 @@ Element codes stay the same. Names, messages and number formats follow the selec
 
 Use the side menu to change pages. Each page keeps its reading position while the app stays open.
 Below 1100 CSS pixels, use **Library**, **My program**, **Suggestions** and **More** at the bottom.
-The [phone menu](images/menu.png) gives access to **Training**, **Ability**, **Exclusions** and **Rules and sources**.
+The [phone menu](images/menu.png) gives access to **Training**, [Step generator](steps.md), **Ability**, **Exclusions** and **Rules and sources**.
 A page change keeps the open program and an active search.
 Use the browser Back and Forward buttons to return to a page.
 A reload keeps the page and saved inputs. It ends access to the live search.

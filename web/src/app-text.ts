@@ -1,5 +1,6 @@
 export const appText = {
  de: {
+  steps:'Schrittegenerator',
   library:'Bibliothek', program:'Aktuelle Kür', suggestions:'Vorschläge', ability:'Mein Können', exclusions:'Ausschlüsse',
   training:'Training', sources:'Regeln und Quellen', more:'Mehr', undo:'Rückgängig', redo:'Wiederholen', save:'Version speichern',
   unnamed:'Neue Kür', saved:'Version gesichert.', variant:'Variante in der Bibliothek gespeichert.', error:'Diese Version lässt sich nicht öffnen. Prüfe die Kategorie und die Verbindung zum Dienst.',
@@ -10,6 +11,7 @@ export const appText = {
   value:'Basiswert', compare:'Vergleich', draft:'Entwurf', loading:'Prüfung läuft …', compliant:'Regelkonform', noncompliant:'Regelverstoß', input_unavailable:'Prüfung nicht möglich'
  },
  en: {
+  steps:'Step generator',
   library:'Library', program:'My program', suggestions:'Suggestions', ability:'Ability', exclusions:'Exclusions',
   training:'Training', sources:'Rules and sources', more:'More', undo:'Undo', redo:'Redo', save:'Save version',
   unnamed:'New program', saved:'Version saved.', variant:'Variant saved in the library.', error:'Cannot open this version. Check the category and the connection to the service.',
@@ -19,6 +21,7 @@ export const appText = {
   value:'Base value', compare:'Comparison', draft:'Draft', loading:'Checking…', compliant:'Compliant', noncompliant:'Rule violation', input_unavailable:'Cannot assess'
  },
  ru: {
+  steps:'Генератор шагов',
   library:'Библиотека',program:'Моя программа',suggestions:'Варианты',ability:'Навыки',exclusions:'Исключения',
   training:'Тренировка',sources:'Правила и источники',more:'Ещё',undo:'Отменить',redo:'Повторить',save:'Сохранить версию',
   unnamed:'Новая программа',saved:'Версия сохранена.',variant:'Вариант сохранён в разделе «Библиотека».',error:'Не удалось открыть версию. Проверьте категорию и подключение к сервису.',

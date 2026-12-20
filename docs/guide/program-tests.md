@@ -4,6 +4,15 @@
 
 Each link names a test in the selected file. Titles with variables cover several runs.
 
+## [Step patterns](steps.md)
+
+| Expected result | Test |
+| --- | --- |
+| All eight steps give the specified exits from each of the eight states. | [`original_eight_state_transition_table`](../../service/src/steps.rs) |
+| One Mohawk takes LFO to RBO. The repeat returns to LFO. | [`mohawk_switches_sides_then_returns_to_start`](../../service/tests/steps.rs) |
+| A four-step return with required Rocker and Loop needs two of each. These steps cannot change feet. | [`required_steps_fit_exact_length_or_report_no_pattern`](../../service/tests/steps.rs) |
+| A skater can correct the side, swipe the card and keep the settings. | [`swipe a repeatable step pattern and correct impossible settings`](../../web/tests/steps.spec.ts) |
+
 ## [Local service](README.md#start-the-application)
 
 | Expected result | Test |
