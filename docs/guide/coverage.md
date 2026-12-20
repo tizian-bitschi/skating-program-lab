@@ -65,6 +65,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Partial and final counts, common BV, delivery order and filter reset | [Calculation status](suggestions.md#read-the-calculation-status) and [filters](suggestions.md#compare-the-alternatives) | [Proof and collection](suggestion-tests.md#proof-and-collection) and [result controls](suggestion-tests.md#result-controls) |
 | Differences by row, code filter, selection, comparison history, single warning and restart | [Compare programs](suggestions.md#compare-the-alternatives) | [Result tests](suggestion-tests.md#result-controls) |
 | Draft status, versions, independent copies, rename and changes in another tab | [Make a copy](program-library.md#make-a-copy) | [Program library and history](program-tests.md#program-library-and-history) |
+| Live draft and latest versions, check mode, credited BV and separate counts | [Compare programs](program-library.md#compare-programs-in-library) | [Program checks](program-tests.md#program-library-and-history) |
 | Saved programs, favorites, trash and library recovery | [Save programs](program-library.md) | [Program library and history](program-tests.md#program-library-and-history) |
 | Undo and redo, keyboard shortcuts, print view and text export | [Undo and training](program-library.md#undo-and-redo) | [Program library and history](program-tests.md#program-library-and-history) |
 | Catalog modes, pasted connections, row replacement, level and drag controls | [Edit a program](program.md#edit-the-plan) | [Program library and history](program-tests.md#program-library-and-history) |
@@ -112,7 +113,7 @@ The other phone views use a 390 × 844 CSS pixel viewport.
 | [Tracing only](images/steps-full.png) | Read all the step codes on the selected pass. |
 | [Long pattern](images/steps-long.png) | Check the complete list and the controls for a 16-step pass. |
 | [Step tracing](images/step-tracing.png) | Compare the Rocker point with the crossing tracks of the Choctaw. Select a pass and download the SVG. |
-| [Library](images/library.png) | The source of a copy, the pencil and the version list. |
+| [Library](images/library.png) | The favorite Summer has 0.40 BV. The active program Winter has 0.80 BV. |
 | [Jumps](images/jumps.png) | Group settings and jump limits. |
 | [Spin settings](images/spin.png) | Regular spins and the choreographic spin. |
 | [Ability](images/limits.png) | Limits and available levels. |
@@ -146,7 +147,7 @@ The other phone views use a 390 × 844 CSS pixel viewport.
 | [Phone comparison](images/phone-compare.png) | Read the differences. Use the back arrow to return to page 2. |
 | [Long sequence](images/phone-sequence.png) | Check the complete code and credited BV on a narrow screen. |
 | [Full program](images/detail.png) | Element values, origins and actions. |
-| [Saved suggestion](images/variant.png) | A separate copy of the proposed program. |
+| [Saved suggestion](images/variant.png) | The draft has 2.20 BV. The saved suggestion has 10.20 BV. |
 | [Adoption](images/adoption.png) | Local save, changes since the last version and undo. |
 | [Adopted program on a phone](images/phone-adoption.png) | Check the order and retained elements. |
 | [Outdated results](images/stale.png) | A single warning applies to all results. The adoption buttons are disabled. |

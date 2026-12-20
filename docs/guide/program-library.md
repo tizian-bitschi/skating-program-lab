@@ -16,7 +16,31 @@ If you save without a name, the app supplies a name.
 An unchanged program does not need another version.
 The active row shows the current category, name and entries. It can differ from the last saved version.
 Use **Save version** to keep changes to the name. The draft can show **Changed since the last version** after a successful local save.
-**Complete check** identifies the mode. Open the program to see the result.
+
+## Compare programs in Library
+
+Select **Library**. Read the check mode and **Credited BV** for each program.
+The active row uses the current [assessment](program.md#read-the-assessment), including a **One-time complete check**.
+For each other program, the app checks the latest saved version in **Draft** or **Complete check** mode.
+
+- **Category findings** gives the number of problems with category rules.
+  The same repetition can affect more than one row and count as one finding.
+  A draft can omit required elements.
+- **Personal conflicts** gives the number of conflicts with your settings.
+  These conflicts do not change the credited BV.
+
+For example, save the [six complete programs](categories.md) with the default limits.
+Bronze has 5.40 BV, Silver 8.90, Gold 14.30 and Masters 15.70.
+Senior Women and Senior Men each have 32.50 BV.
+Each program has zero category findings and zero personal conflicts.
+
+The app checks up to two saved programs at a time.
+**Assessing…** means that the result is pending.
+If the check fails, the values show **Unknown**. Check the service.
+For the active draft, select **Try again** in **My program**.
+For other programs, leave **Library** and return to it.
+Until you reload the page, the app uses previous results for unchanged inputs.
+These checks do not open a program or change versions, edit history or search results.
 
 ![A program, a copy and the controls for earlier versions](images/library.png)
 
@@ -49,7 +73,9 @@ Add 1S to *Winter* and select **Save version**. *Summer* still contains only 1T.
 
 [Saved suggestion](images/variant.png) · [Compare the alternatives](suggestions.md#compare-the-alternatives)
 
-Select the star to put a favorite first.
+Select the star to put a favorite first. The star becomes solid.
+Select it again to remove the program from your favorites.
+The focus stays on the same program.
 To remove a program and its versions, select **Move to trash**. Check the name and select **Move**.
 The open entries stay in the workspace if you remove the active program.
 To recover a program, expand **Trash** and select **Restore**.

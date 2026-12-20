@@ -1,13 +1,16 @@
 <script setup lang="ts">
+import LibraryAssessment from './LibraryAssessment.vue';
+import {useLibraryChecks,type LibraryCheck} from './library-assessments';
+import {checkText} from './manual-text';
 import ActionIcon from './ActionIcon.vue';
 import {appText} from './app-text';
-import {computed,ref,onUnmounted} from 'vue';
+import {computed,nextTick,ref,onUnmounted} from 'vue';
 import type {Profile} from './api';
 import {createProgram,differs,emptyLibrary,latest,libraryKey,parseLibrary,preserve,snapshot,type Library,type SavedProgram} from './library';
 import type {Locale} from './i18n';
 import {workspaceText,type Workspace} from './workspace';
 
-const props=defineProps<{locale:Locale;draftName:string;workspace?:Workspace;profiles:Profile[];categoryLabel:(profile:Profile)=>string}>();
+const props=defineProps<{visible:boolean;draftCheck?:LibraryCheck;locale:Locale;draftName:string;workspace?:Workspace;profiles:Profile[];categoryLabel:(profile:Profile)=>string}>();
 const emit=defineEmits<{name:[value:string];open:[workspace:Workspace,id:string]}>();
 const labels=computed(()=>({
  de:{
@@ -65,6 +68,10 @@ const activeName=computed(()=>current.value?.name??'');
 const draftSource=computed(()=>[labels.value.draft,props.draftName.trim()||activeName.value].filter(Boolean).join(' · '));
 const live=computed(()=>data.value.programs.filter(p=>p.deletedAt===null)
  .sort((a,b)=>Number(b.favorite)-Number(a.favorite)||latest(b).at-latest(a).at));
+const savedCheck=useLibraryChecks(()=>{
+ if(!props.visible||!props.workspace||error.value)return new Map();
+ return new Map(live.value.filter(p=>p.id!==activeId.value).map(p=>[p.id,latest(p).workspace]));
+});
 const trash=computed(()=>data.value.programs.filter(p=>p.deletedAt!==null));
 const isDirty=computed(()=>{
  const w=props.workspace;
@@ -141,6 +148,14 @@ function change(program:SavedProgram,mutate:(p:SavedProgram,next:Library)=>void)
   mutate(item,next);
  });
 }
+async function toggleFavorite(program:SavedProgram,event:MouseEvent){
+ const button=event.currentTarget as HTMLButtonElement;
+ if(change(program,item=>item.favorite=!item.favorite)){
+  await nextTick();
+  button.focus();
+  button.scrollIntoView({block:'nearest'});
+ }
+}
 function renameProgram(program:SavedProgram){
  if(change(program,item=>item.name=editName.value.trim()) && program.id===activeId.value)emit('name','');
 }
@@ -159,9 +174,9 @@ function formatDate(at:number){
 function displayPlan(program:SavedProgram){
  return program.id===activeId.value&&props.workspace?props.workspace:latest(program).workspace;
 }
-function contextName(w:Workspace){
+function contextName(w:Workspace,active:boolean){
  const profile=props.profiles.find(p=>p.context.profile===w.context.profile);
- return (profile?props.categoryLabel(profile):w.context.profile)+' · '+(w.complete?labels.value.mode:labels.value.draft);
+ return (profile?props.categoryLabel(profile):w.context.profile)+' · '+(active&&props.draftCheck?.once?checkText[props.locale].once:w.complete?labels.value.mode:labels.value.draft);
 }
 function codes(w:Workspace){return w.entries.map(e=>e.code).join(' · ')||labels.value.blank;}
 defineExpose({activeId,activeName,isDirty,saveCurrent,newProgram,saveVariant,activate,error,problem});
@@ -182,15 +197,21 @@ defineExpose({activeId,activeName,isDirty,saveCurrent,newProgram,saveVariant,act
    </div>
    <p v-if="workspace" role="status">{{isDirty?labels.hint:notice}}</p>
   <div v-if="workspace&&!current&&isDirty" class="draft-card">
-   <strong>{{draftName.trim()||labels.draft}}</strong> · {{contextName(workspace)}}
+   <strong>{{draftName.trim()||labels.current}}</strong> · {{contextName(workspace,true)}}
+   <LibraryAssessment :locale="locale" :check="draftCheck"/>
    <p>{{codes(workspace)}}</p>
   </div>
    <p v-if="!live.length&&!isDirty">{{labels.empty}}</p>
    <article v-for="p in live" :key="p.id" data-testid="library-program" :class="{active:p.id===activeId}">
     <div class="row program-heading">
-     <button class="star" :aria-pressed="p.favorite" :aria-label="labels.favorite+' · '+p.name" @click="change(p,item=>item.favorite=!item.favorite)">{{p.favorite?'★':'☆'}}</button>
+     <span class="icon-action">
+      <button class="star" :aria-pressed="p.favorite" :aria-label="labels.favorite+' · '+displayName(p)" @click="toggleFavorite(p,$event)">
+       <ActionIcon name="star"/>
+      </button>
+      <span role="tooltip">{{labels.favorite}}</span>
+     </span>
      <h3>{{displayName(p)}} <small v-if="p.id===activeId">{{labels.current}}</small></h3>
-     <span class="rename"><button data-testid="library-rename" :aria-label="labels.rename+' · '+displayName(p)" :title="labels.rename+' · '+displayName(p)" @click="editId=p.id;editName=displayName(p)"><ActionIcon name="rename"/></button><span role="tooltip">{{labels.rename}}</span></span>
+     <span class="icon-action"><button data-testid="library-rename" :aria-label="labels.rename+' · '+displayName(p)" :title="labels.rename+' · '+displayName(p)" @click="editId=p.id;editName=displayName(p)"><ActionIcon name="rename"/></button><span role="tooltip">{{labels.rename}}</span></span>
      <button data-testid="library-open" @click="openVersion(p,displayPlan(p))">{{labels.open}}</button>
     </div>
     <form v-if="editId===p.id" class="row" @submit.prevent="renameProgram(p)">
@@ -198,7 +219,8 @@ defineExpose({activeId,activeName,isDirty,saveCurrent,newProgram,saveVariant,act
       <button type="submit" :disabled="!editName.trim()">{{labels.rename}}</button>
       <button type="button" @click="editId=''">{{labels.cancel}}</button>
      </form>
-    <p class="meta">{{contextName(displayPlan(p))}}</p>
+    <p class="meta">{{contextName(displayPlan(p),p.id===activeId)}}</p>
+    <LibraryAssessment :locale="locale" :check="p.id===activeId?draftCheck:savedCheck(p.id)"/>
     <code>{{codes(displayPlan(p))}}</code>
     <p v-if="p.id===activeId && isDirty" class="meta">{{workspaceText[locale].changed}}</p><p v-else class="meta">{{labels.updated}} · <time :datetime="new Date(latest(p).at).toISOString()">{{formatDate(latest(p).at)}}</time></p>
     <details>
@@ -241,11 +263,13 @@ article,.trash{border-top:1px solid var(--line);padding:12px 0}
 .active small{margin-left:8px;color:var(--accent)}
 .primary{color:white;background:var(--accent)}
 .danger{color:#943116}
-.row .rename{position:relative;flex:0 0 auto}
-.rename [role=tooltip]{display:none;position:absolute;bottom:100%;left:50%;transform:translateX(-50%);padding:4px;background:var(--ink);color:white;pointer-events:none}
-.rename button:is(:hover,:focus-visible)+[role=tooltip]{display:block}
+.row .icon-action{position:relative;flex:0 0 auto}
+.icon-action [role=tooltip]{width:max-content;display:none;position:absolute;bottom:100%;left:50%;transform:translateX(-50%);padding:4px;background:var(--ink);color:white;pointer-events:none}
+.icon-action button:is(:hover,:focus-visible)+[role=tooltip]{display:block}
 [data-testid=library-rename]{min-width:44px;padding:4px}
-.star{font-size:24px;padding:0;min-width:44px;border:none}
+.star[aria-pressed=true] svg{fill:currentColor}
+.star+[role=tooltip]{left:0;transform:none}
+.star{scroll-margin-block:100px;padding:0;min-width:44px;border:none}
 .meta,[role=status]{margin:4px 0}
 ol{padding-left:32px}
 li{margin-top:8px}

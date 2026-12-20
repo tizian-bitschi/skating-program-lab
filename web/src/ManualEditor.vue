@@ -7,11 +7,11 @@ import ConnectionBuilder from './ConnectionBuilder.vue';
 import {type Context,type Limits,type Repertoire,type Element,type ProgramEntry,fetchJson} from './api';
 import {keepForSuggestions,type Locale,formName,partLabel} from './i18n';
 import {conflictText,groupFindings,type Part,type Assessment} from './assessment-findings';
-import {guidance} from './manual-text';
+import {guidance,editorText as copy,checkText} from './manual-text';
 const props=defineProps<{savedMessage?:string;context?:Context;limits:Limits;repertoire?:Repertoire;locale:Locale;excludedConnections?:string[];allowMixedDirections?:boolean}>();
 type Entry=ProgramEntry;
 const emit=defineEmits<{change:[entries:Entry[],complete:boolean];assessed:[assessment:Assessment]}>();
-const copy={en:{search:'Find an element by name or code',add:'Add',remove:'Remove',up:'Move up',down:'Move down',retain:'Required for calculation',connection:'Build a connection',next:'Next part',finish:'Add connection',reset:'Start again',complete:'Check as a complete program',draft:'Draft',compliant:'Construction complies with category rules',noncompliant:'Construction breaks category rules',input_unavailable:'Input cannot be assessed',checking:'Assessing…',failed:'Assessment unavailable. Try again.',personal:'Personal conflicts',category:'Category findings',violation:'Check this category rule',conflict:'Conflicts with your limits',total:'Credited BV',sequence:'Direct step into Axel assumed',retry:'Try again'},de:{search:'Element nach Name oder Code suchen',add:'Hinzufügen',remove:'Entfernen',up:'Nach oben',down:'Nach unten',retain:'Für Berechnung erforderlich',connection:'Sprungkombi oder Sprungsequenz',next:'Nächster Teil',finish:'Sprünge hinzufügen',reset:'Neu beginnen',complete:'Bei jeder Änderung vollständig prüfen',draft:'Entwurf',compliant:'Kür erfüllt die Kategorieregeln',noncompliant:'Regelverstoß',input_unavailable:'Eingabe nicht auswertbar',checking:'Wird geprüft…',failed:'Prüfung nicht verfügbar. Erneut versuchen.',personal:'Persönliche Konflikte',category:'Kategoriehinweise',violation:'Diese Kategorieregel prüfen',conflict:'Widerspricht deinen Grenzen',total:'Basiswert',sequence:'Direkter Schritt in den Axel angenommen',retry:'Erneut versuchen'},ru:{search:'Найти элемент по названию или коду',add:'Добавить',remove:'Удалить',up:'Вверх',down:'Вниз',retain:'Обязательно для расчёта',connection:'Каскад или комбинация',next:'Следующая часть',finish:'Добавить прыжки',reset:'Начать заново',complete:'Проверить как полную программу',draft:'Черновик',compliant:'Построение соответствует правилам категории',noncompliant:'Построение нарушает правила категории',input_unavailable:'Невозможно оценить ввод',checking:'Проверка…',failed:'Оценка недоступна. Повторите попытку.',personal:'Личные ограничения',category:'Замечания по категории',violation:'Проверьте это правило категории',conflict:'Противоречит вашим ограничениям',total:'Зачтённая базовая стоимость',sequence:'Предполагается прямой шаг в аксель',retry:'Повторить'}};
+
 const labels=computed(()=>copy[props.locale]);const query=ref(''),entries=ref<Entry[]>([]),complete=ref(false);
 const adoptionCopy={
  en:{adopted:'Program adopted.',undo:'Undo adoption',undone:'Previous program restored.',edited:'Undo adoption is no longer available. Use ↶ for recent edits.'},
@@ -120,11 +120,7 @@ function moveHere(index:number){
   const [entry]=entries.value.splice(from,1);
   entries.value.splice(index,0,entry!);
 }
-const checkLabels=computed(()=>({
- en:{once:'One-time complete check',always:'Continuous complete check',draft:'Required elements can be missing in a draft.',source:'Rule and source',positions:'Rows'},
- de:{once:'Einmalige vollständige Prüfung',always:'Fortlaufende vollständige Prüfung',draft:'Im Entwurf dürfen Pflichtelemente fehlen.',source:'Regel und Quelle',positions:'Zeilen'},
- ru:{once:'Разовая полная проверка',always:'Постоянная полная проверка',draft:'В черновике могут отсутствовать обязательные элементы.',source:'Правило и источник',positions:'Строки'}
-}[props.locale]));
+const checkLabels=computed(()=>checkText[props.locale]);
 function levelLabel(n:number){
  return n===0?{de:'Level B',en:'Basic level',ru:'Базовый уровень'}[props.locale]:
  {de:'Level',en:'Level',ru:'Уровень'}[props.locale]+' '+n;
@@ -330,7 +326,11 @@ function actionLabel(action:string,index:number,entry:Entry){
 function positions(ids:string[]){
  return entries.value.flatMap((e,i)=>ids.includes(e.id)?[i+1]:[]).join(', ');
 }
-defineExpose({entryName,checkedPlan,assessment,openPicker,closePicker,pickerOpen,replaceEntries,editEntries,adoptEntries});
+const libraryCheck=computed(()=>({
+ plan:preview.value==='failed'?undefined:checkedPlan.value,
+ pending:checking.value||preview.value==='pending',once:!!preview.value
+}));
+defineExpose({libraryCheck,entryName,checkedPlan,assessment,openPicker,closePicker,pickerOpen,replaceEntries,editEntries,adoptEntries});
 </script>
 <template>
 <div class="manual-editor"><p data-testid="adoption-feedback" tabindex="-1" role="status" aria-live="polite"><template v-if="adoptionState==='adopted'"><template v-if="adoptedPosition">{{locale==='de'?'Vorschlag':locale==='ru'?'Вариант':'Suggestion'}} {{adoptedPosition}} · </template></template>{{adoptionState?adoptionLabels[adoptionState]:''}}<small v-if="adoptionState==='adopted' && savedMessage">{{savedMessage}}</small></p><button v-if="adoptionUndo" data-testid="undo-adoption" @click="undoAdoption">{{adoptionLabels.undo}}</button>

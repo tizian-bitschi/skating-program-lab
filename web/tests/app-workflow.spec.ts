@@ -39,7 +39,8 @@ test('undo and redo restore order, removed entries, and the previous limit as on
  await expect(codes).toHaveText(['SSp1']);
  await expect(page.getByTestId('redo')).toBeDisabled();
 });
-test('a saved suggestion leaves the current draft unchanged and training exports the original order',async({page})=>{
+test('a saved suggestion leaves the current draft unchanged and training exports the original order',async({page},info)=>{
+ await page.setViewportSize({width:1440,height:940});
  await add(page,'1Lz');
  await add(page,'SSp1');
  await page.getByTestId('complete-program').click();
@@ -51,6 +52,9 @@ test('a saved suggestion leaves the current draft unchanged and training exports
  expect(await draft()).toBe(original);
  await navigate(page,'library');
  await expect(page.getByTestId('library-program')).toHaveCount(1);
+ await expect(page.getByTestId('library-program')).toContainText('Personal conflicts: 0');
+ await expect(page.getByText('Credited BV: 2.20',{exact:true})).toBeVisible();
+ await page.screenshot({path:info.outputPath('variant.png'),fullPage:true});
  await navigate(page,'training');
  await expect(page.locator('.sheet code')).toHaveText(['1Lz','SSp1']);
  await expect(page.locator('.sheet .total')).toContainText('2.20');

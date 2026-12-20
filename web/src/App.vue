@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import ActionIcon from './ActionIcon.vue';
+import {assessSaved,assessmentInput} from './library-assessments';
 import ProgramLibrary from './ProgramLibrary.vue';
 import TrainingSheet from './TrainingSheet.vue';
 import StepGenerator from './StepGenerator.vue';
@@ -481,7 +482,7 @@ async function validateWorkspace(saved:Workspace){
  const known=(family:string)=>restored.forms.filter(f=>f.family===family).map(f=>f.id);
  if(Object.keys(saved.personalLimits.jumps).some(k=>!known('jump').includes(k))||Object.keys(saved.personalLimits.spins).some(k=>!known('spin').includes(k))||Object.keys(saved.personalLimits.unlevelledElements).some(k=>!known('unlevelled').includes(k)))throw new Error('invalid_workspace');
  if(saved.entries.some(e=>!e.elementKey.endsWith(`:${e.code}:true`)&&!e.elementKey.endsWith(`:${e.code}:false`)))throw new Error('invalid_workspace');
- await fetchJson('/api/v1/program-assessments',{requestId:crypto.randomUUID(),revision:0,context:saved.context,personalLimits:saved.personalLimits,entries:saved.entries.map(({id,elementKey})=>({id,elementKey})),submission:saved.complete?'complete':'draft',excludedConnections:saved.excludedConnections,allowMixedDirections:saved.allowMixedDirections});
+ await assessSaved(assessmentInput(saved));
 }
 function storeProgramSwitch(w:Workspace,id:string){
  // Keep the old draft and its owner together if either storage key rejects the switch.
@@ -610,7 +611,7 @@ watch([selected,limits],refresh,{deep:true});watch(locale,value=>{document.docum
   </section>
   <section id="area-library" class="planning-panel" tabindex="-1" v-show="activePanel==='library'">
    <fieldset class="editor-guard" :disabled="loadingWorkspace">
-    <ProgramLibrary :draft-name="draftName" @name="draftName=$event" :profiles="profiles" :category-label="profileName" ref="library" :locale="locale" :workspace="ready?currentWorkspace:undefined" @open="openLibraryProgram"/>
+    <ProgramLibrary :visible="activePanel==='library'" :draft-check="editor?.libraryCheck" :draft-name="draftName" @name="draftName=$event" :profiles="profiles" :category-label="profileName" ref="library" :locale="locale" :workspace="ready?currentWorkspace:undefined" @open="openLibraryProgram"/>
    </fieldset>
   </section>
   <section id="area-program" class="planning-panel" tabindex="-1" v-show="activePanel==='program'" :aria-label="panelLabels.program">

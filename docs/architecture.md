@@ -140,6 +140,9 @@ The app keeps the active workspace format at version 1. The separate `skating-c2
 key contains named copies of the same input data. This keeps existing workspaces readable.
 `ProgramLibrary.vue` checks the stored library before a write. `App.vue` checks the profile
 and requests a service assessment before it opens a saved program.
+The library displays the live editor assessment for the open draft.
+`library-assessments.ts` checks up to two other saved plans at a time while the library is visible.
+The page keeps results in memory by assessment input. A late result applies only to the same input.
 A change of program starts a new search component and clears the local edit history.
 `plan-history.ts` holds up to 100 changes in memory. It excludes language changes.
 The Training page uses the editor assessment. It does not calculate scores. See

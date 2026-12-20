@@ -251,6 +251,17 @@ for (const { category, codes, credit, total } of examples) {
     for (const [index, value] of credit.entries()) {
       await expect(rows.nth(index).getByText(value, { exact: true })).toBeVisible();
     }
+    await navigate(page,'library');
+    await page.getByLabel('Program name',{exact:true}).filter({visible:true}).fill('Example');
+    await page.getByTestId('library-save').click();
+    await page.getByTestId('library-new').click();
+    await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
+    await navigate(page,'library');
+    const saved=page.getByTestId('library-program').filter({hasText:'Example'});
+    await expect(saved).toContainText(category+' · Complete check');
+    await expect(saved).toContainText('Credited BV: '+total);
+    await expect(saved).toContainText('Category findings: 0');
+    await expect(saved).toContainText('Personal conflicts: 0');
   });
 }
 test('Bronze reports one repetition for three toe loops through a one-time check', async ({page})=>{
@@ -268,6 +279,9 @@ test('Bronze reports one repetition for three toe loops through a one-time check
   await expect(result).toContainText('One-time complete check');
   await expect(result).toContainText('Construction breaks');
   await expect(result).not.toContainText(/Draft|complies|No additional/);
+  await navigate(page,'library');
+  await expect(page.getByText(/Adult Bronze · One-time complete check/)).toBeVisible();
+  await navigate(page,'program');
   await expect(explanation).toBeVisible();
   await expect(page.getByLabel('Check as a complete program')).not.toBeChecked();
   await result.getByText('Rule and source').click();
@@ -312,6 +326,10 @@ test('a restored personal conflict preserves Bronze compliance and credit',async
   await expect(result).toContainText('Personal conflicts (1)');
   await expect(result).toContainText('Construction complies with category rules · Credited BV: 5.70');
   await expect(result).not.toContainText('Category findings');
+  await navigate(page,'library');
+  await expect(page.getByText('Personal conflicts: 1',{exact:true})).toBeVisible();
+  await expect(page.getByText('Category findings: 0',{exact:true})).toBeVisible();
+  await expect(page.getByText('Credited BV: 5.70',{exact:true})).toBeVisible();
 });
 
 test.describe('phone checks',()=>{
@@ -321,6 +339,9 @@ test.describe('phone checks',()=>{
     const result=page.getByTestId('assessment');
     // Four 1T entries also exceed Rule 612 (pp. 70–71): three jumps of one kind.
     await expect(result).toContainText('Category findings (2)');
+    await navigate(page,'library');
+    await expect(page.getByText('Category findings: 2',{exact:true})).toBeVisible();
+    await navigate(page,'program');
     await expect(result).toContainText('isu-sports-2026-all-singles-kind-repetition');
     await expect(result.getByText(/Toe loop .* occurs 4 times/)).toBeVisible();
     await page.getByLabel('Language').selectOption('de');

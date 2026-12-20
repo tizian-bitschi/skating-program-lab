@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const paths={
+ star:'M12 2l3 6.5 7 1-5 5 1.2 7L12 18l-6.2 3.5 1.2-7-5-5 7-1Z',
  edit:'M4 16 16 4a2.8 2.8 0 0 1 4 4L8 20l-5 1ZM14 6l4 4',
  replace:'M3 7h17l-4-4M21 17H4l4 4',
  up:'M12 20V4m-7 7 7-7 7 7',

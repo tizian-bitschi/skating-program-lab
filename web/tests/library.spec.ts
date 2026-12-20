@@ -24,6 +24,75 @@ async function read(page:Page){
  return parseLibrary(await page.evaluate(key=>localStorage.getItem(key)!,libraryKey));
 }
 
+test('library checks limit requests and discard late values after a version change',async({page,context})=>{
+ await start(page);
+ for(const code of ['1Lz','SSp1','ChSq1'])await add(page,code);
+ await save(page,'Winter');
+ await expect(page.getByText('Credited BV: 5.70',{exact:true})).toBeVisible();
+ const original=await read(page);
+ const sample=original.programs[0];
+ for(const [index,entry] of sample.versions[0].workspace.entries.entries()){
+  const copy=structuredClone(sample);
+  copy.id=copy.name=entry.code;
+  copy.versions[0].at+=3-index;
+  copy.versions[0].workspace.entries=[entry];
+  original.programs.push(copy);
+ }
+ const other=await context.newPage();
+ await other.goto('/');
+ const update=async()=>{
+  await other.evaluate(({key,data})=>localStorage.setItem(key,JSON.stringify(data)),{key:libraryKey,data:original});
+  await page.getByRole('button',{name:'Reload library'}).click();
+ };
+ let release!:()=>void;
+ const gate=new Promise<void>(resolve=>{release=resolve;});
+ const calls:string[]=[];
+ let running=0,peak=0;
+ await page.route('**/api/v1/program-assessments',async route=>{
+  const input=route.request().postDataJSON();
+  const code=input.entries[0].elementKey.split(':').at(-2);
+  calls.push(code);
+  peak=Math.max(peak,++running);
+  if(code==='SSp1'&&input.entries.length===1&&calls.filter(c=>c==='SSp1').length===1){
+   await route.fetch();
+   running--;
+   return route.abort();
+  }
+  const response=await route.fetch();
+  if(code==='1Lz')await gate;
+  running--;
+  await route.fulfill({response});
+ });
+ await update();
+ const row=(name:string)=>page.getByTestId('library-program').filter({has:page.getByRole('heading',{name,exact:true})});
+ // Communication 2786. ChSq1 earns 3.50. SSp1 adds 1.60 to the revised program.
+ await expect(row('SSp1')).toContainText('Credited BV: Unknown');
+ await expect(row('SSp1')).toContainText('Category findings: Unknown');
+ await expect(row('SSp1')).toContainText('Personal conflicts: Unknown');
+ await expect(row('ChSq1')).toContainText('Credited BV: 3.50');
+ await expect(row('1Lz')).toContainText('Assessing');
+ expect(await read(page)).toEqual(original);
+ const revised=structuredClone(sample.versions[0]);
+ revised.workspace.entries.shift();
+ revised.at+=4;
+ original.programs[1].versions.push(revised);
+ await update();
+ await expect(row('1Lz')).toContainText('Credited BV: 5.10');
+ const late=page.waitForResponse(r=>r.url().endsWith('program-assessments')&&r.request().postDataJSON().entries[0].elementKey.includes(':1Lz:'));
+ release();
+ await (await late).finished();
+ await expect(row('SSp1')).toContainText('Credited BV: 1.60');
+ await navigate(page,'program');
+ await navigate(page,'library');
+ await expect(row('1Lz')).toContainText('Credited BV: 5.10');
+ expect(peak).toBeLessThanOrEqual(2);
+ expect(calls.sort()).toEqual(['1Lz','ChSq1','SSp1','SSp1','SSp1']);
+ expect(await read(page)).toEqual(original);
+ await navigate(page,'program');
+ await page.getByTestId('undo').click();
+ await expect(page.getByTestId('program-entry').locator('code')).toHaveText(['1Lz','SSp1']);
+});
+
 test('opening a saved optional entry does not offer undo release',async({page})=>{
  await start(page);
  await add(page,'1T');
@@ -55,12 +124,16 @@ test('saving, switching and reading older versions preserve edited programs acro
  await add(page,'ChSq1');
  await navigate(page,'library');
  const autumn=page.getByTestId('library-program').filter({hasText:'Autumn'});
+ // Communication 2786. 1Lz earns 0.60 and SSp1 adds 1.60.
+ await expect(autumn).toContainText('Credited BV: 2.20');
  await autumn.locator('summary').click();
  await expect(autumn.getByTestId('library-version')).toHaveCount(2);
  await autumn.getByTestId('library-version').last().click();
  await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
  await expect(page.getByTestId('program-entry')).toHaveCount(1);
  await expect(page.getByTestId('program-entry')).toContainText('1Lz');
+ await navigate(page,'library');
+ await expect(autumn).toContainText('Credited BV: 0.60');
  await page.reload();
  await navigate(page,'library');
  await expect(autumn).toContainText('Active');
@@ -218,10 +291,27 @@ test.describe('localized version and copy actions',()=>{
     const pencil=original.getByTestId('library-rename');
     await expect(pencil).toHaveAccessibleName(rename+' · Winter');
     await checkTarget(pencil);
+    const [favorite,bv,category,personal]={
+     de:['Favorit','Basiswert: 0,40','Kategoriehinweise: 0','Persönliche Konflikte: 0'],
+     ru:['Избранное','Зачтённая базовая стоимость: 0,40','Замечания по категории: 0','Личные ограничения: 0'],
+     en:['Favorite','Credited BV: 0.40','Category findings: 0','Personal conflicts: 0']
+    }[locale]!;
+    const star=original.getByRole('button',{name:favorite+' · Winter',pressed:false});
+    await checkTarget(star);
+    await pencil.focus();
+    await pencil.press('Shift+Tab');
+    await expect(star).toBeFocused();
+    await expect(original.getByRole('tooltip')).toHaveText(favorite);
+    for(const text of [bv,category,personal]){
+     const value=original.getByText(text,{exact:true});
+     await expect(value).toBeVisible();
+     await value.evaluate(el=>el.scrollIntoView({block:'center'}));
+     await checkText(value);
+    }
     if(locale==='en'){
      await make.tap();
      await expect(page.getByTestId('library-program')).toHaveCount(2);
-     await page.screenshot({path:info.outputPath('library.png'),fullPage:true});
+     await expect(original).toContainText(bv);
     }
     await navigate(page,'program');
    }
@@ -232,7 +322,30 @@ test.describe('localized version and copy actions',()=>{
    await copy.getByRole('button',{name:'Rename · Winter · Copy'}).tap();
    await copy.getByLabel('Program name').fill('Summer');
    await copy.getByLabel('Program name').press('Enter');
+   const rows=page.getByTestId('library-program');
+   const star=page.getByRole('button',{name:'Favorite · Summer',exact:true});
    const data=await read(page);
+   await expect(rows.first()).toContainText('Winter');
+   await star.press('Enter');
+   await expect(star).toBeFocused();
+   await expect(star).toHaveAttribute('aria-pressed','true');
+   // Communication 2786. A single toe loop and a single Salchow each earn 0.40.
+   await expect(rows.first()).toContainText('Summer');
+   await expect(rows.first()).toContainText('Credited BV: 0.40');
+   await expect(rows.last()).toContainText('Credited BV: 0.80');
+   data.programs[1].favorite=true;
+   expect(await read(page)).toEqual(data);
+   await star.tap();
+   await expect(rows.first()).toContainText('Winter');
+   await expect(rows.first()).toContainText('Credited BV: 0.80');
+   await expect(star).toHaveAttribute('aria-pressed','false');
+   if(width===1280){
+    await star.press('Enter');
+    await page.setViewportSize({width:1440,height:940});
+   }
+   await star.blur();
+   await page.mouse.move(0,0);
+   await page.screenshot({path:info.outputPath('library.png'),fullPage:true});
    expect(data.programs.map(p=>[p.name,p.versions.map(v=>v.workspace.entries.map(e=>e.code))])).toEqual([
     ['Winter',[['1T'],['1T','1S']]],['Summer',[['1T']]]
    ]);

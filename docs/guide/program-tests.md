@@ -141,11 +141,14 @@ Each link names a test in the selected file. Titles with variables cover several
 
 | Expected result | Test |
 | --- | --- |
+| Each latest version has the [guide total](categories.md) and both counts are zero. | [`${category} shows the guide example with the correct credit for each entry`](../../web/tests/product-behavior.spec.ts) |
+| Two checks can run together. A failed check shows unknown values. A late result cannot replace 5.10 BV. | [`library checks limit requests and discard late values after a version change`](../../web/tests/library.spec.ts) |
+| A personal conflict does not change 5.70 BV or add a category finding. | [`a restored personal conflict preserves Bronze compliance and credit`](../../web/tests/product-behavior.spec.ts) |
 | An earlier version opens without loss of changes. | [`saving, switching and reading older versions preserve edited programs across reloads`](../../web/tests/library.spec.ts) |
 | Favorites, copies and restored programs remain available on a phone. | [`phone favorites, named variants, rename, duplicate and reversible deletion`](../../web/tests/library.spec.ts) |
 | Invalid data prevents writes to the library. | [`an invalid saved version blocks writes and leaves the working program intact`](../../web/tests/library.spec.ts) |
 | A local save keeps both entries after a reload. The first version still contains only 1T. | [`draft storage and version history report different changes`](../../web/tests/library.spec.ts) |
-| The copy keeps 1T under its new name. The original adds 1S in its second version. | [`save, copy and rename only the target at ${width}px`](../../web/tests/library.spec.ts) |
+| The star keeps focus after a change of order. The copy keeps 1T and 0.40 BV. The original adds 1S for 0.80 BV. | [`save, copy and rename only the target at ${width}px`](../../web/tests/library.spec.ts) |
 | A second tab changes the library. Reload the library before you write again. | [`another tab cannot silently replace a saved version`](../../web/tests/library.spec.ts) |
 | If the switch fails, the original keeps 1T and 1S after a reload. Its copy keeps only 1T. | [`failed switch keeps the original draft and copy separate when ${blocked} storage is full`](../../web/tests/library.spec.ts) |
 | A failed write leaves the previous version intact. | [`failed library writes preserve the last valid version`](../../web/tests/library.spec.ts) |
