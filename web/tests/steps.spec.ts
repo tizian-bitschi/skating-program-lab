@@ -2,6 +2,67 @@ import {test,expect} from '@playwright/test';
 import {navigate} from './picker';
 import {readFile} from 'node:fs/promises';
 
+test('phone practice shows the entire pass from the bottom and keeps both actions in reach',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('/');
+ await page.getByLabel('Language').selectOption('de');
+ await navigate(page,'steps');
+ const panel=page.locator('#area-steps');
+ await expect(page.getByLabel('Kategorie')).toHaveCount(0);
+ const checkFit=async()=>{
+  await expect.poll(()=>page.evaluate(()=>{
+   const nav=document.querySelector('.panel-navigation')!.getBoundingClientRect();
+   const controls=Array.from(document.querySelectorAll('#area-steps :is(select,button,article,.step-name)'));
+   return document.documentElement.scrollHeight<=innerHeight&&document.documentElement.scrollWidth<=innerWidth&&
+    controls.every(el=>{
+     const r=el.getBoundingClientRect();
+     return !r.width||(r.top>=0&&r.bottom<=nav.top&&r.left>=0&&r.right<=innerWidth);
+    });
+  })).toBe(true);
+ };
+ for(const [width,height] of [[320,568],[844,390],[390,844]]){
+  await page.setViewportSize({width,height});
+  await checkFit();
+ }
+ await panel.getByText('Folge erzeugen').click();
+ const card=panel.getByRole('article');
+ const steps=card.locator('.step-name small').filter({hasText:/\d/});
+ await expect(steps).toHaveText(['1','2','3','4']);
+ const positions=await steps.evaluateAll(el=>el.map(e=>e.getBoundingClientRect().top));
+ expect(positions).toEqual([...positions].sort((a,b)=>b-a));
+ await expect(panel.getByRole('button',{name:'Nächste Folge'})).toBeInViewport({ratio:1});
+ await checkFit();
+ await panel.getByRole('button',{name:'Wiederholung',exact:true}).click();
+ await expect(card.locator('.boundary').first()).toContainText('RBO');
+ await panel.getByRole('button',{name:'Nur Spurenbild'}).click();
+ await expect(card.locator('text.code').first()).toBeVisible();
+ await expect(card.locator('.mobile-table')).toBeHidden();
+ await panel.getByRole('button',{name:'Spur und Schritte'}).click();
+ await panel.getByRole('button',{name:'Hilfe'}).click();
+ await expect(panel.getByRole('dialog')).toBeVisible();
+ await panel.getByRole('button',{name:'Schließen'}).click();
+ const edit=panel.getByRole('button',{name:'Einstellungen ändern'});
+ const length=panel.getByLabel('Schritte am Stück');
+ const original=await card.locator('text.code').allTextContents();
+ await edit.click();
+ await length.selectOption('16');
+ await panel.getByText('Zur Folge').click();
+ await expect(card.locator('text.code')).toHaveText(original);
+ await edit.click();
+ await expect(length).toHaveValue('4');
+ await length.selectOption('16');
+ await panel.getByText('Folge erzeugen').click();
+ await expect(steps).toHaveCount(16);
+ for(const [width,height] of [[320,568],[844,390],[390,844]]){
+  await page.setViewportSize({width,height});
+  await checkFit();
+  await expect(steps.first()).toBeInViewport({ratio:1});
+  await expect(steps.last()).toBeInViewport({ratio:1});
+ }
+ await navigate(page,'program');
+ await expect(page.getByLabel('Kategorie')).toBeVisible();
+});
+
 test('tracing labels use the entry edge of the selected pass and export as SVG',async({page})=>{
  await page.setViewportSize({width:320,height:780});
  await page.goto('/');
@@ -18,7 +79,7 @@ test('tracing labels use the entry edge of the selected pass and export as SVG',
  await expect(svg.locator('text.code')).toHaveText(labels(data.states));
  await panel.getByRole('button',{name:'Repeat',exact:true}).click();
  await expect(svg.locator('text.code')).toHaveText(labels(data.repeat));
- const [file]=await Promise.all([page.waitForEvent('download'),panel.getByText('Download SVG').click()]);
+ const [file]=await Promise.all([page.waitForEvent('download'),panel.getByRole('button',{name:'Download SVG'}).click()]);
  const source=await readFile(await file.path(),'utf8');
  expect(file.suggestedFilename()).toMatch(/\.svg$/);
  const exported=await page.evaluate(xml=>{
@@ -26,6 +87,12 @@ test('tracing labels use the entry edge of the selected pass and export as SVG',
   return [doc.documentElement.namespaceURI,...Array.from(doc.querySelectorAll('text.code'),el=>el.textContent)];
  },source);
  expect(exported).toEqual(['http://www.w3.org/2000/svg',...labels(data.repeat)]);
+ const preview=await page.context().newPage();
+ await preview.setContent(source);
+ const positions=await preview.locator('text.code').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().y));
+ expect(positions).toEqual([...positions].sort((a,b)=>b-a));
+ await expect(preview.locator('svg')).toHaveAttribute('viewBox',/^0 0 340 /);
+ await preview.close();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
@@ -179,7 +246,7 @@ test('two axis steps draw two complete unnumbered glides',async({page})=>{
  await panel.getByLabel('Counter',{exact:true}).selectOption('off');
  await panel.getByText('Generate pattern').click();
  const card=panel.getByRole('article');
- await expect(card.locator('.glide')).toHaveText(['GlideLFO','GlideLBO']);
+ await expect(card.locator('.glide .edge-pair')).toHaveText(['LFO','LBO']);
  await expect(card.locator('.step-name small')).toHaveText(['1','2']);
  await expect(card.locator('text.code')).toHaveText(['LFO Rk','LBO Rk']);
  const geometry=await card.locator('.blade').evaluate((p:SVGPathElement)=>{
@@ -214,11 +281,11 @@ test('S pattern alternates lobes and axis crossings on a phone',async({page})=>{
  const card=panel.getByRole('article');
  for(let pass=0;pass<2;pass++){
   await expect(card.locator('.placement')).toHaveText(['Lobe','Axis','Lobe','Axis']);
-  await expect(card.locator('.row').last()).toContainText('RBOLFO');
+  await expect(card.locator('.boundary').last()).toContainText('RBO');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   if(pass===0)await Promise.all([page.waitForResponse('**/api/v1/step-patterns'),panel.getByRole('button',{name:'Next pattern'}).click()]);
  }
- await panel.getByText('Change settings').click();
+ await panel.getByRole('button',{name:'Change settings'}).click();
  await panel.getByLabel('Twizzle',{exact:true}).selectOption('required');
  await panel.getByText('Generate pattern').click();
  await expect(panel.getByRole('alert')).toContainText('No pattern');
@@ -249,7 +316,7 @@ test('swipe a repeatable step pattern and correct impossible settings',async({pa
  await page.mouse.move(box.x+50,box.y+55,{steps:5});
  await page.mouse.up();
  expect((await next).ok()).toBeTruthy();
- await panel.getByText('Change settings').click();
+ await panel.getByRole('button',{name:'Change settings'}).click();
  await expect(panel.getByLabel('Mohawk')).toHaveValue('required');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });

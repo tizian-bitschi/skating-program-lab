@@ -122,7 +122,9 @@ The browser shows a glide before an initial axis step or between consecutive axi
 The glide adds no state transition or numbered step. Free patterns retain the original response fields.
 The service returns the ordered steps and both state paths. The browser keeps the current card in memory.
 `StepTracing.vue` draws a schematic SVG for the selected pass. The browser uses the returned
-edges and step positions for the drawing. It saves the same SVG without a second request.
+edges and step positions for the drawing. It rotates the path and keeps the text upright.
+`StepGenerator.vue` measures the available space and scales the tracing and rows together.
+The SVG download always uses the complete labelled view of the selected pass without a second request.
 
 `App.vue` owns the persisted workspace inputs and local-only fader previews.
 `ManualEditor.vue` owns stable ordered occurrences and revision-correlated

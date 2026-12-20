@@ -2,6 +2,8 @@
 
 Open **Step generator**. On a phone, select **More** first.
 The generator is independent of your category, program and ability settings.
+The category selector is hidden on this page. Your program keeps its category.
+On a phone, select **?** for the language selector, edge codes and instructions.
 
 1. Select **Pattern type**. In the default **S pattern**, each lobe ends with a step on the axis.
    On the lobe, do one step or glide on the same edge.
@@ -22,14 +24,32 @@ The generator is independent of your category, program and ability settings.
    In a free pattern, one Mohawk changes sides. Two consecutive Mohawks return to the starting state.
 
 See the [settings](images/steps.png) and the [practice card](images/pattern.png).
-Read down the first column of edge codes. Each row gives the state after that step.
+Start at the bottom. Read up from step 1 to **Finish**.
+The tracing and the table show the same steps in the same order.
 In the example, start at LFO. Do a Three Turn on the first lobe and a Rocker on the axis.
 Do a Loop on the second lobe and a Choctaw on the axis.
-You finish at RBO. Follow **Repeat** for the same steps from RBO to LFO.
+You finish at RBO. Select **Repeat** (on a phone, **2 · RBO**) for the same steps from RBO to LFO.
 
 Swipe the card left or right, or select **Next pattern**, for another random draw.
-The same pattern can occur again. Select **Change settings** to edit your selection.
+The same pattern can occur again. Select **Change settings** (**Settings** on a phone) to edit your selection.
+Select **Back to pattern** to discard your edits and return to the same pass.
 A reload clears the pattern and its settings.
+
+## Practise on a phone
+
+1. Select the [settings](images/step-settings.png). Select **Generate pattern**.
+2. Read the [practice card](images/pattern.png) from the dot at the bottom to the arrow at the top.
+   The step names are beside the tracing. An arrow between two edge codes shows the change from entry to exit.
+3. If you selected **Alternate sides**, use **1** or **2** below the tracing to select the pass.
+   Each button shows the starting edge of that pass.
+4. Select the four corners to see the [tracing with step codes](images/steps-full.png).
+   Select the corners again to show the step names.
+5. To save the complete SVG of the selected pass, select the download icon.
+
+The [long pattern](images/steps-long.png) fits on one screen. The drawing gets smaller as the number of rows increases.
+If space is limited, each numbered row shows the step name and exit edge.
+On very small screens, the tracing still shows empty lobes when the list omits the **Glide** rows.
+In a short landscape view, read the numbered steps upwards in the left column, then upwards in the right column.
 
 ## Glide on a lobe
 
@@ -44,8 +64,8 @@ You finish on LFO. Both lobes have the same size as lobes with a step.
 ## Read and save the step tracing
 
 The [desktop card](images/step-tracing.png) shows the tracing next to the table.
-On a [phone](images/pattern.png), scroll down from the tracing to the table.
-Follow the numbers from the dot to the arrow. The dashed line marks the axis of an S pattern.
+On a [phone](#practise-on-a-phone), select the four corners to show all the labels.
+Follow the numbers upwards from the dot to the arrow. The dashed line marks the axis of an S pattern.
 Each lobe follows a semicircle with its centre on the axis. The circular arcs approach the axis
 at 90°. At the crossing, look for the blade marks of the step.
 
@@ -71,7 +91,7 @@ The codes follow the [FFSG diagram key, page 4](https://www.ffsg-csndg.org/wp-co
 For a Loop, the label follows the [SAFSA forward loop diagram](https://safsa.org.za/wp-content/uploads/2025/10/SAFSA_Moves_in_the_Field_Tests_V6_JB_13102025.pdf#page=66).
 
 1. If you selected **Alternate sides**, select **First pass** or **Repeat**.
-   The tracing shows the entry edges for that pass. The table keeps both passes.
+   The tracing shows the entry edges for that pass. The desktop table keeps both passes.
 2. Select **Download SVG** to save the selected tracing as a vector image.
    Save it before you swipe. A new pattern starts with the first pass.
 
@@ -83,7 +103,7 @@ For long curves, the drawing joins circular arcs of different radii with a commo
 
 The Rust service checks each transition and the state at the end of the pass.
 It assumes that you can continue on the exit edge without an intermediate step.
-For an S pattern, the card shows **Lobe** or **Axis** below each step.
+When space permits, the card shows **Lobe** or **Axis** for each step of an S pattern.
 Each crossing reverses the curve. Both repeat options need the original curvature at the end.
 Thus each pass needs an even number of crossings. A complete S has two crossings
 and zero, one or two steps on its lobes. The generator selects a combination that also
