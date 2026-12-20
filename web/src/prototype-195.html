@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype #195</title>
+<style>
+body{max-width:42rem;margin:auto;padding:1rem;font:17px/1.5 system-ui;color:#162937}
+h1{font-size:1.55rem}h2{font-size:1.1rem}
+article{background:#e8f5f3;padding:1rem;border-left:4px solid teal;white-space:pre-line}
+button{padding:.65rem;margin:.2rem;border:1px solid teal;border-radius:.4rem;background:white;color:#006560;font:inherit;cursor:pointer}
+button[aria-pressed=true],button.next{background:#006560;color:white}button:disabled{opacity:.55;cursor:default}
+</style>
+<body>
+Throwaway prototype · #195
+<h1>When can a complete check still apply to this draft?</h1>
+<p>Change the number of Bronze toe loops or a personal limit while a check runs. This example covers repetition and personal limits only.</p>
+<article aria-live="polite" id="state"></article>
+<h2>Try an action</h2><div id="actions"></div>
+<h2>Walkthroughs</h2>Choose a case to start again.
+<div id="tabs"></div><p id="hint"></p><div id="steps"></div>
+<script>
+const initial=()=>({count:2,blocked:false,mode:'Draft',pending:null,revision:1,note:''})
+function change(s,i){
+ const t={...s,note:''}
+ if(i===0){
+  if(s.mode==='Continuous')t.note='Continuous checks are already active.'
+  else t.pending=s.revision
+ }else if(i===1){
+  if(s.pending===null)t.note='No response is due.'
+  else if(s.pending!==s.revision)t.note='Ignored an old result.'
+  else t.mode='One-time complete check'
+  t.pending=null
+ }else{
+  if(i===2&&s.count===3||i===3&&s.count===1)return {...s,note:'Use one to three entries in this example.'}
+  if(i===2)t.count++
+  if(i===3)t.count--
+  if(i===4)t.blocked=!s.blocked
+  t.mode=i===5||s.mode==='Continuous'&&i!==6?'Continuous':'Draft'
+  t.revision++
+ }
+ return t
+}
+function describe(s){
+ return 'Version '+s.revision+' · '+Array(s.count).fill('1T').join('   ')+
+ '\nSetting · '+(s.mode==='Continuous'?'Continuous':'Draft')+
+ '\nResult · '+s.mode+(s.mode==='Draft'?' (missing requirements omitted)':'')+
+ '\nWaiting for · '+(s.pending===null?'No response':'Version '+s.pending)+
+ '\nCategory · '+(s.count>2?'Toe loop appears three times in rows 1–3. The limit is two.':'No repetition finding')+
+ '\nPersonal limits · '+(s.blocked?'Toe loop off for all rows':'No conflict')+
+ '\n'+s.note
+}
+</script>
+<script>
+const labels=["Request one-time check","Receive response","Add toe loop","Remove toe loop","Toggle personal limit","Check continuously","Return to draft"]
+const cases=[["Repeat","Two toe loops are permitted. Three give one finding.",[2,0,1,3]],["Late response","Edit before the response arrives. The result must expire.",[0,2,1]],["Personal limit","Check the category and personal results separately.",[5,4,0,2,6]]]
+const el=id=>document.getElementById(id)
+let current,scenario,index
+function button(parent,label,click){
+ const b=document.createElement('button')
+ b.textContent=label
+ b.onclick=click
+ el(parent).append(b)
+ return b
+}
+function run(action,guided){
+ current=change(current,action)
+ if(guided) index++
+ else scenario=null
+ render()
+}
+function start(i){
+ current=initial()
+ scenario=i
+ index=0
+ render()
+}
+function render(){
+ el('state').textContent=describe(current)
+ el('steps').replaceChildren()
+ Array.from(el('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===scenario))
+ const active=cases[scenario]
+ el('hint').textContent=active?active[1]:'Free play'
+ if(active)active[2].forEach((action,i)=>{
+  const b=button('steps',(i+1)+'. '+labels[action],()=>run(action,true))
+  b.disabled=i!==index
+  if(i===index)b.className='next'
+ })
+}
+labels.forEach((label,i)=>button('actions',label,()=>run(i,false)))
+cases.forEach(([title],i)=>button('tabs',title,()=>start(i)))
+start(0)
+</script></body></html>
