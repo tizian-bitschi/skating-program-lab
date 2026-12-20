@@ -87,24 +87,13 @@ The [solver comparison](../solver-comparison.md) and [benchmarks](../senior-gran
 ## Screenshots
 
 These images show the English application in Chrome.
-The desktop workspace uses 1280 × 900 CSS pixels.
-Bronze program uses 1280 × 920 CSS pixels.
-Original sources shows the full page at 1280 × 1174 pixels. Duplicate spin uses 1280 × 1024 CSS pixels.
-Edit mode and Category findings use 1280 × 1240 CSS pixels.
-The desktop step generator views use 1280 × 800 CSS pixels.
-Suggestions, Code filter, More filters, Comparison, Outdated results and Paused collection use 1280 × 940 CSS pixels.
-Search diagnostics shows the full page at 1280 × 829 pixels.
-Full program uses 1280 × 1200 CSS pixels.
-The other desktop views use a 1440 × 940 CSS pixel viewport.
-Element controls, Replacement, Silver draft and Three toe loops use 390 × 1080 CSS pixels.
-The long sequence uses 320 × 800 CSS pixels.
-The full page for Ability measures 1440 × 1500 pixels. Checked alternative uses 390 × 1180 CSS pixels.
-The other phone views use a 390 × 844 CSS pixel viewport.
+The phone images are 320 or 390 pixels wide. The desktop images are 1280 or 1440 pixels wide.
+Some images show the full page. On a smaller screen, scroll to see the remaining controls.
 
 | Screen | What to check |
 | --- | --- |
 | [Desktop workspace](images/start.png) | Enter a program or check the category and search objective. |
-| [Phone workspace](images/mobile.png) | Both tasks, the default settings the category control and four icons with labels. |
+| [Phone workspace](images/mobile.png) | Both tasks, the default settings, the category control and four icons with labels. |
 | [More](images/menu.png) | Current training sheet, step generator, ability, exclusions and sources. |
 | [Step generator](images/steps.png) | Select an S pattern and four required steps. |
 | [Glides](images/glides.png) | Hold the same edge on each semicircle. Only the two Rockers have step numbers. |
@@ -118,7 +107,7 @@ The other phone views use a 390 × 844 CSS pixel viewport.
 | [Step tracing](images/step-tracing.png) | Compare the Rocker point with the crossing tracks of the Choctaw. Select a pass and download the SVG. |
 | [Library](images/library.png) | The favorite Summer has 0.40 BV. The active program Winter has 0.80 BV. |
 | [Jumps](images/jumps.png) | Group settings and jump limits. |
-| [Spin settings](images/spin.png) | Regular spins and the choreographic spin. |
+| [Spin settings](images/spin.png) | Check the permitted levels. Adult Bronze does not permit the choreographic spin. |
 | [Ability](images/limits.png) | Limits and available levels. |
 | [Element picker](images/picker.png) | Clear the search, reset the filters or select **+** beside the Lutz. |
 | [Replacement](images/replace-element.png) | Select **Replace** with the two arrows beside the toe loop. |
@@ -147,12 +136,12 @@ The other phone views use a 390 × 844 CSS pixel viewport.
 | [Phone selection](images/phone-results.png) | Select two programs or adopt one directly. |
 | [Comparison](images/compare.png) | Compare the Flip and the Loop at 0.50 BV each. |
 | [Bronze comparison](images/bronze-comparison.png) | Check the six common elements and the two jumps at 0.40 BV each. |
-| [Phone comparison](images/phone-compare.png) | Read the differences. Use the back arrow to return to page 2. |
+| [Phone comparison](images/phone-compare.png) | Read the differences. Select the back arrow to return to the suggestions. |
 | [Long sequence](images/phone-sequence.png) | Check the complete code and credited BV on a narrow screen. |
 | [Full program](images/detail.png) | Element values, origins and actions. |
 | [Saved suggestion](images/variant.png) | The draft has 2.20 BV. The saved suggestion has 10.20 BV. |
 | [Adoption](images/adoption.png) | Local save, changes since the last version and undo. |
-| [Adopted program on a phone](images/phone-adoption.png) | Check the order and retained elements. |
+| [Adopted program on a phone](images/phone-adoption.png) | Check the order and the two required elements, 1Lz and SSp1. |
 | [Outdated results](images/stale.png) | A single warning applies to all results. The adoption buttons are disabled. |
 | [Paused collection](images/pause-desktop.png) | Check the partial count and select **Continue collection**. |
 | [Phone navigation](images/paused.png) | A pause stays visible in another area. |
