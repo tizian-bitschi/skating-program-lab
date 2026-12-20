@@ -1,11 +1,13 @@
 # Alternative adoption and undo (#166)
 
-Use this program replaces all interchangeable entries in My program with the
+The numbered **Adopt program** button replaces all interchangeable entries in **My program** with the
 selected current suggestion. Required occurrences retain their exact element
 keys, IDs and multiplicity, including two required occurrences of the same
-element. Calculated additions get fresh IDs and remain interchangeable. The
-replacement is explained beside each adoption button and in its accessible
-description. Adoption opens My program, focuses its panel and announces the
+element. Calculated additions get fresh IDs and remain interchangeable.
+The button is below each summary in the list and comparison.
+The accessible description explains the replacement.
+The arrow only opens or closes details.
+Adoption opens My program, focuses its panel and announces the
 replacement in a localized status region.
 
 Undo adoption restores the immediately preceding entries, order, IDs, required

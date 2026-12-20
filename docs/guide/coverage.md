@@ -49,7 +49,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Maximum proof, alternatives, pause, continue, cancel, retry and session loss | [Calculation](suggestions.md) | [Proof and collection](suggestion-tests.md#proof-and-collection) |
 | Pagination, selection, common elements and differences | [Comparison](suggestions.md#compare-the-alternatives) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
 | Exclusion from results, outdated values and recalculation | [Update suggestions](suggestions.md#exclude-a-connection-and-calculate-again) | [Exclusion and recalculation](suggestion-tests.md#exclusion-and-recalculation) |
-| Replacement, required occurrences and adoption undo | [Adoption](suggestions.md#use-a-program-and-undo-the-change) | [Adoption and undo](suggestion-tests.md#adoption-and-undo) |
+| Adoption from a numbered summary in the list or comparison, required occurrences and undo after replacement | [Adoption](suggestions.md#use-a-program-and-undo-the-change) | [Adoption and undo](suggestion-tests.md#adoption-and-undo) |
 | Local save, reload, invalid data and recovery | [Workspace recovery](program.md#save-and-recover-a-workspace) | [Save and recover the workspace](program-tests.md#save-and-recover-the-workspace) |
 | Two starting points, group controls, limits and browser history | [Workspace](program.md) | [Workspace tests](program-tests.md#workspace-controls) |
 | Continuous entry, reading and editing, retention summary, guided corrections and draft check | [Editor](program.md#edit-the-plan) | [Editor tests](program-tests.md#workspace-controls) |
@@ -114,15 +114,15 @@ The phone viewport was 390 × 844 CSS pixels.
 | [Suggestions](images/results.png) | Different jumps for the same maximum. |
 | [Code filter](images/overview.png) | Restrict the list to a connection. |
 | [More filters](images/filters.png) | Jump and spin restrictions and sorting by similarity. |
-| [Phone selection](images/phone-results.png) | Select two programs. |
+| [Phone selection](images/phone-results.png) | Select two programs or adopt one directly. |
 | [Comparison](images/compare.png) | Current program and change in BV. |
-| [Phone comparison](images/phone-compare.png) | Read the differences before expansion. |
+| [Phone comparison](images/phone-compare.png) | Read the differences and adopt a program with the details closed. |
 | [Full program](images/detail.png) | Element values, origins and actions. |
 | [Saved variant](images/variant.png) | A separate copy of the proposed program. |
 | [Adoption](images/adoption.png) | Local save and undo. |
 | [Adopted program on a phone](images/phone-adoption.png) | Check the order and retained elements. |
-| [Outdated results](images/stale.png) | A single label applies to all results. |
-| [Paused collection](images/pause-desktop.png) | Continue or use confirmed programs. |
+| [Outdated results](images/stale.png) | A single warning applies to all results. The adoption buttons are disabled. |
+| [Paused collection](images/pause-desktop.png) | Continue or adopt a confirmed program during a pause. |
 | [Phone navigation](images/paused.png) | A pause stays visible in another area. |
 | [Training](images/training.png) | Program order, print and text export. |
 | [Phone training sheet](images/phone-training.png) | Program at the rink. |

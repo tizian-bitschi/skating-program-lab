@@ -21,14 +21,14 @@ Browser tests use the local service unless the row describes a simulated respons
 | --- | --- |
 | During proof, cancellation ends the calculation. The service rejects pause and continue. | [`collection_controls_reject_proof_and_wrong_receipt_action`](../../service/tests/search.rs) |
 | The confirmed count stops during a pause. It increases after continuation in the same session. | [`pause_continue_and_cancel_reach_the_same_collecting_owner`](../../service/tests/search.rs) |
-| Compare programs while paused. Retry interrupted controls. After cancellation, a confirmed program still passes assessment. | [`real collection pauses, continues, compares and adopts without losing focus`](../../web/tests/search.spec.ts) |
+| Compare, adopt and undo while paused. Retry interrupted controls. After cancellation, a confirmed program still passes assessment. | [`real collection pauses, continues, compares and adopts without losing focus`](../../web/tests/search.spec.ts) |
 | A rejected command ends the unavailable control. A confirmed program can still be adopted. The test simulates the collection phase and rejection with real Bronze results. | [`a rejected command keeps the confirmed program and permits a fresh calculation`](../../web/tests/suggestion-behavior.spec.ts) |
 
 ## [Cards and comparison](suggestions.md#compare-the-alternatives)
 
 | Expected result | Test |
 | --- | --- |
-| Removing a Flip from the editor still permits a suggested solo Flip. The card gives the correct BV and origin for each element. Adoption from comparison keeps the chosen order. | [`a compared program preserves element values and requirements through adoption`](../../web/tests/suggestion-behavior.spec.ts) |
+| Removing a Flip from the editor still permits a suggested solo Flip. The card gives the correct BV and origin for each element. Adoption from a closed comparison summary keeps the chosen order. A new complete check gives 10.30 BV. | [`a compared program preserves element values and requirements through adoption`](../../web/tests/suggestion-behavior.spec.ts) |
 | A sequence shows the direct step into the Axel. | [`real comparison differences, exclusions and localized focus at ${width}px`](../../web/tests/comparison.spec.ts) |
 | Common content uses the smallest shared occurrence count. Permutations match. Reversed connections differ. The test supplies synthetic programs. | [`whole-element multiplicity, compound order and uncapped selection`](../../web/tests/comparison-identity.spec.ts) |
 | A comparison keeps selections across pages and panel changes. Return restores the page, focus and reading position. | [`phone comparison returns to the selected result page and reading position`](../../web/tests/comparison.spec.ts) |
@@ -43,13 +43,15 @@ Browser tests use the local service unless the row describes a simulated respons
 | An exclusion stops the old calculation. A late reply cannot restore its results as current. | [`direct exclusions reject a delayed real collection response and dispose the obsolete session`](../../web/tests/suggestion-exclusions.spec.ts) |
 | Language and order changes keep the result current. An ability change prevents adoption. | [`explicit proof adopts a freshly assessed program and preserves retained identity`](../../web/tests/search.spec.ts) |
 | Changing completeness or removing an interchangeable entry keeps adoption available. Changing the category disables adoption and marks the maximum as outdated. | [`a compared program preserves element values and requirements through adoption`](../../web/tests/suggestion-behavior.spec.ts) |
-| A change to required occurrences prevents adoption. Recalculation uses the revised requirements. | [`releasing and adding requirements invalidates adoption and submits the new occurrences`](../../web/tests/adoption.spec.ts) |
+| A change to required occurrences prevents adoption by touch and keyboard. Recalculation uses the revised requirements. | [`releasing and adding requirements invalidates adoption and submits the new occurrences`](../../web/tests/adoption.spec.ts) |
 | Changing the rotation preference makes the old suggestions outdated. | [`Bronze mixed directions add two compositions at the same maximum`](../../web/tests/product-behavior.spec.ts) |
 
 ## [Adoption and undo](suggestions.md#use-a-program-and-undo-the-change)
 
 | Expected result | Test |
 | --- | --- |
+| The arrow only opens details. The numbered button works with details closed in English, German and Russian. | [`${locale} labels, touch targets and keyboard focus at ${width}px`](../../web/tests/adoption.spec.ts) |
+| The first two required Bronze toe loops keep their IDs. Undo and reload restore all three entries and their flags. | [`undo and reload recover two required toe loops and one optional toe loop`](../../web/tests/adoption.spec.ts) |
 | Adoption replaces interchangeable entries. Undo restores the previous draft or the previous adopted program, including duplicate requirements. | [`adopt A then B and undo preserves duplicate required occurrences at ${width}px`](../../web/tests/adoption.spec.ts) |
 | An edit to the program or a restriction ends the option to undo adoption. | [`adoption undo cannot overwrite a later ${edit} edit`](../../web/tests/adoption.spec.ts) |
 | Storage preserves the edited program after adoption and undo. Reload restores the plan without restarting the search. | [`${path} continuation journey at ${width}px`](../../web/tests/continuation.spec.ts) |
