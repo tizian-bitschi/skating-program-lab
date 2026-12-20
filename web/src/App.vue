@@ -478,13 +478,30 @@ async function validateWorkspace(saved:Workspace){
  if(saved.entries.some(e=>!e.elementKey.endsWith(`:${e.code}:true`)&&!e.elementKey.endsWith(`:${e.code}:false`)))throw new Error('invalid_workspace');
  await fetchJson('/api/v1/program-assessments',{requestId:crypto.randomUUID(),revision:0,context:saved.context,personalLimits:saved.personalLimits,entries:saved.entries.map(({id,elementKey})=>({id,elementKey})),submission:saved.complete?'complete':'draft',excludedConnections:saved.excludedConnections,allowMixedDirections:saved.allowMixedDirections});
 }
+function storeProgramSwitch(w:Workspace,id:string){
+ // Keep the old draft and its owner together if either storage key rejects the switch.
+ try{
+  const previous=localStorage.getItem(workspaceKey);
+  const target=serializeWorkspace(w);
+  localStorage.setItem(workspaceKey,target);
+  if(library.value?.activate(id))return true;
+  if(localStorage.getItem(workspaceKey)===target){
+   if(previous===null)localStorage.removeItem(workspaceKey);
+   else localStorage.setItem(workspaceKey,previous);
+  }
+ }catch{
+  storageState.value='save';
+  ready.value=false;
+ }
+ return false;
+}
 async function openLibraryProgram(w:Workspace,id:string){
  if(loadingWorkspace.value)return;
  loadingWorkspace.value=true;
  loadingError.value=false;
  try{
   await validateWorkspace(w);
-  if(!library.value?.activate(id))return;
+  if(!ready.value||library.value?.error||!storeProgramSwitch(w,id))return;
   ready.value=false;
   session.value++;draftName.value='';
   timeline.reset();
@@ -492,7 +509,8 @@ async function openLibraryProgram(w:Workspace,id:string){
   await nextTick();
   releasedIds.value.clear();
   ready.value=true;
-  await saveWorkspace();
+  timeline.record(w);
+  storageState.value='saved';
   readingPositions.program=0;
   await showPanel('program');
  }catch{loadingError.value=true;}

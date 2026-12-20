@@ -147,6 +147,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | A local save keeps both entries after a reload. The first version still contains only 1T. | [`draft storage and version history report different changes`](../../web/tests/library.spec.ts) |
 | The copy keeps 1T under its new name. The original adds 1S in its second version. | [`save, copy and rename only the target at ${width}px`](../../web/tests/library.spec.ts) |
 | A second tab changes the library. Reload the library before you write again. | [`another tab cannot silently replace a saved version`](../../web/tests/library.spec.ts) |
+| If the switch fails, the original keeps 1T and 1S after a reload. Its copy keeps only 1T. | [`failed switch keeps the original draft and copy separate when ${blocked} storage is full`](../../web/tests/library.spec.ts) |
 | A failed write leaves the previous version intact. | [`failed library writes preserve the last valid version`](../../web/tests/library.spec.ts) |
 | Undo restores order and the entries removed by a limit change. Redo applies the change again. | [`undo and redo restore order, removed entries, and the previous limit as one edit`](../../web/tests/app-workflow.spec.ts) |
 | A copy of a suggestion preserves the open draft. The training text contains the ordered entries and BV. | [`a saved suggestion leaves the current draft unchanged and training exports the original order`](../../web/tests/app-workflow.spec.ts) |

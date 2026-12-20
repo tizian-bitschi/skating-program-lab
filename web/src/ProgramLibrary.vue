@@ -209,7 +209,7 @@ defineExpose({activeId,activeName,isDirty,saveCurrent,newProgram,saveVariant,act
       <button class="danger" data-testid="library-confirm" @click="remove(p)">{{labels.yes}}</button>
      </div>
      <div v-else class="row">
-       <button data-testid="library-duplicate" @click="saveVariant(displayPlan(p),displayName(p)+' · '+labels.copy)"><ActionIcon name="copy"/><span class="copy-source">{{appText[locale].copy}} · {{p.id===activeId?draftSource:p.name}}</span></button>
+       <button v-if="p.id!==activeId" data-testid="library-duplicate" @click="saveVariant(displayPlan(p),displayName(p)+' · '+labels.copy)"><ActionIcon name="copy"/><span class="copy-source">{{appText[locale].copy}} · {{p.name}}</span></button>
       <button class="danger" data-testid="library-delete" @click="confirmId=p.id">{{labels.delete}}</button>
      </div>
      <ol reversed>

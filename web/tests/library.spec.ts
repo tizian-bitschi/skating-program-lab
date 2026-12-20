@@ -91,8 +91,12 @@ test('phone favorites, named variants, rename, duplicate and reversible deletion
  await original.getByTestId('library-rename').click();
  await original.getByLabel('Program name').fill('Summer');
  await original.getByRole('button',{name:'Rename',exact:true}).click();
- await original.getByTestId('library-duplicate').click();
+ await page.getByLabel('Copy or new program name').fill('Training');
+ const copy=page.getByRole('button',{name:'Make a copy · Draft · Summer',exact:true});
+ await expect(copy).toHaveCount(1);
+ await copy.click();
  await expect(programs).toHaveCount(3);
+ await expect(programs.filter({hasText:'Training'})).toHaveCount(1);
  await original.getByTestId('library-delete').click();
  await expect(programs).toHaveCount(3);
  await original.getByTestId('library-confirm').click();
@@ -236,3 +240,34 @@ test.describe('localized version and copy actions',()=>{
   });
  }
 });
+
+for(const blocked of ['workspace','library']){
+ test(`failed switch keeps the original draft and copy separate when ${blocked} storage is full`,async({page})=>{
+  await start(page);
+  await add(page,'1T');
+  await save(page,'Winter');
+  await page.getByTestId('library-variant').click();
+  await add(page,'1S');
+  await navigate(page,'library');
+  // The original has an unsaved second entry. The independent copy has only 1T.
+  const before=await read(page);
+  await page.evaluate(({blocked,copyId})=>{
+   const set=Storage.prototype.setItem;
+   Storage.prototype.setItem=function(key,value){
+    if(key==='skating-c2-'+blocked&&(blocked==='workspace'||JSON.parse(value).activeId===copyId)){
+     throw new DOMException('Full','QuotaExceededError');
+    }
+    set.call(this,key,value);
+   };
+  },{blocked,copyId:before.programs[1].id});
+  await page.getByTestId('library-program').filter({hasText:'Winter · Copy'}).getByTestId('library-open').click();
+  await expect(page.getByRole('alert')).toContainText(/could not be saved|Save failed/);
+  await page.reload();
+  await navigate(page,'library');
+  await page.getByTestId('library-save').click();
+  const after=await read(page);
+  expect(after.activeId).toBe(before.activeId);
+  expect(after.programs[1]).toEqual(before.programs[1]);
+  expect(after.programs[0].versions.map(v=>v.workspace.entries.map(e=>e.code))).toEqual([['1T'],['1T','1S']]);
+ });
+}

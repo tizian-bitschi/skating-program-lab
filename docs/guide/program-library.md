@@ -28,6 +28,8 @@ For an earlier version, expand **Edit** beside **Versions**. Select **Open versi
 
 When you change programs, the app saves a changed draft before the switch.
 The app checks the selected version with the service before it opens the program.
+If storage is full during a switch, the original program stays open.
+After you free space, use the recovery control and select the program again.
 The display language stays the same. The change ends the previous search and starts a new edit history.
 Select **Save version** to keep an earlier version as the latest one after you change it.
 
