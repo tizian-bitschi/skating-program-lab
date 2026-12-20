@@ -14,6 +14,8 @@ Each link names a test in the selected file. Titles with variables cover several
 | The phone shows the S pattern by default. Each new card gives the positions and the repeat state. | [`S pattern alternates lobes and axis crossings on a phone`](../../web/tests/steps.spec.ts) |
 | The tracing and SVG file give the entry edge and code for each step of the selected pass. | [`tracing labels use the entry edge of the selected pass and export as SVG`](../../web/tests/steps.spec.ts) |
 | A change of starting foot reflects the lobes across the same axis. | [`opposite starting feet mirror the lobes and keep both crossings on the axis`](../../web/tests/steps.spec.ts) |
+| The arcs between turns have a constant radius. The path crosses the axis at 90°. | [`the tracing follows circular lobes and crosses the axis at right angles`](../../web/tests/steps.spec.ts) |
+| A free pattern with 16 loops stays on one side and finishes in a horizontal direction. | [`a long free lobe keeps all turns on the same side and returns horizontally`](../../web/tests/steps.spec.ts) |
 | Two lobes and two crossings accept two required steps of each type. Three required lobe steps do not fit. | [`serpentine_requires_a_step_on_each_lobe_and_crossing`](../../service/src/steps.rs) |
 | One Mohawk takes LFO to RBO. The repeat returns to LFO. | [`mohawk_switches_sides_then_returns_to_start`](../../service/tests/steps.rs) |
 | A four-step return with required Rocker and Loop needs two of each. These steps cannot change feet. | [`required_steps_fit_exact_length_or_report_no_pattern`](../../service/tests/steps.rs) |

@@ -43,13 +43,76 @@ test('opposite starting feet mirror the lobes and keep both crossings on the axi
   await panel.getByText('Generate pattern').click();
   const svg=panel.getByRole('img',{name:'Step tracing'});
   await expect(svg.locator('text.code')).toHaveText([foot+'FO Loop',foot+'FO Rk',foot+'BO Loop',foot+'BO Rk']);
-  const marks=await svg.locator('path[transform]').evaluateAll(paths=>paths.map(p=>
+  const marks=await svg.locator('.step-mark').evaluateAll(paths=>paths.map(p=>
    (p as SVGPathElement).transform.baseVal.consolidate()!.matrix.e));
   const axis=await svg.locator('circle').first().evaluate(c=>Number(c.getAttribute('cx')));
   expect(marks.map(x=>Math.sign(x-axis))).toEqual(foot==='L'?[-1,0,1,0]:[1,0,-1,0]);
   await expect(panel.getByRole('button',{name:'Repeat',exact:true})).toHaveCount(0);
   await panel.getByText('Change settings').click();
  }
+});
+
+test('the tracing follows circular lobes and crosses the axis at right angles',async({page})=>{
+ await page.goto('/');
+ await page.getByLabel('Language').selectOption('en');
+ await navigate(page,'steps');
+ const panel=page.locator('#area-steps');
+ await panel.getByLabel('Length').selectOption('8');
+ for(const name of ['Rocker','Counter','Choctaw'])await panel.getByLabel(name,{exact:true}).selectOption('required');
+ await panel.getByText('Generate pattern').click();
+ const svg=panel.getByRole('img',{name:'Step tracing'});
+ const distances=await svg.evaluate(el=>{
+  const path=el.querySelector('.blade') as SVGPathElement;
+  const start=el.querySelector('circle')!;
+  const axis=Number(start.getAttribute('cx'));
+  const top=Number(start.getAttribute('cy'));
+  const marks=Array.from(el.querySelectorAll('.step-mark'),p=>(p as SVGPathElement).transform.baseVal.getItem(0).matrix.f);
+  const radius=(marks[1]-top)/2;
+  const errors:number[]=[];
+  // Sample the blade between turns and measure its distance from the lobe centre.
+  for(let s=0;s<path.getTotalLength();s+=0.5){
+   const {x,y}=path.getPointAtLength(s);
+   const centre=top+radius*(1+2*Math.floor((y-top)/(2*radius)));
+   errors.push(Math.abs(Math.hypot(x-axis,y-centre)-radius));
+  }
+  const angles=marks.filter((_,i)=>i%2===1).map(y=>{
+   let lo=0,hi=path.getTotalLength();
+   for(let i=0;i<24;i++){
+    const mid=(lo+hi)/2;
+    if(path.getPointAtLength(mid).y<y)lo=mid;else hi=mid;
+   }
+   const a=path.getPointAtLength(lo-0.5),b=path.getPointAtLength(hi+0.5);
+   return Math.atan2(Math.abs(b.x-a.x),Math.abs(b.y-a.y))*180/Math.PI;
+  });
+  return {angles,error:Math.max(...errors)};
+ });
+ expect(distances.angles).toHaveLength(4);
+ for(const angle of distances.angles)expect(angle).toBeGreaterThan(89);
+ expect(distances.error).toBeLessThan(0.05);
+});
+
+test('a long free lobe keeps all turns on the same side and returns horizontally',async({page})=>{
+ await page.goto('/');
+ await page.getByLabel('Language').selectOption('en');
+ await navigate(page,'steps');
+ const panel=page.locator('#area-steps');
+ await panel.getByLabel('Pattern type').selectOption('free');
+ await panel.getByLabel('Length').selectOption('16');
+ await panel.getByLabel('Repeat on').selectOption('same');
+ for(const name of ['Three Turn','Bracket','Counter','Twizzle','Mohawk','Choctaw','Rocker']){
+  await panel.getByLabel(name,{exact:true}).selectOption('off');
+ }
+ await panel.getByText('Generate pattern').click();
+ const svg=panel.getByRole('img',{name:'Step tracing'});
+ await expect(svg.locator('.step-mark')).toHaveCount(16);
+ const result=await svg.locator('.blade').evaluate((p:SVGPathElement)=>{
+  const start=p.getPointAtLength(0),last=p.getTotalLength(),end=p.getPointAtLength(last);
+  const xs=Array.from({length:99},(_,i)=>p.getPointAtLength(last*(i+1)/100).x);
+  return {axis:start.x,exit:end.x,furthest:Math.max(...xs),dy:end.y-p.getPointAtLength(last-0.5).y};
+ });
+ expect(result.exit).toBeCloseTo(result.axis);
+ expect(result.furthest).toBeLessThan(result.axis);
+ expect(Math.abs(result.dy)).toBeLessThan(0.01);
 });
 
 test('S pattern alternates lobes and axis crossings on a phone',async({page})=>{

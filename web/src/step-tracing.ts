@@ -7,65 +7,94 @@ const codes:Record<Step,string>={
  ThreeTurn:'3',Bracket:'Br',Rocker:'Rk',Counter:'Ctr',Loop:'Loop',Twizzle:'Tw',Mohawk:'Mo',Choctaw:'Cho'
 };
 
-// Local coordinates follow the blade from top to bottom. Positive x points
-// toward the centre of the entry curve. A foot change has two separate marks.
-const inward='M0 -14 Q0 -3 9 0 Q0 3 0 14';
-const outward='M0 -14 Q0 -3 -9 0 Q0 3 0 14';
-const marks:Record<Step,string>={
- ThreeTurn:inward,Bracket:outward,Rocker:inward,Counter:outward,
- Loop:'M0 -14 C0 1 15 11 15 0 C15 -11 0 -1 0 14',
- Twizzle:'M0 -14 Q0 -8 6 -7 Q-5 -3 0 0 Q6 4 -5 7 Q0 8 0 14',
- Mohawk:'M0 -14 Q0 -3 4 2 M4 -2 Q0 3 0 14',
- Choctaw:'M0 -14 Q0 -4 5 2 M-5 -2 Q0 4 0 14'
-};
-
 const axis=170;
 const pitch=58;
 const startY=27;
-// Left forward outside bows to the left when the drawing is read downwards.
-// Changing foot, direction or edge reverses this orientation.
+
 function bow(edge:string){
  return ['LFO','LBI','RFI','RBO'].includes(edge)?-1:1;
 }
 
+// Draw the small turn in its local frame. Both ends and their tangents
+// coincide with the surrounding circle. Positive x points towards its centre.
+const halfMark=14;
+function turnMark(step:Step,radius:number){
+ const chord=Math.sqrt(radius*radius-halfMark*halfMark);
+ const inset=radius-chord;
+ const tangent=halfMark*radius/(radius+chord);
+ const start=`M${inset} -14`,end=`${inset} 14`;
+ const enter=`0 -${tangent}`,leave=`0 ${tangent}`;
+ switch(step){
+  case 'ThreeTurn':
+  case 'Bracket':{
+   const cusp=step==='ThreeTurn'?9:-9;
+   return `${start} C${enter} 0 -3 ${cusp} 0 C0 3 ${leave} ${end}`;
+  }
+  case 'Loop':return `${start} C${enter} 15 11 15 0 C15 -11 ${leave} ${end}`;
+  case 'Twizzle':return `${start} Q${enter} 6 -7 Q-5 -3 0 0 Q6 4 -5 7 Q${leave} ${end}`;
+  case 'Mohawk':return `${start} Q${enter} 4 2 M4 -2 Q${leave} ${end}`;
+  default:throw new Error('Expected a turn on a lobe');
+ }
+}
+
+// A long free lobe needs a flatter central arc to keep the labels clear.
+// Fit it tangent to two smaller circles centred on the axis at the ends.
+// The distance between their centres equals the difference of the radii.
+function lobe(height:number){
+ const half=height/2;
+ if(half<=pitch)return {radius:half,cap:0,joinX:0,joinY:0};
+ const cap=pitch/2;
+ const rise=half-cap;
+ const distance=(rise*rise+cap*cap)/(2*cap);
+ return {radius:distance+cap,cap,joinX:cap*(distance-cap)/distance,joinY:cap*(1-rise/distance)};
+}
+
 export function tracing(pattern:Pattern,repeat:boolean){
  const edges=repeat?pattern.repeat:pattern.states;
- const end=edges.length;
  const crossings=[0];
- for(let i=1;i<end;i++){
+ for(let i=1;i<edges.length;i++){
   const crosses=pattern.placements?pattern.placements[i-1]==='axis':bow(edges[i-1])!==bow(edges[i]);
   if(crosses)crossings.push(i);
  }
- crossings.push(end);
-
- // A free pattern can place several turns on the same lobe. Stretch one
- // half-wave between crossings so those turns stay on the same side.
- function point(i:number){
-  const next=crossings.findIndex(n=>n>i);
-  const a=crossings[next-1],b=crossings[next];
-  const phase=Math.PI*(i-a)/(b-a);
-  const side=bow(edges[a]);
-  const x=axis+side*50*Math.sin(phase);
-  const slope=side*50*Math.PI*Math.cos(phase)/((b-a)*pitch);
-  const angle=Math.atan(slope);
-  const dx=Math.sin(angle),dy=Math.cos(angle);
-  const y=startY+i*pitch;
-  return {x,y,angle,along:(distance:number)=>[x+distance*dx,y+distance*dy].join(' ')};
+ const lastAxis=crossings.at(-1)===pattern.steps.length;
+ // After a final crossing show the exit to the crown of the next lobe.
+ crossings.push(edges.length+(lastAxis?1:0));
+ const labels=[];
+ let curve=`M${axis} ${startY}`;
+ for(let j=1;j<crossings.length;j++){
+  const from=crossings[j-1],to=crossings[j];
+  const side=bow(edges[from]);
+  const top=startY+pitch*from,bottom=startY+pitch*to;
+  const {radius,cap,joinX,joinY}=lobe(bottom-top);
+  const arc=(r:number,x:number,y:number)=>` A${r} ${r} 0 0 ${side<0?0:1} ${x} ${y}`;
+  if(cap)curve+=arc(cap,axis+side*joinX,top+joinY);
+  for(let i=from+1;i<to && i<edges.length;i++){
+   const y=startY+i*pitch;
+   const angle=Math.asin((y-(top+bottom)/2)/radius);
+   const cx=axis+side*(Math.min(pitch,radius)-radius);
+   const x=cx+side*radius*Math.cos(angle);
+   const gap=Math.asin(halfMark/radius);
+   const onCircle=(a:number)=>[cx+side*radius*Math.cos(a),(top+bottom)/2+radius*Math.sin(a)] as const;
+   curve+=arc(radius,...onCircle(angle-gap))+' M'+onCircle(angle+gap).join(' ');
+   const step=pattern.steps[i-1];
+   labels.push({x,y,side,code:edges[i-1]+' '+codes[step],mark:turnMark(step,radius),
+    transform:`translate(${x} ${y}) rotate(${side*angle*180/Math.PI}) scale(${-side} 1)`});
+  }
+  if(to>edges.length){
+   curve+=arc(radius,axis+side*radius,top+radius);
+   break;
+  }
+  if(cap)curve+=arc(radius,axis+side*joinX,bottom-joinY);
+  curve+=arc(cap||radius,axis,bottom);
+  if(to<edges.length){
+   // Keep the crossing tangent horizontal. The ring marks the step without
+   // bending the blade path away from the common tangent.
+   labels.push({x:axis,y:bottom,side,code:edges[to-1]+' '+codes[pattern.steps[to-1]],
+    mark:'M-3.5 0 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0',transform:`translate(${axis} ${bottom})`});
+  }
  }
- const first=point(0);
- let curve='M'+first.along(0);
- let control=first.along(20);
- const labels=pattern.steps.map((step,index)=>{
-  const p=point(index+1);
-  const side=bow(edges[index]);
-  curve+=' C'+control+' '+p.along(-30)+' '+p.along(-14)+' M'+p.along(14);
-  control=p.along(30);
-  return {x:p.x,y:p.y,side,code:edges[index]+' '+codes[step],mark:marks[step],
-   transform:`translate(${p.x} ${p.y}) rotate(${-p.angle*180/Math.PI}) scale(${-side} 1)`};
- });
- const lastY=startY+pitch*end;
- const lastAxis=crossings.at(-2)===end-1;
- const lastX=lastAxis?axis+bow(edges[end-1])*48:axis;
- curve+=' C'+control+' '+lastX+' '+(lastY-20)+' '+lastX+' '+lastY;
- return {curve,labels,lastX,lastY,height:lastY+29,entry:edges[0],exit:edges[end-1]};
+ const lastY=startY+pitch*edges.length;
+ const exit=edges[edges.length-1];
+ const lastX=lastAxis?axis+bow(exit)*pitch:axis;
+ return {curve,labels,lastX,lastY,exitAngle:lastAxis?0:bow(exit)*90,height:lastY+29,entry:edges[0],exit};
 }

@@ -34,6 +34,9 @@ A reload clears the pattern and its settings.
 The [desktop card](images/step-tracing.png) shows the tracing next to the table.
 On a [phone](images/pattern.png), scroll down from the tracing to the table.
 Follow the numbers from the dot to the arrow. The dashed line marks the axis of an S pattern.
+Each lobe follows a semicircle with its centre on the axis. At each small ring, the tracing
+crosses the axis at 90°. The next arc starts in the same direction and curves the other way.
+The last quarter circle shows the exit after the final crossing.
 The label gives the entry edge and the step. The table gives the exit edge.
 For example, **LFO 3** means a Three Turn from left forward outside. The exit is **LBI**.
 
@@ -54,6 +57,7 @@ For a Loop, the label follows the [SAFSA forward loop diagram](https://safsa.org
 
 The tracing is schematic. It does not specify distances, speed or the size of the lobes.
 Free patterns can have several steps on one curve. They have no fixed axis.
+For long curves, the drawing joins circular arcs of different radii with a common tangent.
 
 ## What the generator checks
 
