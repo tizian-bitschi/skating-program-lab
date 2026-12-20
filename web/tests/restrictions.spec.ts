@@ -109,7 +109,10 @@ test('named limits and exact exclusions preserve required connections and undo',
  await page.goBack();
  await expect(ceiling).toBeFocused();
  await expect(area.getByRole('checkbox',{name:/1F\+1Lo/})).toBeChecked();
+ await pair.evaluate(button=>button.scrollIntoView({block:'center'}));
+ await checkTarget(pair);
  await pair.tap();
+ await expect(exclude.getByRole('button',{name:'Restore connection 1Lz+1Lo',exact:true}).first()).toBeFocused();
  await exclude.locator('[data-restore]').click();
  await page.goBack();
  await expect(area.getByRole('button',{name:'Exclusions 0'})).toBeFocused();
