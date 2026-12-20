@@ -14,6 +14,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | Two Rockers permit a same-side repeat. One additional Mohawk permits a repeat on the opposite side. | [`empty_lobes_keep_the_edge_and_do_not_count_as_steps`](../../service/tests/steps.rs) |
 | The card shows the held edges. Two numbered steps with two glides give two full semicircles. | [`two axis steps draw two complete unnumbered glides`](../../web/tests/steps.spec.ts) |
 | The phone shows the S pattern by default. Each new card gives the positions and the repeat state. | [`S pattern alternates lobes and axis crossings on a phone`](../../web/tests/steps.spec.ts) |
+| On a phone, the path starts at the bottom. The card and actions fit the screen. A skater can switch views and return from settings without a new draw. | [`phone practice shows the entire pass from the bottom and keeps both actions in reach`](../../web/tests/steps.spec.ts) |
 | The tracing and SVG file give the entry edge and code for each step of the selected pass. | [`tracing labels use the entry edge of the selected pass and export as SVG`](../../web/tests/steps.spec.ts) |
 | A change of starting foot reflects the lobes across the same axis. | [`opposite starting feet mirror the lobes and keep both crossings on the axis`](../../web/tests/steps.spec.ts) |
 | The arcs between turns have a constant radius. Their tangents at the axis are perpendicular to it. | [`the tracing follows circular lobes and crosses the axis at right angles`](../../web/tests/steps.spec.ts) |

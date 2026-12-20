@@ -38,6 +38,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Six categories, versioned rules, table, source links, three languages | [Start and inspect a plan](program.md) | [Choose a profile and use the workspace](program-tests.md#choose-a-profile-and-use-the-workspace) |
 | Side menu, phone navigation and the More menu, keyboard controls, two entry paths | [Workspace](program.md) | [Choose a profile and use the workspace](program-tests.md#choose-a-profile-and-use-the-workspace) |
 | S patterns, free patterns, required steps, repeat sides and swipe | [Step generator](steps.md) | [Step patterns](program-tests.md#step-patterns) |
+| Phone practice, full tracing, pass selection and return from settings | [Practise on a phone](steps.md#practise-on-a-phone) | [Step patterns](program-tests.md#step-patterns) |
 | Full semicircles without a step, held edges and step count | [Glide on a lobe](steps.md#glide-on-a-lobe) | [Step patterns](program-tests.md#step-patterns) |
 | Step tracings, circular arcs, Rocker, Counter and Choctaw marks, entry edges, repeat view and SVG download | [Read and save the tracing](steps.md#read-and-save-the-step-tracing) | [Step patterns](program-tests.md#step-patterns) |
 | Jump, spin, step, Waltz and choreography limits, removal and undo | [Ability](program.md#adjust-ability) | [Set personal limits](program-tests.md#set-personal-limits) |
@@ -71,10 +72,10 @@ The [solver comparison](../solver-comparison.md) and [benchmarks](../senior-gran
 
 ## Screenshots
 
-These 41 images show the English application in Chrome.
+These 44 images show the English application in Chrome.
 The desktop workspace and step generator views use 1280 × 800 CSS pixels.
 The other desktop views use 1440 × 940 CSS pixels. The ability, full program and solo alternative images show the full page.
-The phone viewport was 390 × 844 CSS pixels. The practice card uses 390 × 1240 to show the full tracing and table.
+The phone viewport was 390 × 844 CSS pixels.
 
 | Screen | What to check |
 | --- | --- |
@@ -83,7 +84,10 @@ The phone viewport was 390 × 844 CSS pixels. The practice card uses 390 × 1240
 | [More](images/menu.png) | Training, step generator, ability, exclusions and sources. |
 | [Step generator](images/steps.png) | Select an S pattern and four required steps. |
 | [Glides](images/glides.png) | Hold the same edge on each semicircle. Only the two Rockers have step numbers. |
-| [Practice card](images/pattern.png) | Read the tracing and the exit edges on a phone. |
+| [Phone settings](images/step-settings.png) | Edit the selection or return to the previous pattern. |
+| [Practice card](images/pattern.png) | Read the steps from the bottom and select a pass below the tracing. |
+| [Tracing only](images/steps-full.png) | Read all the step codes on the selected pass. |
+| [Long pattern](images/steps-long.png) | Check the complete list and the controls for a 16-step pass. |
 | [Step tracing](images/step-tracing.png) | Compare the Rocker point with the crossing tracks of the Choctaw. Select a pass and download the SVG. |
 | [Library](images/library.png) | Saved programs, copies and version controls. |
 | [Jumps](images/jumps.png) | Group settings and jump limits. |

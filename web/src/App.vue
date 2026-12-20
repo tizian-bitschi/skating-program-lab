@@ -454,9 +454,9 @@ watch([selected,limits],refresh,{deep:true});watch(locale,value=>{document.docum
 </script>
 <template>
  <div class="app-frame" :data-panel="activePanel" :class="{'menu-open':more}">
- <header class="navbar">
+ <header v-if="activePanel!=='steps'||!narrow" class="navbar">
   <strong><span>Skating Program Lab</span></strong>
-  <label><span>{{t('category')}} · 2026/27</span>
+  <label v-if="activePanel!=='steps'"><span>{{t('category')}} · 2026/27</span>
    <select v-model="selected" :disabled="loadingWorkspace" :aria-label="t('category')">
     <option v-for="p in profiles" :key="p.context.profile" :value="p.context.profile">{{profileName(p)}}</option>
    </select>
@@ -493,7 +493,11 @@ watch([selected,limits],refresh,{deep:true});watch(locale,value=>{document.docum
 
  <div class="workspace" :aria-busy="loadingWorkspace">
   <section id="area-steps" class="planning-panel" v-show="activePanel==='steps'" :aria-label="ui.steps">
-   <StepGenerator :locale="locale"/>
+   <StepGenerator :locale="locale" :compact="narrow">
+    <label v-if="activePanel==='steps'&&narrow">{{t('language')}}
+     <select v-model="locale" aria-label="Language"><option value="de">Deutsch</option><option value="en">English</option><option value="ru">Русский</option></select>
+    </label>
+   </StepGenerator>
   </section>
   <section id="area-library" class="planning-panel" tabindex="-1" v-show="activePanel==='library'">
    <fieldset class="editor-guard" :disabled="loadingWorkspace">

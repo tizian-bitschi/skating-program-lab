@@ -472,4 +472,20 @@ button:active{background:#c9e8e2}
 .scale{width:100%;min-width:0}
 .work-actions [data-testid=undo-ability]{width:44px;background:transparent;font-size:22px;border:none;padding:0}
 
+@media(min-width:1100px){
+ [data-panel=steps] main{padding-block:16px}
+ #area-steps{padding-block:18px}
+ #area-steps:has(.deck){height:calc(100dvh - 106px)}
+}
+
+@media(max-width:1099px){
+ .app-frame[data-panel=steps]{display:flex;flex-direction:column;height:100dvh}
+ [data-panel=steps] main{padding:0;min-height:0;flex:1;display:flex;flex-direction:column}
+ [data-panel=steps] .workspace{min-height:0;flex:1}
+ [data-panel=steps] #area-steps{height:100%;display:flex;flex-direction:column;padding:6px 12px 10px}
+ [data-panel=steps] .panel-navigation{order:1;position:relative;flex:none;width:100%}
+ [data-panel=steps].menu-open .panel-navigation{position:fixed}
+ [data-panel=steps] .panel-navigation button{min-height:44px}
+}
+
 @media (max-width:370px){html[lang=ru] #area-ability .group-selector button:last-child{flex-basis:100%}}
