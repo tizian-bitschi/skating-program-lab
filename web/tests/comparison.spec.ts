@@ -12,6 +12,31 @@ async function checkComparisonTarget(button:Locator){
  if(button.page().viewportSize()!.width<1100)expect(target.y+target.height).toBeLessThan((await nav.boundingBox())!.y);
 }
 
+test('comparison returns to page one after deselecting program 21',async({page})=>{
+ test.setTimeout(90000);
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('/');
+ await page.getByLabel('Language').selectOption('en');
+ await configureSilver(page);
+ await entryAction(page,'discover-programs').click();
+ await expect(page.locator('.planning-search')).toContainText('All highest-value variants found.',{timeout:45000});
+ const cards=page.locator('.planning-search>.result-browser');
+ const choices=cards.getByRole('checkbox');
+ await expect(choices).toHaveCount(20);
+ for(const choice of await choices.all())await choice.check();
+ await cards.getByRole('button',{name:'Next programs',exact:true}).click();
+ await choices.first().check();
+ const open=page.getByTestId('open-comparison');
+ const comparison=page.getByTestId('program-comparison');
+ await open.click();
+ await comparison.getByRole('button',{name:'Next programs',exact:true}).click();
+ await expect(comparison.locator('[data-result-id]')).toHaveCount(1);
+ await page.getByTestId('close-comparison').click();
+ await choices.first().uncheck();
+ await open.click();
+ await expect(comparison.locator('[data-result-id]')).toHaveCount(20);
+});
+
 test('phone comparison returns to the selected result page and reading position',async({page})=>{
  test.setTimeout(90000);
  await page.setViewportSize({width:390,height:844});await page.goto('/');await page.getByLabel('Language').selectOption('en');await configureSilver(page);

@@ -216,6 +216,7 @@ The browser Back button also closes the comparison when you open it from the lis
 Use Forward to open it again while the selection is available.
 
 Each view shows up to 20 programs per page. You can select programs across pages.
+If you remove the only program on the last comparison page, the comparison shows the previous page.
 New results do not move you to a different page. You can switch planning areas without losing the comparison.
 
 The comparison counts whole elements. For example, program A has two solo `1Lo` entries.

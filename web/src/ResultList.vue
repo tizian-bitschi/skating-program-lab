@@ -8,12 +8,14 @@ const labels=computed(()=>({en:{previous:'Previous programs',next:'Next programs
 const visible=computed(()=>props.results.slice(page.value*pageSize,(page.value+1)*pageSize));
 const parts=computed(()=>props.split?.(visible.value)??new Map<string,{different:number[]}>());
 watch(()=>props.results[0]?.id,()=>{page.value=0;});
+const pageCount=computed(()=>Math.max(1,Math.ceil(props.results.length/pageSize)));
+watch(pageCount,count=>{page.value=Math.min(page.value,count-1);});
 function move(delta:number){page.value+=delta;}
-function jump(event:Event){const input=event.target as HTMLInputElement;if(input.validity.valid)page.value=Math.max(0,Math.min(Math.ceil(props.results.length/pageSize)-1,Number(input.value)-1));}
+function jump(event:Event){const input=event.target as HTMLInputElement;if(input.validity.valid)page.value=Math.max(0,Math.min(pageCount.value-1,Number(input.value)-1));}
 </script>
 <template>
 <div class="result-browser">
- <nav v-if="results.length>pageSize" class="result-pages" :aria-label="labels.page"><button :aria-label="labels.previous" class="result-icon" :disabled="page===0" @click="move(-1)"><ActionIcon name="previous"/></button><label><input :aria-label="labels.number" type="number" min="1" :max="Math.ceil(results.length/pageSize)" :value="page+1" @change="jump"></label><span>{{page*pageSize+1}}–{{Math.min((page+1)*pageSize,results.length)}} / {{results.length}} {{labels.confirmed}}</span><button :aria-label="labels.next" class="result-icon" :disabled="(page+1)*pageSize>=results.length" @click="move(1)"><ActionIcon name="next"/></button></nav>
+ <nav v-if="results.length>pageSize" class="result-pages" :aria-label="labels.page"><button :aria-label="labels.previous" class="result-icon" :disabled="page===0" @click="move(-1)"><ActionIcon name="previous"/></button><label><input :aria-label="labels.number" type="number" min="1" :max="pageCount" :value="page+1" @change="jump"></label><span>{{page*pageSize+1}}–{{Math.min((page+1)*pageSize,results.length)}} / {{results.length}} {{labels.confirmed}}</span><button :aria-label="labels.next" class="result-icon" :disabled="(page+1)*pageSize>=results.length" @click="move(1)"><ActionIcon name="next"/></button></nav>
 
  <ol class="search-results" :start="page*pageSize+1"><li v-for="(result,index) in visible" :key="result.id" :data-result-id="result.id"><slot :parts="parts" :result="result" :index="page*pageSize+index" /></li></ol>
 </div>
