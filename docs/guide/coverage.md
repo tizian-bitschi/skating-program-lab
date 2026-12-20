@@ -53,6 +53,8 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Undo and redo, keyboard shortcuts, print view and text export | [Undo and training](program-library.md#undo-and-redo) | [Program library and history](program-tests.md#program-library-and-history) |
 | Catalog modes, pasted connections, row replacement, level and drag controls | [Edit a program](program.md#edit-the-plan) | [Program library and history](program-tests.md#program-library-and-history) |
 | Jump and spin filters, distance from the current plan, BV difference and saved proposals | [Compare programs](suggestions.md#compare-the-alternatives) | [Result controls](suggestion-tests.md#result-controls) |
+| Solo preference, checked alternatives and saved programs | [Solo jumps](suggestions.md#plan-with-solo-jumps) | [First use](program-tests.md#first-use) |
+| Level names, catalog position, language changes, current library data and draft checks in Training | [Edit a program](program.md#edit-the-plan) and [Library](program-library.md) | [First use](program-tests.md#first-use) |
 
 ## Other interfaces
 
@@ -66,8 +68,8 @@ The [solver comparison](../solver-comparison.md) and [benchmarks](../senior-gran
 
 ## Screenshots
 
-These 34 images show the English application in Chrome 158.
-The desktop viewport was 1440 × 1000 CSS pixels. The ability and full program images show the full page.
+These 37 images show the English application in Chrome 158.
+The desktop viewport was 1440 × 940 CSS pixels. The ability, full program and solo alternative images show the full page.
 The phone viewport was 390 × 844 CSS pixels.
 
 | Screen | What to check |
@@ -77,10 +79,10 @@ The phone viewport was 390 × 844 CSS pixels.
 | [More](images/menu.png) | Training, ability, exclusions and sources. |
 | [Library](images/library.png) | Saved programs, copies and version controls. |
 | [Jumps](images/jumps.png) | Group settings and jump limits. |
-| [Spin settings](images/spin.png) | Four groups of spins. |
-| [Ability](images/limits.png) | Limits with entries in the plan. |
+| [Spin settings](images/spin.png) | Regular spins and the choreographic spin. |
+| [Ability](images/limits.png) | Limits and available levels. |
 | [Element picker](images/picker.png) | Search for Lutz. |
-| [Multiple entries](images/adding.png) | Count, last code and next search. |
+| [Multiple entries](images/adding.png) | Spin name, level and next search. |
 | [Bronze program](images/bronze.png) | Three required entries give 5.70 BV. |
 | [Phone program](images/phone-plan.png) | Check the values in skating order. |
 | [Edit mode](images/edit.png) | Keep, move or remove an entry. |
@@ -91,6 +93,9 @@ The phone viewport was 390 × 844 CSS pixels.
 | [Original sources](images/sources.png) | Profile, edition and source locations. |
 | [Gold connection](images/connection.png) | Finish the pair or select a third part. |
 | [Sequence exclusion](images/phone-exclusion.png) | Restore the sequence or undo the exclusion. |
+| [Solo settings](images/solo-config.png) | Allow only solo jumps in the results. |
+| [Checked alternative](images/solo.png) | The checked layout can have a lower BV. |
+| [Solo program](images/solo-used.png) | Check the actual elements after adoption. |
 | [Suggestions](images/results.png) | Different jumps for the same maximum. |
 | [Code filter](images/overview.png) | Restrict the list to a connection. |
 | [More filters](images/filters.png) | Jump and spin restrictions and sorting by similarity. |

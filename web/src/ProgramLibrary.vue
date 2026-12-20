@@ -5,8 +5,8 @@ import {createProgram,differs,emptyLibrary,latest,libraryKey,parseLibrary,preser
 import type {Locale} from './i18n';
 import type {Workspace} from './workspace';
 
-const props=defineProps<{locale:Locale;workspace?:Workspace;profiles:Profile[];categoryLabel:(profile:Profile)=>string}>();
-const emit=defineEmits<{open:[workspace:Workspace,id:string]}>();
+const props=defineProps<{locale:Locale;draftName:string;workspace?:Workspace;profiles:Profile[];categoryLabel:(profile:Profile)=>string}>();
+const emit=defineEmits<{name:[value:string];open:[workspace:Workspace,id:string]}>();
 const labels=computed(()=>({
  de:{
   versionOpen:'Version öffnen',mode:'Vollständige Prüfung',title:'Bibliothek',name:'Name der Kür',base:'Kür',variant:'Variante',copy:'Kopie',create:'Neue Kür',save:'Version speichern',
@@ -60,7 +60,7 @@ const trash=computed(()=>data.value.programs.filter(p=>p.deletedAt!==null));
 const isDirty=computed(()=>{
  const w=props.workspace;
  if(!w)return false;
- if(current.value)return differs(w,latest(current.value).workspace);
+ if(current.value)return !!props.draftName.trim()&&props.draftName.trim()!==activeName.value||differs(w,latest(current.value).workspace);
  const l=w.personalLimits;
  return !!(w.entries.length||w.complete||w.excludedConnections.length||w.allowMixedDirections||l.steps||
   Object.keys(l.spins).length||Object.keys(l.jumps).length||Object.keys(l.unlevelledElements).length);
@@ -81,11 +81,19 @@ function write(mutate:(next:Library)=>void){
   return true;
  }catch{error.value='failed';return false;}
 }
-function saveCurrent(){
+function keepDraft(next:Library,w:Workspace,requested:string){
+ const active=next.programs.find(p=>p.id===next.activeId);
+ if(active&&requested)active.name=requested;
+ preserve(next,w,requested||labels.value.base);
+}
+function displayName(program:SavedProgram){
+ return program.id===activeId.value&&props.draftName.trim()||program.name;
+}
+function saveCurrent(name?:string){
  const w=props.workspace;
  if(!w)return false;
- const ok=write(next=>preserve(next,w,title.value.trim()||labels.value.base));
- if(ok)title.value='';
+ const ok=write(next=>keepDraft(next,w,name||props.draftName.trim()));
+ if(ok){title.value='';emit('name','');}
  return ok;
 }
 function saveVariant(w:Workspace,name?:string){
@@ -105,8 +113,8 @@ function newProgram(){
  const fresh=snapshot({...w,entries:[],complete:false});
  let id='';
  if(write(next=>{
-  if(isDirty.value)preserve(next,w,labels.value.draft);
-  id=createProgram(next,fresh,(!current.value&&title.value.trim())||labels.value.base).id;
+  if(isDirty.value)keepDraft(next,w,props.draftName.trim());
+  id=createProgram(next,fresh,title.value.trim()||(!isDirty.value&&props.draftName.trim())||labels.value.base).id;
  })){
   title.value='';
   emit('open',fresh,id);
@@ -115,19 +123,22 @@ function newProgram(){
 function openVersion(program:SavedProgram,w:Workspace){
  if(!props.workspace||error.value)return;
  const target=snapshot({...w,locale:props.locale});
- if(!write(next=>{if(isDirty.value)preserve(next,props.workspace!,labels.value.draft);}))return;
+ if(!write(next=>{if(isDirty.value)keepDraft(next,props.workspace!,props.draftName.trim());}))return;
  emit('open',target,program.id);
 }
 function change(program:SavedProgram,mutate:(p:SavedProgram,next:Library)=>void){
- write(next=>{
+ return write(next=>{
   const item=next.programs.find(p=>p.id===program.id)!;
   mutate(item,next);
  });
 }
+function renameProgram(program:SavedProgram){
+ if(change(program,item=>item.name=editName.value.trim()) && program.id===activeId.value)emit('name','');
+}
 function remove(program:SavedProgram){
  change(program,(p,next)=>{
   if(next.activeId===p.id){
-   if(props.workspace)preserve(next,props.workspace,p.name);
+   if(props.workspace)keepDraft(next,props.workspace,props.draftName.trim());
    next.activeId=null;
   }
   p.deletedAt=Date.now();
@@ -135,6 +146,9 @@ function remove(program:SavedProgram){
 }
 function formatDate(at:number){
  return new Date(at).toLocaleString(props.locale,{dateStyle:'medium',timeStyle:'short'});
+}
+function displayPlan(program:SavedProgram){
+ return program.id===activeId.value&&props.workspace?props.workspace:latest(program).workspace;
 }
 function contextName(w:Workspace){
  const profile=props.profiles.find(p=>p.context.profile===w.context.profile);
@@ -150,24 +164,28 @@ defineExpose({activeId,activeName,isDirty,saveCurrent,newProgram,saveVariant,act
   <div v-if="error" role="alert">{{labels[error]}} <button @click="load">{{labels.retry}}</button></div>
   <fieldset v-else :disabled="!workspace">
    <div class="toolbar">
-    <strong v-if="current">{{activeName}}</strong>
-    <input v-else v-model="title" :aria-label="labels.name" :placeholder="labels.name" maxlength="100" @keydown.enter.prevent="saveCurrent">
-    <button class="primary" data-testid="library-save" @click="saveCurrent">{{labels.save}}</button>
-    <input v-if="current" v-model="title" :aria-label="labels.variant" :placeholder="labels.variant" maxlength="100" @keydown.enter.prevent="storeVariant">
+    <strong v-if="current">{{draftName.trim()||activeName}}</strong>
+    <input v-else :value="draftName" @input="emit('name',($event.target as HTMLInputElement).value)" :aria-label="labels.name" :placeholder="labels.name" maxlength="100" @keydown.enter.prevent="saveCurrent()">
+    <button class="primary" data-testid="library-save" @click="saveCurrent()">{{labels.save}}</button>
+    <input v-if="current" v-model="title" :aria-label="labels.variant" :placeholder="labels.name" maxlength="100" @keydown.enter.prevent="storeVariant">
     <button v-if="current" data-testid="library-variant" @click="storeVariant">{{labels.branch}}</button>
     <button data-testid="library-new" @click="newProgram">{{labels.create}}</button>
    </div>
-   <p role="status">{{isDirty?labels.dirty+' · '+labels.hint:notice}}</p>
-   <p v-if="!live.length">{{labels.empty}}</p>
+   <p role="status">{{isDirty?labels.hint:notice}}</p>
+  <div v-if="workspace&&!current&&isDirty" class="draft-card">
+   <strong>{{draftName.trim()||labels.draft}}</strong> · {{contextName(workspace)}}
+   <p>{{codes(workspace)}}</p>
+  </div>
+   <p v-if="!live.length&&!isDirty">{{labels.empty}}</p>
    <article v-for="p in live" :key="p.id" data-testid="library-program" :class="{active:p.id===activeId}">
     <div class="row">
      <button class="star" :aria-pressed="p.favorite" :aria-label="labels.favorite+' · '+p.name" @click="change(p,item=>item.favorite=!item.favorite)">{{p.favorite?'★':'☆'}}</button>
-     <h3>{{p.name}} <small v-if="p.id===activeId">{{labels.current}}</small></h3>
-     <button data-testid="library-open" @click="openVersion(p,latest(p).workspace)">{{labels.open}}</button>
+     <h3>{{displayName(p)}} <small v-if="p.id===activeId">{{labels.current}}</small></h3>
+     <button data-testid="library-open" @click="openVersion(p,displayPlan(p))">{{labels.open}}</button>
     </div>
-    <p class="meta">{{contextName(latest(p).workspace)}}</p>
-    <code>{{codes(latest(p).workspace)}}</code>
-    <p class="meta">{{labels.updated}} · <time :datetime="new Date(latest(p).at).toISOString()">{{formatDate(latest(p).at)}}</time></p>
+    <p class="meta">{{contextName(displayPlan(p))}}</p>
+    <code>{{codes(displayPlan(p))}}</code>
+    <p v-if="p.id===activeId && isDirty" class="meta">{{labels.dirty}}</p><p v-else class="meta">{{labels.updated}} · <time :datetime="new Date(latest(p).at).toISOString()">{{formatDate(latest(p).at)}}</time></p>
     <details>
      <summary>{{labels.options}} · {{labels.versions}} ({{p.versions.length}})</summary>
      <div v-if="confirmId===p.id" class="row">
@@ -175,14 +193,14 @@ defineExpose({activeId,activeName,isDirty,saveCurrent,newProgram,saveVariant,act
       <button @click="confirmId=''">{{labels.cancel}}</button>
       <button class="danger" data-testid="library-confirm" @click="remove(p)">{{labels.yes}}</button>
      </div>
-     <form v-else-if="editId===p.id" class="row" @submit.prevent="change(p,item=>item.name=editName.trim())">
+     <form v-else-if="editId===p.id" class="row" @submit.prevent="renameProgram(p)">
       <input v-model="editName" :aria-label="labels.name" maxlength="100" required>
       <button type="submit" :disabled="!editName.trim()">{{labels.rename}}</button>
       <button type="button" @click="editId=''">{{labels.cancel}}</button>
      </form>
      <div v-else class="row">
-      <button data-testid="library-rename" @click="editId=p.id;editName=p.name">{{labels.rename}}</button>
-      <button data-testid="library-duplicate" @click="saveVariant(latest(p).workspace,p.name+' · '+labels.copy)">{{labels.duplicate}}</button>
+      <button data-testid="library-rename" @click="editId=p.id;editName=displayName(p)">{{labels.rename}}</button>
+      <button data-testid="library-duplicate" @click="saveVariant(displayPlan(p),p.name+' · '+labels.copy)">{{labels.duplicate}}</button>
       <button class="danger" data-testid="library-delete" @click="confirmId=p.id">{{labels.delete}}</button>
      </div>
      <ol reversed>
@@ -202,6 +220,8 @@ defineExpose({activeId,activeName,isDirty,saveCurrent,newProgram,saveVariant,act
 </template>
 
 <style scoped>
+.draft-card{background:var(--ice);padding:12px 16px;margin-block:12px;border-radius:8px}
+.draft-card p{margin:4px 0}
 .library{overflow-wrap:anywhere;max-width:900px;margin-inline:auto}
 fieldset{border:0;margin:0;padding:0}
 .toolbar,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}

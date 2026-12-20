@@ -5,7 +5,7 @@ import {connectionText} from './connection-text';
 import {type Locale,formName} from './i18n';
 const props=defineProps<{context?:Context;limits:Limits;locale:Locale;excludedConnections?:string[];allowMixedDirections?:boolean;purpose?:'add'|'exclude'}>();
 const emit=defineEmits<{mode:[open:boolean];select:[whole:{key:string;code:string}];change:[keys:string[]]}>();
-const copy={en:{title:'Excluded connections',build:'Build a connection',next:'Next part',add:'Add connection',exclude:'Exclude connection',restore:'Restore connection',edit:'Change from this part',reset:'Start again',sequence:'Direct step into Axel assumed',failed:'Connection choices unavailable. Try again.',retry:'Try again',empty:'No connections excluded.'},de:{title:'Ausgeschlossene Verbindungen',build:'Verbindung zusammenstellen',next:'Nächster Teil',add:'Verbindung hinzufügen',exclude:'Verbindung ausschließen',restore:'Verbindung wieder zulassen',edit:'Ab diesem Teil ändern',reset:'Neu beginnen',sequence:'Direkter Schritt in den Axel angenommen',failed:'Verbindungsauswahl nicht verfügbar. Erneut versuchen.',retry:'Erneut versuchen',empty:'Keine Verbindungen ausgeschlossen.'},ru:{title:'Исключённые соединения',build:'Составить соединение',next:'Следующая часть',add:'Добавить соединение',exclude:'Исключить соединение',restore:'Восстановить соединение',edit:'Изменить с этой части',reset:'Начать заново',sequence:'Предполагается прямой шаг в аксель',failed:'Варианты соединений недоступны. Повторите попытку.',retry:'Повторить',empty:'Нет исключённых соединений.'}};
+const copy={en:{title:'Excluded connections',build:'Build a connection',next:'Next part',add:'Add connection',exclude:'Exclude connection',restore:'Restore connection',edit:'Change from this part',reset:'Start again',sequence:'Direct step into Axel assumed',failed:'Connection choices unavailable. Try again.',retry:'Try again',empty:'No connections excluded.'},de:{title:'Ausgeschlossene Sprungkombinationen und Sprungsequenzen',build:'Sprungkombi oder Sprungsequenz',next:'Nächster Teil',add:'Hinzufügen',exclude:'Ausschließen',restore:'Wieder zulassen',edit:'Ab diesem Teil ändern',reset:'Neu beginnen',sequence:'Direkter Schritt in den Axel angenommen',failed:'Sprungauswahl nicht verfügbar. Erneut versuchen.',retry:'Erneut versuchen',empty:'Keine Sprungkombinationen oder Sprungsequenzen ausgeschlossen.'},ru:{title:'Исключённые каскады и комбинации',build:'Каскад или комбинация',next:'Следующая часть',add:'Добавить',exclude:'Исключить',restore:'Восстановить',edit:'Изменить с этой части',reset:'Начать заново',sequence:'Предполагается прямой шаг в аксель',failed:'Варианты прыжков недоступны. Повторите попытку.',retry:'Повторить',empty:'Нет исключённых каскадов и комбинаций.'}};
 const labels=computed(()=>copy[props.locale]),prefix=ref<string[]>([]),query=ref(''),failed=ref(false),pending=ref(false),root=ref<HTMLElement>();
 interface Part{code:string;form:string;level:number|null}
 interface Whole{key:string;code:string;parts:Part[];directTransitionsAssumed:boolean;excluded?:boolean}
@@ -23,6 +23,13 @@ async function select(whole:Whole){if(props.purpose!=='exclude'){
   return;
  }if(whole.excluded){const original=options.value?.excludedConnections.find(e=>e.code===whole.code&&e.directTransitionsAssumed===whole.directTransitionsAssumed);if(original)void restore(original.key);return;}if(!(props.excludedConnections??[]).includes(whole.key)){emit('change',[...(props.excludedConnections??[]),whole.key]);await nextTick();const buttons=root.value?.querySelectorAll<HTMLButtonElement>('[data-restore]');buttons?.[buttons.length-1]?.focus();}}
 async function setPrefix(next:string[]){prefix.value=next;query.value='';await nextTick();const parts=root.value?.querySelectorAll<HTMLButtonElement>('[data-prefix]');(parts?.[parts.length-1]??root.value?.querySelector<HTMLElement>('[data-reset]'))?.focus();}
+function jumpKind(sequence:boolean){
+ return {
+  en:sequence?'Jump sequence':'Jump combination',
+  de:sequence?'Sprungsequenz':'Sprungkombination',
+  ru:sequence?'Комбинация прыжков':'Каскад прыжков'
+ }[props.locale];
+}
 const builder = ref<HTMLDetailsElement>();
 function openCode(text:string) {
   if(!builder.value)return;
@@ -48,15 +55,16 @@ watch([prefix,()=>props.context,()=>props.limits,()=>props.excludedConnections,(
   {{locale==='de'?'Kein Treffer für diesen Teil.':locale==='ru'?'Нет совпадений для этой части.':'No match for this part.'}}
 </p>
 <p v-if="options && !pending && !failed && !matches.length && !query.trim() && !options.completions.length" role="status">
- {{locale==='de'?'Keine passende Verbindung. Ändere einen Sprung.':locale==='ru'?'Нет соединений. Измените прыжок.':'No matching connection. Change a jump.'}}
+ {{locale==='de'?'Diese Sprünge passen nicht zusammen. Ändere einen Sprung.':locale==='ru'?'Нет соединений. Измените прыжок.':'No matching connection. Change a jump.'}}
 </p>
 <p v-if="failed" role="alert">{{labels.failed}} <button @click="load">{{labels.retry}}</button></p>
-<div v-for="whole in options?.completions" :key="whole.key"><button :disabled="pending" @click="select(whole)">{{purpose==='exclude'?(whole.excluded?labels.restore:labels.exclude):labels.add}} {{whole.code}}</button> <span>{{name(whole.parts)}}</span> <small v-if="whole.directTransitionsAssumed">{{labels.sequence}}</small></div>
+<div v-for="whole in options?.completions" :key="whole.key"><strong class="jump-kind">{{jumpKind(whole.directTransitionsAssumed)}}</strong><button :disabled="pending" @click="select(whole)">{{purpose==='exclude'?(whole.excluded?labels.restore:labels.exclude):labels.add}} {{whole.code}}</button> <span>{{name(whole.parts)}}</span> <small v-if="whole.directTransitionsAssumed">{{labels.sequence}}</small></div>
 </details></div>
 </template>
 
 
 <style scoped>
+.jump-kind{display:block;margin-bottom:6px}
 .connection-options {margin:12px 0}
 .connection-builder label {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .connection-builder label input {min-width:0;flex:1 1 11em}

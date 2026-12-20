@@ -12,7 +12,7 @@ function jump(event:Event){const input=event.target as HTMLInputElement;if(input
 </script>
 <template>
 <div class="result-browser">
- <nav v-if="results.length>pageSize" class="result-pages" :aria-label="labels.page"><button :disabled="page===0" @click="move(-1)">{{labels.previous}}</button><label>{{labels.number}} <input type="number" min="1" :max="Math.ceil(results.length/pageSize)" :value="page+1" @change="jump"></label><span>{{page*pageSize+1}}–{{Math.min((page+1)*pageSize,results.length)}} / {{results.length}} {{labels.confirmed}}</span><button :disabled="(page+1)*pageSize>=results.length" @click="move(1)">{{labels.next}}</button></nav>
+ <nav v-if="results.length>pageSize" class="result-pages" :aria-label="labels.page"><button :aria-label="labels.previous" :title="labels.previous" :disabled="page===0" @click="move(-1)">‹</button><label><input :aria-label="labels.number" type="number" min="1" :max="Math.ceil(results.length/pageSize)" :value="page+1" @change="jump"></label><span>{{page*pageSize+1}}–{{Math.min((page+1)*pageSize,results.length)}} / {{results.length}} {{labels.confirmed}}</span><button :aria-label="labels.next" :title="labels.next" :disabled="(page+1)*pageSize>=results.length" @click="move(1)">›</button></nav>
 
  <ol class="search-results" :start="page*pageSize+1"><li v-for="(result,index) in visible" :key="result.id" :data-result-id="result.id"><slot :parts="parts" :result="result" :index="page*pageSize+index" /></li></ol>
 </div>

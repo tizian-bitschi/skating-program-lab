@@ -7,21 +7,22 @@
 The browser saves the open workspace automatically. A version is a separate copy in **Library**.
 A change to the open program does not change a saved version.
 
-1. Select **Library**.
+1. In **My program**, add an element. Enter a name above the list or select **Library**.
 2. For the first program, enter a **Program name**. For example, enter *Evening skate*.
 3. Select **Save version**.
-4. To save later changes, select **Save version** above the program.
+4. To save later changes, select **Save version** above the program. On a phone, select **Save**.
 
 If you save without a name, the app supplies a name.
 An unchanged program does not need another version.
-The library shows the category, the check mode and the time of the last version.
+The active row shows the current category, name and entries. It can differ from the last saved version.
+Use **Save version** to keep changes to the name. The library identifies unsaved version changes.
 **Complete check** identifies the mode. Open the program to see the result.
 
 ![A program, a copy and the controls for earlier versions](images/library.png)
 
 ## Start or open a program
 
-Select **New program** for an empty draft with the current category, limits, rotation preference and exclusions.
+To name the next program, enter its name in the toolbar. Select **New program** for an empty draft with the current category, limits, rotation preference and exclusions.
 Select **Open** for the last version of a program.
 For an earlier version, expand **Edit** beside **Versions**. Select **Open version** for the applicable date and time.
 
@@ -32,7 +33,7 @@ Select **Save version** to keep an earlier version as the latest one after you c
 
 ## Make a copy
 
-- To copy the last saved version, expand **Edit** and select **Duplicate**.
+- Expand **Edit** and select **Duplicate**. The copy uses the active draft or the last saved version of another program.
 - To keep the current changes separately, enter a name in **Variant**. Select **Save as variant**.
 - To save a suggestion, expand it and select **Save as variant**. The open program stays unchanged.
 
@@ -64,6 +65,8 @@ The text fields and the open element catalog use their own keyboard controls.
 4. For a plain text copy, select **Download text**.
 
 The sheet shows the current program, including changes since the last version.
+If you checked a draft once, the sheet shows that result until you change the input.
+The text download message identifies the requested file. Check the downloads in your browser.
 It gives the base values for planning. It cannot give an official score.
 
 [Training sheet](images/training.png) · [Training on a phone](images/phone-training.png)

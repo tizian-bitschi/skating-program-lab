@@ -105,8 +105,8 @@ test('filter and paste several codes without reopening the picker', async ({page
   await page.getByLabel('Check as a complete program').check();
   const rows = page.getByTestId('program-entry');
   await expect(rows.locator('code')).toHaveText(['1Lz','SSp1','ChSq1','SSp1']);
-  await expect(rows.last()).toContainText('Replace a repeated element');
-  await expect(rows.nth(1)).not.toContainText('Replace a repeated element');
+  await expect(rows.last()).toContainText('This spin occurs twice');
+  await expect(rows.nth(1)).not.toContainText('This spin occurs twice');
   await expect(page.getByTestId('assessment')).toContainText('7.30');
 });
 

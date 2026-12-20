@@ -70,7 +70,7 @@ const panelCopy={
   same:'Same direction',both:'Mixed directions allowed'
  },
  de:{
-  more:'Weitere Optionen',mixed:'Verschiedene Drehrichtungen innerhalb einer Verbindung zulassen',navigation:'Planungsbereiche',
+  more:'Weitere Optionen',mixed:'Verschiedene Drehrichtungen in Sprungkombinationen und Sprungsequenzen zulassen',navigation:'Planungsbereiche',
   ability:'Können',program:'Meine Kür',suggestions:'Vorschläge',exclusions:'Ausschlüsse',
   calculate:'Höchsten Basiswert suchen',paused:'Pausiert',
   required:'Welche Elemente bleiben?',help:'Neue Einträge sind markiert. Entferne den Haken, damit Vorschläge den Eintrag ersetzen dürfen.',
@@ -78,7 +78,7 @@ const panelCopy={
   same:'Gleiche Drehrichtung',both:'Gemischte Drehrichtungen erlaubt'
  },
  ru:{
-  more:'Дополнительные настройки',mixed:'Разрешить разные направления вращения в соединении',navigation:'Разделы планирования',
+  more:'Дополнительные настройки',mixed:'Разрешить разные направления вращения в каскадах и комбинациях',navigation:'Разделы планирования',
   ability:'Навыки',program:'Моя программа',suggestions:'Варианты',exclusions:'Исключения',
   calculate:'Найти максимальную базовую стоимость',paused:'Пауза',
   required:'Какие элементы останутся?',help:'Новые элементы отмечены. Снимите отметку, чтобы разрешить замену в вариантах.',
@@ -99,17 +99,28 @@ const keepSummary=computed(()=>{
 const hasPlan=computed(()=>Boolean(entries.value.length || excludedConnections.value.length || allowMixedDirections.value
  || Object.keys(limits.value.jumps).length || Object.keys(limits.value.spins).length || limits.value.steps
  || Object.keys(limits.value.unlevelledElements).length));
+const stageText=computed(()=>({
+ de:{name:'Name der Kür',solo:'Nur Solosprünge',soloName:'Solosprünge',assistedSolo:'Kür mit Solosprüngen suchen',print:'Trainingsblatt',variant:'Vorschlag'},
+ en:{name:'Program name',solo:'Solo jumps only',soloName:'Solo jumps',assistedSolo:'Find a program with solo jumps',print:'Training sheet',variant:'Suggestion'},
+ ru:{name:'Название',solo:'Только отдельные прыжки',soloName:'Отдельные прыжки',assistedSolo:'Подобрать программу с отдельными прыжками',print:'Лист тренировки',variant:'Вариант'}
+}[locale.value]));
+const draftName=ref('');
+const naming=computed(()=>({
+ de:{save:'Speichern'},
+ en:{save:'Save'},
+ ru:{save:'Сохранить'}
+}[locale.value]));
 const pathLabels=computed(()=>({
- de:{enter:'Eigene Kür prüfen',find:'Kür zusammenstellen lassen',add:'Kür eintragen',guide:'Gib deine Elemente in der Reihenfolge ein, in der du sie läufst.',limits:'Welche Elemente kannst du?',connections:'Sprungverbindungen ausschließen'},
- en:{enter:'Check my program',find:'Find a program',add:'Enter my program',guide:'Add your elements in skating order.',limits:'Which elements can you do?',connections:'Exclude jump connections'},
- ru:{enter:'Проверить программу',find:'Подобрать программу',add:'Ввести программу',guide:'Добавьте элементы в порядке исполнения.',limits:'Какие элементы вы выполняете?',connections:'Исключить соединения прыжков'}
+ de:{guide:'Gib deine Elemente in der Reihenfolge ein, in der du sie läufst.',limits:'Welche Elemente kannst du?'},
+ en:{guide:'Add your elements in skating order.',limits:'Which elements can you do?'},
+ ru:{guide:'Добавьте элементы в порядке исполнения.',limits:'Какие элементы вы выполняете?'}
 }[locale.value]));
 const panelLabels=computed(()=>panelCopy[locale.value]);
 const readingPositions:Partial<Record<Panel,number>>={};
 const ui=computed(()=>appText[locale.value]);
 const library=ref<InstanceType<typeof ProgramLibrary>>();
 const more=ref(false);
-const programName=computed(()=>library.value?.activeName||ui.value.unnamed);
+const programName=computed(()=>draftName.value.trim()||library.value?.activeName||ui.value.unnamed);
 const toast=ref('');
 let toastTimer:ReturnType<typeof setTimeout>;
 function notify(text:string){
@@ -132,6 +143,7 @@ function comparisonChanged(open:boolean){
 const originalRestoration=history.scrollRestoration;
 activePanel.value=savedPanel(history.state)??'program';
 async function showPanel(panel:Panel,fromHistory=false){
+ toast.value='';
  more.value=false;
  const changed=panel!==activePanel.value;
  if(changed)readingPositions[activePanel.value]=window.scrollY;
@@ -189,7 +201,7 @@ async function calculate(){readingPositions.suggestions=0;await showPanel('sugge
 async function adoptProgram(next:ProgramEntry[],position:number){
  abilityUndo.value=undefined;changedAbilityForms.clear();exclusionUndo.value=undefined;
  editor.value?.adoptEntries(next,position);readingPositions.program=0;await showPanel('program');
- document.getElementById('area-program')?.focus({preventScroll:true});
+ document.querySelector<HTMLElement>('[data-testid=adoption-feedback]')?.focus({preventScroll:true});
 }
 const profile=computed(()=>profiles.value.find(p=>p.context.profile===selected.value));
 const groups=[['jump','jumps'],['spin','spins'],['other','other']] as const;
@@ -206,6 +218,7 @@ const abilityNotice=ref<{formId:string;removed:ProgramEntry[]}| 'undone'>();
 const abilityLabels=computed(()=>abilityText[locale.value]);
 const abilityFeedback=computed(()=>{
  const notice=abilityNotice.value;if(!notice)return '';if(notice==='undone')return abilityLabels.value.undone;
+ if(!notice.removed.length)return formName(locale.value,notice.formId);
  return `${abilityLabels.value.changed}: ${formName(locale.value,notice.formId)}. ${abilityLabels.value.removed}: ${notice.removed.length}${notice.removed.length?` (${notice.removed.map(entry=>entry.code).join(', ')})`:''}.`;
 });
 function commitAbility(form:Form,value:Limit){
@@ -268,24 +281,18 @@ function faderText(form:Form){
  if(form.family==='unlevelled')return t('on');
  const maximum=faderStops(form)[value-1]!;return `${t('maximum')}: ${stopText(form,maximum)}`;
 }
-function faderReadout(form:Form){
- if(!form.available)return '—';
- const value=faderValue(form);if(value===0)return t('off');
- if(form.family==='unlevelled')return t('on');
- return stopText(form,faderStops(form)[value-1]!);
-}
 function spinGroup(form:Form){
  const prefix=form.id.replace(/(CoSp|USp|SSp|CSp|LSp)$/,'');
  return (prefix.includes('F')?2:0)+(prefix.includes('C')?1:0);
 }
 function formGroups(group:string){
  const forms=repertoire.value?.forms??[];
- if(group==='spin')return panelLabels.value.spins.map((title,index)=>({
+ if(group==='spin')return [...panelLabels.value.spins.map((title,index)=>({
   title,forms:forms.filter(f=>f.family==='spin'&&spinGroup(f)===index)
- }));
+ })),{title:'',forms:forms.filter(f=>f.id==='ChSp')}];
  return [{title:'',forms:forms.filter(f=>group==='jump'
   ?f.family==='jump'||f.id==='W'
-  :f.family==='step'||(f.family==='unlevelled'&&f.id!=='W'))}];
+  :f.family==='step'||(f.family==='unlevelled'&&f.id!=='W'&&f.id!=='ChSp'))}];
 }
 const activeGroup=ref<(typeof groups)[number][0]>('jump');
 const mixerText=computed(()=>({
@@ -381,12 +388,14 @@ function moveHistory(redo:boolean){
  if(w)applyWorkspace(w);
 }
 function saveVersion(){
- if(library.value?.saveCurrent())notify(ui.value.saved);
+ if(library.value?.saveCurrent(draftName.value.trim())){draftName.value='';notify(ui.value.saved);}
  else void showPanel('library');
 }
-function saveVariant(next:ProgramEntry[]){
+function saveVariant(next:ProgramEntry[],position:number){
  const w=currentWorkspace.value;
- if(w&&library.value?.saveVariant({...w,entries:next,complete:true}))notify(ui.value.variant);
+ const label=position?stageText.value.variant+' '+position:stageText.value.soloName;
+ const name=[draftName.value.trim()||library.value?.activeName,label].filter(Boolean).join(' · ');
+ if(w&&library.value?.saveVariant({...w,entries:next,complete:true},name))notify(label+' · '+ui.value.variant);
  else void showPanel('library');
 }
 async function validateWorkspace(saved:Workspace){
@@ -406,7 +415,7 @@ async function openLibraryProgram(w:Workspace,id:string){
   await validateWorkspace(w);
   if(!library.value?.activate(id))return;
   ready.value=false;
-  session.value++;
+  session.value++;draftName.value='';
   timeline.reset();
   applyWorkspace(w);
   await nextTick();
@@ -445,13 +454,13 @@ watch([selected,limits],refresh,{deep:true});watch(locale,value=>{document.docum
 <template>
  <div class="app-frame" :data-panel="activePanel" :class="{'menu-open':more}">
  <header class="navbar">
-  <strong>Skating Program Lab</strong>
-  <label>{{t('category')}} · 2026/27
+  <strong><span>Skating Program Lab</span></strong>
+  <label><span>{{t('category')}} · 2026/27</span>
    <select v-model="selected" :disabled="loadingWorkspace" :aria-label="t('category')">
     <option v-for="p in profiles" :key="p.context.profile" :value="p.context.profile">{{profileName(p)}}</option>
    </select>
   </label>
-  <label>{{t('language')}} <select v-model="locale" aria-label="Language"><option value="de">Deutsch</option><option value="en">English</option><option value="ru">Русский</option></select></label>
+  <label><span>{{t('language')}}</span> <select v-model="locale" aria-label="Language"><option value="de">Deutsch</option><option value="en">English</option><option value="ru">Русский</option></select></label>
  </header>
  <div v-if="more" class="menu-shade" @click="more=false"></div>
  <nav class="panel-navigation" :aria-label="panelLabels.navigation">
@@ -463,29 +472,33 @@ watch([selected,limits],refresh,{deep:true});watch(locale,value=>{document.docum
   <button v-if="narrow" id="panel-more" data-testid="panel-more" :aria-expanded="more" @click="more=!more">{{ui.more}}</button>
  </nav>
  <main>
- <div class="workbar" v-if="activePanel!=='training'">
-  <div class="work-title"><small>{{ui.current}}</small><strong>{{programName}}</strong></div>
+ <div class="workbar" v-if="(activePanel==='program' && (entries.length || library?.activeName || canUndo || canRedo)) || activePanel==='ability'">
+  <div v-if="activePanel==='program'" class="work-title">
+    <input v-model="draftName" maxlength="100" :aria-label="stageText.name" :placeholder="library?.activeName||stageText.name" @keydown.enter.prevent="saveVersion">
+   </div>
   <div class="work-actions">
-   <button data-testid="undo" aria-keyshortcuts="Control+z Meta+z" :aria-label="ui.undo" :title="historyHint(false)" :disabled="!canUndo||loadingWorkspace" @click="moveHistory(false)">↶</button>
+   <button v-if="activePanel==='ability' && abilityUndo && !abilityUndo.removed.length" data-testid="undo-ability" :aria-label="abilityLabels.undo" :title="abilityLabels.undo" @click="undoAbility">↶</button>
+   <button v-show="activePanel!=='ability'||!abilityUndo||abilityUndo.removed.length" data-testid="undo" aria-keyshortcuts="Control+z Meta+z" :aria-label="ui.undo" :title="historyHint(false)" :disabled="!canUndo||loadingWorkspace" @click="moveHistory(false)">↶</button>
    <button data-testid="redo" aria-keyshortcuts="Control+y Meta+Shift+z" :aria-label="ui.redo" :title="historyHint(true)" :disabled="!canRedo||loadingWorkspace" @click="moveHistory(true)">↷</button>
-   <button v-if="activePanel!=='library'" data-testid="save-version" :disabled="!ready||loadingWorkspace" @click="saveVersion">{{ui.save}}</button>
+   <button v-if="activePanel==='program'" :aria-label="ui.save" data-testid="save-version" :disabled="!ready||loadingWorkspace" @click="saveVersion">{{narrow?naming.save:ui.save}}</button>
   </div>
  </div>
  <p v-if="toast" class="app-toast" role="status">{{toast}}</p>
  <p v-if="failure" role="alert">{{t('failure')}} <button @click="profiles.length?refresh():initialize()">{{t('retry')}}</button></p>
  <p v-if="loadingError" role="alert">{{ui.error}}</p>
- <p v-if="storageState" v-show="storageState!=='saved'||hasPlan" data-testid="workspace-storage" :class="{'storage-saved':storageState==='saved'}" :role="storageState==='saved'?'status':'alert'">{{workspaceText[locale][storageState]}} <template v-if="storageState!=='saved'"><button @click="retryWorkspace">{{workspaceText[locale].retry}}</button> <button @click="replaceWorkspace">{{workspaceText[locale].replace}}</button></template></p>
- <div v-if="exclusionFeedback" class="exclusion-feedback"><p id="exclusion-feedback" tabindex="-1" data-testid="exclusion-feedback" role="status">{{exclusionFeedback}}</p><button v-if="exclusionUndo" data-testid="undo-exclusion" @click="undoExclusion">{{exclusionLabels.undo}}</button></div>
- <div v-if="abilityFeedback" class="ability-feedback"><p id="ability-feedback" tabindex="-1" data-testid="ability-feedback" role="status">{{abilityFeedback}}</p><button v-if="abilityUndo" data-testid="undo-ability" @click="undoAbility">{{abilityLabels.undo}}</button></div>
+ <p v-if="storageState" v-show="storageState!=='saved'||(hasPlan && (activePanel==='program'||activePanel==='ability'))" data-testid="workspace-storage" :class="{'storage-saved':storageState==='saved'}" :role="storageState==='saved'?'status':'alert'">{{workspaceText[locale][storageState]}} <template v-if="storageState!=='saved'"><button @click="retryWorkspace">{{workspaceText[locale].retry}}</button> <button @click="replaceWorkspace">{{workspaceText[locale].replace}}</button></template></p>
+ <div v-if="exclusionFeedback" v-show="activePanel==='exclusions'||activePanel==='suggestions'||activePanel==='program'" class="exclusion-feedback"><p id="exclusion-feedback" tabindex="-1" data-testid="exclusion-feedback" role="status">{{exclusionFeedback}}</p><button v-if="exclusionUndo" data-testid="undo-exclusion" @click="undoExclusion">{{exclusionLabels.undo}}</button></div>
+ <div v-if="abilityFeedback" v-show="(activePanel==='ability'||activePanel==='program') && (abilityUndo?.removed.length || abilityNotice==='undone')" :class="['ability-feedback',{quiet:!abilityUndo?.removed.length}]"><p id="ability-feedback" tabindex="-1" data-testid="ability-feedback" role="status">{{abilityFeedback}}</p><button v-if="abilityUndo?.removed.length" data-testid="undo-ability" @click="undoAbility">{{abilityLabels.undo}}</button></div>
 
  <div class="workspace" :aria-busy="loadingWorkspace">
   <section id="area-library" class="planning-panel" tabindex="-1" v-show="activePanel==='library'">
    <fieldset class="editor-guard" :disabled="loadingWorkspace">
-    <ProgramLibrary :profiles="profiles" :category-label="profileName" ref="library" :locale="locale" :workspace="ready?currentWorkspace:undefined" @open="openLibraryProgram"/>
+    <ProgramLibrary :draft-name="draftName" @name="draftName=$event" :profiles="profiles" :category-label="profileName" ref="library" :locale="locale" :workspace="ready?currentWorkspace:undefined" @open="openLibraryProgram"/>
    </fieldset>
   </section>
   <section id="area-program" class="planning-panel" tabindex="-1" v-show="activePanel==='program'" :aria-label="panelLabels.program">
-   <h1 id="program">{{entries.length?panelLabels.program:ui.start}}</h1>
+   <div class="page-heading"><h1 id="program">{{entries.length?panelLabels.program:ui.start}}</h1>
+   <button v-if="entries.length" data-testid="open-training" class="text-action" @click="showPanel('training')">{{stageText.print}} ↗</button></div>
    <div :class="{'plan-start':!entries.length}">
     <div>
      <template v-if="!entries.length"><h2>{{ui.direct}}</h2><p>{{pathLabels.guide}}</p></template>
@@ -515,11 +528,11 @@ watch([selected,limits],refresh,{deep:true});watch(locale,value=>{document.docum
     <div class="batch-actions" v-if="canBatch&&!failure">
      <button :disabled="pending||!availableForms.some(form=>!faderValue(form))" @click="changeGroup(true)">{{mixerText.on}}</button>
      <button :disabled="pending||!availableForms.some(form=>faderValue(form))" @click="changeGroup(false)">{{mixerText.off}}</button>
-     <button v-if="groupUndo" @click="undoGroup">{{abilityLabels.undo}}</button>
+     <button v-show="groupUndo" :title="abilityLabels.undo" :aria-label="abilityLabels.undo" @click="undoGroup">{{abilityLabels.undo}}</button>
     </div>
     <p v-else-if="entries.length">{{mixerText.warning}}</p>
     <section v-for="[group,title] in groups" :key="group" v-show="activeGroup===group" :class="['group',group]" :aria-label="t(title)">
-     <div v-for="part in formGroups(group)" :key="part.title" class="form-group">
+     <div v-for="part in formGroups(group)" :key="part.title" :class="part.title?'form-group':'plain-group'">
       <h3 v-if="part.title">{{part.title}}</h3>
       <div class="channels">
        <div v-for="form in part.forms" :key="form.id" :data-testid="`form-${form.id}`" :data-family="form.family" :class="['channel',{'unavailable':!form.available}]">
@@ -529,9 +542,12 @@ watch([selected,limits],refresh,{deep:true});watch(locale,value=>{document.docum
           :disabled="!form.available||repertoire?.context.profile!==profile?.context.profile"
           @change="commitAbility(form,{enabled:($event.target as HTMLInputElement).checked})"
           @keydown.home.prevent="commitAbility(form,{enabled:false})" @keydown.end.prevent="commitAbility(form,{enabled:true})">
-        <template v-else>
- <input :id="`fader-${form.id}`" class="fader" type="range" min="0" :max="Math.max(1,faderStops(form).length)" step="1" :value="faderValue(form)" :disabled="!form.available||repertoire?.context.profile!==profile?.context.profile" :aria-label="formName(locale,form.id)" :aria-valuetext="faderText(form)" :data-testid="`fader-${form.id}`" @input="previewFader(form,$event)" @change="fader(form,$event)" @keydown="faderKey(form,$event)"><span class="fader-readout" :title="faderText(form)">{{faderReadout(form)}}</span>
-        </template>
+        <div v-else class="scale" :class="{wide:faderStops(form).length>3}" :style="{'--places':faderStops(form).length+1}">
+          <div class="scale-marks" aria-hidden="true" v-if="form.available">
+           <span v-for="(mark,i) in [t('off'),...faderStops(form).map(n=>form.family==='jump' ? n+'×' : n===0?'B':String(n))]" :key="mark" :class="{chosen:faderValue(form)===i}">{{mark}}</span>
+          </div>
+ <input :id="`fader-${form.id}`" class="fader" type="range" min="0" :max="Math.max(1,faderStops(form).length)" step="1" :value="faderValue(form)" :disabled="!form.available||repertoire?.context.profile!==profile?.context.profile" :aria-label="formName(locale,form.id)" :aria-valuetext="faderText(form)" :data-testid="`fader-${form.id}`" @input="previewFader(form,$event)" @change="fader(form,$event)" @keydown="faderKey(form,$event)" :title="faderText(form)">
+        </div>
         <small v-if="!form.available">{{t('unavailable')}}</small>
        </div>
       </div>
@@ -541,23 +557,25 @@ watch([selected,limits],refresh,{deep:true});watch(locale,value=>{document.docum
    <p class="status" role="status">{{pending?t('loading'):`${repertoire?.elements.length??0} ${t('permitted')}`}}</p>
   </details>
 
-   <div class="ability-submit"><button class="main-action" data-testid="discover-programs" :disabled="loadingWorkspace||pending||!profile||search?.busy" @click="calculate">{{panelLabels.calculate}}</button></div>
+   <div class="ability-submit">
+    <label v-if="search" class="solo-opt"><input type="checkbox" data-testid="ability-solo" v-model="search.noConnections">{{stageText.solo}}</label><button class="main-action" data-testid="discover-programs" :disabled="loadingWorkspace||pending||!profile||search?.busy" @click="calculate">{{search?.noConnections?stageText.assistedSolo:panelLabels.calculate}}</button></div>
   </section>
   <section id="area-suggestions" class="planning-panel" tabindex="-1" v-show="activePanel==='suggestions'" :aria-label="panelLabels.suggestions">
-   <h1 id="suggestions">{{search?.comparisonOpen?ui.compare:panelLabels.suggestions}}</h1>
-   <div class="search-context" v-if="!search?.comparisonOpen">
+   <div class="page-heading"><h1 id="suggestions">{{search?.comparisonOpen?ui.compare:panelLabels.suggestions}}</h1>
+   <button v-if="search?.hasResults && !search.comparisonOpen" class="text-action" @click="showPanel('ability')">{{ui.ability}} ↗</button></div>
+   <div class="search-context" v-if="!search?.comparisonOpen && !search?.hasResults">
     <span>{{abilitySummary}}</span>
     <button data-testid="adjust-search" @click="showPanel('ability')">{{ui.adjust}}</button>
     <span v-if="entries.length">{{keepSummary}}</span>
    </div>
-   <PlanningSearch :key="session" @variant="saveVariant" :current-bv="editor?.assessment?.totalHundredths" @comparison="comparisonChanged" ref="search" :context="loadingWorkspace?undefined:profile?.context" :limits="limits" :entries="entries" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @adopt="adoptProgram" @exclude="excludeConnection" />
+   <PlanningSearch :key="session" :repertoire="repertoire" @variant="saveVariant" :current-bv="editor?.assessment?.totalHundredths" @comparison="comparisonChanged" ref="search" :context="loadingWorkspace?undefined:profile?.context" :limits="limits" :entries="entries" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @adopt="adoptProgram" @exclude="excludeConnection" />
   </section>
   <section id="area-exclusions" class="planning-panel" tabindex="-1" v-show="activePanel==='exclusions'" :aria-label="panelLabels.exclusions">
    <h1>{{panelLabels.exclusions}}</h1>
    <fieldset :disabled="loadingWorkspace" class="editor-guard"><ConnectionBuilder purpose="exclude" :context="profile?.context" :limits="limits" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @change="changeExclusions" /></fieldset>
   </section>
   <section id="area-training" class="planning-panel" tabindex="-1" v-show="activePanel==='training'">
-   <TrainingSheet v-if="profile&&entries.length" :name="programName" :category="profileName(profile)" :locale="locale" :entries="entries" :assessment="editor?.assessment"/>
+   <TrainingSheet v-if="profile&&entries.length" :name="programName" :category="profileName(profile)" :locale="locale" :entries="entries" :assessment="editor?.checkedPlan"/>
    <template v-else><h1>{{ui.training}}</h1><p>{{ui.emptyTraining}}</p><button @click="showPanel('program')">{{ui.program}}</button></template>
   </section>
   <section id="area-sources" class="planning-panel" tabindex="-1" v-show="activePanel==='sources'">
@@ -576,7 +594,7 @@ watch([selected,limits],refresh,{deep:true});watch(locale,value=>{document.docum
 .batch-actions button{border:0;text-decoration:underline;text-underline-offset:3px;padding-inline:8px}
 #mixer-controls .group{padding:0;border:0}
 #mixer-controls .channels{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 24px}
-#mixer-controls .channel{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:0;min-height:48px}
+#mixer-controls .channel{align-items:center;padding:0}
 #mixer-controls .form-name{display:flex;align-items:center;flex-wrap:wrap;min-height:44px;cursor:pointer}
 #mixer-controls .toggle{width:44px;height:44px;margin:0;cursor:pointer;appearance:none;display:grid;place-items:center}
 .toggle::before,.toggle::after{content:'';grid-area:1/1}

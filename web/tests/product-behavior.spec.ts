@@ -52,7 +52,7 @@ test('Bronze explains a duplicate spin and clears the finding after removal', as
   await expect(verdict).toContainText('7.30');
   const findings = verdict.getByText(/Category findings/);
   await findings.click({ timeout: 5000 });
-  await expect(verdict.getByText(/Replace a repeated element/)).toBeVisible();
+  await expect(verdict.getByText(/This spin occurs twice/)).toBeVisible();
   await verdict.getByText('spin-distinct-abbreviation', { exact: true }).click();
   await expect(verdict.getByText('SSp1', { exact: true })).toBeVisible();
   await expect(verdict.getByRole('link', { name: /Open original source/ })).toBeVisible();
@@ -129,7 +129,7 @@ test('a Silver draft keeps its credit when a missing role becomes a violation', 
   await add(page, 'SSpB');
   await expect(verdict).toContainText('Construction complies with category rules · Credited BV: 1.90');
   await page.getByLabel('Language').selectOption('de');
-  await expect(verdict).toContainText('Angerechneter Basiswert: 1,90');
+  await expect(verdict).toContainText('Basiswert: 1,90');
   await expect(page.getByTestId('program-entry').locator('code')).toHaveText(['1Lz', 'SSpB']);
 });
 

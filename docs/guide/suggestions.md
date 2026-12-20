@@ -11,7 +11,7 @@ It does not indicate difficulty, execution quality or a preference between progr
 1. Select the category. Check the summary in **Ability**.
 2. To keep specific elements, add them in **My program**. Select **Edit**. Check **Keep for suggestions** for each occurrence to keep.
 3. To let the search choose all elements, clear all the **Keep for suggestions** boxes or start with an empty program.
-4. In **Suggestions**, select **Find highest base value**. For outdated results, select **Update suggestions**.
+4. In **Suggestions**, select **Find highest base value**. To repeat a completed search, select **Search again**. For outdated results, select **Update suggestions**.
 
 **Ability** and a program with entries also give direct access to the same search.
 Each path uses your limits, rotation preference, exclusions and required elements.
@@ -57,11 +57,34 @@ Wait for confirmation. A request message means that the service has yet to confi
 The calculation has no fixed end time or limit on the total number of programs.
 The browser keeps all received programs in memory. If the list grows too large, pause or cancel collection.
 
+## Plan with solo jumps
+
+1. In **Ability**, set the jump and spin limits. For example, select Adult Silver and disable the Axel.
+2. Select **Solo jumps only**. You can also use this control in the results.
+3. Select **Find a program with solo jumps**.
+4. Check the program and the credited value before you save or use it.
+
+The calculation first finds the maximum with the current limits.
+The list shows results at this maximum that have no jump combination or jump sequence.
+If none are available, the app can show a separate [checked alternative](images/solo.png).
+It keeps one listed jump from each optional connection of the first confirmed program.
+It tries the parts with higher table values first. It keeps all other entries.
+The service must confirm the complete program and find no personal conflict.
+This alternative has its own BV. It can have a lower value. It has no proof of a maximum.
+
+If a required connection prevents this change, clear **Keep for suggestions** on that row.
+Clear other code filters to see the alternative. If this procedure fails, other programs can still exist.
+The solo preference stays active for a new calculation in the same open program.
+A program switch or a reload resets the preference. The saved variant keeps its actual elements.
+
+[Silver settings](images/solo-config.png) · [Program after use](images/solo-used.png)
+
 ## Compare the alternatives
 
 Read the maximum BV above the list. All confirmed programs have this BV.
-Each row shows the program number, connection type, jump count and number of connections.
-The codes show differences on this page. Expand the row for the full program.
+Each row shows the program number, jump layout and codes of other elements that differ on this page.
+Expand the row to see the full program, jump count and number of connections.
+The maximum applies to the full search. The difference in BV refers to the current program.
 The expanded row shows the order, credited values and actions.
 An underline marks the codes that differ. **Retained** identifies a required occurrence.
 **Added** identifies a choice that the calculation made.
@@ -71,15 +94,15 @@ Use **Filter by code** to find a code or part of a code.
 Separate alternatives with commas. A program can match any one of these codes.
 For example, `1Lo` also finds connections with this jump.
 The filter checks all received programs. It keeps program numbers and the selection.
-Clear the field to see all programs. A new accepted calculation clears the filter.
+Clear the field to see all programs. A new accepted calculation clears the code filter.
 
 Expand [**Filters**](images/filters.png) for more criteria.
-Choose **No connections** for solo jumps only.
+Use **Solo jumps only** beside the code filter for [a plan without connections](#plan-with-solo-jumps).
 Under **Avoid jump**, enter a jump type or code. For example, `Lz, 1A` excludes all Lutz jumps and the single Axel.
 Use **Spin code** for an exact code, for example `CCSp1`.
 **Closest to my program** sorts the results by the number of additions and removals.
 This count includes duplicates and ignores order. It does not measure difficulty.
-These filters apply to received programs. They do not change the search.
+These filters apply to received programs. They do not change the maximum.
 Use **Reset filters** to restore the full list and its original order.
 
 [Code filter](images/overview.png) · [Suggestions](images/results.png) · [Phone selection](images/phone-results.png)
@@ -87,7 +110,7 @@ Use **Reset filters** to restore the full list and its original order.
 1. Select the boxes beside at least two program numbers.
 2. To select more programs, use **Next programs**, **Previous programs** or the **Page** field.
 3. With a filter or more than 20 results, select **×** beside a selected number to remove it.
-4. Select **Open comparison**.
+4. Select **Open comparison**. This action stays in view as you scroll through the list.
 5. Compare the current program and its BV with the maximum. **Change in BV** requires a current assessment and maximum.
 6. Read **Differences**. Expand a program to see its [full contents](images/detail.png).
 7. Expand **Required** or **Shared by all selected programs** for the applicable codes.
@@ -131,7 +154,7 @@ Language changes, changes to interchangeable entries, reordering and the program
 ## Use a program and undo the change
 
 To keep a proposal without changing the open program, expand it and select **Save as variant**.
-Open [**Library**](program-library.md#make-a-copy) to see the copy.
+The saved name includes the suggestion number or the solo jump label. Open [**Library**](program-library.md#make-a-copy) to see the copy.
 
 Expand **Adoption and exclusions** for the effects of these actions.
 Check **Replaces** for the codes of interchangeable entries.

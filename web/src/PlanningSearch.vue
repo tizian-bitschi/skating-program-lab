@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import {computed,nextTick,onBeforeUnmount,onMounted,ref,watch} from 'vue';
+import SoloAlternative from './SoloAlternative.vue';
 import ResultList from './ResultList.vue';
 import ProgramElements, {type ResultEntry,type ResultAssessment} from './ProgramElements.vue';
 import {connectionText} from './connection-text';
-import {type Context,type Limits,type ProgramEntry} from './api';
+import {type Context,type Repertoire,type Limits,type ProgramEntry} from './api';
 import {type Locale} from './i18n';
-const props=defineProps<{currentBv?:number|null;context?:Context;limits:Limits;entries:ProgramEntry[];locale:Locale;excludedConnections:string[];allowMixedDirections:boolean}>();
-const emit=defineEmits<{adopt:[entries:ProgramEntry[],position:number];variant:[entries:ProgramEntry[]];exclude:[key:string];comparison:[open:boolean]}>();
+const props=defineProps<{currentBv?:number|null;repertoire?:Repertoire;context?:Context;limits:Limits;entries:ProgramEntry[];locale:Locale;excludedConnections:string[];allowMixedDirections:boolean}>();
+const emit=defineEmits<{adopt:[entries:ProgramEntry[],position:number];variant:[entries:ProgramEntry[],position:number];exclude:[key:string];comparison:[open:boolean]}>();
 const copy={
  en:{service_unavailable:'The service is unavailable. Your confirmed programs remain available. Start a new calculation when the service returns.',control_invalid:'This action is unavailable for the current calculation state.',pause:'Pause collection',continue:'Continue collection',paused:'Collection paused. Confirmed programs remain available.',pauseRequested:'Pause requested…',continueRequested:'Continue requested…',unknown:'Total unknown until collection finishes.',compare:'Compare',comparison:'Selected programs',calculate:'Find highest base value',cancel:'Cancel calculation',retry:'Retry connection',proving:'Proving the maximum…',collecting:'Maximum proved. Collecting alternatives…',completed:'All highest-value variants found.',cancelled:'Calculation cancelled.',infeasible:'No compliant program exists for these constraints.',failed:'Calculation failed.',maximum:'Proved maximum BV',adopt:'Use this program',retained:'Retained',added:'Added',stale:'These results refer to earlier constraints. Calculate again to use a current program.',count:'Confirmed programs',requested:'Cancellation requested…',connection:'Connection interrupted. The current search identity is retained.',request_invalid:'Check the retained elements and planning restrictions.',unsupported_search:'This planning context does not support calculation.',internal_failure:'The program could not be verified. Start a new calculation.',search_capacity:'The service is busy. This calculation has not started.',session_unavailable:'This session is unavailable. Start a new calculation.',newCalculation:'Start a new calculation'},
  de:{service_unavailable:'Der Dienst ist nicht verfügbar. Programme bleiben erhalten. Nach der Wiederherstellung eine neue Berechnung starten.',control_invalid:'Diese Aktion ist im aktuellen Berechnungszustand nicht verfügbar.',pause:'Sammlung pausieren',continue:'Sammlung fortsetzen',paused:'Sammlung pausiert. Bestätigte Programme bleiben verfügbar.',pauseRequested:'Pause angefordert…',continueRequested:'Fortsetzung angefordert…',unknown:'Gesamtzahl noch offen.',compare:'Vergleichen',comparison:'Ausgewählte Programme',calculate:'Höchsten Basiswert suchen',cancel:'Berechnung abbrechen',retry:'Verbindung erneut versuchen',proving:'Suche nach dem höchsten Basiswert…',collecting:'Höchster Basiswert gefunden. Suche nach weiteren Varianten…',completed:'Alle Varianten mit höchstem Basiswert gefunden.',cancelled:'Berechnung abgebrochen.',infeasible:'Für diese Vorgaben existiert kein regelkonformes Programm.',failed:'Berechnung fehlgeschlagen.',maximum:'Höchster Basiswert',adopt:'Dieses Programm übernehmen',retained:'Beibehalten',added:'Ergänzt',stale:'Vorgaben geändert. Aktualisiere die Vorschläge vor der Übernahme.',count:'Bestätigte Programme',requested:'Abbruch angefordert…',connection:'Verbindung unterbrochen. Die Identität der laufenden Suche bleibt erhalten.',request_invalid:'Beibehaltene Elemente und persönliche Vorgaben prüfen.',unsupported_search:'Dieser Planungskontext unterstützt keine Berechnung.',internal_failure:'Das Programm ließ sich nicht verifizieren. Neue Berechnung starten.',search_capacity:'Der Dienst ist ausgelastet. Diese Berechnung wurde nicht gestartet.',session_unavailable:'Diese Sitzung ist nicht verfügbar. Neue Berechnung starten.',newCalculation:'Neue Berechnung starten'},
@@ -44,8 +45,8 @@ function resetFilters(){codeFilter.value='';avoid.value='';spin.value='';nearest
 
 const view=computed(()=>({
  en:{filters:'Filters',solo:'No connections',spin:'Spin code',avoid:'Avoid jump',nearest:'Closest to my program',reset:'Reset filters',none:'No matching programs.',current:'My program',common:'Shared by all selected programs',retained:'Required',delta:'Change in BV',saved:'Save as variant',keep:'Same as my program',order:'Numbered in order of arrival. All have the same BV.'},
- de:{filters:'Filter',solo:'Ohne Verbindungen',spin:'Pirouettencode',avoid:'Sprung vermeiden',nearest:'Meiner Kür am ähnlichsten',reset:'Filter zurücksetzen',none:'Keine passende Kür.',current:'Meine Kür',common:'In allen ausgewählten Küren',retained:'Festgelegt',delta:'BV-Differenz',saved:'Als Variante speichern',keep:'Wie in meiner Kür',order:'Nummern zeigen die Reihenfolge der Ergebnisse. Der Basiswert ist gleich.'},
- ru:{filters:'Фильтры',solo:'Без соединений',spin:'Код вращения',avoid:'Исключить прыжок',nearest:'Ближе к моей программе',reset:'Сбросить фильтры',none:'Нет подходящих программ.',current:'Моя программа',common:'Во всех выбранных программах',retained:'Обязательные',delta:'Разница в стоимости',saved:'Сохранить как вариант',keep:'Как в моей программе',order:'Номера отражают порядок получения. Базовая стоимость одинакова.'}
+ de:{filters:'Filter',solo:'Nur Solosprünge',spin:'Pirouettencode',avoid:'Sprung vermeiden',nearest:'Meiner Kür am ähnlichsten',reset:'Filter zurücksetzen',none:'Keine passende Kür.',current:'Meine Kür',common:'In allen ausgewählten Küren',retained:'Festgelegt',delta:'BV-Differenz',saved:'Als Variante speichern',keep:'Wie in meiner Kür',order:'Nummern zeigen die Reihenfolge der Ergebnisse. Der Basiswert ist gleich.'},
+ ru:{filters:'Фильтры',solo:'Только отдельные прыжки',spin:'Код вращения',avoid:'Исключить прыжок',nearest:'Ближе к моей программе',reset:'Сбросить фильтры',none:'Нет подходящих программ.',current:'Моя программа',common:'Во всех выбранных программах',retained:'Обязательные',delta:'Разница в стоимости',saved:'Сохранить как вариант',keep:'Как в моей программе',order:'Номера отражают порядок получения. Базовая стоимость одинакова.'}
 }[props.locale]));
 
 // Count each matching whole element at most once, even for repeated entries.
@@ -140,12 +141,12 @@ async function poll(own:number){if(!identity||own!==generation)return;stopPollin
  connection.value=false;problem.value='';update.value=next;cursor=next.cursor;const known=new Set(results.value.map(r=>r.id));for(const r of next.results)if(!known.has(r.id)){results.value.push(r);known.add(r.id);}busy.value=next.status==='running'||next.status==='paused';cancelRequested.value=next.controlRequested==='cancel';if(next.failure)problem.value=next.failure.code;
  if(busy.value||cursor<next.confirmedCount)timer=setTimeout(()=>poll(own),cursor<next.confirmedCount?0:1000);
  }catch(error){if(own===generation&&sequence===pollSequence)failed(error);}}
-async function submit(){if(!creation)return;const current=creation;busy.value=true;connection.value=false;problem.value='';try{const owner=await request<Identity>('/api/v1/searches','POST',current.body);if(current.generation!==generation){void release(owner);return;}if(creation!==current)return;identity=owner;creation=undefined;results.value=[];selected.value=[];resetFilters();comparisonOpen.value=false;update.value=undefined;stale.value=false;cursor=0;void poll(generation);}catch(error){if(current.generation===generation){busy.value=false;failed(error);}}}
+async function submit(){if(!creation)return;const current=creation;busy.value=true;connection.value=false;problem.value='';try{const owner=await request<Identity>('/api/v1/searches','POST',current.body);if(current.generation!==generation){void release(owner);return;}if(creation!==current)return;identity=owner;creation=undefined;results.value=[];selected.value=[];const keepSolo=noConnections.value;resetFilters();noConnections.value=keepSolo;comparisonOpen.value=false;update.value=undefined;stale.value=false;cursor=0;void poll(generation);}catch(error){if(current.generation===generation){busy.value=false;failed(error);}}}
 async function calculate(){if(busy.value)return;invalidate();if(!props.context)return;if(!stale.value)update.value=undefined;const own=generation;const input=JSON.parse(JSON.stringify({context:props.context,personalLimits:props.limits,requiredElements:props.entries.filter(e=>e.retained).map(({id,elementKey})=>({id,elementKey})),allowMixedDirections:props.allowMixedDirections,excludedConnections:props.excludedConnections}));busy.value=true;problem.value='';try{const namespace=await request<{creationNamespace:string}>('/api/v1/searches/identity');if(own!==generation)return;const bytes=crypto.getRandomValues(new Uint8Array(32));const retryKey=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');creation={generation:own,body:JSON.parse(JSON.stringify({creationKey:`${namespace.creationNamespace}:${retryKey}`,requestId:crypto.randomUUID(),revision:own,...input}))};await submit();}catch(error){if(own===generation){busy.value=false;failed(error);}}}
 async function retry(){if(pendingControl.value)await sendControl();else if(creation)await submit();else if(identity)await poll(generation);else await calculate();}
 async function control(action:'pause'|'continue'|'cancel'){if(action!=='cancel'&&(pendingControl.value||update.value?.controlRequested))return;pendingControl.value={action,commandId:crypto.randomUUID()};await sendControl();}
 async function sendControl(){if(!identity||!pendingControl.value)return;stopPolling();const own=generation,owner=identity,command=pendingControl.value;try{await request(`/api/v1/searches/${owner.id}/${command.action}`,'POST',{commandId:command.commandId},owner);if(own===generation&&pendingControl.value===command){pendingControl.value=undefined;void poll(own);}}catch(error){if(own===generation&&pendingControl.value===command)failed(error);}}
-function adopt(result:Result,save=false){if(stale.value)return;const projection=result.entries.map(e=>({id:e.requiredId??crypto.randomUUID(),elementKey:e.elementKey,code:e.code,retained:e.requiredId!==null}));if(save)emit('variant',projection);else emit('adopt',projection,results.value.indexOf(result)+1);}
+function adopt(result:Result,save=false){if(stale.value)return;const projection=result.entries.map(e=>({id:e.requiredId??crypto.randomUUID(),elementKey:e.elementKey,code:e.code,retained:e.requiredId!==null}));if(save)emit('variant',projection,results.value.indexOf(result)+1);else emit('adopt',projection,results.value.indexOf(result)+1);}
 const stateMessage=computed(()=>{if(problem.value==='session_unavailable')return labels.value.session_unavailable;const s=update.value;if(!s||stale.value&&busy.value)return busy.value?labels.value.proving:'';if(s.status==='running')return labels.value[s.phase==='collecting'?'collecting':'proving'];return labels.value[s.status];});
 const errorMessage=computed(()=>{const code=problem.value;if(['invalid_command','invalid_transition','command_conflict'].includes(code))return labels.value.control_invalid;if(['invalid_cursor','creation_conflict','invalid_entry_id','malformed_json'].includes(code))return labels.value.request_invalid;return labels.value[code as keyof typeof copy.en]??(connection.value?labels.value.connection:labels.value.service_unavailable);});
 function pagehide(){const owner=identity;generation++;stopPolling();identity=undefined;creation=undefined;pendingControl.value=undefined;busy.value=false;connection.value=false;if(owner){problem.value='session_unavailable';void fetch(`/api/v1/searches/${owner.id}`,{method:'DELETE',headers:{Authorization:`Bearer ${owner.accessToken}`},keepalive:true}).catch(()=>{});}}
@@ -162,38 +163,38 @@ const workspaceBoundary=computed(()=>({
  de:'Nach dem Neuladen die Suche neu starten.',
  ru:'После перезагрузки повторите поиск.'
 }[props.locale]));
+const actionText=computed(()=>({
+ de:{again:'Neu suchen',compare:'Zum Vergleich markieren',solo:'Nur Solosprünge',bv:'Höchster Basiswert'},
+ en:{again:'Search again',compare:'Select to compare',solo:'Solo jumps only',bv:'Highest BV'},
+ ru:{again:'Искать снова',compare:'Выберите для сравнения',solo:'Только отдельные прыжки',bv:'Максимум'}
+}[props.locale]));
+const showSolo=computed(()=>noConnections.value&&!stale.value&&!comparisonOpen.value&&results.value.length>0&&
+ !matches.value.length&&!query.value.length&&!spinCode.value&&!avoidCode.value.length);
 const hasResults=computed(()=>results.value.length>0);
 const comparedCount=computed(()=>compared.value.length);
-defineExpose({invalidate,calculate,busy,paused,hasResults,comparedCount,comparisonOpen,openComparison,closeComparison});
+defineExpose({invalidate,calculate,busy,paused,hasResults,comparedCount,noConnections,comparisonOpen,openComparison,closeComparison});
 </script>
 <template>
-<div class="planning-search">
+<div class="planning-search" :class="{populated:hasResults,finished:update?.status==='completed',comparing:comparisonOpen,solo:showSolo}">
 
  <div class="search-actions">
- <button ref="calculateButton" :class="{primary:compared.length<2||stale}" data-testid="calculate" :disabled="!context||busy" @click="calculate">{{stale?connectionLabels.update:labels.calculate}}</button>
+ <button v-show="!busy || !identity" ref="calculateButton" :class="{primary:!hasResults||stale}" data-testid="calculate" :disabled="!context||busy" @click="calculate">{{stale?connectionLabels.update:hasResults?actionText.again:labels.calculate}}</button>
  <button v-if="busy&&identity" :disabled="cancelRequested||pendingControl?.action==='cancel'" @click="control('cancel')">{{labels.cancel}}</button>
  <button v-if="update?.phase==='collecting'&&busy&&!stale" data-testid="collection-control" :aria-disabled="!!pendingControl||!!update.controlRequested" @click="control(update.status==='paused'?'continue':'pause')">{{update.status==='paused'?labels.continue:labels.pause}}</button>
  </div>
- <div role="status" aria-live="polite"><p v-if="(busy || (update && !stale)) && !problem">{{stateMessage}}</p><p v-if="update?.controlRequested==='pause'||pendingControl?.action==='pause'">{{labels.pauseRequested}}</p><p v-if="update?.controlRequested==='continue'||pendingControl?.action==='continue'">{{labels.continueRequested}}</p><p v-if="(cancelRequested||pendingControl?.action==='cancel')&&busy">{{labels.requested}}</p><p v-if="update?.maximumBaseHundredths!=null" data-testid="search-maximum">{{labels.maximum}}<span v-if="stale"> · {{connectionLabels.outdated}}</span>: <strong>{{number(update.maximumBaseHundredths)}}</strong></p><p v-if="update && update.confirmedCount">{{labels.count}}: {{update.confirmedCount}}<span v-if="update.status!=='completed'"> · {{labels.unknown}}</span></p></div>
- <p v-if="busy && !stale && results.length && !connection && !problem" data-testid="available-now">{{availableNow}}</p>
+ <div class="search-status" role="status" aria-live="polite"><p :class="{'visually-hidden':update?.status==='completed'&&!busy}" v-if="(busy || (update && !stale)) && !problem">{{stateMessage}}</p><p v-if="update?.controlRequested==='pause'||pendingControl?.action==='pause'">{{labels.pauseRequested}}</p><p v-if="update?.controlRequested==='continue'||pendingControl?.action==='continue'">{{labels.continueRequested}}</p><p v-if="(cancelRequested||pendingControl?.action==='cancel')&&busy">{{labels.requested}}</p><p v-if="update?.maximumBaseHundredths!=null && !showSolo" data-testid="search-maximum">{{actionText.bv}}<span v-if="stale"> · {{connectionLabels.outdated}}</span>: <strong>{{number(update.maximumBaseHundredths)}}</strong>
+ <span v-if="difference && entries.length && !comparisonOpen" class="gain">{{difference}} BV</span></p><p v-if="update && update.confirmedCount && !showSolo" class="confirmed" :class="{'visually-hidden':results.length>20 && update.status==='completed'}">{{labels.count}}: {{update.confirmedCount}}<span v-if="update.status!=='completed'"> · {{labels.unknown}}</span></p></div>
+ <p v-if="!showSolo && busy && !stale && results.length && !connection && !problem" data-testid="available-now">{{availableNow}}</p>
  <p v-if="connection||problem" role="alert">{{errorMessage}} <button v-if="connection" @click="retry">{{labels.retry}}</button></p>
  <ul v-if="update?.failure?.entryIds?.length"><li v-for="id in update.failure.entryIds" :key="id">{{labels.retained}}: {{entries.find(e=>e.id===id)?.code??id}}</li></ul>
  <p v-if="stale" data-testid="search-stale" role="status">{{labels.stale}}</p>
  <p v-if="reloaded && !update && !busy && !problem" data-testid="workspace-result-boundary">{{workspaceBoundary}}</p>
 
- <details v-if="results.length" class="search-hints">
-  <summary>{{tools.hints}}</summary>
-  <p>{{view.order}}</p>
-  <p>{{connectionLabels.scope}}</p>
-  <p id="adoption-hint">{{adoptionHint}}</p>
- </details>
  <div v-if="(results.length>20 || filtered) && compared.length && !comparisonOpen" class="selection">
   <button v-for="result in compared" :key="result.id" :aria-label="tools.remove+' '+(results.indexOf(result)+1)" @click="deselect(result.id)">
    {{results.indexOf(result)+1}} ×
   </button>
  </div>
- <p v-if="compared.length===1" class="next-choice">{{nextChoice}}</p>
- <button v-if="compared.length>1" v-show="!comparisonOpen" ref="openButton" :class="{primary:!stale}" data-testid="open-comparison" @click="openComparison();emit('comparison',true)">{{comparisonLabels.open}} ({{compared.length}})</button>
  <section v-if="compared.length>1" v-show="comparisonOpen" :aria-label="labels.comparison" data-testid="program-comparison" :class="{'comparison-open':comparisonOpen}">
  <button ref="backButton" data-testid="close-comparison" @click="closeComparison();emit('comparison',false)">{{comparisonLabels.back}}</button>
  <dl class="reference" data-testid="comparison-reference">
@@ -216,12 +217,13 @@ defineExpose({invalidate,calculate,busy,paused,hasResults,comparedCount,comparis
  </details>
  </section>
  <div v-if="!comparisonOpen && results.length" class="filters">
-  <label class="code-filter">{{filterLabel}}
-   <input type="search" data-testid="result-filter" v-model="codeFilter" placeholder="1Lz, SSp1">
+  <label class="solo-filter"><input type="checkbox" v-model="noConnections" data-testid="filter-no-connections">{{actionText.solo}}</label>
+  <label class="code-filter"><span class="visually-hidden">{{filterLabel}}</span>
+   <input type="search" data-testid="result-filter" v-model="codeFilter"  :placeholder="filterLabel">
   </label>
   <details data-testid="more-filters">
    <summary>{{view.filters}}</summary>
-   <label><input type="checkbox" v-model="noConnections" data-testid="filter-no-connections">{{view.solo}}</label>
+
    <label class="code-filter">{{view.avoid}}
     <input type="search" data-testid="filter-avoid" v-model="avoid" placeholder="Lz, 1A">
    </label>
@@ -231,9 +233,17 @@ defineExpose({invalidate,calculate,busy,paused,hasResults,comparedCount,comparis
    <label><input type="checkbox" v-model="nearest" data-testid="filter-nearest" :disabled="!entries.length">{{view.nearest}}</label>
   </details>
   <template v-if="filtered">
-   <output>{{matches.length ? matches.length+' / '+results.length : view.none}}</output>
+   <output v-if="!showSolo">{{matches.length ? matches.length+' / '+results.length : view.none}}</output>
    <button data-testid="filter-reset" @click="resetFilters">{{view.reset}}</button>
   </template>
+ </div>
+ <SoloAlternative v-if="showSolo && context && repertoire" :source="results[0]!" :repertoire="repertoire"
+  :locale="locale" :limits="limits" :context="context" :exclusions="excludedConnections" :mixed="allowMixedDirections"
+  @use="emit('adopt',$event,0)" @save="emit('variant',$event,0)" />
+ <div class="compare-bar" v-if="!comparisonOpen && results.length>1 && (matches.length||compared.length>1) && !showSolo">
+ <span v-if="!compared.length">{{actionText.compare}}</span>
+ <p v-if="compared.length===1" class="next-choice">{{nextChoice}}</p>
+ <button v-if="compared.length>1" v-show="!comparisonOpen" ref="openButton" :class="{primary:!stale}" data-testid="open-comparison" @click="openComparison();emit('comparison',true)">{{comparisonLabels.open}} ({{compared.length}})</button>
  </div>
  <ResultList :key="filterKey" :split="splitElements" v-show="!comparisonOpen" :results="matches" :locale="locale" v-slot="{result,parts}">
   <label class="compare-toggle">
@@ -243,10 +253,17 @@ defineExpose({invalidate,calculate,busy,paused,hasResults,comparedCount,comparis
    :position="results.indexOf(result)+1" :variable="parts.get(result.id)?.different"
    @variant="adopt(result,true)" @adopt="adopt(result)" @exclude="emit('exclude',$event)" />
  </ResultList>
+ <details v-if="results.length" class="search-hints">
+  <summary>{{tools.hints}}</summary>
+  <p>{{view.order}}</p>
+  <p>{{connectionLabels.scope}}</p>
+  <p id="adoption-hint">{{adoptionHint}}</p>
+ </details>
 </div>
 </template>
 
 <style scoped>
+.gain{background:white;border-radius:6px;padding:2px 6px;font-weight:650;font-size:14px}
 .filters,.filters label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .filters details[open]{flex-basis:100%}
 .filters label{min-height:44px}

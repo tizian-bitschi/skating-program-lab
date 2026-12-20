@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {computed} from 'vue';
-import {type Locale,formName} from './i18n';
+import {type Locale,partLabel} from './i18n';
 import {connectionIdentity,connectionText} from './connection-text';
 export interface ResultEntry {elementKey:string;code:string;requiredId:string|null}
 export interface ResultAssessment {totalHundredths:number;elements:{creditedHundredths:number|null;parts:{form:string;code?:string;family?:string;level:number|null}[]}[]}
@@ -15,10 +15,17 @@ const description=computed(()=>{
  const combination=connected.some(e=>!e.elementKey.endsWith(':true'));
  const index=sequence?(combination?3:2):(combination?1:0);
  return {
-  en:['No connections','Combination','Sequence','Combination and sequence'],
-  de:['Ohne Verbindungen','Kombination','Sequenz','Kombination und Sequenz'],
-  ru:['Без соединений','Каскад','Комбинация','Каскад и комбинация']
+  en:['Solo jumps only','Jump combination','Jump sequence','Jump combination and sequence'],
+  de:['Nur Solosprünge','Sprungkombination','Sprungsequenz','Sprungkombi und Sprungsequenz'],
+  ru:['Отдельные прыжки','Каскад прыжков','Комбинация прыжков','Каскад и комбинация']
  }[props.locale][index];
+});
+// Show the complete jump layout. Different spins and sequences follow the jumps.
+const summaryCodes=computed(()=>{
+ const rows=props.entries.filter((_,i)=>props.variable?.includes(i)||
+  (!props.comparison && props.assessment.elements[i]?.parts.some(part=>part.family==='jump'||part.form==='W')));
+ if(rows.length)return rows.map(row=>row.code);
+ return props.comparison?[props.same]:props.entries.map(row=>row.code);
 });
 const counts=computed(()=>{
  const rows=props.assessment.elements;
@@ -26,26 +33,26 @@ const counts=computed(()=>{
  const connections=rows.filter(row=>row.parts.length>1).length;
  return {
   en:'Jumps: '+jumps+' · Connections: '+connections,
-  de:'Sprünge: '+jumps+' · Verbindungen: '+connections,
-  ru:'Прыжки: '+jumps+' · Соединения: '+connections
+  de:'Sprünge: '+jumps+' · Kombis und Sequenzen: '+connections,
+  ru:'Прыжки: '+jumps+' · Каскады и комбинации: '+connections
  }[props.locale];
 });
 </script>
 <template>
 <details data-testid="result-details">
  <summary>
-  <strong>{{labels.program}} {{position}}</strong> · {{description}}
-  <span class="codes">{{variable?.map(i=>entries[i]!.code).join(' · ') || (comparison?same:entries.map(e=>e.code).join(' · '))}}</span>
+  <strong>{{labels.program}} {{position}}</strong> <span class="kind">{{description}}</span>
+  <span class="codes">{{summaryCodes.join(' · ')}}</span>
   <small class="counts">{{counts}}</small>
  </summary>
 <p v-if="comparison && overlap">{{keepLabel}} · {{overlap}}</p>
 <ol class="suggestion-elements">
  <li v-for="(_,index) in entries" :key="index" :class="{variable:variable?.includes(index)}">
-  <div class="suggestion-element-heading"><span>{{assessment.elements[index]?.parts.map(part=>`${formName(locale,part.form)}${part.level==null?'':` ${part.level===0?'B':part.level}`}`).join(' + ')}}</span><strong>{{number(assessment.elements[index]?.creditedHundredths)}}</strong></div>
+  <div class="suggestion-element-heading"><span>{{assessment.elements[index]?.parts.map(part=>partLabel(locale,part)).join(' + ')}}</span><strong>{{number(assessment.elements[index]?.creditedHundredths)}}</strong></div>
   <code>{{entries[index]!.code}}</code><small class="provenance">{{entries[index]!.requiredId?retained:added}}</small>
   <template v-if="(assessment.elements[index]?.parts.length??0)>1">
    <small v-if="entries[index]!.elementKey.endsWith(':true')">{{labels.sequence}}</small>
-   <button data-testid="exclude-result" :aria-disabled="excluded.has(connectionIdentity(entries[index]!.elementKey))" @click="!excluded.has(connectionIdentity(entries[index]!.elementKey))&&emit('exclude',entries[index]!.elementKey)">{{excluded.has(connectionIdentity(entries[index]!.elementKey))?labels.excluded:labels.exclude}} {{entries[index]!.code}}</button>
+   <button data-testid="exclude-result" :aria-label="(excluded.has(connectionIdentity(entries[index]!.elementKey))?labels.excluded:labels.exclude)+' '+entries[index]!.code" :data-short="locale==='de'?'Ausschließen':locale==='ru'?'Исключить':'Exclude'" :data-icon="excluded.has(connectionIdentity(entries[index]!.elementKey))?'✓':'−'" :title="labels.exclude+' '+entries[index]!.code" :aria-disabled="excluded.has(connectionIdentity(entries[index]!.elementKey))" @click="!excluded.has(connectionIdentity(entries[index]!.elementKey))&&emit('exclude',entries[index]!.elementKey)"><span class="visually-hidden">{{excluded.has(connectionIdentity(entries[index]!.elementKey))?labels.excluded:labels.exclude}} {{entries[index]!.code}}</span></button>
   </template>
  </li>
 </ol>
@@ -56,17 +63,32 @@ const counts=computed(()=>{
 </template>
 
 <style scoped>
-.counts{display:block;color:var(--muted);font-size:.875rem;margin:2px 0 0 1rem}
-details>button{margin:4px 8px 0 0}
 details{flex:1;min-width:0;overflow-wrap:anywhere}
-details[open]{padding-bottom:10px}
-summary{padding:10px 0;min-height:44px}
-.codes{font-family:monospace;font-size:1rem;margin-left:10px}
-button{max-width:100%;overflow-wrap:anywhere}
+details[open]{padding-bottom:14px}
+summary{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 12px;min-height:56px;padding:12px 10px 12px 0;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'›';font-size:22px;grid-area:1/3/3/4;transform:rotate(90deg)}
+details[open] summary:after{transform:rotate(-90deg)}
+.kind,.counts{color:var(--muted);font-size:13px;font-weight:400}
+.codes{grid-column:1/3;font:600 15px/1.5 Consolas,monospace;color:var(--ink);white-space:normal}
+.counts{display:none;grid-column:1/3}
+details[open] .counts,.comparison-open .counts{display:block}
 p{color:var(--muted);font-size:.875rem}
-.suggestion-elements{margin:8px 0 12px;padding-left:1.55rem;font-variant-numeric:tabular-nums}
-.suggestion-elements>li{padding:5px 0;margin:0;border-bottom:1px solid var(--line)}
-.suggestion-elements>li::marker{font-size:.8rem;color:var(--muted)}
-.suggestion-elements .variable code{text-decoration:underline;text-underline-offset:3px;font-weight:700;color:var(--accent)}
-.suggestion-elements button{font-size:.875rem;margin:4px 0}
+.suggestion-elements{margin:0 0 14px;padding:0;list-style:none}
+.suggestion-elements>li{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1px 8px;padding:8px 0;border-top:1px solid var(--line);border-bottom:0}
+.suggestion-element-heading{grid-column:1/-1;font-size:15px;gap:6px;align-items:center}
+.suggestion-element-heading span{overflow-wrap:anywhere}
+.suggestion-elements code{font-size:.875rem}
+.suggestion-elements .provenance{margin:0;font-size:12px}
+.suggestion-elements .variable code{text-decoration:underline;text-underline-offset:3px}
+.suggestion-elements button{padding:0 10px;margin:0;min-height:36px;width:fit-content;font-size:13px;color:var(--muted);background:var(--surface)}
+.suggestion-elements button:after{content:attr(data-icon) ' ' attr(data-short)}
+details>button{margin:3px 6px 3px 0;font-size:14px}
+details>button:first-of-type:not(:disabled){background:var(--accent);color:white;border-color:var(--accent)}
+@media(max-width:600px){
+ summary{column-gap:5px;font-size:14px}
+ .kind{font-size:12px;text-align:right}
+ .codes{font-size:14px}
+ details>button{width:100%}
+}
 </style>
