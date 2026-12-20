@@ -432,10 +432,11 @@ async function openLibraryProgram(w:Workspace,id:string){
   await validateWorkspace(w);
   if(!library.value?.activate(id))return;
   ready.value=false;
-  session.value++;releasedIds.value.clear();draftName.value='';
+  session.value++;draftName.value='';
   timeline.reset();
   applyWorkspace(w);
   await nextTick();
+  releasedIds.value.clear();
   ready.value=true;
   saveWorkspace();
   readingPositions.program=0;

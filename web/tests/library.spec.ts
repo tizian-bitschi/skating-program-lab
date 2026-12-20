@@ -23,6 +23,25 @@ async function read(page:Page){
  return parseLibrary(await page.evaluate(key=>localStorage.getItem(key)!,libraryKey));
 }
 
+test('opening a saved optional entry does not offer undo release',async({page})=>{
+ await start(page);
+ await add(page,'1T');
+ await navigate(page,'suggestions');
+ const box=page.getByRole('checkbox',{name:/^Keep for suggestions · 1 ·/});
+ await box.uncheck();
+ await save(page,'Optional');
+ await navigate(page,'suggestions');
+ await box.check();
+ await navigate(page,'library');
+ const saved=page.getByTestId('library-program').filter({hasText:'Optional'});
+ await saved.locator('summary').click();
+ await saved.getByTestId('library-version').last().click();
+ await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
+ await navigate(page,'suggestions');
+ await expect(box).not.toBeChecked();
+ await expect(page.getByRole('button',{name:/^Undo release/})).toHaveCount(0);
+});
+
 test('saving, switching and reading older versions preserve edited programs across reloads',async({page})=>{
  await start(page);
  await add(page,'1Lz');

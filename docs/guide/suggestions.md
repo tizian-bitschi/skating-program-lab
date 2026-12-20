@@ -32,7 +32,7 @@ It can replace all interchangeable entries. Removing an entry from the editor do
 
 Before the calculation, you can select **Undo release** to require the third jump again.
 **Undo release** applies only to entries that you released in this session.
-After a reload, select **Keep for suggestions** to require an entry again.
+After you reload the page or open a saved version, select **Keep for suggestions** to require an entry again.
 The **Keep for suggestions** box shows the same setting in **My program** and **Suggestions**.
 For a connection, this setting applies to all jumps in the connection together.
 If you move an entry, its setting moves with it.
