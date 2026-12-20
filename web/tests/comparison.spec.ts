@@ -146,3 +146,82 @@ test('German Flip fits the first expanded Bronze comparison program',async({page
  await expect(first.getByText(/Flip/).first()).toBeVisible();
  await checkRows(first);
 });
+
+// Adult announcement, 16 July 2026 and Communication 2786. Four jump slots,
+// one pair ending in Lo or T. Two F and two Lo (4 × 0.50) plus S or T
+// (0.40) reach the upper bound. See the enumeration in guide/suggestions.md.
+const bronzeLayouts=[
+ '1F+1Lo 1F 1Lo 1S','1F+1Lo 1F 1Lo 1T',
+ '1Lo+1Lo 1F 1F 1S','1Lo+1Lo 1F 1F 1T',
+ '1S+1Lo 1F 1F 1Lo','1T+1Lo 1F 1F 1Lo',
+ '1F+1T 1F 1Lo 1Lo','1Lo+1T 1Lo 1F 1F'
+];
+for(const width of [360,390])test(`Bronze without Lutz compares eight layouts by name at ${width}px`,async({page})=>{
+ await page.setViewportSize({width,height:width===390?844:800});
+ await page.goto('/');
+ const language=page.getByLabel('Language');
+ await language.selectOption('de');
+ await setEnabled(page,'Lz',false);
+ await navigate(page,'suggestions');
+ await page.getByTestId('calculate').tap();
+ await expect(page.locator('.planning-search')).toContainText('Alle Varianten mit höchstem Basiswert gefunden.');
+ await expect(page.getByTestId('search-maximum')).toContainText('10,70');
+ const cards=page.locator('.planning-search>.result-browser [data-result-id]');
+ await expect(cards).toHaveCount(8);
+ const orders:string[][]=[];
+ for(const card of await cards.all()){
+  await card.locator('summary').tap();
+  orders.push(await card.locator('code').allTextContents());
+  await card.locator('summary').tap();
+ }
+ const key=(codes:string[])=>[...codes].sort().join(' ');
+ expect(orders.map(key).sort()).toEqual(bronzeLayouts.map(layout=>key([...layout.split(' '),'CCSp1','CLSp1','ChSq1'])).sort());
+ const choice=(code:string)=>cards.filter({hasText:'1F+1Lo'}).filter({has:page.getByText(code,{exact:true})});
+ for(const code of ['1S','1T'])await choice(code).getByRole('checkbox').tap();
+ const filter=page.getByTestId('result-filter');
+ await filter.fill('1S');
+ await expect(cards).toHaveCount(3);
+ const open=page.getByTestId('open-comparison');
+ await open.press('Enter');
+ const comparison=page.getByTestId('program-comparison');
+ const summaries=comparison.getByTestId('result-details').locator('summary');
+ for(const [locale,common,salchow,toe,credit] of [
+  ['de','Gemeinsame Elemente','Salchow','Toeloop','0,40 BV'],
+  ['en','Common elements','Salchow','Toe loop','0.40 BV'],
+  ['ru','Общие элементы','Сальхов','Тулуп','0,40 BV']
+ ] as const){
+  await language.selectOption(locale);
+  await expect(comparison.getByText(common+' · 6',{exact:true})).toBeVisible();
+  for(const [code,name] of [['1S',salchow],['1T',toe]] as const){
+   const summary=summaries.filter({hasText:code});
+   await expect(summary).toContainText(name);
+   await expect(summary).toContainText(credit);
+  }
+  await checkRows(comparison);
+  if(width===390&&locale==='en'){
+   await page.evaluate(()=>window.scrollTo(0,0));
+   await page.screenshot({path:test.info().outputPath('bronze-comparison.png')});
+  }
+ }
+ await language.selectOption('de');
+ await expect(page.getByTestId('comparison-reference')).not.toContainText('BV-Differenz');
+ await page.getByTestId('close-comparison').tap();
+ await expect(filter).toHaveValue('1S');
+ await filter.clear();
+ await cards.filter({hasText:'1Lo+1Lo'}).filter({has:page.getByText('1S',{exact:true})}).getByRole('checkbox').tap();
+ await open.tap();
+ await expect(summaries).toHaveCount(3);
+ await expect(summaries.filter({hasText:'1Lo+1Lo'})).toContainText('1,00 BV');
+ for(const locale of ['de','en','ru']){
+  await language.selectOption(locale);
+  await checkRows(comparison);
+ }
+ await language.selectOption('de');
+ const selected=comparison.locator('[data-result-id]').filter({hasText:'1T'});
+ const order=orders.find(row=>row.includes('1T')&&row.includes('1F+1Lo'))!;
+ await selected.getByTestId('adopt-comparison').tap();
+ await expect(page.getByTestId('program-entry').locator('code')).toHaveText(order);
+ await expect(page.getByTestId('assessment')).toContainText('10,70');
+ await page.getByTestId('undo-adoption').tap();
+ await expect(page.getByTestId('program-entry')).toHaveCount(0);
+});

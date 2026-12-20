@@ -77,7 +77,7 @@ test('Bronze shortlist shows the different whole jumps before adoption',async({p
  }
  const strip=page.getByTestId('program-comparison').getByTestId('result-details').locator('summary');
  await expect(strip.locator('strong')).toHaveText(['Program 1','Program 3']);
- await expect(strip.locator('.codes')).toHaveText([/1(F|Lo)/,/1(F|Lo)/]);
+ for(const summary of await strip.all())await expect(summary).toContainText(/1(F|Lo)/);
  await expect(strip.first()).not.toContainText('CCSp1');
  await expect(strip.first()).not.toContainText('ChSq1');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);

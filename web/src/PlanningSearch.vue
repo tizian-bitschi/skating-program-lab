@@ -84,19 +84,41 @@ const filterLabel=computed(()=>({
 }[props.locale]));
 const compared=computed(()=>results.value.filter(r=>selected.value.includes(r.id)));
 const comparisonOpen=ref(false),openButton=ref<HTMLButtonElement>(),backButton=ref<HTMLButtonElement>();
+const commonLabel=computed(()=>({en:'Common elements',de:'Gemeinsame Elemente',ru:'Общие элементы'}[props.locale]));
 const comparisonLabels=computed(()=>({en:{back:'Back to suggestions',differences:'Differences',same:'Same whole-element composition'},de:{back:'Zurück zu Vorschlägen',differences:'Unterschiede',same:'Gleiche Zusammenstellung ganzer Elemente'},ru:{back:'Назад к вариантам',differences:'Различия',same:'Одинаковый состав целых элементов'}}[props.locale]));
 let browsingY=0;
 async function openComparison(){if(comparisonOpen.value||compared.value.length<2)return;browsingY=window.scrollY;comparisonOpen.value=true;await nextTick();backButton.value?.focus({preventScroll:true});backButton.value?.scrollIntoView({block:'center'});}
 async function closeComparison(){if(!comparisonOpen.value)return;comparisonOpen.value=false;await nextTick();openButton.value?.focus({preventScroll:true});window.scrollTo(0,browsingY);}
 // Intersect whole-element multisets, preserving compound identity and duplicate counts.
 function splitElements(programs: Result[]) {
- const counts=programs.map(result=>{const map=new Map<string,number>();for(const entry of result.entries)map.set(entry.elementKey,(map.get(entry.elementKey)??0)+1);return map;});
- const common=new Map<string,number>();
- for(const [key,count] of counts[0]??[])common.set(key,counts.slice(1).reduce((minimum,map)=>Math.min(minimum,map.get(key)??0),count));
- return new Map(programs.map(result=>{
-  const remaining=new Map(common),identical:number[]=[],different:number[]=[];
-  result.entries.forEach((entry,index)=>{const count=remaining.get(entry.elementKey)??0;if(count>0){identical.push(index);remaining.set(entry.elementKey,count-1);}else different.push(index);});
-  return [result.id,{identical,different}];
+ const groups=programs.map(result=>{
+  const indices=new Map<string,number[]>();
+  result.entries.forEach((entry,index)=>{
+   const group=indices.get(entry.elementKey)??[];
+   group.push(index);
+   indices.set(entry.elementKey,group);
+  });
+  return indices;
+ });
+ const parts=programs.map(()=>({identical:[] as number[],different:[] as number[],creditChanges:[] as number[]}));
+ // Pair the nth occurrence of each whole element across programs.
+ for(const [key,first] of groups[0]??[]){
+  const matches=groups.map(group=>group.get(key)??[]);
+  const count=matches.reduce((min,list)=>Math.min(min,list.length),first.length);
+  for(let n=0;n<count;n++){
+   const credits=programs.map((program,i)=>program.assessment.elements[matches[i]![n]!]!.creditedHundredths);
+   const changed=credits.some(value=>value!==credits[0]);
+   matches.forEach((list,i)=>{
+    parts[i]!.identical.push(list[n]!);
+    if(changed)parts[i]!.creditChanges.push(list[n]!);
+   });
+  }
+ }
+ return new Map(programs.map((result,i)=>{
+  const part=parts[i]!;
+  part.identical.sort((a,b)=>a-b);
+  part.different=result.entries.flatMap((_,index)=>part.identical.includes(index)?[]:[index]);
+  return [result.id,part];
  }));
 }
 const comparisonParts=computed(()=>splitElements(compared.value));
@@ -214,16 +236,17 @@ defineExpose({invalidate,calculate,busy,paused,hasResults,comparedCount,noConnec
  </div>
  <section v-if="compared.length>1" v-show="comparisonOpen" :aria-label="labels.comparison" data-testid="program-comparison" :class="{'comparison-open':comparisonOpen}">
  <button ref="backButton" class="result-icon" :aria-label="comparisonLabels.back" data-testid="close-comparison" @click="closeComparison();emit('comparison',false)"><ActionIcon name="back"/></button>
+ <h3>{{comparisonLabels.differences}}</h3>
+ <span>{{commonLabel}} · {{shared.length}}</span>
+ <ResultList :results="compared" :locale="locale" v-slot="{result}">
+  <ProgramElements v-bind="detailProps" :entries="result.entries" :assessment="result.assessment"
+   :position="results.indexOf(result)+1" :variable="comparisonParts.get(result.id)?.different" :credit-changes="comparisonParts.get(result.id)?.creditChanges" comparison :overlap="overlap(result).map(e=>e.code).join(' · ')" :keep-label="view.keep"
+   @variant="adopt(result,true)" @adopt="adopt(result)" @exclude="emit('exclude',$event)" />
+ </ResultList>
  <dl class="reference" data-testid="comparison-reference">
   <dt>{{view.current}} · {{programName}}</dt><dd>{{entries.map(e=>e.code).join(' · ') || '—'}}<template v-if="entries.length && currentBv!=null"> · {{number(currentBv)}} BV</template></dd>
   <template v-if="difference"><dt>{{view.delta}}</dt><dd>{{difference}}</dd></template>
  </dl>
- <h3>{{comparisonLabels.differences}}</h3>
- <ResultList :results="compared" :locale="locale" v-slot="{result}">
-  <ProgramElements v-bind="detailProps" :entries="result.entries" :assessment="result.assessment"
-   :position="results.indexOf(result)+1" :variable="comparisonParts.get(result.id)?.different" comparison :overlap="overlap(result).map(e=>e.code).join(' · ')" :keep-label="view.keep"
-   @variant="adopt(result,true)" @adopt="adopt(result)" @exclude="emit('exclude',$event)" />
- </ResultList>
  <details data-testid="comparison-retained">
   <summary>{{view.retained}} · {{allRetained ? allLabel : retainedCodes.length}}</summary>
   <p>{{retainedCodes.join(' · ') || '—'}}</p>
