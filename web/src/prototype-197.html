@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three identical toe loops · Prototype</title>
+<style>
+body{font:17px/1.5 system-ui;color:#172734;max-width:40rem;margin:2rem auto;padding:0 1rem}
+h1,h2{line-height:1.2}small,b{color:#006454}dl{background:#edf6f3;padding:1rem}
+dt{font-weight:bold}dd{margin:0 0 .45rem}button{background:white;border:1px solid #006454;border-radius:.4rem;font:inherit;min-height:44px;padding:.45rem;margin:.2rem;color:#006454}
+button:hover,[aria-pressed=true]{color:white;background:#006454}button:disabled{background:#eee;color:#555;border-color:#ccc}
+</style>
+<small>THROWAWAY PROTOTYPE · #197</small>
+<h1>Three identical toe loops</h1>
+<p>Can a release follow the same jump after a move and stop applying when you open a saved version?</p>
+<dl id="panel" aria-live="polite"></dl>
+<h2>Try any action</h2><section id="free"></section>
+<h2>Walkthroughs</h2><nav></nav><p id="hint"></p><ol></ol>
+<script>
+const start = () => ({order:['A','B','C'],optional:[],undo:[],requests:0,last:'None',version:'Draft',outdated:false})
+function change(previous,action){
+  const s = structuredClone(previous)
+  switch(action){
+    case 0: // Release third jump
+      const id=s.order[2]
+      if(!s.optional.includes(id)){
+        s.optional.push(id)
+        s.undo.push(id)
+        s.outdated=!!s.requests
+      }
+      break
+    case 1: // Move last to first
+      s.order.unshift(s.order.pop())
+      break
+    case 2: // Undo last release
+      if(s.undo.length){
+        const released=s.undo.pop()
+        s.optional=s.optional.filter(x=>x!==released)
+        s.outdated=!!s.requests
+      }
+      break
+    case 3: // Calculate
+      s.requests++
+      s.last=s.order.filter(x=>!s.optional.includes(x)).join(', ')||'No requirements'
+      s.outdated=false
+      break
+    case 4: // Open saved version
+      s.version='Saved version'
+      s.order=['A','B','C']
+      s.optional=['C']
+      s.undo=[]
+      s.outdated=!!s.requests
+      break
+  }
+  return s
+}
+</script>
+<script>
+const labels = ["Release third jump","Move last to first","Undo last release","Calculate","Open saved version"]
+const tours = [["Two required","A and B remain required. Only Calculate starts a search.",[0,3]],["Move","Undo follows C to position one. The previous request is outdated.",[0,3,1,2]],["Switch versions","C was already optional in the saved version. Undo must leave it optional.",[0,4,2,3]]]
+let state, tour, step
+function button(parent,label,run){
+  const el=document.createElement('button')
+  el.textContent=label
+  el.onclick=run
+  parent.append(el)
+  return el
+}
+const get=selector=>document.querySelector(selector)
+function render(){
+  const s=state
+  const fields={Program:s.version,'Toe loops in draft order':s.order.map((id,i)=>(i+1)+'. 1T '+id+(s.optional.includes(id)?' optional':' required')).join(' · '),'Release history':s.undo.join(', ')||'None','Search requests':s.requests,'Required in last request':s.last+(s.outdated?' (outdated)':'')}
+  get('dl').replaceChildren()
+  for (const [label,value] of Object.entries(fields)){
+    const dt=document.createElement('dt'),dd=document.createElement('dd')
+    dt.textContent=label
+    dd.textContent=value
+    get('dl').append(dt,dd)
+  }
+  get('nav').childNodes.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===tour)))
+  get('#hint').textContent=tour===null?'Select a walkthrough to start again.':tours[tour][1]
+  get('ol').replaceChildren()
+  if(tour!==null)tours[tour][2].forEach((a,i)=>{
+    const row=document.createElement('li')
+    get('ol').append(row)
+    button(row,(i<step?'✓ ':'')+labels[a],()=>{
+      state=change(state,a)
+      step++
+      render()
+    }).disabled=i!==step
+  })
+}
+function reset(i){
+  tour=i
+  step=0
+  state=start()
+  render()
+}
+labels.forEach((name,a)=>button(get('#free'),name,()=>{
+  tour=null
+  state=change(state,a)
+  render()
+}))
+button(get('#free'),'Reset',()=>reset(null))
+tours.forEach(([name],i)=>button(get('nav'),name,()=>reset(i)))
+reset(0)
+</script></html>
