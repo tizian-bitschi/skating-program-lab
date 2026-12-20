@@ -135,11 +135,16 @@ Use **Reset filters** to restore the full list and its original order.
 1. Select the boxes beside at least two program numbers.
 2. To select more programs, use **Next programs**, **Previous programs** or the **Page** field.
 3. With a filter or more than 20 results, select **×** beside a selected number to remove it.
-4. Select **Open comparison**. This action stays in view as you scroll through the list.
+4. Select **Compare**. The number beside the two columns shows how many programs you selected.
 5. Compare the current program and its BV with the maximum. **Change in BV** requires a current assessment and maximum.
 6. Read **Differences**. Expand a program to see its [full contents](images/detail.png).
 7. Expand **Required** or **Shared by all selected programs** for the applicable codes.
-8. Select **Back to suggestions** to return to your selection.
+8. Select the back arrow (**Back to suggestions**). The app restores the page, the scroll position and keyboard focus on **Compare**.
+
+For example, select program 1 on page 1 and program 21 on page 2.
+Select **Compare (2)**. Expand the first program.
+On a phone, long names and codes can use more than one line.
+Read the credited BV on the right. For example, the Silver sequence `1Lz+1A+1A+SEQ` has a BV of 2.80.
 
 The browser Back button also closes the comparison when you open it from the list.
 Use Forward to open it again while the selection is available.
@@ -154,7 +159,7 @@ The comparison ignores the order of whole elements. It distinguishes jump order 
 
 ![Differences and common elements in selected programs](images/compare.png)
 
-[Phone comparison](images/phone-compare.png) · [Long connection on a narrow screen](../evidence/169/connection-320-en.png)
+[Phone comparison](images/phone-compare.png) · [Long connection on a narrow screen](images/phone-sequence.png)
 
 ## Exclude a connection and calculate again
 

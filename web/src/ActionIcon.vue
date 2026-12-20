@@ -1,5 +1,9 @@
 <script setup lang="ts">
 const paths={
+ compare:'M3 4h7v16H3ZM14 4h7v16h-7Z',
+ back:'M20 12H4m7-7-7 7 7 7',
+ previous:'M15 5l-7 7 7 7',
+ next:'M9 5l7 7-7 7',
  add:'M12 5v14M5 12h14',
  library:'M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z',
  program:'M10 5h11M10 12h11M10 19h11M3 4l1-1v4M3 11a1 1 0 1 1 2 0l-2 2h2M3 17h1a1 1 0 0 1 0 2 1 1 0 0 1 0 2H3',
