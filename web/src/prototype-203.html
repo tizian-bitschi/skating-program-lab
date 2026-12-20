@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype #203</title>
+<style>
+body{max-width:46rem;margin:auto;padding:1rem;font:1rem/1.5 system-ui;color:#162739}
+h1{font-size:1.55rem}h2{font-size:1.12rem}
+dl{background:#edf6f6;padding:1rem;display:grid;grid-template-columns:42% 58%}
+dt{font-weight:bold}dd{margin:0}dt,dd{padding:.35rem;overflow-wrap:anywhere}
+button{color:#05655d;border:1px solid;border-radius:.35rem;background:white;margin:3px;padding:.6rem;font:inherit;cursor:pointer}
+button[aria-pressed=true],#steps button:enabled{color:white;background:#05655d}
+button:disabled{opacity:.55;cursor:default}
+</style>
+<small>THROWAWAY PROTOTYPE · #203 · Simulation only</small>
+<h1>Which assessment belongs beside a revised program?</h1>
+<p>Winter stays open. Spring starts with ChSq1. A second tab adds SSp1 to Spring. Deliver the two assessment responses in any order.</p>
+<dl id="panel" aria-live="polite"></dl>
+<h2>Try any action</h2><section id="free"></section>
+<h2>Follow an example</h2><nav></nav>
+<p id="hint"></p><section id="steps"></section><p id="result" aria-live="polite"></p>
+<script>
+const initial = {"latest":1,"pending":[1],"credit":"Assessing…","favorite":false}
+function change(state,action) {
+  const s = structuredClone(state)
+  switch(action) {
+    case 0: if(s.latest===1){s.latest=2; s.pending.push(2); s.credit='Assessing…'} break
+    case 1: case 2:
+      if(s.pending.includes(action) && action===s.latest) s.credit=action===1?'3.50':'5.10'
+      s.pending=s.pending.filter(v=>v!==action); break
+    case 3: if(s.pending.includes(s.latest)){s.pending=s.pending.filter(v=>v!==s.latest); s.credit='Unknown'} break
+    case 4: if(s.credit==='Unknown'){s.pending.push(s.latest); s.credit='Assessing…'} break
+    case 5: s.favorite=!s.favorite
+  }
+  return s
+}
+function fields(s) {
+  return { 'Active draft':'Winter · 1Lz · BV 0.60','Spring · Draft':'Version '+s.latest+' · '+(s.latest===1?'ChSq1':'ChSq1 → SSp1'),
+    'Pending versions':s.pending.join(', ')||'None','Credited BV':s.credit,
+    'Category / personal':Number(s.credit)?'0 / 0':s.credit,'Favorite':s.favorite?'Yes':'No' }
+}
+</script>
+<script>
+const actions = ["Add version 2","Receive version 1","Receive version 2","Latest check fails","Reopen Library","Toggle Spring favorite"]
+const examples = [
+  [
+    "Reorder",
+    "Mark Spring as a favorite and reopen the unchanged list.",
+    [
+      1,
+      5,
+      4
+    ]
+  ],
+  [
+    "Out of order",
+    "Deliver the older response last.",
+    [
+      0,
+      2,
+      1
+    ]
+  ],
+  [
+    "Failure",
+    "The old value cannot fill a failed check. Reopen to retry.",
+    [
+      0,
+      3,
+      1,
+      4,
+      2
+    ]
+  ]
+]
+const select = q => document.querySelector(q)
+let current, example, step
+function button(parent,label,click) {
+  const b = document.createElement('button')
+  b.textContent = label
+  b.onclick = click
+  select(parent).append(b)
+  return b
+}
+function render() {
+  const panel = select('#panel')
+  panel.replaceChildren()
+  for (const [label,value] of Object.entries(fields(current))) {
+    const title = document.createElement('dt'), data = document.createElement('dd')
+    title.textContent = label
+    data.textContent = value
+    panel.append(title,data)
+  }
+  document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',i===example))
+  select('#steps').replaceChildren()
+  const guide = examples[example]
+  select('#hint').textContent = guide ? guide[1] : 'Select an example to start again.'
+  select('#result').textContent = guide && step===guide[2].length ? 'Use the latest version only. A late value cannot replace its assessment.' : ''
+  if(guide) guide[2].forEach((action,i)=>{
+    const b = button('#steps',(i+1)+'. '+actions[action],()=>{
+      current = change(current,action)
+      step++
+      render()
+      select('#steps button:enabled')?.focus()
+    })
+    b.disabled = step!==i
+  })
+}
+function reset(i) {
+  current=initial
+  example=i
+  step=0
+  render()
+}
+actions.forEach((label,i)=>button('#free',label,()=>{
+  example=-1
+  current=change(current,i)
+  render()
+}))
+button('#free','Reset',()=>reset(-1))
+examples.forEach(([label],i)=>button('nav',label,()=>reset(i)))
+reset(0)
+</script></html>
