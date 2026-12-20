@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype #205</title>
+<style>
+body{max-width:46rem;margin:auto;padding:1rem;font:1rem/1.5 system-ui;color:#162739}
+h1{font-size:1.55rem}h2{font-size:1.12rem}
+dl{background:#edf6f6;padding:1rem;display:grid;grid-template-columns:42% 58%}
+dt{font-weight:bold}dd{margin:0}dt,dd{padding:.35rem;overflow-wrap:anywhere}
+button{color:#05655d;border:1px solid;border-radius:.35rem;background:white;margin:3px;padding:.6rem;font:inherit;cursor:pointer}
+button[aria-pressed=true],#steps button:enabled{color:white;background:#05655d}
+button:disabled{opacity:.55;cursor:default}
+</style>
+<small>THROWAWAY PROTOTYPE · #205 · Simulation only</small>
+<h1>When can a new exercise replace a training note?</h1>
+<p>Winter has a saved pattern. A different exercise is visible. Simulate a confirmation, a storage failure or a switch to Spring.</p>
+<dl id="panel" aria-live="polite"></dl>
+<h2>Try any action</h2><section id="free"></section>
+<h2>Follow an example</h2><nav></nav>
+<p id="hint"></p><section id="steps"></section><p id="result" aria-live="polite"></p>
+<script>
+const initial = {"active":"Winter","notes":{"Winter":"Pattern A","Spring":"None"},"card":"Pattern B","target":"","status":"Ready"}
+function change(state,action) {
+  const s = structuredClone(state)
+  switch(action) {
+    case 0: if(s.notes[s.active]!=='None'){s.target=s.active; s.status='Confirm replacement'} break
+    case 1: case 2:
+      if(!s.target) break
+      if(s.active!==s.target) s.status='Program changed'
+      else if(action===2) s.status='Write failed'
+      else {s.notes[s.active]=s.card; s.status='Saved'}
+      s.target=''; break
+    case 3: s.active=s.active==='Winter'?'Spring':'Winter'; s.target=''; s.status='Program changed'; break
+    case 4: if(!s.target && s.notes[s.active]!=='None'){s.card=s.notes[s.active]; s.status='Opened'} break
+    case 5: if(!s.target){s.notes[s.active]='None'; s.status='Removed'} break
+    case 6: if(s.notes[s.active]==='None'){s.notes[s.active]=s.card; s.status='Saved'}
+  }
+  return s
+}
+function fields(s) {
+  return { 'Active program':s.active,'Exercise':s.card,'Winter note':s.notes.Winter,'Spring note':s.notes.Spring,
+    'Confirm for':s.target||'None','Status':s.status }
+}
+</script>
+<script>
+const actions = ["Replace pattern","Confirm replacement","Confirm with full storage","Switch program","Open pattern","Remove note","Attach pattern"]
+const examples = [
+  [
+    "Replace",
+    "Check when the note actually changes.",
+    [
+      0,
+      1,
+      4
+    ]
+  ],
+  [
+    "Full storage",
+    "Compare the visible card with the old note before reopening.",
+    [
+      0,
+      2,
+      4
+    ]
+  ],
+  [
+    "Switch",
+    "Try to confirm for Winter after switching to Spring.",
+    [
+      0,
+      3,
+      1
+    ]
+  ]
+]
+const select = q => document.querySelector(q)
+let current, example, step
+function button(parent,label,click) {
+  const b = document.createElement('button')
+  b.textContent = label
+  b.onclick = click
+  select(parent).append(b)
+  return b
+}
+function render() {
+  const panel = select('#panel')
+  panel.replaceChildren()
+  for (const [label,value] of Object.entries(fields(current))) {
+    const title = document.createElement('dt'), data = document.createElement('dd')
+    title.textContent = label
+    data.textContent = value
+    panel.append(title,data)
+  }
+  document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',i===example))
+  select('#steps').replaceChildren()
+  const guide = examples[example]
+  select('#hint').textContent = guide ? guide[1] : 'Select an example to start again.'
+  select('#result').textContent = guide && step===guide[2].length ? 'Only a confirmed successful replacement changes the note for the selected program.' : ''
+  if(guide) guide[2].forEach((action,i)=>{
+    const b = button('#steps',(i+1)+'. '+actions[action],()=>{
+      current = change(current,action)
+      step++
+      render()
+      select('#steps button:enabled')?.focus()
+    })
+    b.disabled = step!==i
+  })
+}
+function reset(i) {
+  current=initial
+  example=i
+  step=0
+  render()
+}
+actions.forEach((label,i)=>button('#free',label,()=>{
+  example=-1
+  current=change(current,i)
+  render()
+}))
+button('#free','Reset',()=>reset(-1))
+examples.forEach(([label],i)=>button('nav',label,()=>reset(i)))
+reset(0)
+</script></html>
