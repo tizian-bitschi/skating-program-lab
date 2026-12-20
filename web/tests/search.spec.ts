@@ -8,7 +8,10 @@ test('explicit proof adopts a freshly assessed program and preserves retained id
  for(const code of ['CCSp1','CLSp1','ChSq1']){await openPicker(page);await page.getByTestId('element-query').fill(code);await page.getByTestId(`add-${code}`).click();await expect(page.getByTestId('program-entry').last().locator('input')).toBeChecked();}
  const ids=await page.getByTestId('program-entry').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-entry-id')));
  for(const kind of ['T','S','Lz'])await setEnabled(page,`${kind}`,false);await setEnabled(page,'W',false);
- expect(creates).toBe(0);await navigate(page,'suggestions');await page.getByTestId('calculate').focus();await page.keyboard.press('Enter');
+ expect(creates).toBe(0);await navigate(page,'suggestions');
+ const calculate=page.getByTestId('calculate');
+ await expect(calculate).toBeEnabled();
+ await calculate.focus();await page.keyboard.press('Enter');
  await expect(page.getByTestId('search-maximum')).toContainText('10.30',{timeout:30000});await expect(page.getByTestId('adopt-result').first()).toBeEnabled();
  await page.locator('.planning-search>.result-browser').getByTestId('result-details').first().locator('summary').click();await page.getByTestId('adopt-result').first().focus();await page.keyboard.press('Enter');await expect(page.getByTestId('assessment')).toContainText('Construction complies');await expect(page.getByTestId('assessment')).toContainText('10.30');
  const adopted=page.getByTestId('program-entry');for(const id of ids){await expect(page.locator(`[data-entry-id="${id}"]`).locator('input')).toBeChecked();}
