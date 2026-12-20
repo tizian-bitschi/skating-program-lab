@@ -1,6 +1,5 @@
 import {computed,shallowReactive,watch} from 'vue';
-import {fetchJson} from './api';
-import type {Assessment} from './assessment-findings';
+import {assessProgram,type AssessmentInput,type Assessment} from './api';
 import type {Workspace} from './workspace';
 
 export interface LibraryCheck {
@@ -9,17 +8,10 @@ export interface LibraryCheck {
  once?:boolean;
 }
 
-export function assessmentInput(w:Workspace){
+export function assessmentInput(w:Workspace):AssessmentInput{
  const {context,personalLimits,excludedConnections,allowMixedDirections}=w;
  const entries=w.entries.map(({id,elementKey})=>({id,elementKey}));
  return {context,personalLimits,entries,submission:w.complete?'complete':'draft',excludedConnections,allowMixedDirections};
-}
-
-export async function assessSaved(input:ReturnType<typeof assessmentInput>){
- const requestId=crypto.randomUUID();
- const result=await fetchJson<Assessment>('/api/v1/program-assessments',{requestId,revision:0,...input});
- if(result.requestId!==requestId||result.revision!==0)throw Error('assessment_mismatch');
- return result;
 }
 
 export function useLibraryChecks(saved:()=>Map<string,Workspace>){
@@ -36,7 +28,7 @@ export function useLibraryChecks(saved:()=>Map<string,Workspace>){
    if(checks.has(key))continue;
    checks.set(key,{pending:true});
    running++;
-   assessSaved(input).then(plan=>checks.set(key,{plan,pending:false}))
+   assessProgram(input,0).then(plan=>checks.set(key,{plan,pending:false}))
     .catch(()=>checks.set(key,{pending:false}))
     .finally(()=>{running--;pump();});
   }

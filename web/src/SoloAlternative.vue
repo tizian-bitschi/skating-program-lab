@@ -2,7 +2,7 @@
 import ActionIcon from './ActionIcon.vue';
 import {appText} from './app-text';
 import {computed,ref,watch} from 'vue';
-import {fetchJson,type Context,type Limits,type Repertoire,type ProgramEntry} from './api';
+import {assessProgram,type Context,type Limits,type Repertoire,type ProgramEntry,type Assessment} from './api';
 import {partLabel,type Locale} from './i18n';
 import type {ResultEntry,ResultAssessment} from './ProgramElements.vue';
 
@@ -17,8 +17,7 @@ const copy=computed(()=>({
  en:{title:'Program without connections',checking:'Checking solo jumps…',blocked:'A connection must stay in your program. Clear Keep for suggestions on that row.',none:'Cannot simplify this suggestion. Check your jumps.',error:'The check failed.',retry:'Try again',explain:'Compliant alternative with one jump from each connection. This is not a proved maximum.',use:'Use this program'},
  ru:{title:'Программа с отдельными прыжками',checking:'Проверяем отдельные прыжки…',blocked:'Вы закрепили каскад или комбинацию. Снимите отметку «Оставить в вариантах».',none:'Не удалось упростить этот вариант. Проверьте прыжки.',error:'Ошибка проверки.',retry:'Повторить',explain:'Допустимый вариант с одним прыжком из каждого каскада или комбинации. Максимум не доказан.',use:'Принять программу'}
 }[props.locale]));
-type Check=ResultAssessment & {construction:string;personalConflicts:unknown[];requestId:string;revision:number};
-const result=ref<{plan:ProgramEntry[];assessment:Check}>();
+const result=ref<{plan:ProgramEntry[];assessment:Assessment}>();
 const status=ref<'checking'|'blocked'|'none'|'error'>('checking');
 const score=(n:number|null)=>n==null?'—':(n/100).toLocaleString(props.locale,{minimumFractionDigits:2,maximumFractionDigits:2});
 let revision=0;
@@ -41,13 +40,11 @@ async function check(){
  }
  try{
   for(const plan of plans){
-   const requestId=crypto.randomUUID();
-   const assessment=await fetchJson<Check>('/api/v1/program-assessments',{
-    requestId,revision:own,context:props.context,personalLimits:props.limits,submission:'complete',
+   const assessment=await assessProgram({
+    context:props.context,personalLimits:props.limits,submission:'complete',
     entries:plan.map(({id,elementKey})=>({id,elementKey})),excludedConnections:props.exclusions,allowMixedDirections:props.mixed
-   });
+   },own);
    if(own!==revision)return;
-   if(assessment.revision!==own||assessment.requestId!==requestId)throw Error('assessment_mismatch');
    if(assessment.construction==='compliant'&&!assessment.personalConflicts.length){
     result.value={plan,assessment};return;
    }

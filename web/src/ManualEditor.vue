@@ -4,9 +4,9 @@ import ActionIcon from './ActionIcon.vue';
 import SourceReference from './SourceReference.vue';
 import {computed,ref,watch,nextTick,onMounted,onUnmounted} from 'vue';
 import ConnectionBuilder from './ConnectionBuilder.vue';
-import {type Context,type Limits,type Repertoire,type Element,type ProgramEntry,fetchJson} from './api';
+import {type Context,type Limits,type Repertoire,type Element,type ProgramEntry,assessProgram,type Part,type Assessment} from './api';
 import {keepForSuggestions,type Locale,formName,partLabel} from './i18n';
-import {conflictText,groupFindings,type Part,type Assessment} from './assessment-findings';
+import {conflictText,groupFindings} from './assessment-findings';
 import {guidance,editorText as copy,checkText} from './manual-text';
 const props=defineProps<{savedMessage?:string;context?:Context;limits:Limits;repertoire?:Repertoire;locale:Locale;excludedConnections?:string[];allowMixedDirections?:boolean}>();
 type Entry=ProgramEntry;
@@ -224,22 +224,19 @@ async function edit(index:number,move:number){
   if(!next){pickerButton.value?.focus();return;}
   document.querySelector<HTMLElement>(`[data-entry-id="${next}"] .entry-actions button:not(:disabled)`)?.focus();
 }
-async function requestAssessment(own:number, submission:'complete'|'draft') {
-  const requestId = crypto.randomUUID();
-  const result = await fetchJson<Assessment>('/api/v1/program-assessments', {
-    requestId, revision:own, context:props.context, personalLimits:props.limits,
+function requestAssessment(context:Context,own:number,submission:'complete'|'draft') {
+  return assessProgram({
+    context, personalLimits:props.limits,
     entries:entries.value.map(({id,elementKey})=>({id,elementKey})), submission,
     excludedConnections:props.excludedConnections??[], allowMixedDirections:props.allowMixedDirections??false
-  });
-  if (result.revision !== own || result.requestId !== requestId) throw new Error('assessment_mismatch');
-  return result;
+  },own);
 }
 async function assess(own:number) {
   if (!props.context) return;
   failed.value=false;
   inputFailure.value=false;
   try {
-    const result = await requestAssessment(own,complete.value?'complete':'draft');
+    const result = await requestAssessment(props.context,own,complete.value?'complete':'draft');
     if (own !== revision) return;
     assessment.value=result;
     emit('assessed',result);
@@ -278,7 +275,7 @@ async function previewRequirements() {
   const own = revision;
   preview.value = 'pending';
   try {
-    const result = await requestAssessment(own,'complete');
+    const result = await requestAssessment(props.context,own,'complete');
     if (own === revision) preview.value=result;
   } catch {
     if (own === revision) preview.value = 'failed';

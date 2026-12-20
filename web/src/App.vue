@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import ActionIcon from './ActionIcon.vue';
-import {assessSaved,assessmentInput} from './library-assessments';
+import {assessmentInput} from './library-assessments';
 import ProgramLibrary from './ProgramLibrary.vue';
 import TrainingSheet from './TrainingSheet.vue';
 import StepGenerator from './StepGenerator.vue';
@@ -17,7 +17,7 @@ import ConnectionBuilder from './ConnectionBuilder.vue';
 import RestrictionList from './RestrictionList.vue';
 import SearchRequirements from './SearchRequirements.vue';
 import PlanningSearch from './PlanningSearch.vue';
-import { type ProgramEntry,type Form,type Profile,type Repertoire,type Limit,emptyLimits,fetchJson } from './api';
+import { type ProgramEntry,type Form,type Profile,type Repertoire,type Limit,emptyLimits,fetchJson,assessProgram } from './api';
 import { type Locale,type TextKey,browserLocale,formName,text,keepForSuggestions } from './i18n';
 import {parseWorkspace,serializeWorkspace,workspaceKey,workspaceText,type Workspace} from './workspace';
 const editor=ref<InstanceType<typeof ManualEditor>>(),entries=ref<ProgramEntry[]>([]),complete=ref(false),excludedConnections=ref<string[]>([]),allowMixedDirections=ref(false);
@@ -482,7 +482,7 @@ async function validateWorkspace(saved:Workspace){
  const known=(family:string)=>restored.forms.filter(f=>f.family===family).map(f=>f.id);
  if(Object.keys(saved.personalLimits.jumps).some(k=>!known('jump').includes(k))||Object.keys(saved.personalLimits.spins).some(k=>!known('spin').includes(k))||Object.keys(saved.personalLimits.unlevelledElements).some(k=>!known('unlevelled').includes(k)))throw new Error('invalid_workspace');
  if(saved.entries.some(e=>!e.elementKey.endsWith(`:${e.code}:true`)&&!e.elementKey.endsWith(`:${e.code}:false`)))throw new Error('invalid_workspace');
- await assessSaved(assessmentInput(saved));
+ await assessProgram(assessmentInput(saved),0);
 }
 function storeProgramSwitch(w:Workspace,id:string){
  // Keep the old draft and its owner together if either storage key rejects the switch.

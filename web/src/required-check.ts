@@ -1,6 +1,6 @@
 import {computed,ref,watch} from 'vue';
-import {fetchJson,type Context,type Limits,type ProgramEntry} from './api';
-import {adultRepetition,findingPart,jumpOccurrences,type Assessment} from './assessment-findings';
+import {assessProgram,type Context,type Limits,type ProgramEntry,type Assessment} from './api';
+import {adultRepetition,findingPart,jumpOccurrences} from './assessment-findings';
 
 export interface Conflict {code:string;ids:string[]}
 
@@ -33,13 +33,10 @@ export function useRequiredCheck(props:{
   if(!props.active||!props.context||!required.value.length)return;
   if(draft.value?.construction==='draft'){plan.value=draft.value;return;}
   checking.value=true;
-  const requestId=crypto.randomUUID();
   try{
-   const result=await fetchJson<Assessment>('/api/v1/program-assessments',{
-    requestId,revision:own,...input.value,submission:'draft'
-   });
+   const result=await assessProgram({...input.value,context:props.context,submission:'draft'},own);
    if(own!==revision)return;
-   if(result.requestId!==requestId||result.revision!==own||result.construction==='input_unavailable')checkFailed.value=true;
+   if(result.construction==='input_unavailable')checkFailed.value=true;
    else plan.value=result;
   }catch{if(own===revision)checkFailed.value=true;}
   finally{if(own===revision)checking.value=false;}

@@ -1,18 +1,6 @@
 import {guidance} from './manual-text';
 import {formName,type Locale} from './i18n';
-import type {Context,Source} from './api';
-
-export interface Part {code:string;form:string;level:number|null}
-interface Finding {
- translationKey?:string;setting?:string|string[];maximum?:number;entryId?:string;
- componentIndex?:number|null;ruleId?:string;source?:Source
-}
-export interface Assessment {
- requestId:string;revision:number;context:Context;construction:'draft'|'compliant'|'noncompliant'|'input_unavailable';
- totalHundredths:number|null;
- elements:{entryId:string;creditedHundredths:number|null;outcome:string;parts:Part[]}[];
- categoryFindings:Finding[];personalConflicts:Finding[]
-}
+import type {Assessment,Finding} from './api';
 
 export function conflictText(f:Assessment['personalConflicts'][number],locale:Locale){
  if(f.setting==='rotationPreference')return {

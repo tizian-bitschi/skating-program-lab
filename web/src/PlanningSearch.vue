@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import {computed,nextTick,onBeforeUnmount,onMounted,ref,watch} from 'vue';
 import {useRequiredCheck} from './required-check';
-import {conflictText,type Assessment} from './assessment-findings';
+import {conflictText} from './assessment-findings';
 import ActionIcon from './ActionIcon.vue';
 import SoloAlternative from './SoloAlternative.vue';
 import ResultList from './ResultList.vue';
 import ProgramElements, {type ResultEntry,type ResultAssessment} from './ProgramElements.vue';
 import {connectionText} from './connection-text';
-import {type Context,type Repertoire,type Limits,type ProgramEntry} from './api';
+import {type Context,type Repertoire,type Limits,type ProgramEntry,type Assessment} from './api';
 import {type Locale} from './i18n';
 const props=defineProps<{active:boolean;draft?:Assessment;programName:string;currentBv?:number|null;repertoire?:Repertoire;context?:Context;limits:Limits;entries:ProgramEntry[];locale:Locale;excludedConnections:string[];allowMixedDirections:boolean}>();
 const emit=defineEmits<{review:[panel:'ability'|'exclusions',event:Event];adopt:[entries:ProgramEntry[],position:number];variant:[entries:ProgramEntry[],position:number];exclude:[key:string];comparison:[open:boolean]}>();
