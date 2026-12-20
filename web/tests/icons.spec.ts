@@ -1,35 +1,11 @@
-import {test,expect,type Locator} from '@playwright/test';
+import {test,expect} from '@playwright/test';
+import {checkTarget,checkText} from './control-bounds';
 
 const translations={
  en:{nav:['Library','My program','Suggestions','More'],add:'Add',replace:'Replace'},
  de:{nav:['Bibliothek','Aktuelle Kür','Vorschläge','Mehr'],add:'Hinzufügen',replace:'Austauschen'},
  ru:{nav:['Библиотека','Моя программа','Варианты','Ещё'],add:'Добавить',replace:'Заменить'}
 };
-async function checkTarget(button:Locator){
- const bounds=await button.boundingBox();
- expect(bounds!.width).toBeGreaterThanOrEqual(44);
- expect(bounds!.height).toBeGreaterThanOrEqual(44);
- await expect(button).toBeInViewport({ratio:1});
-}
-
-async function checkText(container:Locator){
- const clipped=await container.evaluate(root=>{
-  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
-  const box=root.getBoundingClientRect();
-  const range=new Range();
-  while(walker.nextNode()){
-   range.selectNodeContents(walker.currentNode);
-   for(const rect of range.getClientRects()){
-    if(rect.left<Math.max(0,box.left)-1||rect.right>Math.min(innerWidth,box.right)+1||
-       rect.top<Math.max(0,box.top)-1||rect.bottom>Math.min(innerHeight,box.bottom)+1)
-      return walker.currentNode.textContent;
-   }
-  }
-  return null;
- });
- expect(clipped).toBeNull();
-}
-
 test.use({hasTouch:true});
 for(const [locale,labels] of Object.entries(translations)){
  for(const [width,height] of [[360,800],[390,844],[320,800],[1280,800]] as const){

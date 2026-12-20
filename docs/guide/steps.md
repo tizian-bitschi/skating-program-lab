@@ -1,9 +1,11 @@
 # Practise a step pattern
 
-Open **Step generator**. On a phone, select **More** first.
+On the [training sheet](program-library.md#take-the-plan-to-training), select **Practise steps**.
+For direct access, open **Step generator**. On a phone, select **More** first.
 The generator is independent of your category, program and ability settings.
 The category selector is hidden on this page. Your program keeps its category.
-On a phone, select **?** for the language selector, edge codes and instructions.
+On a phone, select **?** for the language selector, edge codes and [instructions](images/step-help.png).
+Select **× Close** to return to **?**.
 
 1. Select **Pattern type**. In the default **S pattern**, each lobe ends with a step on the axis.
    On the lobe, do one step or glide on the same edge.

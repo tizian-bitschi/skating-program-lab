@@ -2,7 +2,7 @@ export const appText = {
  de: {
   steps:'Schrittegenerator',
   library:'Bibliothek', program:'Aktuelle Kür', suggestions:'Vorschläge', ability:'Mein Können', exclusions:'Ausschlüsse',
-  training:'Training', sources:'Regeln und Quellen', more:'Mehr', undo:'Rückgängig', redo:'Wiederholen', save:'Version speichern',
+  training:'Trainingsblatt', practice:'Schritte üben', sources:'Regeln und Quellen', more:'Mehr', undo:'Rückgängig', redo:'Wiederholen', save:'Version speichern',
   unnamed:'Neue Kür', saved:'Version gesichert.', variant:'Variante in der Bibliothek gespeichert.', error:'Diese Version lässt sich nicht öffnen. Prüfe die Kategorie und die Verbindung zum Dienst.',
   start:'Wie möchtest du deine Kür planen?', direct:'Ich kenne meine Elemente', assisted:'Vorschläge für',
   changeCategory:'Kategorie ändern',
@@ -15,7 +15,7 @@ export const appText = {
  en: {
   steps:'Step generator',
   library:'Library', program:'My program', suggestions:'Suggestions', ability:'Ability', exclusions:'Exclusions',
-  training:'Training', sources:'Rules and sources', more:'More', undo:'Undo', redo:'Redo', save:'Save version',
+  training:'Training sheet', practice:'Practise steps', sources:'Rules and sources', more:'More', undo:'Undo', redo:'Redo', save:'Save version',
   unnamed:'New program', saved:'Version saved.', variant:'Variant saved in the library.', error:'Cannot open this version. Check the category and the connection to the service.',
   start:'How do you want to plan your program?', direct:'I know my elements', assisted:'Suggestions for',
   changeCategory:'Change category',
@@ -28,7 +28,7 @@ export const appText = {
  ru: {
   steps:'Генератор шагов',
   library:'Библиотека',program:'Моя программа',suggestions:'Варианты',ability:'Навыки',exclusions:'Исключения',
-  training:'Тренировка',sources:'Правила и источники',more:'Ещё',undo:'Отменить',redo:'Повторить',save:'Сохранить версию',
+  training:'Лист тренировки', practice:'Тренировать шаги',sources:'Правила и источники',more:'Ещё',undo:'Отменить',redo:'Повторить',save:'Сохранить версию',
   unnamed:'Новая программа',saved:'Версия сохранена.',variant:'Вариант сохранён в разделе «Библиотека».',error:'Не удалось открыть версию. Проверьте категорию и подключение к сервису.',
   start:'Как составить программу?',direct:'Я знаю свои элементы',assisted:'Варианты для',
   changeCategory:'Изменить категорию',

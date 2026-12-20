@@ -8,7 +8,7 @@ Element codes stay the same. Names, messages and number formats follow the selec
 
 Use the side menu to change pages. Each page keeps its reading position while the app stays open.
 Below 1100 CSS pixels, use **Library**, **My program**, **Suggestions** and **More** at the bottom.
-The [phone menu](images/menu.png) gives access to **Training**, [Step generator](steps.md), **Ability**, **Exclusions** and **Rules and sources**.
+The [phone menu](images/menu.png) gives access to **Training sheet**, [Step generator](steps.md), **Ability**, **Exclusions** and **Rules and sources**.
 The green background shows the current page. For a page in **More**, the background of **More** is green.
 Open **More** to see which page is current.
 A page change keeps the open program and an active search.

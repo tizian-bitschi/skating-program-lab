@@ -117,9 +117,9 @@ const hasPlan=computed(()=>Boolean(entries.value.length || excludedConnections.v
  || Object.keys(limits.value.jumps).length || Object.keys(limits.value.spins).length || limits.value.steps
  || Object.keys(limits.value.unlevelledElements).length));
 const stageText=computed(()=>({
- de:{name:'Name der Kür',solo:'Nur Solosprünge',soloName:'Solosprünge',assistedSolo:'Kür mit Solosprüngen suchen',print:'Trainingsblatt',variant:'Vorschlag'},
- en:{name:'Program name',solo:'Solo jumps only',soloName:'Solo jumps',assistedSolo:'Find a program with solo jumps',print:'Training sheet',variant:'Suggestion'},
- ru:{name:'Название',solo:'Только отдельные прыжки',soloName:'Отдельные прыжки',assistedSolo:'Подобрать программу с отдельными прыжками',print:'Лист тренировки',variant:'Вариант'}
+ de:{name:'Name der Kür',solo:'Nur Solosprünge',soloName:'Solosprünge',assistedSolo:'Kür mit Solosprüngen suchen',variant:'Vorschlag'},
+ en:{name:'Program name',solo:'Solo jumps only',soloName:'Solo jumps',assistedSolo:'Find a program with solo jumps',variant:'Suggestion'},
+ ru:{name:'Название',solo:'Только отдельные прыжки',soloName:'Отдельные прыжки',assistedSolo:'Подобрать программу с отдельными прыжками',variant:'Вариант'}
 }[locale.value]));
 const draftName=ref('');
 const naming=computed(()=>({
@@ -159,12 +159,16 @@ function comparisonChanged(open:boolean){
 }
 const originalRestoration=history.scrollRestoration;
 activePanel.value=savedPanel(history.state)??'program';
-async function showPanel(panel:Panel,fromHistory=false){
+
+let practiceFromSheet=false;
+async function showPanel(panel:Panel,source:'menu'|'history'|'practice'='menu'){
  toast.value='';
  more.value=false;
+ const returning=panel==='training'&&activePanel.value==='steps'&&practiceFromSheet;
+ practiceFromSheet=source==='practice';
  const changed=panel!==activePanel.value;
  if(changed)readingPositions[activePanel.value]=window.scrollY;
- if(changed&&!fromHistory)history.pushState({planningPanel:panel,comparison:panel==='suggestions'&&!!search.value?.comparisonOpen},'');
+ if(changed&&source!=='history')history.pushState({planningPanel:panel,comparison:panel==='suggestions'&&!!search.value?.comparisonOpen},'');
  activePanel.value=panel;
  await nextTick();
  if(panel==='ability'&&abilitySettings.value)abilitySettings.value.open=true;
@@ -173,7 +177,7 @@ async function showPanel(panel:Panel,fromHistory=false){
   if(builder)builder.open=true;
  }
  window.scrollTo(0,changed?readingPositions[panel]??0:0);
- const button=document.getElementById('panel-'+panel);
+ const button=document.getElementById(returning?'practise-steps':'panel-'+panel);
  const target=button?.getClientRects().length ? button : document.getElementById('panel-more');
  target?.focus({preventScroll:true});
 }
@@ -182,7 +186,7 @@ async function restorePanel(event:PopStateEvent){
  const panel=savedPanel(event.state);
  if(!panel)return;
  const list=search.value;
- if(panel!==activePanel.value)await showPanel(panel,true);
+ if(panel!==activePanel.value)await showPanel(panel,'history');
  if(panel==='suggestions'&&list){
   if(event.state?.comparison && list.comparedCount>=2)await list.openComparison();
   else if(list.comparisonOpen)await list.closeComparison();
@@ -205,7 +209,7 @@ onMounted(()=>{
  window.addEventListener('keydown',shortcuts);
  window.addEventListener('popstate',restorePanel);
  phoneLayout.addEventListener('change',layoutChanged);
- if(activePanel.value!=='program')void showPanel(activePanel.value,true);
+ if(activePanel.value!=='program')void showPanel(activePanel.value,'history');
 });
 onUnmounted(()=>{
  clearTimeout(toastTimer);
@@ -486,6 +490,7 @@ watch([selected,limits],refresh,{deep:true});watch(locale,value=>{document.docum
    v-show="!narrow||more||isPrimary(panel)" :id="'panel-'+panel" :data-testid="'panel-'+panel"
    :aria-current="activePanel===panel?'page':undefined" :aria-controls="'area-'+panel" @click="showPanel(panel)">
    <ActionIcon v-if="narrow&&isPrimary(panel)" :name="panel"/>
+   <ActionIcon v-if="panel==='training'" name="clipboard"/>
    <span>{{ui[panel]}}</span><small v-if="panel==='suggestions'&&search?.paused">{{panelLabels.paused}}</small>
   </button>
   <button v-if="narrow" id="panel-more" data-testid="panel-more" :aria-expanded="more"
@@ -527,7 +532,7 @@ watch([selected,limits],refresh,{deep:true});watch(locale,value=>{document.docum
   </section>
   <section id="area-program" class="planning-panel" tabindex="-1" v-show="activePanel==='program'" :aria-label="panelLabels.program">
    <div class="page-heading"><h1 id="program">{{entries.length?panelLabels.program:ui.start}}</h1>
-   <button v-if="entries.length" data-testid="open-training" class="text-action" @click="showPanel('training')">{{stageText.print}} ↗</button></div>
+   <button v-if="entries.length" data-testid="open-training" class="text-action" @click="showPanel('training')"><ActionIcon name="clipboard"/>{{ui.training}}</button></div>
    <div :class="{'plan-start':!entries.length}">
     <div>
      <template v-if="!entries.length"><h2>{{ui.direct}}</h2><p>{{pathLabels.guide}}</p></template>
@@ -609,7 +614,7 @@ watch([selected,limits],refresh,{deep:true});watch(locale,value=>{document.docum
    <fieldset :disabled="loadingWorkspace" class="editor-guard"><ConnectionBuilder purpose="exclude" :context="profile?.context" :limits="limits" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @change="changeExclusions" /></fieldset>
   </section>
   <section id="area-training" class="planning-panel" tabindex="-1" v-show="activePanel==='training'">
-   <TrainingSheet v-if="profile&&entries.length" :name="programName" :category="profileName(profile)" :locale="locale" :entries="entries" :assessment="editor?.checkedPlan"/>
+   <TrainingSheet @practice="showPanel('steps','practice')" v-if="profile&&entries.length" :name="programName" :category="profileName(profile)" :locale="locale" :entries="entries" :assessment="editor?.checkedPlan"/>
    <template v-else><h1>{{ui.training}}</h1><p>{{ui.emptyTraining}}</p><button @click="showPanel('program')">{{ui.program}}</button></template>
   </section>
   <section id="area-sources" class="planning-panel" tabindex="-1" v-show="activePanel==='sources'">
