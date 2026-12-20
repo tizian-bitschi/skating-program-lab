@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>From sheet to step practice · Prototype</title>
+<style>
+body{font:17px/1.5 system-ui;color:#172734;max-width:40rem;margin:2rem auto;padding:0 1rem}
+h1,h2{line-height:1.2}small,b{color:#006454}dl{background:#edf6f3;padding:1rem}
+dt{font-weight:bold}dd{margin:0 0 .45rem}button{background:white;border:1px solid #006454;border-radius:.4rem;font:inherit;min-height:44px;padding:.45rem;margin:.2rem;color:#006454}
+button:hover,[aria-pressed=true]{color:white;background:#006454}button:disabled{background:#eee;color:#555;border-color:#ccc}
+</style>
+<small>THROWAWAY PROTOTYPE · #204</small>
+<h1>From sheet to step practice</h1>
+<p>Can you generate a pattern and return to the same training sheet without changing the active program?</p>
+<dl id="panel" aria-live="polite"></dl>
+<h2>Try any action</h2><section id="free"></section>
+<h2>Walkthroughs</h2><nav></nav><p id="hint"></p><ol></ol>
+<script>
+const start = () => ({page:'Training sheet',focus:'Sheet',position:0,help:false,patterns:0})
+function change(previous,action){
+  const s = structuredClone(previous)
+  switch(action){
+    case 0: // Scroll sheet
+      if(s.page==="Training sheet")s.position+=240
+      break
+    case 1: // Practise steps
+      if(s.page==='Training sheet'){
+        s.page='Step generator'
+        s.focus='Generate'
+      }
+      break
+    case 2: // Generate pattern
+      if(s.page==='Step generator'&&!s.help){
+        s.patterns++
+        s.focus='Generate'
+      }
+      break
+    case 3: // Open help
+      if(s.page==='Step generator'){
+        s.help=true
+        s.focus='Close help'
+      }
+      break
+    case 4: // Close help
+      if(s.help){
+        s.help=false
+        s.focus='Help'
+      }
+      break
+    case 5: // Back to sheet
+      if(!s.help&&s.page==='Step generator'){
+        s.page='Training sheet'
+        s.focus='Practise steps'
+      }
+      break
+  }
+  return s
+}
+</script>
+<script>
+const labels = ["Scroll sheet","Practise steps","Generate pattern","Open help","Close help","Back to sheet"]
+const tours = [["Practice","Check the saved scroll position after you generate a pattern.",[0,1,2,5]],["Help","Closing help restores focus to Help.",[1,3,4,5]],["Wrong page","Generate has no effect on the sheet.",[0,2]]]
+let state, tour, step
+function button(parent,label,run){
+  const el=document.createElement('button')
+  el.textContent=label
+  el.onclick=run
+  parent.append(el)
+  return el
+}
+const get=selector=>document.querySelector(selector)
+function render(){
+  const s=state
+  const fields={'Current page':'More / '+s.page,Program:'Bronze · Version 2 · 1T, 1S, 1Lo','Sheet position':s.position+' px',Focus:s.focus,Help:s.help?'Open':'Closed','Patterns generated':s.patterns,'Available exports':s.page==='Training sheet'?'Text and PDF':s.patterns?'Pattern SVG':'Generate a pattern first'}
+  get('dl').replaceChildren()
+  for (const [label,value] of Object.entries(fields)){
+    const dt=document.createElement('dt'),dd=document.createElement('dd')
+    dt.textContent=label
+    dd.textContent=value
+    get('dl').append(dt,dd)
+  }
+  get('nav').childNodes.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===tour)))
+  get('#hint').textContent=tour===null?'Select a walkthrough to start again.':tours[tour][1]
+  get('ol').replaceChildren()
+  if(tour!==null)tours[tour][2].forEach((a,i)=>{
+    const row=document.createElement('li')
+    get('ol').append(row)
+    button(row,(i<step?'✓ ':'')+labels[a],()=>{
+      state=change(state,a)
+      step++
+      render()
+    }).disabled=i!==step
+  })
+}
+function reset(i){
+  tour=i
+  step=0
+  state=start()
+  render()
+}
+labels.forEach((name,a)=>button(get('#free'),name,()=>{
+  tour=null
+  state=change(state,a)
+  render()
+}))
+button(get('#free'),'Reset',()=>reset(null))
+tours.forEach(([name],i)=>button(get('nav'),name,()=>reset(i)))
+reset(0)
+</script></html>
