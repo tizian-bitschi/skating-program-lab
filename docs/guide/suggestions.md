@@ -156,8 +156,10 @@ The calculation, proof and selection stay the same.
 2. To select more programs, use **Next programs**, **Previous programs** or the **Page** field.
 3. With a filter or more than 20 results, select **×** beside a selected number to remove it.
 4. Select **Compare**. The number beside the two columns shows how many programs you selected.
-5. Compare the current program and its BV with the maximum. **Change in BV** requires a current assessment and maximum.
-6. Read **Differences**. Expand a program to see its [full contents](images/detail.png).
+5. Read **Differences**. Each program shows the name, code and credited BV of each different element.
+6. Expand a program to see its [full contents](images/detail.png), order and origin of each element.
+   Below the programs, compare your current program with the maximum.
+   **Change in BV** requires a current assessment and maximum.
 7. Expand **Required** or **Shared by all selected programs** for the applicable codes.
 8. Select the back arrow (**Back to suggestions**). The app restores the page, the scroll position and keyboard focus on **Compare**.
 
@@ -177,9 +179,42 @@ Program B has one. One occurrence is common to both programs. The second appears
 A `1Lo` inside a connection does not count as a solo `1Lo`.
 The comparison ignores the order of whole elements. It distinguishes jump order and sequence assumptions inside a connection.
 
+**Common elements** gives the number of occurrences that all selected programs have in common.
+If a common occurrence has different values, read **Different credit** for each program.
+For repeated elements, compare the first occurrence in each program, then the second.
+
 ![Differences and common elements in selected programs](images/compare.png)
 
 [Phone comparison](images/phone-compare.png) · [Long connection on a narrow screen](images/phone-sequence.png)
+
+### Example with eight Bronze programs
+
+1. Start with an empty Adult Bronze program and the default settings.
+2. In **Ability**, set only **Lutz** to **Off**.
+3. In **Suggestions**, select **Find highest base value**.
+4. In **Filter by code**, enter `1F+1Lo`.
+5. Select both programs.
+6. Select **Compare (2)**.
+
+![Bronze comparison with a Salchow or a toe loop](images/bronze-comparison.png)
+
+Six elements are common to both programs. The Salchow (`1S`) and toe loop (`1T`) each give 0.40 BV.
+To use the program with the toe loop, select its numbered adoption button.
+To restore the empty program, select **Undo adoption**.
+
+The [Bronze rules](categories.md#jump-elements) permit four jump elements and one combination of two jumps.
+Thus, you can use five listed jumps. Two Flips and two Loops give 4 × 0.50 BV.
+The repetition limit permits no more of these jumps. A Salchow or toe loop adds 0.40 BV.
+With the default direction, the second jump in the combination must be a Loop or toe loop.
+Each combination below leaves three solo jumps.
+
+| Fifth jump in the count | Possible combinations |
+| --- | --- |
+| `1S` | `1F+1Lo`, `1Lo+1Lo`, `1S+1Lo` |
+| `1T` | `1F+1Lo`, `1Lo+1Lo`, `1T+1Lo`, `1F+1T`, `1Lo+1T` |
+
+The highest permitted spins with different abbreviations are `CCSp1` and `CLSp1` at 2.40 BV each.
+`ChSq1` adds 3.50 BV. All eight programs give 8.30 + 2.40 = **10.70 BV**.
 
 ## Exclude a connection and calculate again
 
