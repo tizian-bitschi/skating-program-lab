@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype | Add or replace an element</title>
+<style>
+body{max-width:45rem;margin:auto;padding:1rem;font:1rem/1.5 system-ui;color:#162e35}
+small,h2{font-size:1rem;color:#006359}
+h1{font-size:1.55rem;margin:.5rem 0}
+section{padding:1rem;background:#eef7f6;border-radius:.5rem}
+dl{margin:0}dt{font-weight:bold}dd{margin:0 0 .4rem}
+button{border:1px solid #006359;border-radius:.4rem;padding:.6rem;margin:.2rem;font:inherit;background:white;color:#006359;cursor:pointer}
+button[aria-pressed=true],#steps button:enabled{color:white;background:#006359}
+button:disabled{opacity:.55;cursor:default}
+</style>
+<small>THROWAWAY PROTOTYPE · #206</small>
+<h1>Add or replace an element</h1>
+<p>Can you replace the second of two identical jumps without changing the first or adding a row? Try single entry and multiple entry.</p>
+<section aria-live="polite"><dl id="fields"></dl><strong id="note"></strong></section>
+<h2>Try any action</h2>
+<div id="choices"></div>
+<h2>Choose a walkthrough to start again</h2>
+<div id="tabs"></div>
+<p id="hint"></p>
+<div id="steps"></div>
+<script>
+const actions={one:'Single entry',many:'Multiple entry',second:'Change row 2',plus:'+ Add 1Lo',replace:'Replace with 1Lo',back:'Back'}
+const initial={rows:['1T','1T'],mode:'Closed'}
+function change(s,key){
+  if(key==='back')return {...s,mode:'Closed'}
+  if(s.mode==='Closed'){
+    if(key==='one'||key==='many'||key==='second')return {...s,mode:actions[key]}
+    return s
+  }
+  if(key==='plus'&&s.mode!==actions.second)
+    return {rows:[...s.rows,'1Lo'],mode:s.mode===actions.one?'Closed':s.mode}
+  if(key==='replace'&&s.mode===actions.second)
+    return {rows:s.rows.map((code,i)=>i===1?'1Lo':code),mode:'Closed'}
+  return s
+}
+</script>
+<script>
+function describe(s){return {'My program':s.rows.map((code,i)=>(i+1)+'. '+code).join(' · '),'Total entries':s.rows.length,Picker:s.mode}}
+const cases=[
+ ['Add once','One tap adds one row and closes the picker.',['one','plus']],
+ ['Add twice','Keep the picker open until you go back.',['many','plus','plus','back']],
+ ['Replace a duplicate','Try to add while replacing. Only Replace changes row 2.',['second','plus','replace']],
+ ['Cancel','Go back and try the old replacement action.',['second','back','replace']]
+]
+let state, scenario, step
+function start(index){
+  state=initial
+  scenario=index
+  step=0
+  show('Ready')
+}
+function act(key,guided){
+  const next=change(state,key)
+  const blocked=next===state
+  state=next
+  if(guided) step++
+  else scenario=-1
+  show(actions[key]+(blocked?' — unavailable in this state':''))
+}
+function show(message){
+  fields.innerHTML=Object.entries(describe(state)).map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')
+  note.textContent=message
+  tabs.replaceChildren()
+  cases.forEach(([title],i)=>{
+    const tab=button(tabs,title,()=>start(i))
+    tab.setAttribute('aria-pressed',i===scenario)
+  })
+  steps.replaceChildren()
+  hint.textContent=cases[scenario]?.[1]??'Choose a walkthrough above to reset.'
+  cases[scenario]?.[2].forEach((key,i)=>{
+    button(steps,(i+1)+'. '+actions[key],()=>act(key,true)).disabled=i!==step
+  })
+}
+function button(group,label,run){
+  const b=document.createElement('button')
+  b.textContent=label
+  b.onclick=run
+  group.append(b)
+  return b
+}
+for(const key in actions) button(choices,actions[key],()=>act(key,false))
+button(choices,'Reset',()=>start(-1))
+start(0)
+</script>
+</html>
