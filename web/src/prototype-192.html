@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype | Undo an adoption</title>
+<style>
+body{max-width:45rem;margin:auto;padding:1rem;font:1rem/1.5 system-ui;color:#162e35}
+small,h2{font-size:1rem;color:#006359}
+h1{font-size:1.55rem;margin:.5rem 0}
+section{padding:1rem;background:#eef7f6;border-radius:.5rem}
+dl{margin:0}dt{font-weight:bold}dd{margin:0 0 .4rem}
+button{border:1px solid #006359;border-radius:.4rem;padding:.6rem;margin:.2rem;font:inherit;background:white;color:#006359;cursor:pointer}
+button[aria-pressed=true],#steps button:enabled{color:white;background:#006359}
+button:disabled{opacity:.55;cursor:default}
+</style>
+<small>THROWAWAY PROTOTYPE · #192</small>
+<h1>Undo an adoption</h1>
+<p>Which program returns after you adopt program 1, then program 2, and undo once? These examples show only three rows of each program. The letters identify individual entries.</p>
+<section aria-live="polite"><dl id="fields"></dl><strong id="note"></strong></section>
+<h2>Try any action</h2>
+<div id="choices"></div>
+<h2>Choose a walkthrough to start again</h2>
+<div id="tabs"></div>
+<p id="hint"></p>
+<div id="steps"></div>
+<script>
+const actions={details:'Toggle program 1 details',one:'Adopt program 1',two:'Adopt program 2',undo:'Undo adoption',edit:'Release entry A',pause:'Pause or resume search'}
+const draft={name:'Draft',rows:'1Lo A required · 1Lo B required · 1T C optional',check:'Draft'}
+const initial={plan:draft,undo:null,details:false,paused:false,current:true}
+function change(s,key){
+  if(key==='details')return {...s,details:!s.details}
+  if(key==='pause')return {...s,paused:!s.paused}
+  if(key==='edit')return {...s,plan:{...draft,name:'Edited program',rows:s.plan.rows.replace('A required','A optional')},current:false,undo:null}
+  if(key==='undo'&&s.undo)return {...s,plan:s.undo,undo:null}
+  if((key==='one'||key==='two')&&s.current){
+    const first=key==='one'
+    const plan={name:first?'Program 1':'Program 2',check:'Complete',rows:'1Lo A required · 1Lo B required · '+(first?'1F D':'1Lz E')+' optional'}
+    return {...s,plan,undo:s.plan}
+  }
+  return s
+}
+</script>
+<script>
+function describe(s){return {'My program':s.plan.name,Order:s.plan.rows,Check:s.plan.check,'Undo target':s.undo?s.undo.name+' · '+s.undo.check+' · '+s.undo.rows:'None','Program 1 details':s.details?'Open · 1Lo A, 1Lo B, 1F D':'Closed',Search:s.paused?'Paused':'Running',Results:s.current?'Confirmed':'Outdated'}}
+const cases=[
+ ['Paused search','Check the draft before and after viewing details. Adopt during a pause and restore the draft.',['details','pause','one','undo']],
+ ['Two adoptions','Undo once to restore program 1. Try to undo again.',['one','two','undo','undo']],
+ ['Later edit','Release a required entry. Try to overwrite the edit with undo or an outdated result.',['one','edit','undo','two']]
+]
+let state, scenario, step
+function start(index){
+  state=initial
+  scenario=index
+  step=0
+  show('Ready')
+}
+function act(key,guided){
+  const next=change(state,key)
+  const blocked=next===state
+  state=next
+  if(guided) step++
+  else scenario=-1
+  show(actions[key]+(blocked?' — unavailable in this state':''))
+}
+function show(message){
+  fields.innerHTML=Object.entries(describe(state)).map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')
+  note.textContent=message
+  tabs.replaceChildren()
+  cases.forEach(([title],i)=>{
+    const tab=button(tabs,title,()=>start(i))
+    tab.setAttribute('aria-pressed',i===scenario)
+  })
+  steps.replaceChildren()
+  hint.textContent=cases[scenario]?.[1]??'Choose a walkthrough above to reset.'
+  cases[scenario]?.[2].forEach((key,i)=>{
+    button(steps,(i+1)+'. '+actions[key],()=>act(key,true)).disabled=i!==step
+  })
+}
+function button(group,label,run){
+  const b=document.createElement('button')
+  b.textContent=label
+  b.onclick=run
+  group.append(b)
+  return b
+}
+for(const key in actions) button(choices,actions[key],()=>act(key,false))
+button(choices,'Reset',()=>start(-1))
+start(0)
+</script>
+</html>
