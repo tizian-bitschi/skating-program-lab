@@ -1,14 +1,13 @@
+import {checkTarget} from './control-bounds';
 import type {Locator} from '@playwright/test';
 import {configureSilver,entryAction,navigate,setEnabled} from './picker';
 import {test,expect} from './search-fixture';
 test.use({hasTouch:true});
 
-async function checkTarget(button:Locator){
+async function checkComparisonTarget(button:Locator){
  await button.evaluate(el=>el.scrollIntoView({block:'center'}));
+ await checkTarget(button);
  const target=(await button.boundingBox())!;
- expect(target.width).toBeGreaterThanOrEqual(44);
- expect(target.height).toBeGreaterThanOrEqual(44);
- await expect(button).toBeInViewport({ratio:1});
  const nav=button.page().getByTestId('panel-suggestions');
  if(button.page().viewportSize()!.width<1100)expect(target.y+target.height).toBeLessThan((await nav.boundingBox())!.y);
 }
@@ -58,10 +57,10 @@ for(const width of [1280,390,360,320])test(`real comparison differences, exclusi
  ] as const){
   await page.getByLabel('Language').selectOption(locale);
   await expect(open).toHaveText(compare+' (2)');
-  await checkTarget(open);
-  for(const name of [previous,next])await checkTarget(cards.getByRole('button',{name,exact:true}));
+  await checkComparisonTarget(open);
+  for(const name of [previous,next])await checkComparisonTarget(cards.getByRole('button',{name,exact:true}));
   const deselect=page.getByRole('button',{name:new RegExp('^'+remove+' [0-9]+$')}).first();
-  await checkTarget(deselect);
+  await checkComparisonTarget(deselect);
   await expect(deselect).toHaveText(/[0-9]+ ×/);
   await checkRows(program);
  }
@@ -86,11 +85,11 @@ for(const width of [1280,390,360,320])test(`real comparison differences, exclusi
  for(const locale of ['en','de','ru']){
   await page.getByLabel('Language').selectOption(locale);const back=page.getByTestId('close-comparison');await expect(back).toHaveAccessibleName(locale==='de'?'Zurück zu Vorschlägen':locale==='ru'?'Назад к вариантам':'Back to suggestions');
   for(const program of await comparison.getByTestId('result-details').all())await checkRows(program);
-  await back.focus();await page.keyboard.press('Tab');await page.keyboard.press('Shift+Tab');await checkTarget(back);
+  await back.focus();await page.keyboard.press('Tab');await page.keyboard.press('Shift+Tab');await checkComparisonTarget(back);
   expect(await back.evaluate(el=>{const r=el.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===el;})).toBe(true);await expect(back).toBeFocused();await expect(back).toHaveCSS('outline-style','solid');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await page.screenshot({path:test.info().outputPath(`comparison-${width}-${locale}.png`)});
-  const connection=comparison.getByRole('button',{name:/1Lz[+]1A[+]1A[+]SEQ/}).first();await connection.focus();await checkTarget(connection);
+  const connection=comparison.getByRole('button',{name:/1Lz[+]1A[+]1A[+]SEQ/}).first();await connection.focus();await checkComparisonTarget(connection);
   expect(await connection.evaluate(el=>{const r=el.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===el;})).toBe(true);
   await page.screenshot({path:test.info().outputPath(`connection-${width}-${locale}.png`)});
  }

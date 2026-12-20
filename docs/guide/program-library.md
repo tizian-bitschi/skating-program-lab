@@ -59,10 +59,18 @@ The text fields and the open element catalog use their own keyboard controls.
 
 ## Take the plan to training
 
-1. Select **Training**. On a phone, select **More** and then **Training**.
+1. In **My program**, select **Training sheet** beside the clipboard.
+   On a phone, you can also select **More** and then **Training sheet**.
 2. Check the name, category, program status and order.
 3. Select **Print / PDF** for the browser print dialog. Select a PDF destination if available.
 4. For a plain text copy, select **Download text**.
+
+To practise steps, select **Practise steps** below the total.
+For example, select **Generate pattern** and read the [step tracing](steps.md#read-and-save-the-step-tracing).
+Use the browser Back button to return to the same position on the sheet.
+The focus returns to **Practise steps**.
+The exercise does not change your program, its assessment, your search results or your saved versions.
+**Download text** gives the program. **Download SVG** gives the tracing of the selected pass.
 
 The sheet shows the current program, including changes since the last version.
 If you checked a draft once, the sheet shows that result until you change the input.

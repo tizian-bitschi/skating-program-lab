@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import {computed,ref,watch} from 'vue';
+import ActionIcon from './ActionIcon.vue';
 import type {ProgramEntry} from './api';
 import {partLabel,type Locale} from './i18n';
 import {appText} from './app-text';
 
+defineEmits<{practice:[]}>();
 const props=defineProps<{
  name:string; category:string; locale:Locale; entries:ProgramEntry[];
  assessment?:{
@@ -51,8 +53,9 @@ function print(){
   </ol>
   <p class="total">{{ui.value}} <strong>{{value(assessment?.totalHundredths)}}</strong></p>
   <div class="sheet-actions">
-   <button @click="print">{{ui.print}}</button>
-   <button data-testid="download-plan" @click="download">{{ui.download}}</button>
+   <button @click="print"><ActionIcon name="printer"/>{{ui.print}}</button>
+   <button data-testid="download-plan" @click="download"><ActionIcon name="download"/>{{ui.download}}</button>
+   <button id="practise-steps" @click="$emit('practice')">{{ui.practice}}</button>
    <span role="status">{{receipt}}</span>
   </div>
  </article>
@@ -66,5 +69,6 @@ function print(){
 .sheet li span:first-child{color:var(--muted)}
 .total{text-align:right;font-size:1.25rem}
 .sheet-actions{display:flex;flex-wrap:wrap;gap:8px}
+.sheet-actions button{display:flex;align-items:center;gap:8px}
 @media print{.sheet-actions{display:none}}
 </style>

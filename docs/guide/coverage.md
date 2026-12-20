@@ -38,6 +38,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Six categories, versioned rules, table, source links, three languages | [Start and inspect a plan](program.md) | [Choose a profile and use the workspace](program-tests.md#choose-a-profile-and-use-the-workspace) |
 | Side menu, phone navigation and the More menu, keyboard controls, two entry paths | [Workspace](program.md) | [Choose a profile and use the workspace](program-tests.md#choose-a-profile-and-use-the-workspace) |
 | Phone icons, current page, addition and replacement of one occurrence | [Use the picker](program.md#check-a-bronze-program) | [Navigation and entry tests](program-tests.md#choose-a-profile-and-use-the-workspace) |
+| Step practice from the training sheet, return position, help and separate downloads | [Training sheet](program-library.md#take-the-plan-to-training) | [Step patterns](program-tests.md#step-patterns) |
 | S patterns, free patterns, required steps, repeat sides and swipe | [Step generator](steps.md) | [Step patterns](program-tests.md#step-patterns) |
 | Phone practice, full tracing, pass selection and return from settings | [Practise on a phone](steps.md#practise-on-a-phone) | [Step patterns](program-tests.md#step-patterns) |
 | Full semicircles without a step, held edges and step count | [Glide on a lobe](steps.md#glide-on-a-lobe) | [Step patterns](program-tests.md#step-patterns) |
@@ -89,10 +90,11 @@ The full page for Ability measures 1440 × 1500 pixels. Checked alternative uses
 | --- | --- |
 | [Desktop workspace](images/start.png) | Enter a program or check the category and search objective. |
 | [Phone workspace](images/mobile.png) | Both tasks, the default settings the category control and four icons with labels. |
-| [More](images/menu.png) | Training, step generator, ability, exclusions and sources. |
+| [More](images/menu.png) | Current training sheet, step generator, ability, exclusions and sources. |
 | [Step generator](images/steps.png) | Select an S pattern and four required steps. |
 | [Glides](images/glides.png) | Hold the same edge on each semicircle. Only the two Rockers have step numbers. |
 | [Phone settings](images/step-settings.png) | Edit the selection or return to the previous pattern. |
+| [Help](images/step-help.png) | Check the edge codes and close the dialog. |
 | [Practice card](images/pattern.png) | Read the steps from the bottom and select a pass below the tracing. |
 | [Tracing only](images/steps-full.png) | Read all the step codes on the selected pass. |
 | [Long pattern](images/steps-long.png) | Check the complete list and the controls for a 16-step pass. |
@@ -132,8 +134,8 @@ The full page for Ability measures 1440 × 1500 pixels. Checked alternative uses
 | [Outdated results](images/stale.png) | A single warning applies to all results. The adoption buttons are disabled. |
 | [Paused collection](images/pause-desktop.png) | Check the partial count and select **Continue collection**. |
 | [Phone navigation](images/paused.png) | A pause stays visible in another area. |
-| [Training](images/training.png) | Program order, print and text export. |
-| [Phone training sheet](images/phone-training.png) | Program at the rink. |
+| [Training](images/training.png) | Program order, print, text export and step practice. |
+| [Phone training sheet](images/phone-training.png) | Open step practice below the total. |
 
 The archive contains 133 earlier screenshots. The number in each file name identifies the viewport width where applicable.
 The language suffixes are `de`, `en` and `ru`. Earlier screens can omit later controls.
