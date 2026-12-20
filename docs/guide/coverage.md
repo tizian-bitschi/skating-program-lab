@@ -76,8 +76,12 @@ The [solver comparison](../solver-comparison.md) and [benchmarks](../senior-gran
 These 45 images show the English application in Chrome.
 The desktop workspace, Bronze program and edit mode use 1280 × 900 CSS pixels.
 The desktop step generator views use 1280 × 800 CSS pixels.
-The other desktop views use 1440 × 940 CSS pixels. The ability, full program and solo alternative images show the full page.
-The phone viewport was 390 × 844 CSS pixels.
+Suggestions, Code filter, More filters, Comparison, Outdated results and Paused collection use 1280 × 940 CSS pixels.
+Full program uses 1280 × 1200 CSS pixels.
+The other desktop views use a 1440 × 940 CSS pixel viewport.
+The phone views use a 390 × 844 CSS pixel viewport.
+Two images show the full page. Ability measures 1440 × 1500 pixels. Checked alternative measures 390 × 904 pixels.
+
 
 | Screen | What to check |
 | --- | --- |
