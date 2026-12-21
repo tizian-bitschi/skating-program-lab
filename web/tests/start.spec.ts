@@ -61,6 +61,7 @@ test.describe('tool selection',()=>{
     await page.locator('#open-planner').press('Enter');
     await expect(page.getByTestId('home')).toBeFocused();
     await checkTarget(page.getByTestId('home'));
+    await checkText(page.getByTestId('home'));
     await checkTarget(page.getByLabel('Language'));
     await expect(page.getByLabel('Language')).toHaveValue(language);
     await page.goBack();
@@ -68,4 +69,26 @@ test.describe('tool selection',()=>{
    }
   });
  }
+});
+
+test('the planner restores the old workspace language unless a language was selected',async({page})=>{
+ await page.goto('/');
+ await page.locator('#open-planner').click();
+ await expect(page.getByTestId('workspace-storage')).toContainText('saved');
+ await page.evaluate(()=>{
+  const key='skating-c2-workspace';
+  const workspace=JSON.parse(localStorage.getItem(key)!);
+  localStorage.setItem(key,JSON.stringify({...workspace,locale:'ru'}));
+  localStorage.removeItem('skating-c2-language');
+ });
+ await page.getByTestId('home').click();
+ await page.reload();
+ await page.locator('#open-planner').click();
+ await expect(page.getByLabel('Language')).toHaveValue('ru');
+ await page.getByTestId('home').click();
+ await page.getByLabel('Language').selectOption('de');
+ await page.reload();
+ await page.locator('#open-planner').click();
+ await expect(page.getByLabel('Kategorie')).toBeEnabled();
+ await expect(page.getByLabel('Language')).toHaveValue('de');
 });

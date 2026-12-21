@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LanguageControl from './LanguageControl.vue';
 import ActionIcon from './ActionIcon.vue';
 import {assessmentInput} from './library-assessments';
 import ProgramLibrary from './ProgramLibrary.vue';
@@ -65,7 +66,7 @@ async function undoExclusion(){
 const loadingWorkspace=ref(true),ready=ref(false),storageState=ref<'conflict'|'pending'|'saved'|'access'|'save'|'invalid'|'context'>();
 function onProgramChange(next:ProgramEntry[],fullyDescribed:boolean){entries.value=next;complete.value=fullyDescribed;}
 const locale=defineModel<Locale>({required:true});
-const props=defineProps<{visible:boolean}>();
+const props=defineProps<{visible:boolean,narrow:boolean,preferWorkspace:boolean}>();
 defineEmits<{home:[]}>();
 const t=(key:TextKey)=>text(locale.value,key);
 const profiles=ref<Profile[]>([]),selected=ref(''),repertoire=ref<Repertoire>(),limits=ref(emptyLimits());
@@ -76,11 +77,9 @@ type Panel=typeof panels[number];
 function isPrimary(panel:Panel):panel is typeof primaryPanels[number]{
  return primaryPanels.some(id=>id===panel);
 }
-const narrow=ref(matchMedia('(max-width:1099px)').matches);
 const activePanel=ref<Panel>('program'),search=ref<InstanceType<typeof PlanningSearch>>();
 const abilitySettings=ref<HTMLDetailsElement>();
 const categoryControl=ref<HTMLSelectElement>();
-const phoneLayout=matchMedia('(max-width:1099px)');
 const panelCopy={
  en:{
   more:'More options',mixed:'Allow mixed rotation directions within a connection',navigation:'Planning areas',
@@ -216,7 +215,7 @@ async function restorePanel(event:PopStateEvent){
   else if(list.comparisonOpen)await list.closeComparison();
  }
 }
-function layoutChanged(){narrow.value=phoneLayout.matches;more.value=false;}
+watch(()=>props.narrow,()=>{more.value=false;});
 function shortcuts(event:KeyboardEvent){
  if(!props.visible)return;
  if(event.key==='Escape'&&more.value){more.value=false;document.getElementById('panel-more')?.focus();return;}
@@ -240,7 +239,6 @@ onMounted(()=>{
  history.replaceState({planningPanel:activePanel.value},'');
  window.addEventListener('keydown',shortcuts);
  window.addEventListener('popstate',restorePanel);
- phoneLayout.addEventListener('change',layoutChanged);
  if(activePanel.value!=='program')void showPanel(activePanel.value,'history');
 });
 onUnmounted(()=>{
@@ -248,7 +246,6 @@ onUnmounted(()=>{
  clearTimeout(toastTimer);
  window.removeEventListener('keydown',shortcuts);
  window.removeEventListener('popstate',restorePanel);
- phoneLayout.removeEventListener('change',layoutChanged);
  history.scrollRestoration=originalRestoration;
 });
 async function calculate(){
@@ -526,7 +523,7 @@ async function restoreWorkspace(){
  let raw:string|null;
  try{raw=localStorage.getItem(workspaceKey);}catch{storageState.value='access';return;}
  let saved:Workspace|undefined;
- if(raw!==null){try{saved=parseWorkspace(raw);}catch{storageState.value='invalid';return;}}
+ if(raw!==null){try{saved=parseWorkspace(raw);if(props.preferWorkspace)locale.value=saved.locale;}catch{storageState.value='invalid';return;}}
  if(saved){
   try{await validateWorkspace(saved);}catch{storageState.value='context';return;}
   applyWorkspace(saved);
@@ -553,13 +550,13 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
 <template>
  <div class="app-frame" :data-panel="activePanel" :class="{'menu-open':more}">
  <header v-if="visible" class="navbar">
-  <button class="home" data-testid="home" :aria-label="ui.home" @click="$emit('home')"><span aria-hidden="true">←</span> <span>{{ui.home}}</span></button>
+  <button class="home" data-testid="home" :aria-label="ui.home" @click="$emit('home')"><span aria-hidden="true">←</span> <span>{{narrow?ui.shortHome:ui.home}}</span></button>
   <label><span>{{t('category')}} · 2026/27</span>
    <select ref="categoryControl" v-model="selected" :disabled="loadingWorkspace" :aria-label="t('category')">
     <option v-for="p in profiles" :key="p.context.profile" :value="p.context.profile">{{profileName(p)}}</option>
    </select>
   </label>
-  <label><span>{{t('language')}}</span> <select v-model="locale" aria-label="Language"><option value="de">Deutsch</option><option value="en">English</option><option value="ru">Русский</option></select></label>
+  <LanguageControl v-model="locale"/>
  </header>
  <div v-if="more" class="menu-shade" @click="more=false"></div>
  <nav class="panel-navigation" :aria-label="panelLabels.navigation">
