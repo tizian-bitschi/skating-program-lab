@@ -191,17 +191,17 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Repeated jump](../evidence/237/search-conflict.png) | Three required toe loops in Adult Bronze. The third row shows the excess repetition. |
 | [Search diagnostics](images/search-diagnostics.png) | Reasons and positions for three required spins. |
 | [Required entries on a phone](../evidence/237/requirements.png) | One check box per occurrence. Only the first two toe loops are required. |
-| [Results](../evidence/241/after/results.png) | Check the maximum of 10.70 BV and the count of eight suggestions. |
-| [Code filter](../evidence/241/after/overview.png) | Restrict the list to a connection. |
-| [Filters](../evidence/241/after/filters.png) | Hide jump combinations in Silver. The first result still has a sequence. |
-| [Empty list](../evidence/241/after/empty-filter.png) | The filter hides all eight programs. Suggestion 8 stays selected. |
+| [Results](images/results.png) | Check the maximum of 10.70 BV and the count of eight suggestions. |
+| [Code filter](images/overview.png) | Restrict the list to a connection. |
+| [Filters](images/filters.png) | Hide jump combinations in Silver. The first result still has a sequence. |
+| [Empty list](images/empty-filter.png) | The filter hides all eight programs. Suggestion 8 stays selected. |
 | [Phone selection](../evidence/241/after/en-390.png) | Check **Compare (2)** above the navigation buttons. You can adopt suggestion 8. |
 | [Selection states](../evidence/241/README.md) | Check the first selection and the last action in three languages. |
-| [Comparison](../evidence/237/compare.png) | Compare the Flip and the Loop at 0.50 BV each. |
-| [Current program](../evidence/237/current-comparison.png) | Check the change of +7.20 BV and the common `ChSq1`. |
-| [Bronze comparison](../evidence/237/bronze-comparison.png) | Check the six common elements and the two jumps at 0.40 BV each. |
-| [Full Bronze lists](images/bronze-full.png) | Find the **Difference** label on the Salchow and the toe loop. |
-| [Phone comparison](../evidence/237/phone-compare.png) | Read the differences. Select the back arrow to return to the suggestions. |
+| [Comparison](../evidence/240/compare.png) | Compare the Flip and the Loop at 0.50 BV each. |
+| [Current program](../evidence/240/current-comparison.png) | Check the change of +7.20 BV and the common `ChSq1`. |
+| [Bronze comparison](../evidence/240/bronze-comparison.png) | Check the six common elements and the two jumps at 0.40 BV each. |
+| [Full Bronze lists](../evidence/240/bronze-full.png) | Find the **Difference** label on the Salchow and the toe loop. |
+| [Phone comparison](../evidence/240/phone-compare.png) | Read the differences. Select the back arrow to return to the suggestions. |
 | [Long sequence](../evidence/240/phone-sequence.png) | Check the complete code and credited BV on a narrow screen. |
 | [Full program](images/detail.png) | The first match for 1F+1Lo shows element names, values and the exact combination to exclude. |
 | [Saved suggestion](images/variant.png) | The draft has 2.20 BV. The saved suggestion has 10.20 BV. |
@@ -213,7 +213,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Partial filter count](../evidence/240/pending-filter.png) | Two of eight confirmed suggestions are available. Both match the filter. |
 | [Partial count](images/partial.png) | Check the maximum while collection continues. |
 | [Paused collection](images/pause-desktop.png) | Check the partial count and select **Continue collection**. |
-| [Phone navigation](images/paused.png) | A pause stays visible in another area. |
+| [Phone navigation](../evidence/240/paused.png) | A pause stays visible in another area. |
 | [Print view](../evidence/237/training-print.png) | Program data without controls. |
 | [Winter in the editor](../evidence/237/editor.png) and [on the sheet](../evidence/237/sheet.png) | Check the same three codes and the total of 5.70. |
 | [Conditions](../evidence/237/conditions.png), [suggestion](../evidence/237/suggestion.png) and [comparison](../evidence/237/comparison.png) | Read the name and code of each jump. |
