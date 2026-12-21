@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototyp · Auswahl über mehrere Seiten</title>
+<style>
+body{max-width:48rem;margin:2rem auto;padding:0 1rem;font:16px/1.45 "Segoe UI",sans-serif;color:#122c3e}
+h1,h2{line-height:1.15} h2{font-size:1.2rem}
+section{padding:1rem;background:#e2f5ef;border-radius:.5rem}
+dl{display:grid;grid-template-columns:8rem 1fr;margin:0;gap:.45rem}
+dd{margin:0;font-weight:600} button{min-height:44px;background:white;color:#006956;font:inherit;border:1px solid #006956;border-radius:.35rem;padding:.3rem .7rem;margin:3px}
+button[aria-pressed=true],button.current{background:#006956;color:white}
+button:disabled{color:#53636a;border-color:#abb9bc}
+output{display:block;margin-top:.7rem}
+</style>
+<h1>Prototyp · Auswahl über mehrere Seiten</h1>
+<p>Bleiben Vorschlag 1 und 21 im Vergleich verfügbar, wenn ein Filter beide ausblendet? Was bleibt nach dem Abwählen von 21? Das Beispiel nutzt 24 Vorschläge aus Adult Silver. Keiner enthält 3A.</p>
+<section aria-live="polite">
+<dl id="status"></dl>
+<output id="message"></output>
+</section>
+<h2>Selbst ausprobieren</h2>
+<div id="actions"></div>
+<h2>Schritt für Schritt</h2>
+<p>Wähle einen Ablauf, um neu zu beginnen. Folge den grünen Schritten.</p>
+<nav id="tabs"></nav>
+<p id="intro"></p>
+<div id="steps"></div>
+<script>
+const initial = {page:1, filter:false, selected:[], comparing:false};
+function transition(state, action){
+ const {page,filter,selected,comparing}=state;
+ if(action==='reset')return initial;
+ if(comparing)return action==='back'?{...state,comparing:false}:state;
+ if(action==='compare')return selected.length>=2?{...state,comparing:true}:state;
+ if(action==='filter'||action==='clear')return {...state,page:1,filter:action==='filter'};
+ if(action==='next'||action==='prev')return filter?state:{...state,page:action==='next'?2:1};
+ const id=action.endsWith('21')?21:1;
+ if(action.startsWith('remove'))return {...state,selected:selected.filter(n=>n!==id)};
+ if(filter||page!==(id===1?1:2)||selected.includes(id))return state;
+ return {...state,selected:[...selected,id].sort((a,b)=>a-b)};
+}
+</script>
+<script>
+const names={select1:'1 auswählen',next:'Seite 2',select21:'21 auswählen',filter:'Nach 3A filtern',compare:'Vergleichen',back:'Zurück',remove21:'21 abwählen',remove1:'1 abwählen',clear:'Filter zurücksetzen',prev:'Seite 1',reset:'Neu beginnen'};
+const pair=['select1','next','select21'];
+const scenarios=[
+ ['Seitenwechsel','Vergleiche die erste Auswahl mit der Auswahl auf Seite 2.',[...pair,'compare','back','prev']],
+ ['Verdeckte Auswahl','Vergleiche beide trotz leerer Liste. Entferne danach nur die 21.',[...pair,'filter','compare','back','remove21','clear','next']],
+ ['Nur ein Vorschlag','Versuche, nur einen Vorschlag zu vergleichen. Ergänze dann die Auswahl.',['select1','compare','next','select21','compare']]
+];
+const el=id=>document.getElementById(id);
+let state=initial, scenario=0, step=0;
+function button(parent,text,click){
+ const node=document.createElement('button');
+ node.textContent=text;
+ node.onclick=click;
+ el(parent).append(node);
+ return node;
+}
+function act(key){
+ const before=state;
+ state=transition(before,key);
+ const blocked=key==='compare'&&before.selected.length<2;
+ render(blocked?'Zum Vergleich brauchst du zwei Vorschläge.':names[key]+(before===state?' · Keine Änderung.':''));
+}
+function render(message){
+ const {page,filter,selected,comparing}=state;
+ const visible=selected.filter(n=>!filter&&(page===1?n<=20:n>20));
+ const list=items=>items.join(', ')||'–';
+ const fields=[
+  ['Ansicht',comparing?'Vergleich':'Vorschläge'],['Filter',filter?'3A · 0 Treffer':'Aus · 24 Treffer'],
+  ['Ergebnisliste',filter?'Leer':page===1?'Seite 1 · 1 bis 20':'Seite 2 · 21 bis 24'],
+  ['Auswahl ('+selected.length+')',list(selected)],['Davon sichtbar',list(visible)],['Ausgeblendet',list(selected.filter(n=>!visible.includes(n)))],
+  ['Vergleich',comparing?list(selected):selected.length>=2?'Möglich':'Noch nicht möglich']
+ ];
+ el('status').innerHTML=fields.map(([title,value])=>'<dt>'+title+'</dt><dd>'+value+'</dd>').join('');
+ el('message').textContent=message;
+ const [,intro,actions]=scenarios[scenario];
+ el('intro').textContent=intro+(step===actions.length?' Ablauf beendet.':'');
+ el('steps').replaceChildren();
+ actions.forEach((key,i)=>{
+  const node=button('steps',(i+1)+'. '+names[key],()=>{step++;act(key)});
+  node.disabled=i!==step;
+  if(i===step)node.className='current';
+ });
+}
+for(const [key,label] of Object.entries(names))button('actions',label,()=>{if(key==='reset')step=0;act(key)});
+scenarios.forEach(([title],i)=>button('tabs',title,()=>{
+ scenario=i;step=0;state=initial;
+ Array.from(el('tabs').children).forEach((tab,j)=>tab.setAttribute('aria-pressed',i===j));
+ render('Neue Auswahl');
+}));
+el('tabs').firstChild.click();
+</script>
+</html>
