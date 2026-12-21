@@ -85,7 +85,8 @@ For example, select **Replace** beside [`1T`](images/replace-element.png) to cha
 The number of entries stays the same.
 The replacement keeps its position and its **Keep for suggestions** setting.
 To cancel, press Escape. Focus returns to **Replace**. The program stays the same.
-For a connection, select the complete replacement.
+Check the position, code, name and credited value of the original entry.
+For a connection, select the complete replacement. See [a sequence replacement](images/replace-connection.png).
 For example, enter `1T`, `1Lz+1T` and `1T` in Adult Bronze.
 Row 3 has the excess `1T`. The row values are 0.40, 1.00 and 0.00.
 Move row 2 down one position.
@@ -261,8 +262,8 @@ For this example, select **Adult Gold** with Lutz and Loop enabled.
 
 1. In **My program**, select **Add an element**.
 2. Select **Build a connection**. The parts replace the list of individual elements.
-3. Under **Find a part by name or code**, select `1Lz`.
-4. Select `1Lo`.
+3. In the search field, enter `Lutz`. Select `1Lz`.
+4. Select `1Lo`. Check **Table value 1.10**.
 5. To finish the pair, select **+** beside `1Lz+1Lo`.
    To replace an entry, select **Replace 1Lz+1Lo**.
 6. If the picker stays open, select **Back to program**. To add another connection, open the builder again and select the parts.
@@ -274,9 +275,14 @@ Check the parts and select the available connection. Use **Single element** to r
 
 For a three-jump combination, select another `1Lo` before you add the connection.
 To change a part, select its code in the top row. This removes that part and all later parts.
-Select **Start again** to clear the entire connection.
+To remove only the last part, select the left arrow (**Undo last part**).
+For example, select `1Lz`, then `Eu`. The Euler requires another jump. No table value appears.
+Select `1F` to complete the combination. The table value is 1.10.
+The category, personal limits and rotation preference control the available parts.
 
-For a sequence, select `1Lz` followed by `1A`. Check the code `1Lz+1A+SEQ`.
+For a sequence, select `1Lz` followed by `1A`. Check the code `1Lz+1A+SEQ` and **Table value 1.70**.
+You can also enter the full code in the search field.
+The table value applies to the connection alone. Check the credited value in the program after insertion.
 The planner assumes a direct step into the Axel. Adding two separate rows does not create a sequence.
 
 ## Exclude or restore a connection
@@ -285,7 +291,7 @@ The planner assumes a direct step into the Axel. Adding two separate rows does n
 2. Select **Exclusions**. The builder opens automatically.
 3. Select the parts as in the connection builder.
 4. Select **Exclude connection** for the exact code.
-5. Check the number of removed occurrences.
+5. Check the number of removed occurrences. The builder clears the parts and selects **Restore connection**.
 
 You can also exclude a connection from a suggestion or comparison.
 The exclusion removes every matching row, including required rows.

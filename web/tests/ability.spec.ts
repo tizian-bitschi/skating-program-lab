@@ -11,7 +11,7 @@ async function add(page:Page,code:string){await openPicker(page);await page.getB
 async function pair(page:Page,first='1Lz',second='1Lo'){
  await openPicker(page);const builder=page.getByTestId('program-connection-builder');
  if(!await builder.locator('details').evaluate((el:HTMLDetailsElement)=>el.open))await builder.locator('summary').click();
- await builder.getByRole('button',{name:'Start again',exact:true}).click();
+ await expect(builder.locator('[data-prefix]')).toHaveCount(0);
  for(const part of [first,second])await builder.getByRole('button',{name:`Next part: ${part}`,exact:true}).click();
  await builder.getByRole('button',{name:`Add connection ${first}+${second}`,exact:true}).click();await page.keyboard.press('Escape');
 }

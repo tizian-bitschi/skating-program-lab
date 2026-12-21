@@ -146,6 +146,7 @@ async fn optional_pair_completion_third_jump_and_exact_exclusion_are_independent
         .find(|c| c["code"] == "1Lz+1Lo")
         .unwrap();
     assert_eq!(pair["directTransitionsAssumed"], false);
+    assert_eq!(pair["baseHundredths"], 110);
     let mut excluded = body;
     excluded["excludedConnections"] = json!([pair["key"]]);
     let (_, options) = post(app.clone(), "/api/v1/connections/options", excluded.clone()).await;
@@ -245,6 +246,7 @@ async fn sequence_assumption_is_preserved_and_malformed_transport_is_typed() {
         .find(|c| c["code"] == "1Lz+1A+SEQ")
         .unwrap();
     assert_eq!(sequence["directTransitionsAssumed"], true);
+    assert_eq!(sequence["baseHundredths"], 170);
     assert!(sequence["key"].as_str().unwrap().ends_with(":true"));
     let body = json!({"requestId":"missing-assumption","revision":10,"context":context,"personalLimits":{},"entries":[{"id":"sequence-id","elementKey":sequence["key"].as_str().unwrap().replace(":true",":false")}],"submission":"complete"});
     let (status, error) = post(app.clone(), "/api/v1/program-assessments", body).await;

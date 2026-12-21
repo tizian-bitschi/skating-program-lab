@@ -22,7 +22,9 @@ through [authoritative assessment and scoped undo](c2-ability.md).
 `excludedConnections: string[]`, and optional `allowMixedDirections: boolean`.
 `next` contains permitted next code parts; `nextParts` provides translated-name
 metadata. `completions` provides complete keys, codes, parts, direct-step flags
-and exact exclusion flags. An excluded pair remains visible and does not remove
+and exact exclusion flags. Each completion includes `baseHundredths`, the integer
+table value for the selected context. A partial choice has no completion value.
+Use the separate program assessment for credit. An excluded pair remains visible and does not remove
 longer completions with the same prefix. The shared builder also powers the
 [exact exclusion and restoration controls](c2-exclusions.md).
 

@@ -49,6 +49,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Direct replacement of an affected occurrence or whole connection, movement, removal and undo | [Correct a violation](program.md#correct-a-violation) | [Occurrence tests](program-tests.md#enter-and-assess-a-program) |
 | Automatic checks for missing requirements and violations, grouped findings, personal conflicts and original sources | [Read the result](program.md#read-the-assessment) | [Assessment tests](program-tests.md#enter-and-assess-a-program) |
 | Element lookup, duplicates, requirements, order, draft, complete plan, credited values and findings | [Editor](program.md#edit-the-plan) | [Enter and assess a program](program-tests.md#enter-and-assess-a-program) |
+| Table values, part removal, undo and replacement of a connection | [Connect jumps](program.md#connect-jumps) | [Builder tests](program-tests.md#connect-jumps-and-exclude-exact-connections) |
 | Rotation direction, combinations, sequences, Euler and exact exclusions | [Connections](program.md#connect-jumps) | [Connect jumps and exclude exact connections](program-tests.md#connect-jumps-and-exclude-exact-connections) |
 | [Correct an extra jump](program.md#edit-the-plan) | [Adult credit](categories.md#repetitions) | [Browser](program-tests.md#enter-and-assess-a-program) and [library](category-tests.md#repetitions-and-waltz) |
 | Eligibility, repetitions, required roles, reduced values and zero credit | [Category tables](categories.md) | [Profiles and base value](category-tests.md#profiles-and-base-value) |
@@ -126,7 +127,8 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Category findings](images/findings.png) | Rule and source of a violation. |
 | [Original sources](images/sources.png) | Bronze requirements, edition and source locations. |
 | [Search settings](images/restrictions.png) | Gold limits, an exclusion and a required connection. |
-| [Gold connection](images/connection.png) | Select **+** for the pair or select a third part. |
+| [Gold connection](images/connection.png) | Check 1.10 for the pair or select a third part. |
+| [Sequence replacement](images/replace-connection.png) | Check the original row and the sequence value of 1.70. |
 | [Sequence exclusion](images/phone-exclusion.png) | Restore the sequence or undo the exclusion. |
 | [Solo settings](images/solo-config.png) | Allow only solo jumps in the results. |
 | [Checked alternative](images/solo.png) | The checked layout can have a lower BV. |

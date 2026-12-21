@@ -781,7 +781,23 @@ pub fn connection_response(catalog: &Catalog, r: &ConnectionRequest) -> Result<V
         if let Some(part) = parts.get(r.prefix.len()) {
             next.insert(part.to_string());
         } else if parts.len() >= 2 {
-            completions.push(json!({"key":element_key(&request.context,a),"code":a.code,"directTransitionsAssumed":a.direct_transitions_assumed,"parts":element_parts(catalog,&a.code),"excluded":excluded.contains(a)}));
+            let assessment = assess_manual_bv(
+                &catalog.registry,
+                &ManualBvRequest {
+                    profile: profile.id.clone(),
+                    scoring_table: profile.scoring_table,
+                    personal_limits: limits.clone(),
+                    rotation_preference: rotation(r.allow_mixed_directions),
+                    submission: SubmissionState::Draft,
+                    elements: vec![a.clone()],
+                },
+            )
+            .map_err(|_| envelope_error(request, "context_unavailable"))?;
+            let base = assessment.elements[0]
+                .table_base
+                .as_ref()
+                .ok_or_else(|| envelope_error(request, "context_unavailable"))?;
+            completions.push(json!({"key":element_key(&request.context,a),"code":a.code,"baseHundredths":base.hundredths,"directTransitionsAssumed":a.direct_transitions_assumed,"parts":element_parts(catalog,&a.code),"excluded":excluded.contains(a)}));
         }
     }
     Ok(
