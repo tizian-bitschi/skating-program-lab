@@ -638,6 +638,18 @@ fn rotation(mixed: bool) -> RotationPreference {
 fn envelope_error(r: &RepertoireRequest, code: &str) -> ApiError {
     input_error(Some(r), code, "entries")
 }
+/// Name the rule that reduced a credit. The scorer marks the second of two identical solo
+/// triples, quadruples or quintuples with +REP (Rule 612, p. 71).
+fn credit_reduction(element: &ManualBvElement) -> Option<Value> {
+    let Ok(BaseValueOutcome::Value(credited)) = &element.credited_base else {
+        return None;
+    };
+    let table = element.table_base.as_ref()?;
+    credited
+        .notation
+        .ends_with("+REP")
+        .then(|| json!({"reason":"second_solo","tableHundredths":table.hundredths,"percentage":80}))
+}
 pub fn assessment_response(catalog: &Catalog, r: &AssessmentRequest) -> Result<Value, ApiError> {
     let request = &r.repertoire;
     validate_limits(request)?;
@@ -721,7 +733,28 @@ pub fn assessment_response(catalog: &Catalog, r: &AssessmentRequest) -> Result<V
             return Err(error);
         }
     };
-    let rows=assessment.elements.iter().map(|e|{let (kind,value)=match &e.credited_base {Ok(BaseValueOutcome::Value(v))=>("value",Some(v.hundredths)),Ok(BaseValueOutcome::Ignored)=>("ignored",Some(0)),Ok(BaseValueOutcome::NoValue)=>("no_value",Some(0)),Err(_)=>("unresolved",None)};json!({"entryId":r.entries[e.element_index].id,"outcome":kind,"creditedHundredths":value,"parts":element_parts(catalog,&elements[e.element_index].code)})}).collect::<Vec<_>>();
+    let rows = assessment
+        .elements
+        .iter()
+        .map(|e| {
+            let (kind, value) = match &e.credited_base {
+                Ok(BaseValueOutcome::Value(v)) => ("value", Some(v.hundredths)),
+                Ok(BaseValueOutcome::Ignored) => ("ignored", Some(0)),
+                Ok(BaseValueOutcome::NoValue) => ("no_value", Some(0)),
+                Err(_) => ("unresolved", None),
+            };
+            let mut row = json!({
+                "entryId": r.entries[e.element_index].id,
+                "outcome": kind,
+                "creditedHundredths": value,
+                "parts": element_parts(catalog, &elements[e.element_index].code),
+            });
+            if let Some(reduction) = credit_reduction(e) {
+                row["creditReduction"] = reduction;
+            }
+            row
+        })
+        .collect::<Vec<_>>();
     let findings=assessment.legality.validation.validation.findings.iter().map(|f|json!({"entryId":f.element_index.map(|i|&r.entries[i].id),"componentIndex":f.component_index,"ruleId":f.rule_id,"translationKey":finding_key(f),"parameters":{"code":f.element_index.map(|i|&elements[i].code)},"source":source(&f.source)})).collect::<Vec<_>>();
     let mut conflicts=assessment.personal_conflicts.iter().map(|f|json!({"entryId":r.entries[f.element_index].id,"componentIndex":f.component_index,"translationKey":"maximum","setting":personal_setting(&f.kind,&choices),"maximum":personal_maximum(&f.kind)})).collect::<Vec<_>>();
     for (index, element) in elements.iter().enumerate() {

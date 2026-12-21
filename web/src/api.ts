@@ -20,10 +20,11 @@ export interface Finding {
  translationKey?:string;setting?:string|string[];maximum?:number;entryId?:string;
  componentIndex?:number|null;ruleId?:string;source?:Source
 }
+export interface CreditReduction {reason:'second_solo';tableHundredths:number;percentage:number}
 export interface Assessment {
  requestId:string;revision:number;context:Context;construction:'draft'|'compliant'|'noncompliant'|'input_unavailable';
  totalHundredths:number|null;
- elements:{entryId:string;creditedHundredths:number|null;outcome:string;parts:Part[]}[];
+ elements:{entryId:string;creditedHundredths:number|null;outcome:string;parts:Part[];creditReduction?:CreditReduction}[];
  categoryFindings:Finding[];personalConflicts:Finding[]
 }
 

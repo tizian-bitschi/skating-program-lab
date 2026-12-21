@@ -347,6 +347,18 @@ function actionLabel(action:string,index:number,entry:Entry){
 function positions(ids:string[]){
  return entries.value.flatMap((e,i)=>ids.includes(e.id)?[i+1]:[]).join(', ');
 }
+function creditNote(entry:Entry){
+ const row=assessment.value?.elements.find(e=>e.entryId===entry.id);
+ const reduction=row?.creditReduction;
+ if(!reduction)return '';
+ const {percentage}=reduction;
+ const table=number.value(reduction.tableHundredths);
+ return {
+  en:`Second solo ${entry.code} · ${percentage}% of ${table}`,
+  de:`Zweiter Solo-${entry.code} · ${percentage} % von ${table}`,
+  ru:`Второй сольный ${entry.code} · ${percentage} % от ${table}`
+ }[props.locale]+' = '+number.value(row.creditedHundredths);
+}
 const libraryCheck=computed(()=>({
  plan:assessment.value,pending:checking.value,failed:failed.value&&!inputFailure.value
 }));
@@ -451,6 +463,7 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
       <strong>{{number(assessment?.elements.find(e=>e.entryId===entry.id)?.creditedHundredths)}}</strong>
       <span class="expand-arrow" aria-hidden="true"></span>
     </button>
+    <p v-if="creditNote(entry)" class="credit-note">{{creditNote(entry)}}</p>
     <div v-show="expanded(entry)" class="entry-controls">
       <label><input type="checkbox" v-model="entry.retained">{{keepForSuggestions[locale]}}</label>
       <label v-if="variants(entry).length>1"><span>{{actions.level}}</span><select :aria-label="actions.level" :value="entry.elementKey" @change="changeLevel(entry,$event)">
@@ -570,6 +583,7 @@ mark {background:#fee4d7;color:#882a10;text-decoration:underline double;text-und
 .correction,.swap {display:flex;align-items:center;gap:6px}
 .correction {flex-wrap:wrap;margin:6px 0}
 .correction .swap {margin-left:auto}
+.credit-note {margin:0 0 10px;color:var(--muted);font-size:.875rem;overflow-wrap:anywhere}
 .entry-finding {color:#963114;font-size:.925rem;margin-top:6px;overflow-wrap:anywhere}
 @media(max-width:600px){
   .entry-line {font-size:.925rem;gap:8px}

@@ -307,3 +307,39 @@ async fn senior_missing_roles_keep_distinct_translation_keys() {
         );
     }
 }
+#[tokio::test]
+async fn only_the_second_identical_senior_solo_reports_a_reduced_credit() {
+    // Rule 612, p. 71, applies to two solos. Communication 2786 gives 8.00 for 3A and 0.50 for 1Lo.
+    let app = skating_planning_service::app();
+    for profile in [
+        "isu-senior-2026-27-women-free",
+        "isu-senior-2026-27-men-free",
+    ] {
+        let context = json!({"profile":profile,"ruleEdition":"2026-06-12","scoringTable":"isu-2786-2026-06-02"});
+        for (codes, credits, reduced) in [
+            (["3A", "3A"], [Some(800), Some(640)], Some(1)),
+            (["3A+1Lo", "3A"], [Some(850), Some(800)], None),
+            (["3A", "3A+1Lo"], [Some(800), Some(850)], None),
+            (["2A", "2A"], [Some(330), Some(330)], None),
+        ] {
+            let body = json!({"requestId":"reduced","revision":1,"context":context,"entries":entries(&context,&codes),"submission":"draft"});
+            let (status, result) = post(app.clone(), "/api/v1/program-assessments", body).await;
+            assert_eq!(status, StatusCode::OK, "{result}");
+            for (index, credit) in credits.into_iter().enumerate() {
+                let row = &result["elements"][index];
+                assert_eq!(row["creditedHundredths"], json!(credit), "{codes:?}");
+                let expected = (reduced == Some(index))
+                    .then(|| json!({"reason":"second_solo","tableHundredths":800,"percentage":80}));
+                assert_eq!(row.get("creditReduction"), expected.as_ref(), "{codes:?}");
+            }
+        }
+        // Three identical triples exceed the limit. No row has the two-solo reduction.
+        let body = json!({"requestId":"excess","revision":2,"context":context,"entries":entries(&context,&["3A","3A","3A"]),"submission":"draft"});
+        let (_, result) = post(app.clone(), "/api/v1/program-assessments", body).await;
+        assert!(result["elements"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|row| row.get("creditReduction").is_none()));
+    }
+}
