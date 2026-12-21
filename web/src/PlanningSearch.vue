@@ -185,6 +185,7 @@ async function deselect(id:string,index:number){
 }
 const replaceable=computed(()=>props.entries.filter(entry=>!entry.retained).map(entry=>entry.code).join(' · '));
 const resultsOpen=ref(false),cancelledBeforeStart=ref(false);
+const showingList=computed(()=>resultsOpen.value&&!comparisonOpen.value);
 const resultsTitle=computed(()=>({en:'Results',de:'Ergebnisse',ru:'Результаты'}[props.locale]));
 const conditionsTitle=computed(()=>({en:'Search settings',de:'Suchbedingungen',ru:'Условия поиска'}[props.locale]));
 const canReturn=computed(()=>!!(busy.value||cancelledBeforeStart.value||problem.value||update.value));
@@ -325,7 +326,7 @@ defineExpose({resultsOpen,resultsTitle,showResults,stale,conflicts,invalidate,bu
  </div>
  </template>
  <div class="search-actions" v-show="!comparisonOpen||busy">
- <button v-if="resultsOpen&&!comparisonOpen" data-testid="search-settings" @click="showResults(false,true)"><ActionIcon name="back"/> {{conditionsTitle}}</button>
+ <button v-if="showingList" data-testid="search-settings" @click="showResults(false,true)"><ActionIcon name="back"/> {{conditionsTitle}}</button>
  <button v-if="!resultsOpen&&canReturn" ref="resultsButton" data-testid="show-results" @click="showResults(true,true)">{{resultsTitle}}</button>
  <button v-show="!busy && (!resultsOpen || stale || problem || cancelledBeforeStart || update?.status!=='completed')" ref="calculateButton" :class="{primary:!hasResults||stale}" data-testid="calculate" :disabled="!context||busy||checking||hasBlockingConflict" @click="calculate">{{labels.calculate}}</button>
  <button v-if="resultsOpen&&busy" :disabled="cancelRequested||pendingControl?.action==='cancel'" @click="cancel">{{labels.cancel}}</button>
@@ -360,7 +361,7 @@ defineExpose({resultsOpen,resultsTitle,showResults,stale,conflicts,invalidate,bu
  </template>
  <p v-if="reloaded && !update && !busy && !problem" data-testid="workspace-result-boundary">{{workspaceBoundary}}</p>
 
- <div v-if="resultsOpen && (results.length>pageSize || filtered) && compared.length && !comparisonOpen" class="selection" ref="selection">
+ <div v-if="showingList && (results.length>pageSize || filtered) && compared.length" class="selection" ref="selection">
   <button v-for="(result,index) in compared" :disabled="stale" :key="result.id" :aria-label="tools.remove+' '+(results.indexOf(result)+1)" @click="deselect(result.id,index)">
    {{results.indexOf(result)+1}} ×
   </button>
@@ -379,7 +380,7 @@ defineExpose({resultsOpen,resultsTitle,showResults,stale,conflicts,invalidate,bu
   <p>{{shared.join(' · ') || '—'}}</p>
  </details>
  </section>
- <div v-if="resultsOpen && !comparisonOpen && results.length" class="filters">
+ <div v-if="showingList && results.length" class="filters">
   <label class="code-filter"><span class="visually-hidden">{{filterLabel}}</span>
    <input type="search" ref="codeInput" data-testid="result-filter" v-model="codeFilter"  :placeholder="filterLabel">
   </label>
@@ -399,13 +400,13 @@ defineExpose({resultsOpen,resultsTitle,showResults,stale,conflicts,invalidate,bu
    <output>{{summary.matches}}: {{matches.length}} / {{results.length}} <span v-if="!matches.length" class="empty-filter">{{view.none}}</span></output>
    <button v-if="filtered" data-testid="filter-reset" @click="resetFilters(); codeInput?.focus()" class="labelled"><ActionIcon name="resetFilters"/>{{view.reset}}</button>
  </div>
- <div class="compare-bar" v-if="resultsOpen && !comparisonOpen && ((results.length>1 && matches.length)||comparedCount||(entries.length && results.length))">
+ <div class="compare-bar" v-if="showingList && ((results.length>1 && matches.length)||comparedCount||(entries.length && results.length))">
  <label class="labelled" v-if="entries.length"><input type="checkbox" :disabled="stale" v-model="includeCurrent">{{compareCurrent}}</label>
  <span v-else-if="!stale && !comparedCount">{{actionText.compare}}</span>
  <p v-if="!stale && comparedCount===1 && !entries.length" class="next-choice">{{nextChoice}}</p>
  <button v-if="comparedCount" :disabled="stale||comparedCount<2" ref="openButton" :class="{primary:!stale}" data-testid="open-comparison" @click="openComparison();emit('comparison',true)"><ActionIcon name="compare"/> {{labels.compare}} ({{comparedCount}})</button>
  </div>
- <ResultList :key="filterKey" v-show="resultsOpen&&!comparisonOpen" :results="matches" :locale="locale" v-slot="{result}">
+ <ResultList :key="filterKey" v-show="showingList" :results="matches" :locale="locale" v-slot="{result}">
   <label class="compare-toggle">
    <input v-model="selected" :disabled="stale" type="checkbox" :value="result.id" :aria-label="labels.compare+' '+(results.indexOf(result)+1)">
   </label>

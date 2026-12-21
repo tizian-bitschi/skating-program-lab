@@ -233,3 +233,26 @@ test('cancel before proof does not start collection or publish a maximum',async(
  await expect(page.getByTestId('search-maximum')).toHaveCount(0);
  await expect(page.getByTestId('calculate')).toBeEnabled();
 });
+
+test('cancel a running Senior proof through the service before any result',async({page})=>{
+ await openPlanner(page);
+ await page.getByLabel('Language').selectOption('en');
+ await selectCategory(page,'Senior Men');
+ await navigate(page,'suggestions');
+ const first=page.waitForResponse('**/api/v1/searches/*/updates?*');
+ await page.getByTestId('calculate').click();
+ const snapshot=await (await first).json();
+ expect(snapshot).toMatchObject({phase:'proving',status:'running',maximumBaseHundredths:null,confirmedCount:0});
+ await expect(page.getByText('Proving the maximum…')).toBeVisible();
+ await expect(page.getByTestId('collection-control')).toHaveCount(0);
+ const receipt=page.waitForResponse('**/api/v1/searches/'+snapshot.id+'/cancel');
+ await page.getByRole('button',{name:'Cancel calculation'}).press('Enter');
+ const response=await receipt;
+ expect(response.request().method()).toBe('POST');
+ expect(response.request().postDataJSON().commandId).toBeTruthy();
+ expect(response.status()).toBe(200);
+ await expect(page.getByText('Calculation cancelled.')).toBeVisible({timeout:15000});
+ await expect(page.getByTestId('search-maximum')).toHaveCount(0);
+ await expect(page.getByTestId('adopt-result')).toHaveCount(0);
+ await expect(page.getByTestId('calculate')).toBeEnabled();
+});
