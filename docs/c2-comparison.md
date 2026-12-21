@@ -19,7 +19,7 @@ The shared result-element renderer emits the same whole-connection exclusion as
 cards. The workspace keeps every matching program occurrence, offers undo and
 invalidates the old search. You can read an open comparison.
 You cannot adopt or copy a program or exclude another connection from outdated results.
-Select **Update suggestions** to start a new calculation.
+Select **Calculate suggestions** to start a new calculation.
 
 ## Acceptance evidence
 

@@ -146,6 +146,7 @@ test('stale suggestions show one warning and acknowledge an update before it ret
  await navigate(page,'suggestions');
  await expect(page.getByTestId('search-stale')).toBeVisible();
  await expect(page.locator('.planning-search').getByText(/Outdated/)).toHaveCount(1);
+ await expect(calculate).toHaveText('Calculate suggestions');
  await page.screenshot({path:test.info().outputPath('stale.png')});
  await page.route('**/api/v1/searches/identity',()=>{});
  await navigate(page,'suggestions');await calculate.click();

@@ -37,7 +37,7 @@ function positions(conflict:Conflict){
      <input type="checkbox" :checked="entry.retained" :aria-label="keepForSuggestions[locale]+' · '+(index+1)+' · '+entry.code"
       @change="$emit('change',entry.id,!entry.retained)">
      <span>{{index+1}} · {{entryName(entry)}} · <code>{{entry.code}}</code>
-      <strong v-if="conflicts.some(c=>c.ids.slice(2).includes(entry.id))">{{labels.excess}}</strong>
+      <strong v-if="conflicts.some(c=>c.excessIds.includes(entry.id))">{{labels.excess}}</strong>
      </span>
     </label>
    </li>

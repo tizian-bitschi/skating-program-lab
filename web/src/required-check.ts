@@ -2,14 +2,17 @@ import {computed,ref,watch} from 'vue';
 import {assessProgram,type Context,type Limits,type ProgramEntry,type Assessment} from './api';
 import {adultRepetition,findingPart,jumpOccurrences} from './assessment-findings';
 
-export interface Conflict {code:string;ids:string[]}
+export interface Conflict {code:string;ids:string[];excessIds:string[]}
 
 function repetitions(plan:Assessment){
  const conflicts=new Map<string,Conflict>();
  for(const finding of plan.categoryFindings){
   if(!adultRepetition(finding.ruleId))continue;
   const part=findingPart(plan,finding);
-  if(part?.code)conflicts.set(part.code,{code:part.code,ids:jumpOccurrences(plan,part.code)});
+  if(!part?.code||!finding.entryId)continue;
+  const conflict=conflicts.get(part.code);
+  if(conflict)conflict.excessIds.push(finding.entryId);
+  else conflicts.set(part.code,{code:part.code,ids:jumpOccurrences(plan,part.code),excessIds:[finding.entryId]});
  }
  return [...conflicts.values()];
 }

@@ -117,7 +117,7 @@ The suggestions, totals and credited values stay visible with the **Outdated** l
 You can read the cards and an open comparison.
 You cannot start a comparison, adopt or copy a program, or exclude another connection from these results.
 To exclude another connection, open **Exclusions** or calculate new suggestions.
-Select **Update suggestions** to start a new calculation.
+Select **Calculate suggestions** to start a new calculation.
 Exclusion, undo and restoration do not start a search.
 
 ### Browser acceptance

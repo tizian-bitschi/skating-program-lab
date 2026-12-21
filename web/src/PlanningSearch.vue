@@ -214,7 +214,8 @@ const diagnostics=computed(()=>{
  }
  const reasons:Record<string,string>={'spin-count':reviewText.value.spinCount,'spin-distinct-abbreviation':reviewText.value.spinType};
  for(const [id,ids] of rules){
-  rows.add([reasons[id],describe(ids),id].filter(Boolean).join(' — '));
+  const reason=[reasons[id],describe(ids)].filter(Boolean).join(' — ');
+  if(reason)rows.add(reason);
  }
  for(const id of report.failure?.entryIds??[]){
   if(covered.has(id))continue;
