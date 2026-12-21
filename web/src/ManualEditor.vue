@@ -4,7 +4,7 @@ import ActionIcon from './ActionIcon.vue';
 import SourceReference from './SourceReference.vue';
 import {computed,ref,watch,nextTick,onMounted,onUnmounted} from 'vue';
 import ConnectionBuilder from './ConnectionBuilder.vue';
-import {type Context,type Limits,type Repertoire,type Element,type ProgramEntry,assessProgram,type Part,type Assessment} from './api';
+import {type Context,type Limits,type Repertoire,type Element,type ProgramEntry,assessProgram,isAssessmentInputError,type Part,type Assessment} from './api';
 import {keepForSuggestions,type Locale,formName,partLabel} from './i18n';
 import {constructionStatus,conflictText,groupFindings} from './assessment-findings';
 import {guidance,editorText as copy,checkText} from './manual-text';
@@ -243,7 +243,7 @@ async function assess(own:number) {
   } catch(error) {
     if (own !== revision) return;
     failed.value=true;
-    inputFailure.value=error instanceof Error && ['assessment_input_unavailable','invalid_element_key','context_unavailable'].includes(error.message);
+    inputFailure.value=isAssessmentInputError(error);
   } finally {
     if (own === revision) checking.value=false;
   }

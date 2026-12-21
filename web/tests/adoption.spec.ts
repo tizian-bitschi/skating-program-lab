@@ -445,3 +445,24 @@ test('optional suggestions offer undo only for a release in this session',async(
  await expect(box).not.toBeChecked();
  await expect(undo).toHaveCount(0);
 });
+
+test('adoption keeps the two required Bronze entries and checks the result',async({page},info)=>{
+ await openPlanner(page);
+ await page.getByLabel('Language').selectOption('en');
+ for(const code of ['1Lz','SSp1'])await add(page,code);
+ await page.getByLabel('Program name',{exact:true}).filter({visible:true}).fill('Winter');
+ await page.getByTestId('save-version').click();
+ await navigate(page,'suggestions');
+ await page.getByTestId('calculate').click();
+ await showResult(page);
+ await page.getByTestId('adopt-result').first().click();
+ await expect(page.getByTestId('assessment')).toContainText('Construction complies');
+ const kept=page.getByTestId('program-entry').filter({has:page.locator('input:checked')});
+ expect((await kept.locator('code').allTextContents()).sort()).toEqual(['1Lz','SSp1']);
+ await expect(page.getByTestId('workspace-storage')).toContainText('Changed since the last version');
+ await page.mouse.move(0,0);
+ for(const [width,height,file] of [[1440,1000,'adoption.png'],[390,1080,'phone-adoption.png']] as const){
+  await page.setViewportSize({width,height});
+  await page.screenshot({path:info.outputPath(file),fullPage:true});
+ }
+});

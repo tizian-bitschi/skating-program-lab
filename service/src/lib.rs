@@ -1,3 +1,5 @@
+#[path = "../../src/required_messages.rs"]
+mod required_messages;
 mod search;
 mod steps;
 use axum::{
@@ -549,17 +551,14 @@ fn finding_key(f: &Finding) -> &'static str {
     // Only localize the role already identified by the validator. An
     // unfamiliar description still gets the rule's general finding.
     match f.explanation {
-        "A required combination spin is missing or unspecified." => {
-            return "required_combination_spin"
-        }
-        "A required flying spin is missing or unspecified." => return "required_flying_spin",
-        "A required choreographic spin is missing or unspecified."
-        | "The profile requires a choreographic spin." => return "required_choreographic_spin",
-        "A required choreographic sequence is missing or unspecified." => return "required_choreo",
-        "A required step sequence is missing or unspecified." => return "required_step",
-        "A required element family or variant is missing or unspecified." => {
-            return "required_element"
-        }
+        crate::required_messages::AXEL => return "required_axel",
+        crate::required_messages::COMBINATION_SPIN => return "required_combination_spin",
+        crate::required_messages::FLYING_SPIN => return "required_flying_spin",
+        crate::required_messages::CHOREOGRAPHIC_SPIN
+        | crate::required_messages::SPIN_OBLIGATION => return "required_choreographic_spin",
+        crate::required_messages::CHOREOGRAPHIC_SEQUENCE => return "required_choreo",
+        crate::required_messages::STEP_SEQUENCE => return "required_step",
+        crate::required_messages::ELEMENT => return "required_element",
         _ => {}
     }
     if id.contains("required") && id.contains("spin") {
@@ -568,7 +567,7 @@ fn finding_key(f: &Finding) -> &'static str {
         "required_step"
     } else if id.contains("required") && id.contains("choreo") {
         "required_choreo"
-    } else if id.contains("required") || f.explanation.contains("requires an Axel") {
+    } else if id.contains("required") {
         "required_axel"
     } else if id.contains("level") {
         "level"

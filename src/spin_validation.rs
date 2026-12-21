@@ -662,12 +662,12 @@ impl SpinValidator {
                         .iter()
                         .all(|role| role.kind == Some(RegularSpinKind::Combination))
                     {
-                        "A required combination spin is missing or unspecified."
+                        crate::required_messages::COMBINATION_SPIN
                     } else if required
                         .iter()
                         .all(|role| role.entry == Some(SpinEntry::Flying))
                     {
-                        "A required flying spin is missing or unspecified."
+                        crate::required_messages::FLYING_SPIN
                     } else {
                         "A required planned regular-spin role is missing or unspecified."
                     },

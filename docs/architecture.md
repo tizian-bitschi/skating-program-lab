@@ -106,7 +106,10 @@ handles/DTOs cross the HTTP boundary, and live-owner capacity is released only
 after actual owner termination. `web/` contains Vue/TypeScript/Vite
 presentation and canonical backend element keys. Built assets and `/api/v1`
 share the service origin. Profile registration and eligibility remain in Rust;
-TypeScript contains translations and presentation state only. The library
+TypeScript contains translations and presentation state only.
+The Rust validators and the service use the same private [diagnostic constants](../src/required_messages.rs).
+The service uses them to select a translation key for each missing role.
+The library
 retains its existing dependencies and callers. See [C2 repertoire](c2-repertoire.md).
 
 The [step generator](guide/steps.md) uses a separate, stateless Rust module in the service.

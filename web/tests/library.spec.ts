@@ -443,3 +443,27 @@ test('practice leaves the old note, draft, settings and versions untouched',asyn
  expect(await page.evaluate(()=>({...localStorage}))).toEqual(before);
  expect(accesses).toEqual([]);
 });
+
+for(const failure of ['network','input']){
+ test(`library distinguishes ${failure} errors for active and saved programs`,async({page})=>{
+  await start(page);
+  await add(page,'1T');
+  await save(page,'Winter');
+  await page.route('**/api/v1/program-assessments',route=>{
+   if(!route.request().postDataJSON().entries.length)return route.continue();
+   return failure==='network'?route.abort():route.fulfill({status:422,json:{code:'assessment_input_unavailable'}});
+  });
+  await page.getByTestId('library-new').click();
+  await expect(page.getByTestId('program-entry')).toHaveCount(0);
+  await add(page,'1Lz');
+  const message=failure==='network'?'Assessment unavailable':'Input cannot be assessed';
+  await expect(page.getByTestId('assessment')).toContainText(message);
+  await navigate(page,'library');
+  const rows=page.getByTestId('library-program');
+  await expect(rows).toHaveCount(2);
+  for(const row of await rows.all()){
+   await expect(row).toContainText(message);
+   await expect(row).toContainText('Credited BV: Unknown');
+  }
+ });
+}

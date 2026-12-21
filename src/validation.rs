@@ -763,7 +763,7 @@ impl<'a> Validator<'a> {
                 Rule::Axel,
                 None,
                 None,
-                "The selected profile requires an Axel-type jump.",
+                crate::required_messages::AXEL,
             );
         }
     }
@@ -875,15 +875,15 @@ pub(crate) fn validate_elements_traced(
                 None,
                 match required {
                     crate::ProfileElementFamily::ChoreographicSpin => {
-                        "A required choreographic spin is missing or unspecified."
+                        crate::required_messages::CHOREOGRAPHIC_SPIN
                     }
                     crate::ProfileElementFamily::ChoreographicSequence => {
-                        "A required choreographic sequence is missing or unspecified."
+                        crate::required_messages::CHOREOGRAPHIC_SEQUENCE
                     }
                     crate::ProfileElementFamily::StepSequence => {
-                        "A required step sequence is missing or unspecified."
+                        crate::required_messages::STEP_SEQUENCE
                     }
-                    _ => "A required element family or variant is missing or unspecified.",
+                    _ => crate::required_messages::ELEMENT,
                 },
             );
         }

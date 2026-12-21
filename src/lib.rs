@@ -12,6 +12,7 @@ use std::{fmt, str::FromStr};
 mod execution;
 pub use execution::*;
 
+mod required_messages;
 mod rotation;
 pub use rotation::{RotationPreference, RotationPreferenceConflict};
 mod plan;

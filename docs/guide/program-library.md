@@ -38,7 +38,9 @@ Each program has zero category findings and zero personal conflicts.
 
 The app checks up to two saved programs at a time.
 **Assessing…** means that the result is pending.
-If the check fails, the values show **Unknown**. Check the service.
+For the active draft and saved versions, **Unknown** means that a value is not available.
+If you see **Input cannot be assessed**, check the category and element codes.
+If you see **Assessment unavailable. Try again.**, check the service.
 For the active draft, select **Try again** in **My program**.
 For other programs, leave **Library** and return to it.
 Until you reload the page, the app uses previous results for unchanged inputs.
