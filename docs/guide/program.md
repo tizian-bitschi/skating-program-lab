@@ -164,7 +164,7 @@ Read the result and **Credited BV** above the list.
   If required elements are also missing, the app shows the violation first.
   Read **Category findings** above **Add an element**.
   Each finding shows the applicable rows if available.
-  Expand **Rule and source** for the rule ID and the document reference.
+  Expand **Rule and source** for the document edition and the location of the rule.
   **Open original source** appears only if the app has a link for that edition.
 - **Personal conflicts** identify a limit or preference. They do not change the category result or the BV.
 - **Input cannot be assessed** gives no verdict. Check the category and the selected codes.
@@ -182,10 +182,15 @@ Only row 3 has an excess mark. The third row keeps the code `W`.
 In Adult Masters, `W(1A<<)` counts as a single Axel.
 In Adult Bronze, the check ignores `W`.
 
+In Adult Gold, enter `1T`, `1T`, `2T`, `2T`.
+The [finding for the toe loop](images/gold-repetition.png) shows **Maximum 3**.
+Count all four toe loops together. Only the second double toe loop loses its value.
+The total is 0.40 + 0.40 + 1.30 + 0.00 = 2.10.
+
 In Senior Women, enter `2T`, `3T`, `3T`, `3T` in a new program.
 Two repetition findings apply to the last jump.
-Rows 2, 3 and 4 have the same code.
-Rows 1 to 4 have the same jump kind.
+Rows 2, 3 and 4 have the same code (**Maximum 2**).
+Rows 1 to 4 have the same jump kind (**Maximum 3**).
 Expand **Rule and source** for each finding to compare the references.
 
 In Senior Women, enter `3A`, `3A`, `3T`, `3T`, `3S`, `3S`.

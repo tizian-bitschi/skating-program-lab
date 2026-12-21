@@ -52,13 +52,9 @@ export function groupFindings(plan:Assessment|undefined,locale:Locale,message:(k
   let entryIds=entryId?[entryId]:[];
   let text=message(translationKey);
   let subject:string|number|null|undefined=componentIndex;
-  // Senior uses the same rule ID and translation for several Rule 612 citations.
-  const location=finding.source?.location;
-  const sameKind=ruleId==='isu-sports-2026-all-singles-kind-repetition' ||
-    (ruleId==='senior-repetition' && location?.endsWith('same-kind limit'));
-  const advanced=ruleId==='senior-repetition' && location?.endsWith('repeated triple, quad and quint types');
-  const exact=adultRepetition(ruleId) ||
-    (ruleId==='senior-repetition' && location?.includes('compounds, Euler and repetitions'));
+  const sameKind=translationKey==='jump_kind';
+  const advanced=translationKey==='jump_advanced';
+  const exact=translationKey==='jump_exact';
   // The service flags excess occurrences. Include earlier matching jumps, even inside connections.
   if(part && advanced){
    subject=part.code;

@@ -345,7 +345,8 @@ test('Bronze reports one repetition for three toe loops after navigation', async
   await expect(explanation).toBeVisible();
   await expect(page.getByLabel('Check as a complete program')).toHaveCount(0);
   await result.getByText('Rule and source').click();
-  await expect(result).toContainText('jump-repetition');
+  await expect(result).not.toContainText('jump-repetition');
+  await expect(result).toContainText('Maximum 2');
   await expect(result.getByRole('link',{name:/Open original source/}).first()).toHaveAttribute('href',/^https:/);
 });
 
@@ -402,7 +403,7 @@ test.describe('phone checks',()=>{
     await navigate(page,'library');
     await expect(page.getByText('Category findings: 2',{exact:true})).toBeVisible();
     await navigate(page,'program');
-    await expect(result).toContainText('isu-sports-2026-all-singles-kind-repetition');
+    await expect(result).toContainText('Maximum 3');
     await expect(result.getByText(/Toe loop .* occurs 4 times/)).toBeVisible();
     await page.getByLabel('Language').selectOption('de');
     await page.setViewportSize({width:360,height:800});
@@ -413,6 +414,10 @@ test.describe('phone checks',()=>{
     ] as const){
       await page.getByLabel('Language').selectOption(lang);
       await expect(result).toContainText(mode);
+      for(const maximum of [2,3]){
+        const label={en:'Maximum',de:'Maximal',ru:'Максимум'}[lang];
+        await expect(result.getByText(label+' '+maximum,{exact:true})).toBeVisible();
+      }
       await expect(result).toContainText(jump+' (1T)');
       const source=result.getByText(details,{exact:true}).first();
       await source.tap();
@@ -435,6 +440,24 @@ test.describe('phone checks',()=>{
     }
   });
 });
+test('Gold counts three jumps of one kind across rotation classes',async({page})=>{
+  // Rule 612 p. 71 and SOV 2786 p. 2. Only the fourth toe loop loses credit.
+  await page.getByLabel('Category').selectOption({label:'Adult Gold'});
+  for(const code of ['1T','1T','2T','2T'])await add(page,code);
+  const rows=page.getByTestId('program-entry');
+  await expect(rows.locator('strong')).toHaveText(['0.40','0.40','1.30','0.00']);
+  await expect(rows.locator('mark')).toHaveCount(1);
+  await expect(rows.last().locator('mark')).toHaveText('2T');
+  const result=page.getByTestId('assessment');
+  await expect(result).toContainText('Maximum 3');
+  await expect(result).toContainText('Extra jump · 4 · 2T');
+  const rule=result.getByRole('listitem').filter({hasText:'Maximum 3'});
+  await rule.getByText('Rule and source').click();
+  await expect(rule).toContainText('Rule 612');
+  await expect(rule).not.toContainText('isu-sports');
+  await page.screenshot({path:'test-results/gold-repetition.png',fullPage:true});
+});
+
 test('Senior marks the second execution of the third repeated triple',async({page})=>{
   // Sports Rules 2026 Rule 612 p. 71. A and T already use both repeats.
   await page.getByLabel('Category').selectOption({label:'Senior Women'});
@@ -466,7 +489,9 @@ test('Senior keeps exact and same-kind repetitions on the same jump distinct',as
   await expect(result).toContainText('Construction breaks');
   await expect(result).toContainText('Axel-type jump');
   await expect(result.getByRole('listitem').first()).toContainText('Toe loop');
-  const kind=result.getByRole('listitem').filter({hasText:'same-kind limit'});
+  await expect(result.getByRole('listitem').filter({hasText:'Rows 2, 3, 4'})).toContainText('Maximum 2');
+  await expect(result).not.toContainText('senior-repetition');
+  const kind=result.getByRole('listitem').filter({hasText:'Maximum 3'});
   await kind.getByText('Rule and source').click();
   await expect(kind.getByRole('link')).toHaveAttribute('href',/2026-FS/);
   await expect(result).toContainText('compounds, Euler and repetitions');

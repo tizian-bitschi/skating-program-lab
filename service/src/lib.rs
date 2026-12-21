@@ -561,6 +561,22 @@ fn finding_key(f: &Finding) -> &'static str {
         crate::required_messages::ELEMENT => return "required_element",
         _ => {}
     }
+    // Senior uses a single rule ID. Keep the three finding keys independent
+    // of the document edition, location and translated browser text.
+    if id == "senior-repetition" {
+        return match f.explanation {
+            "A jump kind across all rotation counts may occur at most three times." => "jump_kind",
+            "A listed jump may occur at most twice in the program." => "jump_exact",
+            "Only two triple/quad/quint types may repeat, including at most one quad or quint type." => "jump_advanced",
+            _ => "repetition",
+        };
+    }
+    if id == "isu-sports-2026-all-singles-kind-repetition" {
+        return "jump_kind";
+    }
+    if id.ends_with("-jump-repetition") && f.element_index.is_some() {
+        return "jump_exact";
+    }
     if id.contains("required") && id.contains("spin") {
         "required_spin"
     } else if id.contains("required") && id.contains("step") {

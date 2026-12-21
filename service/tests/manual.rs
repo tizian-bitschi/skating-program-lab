@@ -58,6 +58,39 @@ fn entries(context: &Value, codes: &[&str]) -> Vec<Value> {
     codes.iter().enumerate().map(|(i,code)|json!({"id":format!("occ-{i}"),"elementKey":format!("{}:{}:{}:{code}:{}",context["profile"].as_str().unwrap(),context["ruleEdition"].as_str().unwrap(),context["scoringTable"].as_str().unwrap(),code.ends_with("+SEQ"))})).collect()
 }
 #[tokio::test]
+async fn senior_repetition_keys_distinguish_the_three_rule_612_limits() {
+    let context = json!({"profile":"isu-senior-2026-27-women-free","ruleEdition":"2026-06-12","scoringTable":"isu-2786-2026-06-02"});
+    for (codes, expected) in [
+        (
+            vec!["2T", "3T", "3T", "3T"],
+            vec!["jump_exact", "jump_kind"],
+        ),
+        (
+            vec!["3A", "3A", "3T", "3T", "3S", "3S"],
+            vec!["jump_advanced"],
+        ),
+    ] {
+        let body = json!({"requestId":"repeat","revision":1,"context":context,"personalLimits":{},"entries":entries(&context,&codes),"submission":"draft"});
+        let (status, result) = post(
+            skating_planning_service::app(),
+            "/api/v1/program-assessments",
+            body,
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{result}");
+        let mut keys: Vec<_> = result["categoryFindings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|f| f["ruleId"] == "senior-repetition")
+            .map(|f| f["translationKey"].as_str().unwrap())
+            .collect();
+        keys.sort();
+        assert_eq!(keys, expected);
+    }
+}
+
+#[tokio::test]
 async fn six_profiles_and_registered_policy_use_source_based_complete_fixtures() {
     let catalog = support::catalog();
     let bases = [

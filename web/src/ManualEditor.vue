@@ -308,7 +308,7 @@ const creditSource=computed(()=>{
  };
 });
 const limit=computed(()=>({
- en:'Maximum 2',de:'Maximal 2',ru:'Максимум 2'
+ en:'Maximum',de:'Maximal',ru:'Максимум'
 }[props.locale]));
 const excessLabel=computed(()=>({
  en:'Extra jump',de:'Überzähliger Sprung',ru:'Лишний прыжок'
@@ -345,14 +345,14 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
    <ul><li v-for="({finding,entryIds,text,excess:targets},i) in categoryGroups" :key="i">
     <p>{{text}}</p>
     <small v-if="entryIds.length">{{checkLabels.positions}} {{positions(entryIds)}}</small>
-    <small v-if="adultRepetition(finding.ruleId)">{{limit}}</small>
+    <small v-if="finding.translationKey==='jump_exact' || finding.translationKey==='jump_kind'">{{limit}} {{finding.translationKey==='jump_kind'?3:2}}</small>
     <span v-for="target in targets" :key="target.entryId+'-'+target.componentIndex" class="extra">
      {{excessLabel}} · {{positions([target.entryId!])}} · {{entries.find(e=>e.id===target.entryId)?.code.split('+')[target.componentIndex??0]}}
     </span>
     <button v-if="correctionType(finding.translationKey)" class="fix-requirement" @click="fixRequirement(correctionType(finding.translationKey)!)">{{correction[correctionType(finding.translationKey)!]}}</button>
     <details>
      <summary>{{checkLabels.source}}</summary>
-     <code>{{finding.ruleId}}</code>
+     <code v-if="!targets.length">{{finding.ruleId}}</code>
      <small v-if="finding.entryId">{{entries.find(e=>e.id===finding.entryId)?.code}}</small>
      <small v-if="finding.source"><SourceReference :source="finding.source" :locale="locale"/></small>
      <small v-if="creditSource && adultRepetition(finding.ruleId)"><SourceReference :source="creditSource" :locale="locale"/></small>
