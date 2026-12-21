@@ -179,6 +179,7 @@ async function undoAddition(){
   await nextTick();
   if(!lastAddition.value)searchInput.value?.focus();
 }
+watch(query,()=>picker.value?.querySelector('.element-choices')?.scrollTo(0,0),{flush:'post'});
 watch(connecting,open=>{if(!open && query.value.includes('+'))query.value='';});
 watch(()=>entries.value.length,count=>{if(!count){complete.value=false;selected.value='';}});
 function groupOf(e:Element):CatalogGroup{
@@ -425,6 +426,7 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
    <button v-for="e in variant.levels" :key="e.key" :data-testid="`add-${e.code}`"
      :aria-description="e.level!=null ? levelLabel(e.level)+' · '+number(e.baseHundredths) : undefined"
      :aria-label="(replacing ? actions.swap : labels.add)+' '+e.code" @click="add(e)">
+    <small v-if="replacing">{{actions.swap}}</small>
     <code>{{e.code}}</code><strong>{{number(e.baseHundredths)}}</strong>
     <small v-if="e.level!=null">{{levelLabel(e.level)}}</small>
    </button>

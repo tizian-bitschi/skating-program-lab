@@ -25,3 +25,15 @@ In the same file, `all four catalog groups fit in three languages` passed in Ger
 The test checked 320 × 568, 390 × 844, 844 × 390 and 1280 × 800.
 It checked the labels, keyboard focus, touch targets of at least 44 × 44 pixels and Back.
 Playwright saved the images as `spin-<language>-<width>.png` in the test output directory.
+
+## Replacement labels
+
+[Before the review correction](replace-before.png) · [After the correction](../guide/images/replace-spin.png)
+
+The [test for addition and replacement](../../web/tests/icons.spec.ts)
+`add once and replace only the selected entry ${locale} ${width}` failed on e8694ae.
+The SSpB button had no visible **Replace** label.
+After the label change, the first result was partly out of view at 320 × 568 after a change from SSp to SSp1.
+The list now starts at the first result after a change to the query.
+All 21 combinations of language and screen size passed.
+The test checked the text and target size on all four Bronze sit spin buttons.
