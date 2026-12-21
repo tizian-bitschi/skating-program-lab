@@ -47,6 +47,17 @@ pub(crate) fn record_rule(
     }
 }
 
+fn record_finding(trace: &mut Vec<AppliedRule>, findings: &mut Vec<Finding>, finding: Finding) {
+    record_rule(
+        trace,
+        finding.rule_id,
+        finding.element_index,
+        finding.component_index,
+        &finding.source,
+    );
+    findings.push(finding);
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Coverage {
     Partial,
@@ -261,15 +272,19 @@ impl<'a> Validator<'a> {
                 _ => {}
             }
         }
-        self.apply(rule, element_index, component_index);
-        self.findings.push(Finding {
-            kind,
-            rule_id: self.profile.binding(rule).id,
-            element_index,
-            component_index,
-            explanation,
-            source: self.profile.binding(rule).source.clone(),
-        });
+        let binding = self.profile.binding(rule);
+        record_finding(
+            &mut self.applied_rules,
+            &mut self.findings,
+            Finding {
+                kind,
+                rule_id: binding.id,
+                element_index,
+                component_index,
+                explanation,
+                source: binding.source.clone(),
+            },
+        );
     }
     fn jump(&mut self, jump: &ListedJump, index: usize, component: Option<usize>) {
         if jump.kind == Some(JumpKind::Waltz) {
@@ -598,21 +613,18 @@ impl<'a> Validator<'a> {
                 source
                     .location
                     .push_str("; repeated triple, quad and quint types");
-                record_rule(
+                record_finding(
                     &mut self.applied_rules,
-                    binding.id,
-                    Some(index),
-                    component,
-                    &source,
+                    &mut self.findings,
+                    Finding {
+                        kind: FindingKind::Violation,
+                        rule_id: binding.id,
+                        element_index: Some(index),
+                        component_index: component,
+                        explanation: crate::jump_messages::ADVANCED,
+                        source,
+                    },
                 );
-                self.findings.push(Finding {
-                    kind: FindingKind::Violation,
-                    rule_id: binding.id,
-                    element_index: Some(index),
-                    component_index: component,
-                    explanation: crate::jump_messages::ADVANCED,
-                    source,
-                });
             }
         }
         {
@@ -655,15 +667,18 @@ impl<'a> Validator<'a> {
                     } else {
                         "isu-sports-2026-all-singles-kind-repetition"
                     };
-                    record_rule(&mut self.applied_rules, id, Some(index), component, &source);
-                    self.findings.push(Finding {
-                        kind: FindingKind::Violation,
-                        rule_id: id,
-                        element_index: Some(index),
-                        component_index: component,
-                        explanation: crate::jump_messages::KIND,
-                        source,
-                    });
+                    record_finding(
+                        &mut self.applied_rules,
+                        &mut self.findings,
+                        Finding {
+                            kind: FindingKind::Violation,
+                            rule_id: id,
+                            element_index: Some(index),
+                            component_index: component,
+                            explanation: crate::jump_messages::KIND,
+                            source,
+                        },
+                    );
                 }
             }
         }
