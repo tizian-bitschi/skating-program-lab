@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adult Bronze · Jump credit · Prototype</title>
+<style>
+body{font:17px/1.5 system-ui;color:#172d40;background:#f6fafb;margin:5vh auto;padding:0 5%;max-width:760px}
+h1,h2{line-height:1.15}h2{font-size:1.2rem;margin-top:2rem}
+small{color:#006966;letter-spacing:.1em}
+dl{background:white;border-left:4px solid #006966;padding:1rem 1.4rem}
+dt{font-weight:bold}dd{margin:0 0 .6rem}
+button{font:inherit;color:#006966;background:white;border:1px solid currentColor;padding:.45rem .75rem;margin:.2rem;border-radius:.45rem;cursor:pointer}
+button:enabled:hover,button[aria-pressed=true],#steps button:enabled{background:#006966;color:white}
+button:disabled{opacity:.55;cursor:default}
+</style>
+<small>SKATING PROGRAM LAB / THROWAWAY PROTOTYPE</small>
+<h1>Adult Bronze · Jump credit</h1>
+<p>Which rule limits repetitions, and which jump loses its value? This example checks only the single toe loop and the single Axel. Use the source list to compare the category topics with each finding.</p>
+<dl id="panel" aria-live="polite"></dl>
+<h2>Try any action</h2>
+<div id="actions"></div>
+<h2>Guided practice</h2>
+<div id="tabs"></div>
+<p id="guide"></p>
+<div id="steps"></div>
+<script>
+const initial = {jumps:[], overview:false}
+const labels = ['Add 1T','Check 1A from Silver','Remove last jump','Show category sources','Show findings']
+function change(s,action) {
+  if (action < 2) return {...s,jumps:[...s.jumps,action===0?'1T':'1A']}
+  if (action === 2) return {...s,jumps:s.jumps.slice(0,-1)}
+  return {...s,overview:action===3}
+}
+function fields(s) {
+  let toes = 0
+  const rows = s.jumps.map(j => j==='1A'?'1A excluded':(++toes<=2?'1T 0.40':'1T 0.00'))
+  const facts = {'Skating order':rows.join(' → ') || 'No jumps',
+    '1T base value':(Math.min(toes,2)*0.4).toFixed(2)}
+  if (s.overview) return {...facts,
+    'Adult announcement · 16 July 2026':'p. 4 rule precedence. Page 11 covers jumps and repetitions, spins, step sequences and choreography.',
+    'ISU Communication 2786':'pp. 2–9, 14 · Base values',
+    'Technical Panel Handbook':'pp. 2, 6, 14–25, 30–33 · Recognition and jump calls',
+    'Technical Committee Q&A 3':'p. 1 · Question 2, starred jumps',
+    'ISU Sports Rules':'Rule 610, p. 65 · Jump combinations',
+    'Application assumption':'Each listed jump has a positive rotation count.'}
+  if (toes>2) {
+    facts['Adult announcement · p. 11'] = 'Each listed jump can occur at most twice.'
+    facts['Rule 612 · p. 71'] = 'Only the extra jump loses its value in skating order.'
+  }
+  if (s.jumps.includes('1A')) facts['Axel · Adult announcement p. 11'] = 'Only single jumps other than Axel are permitted.'
+  if (toes<=2 && !s.jumps.includes('1A')) facts['Jump findings'] = 'None'
+  return facts
+}
+const scenarios = [
+  ['Two jumps','Both toe loops receive credit.',[0,0,3,4]],
+  ['Third jump','Find the jump that loses its value. Remove it and check the total.',[0,0,0,2]],
+  ['Silver to Bronze','Check the Axel restriction against the broader category topics.',[1,3,4]]
+]
+</script>
+<script>
+const byId = id => document.getElementById(id)
+let state, selected, index
+function button(parent, label, action) {
+  const b = document.createElement('button')
+  b.textContent = label
+  b.onclick = action
+  byId(parent).append(b)
+  return b
+}
+function draw() {
+  byId('panel').replaceChildren()
+  for (const [label, value] of Object.entries(fields(state))) {
+    for (const [tag, text] of [['dt',label],['dd',value]]) {
+      const row = document.createElement(tag)
+      row.textContent = text
+      byId('panel').append(row)
+    }
+  }
+  byId('steps').replaceChildren()
+  for (const [i,b] of [...byId('tabs').children].entries())
+    b.setAttribute('aria-pressed', i === selected)
+  if (selected === null) {
+    byId('guide').textContent = 'Select a scenario to start again.'
+    return
+  }
+  const [,intro,steps] = scenarios[selected]
+  byId('guide').textContent = intro
+  steps.forEach((action,i) => {
+    button('steps', (i < index ? '✓ ' : (i+1)+'. ') + labels[action], () => {
+      state = change(state,action)
+      index++
+      draw()
+    }).disabled = i !== index
+  })
+  button('steps','Restart',()=>start(selected))
+}
+function start(i) {
+  selected = i
+  state = initial
+  index = 0
+  draw()
+}
+labels.forEach((label,i)=>button('actions',label,()=>{
+  selected = null
+  state = change(state,i)
+  draw()
+}))
+button('actions','Reset',()=>start(null))
+scenarios.forEach(([label],i)=>button('tabs',label,()=>start(i)))
+start(0)
+</script>
+</html>
