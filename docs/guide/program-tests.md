@@ -34,6 +34,8 @@ Each link names a test in the selected file. Titles with variables cover several
 | One Mohawk takes LFO to RBO. The repeat returns to LFO. | [`mohawk_switches_sides_then_returns_to_start`](../../service/tests/steps.rs) |
 | A four-step return with required Rocker and Loop needs two of each. These steps cannot change feet. | [`required_steps_fit_exact_length_or_report_no_pattern`](../../service/tests/steps.rs) |
 | From RBI, 2 or 16 Rockers return to RBI. One Mohawk gives LFI. Sixteen return to RBI. Other steps are off. Lengths outside the limits prevent generation. | [`practice boundaries preserve every entry, exit and repeat condition`](../../web/tests/practice.spec.ts) |
+| A late reply cannot close Help or take the skater back from the planner. | [`late generation keeps ${destination} open`](../../web/tests/practice.spec.ts) |
+| The length buttons show their names in all three languages. | [`length buttons show their names on hover and keyboard focus`](../../web/tests/practice.spec.ts) |
 | Back and Cancel keep the second pass and its settings after edits or a service failure. | [`Back and Cancel restore the selected pass after a failed edit`](../../web/tests/practice.spec.ts) |
 | The controls fit four screen sizes in three languages. | [`readable settings in ${locale}`](../../web/tests/practice.spec.ts) |
 | For one required Mohawk, a left swipe and Next pattern each send one request. A right swipe sends none. | [`swipe a repeatable step pattern and correct impossible settings`](../../web/tests/steps.spec.ts) |

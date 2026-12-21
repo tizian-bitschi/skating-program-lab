@@ -17,6 +17,7 @@ The initial settings are **S pattern**, **LFO**, four steps and **Alternate side
    The second gives the direction (F for forward or B for backward).
    The last gives the edge (O for outside or I for inside).
 3. For **Length**, enter the number of steps in one pass or use **−** and **+**.
+   To see [the button name](images/step-length.png), use Tab or move the pointer over the button.
    For an S pattern, select 2 to 16. A glide does not count as a step.
    For a free pattern, select 1 to 16.
    If you switch to an S pattern with an incompatible length, the length changes to 4.
@@ -47,6 +48,7 @@ The same pattern can occur again. A swipe to the right has no effect.
    To discard your changes, select **Cancel** or use the browser Back button.
    You return to the same pattern and pass, also after a failed request.
 
+If you open **Help** during generation, the dialog stays open until you close it.
 When you leave the generator or reload the page, the browser clears the card.
 Download the SVG before you leave. You cannot open or change a training note from an earlier release.
 The browser keeps these notes unchanged.

@@ -109,3 +109,57 @@ test.describe('practice controls',()=>{
   });
  }
 });
+
+for(const destination of ['planner','help']){
+ test(`late generation keeps ${destination} open`,async({page})=>{
+  await page.goto('/');
+  await page.locator('#open-steps').click();
+  await page.getByText('Generate pattern').click();
+  await page.getByRole('button',{name:'Change settings'}).click();
+  await page.getByRole('spinbutton').fill('16');
+  let release!:()=>void;
+  const gate=new Promise<void>(resolve=>{release=resolve;});
+  const path='**/api/v1/step-patterns';
+  await page.route(path,async route=>{
+   const response=await route.fetch();
+   await gate;
+   await route.fulfill({response});
+  });
+  const pending=page.waitForRequest(path);
+  await page.getByText('Generate new pattern').click();
+  const request=await pending;
+  if(destination==='planner'){
+   const aborted=page.waitForEvent('requestfailed',{predicate:r=>r===request,timeout:5000});
+   await page.getByTestId('practice-home').click();
+   await page.locator('#open-planner').click();
+   release();
+   await aborted;
+   await expect(page.getByTestId('home')).toBeVisible();
+  }else{
+   await page.getByRole('button',{name:'Help'}).click();
+   release();
+   await expect(page.locator('.passes-table small')).toHaveCount(16);
+   await expect(page.getByRole('dialog')).toBeVisible();
+   await page.goBack();
+   await expect(page.getByRole('button',{name:'Next pattern'})).toBeFocused();
+   await page.goBack();
+   await expect(page.locator('#open-steps')).toBeFocused();
+  }
+ });
+}
+
+test('length buttons show their names on hover and keyboard focus',async({page},info)=>{
+ await page.goto('/');
+ await page.locator('#open-steps').click();
+ for(const [locale,minus,plus] of [['de','Länge verringern','Länge erhöhen'],['ru','Уменьшить длину','Увеличить длину'],['en','Decrease length','Increase length']]){
+  await page.getByLabel('Language').selectOption(locale);
+  const tip=page.getByRole('tooltip');
+  await page.getByRole('button',{name:minus}).hover();
+  await expect(tip).toHaveText(minus);
+  await page.mouse.move(0,0);
+  await page.getByRole('spinbutton').press('Tab');
+  await expect(page.getByRole('button',{name:plus})).toBeFocused();
+  await expect(tip).toHaveText(plus);
+ }
+ await page.screenshot({path:info.outputPath('step-length.png')});
+});

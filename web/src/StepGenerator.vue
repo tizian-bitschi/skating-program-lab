@@ -69,10 +69,18 @@ function openHelp(event:MouseEvent){
  history.pushState({...history.state,help:true},'');
  help.value?.showModal();
 }
+let finishAfterHelp=false;
 function syncView(){
  if(history.state?.help)help.value?.showModal();
  else help.value?.close();
  if(previous.value&&!history.state?.editing)restore();
+ if(finishAfterHelp&&!history.state?.help){
+  finishAfterHelp=false;
+  if(history.state?.practice&&history.state.editing){
+   history.back();
+   mainAction.value?.focus();
+  }
+ }
 }
 function dismissHelp(){
  if(history.state?.help)history.back();
@@ -81,7 +89,10 @@ onMounted(()=>{
  syncView();
  window.addEventListener('popstate',syncView);
 });
-onUnmounted(()=>window.removeEventListener('popstate',syncView));
+onUnmounted(()=>{
+ request?.abort();
+ window.removeEventListener('popstate',syncView);
+});
 const stage=ref<HTMLElement>();
 const size=ref({width:340,height:440});
 const expanded=ref(false);
@@ -161,7 +172,10 @@ async function generate(animation?:Animation){
   const result=await response.json();
   if(controller.signal.aborted)return;
   if(response.ok){
-   if(previous.value)history.back();
+   if(previous.value&&history.state?.practice&&history.state.editing){
+    if(history.state.help)finishAfterHelp=true;
+    else history.back();
+   }
    repeat.value=false;
    previous.value=undefined;
    pattern.value=result;
@@ -221,11 +235,11 @@ function finish(e:PointerEvent){
       <div class="pair"><button v-for="mode in (['serpentine','free'] as const)" :key="mode" type="button" :aria-pressed="layout===mode" @click="layout=mode;problem=undefined">{{t[mode]}}</button></div>
      </div>
      <label>{{t.start}}<select v-model="start"><option v-for="s in ['LFO','LFI','LBO','LBI','RFO','RFI','RBO','RBI']" :key="s">{{s}}</option></select></label>
-     <div><label for="practice-length">{{t.length}} ({{minimum}}–16)</label>
+     <div class="length"><label for="practice-length">{{t.length}} ({{minimum}}–16)</label>
       <div class="pair">
-       <button type="button" :aria-label="t.minus" :disabled="!validLength||length<=minimum" @click="length--;problem=undefined">−</button>
+       <button type="button" :aria-label="t.minus" :disabled="!validLength||length<=minimum" @click="length--;problem=undefined">−</button><span role="tooltip">{{t.minus}}</span>
        <input id="practice-length" type="number" inputmode="numeric" required :min="minimum" max="16" v-model="length" :aria-invalid="!validLength">
-       <button type="button" :aria-label="t.plus" :disabled="!validLength||length>=16" @click="length++;problem=undefined">+</button>
+       <button type="button" :aria-label="t.plus" :disabled="!validLength||length>=16" @click="length++;problem=undefined">+</button><span role="tooltip">{{t.plus}}</span>
       </div>
      </div>
      <div role="group" :aria-label="t.side">{{t.side}}
@@ -478,6 +492,11 @@ small{display:inline-block;width:2em;font-size:.8rem}
 .pair input::-webkit-inner-spin-button{appearance:none}
 .pair input[aria-invalid=true]{border-color:#a32222}
 .pair button[aria-label]{flex:none;width:44px}
+.length .pair{position:relative}
+.length [role=tooltip]{display:none;position:absolute;bottom:calc(100% + 4px);right:0;width:max-content;background:#122c3e;color:white;font-size:14px;padding:2px 6px;border-radius:4px;pointer-events:none}
+.length button:is(:hover,:focus-visible)+[role=tooltip]{display:block}
+.length:has(button:hover) button:not(:hover)+[role=tooltip]{display:none}
+.length:has(button:is(:hover,:focus-visible)) label{color:transparent}
 .actions{position:sticky;bottom:0;background:white;padding-block:4px}
 @media(max-width:1099px){
  form{display:block;overflow:auto}
