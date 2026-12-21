@@ -28,20 +28,25 @@ You can change the language on this page and in each tool.
 On a [phone](images/tools-phone.png), select **Start** in the planner or **Start page** in the generator.
 On a computer, select **Start page**. The focus returns to the tool that you selected.
 
-In **Program planner**, open **My program** with an empty plan. The second card shows the category for both tasks.
-For example, a new workspace shows **Suggestions for Adult Bronze**.
-Select **Change category** to move to the category list.
+In **Program planner**, select the category at the top of the page.
+An empty program shows **No elements yet**.
 
 - To enter a plan in skating order, select **Add an element**.
-- To prepare a search for the highest credited base value, select **Adjust ability**.
-  Set limits for the elements that you can do.
+- To set your limits, open **Ability**. On a phone, select **More** first.
+- To open **Suggestions** from an empty program, select **Find suggestions**.
+  If the program has entries, **Find suggestions** starts the search.
 
 On a short screen, scroll down to show **Adjust ability** above the navigation buttons.
 
 The default settings permit all elements in the category and one rotation direction in each connection.
 The [summary](program.md#adjust-ability) changes with the category and your settings.
+<<<<<<< HEAD
 The search starts only when you select **Find highest base value** or **Update suggestions**.
 See the [desktop](images/start.png), [phone](images/mobile.png) and [320 px phone](images/planner-320.png) examples.
+=======
+In **Suggestions**, select **Find highest base value** or **Update suggestions**.
+See the [desktop](images/start.png) and [phone](images/mobile.png) examples.
+>>>>>>> 6760c0d (feat(editor): keep one program list and edit individual occurrences (#212))
 
 | Goal | Start here |
 | --- | --- |

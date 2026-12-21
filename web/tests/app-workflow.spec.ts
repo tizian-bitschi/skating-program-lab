@@ -121,8 +121,10 @@ test.describe('training sheet',()=>{
     if(longSheet)for(let i=0;i<11;i++)await add(page,'1T');
     const name='Winter'.repeat(16);
     await page.getByLabel('Program name',{exact:true}).filter({visible:true}).fill(name);
+    await page.getByTestId('program-menu').click();
     await page.getByTestId('save-version').click();
     await page.getByLabel('Language').selectOption(locale);
+    await page.getByTestId('program-menu').tap();
     const open=page.getByTestId('open-training');
     await expect(open).toHaveAccessibleName(sheet);
     await open.tap();

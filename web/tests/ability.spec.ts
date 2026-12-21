@@ -21,7 +21,7 @@ const conflicts=(page:Page)=>page.getByTestId('program-entry').filter({hasText:'
 // #208 test 6. Each 1Lz+1Lo is 0.60 + 0.50, independent of the personal limit.
 test('Loop Off keeps both connections and blocks only the required occurrence',async({page})=>{
  await start(page);await pair(page);await add(page,'SSp1');await pair(page);
- await editProgram(page);await page.getByTestId('program-entry').last().getByRole('checkbox').uncheck();
+ await editProgram(page,-1);await page.getByTestId('program-entry').last().getByRole('checkbox').uncheck();
  const before=await workspace(page);
  expect(before.entries.map((entry:{retained:boolean})=>entry.retained)).toEqual([true,true,false]);
  await setEnabled(page,'Lo',false);
@@ -41,7 +41,7 @@ test('Loop Off keeps both connections and blocks only the required occurrence',a
 
 test('group changes keep duplicate connections and undo restores only the preference',async({page})=>{
  await start(page);await pair(page);await pair(page);
- await editProgram(page);await page.getByTestId('program-entry').last().getByRole('checkbox').uncheck();
+ await editProgram(page,-1);await page.getByTestId('program-entry').last().getByRole('checkbox').uncheck();
  const before=await workspace(page);
  await openAbility(page,'Lo');
  const batches=page.locator('.batch-actions');
@@ -97,7 +97,7 @@ test('late ability assessment cannot restore a conflict after undo',async({page}
 
 test('rapid changes keep all occurrences and undo only the latest limit',async({page})=>{
  await start(page);await pair(page);await add(page,'SSp2');await add(page,'1F');await pair(page);await add(page,'1T');
- await editProgram(page);await page.getByTestId('program-entry').nth(3).getByRole('checkbox').uncheck();
+ await editProgram(page,3);await page.getByTestId('program-entry').nth(3).getByRole('checkbox').uncheck();
  const before=await workspace(page);
  let release=()=>{},seen=()=>{};const held=new Promise<void>(r=>release=r),captured=new Promise<void>(r=>seen=r);let once=false;
  await page.route('**/api/v1/program-assessments',async route=>{
@@ -220,7 +220,7 @@ test('Suggestions releases a whole connection and follows its ID after a move',a
  await expect(group.getByRole('listitem').last()).toContainText(/Lutz.*Toe loop.*1Lz\+1T/);
  await group.getByRole('checkbox',{name:'Keep for suggestions · 2 · 1Lz+1T'}).uncheck();
  expect(await workspace(page)).toEqual({...before,entries:[before.entries[0],{...before.entries[1],retained:false}]});
- await editProgram(page);
+ await editProgram(page,-1);
  await page.getByTestId('program-entry').last().getByRole('button',{name:'Move up'}).click();
  await navigate(page,'suggestions');
  await group.getByRole('button',{name:'Undo release · 1 · 1Lz+1T'}).click();

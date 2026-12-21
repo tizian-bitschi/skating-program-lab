@@ -134,13 +134,13 @@ test('reading the plan hides row actions and single entry clears only a successf
   const row = page.getByTestId('program-entry');
   await expect(row.locator('code')).toHaveText('1Lz');
   await expect(row.locator('.entry-controls')).toBeHidden();
-  await page.getByTestId('edit-program').click();
+  await row.locator('.entry-line').click();
   const keep = row.getByLabel('Keep for suggestions');
   await expect(keep).toBeChecked();
   await keep.uncheck();
-  await page.getByTestId('edit-program').click();
+  await row.locator('.entry-line').click();
   await expect(row.locator('.entry-controls')).toBeHidden();
-  await page.getByTestId('edit-program').click();
+  await row.locator('.entry-line').click();
   await expect(keep).not.toBeChecked();
 });
 
@@ -171,16 +171,16 @@ test('editing shows which occurrences the next search keeps', async ({page}) => 
     await page.getByTestId('add-'+code).click();
   }
   const summary=page.getByTestId('kept-summary');
-  const edit=page.getByTestId('edit-program');
+  const edit=page.locator('.entry-line');
   const boxes=page.getByLabel('Keep for suggestions');
   await expect(summary).toHaveText('All entries stay');
-  await edit.click();
+  await edit.first().click();
   await boxes.first().uncheck();
-  await edit.click();
+  await edit.first().click();
   await expect(summary).toHaveText('Keep · SSp1');
-  await edit.click();
+  await edit.last().click();
   await boxes.last().uncheck();
-  await edit.click();
+  await edit.last().click();
   await expect(summary).toHaveText('All entries can change');
 });
 

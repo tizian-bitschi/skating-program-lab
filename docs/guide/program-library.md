@@ -7,10 +7,15 @@
 The browser saves the open draft automatically. A version keeps one state of a program in **Library**.
 A change to the open program does not change a saved version.
 
-1. In **My program**, add an element. Enter a name above the list or select **Library**.
-2. For the first program, enter a **Program name**. For example, enter *Evening skate*.
-3. Select **Save version**.
-4. To save later changes, select **Save version** above the program.
+1. In **My program**, open the [**Program menu**](images/program-menu.png) beside **Redo**.
+2. Select **Rename**.
+3. Enter a **Program name**, for example *Evening skate*.
+4. Open **Program menu** again.
+5. Select **Save version**.
+
+You can also enter the name directly above the list.
+To keep a separate copy in **Library**, select **Make a copy** in **Program menu**.
+To start another program, select **New program** in the same menu.
 
 If you save without a name, the app supplies a name.
 An unchanged program does not need another version.
@@ -99,7 +104,7 @@ The text fields and the open element catalog use their own keyboard controls.
 
 ## Take the plan to training
 
-1. In **My program**, select **Training sheet** beside the clipboard.
+1. In **My program**, open **Program menu** and select **Training sheet**.
    On a phone, you can also select **More** and then **Training sheet**.
 2. Check the name, category, program status and order.
 3. Select **Print / PDF** for the browser print dialog. Select a PDF destination if available.

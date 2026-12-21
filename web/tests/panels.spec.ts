@@ -52,7 +52,7 @@ for(const width of [1280,390,320]){
   for(let i=0;i<2;i++){await openPicker(page);await page.getByTestId('element-query').fill('1Lo');await page.getByTestId('add-1Lo').click();}
   await editProgram(page);
   const occurrences=page.getByTestId('program-entry');
-  await expect(occurrences).toHaveCount(2);await expect(occurrences.nth(0).getByRole('checkbox')).toBeChecked();await expect(occurrences.nth(1).getByRole('checkbox')).toBeChecked();
+  await expect(occurrences).toHaveCount(2);await expect(occurrences.nth(0).getByRole('checkbox',{includeHidden:true})).toBeChecked();await expect(occurrences.nth(1).getByRole('checkbox',{includeHidden:true})).toBeChecked();
   const ids=await occurrences.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-entry-id')));
   expect(new Set(ids).size).toBe(2);
   await occurrences.first().getByRole('checkbox').uncheck();await occurrences.first().getByRole('checkbox').check();
@@ -66,7 +66,7 @@ for(const width of [1280,390,320]){
   await resultBrowser.locator('summary').first().click();
   await page.getByTestId('adopt-result').first().click();
   await editProgram(page);
-  for(const id of ids)await expect(page.locator(`[data-entry-id="${id}"]`).getByRole('checkbox')).toBeChecked();
+  for(const id of ids)await expect(page.locator(`[data-entry-id="${id}"]`).getByRole('checkbox',{includeHidden:true})).toBeChecked();
   await expect(page.getByTestId('assessment')).toContainText('Construction complies');
   expect(creates).toBe(2);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

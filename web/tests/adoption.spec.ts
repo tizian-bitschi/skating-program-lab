@@ -25,7 +25,7 @@ test('releasing and adding requirements invalidates adoption and submits the new
  page.on('request',request=>{if(new URL(request.url()).pathname==='/api/v1/searches'&&request.method()==='POST')creates++;});
  await entryAction(page,'complete-program').click();await expect(page.getByTestId('adopt-result').first()).toBeEnabled({timeout:30000});
  await showResult(page);await page.getByTestId('adopt-result').first().click();
- await editProgram(page);await page.locator(`[data-entry-id="${original[0]!.id}"]`).getByRole('checkbox').uncheck();
+ await page.locator(`[data-entry-id="${original[0]!.id}"] .entry-line`).click();await page.locator(`[data-entry-id="${original[0]!.id}"]`).getByRole('checkbox').uncheck();
  await expect(page.getByTestId('undo-adoption')).toHaveCount(0);
  await expect(page.getByTestId('adoption-feedback')).toContainText('no longer available');
  await add(page,'1T');const changed=await program(page),required=changed.filter(e=>e.required);
@@ -117,7 +117,7 @@ for(const width of [1280,390,320]){
   test.setTimeout(90000);await page.setViewportSize({width,height:width===1280?800:844});await silver(page);
   await entryAction(page,'specify-elements').click();
   await add(page,'1Lo');await add(page,'1Lo');await add(page,'1T');
-  await editProgram(page);await page.getByTestId('program-entry').last().getByRole('checkbox').uncheck();
+  await editProgram(page,-1);await page.getByTestId('program-entry').last().getByRole('checkbox').uncheck();
   const original=await program(page),required=original.slice(0,2);
   await expect(page.getByTestId('assessment')).toContainText('Incomplete');
   await page.screenshot({path:info.outputPath('original.png')});
@@ -159,7 +159,7 @@ test.describe('Bronze summary adoption',()=>{
   await page.getByLabel('Language').selectOption('en');
   await page.getByLabel('Category').selectOption({label:'Adult Bronze'});
   for(let i=0;i<3;i++)await add(page,'1T');
-  await editProgram(page);
+  await editProgram(page,-1);
   await page.getByTestId('program-entry').last().getByRole('checkbox').uncheck();
   const draft=await program(page);
   expect(draft.map(e=>e.required)).toEqual([true,true,false]);
@@ -196,7 +196,7 @@ for(const reorder of [false,true]){
   });
   for(let i=0;i<3;i++)await add(page,'1T');
   if(reorder){
-   await editProgram(page);
+   await editProgram(page,-1);
    await page.getByTestId('program-entry').last().getByRole('button',{name:'Move up'}).click();
   }
   const original=await program(page);
@@ -357,7 +357,7 @@ test('Senior singles do not trigger the Adult repetition check',async({page})=>{
 test('the required subset counts three toe loops without the optional Lutz',async({page})=>{
  await openPlanner(page);await page.getByLabel('Language').selectOption('en');
  for(const code of ['1T','1Lz','1T','1T'])await add(page,code);
- await editProgram(page);
+ await editProgram(page,1);
  await page.getByTestId('program-entry').nth(1).getByRole('checkbox').uncheck();
  await navigate(page,'suggestions');
  await expect(page.getByRole('alert')).toContainText('1, 3, 4');
@@ -411,8 +411,10 @@ test('adopting an identical complete program requests a fresh assessment',async(
   await expect(page.getByTestId('assessment')).toContainText('Construction complies');
  };
  await adopt();
- await editProgram(page);
- for(const box of await page.getByTestId('program-entry').getByRole('checkbox').all())await box.check();
+ for(const [index,row] of (await page.getByTestId('program-entry').all()).entries()){
+  await editProgram(page,index);
+  await row.getByRole('checkbox').check();
+ }
  await navigate(page,'suggestions');
  await page.getByTestId('calculate').click();
  await expect(page.getByTestId('adopt-result').first()).toBeEnabled();
@@ -451,6 +453,7 @@ test('adoption keeps the two required Bronze entries and checks the result',asyn
  await page.getByLabel('Language').selectOption('en');
  for(const code of ['1Lz','SSp1'])await add(page,code);
  await page.getByLabel('Program name',{exact:true}).filter({visible:true}).fill('Winter');
+ await page.getByTestId('program-menu').click();
  await page.getByTestId('save-version').click();
  await navigate(page,'suggestions');
  await page.getByTestId('calculate').click();

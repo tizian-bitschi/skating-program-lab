@@ -55,6 +55,7 @@ test('a coach can keep two named drafts and see the current category before savi
  await openPicker(page);
  await page.getByTestId('add-1Lz').click();
  await page.locator('.work-title input').fill('Mia');
+ await page.getByTestId('program-menu').click();
  await page.getByTestId('save-version').click();
  await navigate(page,'library');
  await page.locator('.toolbar input').fill('Second program');
@@ -82,11 +83,13 @@ test('the training sheet follows the live check after an edit',async({page})=>{
   await page.getByTestId('add-'+code).click();
  }
  await expect(page.getByTestId('assessment')).toContainText('Construction complies');
+ await page.getByTestId('program-menu').click();
  await page.getByTestId('open-training').click();
  await expect(page.locator('.sheet')).toContainText('Compliant');
  await openPicker(page);
  await page.getByTestId('add-SSp1').click();
  await expect(page.getByTestId('assessment')).toContainText('Construction breaks');
+ await page.getByTestId('program-menu').click();
  await page.getByTestId('open-training').click();
  await expect(page.locator('.sheet')).toContainText('Rule violation');
 });

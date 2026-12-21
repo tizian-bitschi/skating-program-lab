@@ -38,7 +38,7 @@ const original = computed(()=>entries.value.find(entry=>entry.id===replacing.val
 const dragging = ref('');
 const actions = computed(() => ({
   en:{single:'Single element',clear:'Clear search',reset:'Reset filters',swap:'Replace',level:'Level',edit:'Edit element'},
-  de:{single:'Einzelelement',clear:'Suchfeld leeren',reset:'Filter löschen',swap:'Austauschen',level:'Level',edit:'Element bearbeiten'},
+  de:{single:'Einzelelement',clear:'Suchfeld leeren',reset:'Filter löschen',swap:'Ersetzen',level:'Level',edit:'Element bearbeiten'},
   ru:{single:'Один элемент',clear:'Очистить поиск',reset:'Сбросить фильтры',swap:'Заменить',level:'Уровень',edit:'Изменить элемент'}
 }[props.locale]));
 const searchInput=ref<HTMLInputElement>();
@@ -144,7 +144,6 @@ const tools = computed(() => ({
 }[props.locale]));
 const typeFilter = ref('all');
 const multi = ref(true);
-const editing = ref(false);
 const visitIds = ref<string[]>([]);
 const order = ref<HTMLElement>();
 const lastAddition = computed(()=>{
@@ -264,7 +263,6 @@ function schedule(){
   const own=++revision;
   assessment.value=undefined;
   clearTimeout(timer);
-  if (!entries.value.length) editing.value=false;
   checking.value=true;
   timer=setTimeout(()=>assess(own),120);
 }
@@ -279,7 +277,7 @@ function editEntries(next:ProgramEntry[]){invalidateAdoption();entries.value=nex
 function adoptEntries(next:ProgramEntry[],position:number){
  adoptionRevision.value++;
  adoptedPosition.value=position;
- editing.value=false;const before=programSnapshot();replaceEntries(next,true);
+ const before=programSnapshot();replaceEntries(next,true);
  adoptionUndo.value={before,after:JSON.stringify(programSnapshot())};adoptionState.value='adopted';
 }
 async function undoAdoption(){
@@ -313,7 +311,7 @@ const categoryIds=computed(()=>new Set(categoryGroups.value.flatMap(group=>group
 const replaceableIds=computed(()=>new Set(categoryGroups.value.flatMap(group=>group.entryIds)));
 const conflictIds=computed(()=>new Set(assessment.value?.personalConflicts.map(f=>f.entryId)));
 function expanded(entry:Entry){
- return editing.value || selected.value===entry.id;
+ return selected.value===entry.id;
 }
 function actionLabel(action:string,index:number,entry:Entry){
  return [action,index+1,entry.code].join(' · ');
@@ -364,10 +362,6 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
  </template>
 </div>
 </section>
-<div class="program-tools">
-<button ref="pickerButton" data-testid="open-element-picker" class="manual-search" @click="openPicker"><ActionIcon name="add"/><span>{{pickerLabels.open}}</span></button>
-<button v-if="entries.length" data-testid="edit-program" :class="{'result-icon':!editing}" :aria-label="editing ? pickerLabels.close : tools.edit" :aria-expanded="editing" aria-controls="planned-elements" @click="editing=!editing;selected=''"><template v-if="editing">{{pickerLabels.close}}</template><ActionIcon v-else name="edit"/></button>
-</div>
 <dialog ref="picker" class="element-picker" :aria-label="replacing ? actions.swap : pickerLabels.open" @cancel.prevent="closePicker" @keydown.esc.prevent="closePicker"><div class="picker-heading"><h2>{{replacing ? actions.swap : pickerLabels.open}}</h2><button data-testid="close-element-picker" @click="closePicker">{{multiple ? returnLabel : pickerLabels.close}}</button></div>
 <div v-if="original" class="original-entry">
  <strong>{{entries.indexOf(original)+1}}. {{original.code}}</strong> · {{entryName(original)}} · {{number(assessment?.elements.find(e=>e.entryId===original?.id)?.creditedHundredths)}}
@@ -408,17 +402,17 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
   <li v-for="(entry,index) in entries" :key="entry.id" data-testid="program-entry" :data-entry-id="entry.id" draggable="true"
       @dragstart="startDrag(entry,$event)" @dragover.prevent @drop.prevent="moveHere(index)" @dragend="dragging=''">
     <button class="entry-line" :aria-expanded="expanded(entry)" :title="actions.edit"
-      @click="editing=false;selected=selected===entry.id?'':entry.id">
-      <span class="entry-number">{{index+1}}</span>
+      @click="selected=selected===entry.id?'':entry.id">
+      <span class="entry-number"><span aria-hidden="true">{{expanded(entry)?'▾':'▸'}}</span> {{index+1}}</span>
       <code><template v-for="(code,i) in entry.code.split('+')" :key="i">{{i?'+':''}}<mark v-if="extra(entry.id,i)">{{code}}</mark><template v-else>{{code}}</template></template></code>
       <span>{{entryName(entry)}}</span>
       <strong>{{number(assessment?.elements.find(e=>e.entryId===entry.id)?.creditedHundredths)}}</strong>
     </button>
     <div v-show="expanded(entry)" class="entry-controls">
       <label><input type="checkbox" v-model="entry.retained">{{keepForSuggestions[locale]}}</label>
-      <select v-if="variants(entry).length>1" :aria-label="actions.level" :value="entry.elementKey" @change="changeLevel(entry,$event)">
+      <label v-if="variants(entry).length>1"><span>{{actions.level}}</span><select :aria-label="actions.level" :value="entry.elementKey" @change="changeLevel(entry,$event)">
         <option v-for="item in variants(entry)" :value="item.key" :key="item.key">{{item.code}}</option>
-      </select>
+      </select></label>
       <div class="entry-actions">
         <button class="result-icon" :disabled="index===0" :aria-label="actionLabel(labels.up,index,entry)" @click="edit(index,-1)"><ActionIcon name="up"/></button>
         <button class="result-icon" :disabled="index===entries.length-1" :aria-label="actionLabel(labels.down,index,entry)" @click="edit(index,1)"><ActionIcon name="down"/></button>
@@ -432,6 +426,11 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
     </div>
   </li>
 </ol>
+<p v-else class="empty-program">{{ {en:'No elements yet',de:'Noch keine Elemente',ru:'Пока нет элементов'}[locale]}}</p>
+<div class="program-tools">
+<button ref="pickerButton" data-testid="open-element-picker" class="manual-search" @click="openPicker"><ActionIcon name="add"/><span>{{pickerLabels.open}}</span></button>
+<slot/>
+</div>
 
 </div>
 </template>
@@ -461,8 +460,8 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
 .modes:has(details[open]) {display:block}
 .modes:has(details[open]) > button {width:100%;margin-bottom:6px}
 .program-list button.entry-line {width:100%;text-align:left;background:transparent;padding:10px 0;border:none;border-radius:0;cursor:pointer;color:inherit;font-weight:400}
-.entry-number {cursor:grab}
-.program-list button.entry-line:hover,.program-list button.entry-line[aria-expanded=true] {background:#eaf3fa}
+.entry-number {cursor:grab;white-space:nowrap}
+.program-list button.entry-line:hover,.program-list button.entry-line[aria-expanded=true] {background:var(--ice)}
 @media(max-width:700px){.element-picker {width:100%;padding:12px}}
 
 .fix-requirement{display:block;margin-top:6px}
@@ -497,13 +496,13 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
 .manual-editor [data-testid=assessment] p {margin:0;overflow-wrap:anywhere}
 .program-list {margin:12px 0 0;font-variant-numeric:tabular-nums}
 .program-list li {display:block;border-top:1px solid var(--line);padding:1px 0}
-.entry-line {display:grid;grid-template-columns:1.75em minmax(4em,22%) 1fr auto;gap:8px;align-items:baseline;overflow-wrap:anywhere}
+.entry-line {display:grid;grid-template-columns:3em minmax(4em,22%) 1fr auto;gap:8px;align-items:baseline;overflow-wrap:anywhere}
 mark {background:#fee4d7;color:#882a10;text-decoration:underline double;text-underline-offset:3px}
 .entry-line span {margin:0}
 .entry-line code {font-size:1em;font-weight:700;color:var(--accent)}
 .entry-number {color:var(--muted)}
 .entry-controls {font-size:.875rem}
-.entry-controls label {flex-basis:auto;gap:4px}
+.entry-controls label {min-height:44px;flex-basis:auto;gap:4px}
 .entry-actions {flex:1;align-items:center;min-width:min(100%,225px)}
 .entry-actions .remove {color:#963114;margin-left:auto;border-color:transparent}
 .program-tools .result-icon::after,.entry-actions .remove::after {left:auto;right:0}
@@ -512,7 +511,7 @@ mark {background:#fee4d7;color:#882a10;text-decoration:underline double;text-und
 .correction .swap {margin-left:auto}
 .entry-finding {color:#963114;font-size:.925rem;margin-top:6px;overflow-wrap:anywhere}
 @media(max-width:600px){
-  .entry-line {grid-template-columns:1.25em minmax(3.5em,22%) 1fr auto;font-size:.9rem;gap:5px}
+  .entry-line {grid-template-columns:2.3em minmax(3.5em,22%) 1fr auto;font-size:.9rem;gap:5px}
   .entry-actions button {padding:6px}
   .element-choices li code {flex-basis:auto}
   .element-choices li span:first-of-type {min-width:6em}

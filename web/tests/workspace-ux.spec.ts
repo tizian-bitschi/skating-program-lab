@@ -10,19 +10,17 @@ test('entry shows the selected category and current repertoire without starting 
   });
   await openPlanner(page);
   await page.getByLabel('Language').selectOption('de');
-  await expect(page.getByRole('heading', {name:'Vorschläge für Adult Bronze'})).toBeVisible();
+  await navigate(page,'ability');
   const defaults = page.getByText('Alle erlaubten Elemente · Gleiche Drehrichtung', {exact:true}).filter({visible:true});
   await expect(defaults).toBeVisible();
   // The 2026/27 Adult jump table permits 1A in Silver but excludes it in Bronze.
   const category = page.getByRole('combobox', {name:'Kategorie'});
-  const change = page.getByRole('button', {name:'Kategorie ändern'});
-  await change.press('Enter');
+  await category.focus();
   await expect(category).toBeFocused();
   await category.selectOption({label:'Adult Silber'});
-  await page.getByRole('button', {name:'Können anpassen'}).press('Enter');
+
   await expect(page.getByTestId('fader-A')).toBeEnabled();
   await page.getByTestId('fader-A').press('Home');
-  await navigate(page,'program');
   const restricted = page.getByText('Meine Grenzen: 1 · Gleiche Drehrichtung', {exact:true}).filter({visible:true});
   await expect(restricted).toBeVisible();
   await category.selectOption({label:'Adult Bronze'});
@@ -31,9 +29,9 @@ test('entry shows the selected category and current repertoire without starting 
   await category.selectOption({label:'Adult Silber'});
   await expect(restricted).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('heading', {name:'Vorschläge für Adult Silber'})).toBeVisible();
+  await expect(category.locator('option:checked')).toHaveText('Adult Silber');
   await expect(restricted).toBeVisible();
-  await page.getByTestId('start-ability').click();
+  await navigate(page,'ability');
   await expect(page.getByTestId('fader-A')).toHaveValue('0');
   await navigate(page,'program');
   await page.getByRole('button',{name:'Element hinzufügen'}).press('Enter');
@@ -43,24 +41,21 @@ test('entry shows the selected category and current repertoire without starting 
 
 test.describe('entry controls', () => {
   test.use({hasTouch:true});
-  for (const [width,height] of [[320,740],[360,800],[390,844],[1280,800]]) {
-    test(`both entry paths explain the search at ${width}px`, async ({page},info) => {
+  for (const [width,height] of [[320,568],[568,320],[390,844],[1280,800]]) {
+    test(`both empty editor actions fit at ${width}px`, async ({page},info) => {
       await page.setViewportSize({width,height});
       await openPlanner(page);
-      for (const [locale, heading, manual, change, adjust, defaults, objective, disclaimer] of [
-        ['de','Vorschläge für Adult Bronze','Element hinzufügen','Kategorie ändern','Können anpassen','Alle erlaubten Elemente','höchsten angerechneten Basiswert','offizielle Wertung'],
-        ['ru','Варианты для Adult Бронза','Добавить элемент','Изменить категорию','Настроить навыки','Максимум категории','наибольшую зачтённую базовую стоимость','официальную оценку'],
-        ['en','Suggestions for Adult Bronze','Add an element','Change category','Adjust ability','All permitted elements','highest credited base value','official score']
+      for (const [locale, empty, manual, find] of [
+        ['de','Noch keine Elemente','Element hinzufügen','Vorschläge suchen'],
+        ['ru','Пока нет элементов','Добавить элемент','Найти варианты'],
+        ['en','No elements yet','Add an element','Find suggestions']
       ]) {
         await page.getByLabel('Language').selectOption(locale);
-        await expect(page.getByRole('heading',{name:heading})).toBeVisible();
-        for (const text of [defaults,objective,disclaimer]) {
-          await expect(page.getByText(text).filter({visible:true})).toBeVisible();
-        }
+        await expect(page.getByText(empty)).toBeVisible();
         await page.evaluate(()=>window.scrollTo(0,0));
         if (locale==='en' && (width===390 || width===1280)) await page.screenshot({path:info.outputPath('entry.png')});
         const bottom=width<1280 ? (await page.getByRole('navigation').boundingBox())!.y : height;
-        for (const name of [manual,change,adjust]) {
+        for (const name of [manual,find]) {
           const button=page.getByRole('button',{name,exact:true});
           await expect(button).toBeVisible();
           const box=(await button.boundingBox())!;
@@ -68,7 +63,7 @@ test.describe('entry controls', () => {
           expect(box.height).toBeGreaterThanOrEqual(44);
           expect(box.x).toBeGreaterThanOrEqual(0);
           expect(box.x+box.width).toBeLessThanOrEqual(width);
-          expect(box.y+box.height).toBeLessThanOrEqual(bottom);
+          if(height>320)expect(box.y+box.height).toBeLessThanOrEqual(bottom);
           expect(await button.evaluate(el=>{
             const bounds=el.getBoundingClientRect();
             const range=document.createRange();
@@ -76,10 +71,8 @@ test.describe('entry controls', () => {
             return Array.from(range.getClientRects()).every(line=>line.left>=bounds.left && line.right<=bounds.right);
           })).toBe(true);
         }
-        await page.getByRole('button',{name:change}).tap();
-        await expect(page.getByRole('combobox').first()).toBeFocused();
-        await page.getByRole('button',{name:adjust}).tap();
-        await expect(page.getByTestId('fader-T')).toBeVisible();
+        await page.getByRole('button',{name:find}).tap();
+        await expect(page.getByTestId('calculate')).toBeVisible();
         await navigate(page,'program');
         await page.getByRole('button',{name:manual}).tap();
         await expect(page.getByRole('dialog')).toBeVisible();
@@ -144,8 +137,7 @@ test('desktop starts with the plan and one search action, preserving access to l
   await expect(summary).toContainText('All permitted elements');
   await expect(page.getByTestId('fader-T')).toBeHidden();
   await expect(page.getByTestId('open-element-picker')).toBeInViewport();
-  await expect(page.getByTestId('start-ability')).toBeInViewport();
-  await expect(page.getByTestId('complete-program')).toBeHidden();
+  await expect(page.getByTestId('complete-program')).toBeInViewport();
   await expect(page.getByTestId('discover-programs')).toBeHidden();
   await navigate(page,'ability');
   await expect(page.locator('.jump [data-testid=form-W]')).toBeVisible();
@@ -172,7 +164,7 @@ test('phone offers both paths and a shortcut to edit limits before calculation',
   const summary = page.getByTestId('ability-summary');
 
   await expect(page.getByTestId('fader-T')).toBeHidden();
-  await page.getByTestId('start-ability').click();
+  await navigate(page,'ability');
   await expect(page.getByTestId('discover-programs')).toHaveText('Höchsten Basiswert suchen');
   await expect(page.getByTestId('fader-T')).toBeVisible();
   await summary.click();

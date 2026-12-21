@@ -4,7 +4,7 @@ import {checkTarget,checkText} from './control-bounds';
 
 const translations={
  en:{nav:['Library','My program','Suggestions','More'],add:'Add',replace:'Replace'},
- de:{nav:['Bibliothek','Aktuelle Kür','Vorschläge','Mehr'],add:'Hinzufügen',replace:'Austauschen'},
+ de:{nav:['Bibliothek','Aktuelle Kür','Vorschläge','Mehr'],add:'Hinzufügen',replace:'Ersetzen'},
  ru:{nav:['Библиотека','Моя программа','Варианты','Ещё'],add:'Добавить',replace:'Заменить'}
 };
 test.use({hasTouch:true});
@@ -95,10 +95,10 @@ for(const [locale,labels] of Object.entries(translations)){
  }
 }
 
-for(const [locale,edit,done,up,down,remove] of [
- ['de','Bearbeiten','Fertig','Nach oben','Nach unten','Entfernen'],
- ['en','Edit','Done','Move up','Move down','Remove'],
- ['ru','Изменить','Готово','Вверх','Вниз','Удалить']
+for(const [locale,up,down,remove] of [
+ ['de','Nach oben','Nach unten','Entfernen'],
+ ['en','Move up','Move down','Remove'],
+ ['ru','Вверх','Вниз','Удалить']
 ] as const){
  test(`correct a repeated jump and move the chosen occurrence ${locale}`,async({page})=>{
   const {replace}=translations[locale];
@@ -109,7 +109,7 @@ for(const [locale,edit,done,up,down,remove] of [
   await page.getByTestId('close-element-picker').press('Enter');
   const rows=page.getByTestId('program-entry');
   const action=(verb:string,n:number)=>rows.getByRole('button',{name:verb+' · '+n+' · 1T',exact:true});
-  const toggle=page.getByTestId('edit-program');
+  const toggle=rows.nth(1).locator('.entry-line');
   for(const width of [320,360,390,1280]){
    await page.setViewportSize({width,height:width===390?844:800});
    for(const n of [1,2,3]){
@@ -122,11 +122,11 @@ for(const [locale,edit,done,up,down,remove] of [
    await action(replace,2).tap();
    await page.keyboard.press('Escape');
    await expect(action(replace,2)).toBeFocused();
-   await expect(toggle).toHaveAccessibleName(edit);
-   await toggle.tap();
-   await expect(toggle).toHaveText(done);
+   await rows.first().locator('.entry-line').tap();
    await expect(action(up,1)).toBeDisabled();
+   await rows.last().locator('.entry-line').tap();
    await expect(action(down,3)).toBeDisabled();
+   await toggle.tap();
    for(const verb of [up,down,remove]){
     const button=action(verb,2);
     await button.evaluate(el=>el.scrollIntoView({block:'center'}));
@@ -146,7 +146,6 @@ for(const [locale,edit,done,up,down,remove] of [
   await expect(page.locator('[data-entry-id="'+id+'"]')).toHaveCount(0);
   await page.getByTestId('undo').tap();
   await expect(rows.nth(1)).toHaveAttribute('data-entry-id',id!);
-  await toggle.tap();
   await action(replace,2).press('Enter');
   await page.getByRole('button',{name:replace+' 1S',exact:true}).tap();
   await expect(rows.locator('code')).toHaveText(['1T','1S','1T']);
