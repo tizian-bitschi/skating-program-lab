@@ -1,6 +1,6 @@
 import {openPlanner,add,renameProgram} from './picker';
 import {checkTarget} from './control-bounds';
-import type {Locator} from '@playwright/test';
+import type {Locator,Page} from '@playwright/test';
 import {configureSilver,entryAction,navigate,setEnabled} from './picker';
 import {test,expect} from './search-fixture';
 test.use({hasTouch:true});
@@ -324,15 +324,19 @@ test('Silver keeps selections 1 and 21 when a filter hides both',async({page})=>
  await expect(choice).not.toBeChecked();
 });
 
+async function filterBronzeWithoutLutz(page:Page,code:string){
+ await setEnabled(page,'Lz',false);
+ await navigate(page,'suggestions');
+ await page.getByTestId('calculate').click();
+ await page.getByTestId('result-filter').fill(code);
+}
+
 test('one Bronze suggestion compares with the selected current program',async({page})=>{
  await openPlanner(page);
  const language=page.getByLabel('Language');
  await language.selectOption('en');
  await add(page,'ChSq1');
- await setEnabled(page,'Lz',false);
- await navigate(page,'suggestions');
- await page.getByTestId('calculate').click();
- await page.getByTestId('result-filter').fill('1F+1Lo');
+ await filterBronzeWithoutLutz(page,'1F+1Lo');
  const list=page.locator('.planning-search>.result-browser');
  const choice=list.locator('[data-result-id]').filter({has:page.getByText('1S',{exact:true})}).getByRole('checkbox');
  await choice.check();
@@ -387,10 +391,7 @@ for(const [width,height] of [[390,844],[320,568],[844,390],[1280,900]] as const)
   await openPlanner(page);
   const language=page.getByLabel('Language');
   await language.selectOption('en');
-  await setEnabled(page,'Lz',false);
-  await navigate(page,'suggestions');
-  await page.getByTestId('calculate').click();
-  await page.getByTestId('result-filter').fill('1F+1Lo');
+  await filterBronzeWithoutLutz(page,'1F+1Lo');
   const matches=page.locator('.planning-search>.result-browser').getByRole('checkbox');
   await expect(matches).toHaveCount(2);
   for(const match of await matches.all())await match.check();
@@ -447,10 +448,7 @@ for(const [width,height] of [[390,844],[320,568],[844,390],[1280,900]] as const)
 test('Bronze comparison marks only the extra solo Flip',async({page})=>{
  await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
- await setEnabled(page,'Lz',false);
- await navigate(page,'suggestions');
- await page.getByTestId('calculate').click();
- await page.getByTestId('result-filter').fill('1S');
+ await filterBronzeWithoutLutz(page,'1S');
  const cards=page.locator('.planning-search>.result-browser [data-result-id]');
  for(const pair of ['1Lo+1Lo','1F+1Lo'])await cards.filter({hasText:pair}).getByRole('checkbox').check();
  await page.getByTestId('open-comparison').click();
