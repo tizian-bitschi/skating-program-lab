@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Program history · Throwaway prototype #235</title>
+<style>
+body{max-width:48rem;margin:auto;padding:1rem;color:#203638;font:1rem/1.5 system-ui}
+section{padding:1rem;background:#edf7f6;border-radius:.6rem;overflow-wrap:anywhere}
+h1,h2{line-height:1.15}
+dt{font-weight:bold}dd{margin:0 0 .45rem}
+button{margin:.2rem;padding:.5rem .7rem;border-radius:.4rem;border:1px solid #09645f;background:white;color:#09645f;font:inherit}
+button:enabled:hover,button[aria-pressed=true]{background:#09645f;color:white;cursor:pointer}
+button:disabled{opacity:.55}
+</style>
+<main>
+<small>THROWAWAY PROTOTYPE · #235</small>
+<h1>What does Undo change?</h1>
+<p>Can you undo an entry and keep the new title and saved versions? Check where the save message appears when you save from the last row. This model uses a manual clock and stores changes only until you reload.</p>
+<section aria-live="polite"><dl id="state"></dl><strong id="result"></strong></section>
+<h2>Try any action</h2>
+<div id="actions"></div>
+<h2>Follow an example</h2>
+<p>Select an example to start again with Winter.</p>
+<nav id="tabs"></nav>
+<p id="description"></p>
+<div id="steps"></div>
+</main>
+<script>
+function initial(){
+  return {title:'Winter', rows:['1Lz','SSp1','ChSq1'], past:[], future:[],
+          versions:[], lower:false, message:false}
+}
+function change(s,action){
+  switch(action){
+    case 'Add 1T':
+      return {...s,rows:[...s.rows,'1T'],past:[s.rows,...s.past],future:[]}
+    case 'Rename to Summer': return {...s,title:'Summer'}
+    case 'Undo':
+      return s.past.length ? {...s,rows:s.past[0],past:s.past.slice(1),future:[s.rows,...s.future]} : s
+    case 'Redo':
+      return s.future.length ? {...s,rows:s.future[0],future:s.future.slice(1),past:[s.rows,...s.past]} : s
+    case 'Scroll to last row': return {...s,lower:true}
+    case 'Save version':
+      return {...s,lower:false,message:true,versions:s.versions.at(-1)?.join()===s.rows.join()
+        ? s.versions : [...s.versions,s.rows]}
+    case 'Wait 3.5 seconds': return {...s,message:false}
+  }
+  return s
+}
+</script>
+<script>
+const examples=[
+  ['Save from below','Watch the view return to the message below the menu. The title stays in place when the message disappears.',
+   ['Scroll to last row','Save version','Wait 3.5 seconds']],
+  ['Rename a changed draft','Compare the saved version with the entries after each step. Undo keeps the new title.',
+   ['Save version','Wait 3.5 seconds','Add 1T','Rename to Summer','Undo','Redo']],
+  ['Redo after another edit','Try to redo an entry after you add a new one. The new edit clears Redo.',
+   ['Add 1T','Undo','Add 1T','Redo']]
+]
+const get=id=>document.getElementById(id)
+let current,selected,step
+function button(parent,label,click){
+  const b=document.createElement('button')
+  b.textContent=label
+  b.onclick=click
+  get(parent).append(b)
+  return b
+}
+function show(note){
+  const s=current
+  const rows=list=>list.join(' · ')
+  const list=items=>items.map((item,i)=>(i+1)+'. '+rows(item)).join(' / ')||'None'
+  get('state').replaceChildren()
+  for(const [key,value] of Object.entries({
+    'Program title':s.title,'Draft':rows(s.rows),'Saved versions':list(s.versions),
+    'Undo, next change first':list(s.past),'Redo, next change first':list(s.future),
+    'View':s.lower?'Last row and program menu':'Top of program and program menu',
+    'Confirmation':!s.message?'Hidden':s.lower?'Version saved. (above the view)':'Version saved. (below the menu)'
+  })){
+    const dt=document.createElement('dt'),dd=document.createElement('dd')
+    dt.textContent=key
+    dd.textContent=value
+    get('state').append(dt,dd)
+  }
+  get('result').textContent=note
+  get('steps').replaceChildren()
+  for(const [i,b] of [...get('tabs').children].entries())b.setAttribute('aria-pressed',String(i===selected))
+  get('description').textContent=selected===null?'Select an example to leave free play.':examples[selected][1]
+  if(selected!==null)examples[selected][2].forEach((a,i)=>{
+    button('steps',(i+1)+'. '+a,()=>act(a,true)).disabled=i!==step
+  })
+}
+function act(action,guided){
+  if(guided)step++
+  else selected=null
+  const before=current
+  current=change(before,action)
+  show(current===before?'No change. '+action+' is unavailable.':action)
+}
+examples.forEach(([label],i)=>button('tabs',label,()=>{
+  current=initial()
+  selected=i
+  step=0
+  show('Ready for step 1.')
+}))
+for(const action of new Set(examples.flatMap(example=>example[2])))button('actions',action,()=>act(action,false))
+get('tabs').firstChild.click()
+</script>
+</html>
