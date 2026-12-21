@@ -19,6 +19,8 @@ test('Bronze filters keep the eight confirmed suggestions at 10.70 without subst
  await page.getByTestId('result-filter').fill('1F+1Lo');
  await expect(cards).toHaveCount(2);
  await page.screenshot({path:test.info().outputPath('overview.png')});
+ await cards.first().locator('summary').click();
+ await page.screenshot({path:test.info().outputPath('detail.png'),fullPage:true});
  await page.getByTestId('result-filter').clear();
  await cards.last().getByRole('checkbox').check();
  const filters=page.getByTestId('more-filters');
@@ -110,13 +112,15 @@ test('Silver separates combinations and sequences in the received list',async({p
 test('similarity counts both solo Loops in either order',async({page})=>{
  await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
- await setEnabled(page,'Lz',false);
+ await page.getByLabel('Category').selectOption({label:'Adult Silver'});
  for(const code of ['1Lo','1F','1Lo']){
   await openPicker(page);
   await page.getByTestId('add-'+code).click();
  }
  await editProgram(page);
  for(const box of await page.getByTestId('program-entry').getByRole('checkbox').all())await box.uncheck();
+ await page.getByLabel('Category').selectOption({label:'Adult Bronze'});
+ await setEnabled(page,'Lz',false);
  await navigate(page,'suggestions');
  await page.getByTestId('calculate').click();
  const codes=page.locator('.search-results .suggestion-elements');

@@ -89,6 +89,7 @@ test('real collection pauses, continues, compares and adopts without losing focu
  await expect(partial).toBeVisible();
  await expect(page.getByTestId('search-maximum')).not.toContainText('+');
  await expect(control.locator('svg')).toHaveAttribute('aria-hidden','true');
+ await page.screenshot({path:test.info().outputPath('pause-desktop.png')});
  let disconnected=false;const reconnectReads:string[]=[];
  await page.route('**/api/v1/searches/*/updates?*',async route=>{reconnectReads.push(route.request().url());if(!disconnected){disconnected=true;await route.abort('failed');}else await route.continue();});
  await page.getByRole('button',{name:'Retry connection',exact:true}).click();await expect(control).toHaveText('Continue collection');await expect.poll(()=>reconnectReads.length).toBeGreaterThanOrEqual(2);expect(reconnectReads[0]).toBe(reconnectReads[1]);await page.unroute('**/api/v1/searches/*/updates?*');

@@ -3,7 +3,7 @@ import ActionIcon from './ActionIcon.vue';
 import {appText} from './app-text';
 import {computed} from 'vue';
 import {type Locale,partLabel} from './i18n';
-import {connectionIdentity,connectionText} from './connection-text';
+import {connectionIdentity,connectionText,isJumpSequence} from './connection-text';
 export interface ResultEntry {elementKey:string;code:string;requiredId:string|null}
 export interface ResultAssessment {totalHundredths:number;elements:{creditedHundredths:number|null;parts:{form:string;code?:string;family?:string;level:number|null}[]}[]}
 const props=defineProps<{position:number;keepLabel?:string;overlap?:string;comparison?:boolean;adoptLabel:string;replace:string;replaceable:string;same:string;variable?:number[];creditChanges?:number[];entries:ResultEntry[];assessment:ResultAssessment;locale:Locale;excludedConnections:string[];stale:boolean;retained:string;added:string}>();
@@ -13,8 +13,8 @@ const excluded=computed(()=>new Set(props.excludedConnections.map(connectionIden
 const number=(value:number|null|undefined)=>value==null?'—':new Intl.NumberFormat(props.locale,{minimumFractionDigits:2,maximumFractionDigits:2}).format(value/100);
 const description=computed(()=>{
  const connected=props.assessment.elements.flatMap((e,i)=>e.parts.length>1?[props.entries[i]!]:[]);
- const sequence=connected.some(e=>e.elementKey.endsWith(':true'));
- const combination=connected.some(e=>!e.elementKey.endsWith(':true'));
+ const sequence=connected.some(e=>isJumpSequence(e.elementKey));
+ const combination=connected.some(e=>!isJumpSequence(e.elementKey));
  const index=sequence?(combination?3:2):(combination?1:0);
  return {
   en:['Solo jumps only','Jump combination','Jump sequence','Jump combination and sequence'],
@@ -63,7 +63,7 @@ const counts=computed(()=>{
   <div class="suggestion-element-heading"><span>{{name(index)}}</span><strong>{{number(assessment.elements[index]?.creditedHundredths)}}</strong></div>
   <code>{{entries[index]!.code}}</code><small class="provenance">{{entries[index]!.requiredId?retained:added}}</small>
   <template v-if="(assessment.elements[index]?.parts.length??0)>1">
-   <small v-if="entries[index]!.elementKey.endsWith(':true')">{{labels.sequence}}</small>
+   <small v-if="isJumpSequence(entries[index]!.elementKey)">{{labels.sequence}}</small>
    <button data-testid="exclude-result" :aria-label="(excluded.has(connectionIdentity(entries[index]!.elementKey))?labels.excluded:labels.exclude)+' '+entries[index]!.code" :data-short="locale==='de'?'Ausschließen':locale==='ru'?'Исключить':'Exclude'" :data-icon="excluded.has(connectionIdentity(entries[index]!.elementKey))?'✓':'−'" :title="labels.exclude+' '+entries[index]!.code" :aria-disabled="excluded.has(connectionIdentity(entries[index]!.elementKey))" @click="!excluded.has(connectionIdentity(entries[index]!.elementKey))&&emit('exclude',entries[index]!.elementKey)"><span class="visually-hidden">{{excluded.has(connectionIdentity(entries[index]!.elementKey))?labels.excluded:labels.exclude}} {{entries[index]!.code}}</span></button>
   </template>
  </li>

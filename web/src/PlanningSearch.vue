@@ -5,7 +5,7 @@ import {conflictText} from './assessment-findings';
 import ActionIcon from './ActionIcon.vue';
 import ResultList from './ResultList.vue';
 import ProgramElements, {type ResultEntry,type ResultAssessment} from './ProgramElements.vue';
-import {connectionText} from './connection-text';
+import {connectionIdentity,connectionText,isJumpSequence} from './connection-text';
 import {type Context,type Repertoire,type Limits,type ProgramEntry,type Assessment} from './api';
 import {type Locale} from './i18n';
 const props=defineProps<{active:boolean;assessment?:Assessment;programName:string;currentBv?:number|null;repertoire?:Repertoire;context?:Context;limits:Limits;entries:ProgramEntry[];locale:Locale;excludedConnections:string[];allowMixedDirections:boolean}>();
@@ -69,9 +69,9 @@ const view=computed(()=>({
 
 // Count each matching whole element at most once, even for repeated entries.
 function overlap(result:Result){
- const remaining=props.entries.map(e=>e.elementKey);
+ const remaining=props.entries.map(e=>connectionIdentity(e.elementKey));
  return result.entries.filter(entry=>{
-  const index=remaining.indexOf(entry.elementKey);
+  const index=remaining.indexOf(connectionIdentity(entry.elementKey));
   if(index<0)return false;
   remaining.splice(index,1);
   return true;
@@ -82,7 +82,7 @@ const matches=computed(()=>{
  const subset=results.value.filter(result=>
   (!query.value.length||query.value.some(code=>result.entries.some(entry=>entry.code.toLowerCase().includes(code)))) &&
   !result.entries.some((entry,i)=>result.assessment.elements[i]!.parts.length>1 &&
-   (entry.elementKey.endsWith(':true')?noSequences.value:noCombinations.value)) &&
+   (isJumpSequence(entry.elementKey)?noSequences.value:noCombinations.value)) &&
   (!spinCode.value||result.assessment.elements.some(e=>e.parts.some(part=>
    (part.family==='spin'||part.form==='ChSp') && part.code?.toLowerCase()===spinCode.value))) &&
   (!avoidCode.value.length||!result.assessment.elements.some(e=>e.parts.some(part=>
