@@ -185,11 +185,15 @@ The text fields and the open element catalog use their own keyboard controls.
 2. Check the program name, category, season, status and total base value.
 3. Read the numbered rows in skating order. Each row gives the code, name and credited base value.
 4. To print the program, select **Print / PDF**. To save a PDF, select a PDF destination if available.
-   The [print view](images/training-print.png) excludes controls and navigation.
+   The [print view](../evidence/237/training-print.png) excludes controls and navigation.
 5. For a plain text copy, select **Download text**.
 6. Select **Back to program** to return to the editor.
    If you opened the sheet from **Program menu**, browser Back also returns to the editor.
    The **Program menu** button gets the focus.
+
+The sheet, print view and text file use the same names and values.
+For example, the first row in this [German text file](../evidence/237/Winter.txt) gives `1Lz`, **Lutz** and **0,60**.
+The second row gives the spin level. **Basiswert** identifies the total.
 
 You cannot edit the program on the sheet. Neither export saves a version.
 For example, save the [Bronze program](program.md#check-a-bronze-program) at 5.40.
@@ -211,7 +215,7 @@ Return to **My program** to try again.
 The text download message identifies the requested file. Check the downloads in your browser.
 It gives the base values for planning. It cannot give an official score.
 
-[Training sheet](images/training.png) · [Training on a phone](images/phone-training.png)
+[Training sheet](../evidence/237/training.png) · [Training on a phone](../evidence/237/phone-training.png)
 
 ## Local storage
 

@@ -92,7 +92,7 @@ test('named limits and exact exclusions preserve required connections and undo',
  const ceiling=area.getByRole('button',{name:'Toe loop Maximum: Single'});
  await expect(ceiling).toBeVisible();
  await expect(area.getByRole('checkbox',{name:/1F\+1Lo/})).toBeChecked();
- const pair=area.getByRole('button',{name:/1Lz\+1Lo.*Lutz 1 \+ Loop 1/});
+ const pair=area.getByRole('button',{name:/1Lz\+1Lo.*Lutz \+ Loop/});
  await expect(pair).toBeVisible();
  await expect(page.getByTestId('calculate')).toBeEnabled();
  await expect(area.getByRole('listitem')).toContainText('Flip');

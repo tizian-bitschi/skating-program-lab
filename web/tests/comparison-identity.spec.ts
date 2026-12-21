@@ -26,9 +26,9 @@ test('whole-element multiplicity, compound order and uncapped selection',async({
  const comparison=page.getByTestId('program-comparison');await expect(comparison.getByText('Same whole-element composition',{exact:true})).toHaveCount(20);
  const second=comparison.getByTestId('result-details').nth(1).locator('summary');
  await expect(second).toContainText('Different credit');
- await expect(second).toContainText('2.10 BV');
- await expect(second).toContainText('0.60 BV');
- await expect(second).not.toContainText('0.40 BV');
+ await expect(second).toContainText('2.10');
+ await expect(second).toContainText('0.60');
+ await expect(second).not.toContainText('0.40');
  await second.click();
  const changed=comparison.getByTestId('result-details').nth(1).getByRole('listitem').filter({hasText:'Different credit'});
  await expect(changed.locator('code')).toHaveText(['1Lz+1Lo','1T']);

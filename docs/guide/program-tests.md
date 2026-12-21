@@ -91,6 +91,9 @@ Each link names a test in the selected file. Titles with variables cover several
 
 | Expected result | Test |
 | --- | --- |
+| The Bronze program gives 0.60, 1.60 and 3.50 in order. The sheet and text file give a total of 5.70. | [`Bronze element names from catalog to print and download in ${locale}`](../../web/tests/element-names.spec.ts) |
+| A suggestion keeps the three Bronze elements. The comparison gives the credited values without a BV suffix on each row. | [`Bronze suggestion and comparison show each required name and credit`](../../web/tests/element-names.spec.ts) |
+| The German name for 1T and 2T is Toeloop. The connection has a Lutz, an Euler and a Flip in this order. | [`Gold distinguishes rotation classes in codes and spells out Euler`](../../web/tests/element-names.spec.ts) |
 | A new program keeps the original and the copy in the library. | [`program menu copies the draft and starts a new program without losing the original`](../../web/tests/continuous-editor.spec.ts) |
 | The new name stays after a reload. The version count stays at one. | [`Enter renames an active program without saving a changed draft as a version`](../../web/tests/continuous-editor.spec.ts) |
 | Hover and keyboard focus show the menu label in each language. | [`program menu label is visible on hover and keyboard focus in all languages`](../../web/tests/continuous-editor.spec.ts) |

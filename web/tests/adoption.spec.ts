@@ -296,6 +296,7 @@ test.describe('Suggestion requirements',()=>{
    await expect(list.getByRole('button')).toHaveCount(0);
    await expect(row).toContainText(excess);
    await expect(page.getByTestId('calculate')).toHaveText(calculate);
+   await expect(list.getByRole('alert')).toContainText('1T · 3×');
    await expect(list.getByRole('alert')).toContainText('1, 2, 3');
    const target=await checkSearchBounds(row,width,height);
    expect(Math.min(target.width,target.height)).toBeGreaterThanOrEqual(44);

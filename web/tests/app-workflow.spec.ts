@@ -153,7 +153,7 @@ test.describe('training sheet',()=>{
     await open.tap();
     await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
     if(longSheet){
-     await expect(page.getByRole('article').getByText('Toeloop 1',{exact:true})).toHaveCount(11);
+     await expect(page.getByRole('article').getByText('Toeloop',{exact:true})).toHaveCount(11);
      await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
     }
     for(const action of [button(print),button(download)]){

@@ -233,16 +233,16 @@ for(const width of [360,390])test(`Bronze without Lutz compares eight layouts by
  const comparison=page.getByTestId('program-comparison');
  const summaries=comparison.getByTestId('result-details').locator('summary');
  for(const [locale,common,salchow,toe,credit] of [
-  ['de','Gemeinsame Elemente','Salchow','Toeloop','0,40 BV'],
-  ['en','Common elements','Salchow','Toe loop','0.40 BV'],
-  ['ru','Общие элементы','Сальхов','Тулуп','0,40 BV']
+  ['de','Gemeinsame Elemente','Salchow','Toeloop','0,40'],
+  ['en','Common elements','Salchow','Toe loop','0.40'],
+  ['ru','Общие элементы','Сальхов','Тулуп','0,40']
  ] as const){
   await language.selectOption(locale);
   await expect(comparison.locator('summary').filter({hasText:common+' · 6'})).toBeVisible();
   for(const [code,name] of [['1S',salchow],['1T',toe]] as const){
    const summary=summaries.filter({hasText:code});
    await expect(summary).toContainText(name);
-   await expect(summary).toContainText(credit);
+   await expect(summary.getByText(credit,{exact:true})).toBeVisible();
   }
   await checkRows(comparison);
   if(width===390&&locale==='en'){
@@ -258,7 +258,7 @@ for(const width of [360,390])test(`Bronze without Lutz compares eight layouts by
  await cards.filter({hasText:'1Lo+1Lo'}).filter({has:page.getByText('1S',{exact:true})}).getByRole('checkbox').tap();
  await open.tap();
  await expect(summaries).toHaveCount(3);
- await expect(summaries.filter({hasText:'1Lo+1Lo'})).toContainText('1,00 BV');
+ await expect(summaries.filter({hasText:'1Lo+1Lo'})).toContainText('1,00');
  for(const locale of ['de','en','ru']){
   await language.selectOption(locale);
   await checkRows(comparison);
