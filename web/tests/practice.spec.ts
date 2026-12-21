@@ -1,3 +1,4 @@
+import {selectStepCondition} from './step-condition';
 import {tapUncovered,useWideText} from './control-bounds';
 import {test,expect} from '@playwright/test';
 
@@ -20,7 +21,7 @@ test('practice boundaries preserve every entry, exit and repeat condition',async
  for(const name of types){
   const step=page.getByRole('group',{name,exact:true});
   await expect(step.getByRole('button',{pressed:true})).toHaveText('Allowed');
-  await step.getByRole('button',{name:'Off'}).click();
+  await selectStepCondition(page,name,'Off');
  }
  await expect(generate).toBeDisabled();
  await page.getByRole('button',{name:'Decrease length'}).click();
@@ -29,7 +30,7 @@ test('practice boundaries preserve every entry, exit and repeat condition',async
  await expect(length).toHaveValue('4');
  for(const [type,step,min] of [['S pattern','Rocker',2],['Free pattern','Mohawk',1]] as const){
   await page.getByRole('button',{name:type}).click();
-  await page.getByRole('group',{name:step,exact:true}).getByRole('button',{name:'Required'}).click();
+  await selectStepCondition(page,step,'Required');
   await edge.selectOption('RBI');
   for(const n of [min-1,17]){
    await length.fill(String(n));
@@ -51,7 +52,7 @@ test('practice boundaries preserve every entry, exit and repeat condition',async
    await expect(rows.last().locator('b')).toHaveText(n===1?['LFI','RBI']:['RBI']);
    await page.getByRole('button',{name:'Change settings'}).click();
   }
-  await page.getByRole('group',{name:step,exact:true}).getByRole('button',{name:'Off'}).click();
+  await selectStepCondition(page,step,'Off');
  }
 });
 
@@ -104,7 +105,7 @@ test.describe('practice controls',()=>{
    await page.locator('#open-steps').tap();
    if(locale==='en'){
     for(const name of ['Three Turn','Choctaw','Loop','Rocker'])
-     await page.getByRole('group',{name,exact:true}).getByRole('button',{name:'Required'}).click();
+     await selectStepCondition(page,name,'Required');
    }
    for(const [width,height] of [[320,568],[844,390],[390,844],[1280,800]]){
     await page.setViewportSize({width,height});
