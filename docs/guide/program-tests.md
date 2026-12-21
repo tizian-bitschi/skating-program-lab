@@ -69,6 +69,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | After a change from Silver to Bronze, the source for `1A` gives the jump restriction on page 11. | [`the Bronze finding for a Silver Axel cites only jump eligibility`](../../web/tests/source-links.spec.ts) |
 | A transition finding for Rule 610 shows only the combination rule on page 65. | [`a Rule 610 transition finding cites only the combination rule`](../../web/tests/source-links.spec.ts) |
 | An unknown location keeps its text. The planner adds no link. | [`unmapped locations keep their original text and have no inferred link`](../../web/tests/source-links.spec.ts) |
+| In all three languages, the Bronze list has five documents. A separate note gives the application assumption. The third `1T` gets 0.00. The total stays at 0.80. | [`Bronze separates the application assumption, repetition limit and credit in ${locale}`](../../web/tests/source-links.spec.ts) |
 | The original document link identifies the table edition in each language. | [`original source edition link preserves exact reference`](../../web/tests/source-links.spec.ts) |
 | A saved language takes priority. An unsupported browser language gives English. | [`saved locale wins over browser locale; unsupported browser falls back to English`](../../web/tests/workspace.spec.ts) |
 | The program, suggestions and exclusions have separate pages in each language. | [`desktop gives the program, suggestions and exclusions separate pages with one scroll`](../../web/tests/layout.spec.ts) |
