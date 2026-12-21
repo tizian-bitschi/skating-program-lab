@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comparison selection · Prototype #241</title>
+<style>
+ body {max-width:46rem; margin:4vh auto; padding:0 1rem; font:1rem/1.5 system-ui; color:#152a33}
+ section {background:#eff7f6; padding:1rem; border-left:4px solid #00665c}
+ dl {display:grid; grid-template-columns:1fr 1.4fr; margin:0; gap:.3rem}
+ dt {font-weight:600} dd {margin:0}
+ button {font:inherit; border:1px solid #00665c; color:#00665c; background:white;
+   padding:.55rem .8rem; border-radius:.35rem; margin:.2rem}
+ button[aria-pressed=true], button:hover:enabled {color:white; background:#00665c}
+ button:disabled {opacity:.55}
+ h2 {font-size:1.15rem; margin-bottom:.5rem}
+</style>
+<h1>Comparison selection · Prototype #241</h1>
+<p>When a filter hides two selected suggestions, can you remove one and keep the other?
+This example tracks suggestions 1 and 21 on separate pages. Neither contains 3A.</p>
+<section aria-live="polite" id="state"></section>
+<h2>Try any action</h2>
+<div id="actions"></div>
+<h2>Follow an example</h2>
+<nav id="tabs"></nav>
+<p id="hint"></p>
+<div id="steps"></div>
+<script>
+const start = {page:1, filter:false, selected:[], open:false, note:'No suggestions selected.'};
+function change(s, action) {
+  const update = (patch, note) => ({...s,...patch,note});
+  if (action === 'Reset') return start;
+  if (s.open) return action === 'Back'
+    ? update({open:false},'Focus returns to Compare.')
+    : update({},'Go back to the list first.');
+  switch (action) {
+    case 'Back': return update({},'The list is already open.');
+    case 'Compare': return s.selected.length < 2
+      ? update({},'Select two suggestions first.')
+      : update({open:true},'Both suggestions are in the comparison.');
+    case 'Filter by 3A': return update({filter:true,page:1},'No suggestions match. The selection stays the same.');
+    case 'Clear filter': return update({filter:false,page:1},'Focus returns to Filter by code.');
+    case 'Page 1': case 'Page 2': return s.filter
+      ? update({},'Clear the filter first.')
+      : update({page:Number(action.at(-1))},'The selection stays the same.');
+  }
+  const id = Number(action.split(' ')[1]);
+  if (action.startsWith('Select')) {
+    if (s.filter || id !== (s.page===1 ? 1 : 21)) return update({},'That suggestion is outside the list on this page.');
+    if (s.selected.includes(id)) return update({},'Already selected.');
+    return update({selected:[...s.selected,id].sort((a,b)=>a-b)},'Selected suggestion '+id+'.');
+  }
+  if (!s.selected.includes(id)) return update({},'That suggestion is outside the selection.');
+  const selected = s.selected.filter(n=>n!==id);
+  return update({selected},'Removed '+id+'. Focus moves to '+(selected.length?'Deselect suggestion '+selected[0]:'Filter by code')+'.');
+}
+</script>
+<script>
+const examples = [
+  ['Compare across pages','Check that both numbers appear in the comparison.',
+    ['Select 1','Page 2','Select 21','Compare','Back']],
+  ['Remove a hidden suggestion','Check the selection after you clear the filter. Only 1 stays selected.',
+    ['Select 1','Page 2','Select 21','Filter by 3A','Compare','Back','Remove 21','Clear filter','Page 2']],
+  ['Too few suggestions','Try to compare only one suggestion. Then remove it and check where focus goes.',
+    ['Select 1','Filter by 3A','Compare','Remove 1']]
+];
+let current = start, active = 0, step = 0;
+const el = id=>document.getElementById(id);
+function button(parent,label,click) {
+  const b=document.createElement('button');
+  b.textContent=label;
+  b.onclick=click;
+  el(parent).append(b);
+  return b;
+}
+function draw() {
+  const {page,filter,selected,open,note}=current;
+  const count=selected.length;
+  const fields={
+    'View':open?'Comparison':filter?'No results':'Page '+page,
+    'Filter by code':filter?'3A':'None',
+    'Suggestions in view':open?selected.join(', '):filter?'None':page===1?'1–20':'21',
+    'Selected':selected.join(', ')||'None',
+    'Compare button':open||!count?'Hidden':'Compare ('+count+') · '+(count<2?'disabled':'enabled')
+  };
+  el('state').innerHTML='<dl>'+Object.entries(fields).map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')+'</dl><p>'+note+'</p>';
+  el('steps').replaceChildren();
+  el('hint').textContent=active<0?'Select an example to start again.':examples[active][1];
+  [...el('tabs').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===active)));
+  if(active<0)return;
+  examples[active][2].forEach((action,i)=>{
+    const b=button('steps',(i+1)+'. '+action,()=>{
+      current=change(current,action);
+      step++;
+      draw();
+      el('steps').children[step]?.focus();
+    });
+    b.disabled=i!==step;
+  });
+}
+for(const action of ['Page 1','Page 2','Select 1','Select 21','Filter by 3A','Clear filter','Compare','Back','Remove 1','Remove 21','Reset']){
+  button('actions',action,()=>{active=-1; current=change(current,action); draw()});
+}
+examples.forEach(([title],i)=>button('tabs',title,()=>{current=start; active=i; step=0; draw()}));
+draw();
+</script>
+</html>
