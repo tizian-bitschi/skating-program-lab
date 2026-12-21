@@ -75,7 +75,17 @@ for(const [locale,labels] of Object.entries(translations)){
    await entries.last().getByRole('button').first().tap();
    await entries.last().getByRole('button',{name:labels.replace}).tap();
    await expect(page.getByRole('dialog')).toHaveAccessibleName(labels.replace);
+   await query.fill('SSp');
+   for(const code of ['SSpB','SSp1','CSSpB','CSSp1']){
+    const level=page.getByRole('button',{name:labels.replace+' '+code,exact:true});
+    await level.evaluate(el=>el.scrollIntoView({block:'center'}));
+    await expect(level.getByText(labels.replace,{exact:true})).toBeVisible();
+    await checkText(level);
+    await checkTarget(level);
+   }
+   if(locale==='en' && width===390)await page.screenshot({path:test.info().outputPath('replace-spin.png')});
    await query.fill('SSp1');
+   if(width===320)await page.screenshot({path:test.info().outputPath('short.png')});
    const replace=page.getByRole('button',{name:labels.replace+' SSp1',exact:true});
    await expect(replace).toContainText('SSp1');
    if(height<400)await replace.evaluate(el=>el.scrollIntoView({block:'center'}));

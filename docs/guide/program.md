@@ -108,7 +108,7 @@ Select an element to open [its controls](images/row.png).
 If other levels are available, use [**Level**](images/edit.png) to change the level.
 For example, change `SSp1` to `SSpB`. The Bronze total decreases from 5.70 to 5.40.
 `ChSq1` has no level control.
-To change the element, select **Replace**. For a spin with levels, select the new level in the catalog.
+To change the element, select **Replace**. For a spin with levels, [select **Replace** on the new level button](images/replace-spin.png).
 For other elements, select **Replace** beside the new element.
 For example, to replace `SSp1`, change from **Spins** to **Jumps**.
 Select **Replace** beside [`1T`](images/replace-element.png) to change the sit spin to a toe loop.
@@ -174,6 +174,7 @@ For example, replace `SSp1` with `SSpB` between `1Lz` and `ChSq1`.
 The total changes from 5.70 to 5.40 BV. The required setting stays the same.
 The fixed 1 in `ChSp1` and `ChSq1` is part of the code. It does not indicate a level.
 The search field ignores spaces at the start and end of the text.
+When you change the search text, the list starts at the first result.
 If you add an element from the list without a query, the list keeps its position.
 After a search, the field clears for the next code.
 Select **Back to program** or press Escape to close the catalog.
