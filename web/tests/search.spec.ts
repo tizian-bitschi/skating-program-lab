@@ -84,6 +84,14 @@ test('real collection pauses, continues, compares and adopts without losing focu
  await expect(page.getByTestId('search-maximum')).not.toContainText('+');
  await expect(control.locator('svg')).toHaveAttribute('aria-hidden','true');
  await page.screenshot({path:test.info().outputPath('pause-desktop.png')});
+ const desktop=page.viewportSize()!;
+ await page.setViewportSize({width:390,height:844});
+ await navigate(page,'program');
+ await expect(page.getByTestId('panel-suggestions').getByText('Paused',{exact:true})).toBeVisible();
+ await page.screenshot({path:test.info().outputPath('paused.png')});
+ await page.setViewportSize(desktop);
+ await navigate(page,'suggestions');
+ await expect(control).toHaveText('Continue collection');
  let disconnected=false;const reconnectReads:string[]=[];
  await page.route('**/api/v1/searches/*/updates?*',async route=>{reconnectReads.push(route.request().url());if(!disconnected){disconnected=true;await route.abort('failed');}else await route.continue();});
  await page.getByRole('button',{name:'Retry connection',exact:true}).click();await expect(control).toHaveText('Continue collection');await expect.poll(()=>reconnectReads.length).toBeGreaterThanOrEqual(2);expect(reconnectReads[0]).toBe(reconnectReads[1]);await page.unroute('**/api/v1/searches/*/updates?*');

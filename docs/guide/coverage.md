@@ -185,11 +185,11 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Filters](images/filters.png) | Hide jump combinations in Silver. The first result still has a sequence. |
 | [Empty list](images/empty-filter.png) | The filter hides all eight programs. Suggestion 8 stays selected. |
 | [Phone selection](images/phone-results.png) | Check the count on **Compare (2)** or adopt a program directly. |
-| [Comparison](images/compare.png) | Compare the Flip and the Loop at 0.50 BV each. |
-| [Current program](images/current-comparison.png) | Check the change of +7.20 BV and the common `ChSq1`. |
-| [Bronze comparison](images/bronze-comparison.png) | Check the six common elements and the two jumps at 0.40 BV each. |
-| [Full Bronze lists](images/bronze-full.png) | Find the **Difference** label on the Salchow and the toe loop. |
-| [Phone comparison](images/phone-compare.png) | Read the differences. Select the back arrow to return to the suggestions. |
+| [Comparison](../evidence/240/compare.png) | Compare the Flip and the Loop at 0.50 BV each. |
+| [Current program](../evidence/240/current-comparison.png) | Check the change of +7.20 BV and the common `ChSq1`. |
+| [Bronze comparison](../evidence/240/bronze-comparison.png) | Check the six common elements and the two jumps at 0.40 BV each. |
+| [Full Bronze lists](../evidence/240/bronze-full.png) | Find the **Difference** label on the Salchow and the toe loop. |
+| [Phone comparison](../evidence/240/phone-compare.png) | Read the differences. Select the back arrow to return to the suggestions. |
 | [Long sequence](../evidence/240/phone-sequence.png) | Check the complete code and credited BV on a narrow screen. |
 | [Full program](images/detail.png) | The first match for 1F+1Lo shows element names, values and the exact combination to exclude. |
 | [Saved suggestion](images/variant.png) | The draft has 2.20 BV. The saved suggestion has 10.20 BV. |
@@ -201,7 +201,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Partial filter count](../evidence/240/pending-filter.png) | Two of eight confirmed suggestions are available. Both match the filter. |
 | [Partial count](images/partial.png) | Check the maximum while collection continues. |
 | [Paused collection](images/pause-desktop.png) | Check the partial count and select **Continue collection**. |
-| [Phone navigation](images/paused.png) | A pause stays visible in another area. |
+| [Phone navigation](../evidence/240/paused.png) | A pause stays visible in another area. |
 | [Print view](images/training-print.png) | Program data without controls. |
 | [Training](images/training.png) | Program order, print and text export. |
 | [Phone training sheet](images/phone-training.png) | Check the total and select an export format. |

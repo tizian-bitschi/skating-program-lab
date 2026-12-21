@@ -138,7 +138,7 @@ The list keeps its suggestion numbers when you pause, continue or filter the res
 To stop collection temporarily, select **Pause collection** after proof.
 See the [maximum and partial count during a pause](images/pause-desktop.png).
 To end the calculation, select **Cancel calculation**. This action also works during a pause.
-On a phone, the **Suggestions** button shows **Paused** during a pause. See the [paused search](images/paused.png).
+On a phone, the **Suggestions** button shows **Paused** during a pause. See the [paused search](../evidence/240/paused.png).
 The pause symbol identifies **Pause collection**. The play symbol identifies **Continue collection**.
 Wait for confirmation. A request message means that the service has yet to confirm the action.
 
@@ -216,7 +216,7 @@ The calculation, proof and selection stay the same.
 5. Select **Compare** when the count is two or more.
 6. Read **Differences**. Each program shows the name, code and credited BV of each different element.
 7. Expand **Common elements** to see the codes that all selected programs have in common.
-8. Expand a program. The [full list](images/bronze-full.png) replaces the short list for this program.
+8. Expand a program. The [full list](../evidence/240/bronze-full.png) replaces the short list for this program.
    **Difference** identifies each different element. **Different credit** identifies a change in the credited BV.
    You can copy or adopt a suggestion.
 9. Select the program heading again to restore the short list.
@@ -224,7 +224,7 @@ The calculation, proof and selection stay the same.
 
 For example, keep only `ChSq1` in Adult Bronze. Set only **Lutz** to **Off**.
 Calculate the suggestions. Select one suggestion and **Compare my program**.
-Select **Compare (2)**. In [this comparison](images/current-comparison.png), only `ChSq1` is common to both programs.
+Select **Compare (2)**. In [this comparison](../evidence/240/current-comparison.png), only `ChSq1` is common to both programs.
 **Change in BV** gives the difference between the maximum and your current BV (10.70 − 3.50 = 7.20).
 
 For example, select suggestion 1 on page 1 and suggestion 21 on page 2.
@@ -255,9 +255,9 @@ The comparison ignores the order of whole elements. It distinguishes jump order 
 If a common occurrence has different values, read **Different credit** for each program.
 For repeated elements, compare the first occurrence in each program, then the second.
 
-![Differences and common elements in selected programs](images/compare.png)
+![Differences and common elements in selected programs](../evidence/240/compare.png)
 
-[Phone comparison](images/phone-compare.png) · [Long connection on a narrow screen](../evidence/240/phone-sequence.png)
+[Phone comparison](../evidence/240/phone-compare.png) · [Long connection on a narrow screen](../evidence/240/phone-sequence.png)
 
 ### Example with eight Bronze programs
 
@@ -268,13 +268,13 @@ For repeated elements, compare the first occurrence in each program, then the se
 5. Select both programs.
 6. Select **Compare (2)**.
 
-![Bronze comparison with a Salchow or a toe loop](images/bronze-comparison.png)
+![Bronze comparison with a Salchow or a toe loop](../evidence/240/bronze-comparison.png)
 
 Six elements are common to both programs. The Salchow (`1S`) and toe loop (`1T`) each give 0.40 BV.
 Expand both suggestions. Each list shows seven elements.
 Only the Salchow or the toe loop has the **Difference** label.
 
-![Full lists with a label for each different jump](images/bronze-full.png)
+![Full lists with a label for each different jump](../evidence/240/bronze-full.png)
 
 To use the program with the toe loop, select its numbered adoption button.
 To restore the empty program, select **Undo adoption**.
