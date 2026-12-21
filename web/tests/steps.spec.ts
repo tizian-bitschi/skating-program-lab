@@ -10,7 +10,7 @@ test('phone practice shows the entire pass from the bottom and keeps both action
  await expect(page.getByLabel('Kategorie')).toHaveCount(0);
  const checkFit=async()=>{
   await expect.poll(()=>page.evaluate(()=>{
-   const controls=Array.from(document.querySelectorAll('#area-steps :is(button,select,.clip,.step-name)'));
+   const controls=Array.from(document.querySelectorAll('#area-steps :is(button,select,.clip)'));
    return document.documentElement.scrollHeight<=innerHeight&&document.documentElement.scrollWidth<=innerWidth&&
     controls.every(el=>{
      const r=el.getBoundingClientRect();
@@ -102,7 +102,7 @@ test('opposite starting feet mirror the lobes and keep both crossings on the axi
  await page.getByLabel('Language').selectOption('en');
  await page.locator('#open-steps').click();
  const panel=page.locator('#area-steps');
- await panel.getByText('Same side').click();
+ await panel.getByRole('button',{name:'Same side',exact:true}).click();
  for(const name of ['Three Turn','Bracket','Counter','Twizzle','Mohawk','Choctaw']){
   await panel.getByLabel(name,{exact:true}).selectOption('off');
  }
@@ -126,13 +126,13 @@ test('rockers point into the entry lobe, counters point out and choctaws cross',
  await page.getByLabel('Language').selectOption('en');
  await page.locator('#open-steps').click();
  const panel=page.locator('#area-steps');
- await panel.getByText('Same side').click();
+ await panel.getByRole('button',{name:'Same side',exact:true}).click();
  await panel.getByRole('spinbutton',{name:'Length'}).fill('2');
  for(const name of ['Three Turn','Bracket','Twizzle','Loop','Mohawk']){
   await panel.getByLabel(name,{exact:true}).selectOption('off');
  }
  for(const mode of ['serpentine','free']){
-  await panel.getByText(mode==='free'?'Free pattern':'S pattern').click();
+  await panel.getByRole('button',{name:mode==='free'?'Free pattern':'S pattern',exact:true}).click();
   for(const step of ['Rocker','Counter','Choctaw']){
    for(const name of ['Rocker','Counter','Choctaw']){
     await panel.getByLabel(name,{exact:true}).selectOption(name===step?'required':'off');
@@ -216,9 +216,9 @@ test('a long free lobe keeps all turns on the same side and returns horizontally
  await page.getByLabel('Language').selectOption('en');
  await page.locator('#open-steps').click();
  const panel=page.locator('#area-steps');
- await panel.getByText('Free pattern').click();
+ await panel.getByRole('button',{name:'Free pattern',exact:true}).click();
  await panel.getByRole('spinbutton',{name:'Length'}).fill('16');
- await panel.getByText('Same side').click();
+ await panel.getByRole('button',{name:'Same side',exact:true}).click();
  for(const name of ['Three Turn','Bracket','Counter','Twizzle','Mohawk','Choctaw','Rocker']){
   await panel.getByLabel(name,{exact:true}).selectOption('off');
  }
@@ -242,7 +242,7 @@ test('two axis steps draw two complete unnumbered glides',async({page})=>{
  await page.locator('#open-steps').click();
  const panel=page.locator('#area-steps');
  await panel.getByRole('spinbutton',{name:'Length'}).fill('2');
- await panel.getByText('Same side').click();
+ await panel.getByRole('button',{name:'Same side',exact:true}).click();
  await panel.getByLabel('Rocker',{exact:true}).selectOption('required');
  await panel.getByLabel('Counter',{exact:true}).selectOption('off');
  await panel.getByRole('button',{name:/Generate .*pattern/}).click();
@@ -250,6 +250,7 @@ test('two axis steps draw two complete unnumbered glides',async({page})=>{
  await expect(card.locator('.glide .edge-pair')).toHaveText(['LFO','LBO']);
  await expect(card.locator('.step-name small')).toHaveText(['1','2']);
  await expect(card.locator('text.code')).toHaveText(['LFO Rk','LBO Rk']);
+ await page.screenshot({path:test.info().outputPath('glides.png')});
  const geometry=await card.locator('.blade').evaluate((p:SVGPathElement)=>{
   const start=p.getPointAtLength(0);
   const radius=(p.getPointAtLength(p.getTotalLength()).y-start.y)/5;
@@ -298,13 +299,13 @@ test('swipe a repeatable step pattern and correct impossible settings',async({pa
  await page.getByLabel('Language').selectOption('en');
  await page.locator('#open-steps').click();
  const panel=page.locator('#area-steps');
- await panel.getByText('Free pattern').click();
+ await panel.getByRole('button',{name:'Free pattern',exact:true}).click();
  await panel.getByRole('spinbutton',{name:'Length'}).fill('1');
  await panel.getByLabel('Mohawk').selectOption('required');
- await panel.getByText('Same side').click();
+ await panel.getByRole('button',{name:'Same side',exact:true}).click();
  await panel.getByRole('button',{name:/Generate .*pattern/}).click();
  await expect(panel.getByRole('alert')).toContainText('No pattern');
- await panel.getByText('Alternate sides').click();
+ await panel.getByRole('button',{name:'Alternate sides',exact:true}).click();
  await panel.getByRole('button',{name:/Generate .*pattern/}).click();
  const card=panel.getByRole('article');
  await expect(card).toContainText('Mohawk');

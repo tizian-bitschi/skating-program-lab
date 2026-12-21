@@ -19,7 +19,7 @@ async function download(page:Page){
 test('the selected pass uses local labels and keeps its edge codes in the SVG',async({page},info)=>{
  await page.setViewportSize({width:320,height:568});
  await start(page);
- await page.getByText('Free pattern').click();
+ await page.getByRole('button',{name:'Free pattern',exact:true}).click();
  await page.getByRole('spinbutton').fill('1');
  await page.getByLabel('Mohawk',{exact:true}).selectOption('required');
  await page.getByRole('button',{name:/Generate .*pattern/}).click();
@@ -63,7 +63,7 @@ async function directions(svg:Locator){
 test('rotated Three Turn and Bracket cusps point in and out on opposite lobes',async({page},info)=>{
  await page.setViewportSize({width:390,height:844});
  await start(page);
- await page.getByText('Same side').click();
+ await page.getByRole('button',{name:'Same side',exact:true}).click();
  for(const name of ['Three Turn','Bracket','Rocker'])await page.getByLabel(name,{exact:true}).selectOption('required');
  for(const name of ['Counter','Choctaw'])await page.getByLabel(name,{exact:true}).selectOption('off');
  await page.getByRole('button',{name:/Generate .*pattern/}).click();
@@ -92,7 +92,7 @@ test('long S patterns keep glides and steps beside their marks in landscape',asy
  await page.setViewportSize({width:390,height:844});
  await start(page);
  await page.getByRole('spinbutton').fill('16');
- await page.getByText('Same side').click();
+ await page.getByRole('button',{name:'Same side',exact:true}).click();
  for(const name of ['Three Turn','Bracket','Loop','Mohawk','Twizzle','Counter','Choctaw'])await page.getByLabel(name,{exact:true}).selectOption('off');
  await page.getByRole('button',{name:/Generate .*pattern/}).click();
  await expect(page.locator('.step-mark')).toHaveCount(16);
@@ -165,7 +165,7 @@ test('both 16-step passes join every exit to the next entry and export the same 
 test('only a successful replacement returns the card to the starting edge',async({page})=>{
  await page.setViewportSize({width:320,height:568});
  await start(page);
- await page.getByLabel('Length').selectOption('16');
+ await page.getByRole('spinbutton').fill('16');
  await page.getByRole('button',{name:/Generate .*pattern/}).click();
  await page.getByRole('button',{name:'Repeat',exact:true}).click();
  const first=page.locator('article .boundary').first();
