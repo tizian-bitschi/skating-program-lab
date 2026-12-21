@@ -24,7 +24,8 @@ For example, select **Adult Gold**. Set **Toe loop** to **Single**.
 Exclude `1Lz+1Lo`. The two solo jumps stay available.
 Add `1F+1Lo` to **My program**. Keep the connection for suggestions.
 Check the [settings and required connection](images/restrictions.png).
-A lower limit can remove a whole connection. Use **Undo ability change** to restore it.
+A lower limit keeps the whole connection in your program.
+If a required entry has a personal conflict, change the limit or clear **Keep for suggestions** for that entry.
 Changes do not start a calculation.
 
 ## Start a calculation

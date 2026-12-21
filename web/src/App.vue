@@ -255,7 +255,7 @@ async function calculate(){
  await search.value?.calculate();
 }
 async function adoptProgram(next:ProgramEntry[],position:number){
- abilityUndo.value=undefined;changedAbilityForms.clear();exclusionUndo.value=undefined;
+ abilityUndo.value=undefined;groupUndo.value=undefined;abilityNotice.value=undefined;exclusionUndo.value=undefined;
  editor.value?.adoptEntries(next,position);readingPositions.program=0;await showPanel('program');
  document.querySelector<HTMLElement>('[data-testid=adoption-feedback]')?.focus({preventScroll:true});
 }
@@ -269,40 +269,25 @@ function setLimit(form:Form,value?:Limit){
  const settings=form.family==='jump'?limits.value.jumps:limits.value.spins;
  if(value)settings[form.id]=value;else delete settings[form.id];
 }
-const changedAbilityForms=new Set<string>();
-const abilityUndo=ref<{form:Form;previous?:Limit;before:ProgramEntry[];removed:ProgramEntry[]}>();
-const abilityNotice=ref<{formId:string;removed:ProgramEntry[]}| 'undone'>();
+const abilityUndo=ref<{form:Form;previous?:Limit}>();
+const abilityNotice=ref<'undone'>();
 const abilityLabels=computed(()=>abilityText[locale.value]);
-const abilityFeedback=computed(()=>{
- const notice=abilityNotice.value;if(!notice)return '';if(notice==='undone')return abilityLabels.value.undone;
- if(!notice.removed.length)return formName(locale.value,notice.formId);
- return `${abilityLabels.value.changed}: ${formName(locale.value,notice.formId)}. ${abilityLabels.value.removed}: ${notice.removed.length}${notice.removed.length?` (${notice.removed.map(entry=>entry.code).join(', ')})`:''}.`;
-});
 function commitAbility(form:Form,value:Limit){
- exclusionNotice.value=undefined;
  const previous=limit(form);if(JSON.stringify(previous)===JSON.stringify(value))return;
- abilityUndo.value={form,previous:previous?{...previous}:undefined,before:entries.value.map(entry=>({...entry})),removed:[]};
- abilityNotice.value={formId:form.id,removed:[]};
- if(!value.enabled||previous?.enabled!==false&&value.maximum!==undefined&&(previous?.maximum===undefined||value.maximum<previous.maximum))changedAbilityForms.add(form.id);
+ exclusionNotice.value=undefined;
+ abilityUndo.value={form,previous};
+ abilityNotice.value=undefined;
+ groupUndo.value=undefined;
  setLimit(form,value);
 }
-function applyAbilityAssessment(assessment:{personalConflicts:{entryId?:string;translationKey?:string;setting?:string|string[]}[]}){
- if(!changedAbilityForms.size)return;
- const conflicts=assessment.personalConflicts.filter(f=>['disabled','maximum'].includes(f.translationKey??''));
- const settings=(f:typeof conflicts[number])=>Array.isArray(f.setting)?f.setting:[f.setting];
- const removed=entries.value.filter(entry=>conflicts.some(f=>f.entryId===entry.id&&settings(f).some(id=>id&&changedAbilityForms.has(id))));
- const undo=abilityUndo.value;
- if(undo){
-  undo.removed=removed.filter(entry=>undo.before.some(original=>original.id===entry.id)&&conflicts.some(f=>f.entryId===entry.id&&settings(f).includes(undo.form.id))&&!conflicts.some(f=>f.entryId===entry.id&&settings(f).some(id=>id!==undo.form.id)));
-  abilityNotice.value={formId:undo.form.id,removed};
- }
- changedAbilityForms.clear();
- if(removed.length){mergeRemoval=true;replaceProgram(entries.value.filter(entry=>!removed.some(item=>item.id===entry.id)));}
-}
-async function undoAbility(){
+function undoAbility(){
  const undo=abilityUndo.value;if(!undo)return;
- abilityUndo.value=undefined;setLimit(undo.form,undo.previous);changedAbilityForms.add(undo.form.id);
- replaceProgram(restoreOccurrences(entries.value,undo.before,undo.removed));abilityNotice.value='undone';
+ abilityUndo.value=undefined;
+ setLimit(undo.form,undo.previous);
+ showAbilityUndo();
+}
+async function showAbilityUndo(){
+ abilityNotice.value='undone';
  await nextTick();document.getElementById('ability-feedback')?.focus({preventScroll:true});
 }
 const faderPreview=ref<Record<string,number>>({});
@@ -353,28 +338,26 @@ function formGroups(group:string){
 }
 const activeGroup=ref<(typeof groups)[number][0]>('jump');
 const mixerText=computed(()=>({
- en:{warning:'Lower limits can remove entries. You can undo the last change.',on:'Enable all',off:'Disable all'},
- de:{warning:'Niedrigere Grenzen können Einträge entfernen. Die letzte Änderung lässt sich rückgängig machen.',on:'Alle an',off:'Alle aus'},
- ru:{warning:'Снижение ограничений может удалить элементы. Последнее изменение можно отменить.',on:'Включить все',off:'Отключить все'}
+ en:{on:'Enable all',off:'Disable all'},
+ de:{on:'Alle an',off:'Alle aus'},
+ ru:{on:'Включить все',off:'Отключить все'}
 })[locale.value]);
 const availableForms=computed(()=>formGroups(activeGroup.value).flatMap(part=>part.forms).filter(form=>form.available));
 const groupUndo=ref<{form:Form;previous?:Limit}[]>();
-watch([selected,()=>entries.value.length,abilityNotice,excludedConnections],()=>{groupUndo.value=undefined;},{flush:'sync'});
-const canBatch=computed(()=>!entries.value.length&&!abilityUndo.value?.removed.length);
+watch([selected,excludedConnections,allowMixedDirections],()=>{abilityUndo.value=undefined;abilityNotice.value=undefined;groupUndo.value=undefined;},{flush:'sync'});
 function changeGroup(enabled:boolean){
- if(!canBatch.value||pending.value||failure.value)return;
+ if(pending.value||failure.value)return;
  const changes=availableForms.value.filter(form=>Boolean(faderValue(form))!==enabled);
  if(!changes.length)return;
  abilityUndo.value=undefined;
  abilityNotice.value=undefined;
- changedAbilityForms.clear();
  groupUndo.value=changes.map(form=>({form,previous:limit(form)}));
  for(const form of changes)setLimit(form,{...limit(form),enabled});
 }
 function undoGroup(){
- if(!canBatch.value)return;
  for(const {form,previous} of groupUndo.value??[])setLimit(form,previous);
  groupUndo.value=undefined;
+ showAbilityUndo();
 }
 const activeLimits=computed(()=>repertoire.value?.context.profile===selected.value
  ? repertoire.value.forms.filter(form=>form.available&&faderValue(form)<faderStops(form).length) : []);
@@ -419,7 +402,7 @@ const currentWorkspace=computed<Workspace|undefined>(()=>profile.value?{
  version:1,context:profile.value.context,entries:entries.value,complete:complete.value,personalLimits:limits.value,
  excludedConnections:excludedConnections.value,allowMixedDirections:allowMixedDirections.value,locale:locale.value
 }:undefined);
-let mergeRemoval=false;
+
 const draftStatus=computed(()=>{
  const t=workspaceText[locale.value];
  if(storageState.value!=='saved'||library.value?.error)return;
@@ -430,8 +413,7 @@ const draftStatus=computed(()=>{
 async function saveWorkspace(){
  const current=currentWorkspace.value;
  if(!current||loadingWorkspace.value&&!ready.value)return;
- timeline.record(current,mergeRemoval);
- mergeRemoval=false;
+ timeline.record(current);
  if(!ready.value)return;
  storageState.value='pending';
  await nextTick();
@@ -440,7 +422,6 @@ async function saveWorkspace(){
  catch{storageState.value='save';ready.value=false;}
 }
 function applyWorkspace(w:Workspace){
- changedAbilityForms.clear();
  abilityUndo.value=undefined;
  abilityNotice.value=undefined;
  exclusionUndo.value=undefined;
@@ -547,7 +528,7 @@ async function retryWorkspace(){
 }
 async function initialize(){loadingWorkspace.value=true;failure.value=false;try{profiles.value=await fetchJson<Profile[]>('/api/v1/profiles');await restoreWorkspace();}catch{failure.value=true;}finally{loadingWorkspace.value=false;}}
 watch([selected,limits,entries,complete,excludedConnections,allowMixedDirections,locale],saveWorkspace,{deep:true});
-watch(selected,()=>{faderPreview.value={};changedAbilityForms.clear();abilityUndo.value=undefined;abilityNotice.value=undefined;});
+watch(selected,()=>{faderPreview.value={};});
 watch([selected,limits,allowMixedDirections],()=>{exclusionUndo.value=undefined;},{deep:true});
 watch([selected,limits],refresh,{deep:true});onMounted(initialize);
 </script>
@@ -582,8 +563,8 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
     <input v-model="draftName" maxlength="100" :aria-label="stageText.name" :placeholder="library?.activeName||stageText.name" @keydown.enter.prevent="saveVersion">
    </div>
   <div class="work-actions">
-   <button v-if="activePanel==='ability' && abilityUndo && !abilityUndo.removed.length" data-testid="undo-ability" :aria-label="abilityLabels.undo" :title="abilityLabels.undo" @click="undoAbility">↶</button>
-   <button v-show="activePanel!=='ability'||!abilityUndo||abilityUndo.removed.length" data-testid="undo" aria-keyshortcuts="Control+z Meta+z" :aria-label="ui.undo" :title="historyHint(false)" :disabled="!canUndo||loadingWorkspace" @click="moveHistory(false)">↶</button>
+   <button v-if="activePanel==='ability' && abilityUndo" data-testid="undo-ability" :aria-label="abilityLabels.undo" :title="abilityLabels.undo" @click="undoAbility">↶</button>
+   <button v-show="activePanel!=='ability'||!abilityUndo" data-testid="undo" aria-keyshortcuts="Control+z Meta+z" :aria-label="ui.undo" :title="historyHint(false)" :disabled="!canUndo||loadingWorkspace" @click="moveHistory(false)">↶</button>
    <button data-testid="redo" aria-keyshortcuts="Control+y Meta+Shift+z" :aria-label="ui.redo" :title="historyHint(true)" :disabled="!canRedo||loadingWorkspace" @click="moveHistory(true)">↷</button>
    <button v-if="activePanel==='program'" :aria-label="ui.save" data-testid="save-version" :disabled="!ready||loadingWorkspace" @click="saveVersion"><ActionIcon name="save"/>{{ui.save}}</button>
   </div>
@@ -599,7 +580,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
   <button v-if="storageState!=='conflict'" @click="replaceWorkspace">{{workspaceText[locale].replace}}</button>
  </p>
  <div v-if="exclusionFeedback" v-show="activePanel==='exclusions'||activePanel==='suggestions'||activePanel==='program'" class="exclusion-feedback"><p id="exclusion-feedback" tabindex="-1" data-testid="exclusion-feedback" role="status">{{exclusionFeedback}}</p><button v-if="exclusionUndo" data-testid="undo-exclusion" @click="undoExclusion">{{exclusionLabels.undo}}</button></div>
- <div v-if="abilityFeedback" v-show="(activePanel==='ability'||activePanel==='program') && (abilityUndo?.removed.length || abilityNotice==='undone')" :class="['ability-feedback',{quiet:!abilityUndo?.removed.length}]"><p id="ability-feedback" tabindex="-1" data-testid="ability-feedback" role="status">{{abilityFeedback}}</p><button v-if="abilityUndo?.removed.length" data-testid="undo-ability" @click="undoAbility">{{abilityLabels.undo}}</button></div>
+ <div v-if="abilityNotice && activePanel==='ability'" class="ability-feedback quiet"><p id="ability-feedback" tabindex="-1" data-testid="ability-feedback" role="status">{{abilityLabels.undone}}</p></div>
 
  <div class="workspace" :aria-busy="loadingWorkspace">
   <section id="area-library" class="planning-panel" tabindex="-1" v-show="activePanel==='library'">
@@ -613,7 +594,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
    <div :class="{'plan-start':!entries.length}">
     <div>
      <template v-if="!entries.length"><h2>{{ui.direct}}</h2><p>{{pathLabels.guide}}</p></template>
-     <fieldset :disabled="loadingWorkspace" class="editor-guard"><ManualEditor :saved-message="draftStatus" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" ref="editor" @change="onProgramChange" @assessed="applyAbilityAssessment" :context="profile?.context" :limits="limits" :repertoire="repertoire" :locale="locale" /></fieldset>
+     <fieldset :disabled="loadingWorkspace" class="editor-guard"><ManualEditor :saved-message="draftStatus" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" ref="editor" @change="onProgramChange" :context="profile?.context" :limits="limits" :repertoire="repertoire" :locale="locale" /></fieldset>
     </div>
     <div v-if="!entries.length">
      <h2>{{profile ? ui.assisted + ' ' + profileName(profile) : ui.suggestions}}</h2>
@@ -640,12 +621,11 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
      <button v-for="[group,title] in groups" :key="group" :aria-pressed="activeGroup===group"
        :data-testid="`ability-${group}`" @click="activeGroup=group">{{t(title)}}</button>
     </div>
-    <div class="batch-actions" v-if="canBatch&&!failure">
+    <div class="batch-actions" v-if="!failure">
      <button :disabled="pending||!availableForms.some(form=>!faderValue(form))" @click="changeGroup(true)">{{mixerText.on}}</button>
      <button :disabled="pending||!availableForms.some(form=>faderValue(form))" @click="changeGroup(false)">{{mixerText.off}}</button>
      <button v-show="groupUndo" :title="abilityLabels.undo" :aria-label="abilityLabels.undo" @click="undoGroup">{{abilityLabels.undo}}</button>
     </div>
-    <p v-else-if="entries.length">{{mixerText.warning}}</p>
     <section v-for="[group,title] in groups" :key="group" v-show="activeGroup===group" :class="['group',group]" :aria-label="t(title)">
      <div v-for="part in formGroups(group)" :key="part.title" :class="part.title?'form-group':'plain-group'">
       <h3 v-if="part.title">{{part.title}}</h3>

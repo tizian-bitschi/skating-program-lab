@@ -87,7 +87,7 @@ To recover a program, expand **Trash** and select **Restore**.
 Select **Undo** (Ctrl+Z) or **Redo** (Ctrl+Y or Ctrl+Shift+Z).
 On macOS, use Command instead of Ctrl.
 The buttons apply to the open workspace. They include changes to the category, limits, exclusions and program.
-An automatic removal after a limit change belongs to that change.
+A limit change keeps all entries. Undo restores the previous limit.
 The history contains up to 100 changes. A new edit clears the redo list.
 A reload or program switch clears the history.
 Use **Restore** for a program in the trash. Use the version list for saved programs.

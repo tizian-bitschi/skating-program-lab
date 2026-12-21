@@ -7,10 +7,10 @@ export function usePlanHistory() {
   const future = shallowRef<string[]>([]);
   let current = '';
 
-  function record(workspace: Workspace, merge = false) {
+  function record(workspace: Workspace) {
     const next = serializeWorkspace({...workspace, locale: 'en'});
     if (current === next) return;
-    if (current && !merge) past.value = [...past.value.slice(-99), current];
+    if (current) past.value = [...past.value.slice(-99), current];
     current = next;
     future.value = [];
   }

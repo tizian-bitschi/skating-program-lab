@@ -25,15 +25,15 @@ required-occurrence-first planning run at 1280×800, 390×844 and 320×844:
   removal and restore its exact identity with undo.
 - Collect the exact pair `1Lz+1Lo` and sequence `1Lz+1A+1A+SEQ` exclusions
   without automatic search, then explicitly refresh and inspect every result page.
-- Adopt, undo adoption, adopt again, disable Loop and remove whole affected
-  occurrences, then undo. Each checkpoint opens a separate page to verify the
+- Adopt, undo adoption, adopt again, disable Loop and check personal conflicts.
+  Keep each occurrence. Undo the limit change. Each checkpoint opens a separate page to verify the
   coherent saved inputs without discarding the original page's undo action.
 - Reload the original page, verify the exact saved workspace, empty results and
   comparison, no search requests, and the localized explanation beside a reachable
   keyboard-focused calculate action in English, German and Russian.
 
 The existing adoption suite covers duplicate required occurrences and later-edit
-undo protection; exclusion and ability suites cover duplicate whole removals,
+undo protection; exclusion and ability suites cover duplicate occurrences,
 negative controls and preservation of later unrelated edits. Existing workspace
 tests cover context compatibility, completeness, rotation, language, corrupt and
 unsupported snapshots, unavailable storage and atomic quota recovery. Existing

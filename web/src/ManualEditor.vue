@@ -10,7 +10,7 @@ import {constructionStatus,conflictText,groupFindings} from './assessment-findin
 import {guidance,editorText as copy,checkText} from './manual-text';
 const props=defineProps<{savedMessage?:string;context?:Context;limits:Limits;repertoire?:Repertoire;locale:Locale;excludedConnections?:string[];allowMixedDirections?:boolean}>();
 type Entry=ProgramEntry;
-const emit=defineEmits<{change:[entries:Entry[],complete:boolean];assessed:[assessment:Assessment]}>();
+const emit=defineEmits<{change:[entries:Entry[],complete:boolean]}>();
 
 const labels=computed(()=>copy[props.locale]);const query=ref(''),entries=ref<Entry[]>([]),complete=ref(false);
 const adoptionCopy={
@@ -239,7 +239,6 @@ async function assess(own:number) {
     const result = await requestAssessment(props.context,own);
     if (own !== revision) return;
     assessment.value=result;
-    emit('assessed',result);
   } catch(error) {
     if (own !== revision) return;
     failed.value=true;

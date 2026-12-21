@@ -1,51 +1,18 @@
-# Ability sliders and whole-entry removal (#168)
+# Ability and personal conflicts (#215)
 
-Ability uses direct native range controls with full localized form names,
-secondary canonical IDs, 16px labels/readouts and category-supplied stops.
-Off is distinct from Basic and levels 1–4; jumps show listed rotation classes
-(Single through Quintuple), including Single Axel rather than physical turns.
-All twenty spin controls, steps, choreography and Waltz remain present.
-Unavailable forms are disabled and labelled. Desktop groups use a responsive
-grid; phones use full-width rows so long translated names remain readable.
-No dialog or extra activation is needed to adjust a limit. Arrow keys and
-Home/End work; pointer previews stay local until release/change.
+See [Adjust ability](guide/program.md#adjust-ability) for the controls.
+A change to a personal limit, a group or the rotation preference stops the current search.
+The editor uses `entryId` in `personalConflicts` from the current assessment to identify affected rows.
+It keeps the entries, required flags and credit. Category findings stay separate.
+Undo restores the previous setting. The app ignores late assessments.
 
-## Assessment and undo
+The [browser tests](../web/tests/ability.spec.ts) check these changes with the local service.
+See the [test index](guide/program-tests.md#set-personal-limits) for expected results.
 
-A committed reduction invalidates the existing calculation immediately through
-the existing search lifecycle. The ordinary revision/request-correlated manual
-assessment identifies unavailable occurrences using `personalConflicts`, their
-`entryId`, `setting` and `maximum`/`disabled` metadata. No client connection
-grammar, category rules, scoring changes or HTTP schema changes are introduced.
-After the current real assessment returns, affected whole occurrences are
-removed, including required duplicates and compounds with an unavailable part.
-Compounds are never rewritten. Until assessment succeeds, ordinary assessment
-failure/retry remains available and no unverified removal is inferred.
+## Historical browser evidence for #168
 
-Feedback names the changed ability and removed whole codes, including repeated
-occurrences. The latest ability change offers a scoped undo: restore only that
-setting and its removed occurrences using surviving neighbours as order anchors.
-IDs, required flags and completeness are preserved. Later additions, removals,
-requirement edits and completeness edits survive. Further ability edits replace
-the undo action; category, exclusion and adoption changes expire it. Rapid
-changes are assessed together without allowing late replies to alter newer state.
-An occurrence still unavailable under another changed limit is not restored.
-
-This supersedes the earlier UI behavior of leaving newly unavailable entries
-in My program and requiring personal-conflict resolution. Assessment metadata
-and separate category findings remain authoritative. Category switching keeps
-its existing preservation behavior. Suggestions remain visibly outdated and
-non-adoptable until an explicit calculation; slider previews, language and
-panel navigation do not launch searches. Undo is session-local, not persisted.
-
-## Browser evidence
-
-`web/tests/ability.spec.ts` exercises the real native service: required and
-interchangeable duplicate compounds, disabling a component, jump/spin ceiling
-reductions, unaffected identities, completeness, scoped undo with later edits,
-rapid changes and held real assessment/search responses. The called-Waltz
-regression in `search.spec.ts` verifies that its service-reported Axel dependency
-is removed and restored without a client-side exception.
+Issue #215 replaced automatic removal with a personal conflict on each applicable row.
+The images below show the earlier interface.
 
 Screenshots cover 1280×800, 390×844 and 320×844 in English, German and Russian:
 

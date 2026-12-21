@@ -45,7 +45,7 @@ test('category changes clamp the displayed ceiling without erasing saved persona
  await expect(spin).toHaveAttribute('aria-valuetext','Maximum: 2');
 });
 
-test('group controls preserve maxima, undo restores individual settings and an entered plan blocks bulk changes',async({page})=>{
+test('group controls preserve maxima, undo restores individual settings with existing entries',async({page})=>{
  await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
  await page.getByLabel('Category').selectOption({label:'Adult Silver'});
@@ -64,6 +64,8 @@ test('group controls preserve maxima, undo restores individual settings and an e
  await openPicker(page);
  await page.getByTestId('add-1Lz').click();
  await openAbility(page,'SSp');
- await expect(batches).toBeHidden();
- await expect(page.getByText(/Lower limits can remove entries/)).toBeVisible();
+ await expect(batches).toBeVisible();
+ await batches.getByText('Enable all').click();
+ await expect(sit).toHaveAttribute('aria-valuetext','Maximum: Basic');
+ await expect(page.getByTestId('program-entry').locator('code')).toHaveText('1Lz');
 });
