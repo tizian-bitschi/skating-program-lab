@@ -50,9 +50,10 @@ watch(()=>props.context?.profile,()=>{noSequences.value=false;});
 const noCombinations=ref(false),nearest=ref(false),avoid=ref(''),spin=ref('');
 const spinCode=computed(()=>spin.value.trim().toLowerCase());
 const avoidCode=computed(()=>tokens(avoid.value));
-const filterKey=computed(()=>JSON.stringify([query.value,noCombinations.value,noSequences.value,avoidCode.value,spinCode.value,nearest.value]));
-const activeFilters=computed(()=>[query.value.length,noCombinations.value,noSequences.value,
- avoidCode.value.length,spinCode.value,nearest.value].filter(Boolean).length);
+const filterValues=computed(()=>[query.value.join(','),noCombinations.value,noSequences.value,
+ avoidCode.value.join(','),spinCode.value,nearest.value]);
+const filterKey=computed(()=>JSON.stringify(filterValues.value));
+const activeFilters=computed(()=>filterValues.value.filter(Boolean).length);
 const filtered=computed(()=>activeFilters.value>0);
 function resetFilters(){codeFilter.value='';avoid.value='';spin.value='';nearest.value=false;noCombinations.value=false;noSequences.value=false;}
 
