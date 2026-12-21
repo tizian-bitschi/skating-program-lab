@@ -3,45 +3,37 @@ import {test,expect} from '@playwright/test';
 import {checkTarget,checkText} from './control-bounds';
 
 const translations={
- en:{nav:['Library','My program','Suggestions','More'],add:'Add',replace:'Replace'},
- de:{nav:['Bibliothek','Aktuelle Kür','Vorschläge','Mehr'],add:'Hinzufügen',replace:'Ersetzen'},
- ru:{nav:['Библиотека','Моя программа','Варианты','Ещё'],add:'Добавить',replace:'Заменить'}
+ en:{nav:['My program','Ability','Suggestions','Library'],add:'Add',replace:'Replace'},
+ de:{nav:['Meine Kür','Können','Vorschläge','Bibliothek'],add:'Hinzufügen',replace:'Ersetzen'},
+ ru:{nav:['Моя программа','Навыки','Варианты','Библиотека'],add:'Добавить',replace:'Заменить'}
 };
 test.use({hasTouch:true});
 for(const [locale,labels] of Object.entries(translations)){
- for(const [width,height] of [[360,800],[390,844],[320,800],[1280,800]] as const){
+ for(const [width,height] of [[360,800],[390,844],[320,568],[844,390],[1099,700],[1100,700],[1280,800]] as const){
   test(`labelled destinations and current child ${locale} ${width}`,async({page})=>{
    await page.setViewportSize({width,height});
    await openPlanner(page);
    await page.getByLabel('Language').selectOption(locale);
-   const more=page.getByTestId('panel-more');
-   const phone=width<1100;
-   for(const [index,id] of ['library','program','suggestions','more'].entries()){
-    if(!phone&&id==='more')continue;
-    const button=page.getByTestId('panel-'+id);
-    await expect(button).toHaveAccessibleName(labels.nav[index]!);
-    await expect(button).toHaveText(labels.nav[index]!);
+   if(locale==='en'){
+    await expect(page.getByTestId('complete-program')).toBeEnabled();
+    await page.screenshot({path:test.info().outputPath('planner-'+width+'.png')});
+   }
+   const buttons=page.getByRole('navigation').getByRole('button');
+   await expect(buttons).toHaveText(labels.nav);
+   for(const [index,name] of labels.nav.entries()){
+    const button=buttons.nth(index);
+    await expect(button).toHaveAccessibleName(name);
     await checkTarget(button);
     await checkText(button);
-    if(phone)await expect(button.locator('svg[aria-hidden=true]')).toBeVisible();
-   }
-   for(const child of ['training','ability']){
-    if(phone)await more.tap();
-    await page.getByTestId('panel-'+child).tap();
-    await expect(page.getByTestId('panel-'+child)).toHaveAttribute('aria-current','page');
-    if(phone){
-     await expect(more).toHaveAttribute('aria-current','true');
-     await expect(more).toBeFocused();
-     await more.press('Enter');
-     await expect(page.getByTestId('panel-'+child)).toBeVisible();
-     await page.keyboard.press('Escape');
-    }
+    await expect(button.locator('svg[aria-hidden=true]')).toBeVisible();
+    await button.tap();
+    await expect(button).toHaveAttribute('aria-current','page');
+    await expect(button).toBeFocused();
    }
    await page.goBack();
-   await expect(page.getByTestId('panel-training')).toHaveAttribute('aria-current','page');
-   await page.getByTestId('panel-program').tap();
-   await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
-   if(phone)await expect(more).not.toHaveAttribute('aria-current','true');
+   await expect(buttons.nth(2)).toBeFocused();
+   await page.goForward();
+   await expect(buttons.last()).toBeFocused();
   });
   test(`add once and replace only the selected entry ${locale} ${width}`,async({page})=>{
    await page.setViewportSize({width,height});
@@ -86,6 +78,7 @@ for(const [locale,labels] of Object.entries(translations)){
    await query.fill('SSp1');
    const replace=page.getByRole('button',{name:labels.replace+' SSp1',exact:true});
    await expect(replace).toHaveText(labels.replace);
+   if(height<400)await replace.evaluate(el=>el.scrollIntoView({block:'center'}));
    await checkTarget(replace);
    await checkText(page.getByRole('dialog').getByRole('listitem').filter({has:replace}));
    await replace.press('Enter');
@@ -151,5 +144,44 @@ for(const [locale,up,down,remove] of [
   await expect(rows.locator('code')).toHaveText(['1T','1S','1T']);
   await expect(rows.nth(1).getByRole('button',{name:/1S/})).toBeFocused();
   await expect(rows.getByRole('button',{name:new RegExp('^'+replace)})).toHaveCount(0);
+ });
+}
+
+for(const width of [1099,1100]){
+ test(`return to the caller from exclusions and rules at ${width}px`,async({page},info)=>{
+  await page.setViewportSize({width,height:700});
+  await openPlanner(page);
+  await page.getByLabel('Language').selectOption('en');
+  const ability=page.getByTestId('panel-ability');
+  await ability.press('Enter');
+  const exclusions=page.getByTestId('ability-exclusions');
+  await expect(exclusions).toBeEnabled();
+  await exclusions.press('Enter');
+  await expect(ability).toHaveAttribute('aria-current','page');
+  await expect(page.locator('#area-exclusions')).toBeVisible();
+  await page.goBack();
+  await expect(exclusions).toBeFocused();
+  const category=page.getByTestId('category');
+  await category.tap();
+  const silver=page.getByRole('button',{name:'Rules · Adult Silver'});
+  await silver.press('Enter');
+  await expect(page.getByRole('dialog')).toHaveAccessibleName(/Adult Silver/);
+  await page.goBack();
+  await expect(silver).toBeFocused();
+  await page.goBack();
+  await expect(category).toBeFocused();
+  await expect(category).toContainText('Adult Bronze');
+  await page.goForward();
+  await page.goForward();
+  await expect(page.getByRole('dialog')).toHaveAccessibleName(/Adult Silver/);
+  await page.keyboard.press('Escape');
+  await expect(silver).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(category).toBeFocused();
+  await page.screenshot({path:info.outputPath('navigation.png')});
+  await page.getByTestId('home').tap();
+  await page.locator('#open-steps').tap();
+  await expect(page.getByRole('button',{name:'Generate pattern'})).toBeVisible();
+  await expect(page.getByRole('navigation')).toHaveCount(0);
  });
 }

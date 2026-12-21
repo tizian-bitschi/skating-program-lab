@@ -5,7 +5,8 @@ import {navigate} from './picker';
 import {test,expect} from '@playwright/test';
 test('original source edition link preserves exact reference',async({page})=>{
  await openPlanner(page);await page.getByLabel('Language').selectOption('en');
- await navigate(page,'sources');
+ await navigate(page,'suggestions');
+ await page.getByRole('button',{name:/Rules and sources/}).click();
  const sources=page.locator('#area-sources .sources');
  await expect(sources).not.toHaveAttribute('open','');
  await sources.locator('summary').press('Enter');

@@ -8,13 +8,19 @@ The start page first uses the saved language, then a supported browser language.
 If you have no separate language setting, the planner uses the language of your saved workspace.
 Element codes stay the same. Names, messages and number formats follow the selected language.
 
-Use the side menu to change pages. Each page keeps its reading position while the app stays open.
-Below 1100 CSS pixels, use **Library**, **My program**, **Suggestions** and **More** at the bottom.
-The [phone menu](images/menu.png) gives access to **Training sheet**, **Ability**, **Exclusions** and **Rules and sources**.
-The green background shows the current page. For a page in **More**, the background of **More** is green.
-Open **More** to see which page is current.
-A page change keeps the open program and an active search.
+Select **My program**, **Ability**, **Suggestions** or **Library**.
+Below 1100 CSS pixels, these buttons are at the bottom of the screen.
+On wider screens, the buttons are on the left. The green background identifies the current area.
+
+- To read the [rules](categories.md), select the category name in the header.
+- To change [exclusions](#exclude-or-restore-a-connection), select **Ability**, then **Exclusions**.
+- To open the [training sheet](program-library.md#take-the-plan-to-training), select **Program menu** in **My program**.
+- To practise steps, return to the start page and select [**Step generator**](steps.md).
+
+Each area keeps its reading position, the open program and the active search.
+The planner keeps your filters and selections. A change of area does not start a search.
 Use the browser Back and Forward buttons to return to a page.
+If a dialog is open, Back closes it first. Focus returns to the button that opened it.
 A reload keeps the page and saved inputs. It ends access to the live search.
 
 [Desktop workspace](images/start.png) · [Phone controls](images/mobile.png) · [Phone program](images/phone-plan.png)
@@ -68,7 +74,7 @@ A finding for the program as a whole does not mark a row.
 
 Check that the total returns to **5.70** and the construction complies.
 
-To check the selected profile, select **Rules and sources**. On a phone, open **More** first.
+Select the category name in the header. Select **Rules** for the applicable category.
 Check the season, category, jumps, spins and sequences. Expand **Rules and scoring table**.
 Select **Open original source** to open the document in a separate tab.
 Compare the rule edition, table date and source locations with the event requirements.
@@ -226,12 +232,12 @@ The app checks the plan again. A choice from the previous category can now be in
 Try this example with an empty plan and the default settings.
 
 1. Select **Adult Silver**.
-2. Open **Ability**. On a phone, select **More** first.
+2. Open **Ability**.
 3. Set **Axel** to **Off**.
 4. Select **Adult Bronze**. The list does not show **Axel** because Bronze excludes the Axel.
 5. Select **Adult Silver** again. The Axel stays off after a reload.
 
-Select **Ability**. On a phone, select **More** first.
+Select **Ability**.
 Select one of the four groups.
 
 | Group | Settings |

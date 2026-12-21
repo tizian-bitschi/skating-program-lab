@@ -57,11 +57,14 @@ defineEmits<{home:[]}>();
 const t=(key:TextKey)=>text(locale.value,key);
 const profiles=ref<Profile[]>([]),selected=ref(''),repertoire=ref<Repertoire>(),limits=ref(emptyLimits());
 const pending=ref(false),failure=ref(false);let revision=0;
-const primaryPanels=['library','program','suggestions'] as const;
-const panels=[...primaryPanels,'training','ability','exclusions','sources'] as const;
+const primaryPanels=['program','ability','suggestions','library'] as const;
+const panels=[...primaryPanels,'training','exclusions','sources'] as const;
 type Panel=typeof panels[number];
-function isPrimary(panel:Panel):panel is typeof primaryPanels[number]{
- return primaryPanels.some(id=>id===panel);
+function destination(panel:Panel){
+ if(panel==='training')return 'program';
+ if(panel==='exclusions')return 'ability';
+ if(panel==='sources')return 'suggestions';
+ return panel;
 }
 const activePanel=ref<Panel>('program'),search=ref<InstanceType<typeof PlanningSearch>>();
 let categoryCaller:HTMLElement|undefined;
@@ -73,21 +76,21 @@ const categoryControl=ref<HTMLButtonElement>();
 const categories=ref<InstanceType<typeof CategoryDialog>>();
 const panelCopy={
  en:{
-  more:'More options',mixed:'Allow mixed rotation directions within a connection',navigation:'Planning areas',
+  mixed:'Allow mixed rotation directions within a connection',navigation:'Planning areas',
   ability:'Ability',program:'My program',suggestions:'Suggestions',exclusions:'Exclusions',
   paused:'Paused',
   required:'Which elements stay?',help:'New entries are marked. Clear a mark to allow replacement in suggestions.',
   same:'Same direction',both:'Mixed directions allowed'
  },
  de:{
-  more:'Weitere Optionen',mixed:'Gemischte Drehrichtungen erlauben',navigation:'Planungsbereiche',
+  mixed:'Gemischte Drehrichtungen erlauben',navigation:'Planungsbereiche',
   ability:'Können',program:'Meine Kür',suggestions:'Vorschläge',exclusions:'Ausschlüsse',
   paused:'Pausiert',
   required:'Welche Elemente bleiben?',help:'Neue Einträge sind markiert. Entferne den Haken, damit Vorschläge den Eintrag ersetzen dürfen.',
   same:'Gleiche Drehrichtung',both:'Gemischte Drehrichtungen erlaubt'
  },
  ru:{
-  more:'Дополнительные настройки',mixed:'Разрешить разные направления вращения в каскадах и комбинациях',navigation:'Разделы планирования',
+  mixed:'Разрешить разные направления вращения в каскадах и комбинациях',navigation:'Разделы планирования',
   ability:'Навыки',program:'Моя программа',suggestions:'Варианты',exclusions:'Исключения',
   paused:'Пауза',
   required:'Какие элементы останутся?',help:'Новые элементы отмечены. Снимите отметку, чтобы разрешить замену в вариантах.',
@@ -122,7 +125,6 @@ const panelLabels=computed(()=>panelCopy[locale.value]);
 const readingPositions:Partial<Record<Panel,number>>={};
 const ui=computed(()=>appText[locale.value]);
 const library=ref<InstanceType<typeof ProgramLibrary>>();
-const more=ref(false);
 const programName=computed(()=>draftName.value.trim()||library.value?.activeName||ui.value.unnamed);
 const toast=ref('');
 watch(()=>library.value?.error,()=>{toast.value='';});
@@ -149,7 +151,6 @@ activePanel.value=savedPanel(history.state)??'program';
 
 async function showPanel(panel:Panel,source:'menu'|'history'='menu'){
  toast.value='';
- more.value=false;
  if(source==='menu'&&panel==='suggestions')settingCaller=undefined;
  const returning=activePanel.value==='training'&&panel==='program';
  const changed=panel!==activePanel.value;
@@ -161,10 +162,9 @@ async function showPanel(panel:Panel,source:'menu'|'history'='menu'){
  window.scrollTo(0,panel==='training'?0:changed?readingPositions[panel]??0:0);
  if(panel==='training'){trainingHeading.value?.focus({preventScroll:true});return;}
  if(returning){menuTrigger.value?.focus({preventScroll:true});return;}
- const button=document.getElementById('panel-'+panel);
- const target=button?.getClientRects().length ? button : document.getElementById('panel-more');
- target?.focus({preventScroll:true});
+ document.getElementById('panel-'+destination(panel))?.focus({preventScroll:true});
 }
+const exclusionsButton=ref<HTMLButtonElement>();
 const exclusionsBuilder=ref<InstanceType<typeof ConnectionBuilder>>();
 let settingCaller:{button:HTMLElement;group:string}|undefined;
 async function reviewSetting(panel:'program'|'ability'|'exclusions'|'sources',event:Event,target?:'rotation'|Form|number){
@@ -220,8 +220,10 @@ async function restorePanel(event:PopStateEvent){
  const panel=savedPanel(event.state);
  if(!panel)return;
  const list=search.value;
+ const previous=activePanel.value;
  if(panel!==activePanel.value)await showPanel(panel,'history');
- if(panel==='program'&&event.state?.fromProgramAction)findButton.value?.focus({preventScroll:true});
+ if(panel==='ability'&&previous==='exclusions')exclusionsButton.value?.focus();
+ if(panel==='program'&&previous!=='training'&&event.state?.fromProgramAction)findButton.value?.focus({preventScroll:true});
  library.value?.restoreVersions(event.state?.versions);
  if(panel==='suggestions'&&list){
   if(settingCaller){
@@ -234,10 +236,8 @@ async function restorePanel(event:PopStateEvent){
   else if(list.comparisonOpen)await list.closeComparison();
  }
 }
-watch(()=>props.narrow,()=>{more.value=false;});
 function shortcuts(event:KeyboardEvent){
  if(!props.visible||programMenu.value?.open||categories.value?.opened||library.value?.naming)return;
- if(event.key==='Escape'&&more.value){more.value=false;document.getElementById('panel-more')?.focus();return;}
  if(activePanel.value==='training'||event.defaultPrevented||event.altKey||!(event.ctrlKey||event.metaKey)||editor.value?.pickerOpen)return;
  if(event.target instanceof HTMLElement&&event.target.closest('input:not([type=checkbox],[type=range]), textarea, [contenteditable]'))return;
  const key=event.key.toLowerCase();
@@ -544,7 +544,7 @@ watch([selected,limits,allowMixedDirections],()=>{exclusionUndo.value=undefined;
 watch([selected,limits],refresh,{deep:true});onMounted(initialize);
 </script>
 <template>
- <div class="app-frame" :data-panel="activePanel" :class="{'menu-open':more}">
+ <div class="app-frame" :data-panel="activePanel">
  <header v-if="visible" class="navbar">
   <button class="home" data-testid="home" :aria-label="ui.home" @click="$emit('home')"><span aria-hidden="true">←</span> <span>{{narrow?ui.shortHome:ui.home}}</span></button>
   <label v-if="activePanel!=='training'"><span>{{t('category')}} · 2026/27</span>
@@ -553,18 +553,11 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
   <LanguageControl v-model="locale"/>
  </header>
  <CategoryDialog ref="categories" v-model="selected" :profiles="profiles" :locale="locale" :name="profileName" @closed="(categoryCaller ?? categoryControl)?.focus()"/>
- <div v-if="more" class="menu-shade" @click="more=false"></div>
  <nav class="panel-navigation" :aria-label="panelLabels.navigation">
-  <button v-for="panel in panels" :key="panel" :class="{'secondary-page':!isPrimary(panel)}"
-   v-show="!narrow||more||isPrimary(panel)" :id="'panel-'+panel" :data-testid="'panel-'+panel"
-   :aria-current="activePanel===panel?'page':undefined" :aria-controls="'area-'+panel" @click="showPanel(panel)">
-   <ActionIcon v-if="narrow&&isPrimary(panel)" :name="panel"/>
-   <ActionIcon v-if="panel==='training'" name="clipboard"/>
+  <button v-for="panel in primaryPanels" :key="panel" :id="'panel-'+panel" :data-testid="'panel-'+panel"
+   :aria-current="destination(activePanel)===panel?'page':undefined" :aria-controls="'area-'+panel" @click="showPanel(panel)">
+   <ActionIcon :name="panel"/>
    <span>{{ui[panel]}}</span><small v-if="panel==='suggestions'&&search?.paused">{{panelLabels.paused}}</small>
-  </button>
-  <button v-if="narrow" id="panel-more" data-testid="panel-more" :aria-expanded="more"
-   :aria-current="!isPrimary(activePanel)?'true':undefined" @click="more=!more">
-   <ActionIcon name="more"/>{{ui.more}}
   </button>
  </nav>
  <main>
@@ -629,7 +622,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
     <div class="group-selector" role="group" :aria-label="panelLabels.ability">
      <button v-for="[group,title] in groups" :key="group" :aria-pressed="activeGroup===group"
        :data-testid="`ability-${group}`" @click="activeGroup=group">{{t(title)}}</button>
-     <button data-testid="ability-exclusions" @click="showPanel('exclusions')">{{panelLabels.exclusions}}</button>
+     <button ref="exclusionsButton" data-testid="ability-exclusions" @click="showPanel('exclusions')">{{panelLabels.exclusions}}</button>
     </div>
     <div class="batch-actions" v-if="!failure">
      <button :disabled="pending||!availableForms.some(form=>!faderValue(form))" @click="changeGroup(true)">{{mixerText.on}}</button>

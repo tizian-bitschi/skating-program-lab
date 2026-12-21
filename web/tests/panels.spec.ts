@@ -10,7 +10,7 @@ test('phone panel changes preserve an in-flight real search and editor query',as
  await page.route('**/api/v1/searches',async route=>{creates++;const response=await route.fetch();seen();await held;await route.fulfill({response});});
  page.on('request',request=>{if(request.method()==='DELETE'&&request.url().includes('/api/v1/searches/'))deletes++;});
  await navigate(page,'ability');await navigate(page,'suggestions');await page.getByTestId('calculate').click();await captured;
- for(const panel of ['program','ability','exclusions','suggestions'])await navigate(page,panel);
+ for(const panel of ['program','ability','exclusions','library','suggestions'])await navigate(page,panel);
  await expect(page.getByTestId('calculate')).toBeDisabled();expect(creates).toBe(1);expect(deletes).toBe(0);
  release();await expect(page.locator('.planning-search>.result-browser summary').first()).toBeVisible({timeout:30000});
  await navigate(page,'program');await openPicker(page);await page.getByTestId('element-query').fill('Lutz');await page.keyboard.press('Escape');
@@ -73,11 +73,13 @@ for(const width of [1280,390,320]){
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   if(width<1100){
    const nav=await page.getByRole('navigation',{name:'Planning areas'}).boundingBox();
-   for(const name of ['library','program','suggestions','more']){const button=page.getByTestId(`panel-${name}`);const box=(await button.boundingBox())!;expect(box.height).toBeGreaterThanOrEqual(44);expect(box.width).toBeGreaterThanOrEqual(44);}
+   for(const name of ['library','program','suggestions','ability']){const button=page.getByTestId(`panel-${name}`);const box=(await button.boundingBox())!;expect(box.height).toBeGreaterThanOrEqual(44);expect(box.width).toBeGreaterThanOrEqual(44);}
    await expect(entryAction(page,'complete-program')).toBeEnabled({timeout:30000});
    await entryAction(page,'complete-program').focus();
    const box=(await entryAction(page,'complete-program').boundingBox())!;expect(box.y+box.height).toBeLessThan(nav!.y);
-   await page.getByTestId('panel-more').click();await page.getByTestId('panel-exclusions').focus();await page.keyboard.press('Enter');await expect(page.getByTestId('panel-exclusions')).toHaveAttribute('aria-current','page');
+   await page.getByTestId('panel-ability').press('Enter');
+   await page.getByTestId('ability-exclusions').press('Enter');
+   await expect(page.locator('#area-exclusions')).toBeVisible();
   }
  });
 }
