@@ -1,7 +1,7 @@
 import {openPlanner} from './picker';
 import { entryAction, navigate } from './picker';
 import {test,expect} from '@playwright/test';
-import {editProgram,openPicker,configureSilver} from './picker';
+import {editProgram,openPicker,configureSilver,setEnabled} from './picker';
 
 test('phone panel changes preserve an in-flight real search and editor query',async({page})=>{
  await page.setViewportSize({width:390,height:844});await openPlanner(page);await page.getByLabel('Language').selectOption('en');
@@ -16,6 +16,28 @@ test('phone panel changes preserve an in-flight real search and editor query',as
  await navigate(page,'program');await openPicker(page);await page.getByTestId('element-query').fill('Lutz');await page.keyboard.press('Escape');
  await navigate(page,'ability');await navigate(page,'program');await openPicker(page);await expect(page.getByTestId('element-query')).toHaveValue('Lutz');
  expect(creates).toBe(1);expect(deletes).toBe(0);
+});
+
+// #208 examples 7 and 9: two of the eight Bronze suggestions contain 1F+1Lo.
+test('navigation keeps the Bronze code filter and its two matches',async({page})=>{
+ await openPlanner(page);
+ await setEnabled(page,'Lz',false);
+ await navigate(page,'suggestions');
+ let starts=0;
+ page.on('request',request=>{
+  if(request.method()==='POST'&&request.url().endsWith('/api/v1/searches'))starts++;
+ });
+ await page.getByTestId('calculate').click();
+ const cards=page.locator('.search-results [data-result-id]');
+ await expect(cards).toHaveCount(8,{timeout:20000});
+ const filter=page.getByTestId('result-filter');
+ await filter.fill('1F+1Lo');
+ await expect(cards).toHaveCount(2);
+ for(const area of ['library','program','ability','suggestions'])await navigate(page,area);
+ await expect(filter).toHaveValue('1F+1Lo');
+ await expect(cards).toHaveCount(2);
+ await expect(cards.filter({hasText:'1F+1Lo'})).toHaveCount(2);
+ expect(starts).toBe(1);
 });
 
 for(const width of [1280,390,320]){
@@ -45,7 +67,8 @@ for(const width of [1280,390,320]){
   await expect(page.getByTestId('open-comparison')).toBeDisabled();
   await expect(page.getByRole('button',{name:'Deselect program 1'})).toBeVisible();
   await expect(resultBrowser.getByRole('spinbutton',{name:'Page'})).toHaveValue('2');
-  if(width<1100)expect(Math.abs(await page.evaluate(()=>scrollY)-readingY)).toBeLessThan(3);
+  expect(readingY).toBeGreaterThan(0);
+  await expect.poll(async()=>Math.abs(await page.evaluate(()=>scrollY)-readingY)).toBeLessThan(3);
   await page.screenshot({path:info.outputPath('suggestions.png'),fullPage:true});
   await page.screenshot({path:info.outputPath('suggestions-viewport.png')});
   await navigate(page,'ability');await entryAction(page,'specify-elements').click();

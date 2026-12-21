@@ -75,6 +75,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | Each selection adds one entry. Replace changes only the second of two identical entries. | [`add once and replace only the selected entry ${locale} ${width}`](../../web/tests/icons.spec.ts) |
 | Keyboard navigation opens the selected phone area without hiding active controls. | [`phone navigation exposes full panels with keyboard focus and bottom clearance`](../../web/tests/layout.spec.ts) |
 | Switching areas preserves the element query and the active search. | [`phone panel changes preserve an in-flight real search and editor query`](../../web/tests/panels.spec.ts) |
+| A change of area keeps the code filter and both Bronze matches. | [`navigation keeps the Bronze code filter and its two matches`](../../web/tests/panels.spec.ts) |
 | Both starting paths use the correct required entries. Selection and page position survive navigation. | [`both planning paths preserve required occurrences and search ownership at ${width}px`](../../web/tests/panels.spec.ts) |
 
 ## [Enter and assess a program](program.md#edit-the-plan)
