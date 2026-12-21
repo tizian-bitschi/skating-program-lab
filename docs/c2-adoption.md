@@ -37,9 +37,10 @@ Changed required occurrences invalidate the existing calculation. Old cards
 remain visible but cannot be adopted. Recalculation remains explicit. Reordering,
 interchangeable edits and completeness changes preserve the existing composition
 search semantics. The service, scoring and occurrence-identity contracts are
-unchanged. Direct card exclusions and automatic removal after exclusion/ability
-changes are covered by [ability removal and undo](c2-ability.md) and
-[exact exclusions](c2-exclusions.md), superseding retained-conflict reporting.
+unchanged. [Personal limit changes](c2-ability.md) keep the adopted entries.
+A required personal conflict prevents a new calculation until the user corrects
+the conflict or releases that occurrence. [Exact exclusions](c2-exclusions.md)
+remove matching occurrences.
 
 ## Acceptance evidence
 

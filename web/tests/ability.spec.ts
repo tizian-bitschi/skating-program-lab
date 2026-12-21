@@ -174,7 +174,7 @@ for(const width of [1280,390,320,844])test(`ability labels, values and focus rem
  await page.goBack();
  await expect(page.getByTestId('program-entry')).toBeVisible();
  await page.getByTestId('program-entry').scrollIntoViewIfNeeded();
- await page.screenshot({path:test.info().outputPath(`conflict-${width}.png`)});
+ await page.locator('#area-program').screenshot({path:test.info().outputPath(`conflict-${width}.png`)});
 });
 
 test.describe('touch interaction',()=>{

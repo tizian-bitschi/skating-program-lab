@@ -32,8 +32,8 @@ the versioned workspace without starting optimization.
 
 This replaces the earlier C2 fixed-console presentation and phone links/collapsed
 mixer described in the historical acceptance evidence. [Direct card exclusions](c2-exclusions.md)
-and [ability reductions](c2-ability.md) now remove affected whole occurrences
-with scoped undo. Difference-first comparison remains a later #164 slice.
+remove the matching occurrences. [Personal limits](c2-ability.md) keep each
+entry. Undo restores the previous limit. Difference-first comparison remains a later #164 slice.
 Domain, scoring and HTTP contracts are
 unchanged. [Alternative adoption and undo](c2-adoption.md) now supplies the
 scoped adoption snapshot and replacement feedback from #166.
