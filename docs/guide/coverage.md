@@ -95,7 +95,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Start page](images/tools.png) | Select the planner or the generator. |
 | [Phone start page](images/tools-phone.png) | Change the language or select a tool. |
 | [Desktop workspace](images/start.png) | Enter a program or check the category and search objective. |
-| [Phone workspace](images/mobile.png) | Both tasks, the default settings, the category control and four icons with labels. |
+| [Phone workspace](images/mobile.png) | Select **Start** to return to the list of tools. Check the category and four navigation buttons. |
 | [More](images/menu.png) | Current training sheet, ability, exclusions and sources. |
 | [Step generator](images/steps.png) | Select an S pattern and four required steps. |
 | [Glides](images/glides.png) | Hold the same edge on each semicircle. Only the two Rockers have step numbers. |

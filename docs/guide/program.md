@@ -4,7 +4,8 @@
 
 On the [start page](README.md#choose-a-task), select **Program planner**.
 The instructions use the English controls. Choose German, English or Russian under **Language**.
-The app first uses the saved language, then a supported browser language. The fallback is English.
+The start page first uses the saved language, then a supported browser language. The default is English.
+If you have no separate language setting, the planner uses the language of your saved workspace.
 Element codes stay the same. Names, messages and number formats follow the selected language.
 
 Use the side menu to change pages. Each page keeps its reading position while the app stays open.

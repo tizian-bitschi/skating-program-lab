@@ -1,6 +1,6 @@
 export const appText = {
  de: {
-  steps:'Schrittegenerator',home:'Startseite',tools:'Werkzeuge',planner:'Kürplaner',plan:'Plane deine Kür und prüfe den Basiswert.',practise:'Erzeuge eine Schrittfolge zum Üben.',
+  steps:'Schrittegenerator',shortHome:'Start',home:'Startseite',tools:'Werkzeuge',planner:'Kürplaner',plan:'Plane deine Kür und prüfe den Basiswert.',practise:'Erzeuge eine Schrittfolge zum Üben.',
   library:'Bibliothek', program:'Aktuelle Kür', suggestions:'Vorschläge', ability:'Können', exclusions:'Ausschlüsse',
   training:'Trainingsblatt', sources:'Regeln und Quellen', more:'Mehr', undo:'Rückgängig', redo:'Wiederholen', save:'Version speichern',
   copy:'Als Kopie anlegen',suggestion:'Vorschlag',unnamed:'Neue Kür', saved:'Version gesichert.', variant:'Kopie in der Bibliothek angelegt.', error:'Diese Version lässt sich nicht öffnen. Prüfe die Kategorie und die Verbindung zum Dienst.',
@@ -13,7 +13,7 @@ export const appText = {
   value:'Basiswert', compare:'Vergleich', draft:'Entwurf', loading:'Prüfung läuft …', compliant:'Regelkonform', noncompliant:'Regelverstoß', input_unavailable:'Prüfung nicht möglich'
  },
  en: {
-  steps:'Step generator',home:'Start page',tools:'Tools',planner:'Program planner',plan:'Plan your program and check its base value.',practise:'Generate a step pattern for practice.',
+  steps:'Step generator',shortHome:'Start',home:'Start page',tools:'Tools',planner:'Program planner',plan:'Plan your program and check its base value.',practise:'Generate a step pattern for practice.',
   library:'Library', program:'My program', suggestions:'Suggestions', ability:'Ability', exclusions:'Exclusions',
   training:'Training sheet', sources:'Rules and sources', more:'More', undo:'Undo', redo:'Redo', save:'Save version',
   copy:'Make a copy',suggestion:'Suggestion',unnamed:'New program', saved:'Version saved.', variant:'Copy created in the library.', error:'Cannot open this version. Check the category and the connection to the service.',
@@ -26,7 +26,7 @@ export const appText = {
   value:'Base value', compare:'Comparison', draft:'Draft', loading:'Checking…', compliant:'Compliant', noncompliant:'Rule violation', input_unavailable:'Cannot assess'
  },
  ru: {
-  steps:'Генератор шагов',home:'На главную',tools:'Инструменты',planner:'Планировщик программы',plan:'Составьте программу и проверьте базовую стоимость.',practise:'Создайте связку шагов для тренировки.',
+  steps:'Генератор шагов',shortHome:'Домой',home:'На главную',tools:'Инструменты',planner:'Планировщик программы',plan:'Составьте программу и проверьте базовую стоимость.',practise:'Создайте связку шагов для тренировки.',
   library:'Библиотека',program:'Моя программа',suggestions:'Варианты',ability:'Навыки',exclusions:'Исключения',
   training:'Лист тренировки',sources:'Правила и источники',more:'Ещё',undo:'Отменить',redo:'Повторить',save:'Сохранить версию',
   copy:'Создать копию',suggestion:'Вариант',unnamed:'Новая программа',saved:'Версия сохранена.',variant:'Копия сохранена в разделе «Библиотека».',error:'Не удалось открыть версию. Проверьте категорию и подключение к сервису.',

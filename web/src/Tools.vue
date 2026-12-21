@@ -4,21 +4,23 @@ import Planner from './App.vue';
 import StepGenerator from './StepGenerator.vue';
 import ActionIcon from './ActionIcon.vue';
 import {appText} from './app-text';
-import {browserLocale,text,type Locale} from './i18n';
+import LanguageControl from './LanguageControl.vue';
+import {browserLocale,type Locale} from './i18n';
 
 type Tool='planner'|'steps';
 function currentTool():Tool|undefined{
  if(history.state?.planningPanel)return 'planner';
  if(history.state?.practice)return 'steps';
 }
-function initialLocale():Locale{
+function savedLanguage():Locale|undefined{
  try{
   const saved=localStorage.getItem('skating-c2-language');
   if(saved==='de'||saved==='ru'||saved==='en')return saved;
  }catch{/* Storage is optional for practice. */}
- return browserLocale();
+
 }
-const locale=ref(initialLocale());
+const preference=ref(savedLanguage());
+const locale=ref(preference.value??browserLocale());
 const ui=computed(()=>appText[locale.value]);
 const tool=ref(currentTool());
 const plannerOpened=ref(tool.value==='planner');
@@ -29,6 +31,7 @@ const resize=()=>compact.value=phone.matches;
 phone.addEventListener('change',resize);
 document.documentElement.lang=locale.value;
 watch(locale,value=>{
+ preference.value=value;
  document.documentElement.lang=value;
  try{localStorage.setItem('skating-c2-language',value);}catch{/* Keep the session language. */}
 });
@@ -65,17 +68,13 @@ onUnmounted(()=>{
 </script>
 
 <template>
- <Planner v-if="plannerOpened" v-show="tool==='planner'" :visible="tool==='planner'"
+ <Planner v-if="plannerOpened" v-show="tool==='planner'" :visible="tool==='planner'" :narrow="compact" :prefer-workspace="!preference"
   v-model="plannerLocale" @update:model-value="locale=$event" @home="home"/>
  <div v-if="tool!=='planner'" :class="tool?'app-frame practice-frame':'start'" :data-panel="tool">
   <header class="tool-bar">
    <button v-if="tool" class="home" data-testid="practice-home" @click="home"><span aria-hidden="true">←</span> {{ui.home}}</button>
    <strong v-else>Skating Program Lab</strong>
-   <label><span>{{text(locale,'language')}}</span>
-    <select aria-label="Language" v-model="locale">
-     <option value="de">Deutsch</option><option value="en">English</option><option value="ru">Русский</option>
-    </select>
-   </label>
+   <LanguageControl v-model="locale"/>
   </header>
   <main v-if="tool"><div class="workspace">
    <section id="area-steps" class="planning-panel" :aria-label="ui.steps">
@@ -100,6 +99,7 @@ onUnmounted(()=>{
 .tool-bar label{display:flex;gap:10px;align-items:center}
 .tool-bar select,.navbar .home,.tool-bar .home{min-height:44px;background:#122c3e;color:white;border:1px solid #759197;padding:4px 8px;white-space:nowrap}
 .navbar .home{margin-right:auto;min-width:44px}
+@media(max-width:600px){.navbar .home{padding:4px;font-size:14px;gap:2px}}
 .start main{max-width:880px;padding:clamp(24px,6vw,72px) 16px}
 .start h1{font-size:1.55rem;margin:0 0 16px}
 .start main button{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px;width:100%;text-align:left;background:white;border:0;border-top:1px solid #c0d4d1;border-radius:0;color:#122c3e;white-space:normal;font:inherit;padding:22px 4px;box-shadow:none}
@@ -109,6 +109,6 @@ onUnmounted(()=>{
 .start main svg{width:44px;height:44px;padding:10px;border-radius:50%;background:#e2f5ef;color:#006956}
 .start main [aria-hidden=true]:last-child{font-size:24px;color:#006956}
 @media(max-width:600px){
- .tool-bar label span,.navbar .home span:last-child{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .tool-bar label span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 }
 </style>
