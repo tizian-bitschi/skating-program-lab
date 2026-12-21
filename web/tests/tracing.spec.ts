@@ -96,13 +96,16 @@ test('rotated Three Turn and Bracket cusps point in and out on opposite lobes',a
  const scale=await svg.evaluate((s:SVGSVGElement)=>[s.getScreenCTM()!.a,s.getScreenCTM()!.d]);
  expect(scale[0]).toBeCloseTo(scale[1],3);
  await page.screenshot({path:info.outputPath('pattern.png')});
- for(const locale of ['de','ru','en']){
+ for(const [locale,rocker] of [['de','Wende'],['ru','Крюк'],['en','Rocker']]){
   await page.getByLabel('Language').selectOption(locale);
-  for(const [width,height] of [[320,780],[390,844]]){
+  for(const [width,height] of [[320,568],[320,780],[844,390],[1280,800],[390,844]]){
    await page.setViewportSize({width,height});
-   await expect.poll(()=>page.locator('.mobile-table .row').evaluateAll(rows=>
+   const table=page.locator(width===1280?'.passes-table':'.mobile-table');
+   await expect(table.locator('.step-name')).toHaveCount(4);
+   await expect(table.locator('.step-name').last()).toContainText(rocker);
+   await expect.poll(()=>table.locator('.row,.boundary').evaluateAll(rows=>
     rows.every(row=>row.scrollWidth<=row.clientWidth+1&&row.scrollHeight<=row.clientHeight+1)
-   )).toBe(true);
+   ),{message:locale+' '+width+'×'+height}).toBe(true);
   }
  }
  await page.getByRole('button',{name:'Tracing only'}).tap();

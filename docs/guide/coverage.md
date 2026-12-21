@@ -101,8 +101,8 @@ The [solver comparison](../solver-comparison.md) and [benchmarks](../senior-gran
 
 ## Screenshots
 
-These 84 images show the English application in Chrome.
-The phone images show screens 320 or 390 pixels wide.
+These images show the English application in Chrome.
+The phone images show screens 320 or 390 pixels wide in portrait and 844 pixels wide in landscape.
 The desktop images show screens 1280, 1366 or 1440 pixels wide.
 Two images show the change in navigation between 1099 and 1100 pixels.
 Some images show the full page. On a smaller screen, scroll to see the remaining controls.

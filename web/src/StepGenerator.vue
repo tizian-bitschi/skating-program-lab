@@ -4,7 +4,7 @@ import {computed,nextTick,onMounted,onUnmounted,ref,watch,watchEffect} from 'vue
 import type {Locale} from './i18n';
 import {appText} from './app-text';
 import StepTracing from './StepTracing.vue';
-import {glideBefore,kinds,type Step,type Pattern} from './step-tracing';
+import {compactWidth,glideBefore,kinds,pitch,tracingWidth,type Step,type Pattern} from './step-tracing';
 
 const props=defineProps<{locale:Locale,compact:boolean}>();
 const copy={
@@ -102,7 +102,7 @@ onUnmounted(()=>{
 });
 const stage=ref<HTMLElement>();
 const clip=ref<HTMLElement>();
-const size=ref({width:340,height:440});
+const size=ref({width:tracingWidth,height:440});
 const expanded=ref(false);
 const previous=ref<{
  pattern:Pattern,layout:'serpentine'|'free',start:string,length:number,side:string,modes:string[]
@@ -159,14 +159,14 @@ const fit=computed(()=>{
  const stacked=props.compact&&available>=57&&width>=296;
  const desktopTrackPercent=55;
  const maxUnit=props.compact
-  ?Math.max(width*0.44,width-(stacked?146:178))*58/152
-  :(width-2)*desktopTrackPercent/100*58/340;
+  ?Math.max(width*0.44,width-(stacked?146:178))*pitch/compactWidth
+  :(width-2)*desktopTrackPercent/100*pitch/tracingWidth;
  // Keep every glide in the same row as its lobe. Scroll from the start
  // when the available height cannot accommodate readable labels.
  const unit=Math.max(props.compact?32:48,Math.min(maxUnit,available));
  return {
   stacked,dense:unit<46,
-  style:{'--track':props.compact?unit*152/58+'px':desktopTrackPercent+'%','--card':unit*count+'px','--full':count*50+'px'}
+  style:{'--track':props.compact?unit*compactWidth/pitch+'px':desktopTrackPercent+'%','--card':unit*count+'px','--full':count*50+'px'}
  };
 });
 async function generate(animation?:Animation){

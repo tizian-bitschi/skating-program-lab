@@ -7,8 +7,10 @@ export function glideBefore(pattern:Pattern,index:number){
  return pattern.placements?.[index]==='axis' && pattern.placements[index-1]!=='lobe';
 }
 
-const axis=170;
-const pitch=58;
+export const tracingWidth=340;
+export const compactWidth=152;
+export const axis=tracingWidth/2;
+export const pitch=58;
 const startY=27;
 
 function bow(edge:string){
