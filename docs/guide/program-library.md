@@ -29,7 +29,11 @@ For a new draft, use **Save version** to keep the name. The draft can show **Cha
 
 ## Compare programs in Library
 
-Select **Library**. Read the category and **Credited BV** for each program.
+Select **Library**. Favorites come first. The most recent version comes first in each group.
+Each row shows the name, category, **Credited BV**, check result and element codes.
+**Last saved** gives the date and time of the latest version.
+**Active** identifies the open draft. A changed draft without a version has a separate row.
+Select the active row to return to the editor. Your search and edit history stay available.
 The active row uses the current [assessment](program.md#read-the-assessment).
 For each other program, the app checks the latest saved version.
 
@@ -42,7 +46,12 @@ For each other program, the app checks the latest saved version.
 For example, save the [six complete programs](categories.md) with the default limits.
 Bronze has 5.40 BV, Silver 8.90, Gold 14.30 and Masters 15.70.
 Senior Women and Senior Men each have 32.50 BV.
-Each program has zero category findings and zero personal conflicts.
+The app hides each count that is zero.
+
+For example, save *Winter* in Adult Bronze with 1Lz, SSpB and ChSq1.
+Change SSpB to SSp1. Open **Library**.
+The active row shows 5.70 BV and **Changed since the last version**.
+Expand **Edit** beside **Versions**. The latest version still shows SSpB and 5.40 BV.
 
 The app checks up to two saved programs at a time.
 **Assessing…** means that the result is pending.
@@ -54,12 +63,12 @@ For other programs, leave **Library** and return to it.
 Until you reload the page, the app uses previous results for unchanged inputs.
 These checks do not open a program or change versions, edit history or search results.
 
-![A program, a copy and the controls for earlier versions](images/library.png)
+![A favorite and the active draft](images/library.png)
 
 ## Start or open a program
 
 To name the next program, enter its name in the toolbar. Select **New program** for an empty draft with the current category, limits, rotation preference and exclusions.
-Select **Open** for the last version of a program.
+Select the row of a different program to open its latest version.
 For an earlier version, expand **Edit** beside **Versions**. Select **Open version** for the applicable date and time.
 
 When you change programs, the app saves a changed draft before the switch.
@@ -74,13 +83,13 @@ Select **Save version** to keep an earlier version as the latest one after you c
 Check the source after **Make a copy**. Each copy starts a separate program with one version.
 The original program stays open.
 
-- In **Library**, select **Make a copy** with **Draft** to copy the open entries and settings.
+- In **Library**, expand **Edit** for the active program if it has a version. Select **Make a copy** with **Draft** to copy the open entries and settings.
   For a named program, you can enter a name for the copy first.
 - For a different program, expand **Edit**. Select **Make a copy** with its name to copy its latest version.
 - For a suggestion, expand the program. Select **Make a copy** with the correct suggestion number.
 
 For example, save *Winter* with 1T. Make a copy.
-Select the pencil beside *Winter · Copy*. Enter *Summer* and select **Rename**.
+Expand **Edit** for *Winter · Copy*. Select the pencil. Enter *Summer* and select **Rename**.
 Add 1S to *Winter* and select **Save version**. *Summer* still contains only 1T.
 
 [Saved suggestion](images/variant.png) · [Compare the alternatives](suggestions.md#compare-the-alternatives)
@@ -88,7 +97,7 @@ Add 1S to *Winter* and select **Save version**. *Summer* still contains only 1T.
 Select the star to put a favorite first. The star becomes solid.
 Select it again to remove the program from your favorites.
 The focus stays on the same program.
-To remove a program and its versions, select **Move to trash**. Check the name and select **Move**.
+To remove a program and its versions, expand **Edit**. Select **Move to trash**. Check the name and select **Move**.
 The open entries stay in the workspace if you remove the active program.
 To recover a program, expand **Trash** and select **Restore**.
 

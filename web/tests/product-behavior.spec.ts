@@ -282,10 +282,10 @@ for (const { category, codes, credit, total } of examples) {
     await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
     await navigate(page,'library');
     const saved=page.getByTestId('library-program').filter({hasText:'Example'});
-    await expect(saved).toContainText(category+' · Complete check');
+    await expect(saved).toContainText(category);
     await expect(saved).toContainText('Credited BV: '+total);
-    await expect(saved).toContainText('Category findings: 0');
-    await expect(saved).toContainText('Personal conflicts: 0');
+    await expect(saved).not.toContainText('Category findings');
+    await expect(saved).not.toContainText('Personal conflicts');
   });
 }
 test('Bronze excess follows the component in skating order',async({page})=>{
@@ -352,7 +352,7 @@ test('Bronze reports one repetition for three toe loops after navigation', async
   await expect(result).toContainText('Construction breaks');
   await expect(result).not.toContainText(/Draft|complies|No additional/);
   await navigate(page,'library');
-  await expect(page.getByText(/Adult Bronze · Complete check/)).toBeVisible();
+  await expect(page.getByTestId('library-draft').getByText('Adult Bronze')).toBeVisible();
   await navigate(page,'program');
   await expect(explanation).toBeVisible();
   await expect(page.getByLabel('Check as a complete program')).toHaveCount(0);
@@ -412,7 +412,7 @@ test('a restored personal conflict preserves Bronze compliance and credit',async
   await expect(result).not.toContainText('Category findings');
   await navigate(page,'library');
   await expect(page.getByText('Personal conflicts: 1',{exact:true})).toBeVisible();
-  await expect(page.getByText('Category findings: 0',{exact:true})).toBeVisible();
+  await expect(page.getByTestId('library-draft')).not.toContainText('Category findings');
   await expect(page.getByText('Credited BV: 5.70',{exact:true})).toBeVisible();
 });
 

@@ -330,8 +330,8 @@ Neither action adds rows.
 
 ## Save and recover a workspace
 
-After an edit, wait for **Draft saved on this device** before you close the page.
-**Saving draft…** means that the write is still in progress.
+The browser saves the draft automatically after each change. Only a failure gives a message.
+When you select **Save version**, **Version saved.** appears for a short time.
 Use the same browser profile and site to open the draft again.
 
 **No version yet** identifies a draft without a saved version.
