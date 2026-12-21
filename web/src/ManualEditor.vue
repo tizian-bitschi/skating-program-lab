@@ -5,7 +5,7 @@ import SourceReference from './SourceReference.vue';
 import {computed,ref,watch,nextTick,onMounted,onUnmounted} from 'vue';
 import ConnectionBuilder from './ConnectionBuilder.vue';
 import {type Context,type Limits,type Repertoire,type Element,type ProgramEntry,assessProgram,type Part,type Assessment} from './api';
-import {keepForSuggestions,type Locale,formName,partLabel} from './i18n';
+import {keepForSuggestions,type Locale,formName,partLabel,baseValueFormatter} from './i18n';
 import {conflictText,groupFindings} from './assessment-findings';
 import {guidance,editorText as copy,checkText} from './manual-text';
 const props=defineProps<{savedMessage?:string;context?:Context;limits:Limits;repertoire?:Repertoire;locale:Locale;excludedConnections?:string[];allowMixedDirections?:boolean}>();
@@ -183,7 +183,7 @@ const matches = computed(() => {
       && `${e.code} ${formName(props.locale,e.form)}`.toLocaleLowerCase().includes(text);
   }) ?? [];
 });
-const number=(value:number|null|undefined)=>value==null?'—':new Intl.NumberFormat(props.locale,{minimumFractionDigits:2,maximumFractionDigits:2}).format(value/100);
+const number=computed(()=>baseValueFormatter(props.locale));
 async function add(e:Pick<Element,'key'|'code'>) {
   if(replacing.value){
     const entry=entries.value.find(item=>item.id===replacing.value);

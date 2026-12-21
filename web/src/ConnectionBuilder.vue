@@ -4,7 +4,7 @@ import AddChoice from './AddChoice.vue';
 import {computed,nextTick,ref,watch} from 'vue';
 import {type Context,type Limits,fetchJson} from './api';
 import {connectionText} from './connection-text';
-import {type Locale,partLabel} from './i18n';
+import {type Locale,partLabel,baseValueFormatter} from './i18n';
 const props=defineProps<{context?:Context;limits:Limits;locale:Locale;excludedConnections?:string[];allowMixedDirections?:boolean;replacementLabel?:string;purpose?:'add'|'exclude'}>();
 const emit=defineEmits<{mode:[open:boolean];select:[whole:{key:string;code:string}];change:[keys:string[]]}>();
 const copy={en:{title:'Excluded connections',build:'Build a connection',next:'Next part',add:'Add connection',exclude:'Exclude connection',restore:'Restore connection',edit:'Change from this part',undo:'Undo last part',sequence:'Direct step into Axel assumed',failed:'Connection choices unavailable. Try again.',retry:'Try again',empty:'No connections excluded.'},de:{title:'Ausgeschlossene Sprungkombinationen und Sprungsequenzen',build:'Sprungkombi oder Sprungsequenz',next:'Nächster Teil',add:'Hinzufügen',exclude:'Ausschließen',restore:'Wieder zulassen',edit:'Ab diesem Teil ändern',undo:'Letzten Teil zurücknehmen',sequence:'Direkter Schritt in den Axel angenommen',failed:'Sprungauswahl nicht verfügbar. Erneut versuchen.',retry:'Erneut versuchen',empty:'Keine Sprungkombinationen oder Sprungsequenzen ausgeschlossen.'},ru:{title:'Исключённые каскады и комбинации',build:'Каскад или комбинация',next:'Следующая часть',add:'Добавить',exclude:'Исключить',restore:'Восстановить',edit:'Изменить с этой части',undo:'Отменить последнюю часть',sequence:'Предполагается прямой шаг в аксель',failed:'Варианты прыжков недоступны. Повторите попытку.',retry:'Повторить',empty:'Нет исключённых каскадов и комбинаций.'}};
@@ -15,7 +15,7 @@ interface Part{code:string;form:string;level:number|null}
 interface Whole{key:string;code:string;parts:Part[];directTransitionsAssumed:boolean;excluded?:boolean}
 interface Completion extends Whole {baseHundredths:number}
 const tableLabel=computed(()=>({en:'Table value',de:'Tabellenwert',ru:'Значение по таблице'}[props.locale]));
-const formatValue=computed(()=>new Intl.NumberFormat(props.locale,{minimumFractionDigits:2,maximumFractionDigits:2}));
+const formatValue=computed(()=>baseValueFormatter(props.locale));
 interface Options{requestId:string;revision:number;next:string[];nextParts:Part[][];completions:Completion[];excludedConnections:Whole[]}
 const options=ref<Options>(),known=ref<Record<string,Whole>>({});let revision=0;
 function name(parts:Part[]){return parts.map(part=>partLabel(props.locale,part)).join(' + ');}
@@ -86,7 +86,7 @@ watch([prefix,()=>props.context,()=>props.limits,()=>props.excludedConnections,(
 </div>
 <div v-for="whole in completions" :key="whole.key" class="completion">
  <strong class="jump-kind">{{jumpKind(whole.directTransitionsAssumed)}}</strong>
- <strong class="table-value">{{tableLabel}} {{formatValue.format(whole.baseHundredths/100)}}</strong>
+ <strong class="table-value">{{tableLabel}} {{formatValue(whole.baseHundredths)}}</strong>
  <div class="connection-choice">
   <button v-if="purpose==='exclude'||replacementLabel" :disabled="pending" @click="select(whole)">
    <ActionIcon v-if="replacementLabel" name="replace"/>

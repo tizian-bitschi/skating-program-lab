@@ -2,8 +2,10 @@
 
 The shared `ConnectionBuilder` uses Rust prefix choices for both program entry
 and exact exclusions. A two-jump completion and its optional continuation are
-separate choices. Selecting a prefix part edits from that position. Name/code
-search filters the displayed next parts; it never changes the planning request.
+separate choices. Select a part to remove it and all subsequent parts.
+**Undo last part** removes only the last part. A name or individual code filters the available parts.
+Enter a complete code to request the applicable choices from the service.
+After exclusion, the builder clears the parts and moves focus to **Restore connection**.
 The browser stores and sends the original backend whole key, including a
 sequence's direct-step assumption. It does not implement jump grammar.
 
