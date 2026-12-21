@@ -2,6 +2,7 @@
 import {computed,nextTick,ref} from 'vue';
 import type {Profile} from './api';
 import {text,type Locale} from './i18n';
+import {categoryKey} from './category-summary';
 import CategoryRules from './CategoryRules.vue';
 
 const props=defineProps<{profiles:Profile[];locale:Locale;name:(profile:Profile)=>string}>();
@@ -16,9 +17,8 @@ const labels=computed(()=>({
  ru:{rules:'Правила',select:'Выбрать',back:'Назад',close:'Закрыть'}
 })[props.locale]);
 function groupOf(profile:Profile){
- if(['women','men'].includes(profile.label))return 'Senior';
- if(['bronze','silver','gold','masters'].includes(profile.label))return 'Adult';
- return 'other';
+ const key=categoryKey(profile.label);
+ return key==='senior'?'Senior':key?'Adult':'other';
 }
 const groups=computed(()=>['Adult','Senior','other'].map(group=>({
  title:group==='Senior'&&props.locale==='ru'?'Сеньоры':group==='other'?text(props.locale,'category'):group,

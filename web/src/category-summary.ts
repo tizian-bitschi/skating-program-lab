@@ -4,6 +4,7 @@ import type {Locale} from './i18n';
 // Rules 610 and 612. The service alone assesses the program.
 const summaries={
  en:{
+  downgrade:'W(1A<<) meets this requirement. W alone has no supported classification.',
   adult:'Maximum: 3 per jump kind across classes, 2 per exact jump.',
   seniorLimit:'Maximum: 3 per jump kind, 2 per exact double or higher. Repeat at most two triple or higher codes, only one of them a quad or quint. Two solos of the same triple or higher: 80% for the second.',
   connections:'Maximum: 2 combinations or 1 combination without Euler and 1 sequence. Up to 3 listed jumps in one, 2 in the other. Sequence: direct step into Axel as jump 2 or 3. Euler: once between listed jumps, no change of foot, no jump place or value.',
@@ -15,6 +16,7 @@ const summaries={
   senior:['Maximum: 6 jump elements. Singles through quadruples and solo quintuples except 5A. Required: Axel.','Required: combination (flying entry and change of foot optional), separate flying spin without change of foot or position and ChSp1. Maximum: level 4 for regular spins.','Required: StSq and ChSq1. Maximum: level 4 for StSq.']
  },
  de:{
+  downgrade:'W(1A<<) erfüllt diese Pflicht. W allein kann der Planer nicht einordnen.',
   adult:'Maximal 3 je Sprungart über alle Drehzahlen, davon 2 je Sprungcode.',
   seniorLimit:'Maximal 3 je Sprungart, ab Doppelsprung 2 je Code. Ab Dreifachsprung maximal 2 Codes wiederholen, davon nur einen Vierfach- oder Fünffachsprung. Bei zwei gleichen Solos ab Dreifachsprung zählt der zweite zu 80 %.',
   connections:'Maximal 2 Kombinationen oder 1 Kombination ohne Euler und 1 Sequenz. Maximal 3 gelistete Sprünge in einem Element, 2 im anderen. Sequenz: direkter Schritt zum Axel als 2. oder 3. Sprung. Euler: einmal zwischen gelisteten Sprüngen, ohne Fußwechsel, ohne Sprungplatz oder Wert.',
@@ -26,6 +28,7 @@ const summaries={
   senior:['Maximal 6 Sprungelemente. Einfach- bis Vierfachsprünge und fünffache Solosprünge außer 5A. Erforderlich: Axel.','Erforderlich: Kombinationspirouette (Einsprung und Fußwechsel optional), eigene Pirouette mit Einsprung ohne Fuß- oder Positionswechsel und ChSp1. Maximal Level 4 für reguläre Pirouetten.','Erforderlich: StSq und ChSq1. Maximal Level 4 für StSq.']
  },
  ru:{
+  downgrade:'W(1A<<) выполняет это требование. Планировщик не распознаёт отдельный W.',
   adult:'Максимум 3 прыжка каждого вида при любом числе оборотов, из них 2 с одним кодом.',
   seniorLimit:'Максимум 3 прыжка каждого вида, начиная с двойных — 2 с одним кодом. Начиная с тройных можно повторить до 2 кодов, из них только один четверной или пятерной. При двух одинаковых сольных прыжках от тройного и выше второй получает 80 %.',
   connections:'Максимум 2 каскада или 1 каскад без ойлера и 1 комбинация. До 3 зачётных прыжков в одном элементе и 2 в другом. В комбинации нужен прямой шаг на аксель вторым или третьим прыжком. Ойлер (Eu) — один раз между зачётными прыжками без смены ноги. Он не занимает место прыжка и не даёт баллов.',
@@ -38,10 +41,15 @@ const summaries={
  }
 };
 
+export function categoryKey(label:string){
+ if(label==='women'||label==='men')return 'senior';
+ if(label==='bronze'||label==='silver'||label==='gold'||label==='masters')return label;
+}
+
 export function categorySummary(locale:Locale,label:string){
- const key=label==='women'||label==='men'?'senior':label;
- if(key!=='senior'&&key!=='bronze'&&key!=='silver'&&key!=='gold'&&key!=='masters')return;
+ const key=categoryKey(label);
+ if(!key)return;
  const copy=summaries[locale];
  const [jumps,spins,other,connections]=copy[key];
- return {jumps,spins:spins+' '+copy.spins,other,connections:connections??copy.connections,repetitions:key==='senior'?copy.seniorLimit:copy.adult};
+ return {jumps:key==='masters'||key==='senior'?jumps+' '+copy.downgrade:jumps,spins:spins+' '+copy.spins,other,connections:connections??copy.connections,repetitions:key==='senior'?copy.seniorLimit:copy.adult};
 }

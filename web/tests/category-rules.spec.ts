@@ -114,3 +114,23 @@ test('rule actions fit and return on touch screens in all languages',async({page
   }
  }
 });
+
+test('only an explicit Waltz downgrade meets the Axel requirement in Masters and Senior',async({page})=>{
+ await openPlanner(page);
+ for(const [locale,exception,...names] of [
+  ['en','W(1A<<) meets this requirement. W alone has no supported classification.','Rules · Adult Masters','Rules · Senior Women','Rules · Senior Men'],
+  ['de','W(1A<<) erfüllt diese Pflicht. W allein kann der Planer nicht einordnen.','Regeln · Adult Masters','Regeln · Senior Frauen','Regeln · Senior Männer'],
+  ['ru','W(1A<<) выполняет это требование. Планировщик не распознаёт отдельный W.','Правила · Adult Мастерс','Правила · Сеньоры, женщины','Правила · Сеньоры, мужчины']
+ ]){
+  await page.getByLabel('Language').selectOption(locale);
+  await page.getByTestId('category').click();
+  const dialog=page.getByRole('dialog');
+  for(const name of names){
+   await dialog.getByRole('button',{name,exact:true}).click();
+   await expect(dialog).toContainText(exception);
+   await dialog.getByRole('button').first().click();
+  }
+  await dialog.getByRole('button').first().click();
+  await expect(dialog).toHaveCount(0);
+ }
+});
