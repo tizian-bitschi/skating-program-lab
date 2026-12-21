@@ -620,7 +620,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
   </section>
   <section id="area-program" class="planning-panel" tabindex="-1" v-show="activePanel==='program'" :aria-label="panelLabels.program">
    <h1 id="program" tabindex="-1">{{panelLabels.program}}</h1>
-     <fieldset :disabled="loadingWorkspace" class="editor-guard"><ManualEditor :sources="profile?.sources" :saved-message="draftStatus" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" ref="editor" @change="onProgramChange" :context="profile?.context" :limits="limits" :repertoire="repertoire" :locale="locale">
+     <fieldset :disabled="loadingWorkspace" class="editor-guard"><ManualEditor :category="profile && profileName(profile)" :sources="profile?.sources" :saved-message="draftStatus" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" ref="editor" @change="onProgramChange" :context="profile?.context" :limits="limits" :repertoire="repertoire" :locale="locale">
       <button class="main-action" data-testid="complete-program" :disabled="pending||!profile||search?.busy" @click="entries.length?calculate():showPanel('suggestions')">{{menuText.find}}</button>
      </ManualEditor></fieldset>
    <template v-if="entries.length">

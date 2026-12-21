@@ -7,7 +7,7 @@ import {configureSilver,openPicker,setEnabled} from './picker';
 
 const program=(page:Page)=>page.getByTestId('program-entry').evaluateAll(nodes=>nodes.map(node=>({id:node.getAttribute('data-entry-id'),code:node.querySelector('code')!.textContent,required:node.querySelector<HTMLInputElement>('input')!.checked})));
 const cards=(page:Page)=>page.locator('.planning-search>.result-browser');
-async function add(page:Page,code:string){await openPicker(page);await page.getByTestId('element-query').fill(code);await page.getByTestId(`add-${code}`).click();}
+async function add(page:Page,code:string){await openPicker(page);await page.getByTestId('element-query').fill(code);await page.getByTestId(`add-${code}`).click();await page.getByTestId('close-element-picker').click();}
 async function findConnection(page:Page,code:string){
  const list=cards(page);
  const number=list.getByRole('spinbutton');if(await number.count()){await number.fill('1');await number.press('Tab');}
@@ -69,6 +69,7 @@ for(const width of [1280,390,320])for(const path of ['discovery','required'] as 
  await openPicker(page);const builder=page.getByTestId('program-connection-builder');await builder.locator('summary').click();
  for(const part of ['1Lz','1Lo'])await builder.getByRole('button',{name:`Next part: ${part}`,exact:true}).click();
  await builder.getByRole('button',{name:'Add connection 1Lz+1Lo',exact:true}).click();
+ await page.getByTestId('close-element-picker').click();
  const before=await program(page);await navigate(page,'suggestions');await expect(comparison).toBeVisible();
  await comparison.getByRole('button',{name:'Exclude connection 1Lz+1Lo',exact:true}).first().click();
  expect(await program(page)).toEqual(before.filter(e=>e.code!=='1Lz+1Lo'));

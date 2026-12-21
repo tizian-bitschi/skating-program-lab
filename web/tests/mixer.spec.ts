@@ -64,6 +64,7 @@ test('group controls preserve maxima, undo restores individual settings with exi
  await expect(sit).toHaveValue('0');
  await openPicker(page);
  await page.getByTestId('add-1Lz').click();
+ await page.getByTestId('close-element-picker').click();
  await openAbility(page,'SSp');
  await expect(batches).toBeVisible();
  await batches.getByText('Enable all').click();

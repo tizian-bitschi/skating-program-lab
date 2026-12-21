@@ -6,7 +6,7 @@ import {test,expect,searchScreens,checkSearchBounds} from './search-fixture';
 test('explicit proof adopts a freshly assessed program and preserves retained identity',async({page})=>{
  await openPlanner(page);await page.getByLabel('Language').selectOption('en');
  let creates=0;page.on('request',r=>{if(r.url().endsWith('/api/v1/searches')&&r.method()==='POST')creates++;});
- for(const code of ['CCSp1','CLSp1','ChSq1']){await openPicker(page);await page.getByTestId('element-query').fill(code);await page.getByTestId(`add-${code}`).click();await expect(page.getByTestId('program-entry').last().locator('input')).toBeChecked();}
+ for(const code of ['CCSp1','CLSp1','ChSq1']){await openPicker(page);await page.getByTestId('element-query').fill(code);await page.getByTestId(`add-${code}`).click();await page.getByTestId('close-element-picker').click();await expect(page.getByTestId('program-entry').last().locator('input')).toBeChecked();}
  const ids=await page.getByTestId('program-entry').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-entry-id')));
  for(const kind of ['T','S','Lz'])await setEnabled(page,`${kind}`,false);await setEnabled(page,'W',false);
  expect(creates).toBe(0);await navigate(page,'suggestions');
@@ -141,7 +141,7 @@ test('lost accepted creation retries its capability and expired sessions require
 
 test('proof disconnection reconnects the page-held identity without another calculation',async({page})=>{
  await openPlanner(page);await page.getByLabel('Language').selectOption('en');
- for(const code of ['CCSp1','CLSp1','ChSq1']){await openPicker(page);await page.getByTestId('element-query').fill(code);await page.getByTestId(`add-${code}`).click();await expect(page.getByTestId('program-entry').last().locator('input')).toBeChecked();}
+ for(const code of ['CCSp1','CLSp1','ChSq1']){await openPicker(page);await page.getByTestId('element-query').fill(code);await page.getByTestId(`add-${code}`).click();await page.getByTestId('close-element-picker').click();await expect(page.getByTestId('program-entry').last().locator('input')).toBeChecked();}
  for(const kind of ['T','S','Lz'])await setEnabled(page,`${kind}`,false);await setEnabled(page,'W',false);
  let creates=0;page.on('request',r=>{if(r.method()==='POST'&&r.url().endsWith('/api/v1/searches'))creates++;});
  const reads:string[]=[];await page.route('**/api/v1/searches/*/updates?*',async route=>{reads.push(route.request().url());const response=await route.fetch();if(reads.length===1)await route.abort('failed');else await route.fulfill({response});});
@@ -155,7 +155,7 @@ test('called Waltz stays in the program with an Axel Off conflict until undo',as
  await openPlanner(page);await page.getByLabel('Language').selectOption('en');await page.getByLabel('Category').selectOption('isu-adult-2026-27-silver');
  const repertoire=await(await page.request.post('/api/v1/repertoire',{data:{requestId:'waltz-browser',revision:0,context:(await(await page.request.get('/api/v1/profiles')).json())[1].context,personalLimits:{}}})).json();
  const w=repertoire.elements.find((e:{form:string})=>e.form==='W');expect(w).toBeTruthy();
- await openPicker(page);await page.getByTestId('element-query').fill('W');await page.getByTestId(`add-${w.code}`).click();
+ await openPicker(page);await page.getByTestId('element-query').fill('W');await page.getByTestId(`add-${w.code}`).click();await page.getByTestId('close-element-picker').click();
  const conflict=page.waitForResponse(async r=>r.url().endsWith('/api/v1/program-assessments')&&r.request().method()==='POST'&&(await r.json()).personalConflicts?.some((f:{setting:string[]})=>f.setting?.includes('A')));
  await setEnabled(page,'A',false);const assessed=await(await conflict).json();expect(assessed.personalConflicts[0].setting).toEqual(['A']);
  await openPicker(page);await page.getByTestId('element-query').fill('W');await expect(page.getByTestId(`add-${w.code}`)).toHaveCount(0);await page.keyboard.press('Escape');

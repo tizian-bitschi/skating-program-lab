@@ -49,7 +49,7 @@ for(const width of [1280,390,320]){
   await page.screenshot({path:info.outputPath('suggestions.png'),fullPage:true});
   await page.screenshot({path:info.outputPath('suggestions-viewport.png')});
   await navigate(page,'ability');await entryAction(page,'specify-elements').click();
-  for(let i=0;i<2;i++){await openPicker(page);await page.getByTestId('element-query').fill('1Lo');await page.getByTestId('add-1Lo').click();}
+  for(let i=0;i<2;i++){await openPicker(page);await page.getByTestId('element-query').fill('1Lo');await page.getByTestId('add-1Lo').click();await page.getByTestId('close-element-picker').click();}
   await editProgram(page);
   const occurrences=page.getByTestId('program-entry');
   await expect(occurrences).toHaveCount(2);await expect(occurrences.nth(0).getByRole('checkbox',{includeHidden:true})).toBeChecked();await expect(occurrences.nth(1).getByRole('checkbox',{includeHidden:true})).toBeChecked();

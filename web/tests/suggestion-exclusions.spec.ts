@@ -52,14 +52,16 @@ test('collect pair and sequence exclusions from old cards and explicitly refresh
 
 test('excluding a connection removes duplicate required occurrences and undo restores exact program without losing later edits',async({page})=>{
  test.setTimeout(90000);await start(page);
- await openPicker(page);await page.getByTestId('element-query').fill('1T');await page.getByTestId('add-1T').click();
+ await openPicker(page);await page.getByTestId('element-query').fill('1T');await page.getByTestId('add-1T').click();await page.getByTestId('close-element-picker').click();
  await openPicker(page);const builder=page.getByTestId('program-connection-builder');await builder.locator('summary').click();
  for(const part of ['1Lz','1Lo'])await builder.getByRole('button',{name:`Next part: ${part}`,exact:true}).click();
  await builder.getByRole('button',{name:'Add connection 1Lz+1Lo',exact:true}).click();
- await openPicker(page);await page.getByTestId('element-query').fill('1F');await page.getByTestId('add-1F').click();
+ await page.getByTestId('close-element-picker').click();
+ await openPicker(page);await page.getByTestId('element-query').fill('1F');await page.getByTestId('add-1F').click();await page.getByTestId('close-element-picker').click();
  await openPicker(page);await builder.locator('summary').click();
  for(const part of ['1Lz','1Lo'])await builder.getByRole('button',{name:'Next part: '+part,exact:true}).click();
  await builder.getByRole('button',{name:'Add connection 1Lz+1Lo',exact:true}).click();
+ await page.getByTestId('close-element-picker').click();
  await editProgram(page,-1);await page.getByTestId('program-entry').last().getByRole('checkbox').uncheck();
  const before=await workspace(page);
  await navigate(page,'suggestions');await page.getByTestId('calculate').click();await expect(page.getByTestId('adopt-result').first()).toBeEnabled({timeout:45000});
@@ -68,7 +70,7 @@ test('excluding a connection removes duplicate required occurrences and undo res
  await comparison.getByRole('button',{name:'Exclude connection 1Lz+1Lo',exact:true}).first().click();
  await expect(page.getByTestId('program-entry')).toHaveCount(2);await expect(page.getByTestId('exclusion-feedback')).toContainText('2');
  await editProgram(page);await page.getByTestId('program-entry').first().getByRole('checkbox').uncheck();before.entries[0].retained=false;
- await openPicker(page);await page.getByTestId('element-query').fill('1S');await page.getByTestId('add-1S').click();
+ await openPicker(page);await page.getByTestId('element-query').fill('1S');await page.getByTestId('add-1S').click();await page.getByTestId('close-element-picker').click();
  const added=(await workspace(page)).entries.at(-1);
  await page.getByTestId('undo-exclusion').click();
  const after=await workspace(page);expect(after.entries).toEqual([...before.entries,added]);expect(after.excludedConnections).toEqual(before.excludedConnections);

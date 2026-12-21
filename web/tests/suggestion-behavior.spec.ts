@@ -12,6 +12,7 @@ async function add(page: Page, code: string) {
   await openPicker(page);
   await page.getByTestId('element-query').fill(code);
   await page.getByTestId('add-' + code).click();
+  await page.getByTestId('close-element-picker').click();
 }
 
 test.beforeEach(async ({ page }) => {
@@ -123,6 +124,7 @@ test('a rotation conflict identifies the required connection and permits correct
     await builder.getByRole('button', { name: 'Next part: ' + code, exact: true }).click();
   }
   await builder.getByRole('button', { name: 'Add connection 1Lo+1F', exact: true }).click();
+  await page.getByTestId('close-element-picker').click();
   await openAbility(page);await mixed.uncheck();
   await expect(page.getByTestId('assessment')).toContainText('Personal conflicts');
   await navigate(page,'program');

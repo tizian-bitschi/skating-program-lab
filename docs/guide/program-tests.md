@@ -169,6 +169,9 @@ Each link names a test in the selected file. Titles with variables cover several
 | Both phone actions and the limit settings are available. | [`phone offers both paths and a shortcut to edit limits before calculation`](../../web/tests/workspace-ux.spec.ts) |
 | The Silver check gives direct access to the spin list. | [`Silver prompts for its required spin after each edit`](../../web/tests/editor-ux.spec.ts) |
 | The first toe loop stays after you remove the connection and the second toe loop. A reload keeps the first ID. | [`undo keeps earlier occurrences and removes one whole connection per step`](../../web/tests/editor-ux.spec.ts) |
+| Start with `1T`. Add `SSpB` and `1Lz+1Lo`. Two undo actions leave only the original `1T`. | [`Bronze catalog searches all groups and undoes only additions from this visit`](../../web/tests/catalog-entry.spec.ts) |
+| Check the sit spin values against [ISU 2786, pages 6 and 8](../../tests/fixtures/isu-2786-2026-06-02-source-values.tsv). Replace `SSp1` after `1Lz` with `1T`. Check 1.00, the same occurrence and the cleared check box. | [`Bronze groups spins by type and replaces only the selected occurrence`](../../web/tests/catalog-entry.spec.ts) |
+| Check the group controls at phone, landscape and desktop sizes. | [`all four catalog groups fit in three languages`](../../web/tests/catalog-entry.spec.ts) |
 | The list shows the last of 20 codes. Home returns to the first code. | [`long picker order scrolls to the latest code and back to the first`](../../web/tests/editor-ux.spec.ts) |
 | Clear search keeps the type. Reset filters shows all types. Both actions keep two entries. A new visit disables undo. | [`clear only the query and keep both toe loops ${locale} ${width}`](../../web/tests/editor-ux.spec.ts) |
 | The picker accepts spaces and stays open for more entries. | [`filter and paste several codes without reopening the picker`](../../web/tests/editor-ux.spec.ts) |

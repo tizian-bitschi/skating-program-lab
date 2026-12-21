@@ -1,7 +1,8 @@
 import {expect, test} from '@playwright/test';
 import {openPlanner} from './picker';
 
-test('Gold corrections preserve the prefix and leave the program intact until replacement', async ({page}) => {
+test('Gold corrections preserve the prefix and leave the program intact until replacement', async ({page},info) => {
+  await page.setViewportSize({width:390,height:844});
   await openPlanner(page);
   await page.getByLabel('Language').selectOption('en');
   await page.getByLabel('Category').selectOption({label:'Adult Gold'});
@@ -9,7 +10,7 @@ test('Gold corrections preserve the prefix and leave the program intact until re
   const dialog = page.getByRole('dialog');
   const search = dialog.getByRole('searchbox');
   const next = (code:string) => dialog.getByRole('button',{name:'Next part: '+code,exact:true});
-  await dialog.getByText('Build a connection').click();
+  await dialog.getByText('Combinations & sequences').click();
   await expect(search).toHaveCount(1);
   await search.fill('Lutz');
   await next('1Lz').click();
@@ -32,6 +33,7 @@ test('Gold corrections preserve the prefix and leave the program intact until re
   await next('1Lo').click();
   await expect(next('1Lo')).toBeEnabled();
   await expect(dialog).toContainText('Table value 1.10');
+  await page.screenshot({path:info.outputPath('connection.png')});
   await dialog.getByRole('button',{name:'Add connection 1Lz+1Lo',exact:true}).click();
   await expect(search).toBeFocused();
   await expect(parts).toHaveCount(0);
@@ -51,6 +53,7 @@ test('Gold corrections preserve the prefix and leave the program intact until re
   await search.fill('1Lz+1A+SEQ');
   await expect(dialog).toContainText('Direct step into Axel assumed');
   await expect(dialog).toContainText('Table value 1.70');
+  await page.screenshot({path:info.outputPath('replace-connection.png')});
   await dialog.getByRole('button',{name:'Replace 1Lz+1A+SEQ'}).click();
   await expect(dialog).toBeHidden();
   await expect(row.locator('code')).toHaveText(['1Lz+1A+SEQ']);
@@ -78,6 +81,7 @@ test.describe('Connection layout', () => {
         await expect(undo).toBeInViewport({ratio:1});
         const button=choice.getByRole('button');
         await expect(button).toBeInViewport({ratio:1});
+        expect((await choice.boundingBox())!.width).toBeGreaterThan(width<600?width*0.8:480);
         expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
         expect(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
         await page.goBack();

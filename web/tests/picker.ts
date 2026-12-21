@@ -15,7 +15,6 @@ export async function navigate(page:Page,panel:string){
 export async function openPicker(page:Page){
  await navigate(page,'program');
  if(!await page.locator('.element-picker').evaluate((dialog:HTMLDialogElement)=>dialog.open))await page.getByTestId('open-element-picker').click();
- await page.getByTestId('continuous-entry').uncheck();
 }
 export async function editProgram(page:Page,index=0){
  await navigate(page,'program');

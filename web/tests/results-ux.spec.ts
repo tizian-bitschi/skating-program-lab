@@ -10,6 +10,7 @@ test('Bronze shortlist shows the different whole jumps before adoption',async({p
   await openPicker(page);
   await page.getByTestId('element-query').fill(code);
   await page.getByTestId('add-'+code).click();
+  await page.getByTestId('close-element-picker').click();
  }
  for(const kind of ['T','S','Lz','W'])await setEnabled(page,kind,false);
  await navigate(page,'suggestions');await page.getByTestId('calculate').click();
@@ -124,6 +125,7 @@ test('restart clears an infeasible verdict while the next identity request is pe
   await openPicker(page);
   await page.getByTestId('element-query').fill('SSp1');
   await page.getByTestId('add-SSp1').click();
+  await page.getByTestId('close-element-picker').click();
  }
  const calculate=page.getByTestId('calculate'),status=page.locator('.planning-search>[role=status]').first();
  await navigate(page,'suggestions');await calculate.click();

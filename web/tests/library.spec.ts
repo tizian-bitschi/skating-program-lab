@@ -14,6 +14,7 @@ async function add(page:Page,code:string){
  await openPicker(page);
  await page.getByTestId('element-query').fill(code);
  await page.getByTestId('add-'+code).click();
+ await page.getByTestId('close-element-picker').click();
  await expect(page.getByRole('dialog')).toHaveCount(0);
 }
 async function save(page:Page,name:string){
