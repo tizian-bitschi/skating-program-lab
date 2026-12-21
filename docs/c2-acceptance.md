@@ -12,9 +12,8 @@ historical evidence, not current layout or conflict-handling requirements:
   scroll windows. Comparison shows differences first, with identical content expandable.
 - Manual additions are required by default. Adoption preserves required identities
   and replaces interchangeable content with scoped undo.
-- Interactive exclusions and ability reductions remove unavailable whole
-  occurrences, including required content, with scoped undo. They do not leave
-  those occurrences for a conflict-resolution gate.
+- A personal limit change keeps all entries. Each affected row shows a personal
+  conflict. Undo restores the previous setting.
 - Panel switches preserve results and comparison. Reload restores versioned
   inputs only; suggestions require explicit calculation. Search credentials and
   result history remain outside browser storage.
@@ -22,8 +21,8 @@ historical evidence, not current layout or conflict-handling requirements:
 The [four-area workspace and entry-path acceptance](c2-panels.md) supersedes
 the fixed-console layout and collapsed phone mixer recorded below. Earlier
 measurements remain historical evidence. [Exact exclusions](c2-exclusions.md)
-and [ability reductions](c2-ability.md) now remove affected whole occurrences
-with undo; they supersede the retained-personal-conflict interaction below.
+remove matching occurrences. [Personal limits](c2-ability.md) preserve
+the entries and their required flags.
 
 Recorded 2026-11-10 against the integrated native service and production Vite
 application. Technical checks below passed within their stated scope. On
