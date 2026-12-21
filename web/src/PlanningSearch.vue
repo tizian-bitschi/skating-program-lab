@@ -159,10 +159,12 @@ const tools=computed(()=>({
  ru:{remove:'Снять выбор программы',hints:'Принятие и исключения',replace:'Заменяет'}
 }[props.locale]));
 
-async function deselect(id:string){
+const selection=ref<HTMLElement>();
+async function deselect(id:string,index:number){
  selected.value=selected.value.filter(item=>item!==id);
  await nextTick();
- (openButton.value ?? calculateButton.value)?.focus();
+ const remaining=selection.value?.querySelectorAll('button');
+ (remaining?.[index] ?? remaining?.[index-1] ?? codeInput.value)?.focus();
 }
 const replaceable=computed(()=>props.entries.filter(entry=>!entry.retained).map(entry=>entry.code).join(' · '));
 const calculateButton=ref<HTMLButtonElement>();
@@ -239,7 +241,7 @@ onMounted(()=>window.addEventListener('pagehide',pagehide));
 onBeforeUnmount(()=>{window.removeEventListener('pagehide',pagehide);invalidate();});
 const detailProps=computed(()=>({
  locale:props.locale,excludedConnections:props.excludedConnections,retained:labels.value.retained,
- added:labels.value.added,adoptLabel:labels.value.adopt,replaceable:replaceable.value,
+ added:props.entries.length?labels.value.added:'',adoptLabel:labels.value.adopt,replaceable:replaceable.value,
  stale:stale.value,replace:tools.value.replace,same:comparisonLabels.value.same
 }));
 const reloaded=(performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming|undefined)?.type==='reload';
@@ -293,8 +295,8 @@ defineExpose({conflicts,invalidate,calculate,busy,paused,hasResults,comparedCoun
  <p v-if="stale" data-testid="search-stale" role="status">{{labels.stale}}</p>
  <p v-if="reloaded && !update && !busy && !problem" data-testid="workspace-result-boundary">{{workspaceBoundary}}</p>
 
- <div v-if="(results.length>20 || filtered) && compared.length && !comparisonOpen" class="selection">
-  <button v-for="result in compared" :key="result.id" :aria-label="tools.remove+' '+(results.indexOf(result)+1)" @click="deselect(result.id)">
+ <div v-if="(results.length>20 || filtered) && compared.length && !comparisonOpen" class="selection" ref="selection">
+  <button v-for="(result,index) in compared" :key="result.id" :aria-label="tools.remove+' '+(results.indexOf(result)+1)" @click="deselect(result.id,index)">
    {{results.indexOf(result)+1}} ×
   </button>
  </div>
@@ -340,17 +342,17 @@ defineExpose({conflicts,invalidate,calculate,busy,paused,hasResults,comparedCoun
    <output>{{summary.matches}}: {{matches.length}} / {{results.length}} <span v-if="!matches.length" class="empty-filter">{{view.none}}</span></output>
    <button v-if="filtered" data-testid="filter-reset" @click="resetFilters(); codeInput?.focus()" class="labelled"><ActionIcon name="resetFilters"/>{{view.reset}}</button>
  </div>
- <div class="compare-bar" v-if="!comparisonOpen && results.length>1 && (matches.length||compared.length>1)">
+ <div class="compare-bar" v-if="!comparisonOpen && ((results.length>1 && matches.length)||compared.length)">
  <span v-if="!compared.length">{{actionText.compare}}</span>
  <p v-if="compared.length===1" class="next-choice">{{nextChoice}}</p>
- <button v-if="compared.length>1" v-show="!comparisonOpen" ref="openButton" :class="{primary:!stale}" data-testid="open-comparison" @click="openComparison();emit('comparison',true)"><ActionIcon name="compare"/> {{labels.compare}} ({{compared.length}})</button>
+ <button v-if="compared.length" :disabled="compared.length<2" ref="openButton" :class="{primary:!stale}" data-testid="open-comparison" @click="openComparison();emit('comparison',true)"><ActionIcon name="compare"/> {{labels.compare}} ({{compared.length}})</button>
  </div>
- <ResultList :key="filterKey" :split="splitElements" v-show="!comparisonOpen" :results="matches" :locale="locale" v-slot="{result,parts}">
+ <ResultList :key="filterKey" v-show="!comparisonOpen" :results="matches" :locale="locale" v-slot="{result}">
   <label class="compare-toggle">
    <input v-model="selected" type="checkbox" :value="result.id" :aria-label="labels.compare+' '+(results.indexOf(result)+1)">
   </label>
   <ProgramElements v-bind="detailProps" :entries="result.entries" :assessment="result.assessment"
-   :position="results.indexOf(result)+1" :variable="parts.get(result.id)?.different"
+   :position="results.indexOf(result)+1"
    @variant="adopt(result,true)" @adopt="adopt(result)" @exclude="emit('exclude',$event)" />
  </ResultList>
  <details v-if="results.length" class="search-hints">

@@ -19,7 +19,7 @@ test('Bronze shortlist shows the different whole jumps before adoption',async({p
  await expect(rows).toHaveCount(3);
  await expect(cards.getByRole('checkbox')).toHaveCount(3);
  await expect(rows.filter({hasText:'1F+1Lo'})).toHaveCount(1);
- await expect(rows.filter({hasText:'CCSp1'})).toHaveCount(0);
+ await expect(rows.filter({hasText:'CCSp1'})).toHaveCount(3);
  await cards.first().getByRole('checkbox').check();
  const proof=await page.getByTestId('search-maximum').textContent();
  await page.getByTestId('more-filters').locator('summary').click();
@@ -49,7 +49,7 @@ test('Bronze shortlist shows the different whole jumps before adoption',async({p
  await expect(rows.first()).toContainText('Connections: 1');
  await page.getByTestId('filter-reset').click();
  await cards.first().getByRole('checkbox').check();
- await expect(page.getByTestId('open-comparison')).toHaveCount(0);
+ await expect(page.getByTestId('open-comparison')).toBeDisabled();
  await cards.last().getByRole('checkbox').check();
  await expect(page.getByRole('button',{name:'Deselect program 1',exact:true})).toHaveCount(0);
  await page.getByTestId('result-filter').fill('1F');

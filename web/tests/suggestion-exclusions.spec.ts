@@ -11,11 +11,11 @@ const cards=(page:Page)=>page.locator('.planning-search>.result-browser');
 async function connection(page:Page,code:string){
  const list=cards(page);
  for(let i=0;i<20;i++){
-  const action=list.getByTestId('exclude-result').filter({hasText:new RegExp('^Exclude connection '+code.replaceAll('+','[+]')+'$')}).first();
+  const action=list.getByTestId('exclude-result').filter({hasText:new RegExp('^Exclude (?:combination|sequence) '+code.replaceAll('+','[+]')+'$')}).first();
   if(await action.count()){
    const detail=action.locator('xpath=ancestor::details');
    if(await detail.getAttribute('open')===null)await detail.locator('summary').click();
-   return list.getByRole('button',{name:`Exclude connection ${code}`,exact:true}).first();
+   return list.getByRole('button',{name:`Exclude ${code.endsWith('SEQ')?'sequence':'combination'} ${code}`,exact:true}).first();
   }
   const next=list.getByRole('button',{name:'Next programs',exact:true});
   await expect(next).toBeEnabled();await next.click();
@@ -38,8 +38,8 @@ test('collect pair and sequence exclusions from old cards and explicitly refresh
  await expect(page.locator('.planning-search')).toContainText('All highest-value variants found.',{timeout:45000});
  expect(creates).toBe(2);expect(inputs[1].excludedConnections).toEqual(excluded);
  do{
-  await expect(cards(page).getByTestId('exclude-result').filter({hasText:/^Exclude connection 1Lz[+]1Lo$/})).toHaveCount(0);
-  await expect(cards(page).getByTestId('exclude-result').filter({hasText:/^Exclude connection 1Lz[+]1A[+]1A[+]SEQ$/})).toHaveCount(0);
+  await expect(cards(page).getByTestId('exclude-result').filter({hasText:/^Exclude (?:combination|sequence) 1Lz[+]1Lo$/})).toHaveCount(0);
+  await expect(cards(page).getByTestId('exclude-result').filter({hasText:/^Exclude (?:combination|sequence) 1Lz[+]1A[+]1A[+]SEQ$/})).toHaveCount(0);
   const next=cards(page).getByRole('button',{name:'Next programs',exact:true});if(!await next.count()||await next.isDisabled())break;await next.click();
  }while(true);
  await openPicker(page);await page.getByTestId('element-query').fill('1Lz');await expect(page.getByTestId('add-1Lz')).toBeVisible();await page.getByTestId('close-element-picker').click();
@@ -65,7 +65,7 @@ test('excluding a connection removes duplicate required occurrences and undo res
  await navigate(page,'suggestions');await page.getByTestId('calculate').click();await expect(page.getByTestId('adopt-result').first()).toBeEnabled({timeout:45000});
  const action=await connection(page,'1Lz+1Lo');await action.locator('xpath=ancestor::li[@data-result-id]').getByRole('checkbox').check();
  await cards(page).getByRole('checkbox',{checked:false}).first().check();await page.getByTestId('open-comparison').click();const comparison=page.getByTestId('program-comparison');await comparison.locator('summary').first().click();
- await comparison.getByRole('button',{name:'Exclude connection 1Lz+1Lo',exact:true}).first().click();
+ await comparison.getByRole('button',{name:'Exclude combination 1Lz+1Lo',exact:true}).first().click();
  await expect(page.getByTestId('program-entry')).toHaveCount(2);await expect(page.getByTestId('exclusion-feedback')).toContainText('2');
  await editProgram(page);await page.getByTestId('program-entry').first().getByRole('checkbox').uncheck();before.entries[0].retained=false;
  await openPicker(page);await page.getByTestId('element-query').fill('1S');await page.getByTestId('add-1S').click();

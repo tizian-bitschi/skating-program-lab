@@ -22,12 +22,18 @@ const description=computed(()=>{
   ru:['Отдельные прыжки','Каскад прыжков','Комбинация прыжков','Каскад и комбинация']
  }[props.locale][index];
 });
-// Show the complete jump layout. Different spins and sequences follow the jumps.
-const summaryCodes=computed(()=>{
- const rows=props.entries.filter((_,i)=>props.variable?.includes(i)||
-  props.assessment.elements[i]?.parts.some(part=>part.family==='jump'||part.form==='W'));
- return (rows.length?rows:props.entries).map(row=>row.code);
-});
+const summaryCodes=computed(()=>props.entries.map(row=>row.code));
+const showAll=computed(()=>({en:'Show all elements',de:'Alle Elemente anzeigen',ru:'Показать все элементы'}[props.locale]));
+function exclusion(entry:ResultEntry){
+ const {code,elementKey}=entry;
+ if(excluded.value.has(connectionIdentity(elementKey)))return labels.value.excluded+' '+code;
+ const sequence=isJumpSequence(elementKey);
+ return {
+  en:'Exclude '+(sequence?'sequence ':'combination ')+code,
+  de:(sequence?'Sprungsequenz ':'Sprungkombination ')+code+' ausschließen',
+  ru:'Исключить '+(sequence?'комбинацию ':'каскад ')+code
+ }[props.locale];
+}
 const changes=computed(()=>[...(props.variable??[]),...(props.creditChanges??[])]);
 const creditLabel=computed(()=>({en:'Different credit',de:'Abweichender Basiswert',ru:'Разная базовая стоимость'}[props.locale]));
 const name=(index:number)=>props.assessment.elements[index]?.parts.map(part=>partLabel(props.locale,part)).join(' + ');
@@ -55,16 +61,17 @@ const counts=computed(()=>{
    </span>
   </template>
   <span v-else class="codes">{{summaryCodes.join(' · ')}}</span>
+  <span v-if="!comparison" class="show-all">{{showAll}}</span>
   <small class="counts">{{counts}}</small>
  </summary>
 <p v-if="comparison && overlap">{{keepLabel}} · {{overlap}}</p>
 <ol class="suggestion-elements">
  <li v-for="(_,index) in entries" :key="index" :class="{variable:variable?.includes(index)}">
   <div class="suggestion-element-heading"><span>{{name(index)}}</span><strong>{{number(assessment.elements[index]?.creditedHundredths)}}</strong></div>
-  <code>{{entries[index]!.code}}</code><small class="provenance">{{entries[index]!.requiredId?retained:added}}</small>
+  <code>{{entries[index]!.code}}</code><small v-if="entries[index]!.requiredId || added" class="provenance">{{entries[index]!.requiredId?retained:added}}</small>
   <template v-if="(assessment.elements[index]?.parts.length??0)>1">
    <small v-if="isJumpSequence(entries[index]!.elementKey)">{{labels.sequence}}</small>
-   <button data-testid="exclude-result" :aria-label="(excluded.has(connectionIdentity(entries[index]!.elementKey))?labels.excluded:labels.exclude)+' '+entries[index]!.code" :data-short="locale==='de'?'Ausschließen':locale==='ru'?'Исключить':'Exclude'" :data-icon="excluded.has(connectionIdentity(entries[index]!.elementKey))?'✓':'−'" :title="labels.exclude+' '+entries[index]!.code" :aria-disabled="excluded.has(connectionIdentity(entries[index]!.elementKey))" @click="!excluded.has(connectionIdentity(entries[index]!.elementKey))&&emit('exclude',entries[index]!.elementKey)"><span class="visually-hidden">{{excluded.has(connectionIdentity(entries[index]!.elementKey))?labels.excluded:labels.exclude}} {{entries[index]!.code}}</span></button>
+   <button data-testid="exclude-result" :aria-disabled="excluded.has(connectionIdentity(entries[index]!.elementKey))" @click="!excluded.has(connectionIdentity(entries[index]!.elementKey))&&emit('exclude',entries[index]!.elementKey)">{{exclusion(entries[index]!)}}</button>
   </template>
  </li>
 </ol>
@@ -98,9 +105,8 @@ p{color:var(--muted);font-size:.875rem}
 .suggestion-element-heading span{overflow-wrap:anywhere}
 .suggestion-elements code{font-size:.875rem}
 .suggestion-elements .provenance{margin:0;font-size:12px}
-.suggestion-elements .variable code{text-decoration:underline;text-underline-offset:3px}
 .suggestion-elements button{padding:0 10px;margin:0;min-height:36px;width:fit-content;font-size:13px;color:var(--muted);background:var(--surface)}
-.suggestion-elements button:after{content:attr(data-icon) ' ' attr(data-short)}
+.show-all{grid-column:1/-1;color:var(--accent);font-size:14px}
 .adopt,details>button{margin:3px 0 8px;min-height:44px;max-width:100%;font-size:14px}
 .adopt:not(:disabled){background:var(--accent);color:white;border-color:var(--accent)}
 @media(max-width:600px){

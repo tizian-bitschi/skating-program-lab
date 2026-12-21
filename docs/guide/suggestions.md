@@ -158,14 +158,15 @@ The app keeps your selection and moves the focus to **Filter by code**.
 ## Compare the alternatives
 
 Read the maximum BV above the list. All confirmed programs have this BV.
-Each row shows the program number, jump layout and codes of other elements that differ on this page.
-Expand the row to see the full program, jump count and number of connections.
+Each row shows the program number and all element codes in order.
+A repeated element has one code for each occurrence.
+Select **Show all elements** to see names, credited values, jump counts and connections.
+You can adopt a program with the details closed.
 The maximum applies to the full search. The difference is the maximum minus the BV of the named current program.
 For example, **+2.00 BV vs. Winter (8.30 BV)** gives a maximum of 10.30 BV.
 If the program is empty or its BV is unknown, the list and the comparison omit the difference.
-The expanded row shows the order, credited values and actions.
-An underline marks the codes that differ. **Retained** identifies a required occurrence.
-**Added** identifies a choice that the calculation made.
+**Retained** identifies a required occurrence.
+If your program has entries, **Added** identifies each element that the calculation added.
 For a sequence, check **Direct step into Axel assumed**.
 
 Use **Filter by code** to find a code or part of a code.
@@ -196,7 +197,7 @@ The calculation, proof and selection stay the same.
 
 [Code filter](images/overview.png) · [Suggestions](images/results.png) · [Phone selection](images/phone-results.png)
 
-1. Select the boxes beside at least two program numbers.
+1. Select the box beside a program number. **Compare (1)** shows the count. Select a second program to enable comparison.
 2. To select more programs, use **Next programs**, **Previous programs** or the **Page** field.
 3. With a filter or more than 20 results, select **×** beside a selected number to remove it.
 4. Select **Compare**. The number beside the two columns shows how many programs you selected.
@@ -208,7 +209,12 @@ The calculation, proof and selection stay the same.
 8. Select the back arrow (**Back to suggestions**). The app restores the page, the scroll position and keyboard focus on **Compare**.
 
 For example, select program 1 on page 1 and program 21 on page 2.
-Select **Compare (2)**. Expand the first program.
+To hide both programs in Adult Silver, enter `3A` in **Filter by code**.
+You can still select **Compare (2)**.
+To remove program 21 from the selection, select **21 ×** above the filter.
+Focus moves to **1 ×**. Select **Reset filters**.
+Program 1 stays selected. On page 2, the box for program 21 is clear.
+There is no fixed limit on the number of programs that you can select.
 On a phone, long names and codes can use more than one line.
 Read the credited BV on the right. For example, the Silver sequence `1Lz+1A+1A+SEQ` has a BV of 2.80.
 
@@ -263,9 +269,9 @@ The highest permitted spins with different abbreviations are `CCSp1` and `CLSp1`
 
 ## Exclude a connection and calculate again
 
-**Exclude connection** also removes all matching entries from **My program**, including required entries.
+An exclusion also removes all matching entries from **My program**, including required entries.
 
-1. Expand a program in the list or comparison. Select **Exclude connection** next to the exact code.
+1. Expand a program in the list or comparison. Select **Exclude combination** or **Exclude sequence** with the correct code.
 2. Check the removed occurrences.
    If you made a mistake, select **Undo exclusion**.
 3. If necessary, exclude more connections from the old results.
