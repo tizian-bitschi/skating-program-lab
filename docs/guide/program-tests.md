@@ -53,7 +53,8 @@ Each link names a test in the selected file. Titles with variables cover several
 | Expected result | Test |
 | --- | --- |
 | The service offers six categories and twenty spin forms. It rejects an unknown context. | [`six_profiles_and_twenty_forms_are_real_and_unknown_context_is_rejected`](../../service/tests/http.rs) |
-| Only the exact source edition supplies the original document link. The service gives separate Bronze references for jumps, spins and choreography. | [`original_source_urls_match_exact_document_editions`](../../service/tests/http.rs) |
+| The catalog and the registry have the same profiles. The service adds the extra references only to the response. | [`listed_profiles_match_the_registered_profiles`](../../service/tests/http.rs) |
+| Only the exact source edition supplies the original document link. The service gives separate Bronze references for jumps, spins, steps and choreography. | [`original_source_urls_match_exact_document_editions`](../../service/tests/http.rs) |
 | A registered profile changes the available elements in the browser. | [`an independently registered policy uses the unchanged browser and HTTP path`](../../web/tests/repertoire.spec.ts) |
 | The service distinguishes Off, Basic and an omitted maximum. The spin limit also applies to V variants. | [`off_basic_and_omitted_maxima_are_distinct_and_v_levels_share_the_form`](../../service/tests/http.rs) |
 | A category change preserves a previously selected element and reports personal conflicts. | [`category_switch_keeps_unavailable_content_and_personal_conflict`](../../service/tests/manual.rs) |

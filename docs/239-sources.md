@@ -28,3 +28,13 @@ The service now includes the spin and choreography references from the Adult pro
 The HTTP test passed. All nine browser tests passed with one worker.
 The Bronze cases checked each topic, page, edition and link in English, German and Russian.
 Compare the [previous list](https://github.com/user-attachments/assets/aabc0e31-d693-4d4a-a3f5-edd7547c778d) with the [updated list](guide/images/sources.png).
+
+## Step sequence and profile checks
+
+The [HTTP tests](../service/tests/http.rs) found two errors.
+The Bronze list had no reference for step sequences. The catalog profiles differed from the registered profiles.
+The English browser test also failed at the missing page 11 reference.
+
+The service now adds the spin, step and choreography references only to the HTTP response.
+All five HTTP tests and nine browser tests passed.
+The Bronze tests checked the restriction on `StSq` and the page 11 reference in all three languages.

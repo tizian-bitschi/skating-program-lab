@@ -18,7 +18,7 @@ test('original source edition link preserves exact reference',async({page})=>{
  await expect(adult).toContainText('16 July 2026');
  await expect(adult).toContainText('p. 11');
  await expect(adult).toContainText('Jumps and repetitions');
- await expect(adult).toContainText('p. 11 · Choreographic spins and sequences');
+ await expect(adult).toContainText('p. 11 · Step sequence · p. 11 · Choreographic spins and sequences');
  await expect(sources).not.toContainText(/deduction|GOE|duration|issue-39|isu-adult/i);
  const reference=page.locator('.sources li').filter({hasText:'ISU Communication 2786'});
  await expect(reference).toContainText('2 June 2026');
@@ -41,13 +41,14 @@ const originals=[
 const bronzeCases=[
  {
   locale:'en',
+  stepLimit:'Not allowed: StSq, ChSp1.',
   button:'Rules · Adult Bronze',
   title:'Application assumption',
   assumption:'Each listed jump has a positive rotation count.',
   limit:'p. 11 · Each listed jump can occur at most twice.',
   credit:'Rule 612, p. 71. Only the extra jump loses its value in skating order.',
   topics:{
-   announcement:'p. 11 · Jumps and repetitions · p. 11 · Spin types and levels · p. 4 Rule precedence · p. 11 · Choreographic spins and sequences',
+   announcement:'p. 11 · Jumps and repetitions · p. 11 · Spin types and levels · p. 4 Rule precedence · p. 11 · Step sequence · p. 11 · Choreographic spins and sequences',
    values:'pp. 2–9, 14 · Base values for jumps, spins and sequences',
    handbook:'pp. 14–25 · Spin and sequence recognition · p. 2 · Elements without value · pp. 6, 30–33 · Jump calls',
    questions:'p. 1 · Question 2, starred jumps',
@@ -56,13 +57,14 @@ const bronzeCases=[
  },
  {
   locale:'de',
+  stepLimit:'Nicht erlaubt: StSq, ChSp1.',
   button:'Regeln · Adult Bronze',
   title:'Annahme der Anwendung',
   assumption:'Jeder gelistete Sprung hat mehr als null Umdrehungen.',
   limit:'S. 11 · Jeder gelistete Sprung ist höchstens zweimal erlaubt.',
   credit:'Regel 612, S. 71. In Laufreihenfolge verliert nur der überzählige Sprung seinen Wert.',
   topics:{
-   announcement:'S. 11 · Sprünge und Wiederholungen · S. 11 · Pirouettenarten und Level · S. 4 Regelvorrang · S. 11 · Choreografische Pirouetten und Sequenzen',
+   announcement:'S. 11 · Sprünge und Wiederholungen · S. 11 · Pirouettenarten und Level · S. 4 Regelvorrang · S. 11 · Schrittfolge · S. 11 · Choreografische Pirouetten und Sequenzen',
    values:'S. 2–9, 14 · Basiswerte für Sprünge, Pirouetten und Folgen',
    handbook:'S. 14–25 · Anerkennung von Pirouetten und Folgen · S. 2 · Elemente ohne Wert · S. 6, 30–33 · Sprungentscheidungen',
    questions:'S. 1 · Frage 2, Sprünge mit Stern',
@@ -71,13 +73,14 @@ const bronzeCases=[
  },
  {
   locale:'ru',
+  stepLimit:'Запрещены StSq и ChSp1.',
   button:'Правила · Adult Бронза',
   title:'Допущение приложения',
   assumption:'Число оборотов каждого прыжка из списка больше нуля.',
   limit:'с. 11 · Каждый прыжок из списка разрешён не более двух раз.',
   credit:'Правило 612, с. 71. Только лишний прыжок в порядке исполнения теряет стоимость.',
   topics:{
-   announcement:'с. 11 · Прыжки и повторы · с. 11 · Виды и уровни вращений · с. 4 Приоритет правил · с. 11 · Хореографические вращения и последовательности',
+   announcement:'с. 11 · Прыжки и повторы · с. 11 · Виды и уровни вращений · с. 4 Приоритет правил · с. 11 · Дорожка шагов · с. 11 · Хореографические вращения и последовательности',
    values:'с. 2–9, 14 · Базовая стоимость прыжков, вращений и дорожек',
    handbook:'с. 14–25 · Зачёт вращений и дорожек · с. 2 · Элементы без стоимости · с. 6, 30–33 · Определение прыжков',
    questions:'с. 1 · Вопрос 2, прыжки со звёздочкой',
@@ -85,7 +88,7 @@ const bronzeCases=[
   }
  }
 ];
-for(const {locale,button,title,assumption,limit,credit,topics} of bronzeCases){
+for(const {locale,button,title,assumption,limit,credit,topics,stepLimit} of bronzeCases){
  test(`Bronze separates the application assumption, repetition limit and credit in ${locale}`,async({page},info)=>{
   await openPlanner(page);
   await page.getByLabel('Language').selectOption(locale);
@@ -94,6 +97,7 @@ for(const {locale,button,title,assumption,limit,credit,topics} of bronzeCases){
   const dialog=page.getByRole('dialog');
   const rules=dialog.getByRole('button',{name:button});
   await rules.tap();
+  await expect(dialog).toContainText(stepLimit);
   const sources=dialog.locator('.sources');
   const summary=sources.locator('summary');
   await summary.press('Enter');

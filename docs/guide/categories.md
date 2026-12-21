@@ -18,7 +18,8 @@ All six profiles use the Scale of Values in Communication 2786 of 2 June 2026.
    The [Silver example](images/silver-rules.png) shows the season, jump limits, spin requirements and sequences.
 3. Expand **Rules and scoring table** to see the sources for the category you selected.
    The [Bronze example](images/sources.png) shows the topic and page numbers for each published document.
-   Page 11 has separate references for jumps, spin types and levels, and choreographic spins and sequences.
+   Page 11 has separate references for jumps, spin types and levels, step sequences and choreography.
+   Bronze does not permit a step sequence (`StSq`).
    Page 4 gives the order of application of the rules.
    For Adult categories, see **Application assumption** below the documents.
    The application assumes that each listed jump has a positive rotation count.
