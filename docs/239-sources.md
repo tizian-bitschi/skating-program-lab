@@ -17,3 +17,14 @@ See the [Playwright tests](../web/tests/source-links.spec.ts) and the [source ed
 4. After correction of the test values, all nine tests passed.
    The [finding](guide/images/bronze-repetition.png) gives the Bronze limit and the credit rule separately.
    The three jumps give 0.40 + 0.40 + 0.00 = 0.80.
+
+## Review of page 11
+
+The [HTTP test](../service/tests/http.rs) `original_source_urls_match_exact_document_editions` failed when it checked the spin reference.
+The service supplied the jump reference, duration and deductions. The browser added spin information to the jump reference.
+The English Bronze test also failed when it checked each topic and page.
+
+The service now includes the spin and choreography references from the Adult program policy.
+The HTTP test passed. All nine browser tests passed with one worker.
+The Bronze cases checked each topic, page, edition and link in English, German and Russian.
+Compare the [previous list](https://github.com/user-attachments/assets/aabc0e31-d693-4d4a-a3f5-edd7547c778d) with the [updated list](guide/images/sources.png).
