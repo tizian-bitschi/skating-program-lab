@@ -65,7 +65,7 @@ for(const width of [1280,390,320]){
   await navigate(page,'suggestions');
   expect(creates).toBe(1);expect(deletes).toBe(beforeDeletes);
   await expect(page.getByTestId('open-comparison')).toBeDisabled();
-  await expect(page.getByRole('button',{name:'Deselect program 1'})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Deselect suggestion 1'})).toBeVisible();
   await expect(resultBrowser.getByRole('spinbutton',{name:'Page'})).toHaveValue('2');
   expect(readingY).toBeGreaterThan(0);
   await expect.poll(async()=>Math.abs(await page.evaluate(()=>scrollY)-readingY)).toBeLessThan(3);

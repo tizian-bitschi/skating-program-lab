@@ -333,7 +333,7 @@ button:active{background:#c9e8e2}
 #area-suggestions .result-pages{border-top:1px solid var(--line);margin-top:8px}
 #area-suggestions .search-results>li .suggestion-elements button{min-height:44px}
 #area-suggestions .search-hints{margin-top:12px}
-#area-suggestions .comparing .search-actions{display:none}
+#area-suggestions .search-actions [data-testid=search-settings]{display:inline-flex;align-items:center;gap:6px;min-height:44px}
 @media(min-width:900px){
  #area-suggestions .result-pages{max-width:380px;margin-left:auto}
  #area-suggestions .comparison-open .search-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));align-items:start;gap:18px}

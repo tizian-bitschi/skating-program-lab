@@ -82,9 +82,9 @@ test.describe('localized phone touch and keyboard adoption',()=>{
  test.use({hasTouch:true});
  for(const [width,height] of [[320,568],[390,844],[844,390],[1280,800]] as const)
  for(const [locale,adopt,undo,restored,assessed] of [
-  ['en','Adopt program 1','Undo adoption','Previous program restored.','Construction complies'],
-  ['de','Programm 1 übernehmen','Übernahme rückgängig machen','Vorheriges Programm wiederhergestellt.','Regelkonform'],
-  ['ru','Принять программу 1','Отменить принятие','Предыдущая программа восстановлена.','Построение соответствует']
+  ['en','Adopt suggestion 1','Undo adoption','Previous program restored.','Construction complies'],
+  ['de','Vorschlag 1 übernehmen','Übernahme rückgängig machen','Vorheriges Programm wiederhergestellt.','Regelkonform'],
+  ['ru','Принять вариант 1','Отменить принятие','Предыдущая программа восстановлена.','Построение соответствует']
  ]){
   test(`${locale} labels, touch targets and keyboard focus at ${width}px`,async({page},info)=>{
    test.setTimeout(60000);await page.setViewportSize({width,height});await silver(page);await page.getByLabel('Language').selectOption(locale!);
@@ -181,7 +181,7 @@ test.describe('Bronze summary adoption',()=>{
   await entryAction(page,'complete-program').click();
   await page.getByTestId('calculate').click();
   expect((await search).postDataJSON().requiredElements.map((e:{id:string})=>e.id)).toEqual(draft.slice(0,2).map(e=>e.id));
-  const adopt=page.getByRole('button',{name:'Adopt program 1',exact:true});
+  const adopt=page.getByRole('button',{name:'Adopt suggestion 1',exact:true});
   await expect(adopt).toBeVisible({timeout:30000});
   await adopt.tap();
   await expect(page.getByTestId('assessment')).toContainText('Construction complies');
@@ -258,9 +258,12 @@ for(const reorder of [false,true]){
   await page.getByTestId('undo-adoption').click();
   expect(await program(page)).toEqual(released);
   await navigate(page,'suggestions');
+  await page.getByTestId('search-settings').click();
   await page.getByRole('checkbox',{name:'Keep for suggestions · 1 · 1T'}).click();
+  await page.getByTestId('show-results').click();
   await expect(page.getByTestId('search-stale')).toBeVisible();
   await expect(page.getByTestId('adopt-result').first()).toBeDisabled();
+  await page.getByTestId('search-settings').click();
   await page.getByRole('checkbox',{name:'Keep for suggestions · 1 · 1T'}).click();
   expect(searches).toHaveLength(1);
   await page.reload();
@@ -376,6 +379,7 @@ test('retry a failed subset check with a completed search',async({page})=>{
  await navigate(page,'program');
  await page.route('**/api/v1/program-assessments',route=>route.abort(),{times:1});
  await navigate(page,'suggestions');
+ await page.getByTestId('search-settings').click();
  const retry=page.getByRole('button',{name:'Retry check'});
  await expect(retry).toBeVisible();
  await retry.click();
@@ -479,6 +483,7 @@ test('optional suggestions keep one checkbox after release and reload',async({pa
  await showResult(page);
  await page.getByTestId('adopt-result').first().click();
  await navigate(page,'suggestions');
+ await page.getByTestId('search-settings').click();
  const undo=page.getByRole('button',{name:/^Undo release/});
  const box=page.getByRole('checkbox',{name:/^Keep for suggestions · 1 ·/});
  await expect(box).not.toBeChecked();

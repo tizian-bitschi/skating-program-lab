@@ -52,9 +52,9 @@ test('Bronze shortlist shows the different whole jumps before adoption',async({p
  await cards.first().getByRole('checkbox').check();
  await expect(page.getByTestId('open-comparison')).toBeDisabled();
  await cards.last().getByRole('checkbox').check();
- await expect(page.getByRole('button',{name:'Deselect program 1',exact:true})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Deselect suggestion 1',exact:true})).toHaveCount(0);
  await page.getByTestId('result-filter').fill('1F');
- await page.getByRole('button',{name:'Deselect program 1',exact:true}).click();
+ await page.getByRole('button',{name:'Deselect suggestion 1',exact:true}).click();
  await page.getByTestId('result-filter').clear();
  await expect(cards.first().getByRole('checkbox')).not.toBeChecked();
  await expect(cards.last().getByRole('checkbox')).toBeChecked();
@@ -80,7 +80,7 @@ test('Bronze shortlist shows the different whole jumps before adoption',async({p
  await shared.locator('summary').click();
  for(const code of ['CCSp1','CLSp1','ChSq1'])await expect(shared.locator('p')).toContainText(code);
  const strip=page.getByTestId('program-comparison').getByTestId('result-details').locator('summary');
- await expect(strip.locator('strong')).toHaveText(['Program 1','Program 3']);
+ await expect(strip.locator('strong')).toHaveText(['Suggestion 1','Suggestion 3']);
  for(const summary of await strip.all())await expect(summary).toContainText(/1(F|Lo)/);
  await expect(strip.first()).not.toContainText('CCSp1');
  await expect(strip.first()).not.toContainText('ChSq1');
@@ -109,13 +109,13 @@ test('filter includes jump parts across pages and preserves program numbers and 
  await cards.first().getByRole('checkbox').check();
  await filter.fill(' 1lO ');
  await expect(cards).toHaveCount(1);
- await expect(cards.locator('summary strong')).toHaveText('Program 23');
+ await expect(cards.locator('summary strong')).toHaveText('Suggestion 23');
  await cards.getByRole('checkbox').check();
  await page.getByTestId('open-comparison').click();
- await expect(page.locator('[data-testid=program-comparison] summary strong')).toHaveText(['Program 1','Program 23']);
+ await expect(page.locator('[data-testid=program-comparison] summary strong')).toHaveText(['Suggestion 1','Suggestion 23']);
  await page.getByTestId('close-comparison').click();
  await expect(filter).toHaveValue(' 1lO ');
- await navigate(page,'suggestions');await calculate.click();
+ await page.getByTestId('search-settings').click();await calculate.click();
  await expect(filter).toHaveValue('');
  await expect(cards).toHaveCount(20);
 });
@@ -175,12 +175,12 @@ test.describe('Confirmed programs',()=>{
   const max=page.getByTestId('search-maximum');
   await expect(max).not.toContainText('+');
   for(const [locale,total,label] of [
-   ['de','Bestätigte Programme','Filter zurücksetzen'],
+   ['de','Bestätigte Vorschläge','Filter zurücksetzen'],
    ['ru','Подтверждённые программы','Сбросить фильтры'],
    ['en','Confirmed programs','Reset filters']
   ]){
    await page.getByLabel('Language').selectOption(locale);
-   for(const [width,height] of searchScreens){
+   for(const [width,height] of [[320,568],[844,390],...searchScreens] as const){
     await page.setViewportSize({width,height});
     await page.getByTestId('result-filter').fill('absent');
     const reset=page.getByRole('button',{name:label,exact:true});

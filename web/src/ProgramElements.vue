@@ -55,7 +55,7 @@ const counts=computed(()=>{
 <div class="program-choice">
 <details :data-testid="isCurrent?'comparison-reference':'result-details'">
  <summary>
-  <strong v-if="isCurrent" class="current-label">{{currentLabel}}</strong><strong v-else>{{labels.program}} {{position}}</strong> <span v-if="!isCurrent" class="kind">{{description}}</span>
+  <strong v-if="isCurrent" class="current-label">{{currentLabel}}</strong><strong v-else>{{appText[locale].suggestion}} {{position}}</strong> <span v-if="!isCurrent" class="kind">{{description}}</span>
   <template v-if="comparison">
    <span v-if="!variable?.length" class="codes">{{same}}</span>
    <span v-for="index in changes" :key="index" class="change">
