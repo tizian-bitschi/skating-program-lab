@@ -1,52 +1,6 @@
 import {openPlanner} from './picker';
 import {test, expect} from './search-fixture';
-import {openAbility, openPicker, navigate, setEnabled} from './picker';
-
-test('Silver solo preference yields a checked program when the maximum needs connections',async({page})=>{
- test.setTimeout(90000);
- await page.setViewportSize({width:390,height:844});
- await openPlanner(page);
- await page.getByLabel('Language').selectOption('de');
- await page.getByLabel('Kategorie').selectOption({label:'Adult Silber'});
- await openAbility(page,'SSp');
- await page.locator('.batch-actions').getByText('Alle aus').click();
- await expect(page.getByTestId('fader-ChSp')).not.toBeChecked();
- for(const spin of ['SSp','USp']){
-  const slider=page.getByTestId('fader-'+spin);
-  await slider.press('ArrowUp');
-  await slider.press('ArrowUp');
-  await expect(slider).toHaveAttribute('aria-valuetext',/1$/);
- }
- await setEnabled(page,'A',false);
- await page.getByTestId('ability-solo').check();
- await page.getByTestId('discover-programs').click();
- const alternative=page.getByTestId('solo-alternative');
- await expect(alternative.getByTestId('solo-use')).toBeVisible({timeout:30000});
- await expect(alternative).toContainText('Für diese Variante ist kein Höchstwert nachgewiesen.');
- await expect(alternative.getByTestId('search-maximum')).toHaveCount(0);
- await expect(page.getByText('Keine passende Kür.')).toBeVisible();
- const codes=await alternative.locator('code').allTextContents();
- expect(codes).toContain('ChSq1');
- expect(codes).toContain('SSp1');
- expect(codes).toContain('USp1');
- expect(codes.every(code=>!code.includes('+')&&!code.includes('1A')&&code!=='ChSp1')).toBe(true);
- await page.getByLabel('Language').selectOption('en');
- await alternative.getByTestId('solo-use').click();
- await expect(page.getByTestId('assessment')).toContainText('Construction complies');
- await page.setViewportSize({width:390,height:1080});
- await page.mouse.move(0,0);
- await page.screenshot({path:test.info().outputPath('solo-used.png')});
- await page.setViewportSize({width:390,height:844});
- await page.getByTestId('undo-adoption').click();
- await navigate(page,'suggestions');
- await page.getByLabel('Language').selectOption('de');
- await alternative.getByTestId('solo-save').click();
- await navigate(page,'library');
- await expect(page.getByTestId('library-program')).toContainText('Solosprünge');
- await page.getByTestId('library-open').click();
- await expect(page.getByTestId('assessment')).toContainText('Regelkonform');
- await expect(page.getByTestId('program-entry').locator('code')).toHaveText(codes);
-});
+import {navigate, openPicker} from './picker';
 
 test('the picker preserves list position and distinguishes spin levels in all languages',async({page})=>{
  await page.setViewportSize({width:375,height:810});

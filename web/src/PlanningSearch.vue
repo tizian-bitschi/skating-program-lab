@@ -3,7 +3,6 @@ import {computed,nextTick,onBeforeUnmount,onMounted,ref,watch} from 'vue';
 import {useRequiredCheck} from './required-check';
 import {conflictText} from './assessment-findings';
 import ActionIcon from './ActionIcon.vue';
-import SoloAlternative from './SoloAlternative.vue';
 import ResultList from './ResultList.vue';
 import ProgramElements, {type ResultEntry,type ResultAssessment} from './ProgramElements.vue';
 import {connectionText} from './connection-text';
@@ -45,12 +44,17 @@ function tokens(text:string){
  return text.toLowerCase().split(',').map(value=>value.trim()).filter(Boolean);
 }
 const query=computed(()=>tokens(codeFilter.value));
-const noConnections=ref(false),nearest=ref(false),avoid=ref(''),spin=ref('');
+const codeInput=ref<HTMLInputElement>();
+const noSequences=ref(false);
+watch(()=>props.context?.profile,()=>{noSequences.value=false;});
+const noCombinations=ref(false),nearest=ref(false),avoid=ref(''),spin=ref('');
 const spinCode=computed(()=>spin.value.trim().toLowerCase());
 const avoidCode=computed(()=>tokens(avoid.value));
-const filterKey=computed(()=>JSON.stringify([query.value,noConnections.value,avoidCode.value,spinCode.value,nearest.value]));
-const filtered=computed(()=>Boolean(query.value.length||noConnections.value||avoidCode.value.length||spinCode.value||nearest.value));
-function resetFilters(){codeFilter.value='';avoid.value='';spin.value='';nearest.value=false;noConnections.value=false;}
+const filterKey=computed(()=>JSON.stringify([query.value,noCombinations.value,noSequences.value,avoidCode.value,spinCode.value,nearest.value]));
+const activeFilters=computed(()=>[query.value.length,noCombinations.value,noSequences.value,
+ avoidCode.value.length,spinCode.value,nearest.value].filter(Boolean).length);
+const filtered=computed(()=>activeFilters.value>0);
+function resetFilters(){codeFilter.value='';avoid.value='';spin.value='';nearest.value=false;noCombinations.value=false;noSequences.value=false;}
 
 const summary=computed(()=>({
  en:{partial:'Programs confirmed so far',against:'vs.',matches:'Matches among received programs'},
@@ -58,9 +62,9 @@ const summary=computed(()=>({
  ru:{partial:'Подтверждено на данный момент',against:'по сравнению с',matches:'Совпадения среди полученных программ'}
 }[props.locale]));
 const view=computed(()=>({
- en:{filters:'Filters',solo:'No connections',spin:'Spin code',avoid:'Avoid jump',nearest:'Closest to my program',reset:'Reset filters',none:'No matching programs.',current:'My program',common:'Shared by all selected programs',retained:'Required',delta:'Change in BV',keep:'Same as my program',order:'Numbered in order of arrival. All have the same BV.'},
- de:{filters:'Filter',solo:'Nur Solosprünge',spin:'Pirouettencode',avoid:'Sprung vermeiden',nearest:'Meiner Kür am ähnlichsten',reset:'Filter zurücksetzen',none:'Keine passende Kür.',current:'Meine Kür',common:'In allen ausgewählten Küren',retained:'Festgelegt',delta:'BV-Differenz',keep:'Wie in meiner Kür',order:'Nummern zeigen die Reihenfolge des Eingangs. Alle bestätigten Küren haben denselben Basiswert.'},
- ru:{filters:'Фильтры',solo:'Только отдельные прыжки',spin:'Код вращения',avoid:'Исключить прыжок',nearest:'Ближе к моей программе',reset:'Сбросить фильтры',none:'Нет подходящих программ.',current:'Моя программа',common:'Во всех выбранных программах',retained:'Обязательные',delta:'Разница в стоимости',keep:'Как в моей программе',order:'Номера отражают порядок получения. Базовая стоимость одинакова.'}
+ en:{filters:'Filters',combinations:'No jump combinations',sequences:'No jump sequences',spin:'Spin code',avoid:'Avoid jump',nearest:'Closest to my program',reset:'Reset filters',none:'No matching programs.',current:'My program',common:'Shared by all selected programs',retained:'Required',delta:'Change in BV',keep:'Same as my program',order:'Numbered in order of arrival. All have the same BV.'},
+ de:{filters:'Filter',combinations:'Keine Sprungkombis',sequences:'Keine Sprungsequenzen',spin:'Pirouettencode',avoid:'Sprung vermeiden',nearest:'Meiner Kür am ähnlichsten',reset:'Filter zurücksetzen',none:'Keine passende Kür.',current:'Meine Kür',common:'In allen ausgewählten Küren',retained:'Festgelegt',delta:'BV-Differenz',keep:'Wie in meiner Kür',order:'Nummern zeigen die Reihenfolge des Eingangs. Alle bestätigten Küren haben denselben Basiswert.'},
+ ru:{filters:'Фильтры',combinations:'Без каскадов прыжков',sequences:'Без комбинаций прыжков',spin:'Код вращения',avoid:'Исключить прыжок',nearest:'Ближе к моей программе',reset:'Сбросить фильтры',none:'Нет подходящих программ.',current:'Моя программа',common:'Во всех выбранных программах',retained:'Обязательные',delta:'Разница в стоимости',keep:'Как в моей программе',order:'Номера отражают порядок получения. Базовая стоимость одинакова.'}
 }[props.locale]));
 
 // Count each matching whole element at most once, even for repeated entries.
@@ -77,7 +81,8 @@ const matches=computed(()=>{
  if(!filtered.value)return results.value;
  const subset=results.value.filter(result=>
   (!query.value.length||query.value.some(code=>result.entries.some(entry=>entry.code.toLowerCase().includes(code)))) &&
-  (!noConnections.value||result.assessment.elements.every(e=>e.parts.length<=1)) &&
+  !result.entries.some((entry,i)=>result.assessment.elements[i]!.parts.length>1 &&
+   (entry.elementKey.endsWith(':true')?noSequences.value:noCombinations.value)) &&
   (!spinCode.value||result.assessment.elements.some(e=>e.parts.some(part=>
    (part.family==='spin'||part.form==='ChSp') && part.code?.toLowerCase()===spinCode.value))) &&
   (!avoidCode.value.length||!result.assessment.elements.some(e=>e.parts.some(part=>
@@ -88,7 +93,7 @@ const matches=computed(()=>{
   .sort((a,b)=>a.distance-b.distance).map(pair=>pair.result);
 });
 const filterLabel=computed(()=>({
- en:'Filter by code',de:'Nach Code filtern',ru:'Фильтр по коду'
+ en:'Filter by code',de:'Code suchen',ru:'Фильтр по коду'
 }[props.locale]));
 const compared=computed(()=>results.value.filter(r=>selected.value.includes(r.id)));
 const comparisonOpen=ref(false),openButton=ref<HTMLButtonElement>(),backButton=ref<HTMLButtonElement>();
@@ -214,7 +219,7 @@ async function poll(own:number){if(!identity||own!==generation)return;stopPollin
  pendingControl.value=undefined;connection.value=false;problem.value='';update.value=next;cursor=next.cursor;const known=new Set(results.value.map(r=>r.id));for(const r of next.results)if(!known.has(r.id)){results.value.push(r);known.add(r.id);}busy.value=next.status==='running'||next.status==='paused';cancelRequested.value=next.controlRequested==='cancel';if(next.failure)problem.value=next.failure.code;
  if(busy.value||cursor<next.confirmedCount)timer=setTimeout(()=>poll(own),cursor<next.confirmedCount?0:1000);
  }catch(error){if(own===generation&&sequence===pollSequence)failed(error);}}
-async function submit(){if(!creation)return;const current=creation;busy.value=true;connection.value=false;problem.value='';try{const owner=await request<Identity>('/api/v1/searches','POST',current.body);if(current.generation!==generation){void release(owner);return;}if(creation!==current)return;identity=owner;creation=undefined;results.value=[];selected.value=[];const keepSolo=noConnections.value;resetFilters();noConnections.value=keepSolo;comparisonOpen.value=false;update.value=undefined;stale.value=false;cursor=0;void poll(generation);}catch(error){if(current.generation===generation){busy.value=false;failed(error);}}}
+async function submit(){if(!creation)return;const current=creation;busy.value=true;connection.value=false;problem.value='';try{const owner=await request<Identity>('/api/v1/searches','POST',current.body);if(current.generation!==generation){void release(owner);return;}if(creation!==current)return;identity=owner;creation=undefined;results.value=[];selected.value=[];resetFilters();comparisonOpen.value=false;update.value=undefined;stale.value=false;cursor=0;void poll(generation);}catch(error){if(current.generation===generation){busy.value=false;failed(error);}}}
 async function calculate(){
  const before=generation;
  if(!await ready()||before!==generation||!props.active||busy.value||conflicts.value.length)return;
@@ -240,18 +245,16 @@ const workspaceBoundary=computed(()=>({
  ru:'После перезагрузки повторите поиск.'
 }[props.locale]));
 const actionText=computed(()=>({
- de:{again:'Neu suchen',compare:'Zum Vergleich markieren',solo:'Nur Solosprünge',bv:'Höchster Basiswert'},
- en:{again:'Search again',compare:'Select to compare',solo:'Solo jumps only',bv:'Highest BV'},
- ru:{again:'Искать снова',compare:'Выберите для сравнения',solo:'Только отдельные прыжки',bv:'Максимум'}
+ de:{again:'Neu suchen',compare:'Zum Vergleich markieren',bv:'Höchster Basiswert'},
+ en:{again:'Search again',compare:'Select to compare',bv:'Highest BV'},
+ ru:{again:'Искать снова',compare:'Выберите для сравнения',bv:'Максимум'}
 }[props.locale]));
-const showSolo=computed(()=>noConnections.value&&!stale.value&&!comparisonOpen.value&&results.value.length>0&&
- !matches.value.length&&!query.value.length&&!spinCode.value&&!avoidCode.value.length);
 const hasResults=computed(()=>results.value.length>0);
 const comparedCount=computed(()=>compared.value.length);
-defineExpose({conflicts,invalidate,calculate,busy,paused,hasResults,comparedCount,noConnections,comparisonOpen,openComparison,closeComparison});
+defineExpose({conflicts,invalidate,calculate,busy,paused,hasResults,comparedCount,comparisonOpen,openComparison,closeComparison});
 </script>
 <template>
-<div class="planning-search" :class="{populated:hasResults,finished:update?.status==='completed',comparing:comparisonOpen,solo:showSolo}">
+<div class="planning-search" :class="{populated:hasResults,finished:update?.status==='completed',comparing:comparisonOpen}">
 
  <p v-if="checking" role="status">{{checkText.checking}}</p>
  <p v-else-if="checkFailed && !busy" role="alert">{{checkText.failed}} <button @click="check">{{checkText.retry}}</button></p>
@@ -269,11 +272,11 @@ defineExpose({conflicts,invalidate,calculate,busy,paused,hasResults,comparedCoun
   <p v-if="update?.controlRequested==='continue'||pendingControl?.action==='continue'">{{labels.continueRequested}}</p>
   <p v-if="(cancelRequested||pendingControl?.action==='cancel')&&busy">{{labels.requested}}</p>
   <p v-if="update?.maximumBaseHundredths!=null" data-testid="search-maximum">{{actionText.bv}}<span v-if="stale"> · {{connectionLabels.outdated}}</span>: <strong>{{number(update.maximumBaseHundredths)}}</strong>
-   <span v-if="difference && !comparisonOpen && !showSolo" class="gain">{{difference}} BV {{summary.against}} {{programName}} ({{number(currentBv)}} BV)</span></p>
+   <span v-if="difference && !comparisonOpen" class="gain">{{difference}} BV {{summary.against}} {{programName}} ({{number(currentBv)}} BV)</span></p>
   <p v-if="update?.maximumBaseHundredths!=null" class="confirmed">{{update.status==='completed'?labels.count:summary.partial}}: {{update.confirmedCount}}<span v-if="busy && !stale"> · {{labels.unknown}}</span></p>
-  <p v-if="results.length && !showSolo && !comparisonOpen">{{view.order}}</p>
+  <p v-if="results.length && !comparisonOpen">{{view.order}}</p>
  </div>
- <p v-if="!showSolo && busy && !stale && results.length && !connection && !problem" data-testid="available-now">{{availableNow}}</p>
+ <p v-if="busy && !stale && results.length && !connection && !problem" data-testid="available-now">{{availableNow}}</p>
  <p v-if="connection||problem" role="alert">{{errorMessage}} <button v-if="connection" @click="retry">{{labels.retry}}</button></p>
  <div v-if="needsReview">
   <ul v-if="diagnostics.length"><li v-for="row in diagnostics" :key="row">{{row}}</li></ul>
@@ -314,12 +317,13 @@ defineExpose({conflicts,invalidate,calculate,busy,paused,hasResults,comparedCoun
  </details>
  </section>
  <div v-if="!comparisonOpen && results.length" class="filters">
-  <label class="solo-filter"><input type="checkbox" v-model="noConnections" data-testid="filter-no-connections">{{actionText.solo}}</label>
   <label class="code-filter"><span class="visually-hidden">{{filterLabel}}</span>
-   <input type="search" data-testid="result-filter" v-model="codeFilter"  :placeholder="filterLabel">
+   <input type="search" ref="codeInput" data-testid="result-filter" v-model="codeFilter"  :placeholder="filterLabel">
   </label>
   <details data-testid="more-filters">
-   <summary>{{view.filters}}</summary>
+   <summary>{{view.filters}}<span v-if="filtered"> ({{activeFilters}})</span></summary>
+   <label><input type="checkbox" v-model="noCombinations">{{view.combinations}}</label>
+   <label v-if="!context?.profile.endsWith('-bronze')"><input type="checkbox" v-model="noSequences">{{view.sequences}}</label>
 
    <label class="code-filter">{{view.avoid}}
     <input type="search" data-testid="filter-avoid" v-model="avoid" placeholder="Lz, 1A">
@@ -329,15 +333,10 @@ defineExpose({conflicts,invalidate,calculate,busy,paused,hasResults,comparedCoun
    </label>
    <label><input type="checkbox" v-model="nearest" data-testid="filter-nearest" :disabled="!entries.length">{{view.nearest}}</label>
   </details>
-  <template v-if="filtered">
    <output>{{summary.matches}}: {{matches.length}} / {{results.length}} <span v-if="!matches.length" class="empty-filter">{{view.none}}</span></output>
-   <button data-testid="filter-reset" @click="resetFilters" class="labelled"><ActionIcon name="resetFilters"/>{{view.reset}}</button>
-  </template>
+   <button v-if="filtered" data-testid="filter-reset" @click="resetFilters(); codeInput?.focus()" class="labelled"><ActionIcon name="resetFilters"/>{{view.reset}}</button>
  </div>
- <SoloAlternative v-if="showSolo && context && repertoire" :source="results[0]!" :repertoire="repertoire"
-  :locale="locale" :limits="limits" :context="context" :exclusions="excludedConnections" :mixed="allowMixedDirections"
-  @use="emit('adopt',$event,0)" @save="emit('variant',$event,0)" />
- <div class="compare-bar" v-if="!comparisonOpen && results.length>1 && (matches.length||compared.length>1) && !showSolo">
+ <div class="compare-bar" v-if="!comparisonOpen && results.length>1 && (matches.length||compared.length>1)">
  <span v-if="!compared.length">{{actionText.compare}}</span>
  <p v-if="compared.length===1" class="next-choice">{{nextChoice}}</p>
  <button v-if="compared.length>1" v-show="!comparisonOpen" ref="openButton" :class="{primary:!stale}" data-testid="open-comparison" @click="openComparison();emit('comparison',true)"><ActionIcon name="compare"/> {{labels.compare}} ({{compared.length}})</button>

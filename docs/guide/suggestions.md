@@ -139,27 +139,21 @@ Wait for confirmation. A request message means that the service has yet to confi
 The calculation has no fixed end time or limit on the total number of programs.
 The browser keeps all received programs in memory. If the list grows too large, pause or cancel collection.
 
-## Plan with solo jumps
+## Filter by connection type
 
-1. In **Ability**, set the jump and spin limits. For example, select Adult Silver and disable the Axel.
-2. Select **Solo jumps only**. You can also use this control in the results.
-3. Select **Find a program with solo jumps**.
-4. Check the program and the credited value before you save or use it.
+1. After the calculation gives results, open [**Filters**](images/filters.png).
+2. Select **No jump combinations** to remove programs with a combination from the list.
+3. To hide programs with a sequence, select **No jump sequences**. Adult Bronze does not permit sequences and omits this control.
 
-The calculation first finds the maximum with the current limits.
-The list shows results at this maximum that have no jump combination or jump sequence.
-If none are available, the app can show a separate [checked alternative](images/solo.png).
-It keeps one listed jump from each optional connection of the first confirmed program.
-It tries the parts with higher table values first. It keeps all other entries.
-The service must confirm the complete program and find no personal conflict.
-This alternative has its own BV. It can have a lower value. It has no proof of a maximum.
+Each filter operates independently. With both filters active, the list permits only solo jumps as jump elements.
+Spins and choreography stay in the programs. The number beside **Filters** shows how many controls are active.
 
-If a required connection prevents this change, clear **Keep for suggestions** on that row.
-Clear other code filters to see the alternative. If this procedure fails, other programs can still exist.
-The solo preference stays active for a new calculation in the same open program.
-A program switch or a reload resets the preference. The saved copy keeps its actual elements.
-
-[Silver settings](images/solo-config.png) · [Program after use](images/solo-used.png)
+For example, disable only Lutz in Adult Bronze. Start with an empty program and the default rotation preference.
+The eight programs at 10.70 BV each have a combination.
+Select **No jump combinations**. The [empty list](images/empty-filter.png) shows **0 / 8**.
+The app keeps the maximum. It does not calculate a different program.
+Select **Reset filters** to see the eight programs again in the original order.
+The app keeps your selection and moves the focus to **Filter by code**.
 
 ## Compare the alternatives
 
@@ -181,7 +175,7 @@ The filter checks all received programs. It keeps program numbers and the select
 Clear the field to see all programs. A new accepted calculation clears the code filter.
 
 Expand [**Filters**](images/filters.png) for more criteria.
-Use **Solo jumps only** beside the code filter for [a plan without connections](#plan-with-solo-jumps).
+To hide combinations or sequences, [filter by connection type](#filter-by-connection-type).
 Under **Avoid jump**, enter a jump type or code. For example, `Lz, 1A` excludes all Lutz jumps and the single Axel.
 Use **Spin code** for an exact code, for example `CCSp1`.
 **Closest to my program** sorts the results by the number of additions and removals.
@@ -284,8 +278,8 @@ Language changes, changes to interchangeable entries and changes to the order le
 
 ## Use a program and undo the change
 
-To keep a proposal without changing the open program, expand it and select **Make a copy** with the suggestion number or the name of the solo program.
-The saved name includes the suggestion number or the solo jump label. Open [**Library**](program-library.md#make-a-copy) to see the copy.
+To keep a proposal without changing the open program, expand it and select **Make a copy** with the suggestion number.
+The saved name includes the suggestion number. Open [**Library**](program-library.md#make-a-copy) to see the copy.
 
 Expand **Adoption and exclusions** for the effects of these actions.
 To see the codes of interchangeable entries, expand a program and read **Replaces**.

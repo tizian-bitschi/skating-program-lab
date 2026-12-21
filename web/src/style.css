@@ -259,7 +259,6 @@ button:active{background:#c9e8e2}
 #area-ability .group-selector button[aria-pressed=true]{color:white;background:var(--accent)}
 #area-ability .rotation-options summary{font-size:.875rem}
 #area-ability .ability-submit{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;z-index:2}
-.solo-opt{display:flex;align-items:center;min-height:44px;gap:6px;font-weight:600}
 .ability-feedback,.exclusion-feedback{position:static;background:#fff3dc;border:0;border-inline-start:3px solid #c17a21;padding:12px}
 .ability-feedback.quiet{display:flex;justify-content:space-between;align-items:center;gap:10px;background:transparent;padding:0;border:0;font-size:14px;color:var(--muted)}
 .ability-feedback.quiet button{background:none;border:none;font-size:14px}
@@ -351,11 +350,9 @@ button:active{background:#c9e8e2}
 #area-suggestions .populated.finished .search-actions{float:right;margin:4px 12px 4px 0}
 #area-suggestions .populated.finished .search-actions button{background:transparent;color:var(--accent);border:0;font-size:14px;text-decoration:underline;text-underline-offset:4px}
 #area-suggestions .filters{gap:4px 12px;align-items:center;clear:both}
-#area-suggestions .filters>.code-filter{flex:1;min-width:105px;margin:0}
-#area-suggestions .filters .code-filter input{width:100%;font-size:15px;min-width:0}
-#area-suggestions .filters>.solo-filter{background:#edf4f6;padding:4px 10px 4px 5px;border-radius:8px;font-size:14px;gap:5px}
-#area-suggestions .filters>.solo-filter:has(input:checked){background:var(--ice)}
-#area-suggestions .filters details[open]{background:#f4f8fa;padding:0 14px;border-radius:8px}
+#area-suggestions .filters>.code-filter{flex:1 1 11rem;min-width:0;margin:0}
+#area-suggestions .filters .code-filter input{width:100%;font-size:16px;min-width:0}
+#area-suggestions .filters details[open]{background:#e2f5ef;padding:0 14px;min-width:0}
 #area-suggestions .selection{max-height:108px;overflow:auto}
 #area-suggestions .compare-bar{position:sticky;top:0;display:flex;align-items:center;min-height:44px;background:white;color:var(--muted);font-size:14px;z-index:3;gap:6px;flex-wrap:wrap;padding:4px 0}
 #area-suggestions .compare-bar:has([data-testid=open-comparison]){padding:8px 0}
@@ -386,27 +383,13 @@ button:active{background:#c9e8e2}
  #area-suggestions .populated.finished:not(.comparing) .search-status{margin-right:0}
  #area-suggestions [data-testid=search-maximum] strong{font-size:1.32rem}
  #area-suggestions .filters{gap:6px}
- #area-suggestions .filters>.solo-filter{flex:1 0 auto}
- #area-suggestions .filters>.code-filter{min-width:115px}
- #area-suggestions .filters summary{font-size:14px}
- #area-suggestions .filters>.code-filter input{font-size:14px;padding:6px}
 }
 @media(max-width:480px){
- #area-suggestions .filters>.solo-filter{flex-basis:100%}
  #area-suggestions .search-status{font-size:13px}
  #area-suggestions .search-results>li:has(details[open]) .suggestion-elements button{grid-column:1/-1}
 }
 
 /* Keep the active task above the first fold even when the keyboard opens. */
-#area-suggestions .solo .filters>.code-filter,#area-suggestions .solo .filters details{display:none}
-#area-suggestions .solo .filters{margin-bottom:10px}
-#area-suggestions .solo-plan li{border-bottom:1px solid #c7e2d9}
-#area-suggestions .solo-plan code{display:inline-block;min-width:5rem}
-#area-suggestions .solo-plan h3{margin-top:0}
-#area-suggestions .solo-plan p{margin:4px 0;font-size:14px}
-#area-suggestions .solo-plan ol{margin:8px 0 12px;padding-left:22px}
-#area-suggestions .solo-plan li:last-child{border:0}
-#area-suggestions .solo-plan button{font-size:14px}
 #area-suggestions .search-results>li details summary:focus-visible{outline-offset:0}
 #area-suggestions .populated .compare-bar{background:var(--surface);font-size:14px}
 #area-suggestions .populated .compare-bar:has(button){box-shadow:0 6px 12px -10px #0f304c88}
@@ -438,11 +421,7 @@ button:active{background:#c9e8e2}
 @media(max-width:600px){
  .panel-navigation button{font-size:12px}
  #area-suggestions .search-results .suggestion-elements li{padding:5px 0}
- #area-suggestions .filters>.solo-filter{flex-basis:auto;font-size:13px}
- #area-suggestions .filters>.code-filter{flex-basis:85px}
- #area-suggestions .filters>.code-filter input{font-size:13px;padding:4px 6px}
  #area-suggestions .filters .code-filter{margin:0}
- #area-suggestions .filters summary{font-size:13px}
  #area-suggestions .search-results>li details[open] .suggestion-elements li{display:grid;grid-template-columns:1fr auto;gap:2px 6px}
  #area-suggestions .search-results>li details[open] .suggestion-elements button{font-size:12px;min-height:44px}
  .plan-start{margin-top:12px!important}
@@ -455,7 +434,6 @@ button:active{background:#c9e8e2}
  .plan-start>div,.plan-start>div:first-child{padding:10px}
  .plan-start>div p{line-height:1.35;margin:4px 0 8px}
  .plan-start .text-action{margin-bottom:0}
- #area-suggestions .filters>.solo-filter{flex-basis:100%}
  #area-suggestions .result-pages{grid-template-columns:44px 48px 1fr 44px;gap:3px}
  #area-suggestions .result-pages>span{white-space:normal}
  .work-actions button[data-testid=save-version]{font-size:13px;padding-inline:4px}
