@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LibraryCopyButton from './LibraryCopyButton.vue';
 import LibraryAssessment from './LibraryAssessment.vue';
 import {useLibraryChecks,type LibraryCheck} from './library-assessments';
 import ActionIcon from './ActionIcon.vue';
@@ -320,8 +321,8 @@ defineExpose({restoreVersions,activeId,activeName,isDirty,saveCurrent,newProgram
       <button class="danger" data-testid="library-confirm" @click="remove(p)">{{labels.yes}}</button>
      </div>
      <div v-else class="row">
-       <button v-if="p.id===activeId" data-testid="library-variant" @click="copyProgram()"><ActionIcon name="copy"/><span class="copy-source">{{appText[locale].copy}} · {{draftSource}}</span></button>
-       <button v-else data-testid="library-duplicate" @click="copyProgram(p)"><ActionIcon name="copy"/><span class="copy-source">{{appText[locale].copy}} · {{p.name}}</span></button>
+      <LibraryCopyButton v-if="p.id===activeId" data-testid="library-variant" @click="copyProgram()" :locale="locale" :source="draftSource"/>
+      <LibraryCopyButton v-else data-testid="library-duplicate" @click="copyProgram(p)" :locale="locale" :source="p.name"/>
       <button class="danger" data-testid="library-delete" @click="confirmRemoval(p.id,$event)">{{labels.delete}}</button>
      </div>
     </details>
@@ -344,7 +345,7 @@ defineExpose({restoreVersions,activeId,activeName,isDirty,saveCurrent,newProgram
      <summary :aria-label="labels.options+' · '+draftSource">{{labels.options}}</summary>
      <div class="row">
       <button :disabled="!writable" @click="requestRename()">{{labels.rename}}</button>
-      <button :disabled="!writable" data-testid="library-variant" @click="copyProgram()"><ActionIcon name="copy"/><span class="copy-source">{{appText[locale].copy}} · {{draftSource}}</span></button>
+      <LibraryCopyButton :disabled="!writable" data-testid="library-variant" @click="copyProgram()" :locale="locale" :source="draftSource"/>
      </div>
     </details>
    </article>

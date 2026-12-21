@@ -77,7 +77,8 @@ test('a saved suggestion leaves the current draft unchanged and training exports
  await expect(page.getByTestId('library-program')).not.toContainText('Personal conflicts');
  await expect(page.getByTestId('library-draft')).toContainText('1Lz · SSp1');
  await expect(page.getByText('Credited BV: 2.20',{exact:true})).toBeVisible();
- await page.screenshot({path:info.outputPath('variant.png'),fullPage:true});
+ await page.mouse.move(0,0);
+ await page.screenshot({animations:'disabled',path:info.outputPath('variant.png'),fullPage:true});
  await navigate(page,'training');
  await expect(page.locator('.sheet code')).toHaveText(['1Lz','SSp1']);
  await expect(page.locator('.sheet .total')).toContainText('2.20');
