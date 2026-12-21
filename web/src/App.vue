@@ -550,7 +550,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
 <template>
  <div class="app-frame" :data-panel="activePanel">
  <header v-if="visible" class="navbar">
-  <button class="home" data-testid="home" :aria-label="ui.home" @click="$emit('home')"><ActionIcon v-if="activePanel==='program'" name="previous"/><span v-else aria-hidden="true">←</span> <span>{{activePanel==='program'?ui.planner:narrow?ui.shortHome:ui.home}}</span></button>
+  <button class="home" data-testid="home" :aria-label="activePanel==='program'?ui.planner+' · '+ui.home:ui.home" @click="$emit('home')"><ActionIcon v-if="activePanel==='program'" name="previous"/><span v-else aria-hidden="true">←</span> <span>{{activePanel==='program'?ui.planner:narrow?ui.shortHome:ui.home}}</span></button>
   <label v-if="activePanel!=='training'"><span>{{t('category')}} · 2026/27</span>
    <button ref="categoryControl" data-testid="category" aria-haspopup="dialog" :aria-label="t('category')" :aria-description="profile && profileName(profile)" :value="selected" :disabled="loadingWorkspace" @click="openCategories">{{profile?profileName(profile):t('category')}} <ActionIcon v-if="activePanel==='program'" name="next"/><template v-else>▾</template></button>
   </label>
@@ -566,7 +566,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
  </nav>
  <main>
  <div class="workbar" v-if="activePanel==='program' || activePanel==='ability'">
-  <h1 v-if="activePanel==='program'" id="program" class="work-title" tabindex="-1">{{programName}}</h1>
+  <h1 v-if="activePanel==='program'" id="program" class="work-title" :class="{'long-title':programName.length>16}" tabindex="-1">{{programName}}</h1>
   <div class="work-actions">
    <button v-if="activePanel==='ability' && abilityUndo" data-testid="undo-ability" @click="undoAbility">{{abilityLabels.undo}}</button>
    <span class="history-trigger" v-show="activePanel!=='ability'||!abilityUndo">

@@ -24,7 +24,16 @@ test('continuous editor keeps the title and returns focus after Back and Rename'
  await dialog.getByLabel('Program name').fill('Winter');
  await dialog.getByRole('button',{name:'Cancel'}).click();
  await expect(menu).toBeFocused();
- await expect(page.getByRole('heading',{level:1})).toHaveText('New program');
+ const title=page.getByRole('heading',{level:1});
+ await expect(title).toHaveText('New program');
+ await page.setViewportSize({width:320,height:568});
+ await expect(page.getByTestId('home')).toHaveAccessibleName('Program planner · Start page');
+ await checkText(title);
+ await renameProgram(page,'Winter'.repeat(16));
+ await checkText(title);
+ await addElements(page,Array(8).fill('1T'));
+ await page.getByTestId('program-entry').last().scrollIntoViewIfNeeded();
+ await expect(page.getByTestId('undo')).toBeInViewport({ratio:1});
 });
 
 test('Bronze 2026/27 checks the selected spin level only',async({page},info)=>{
