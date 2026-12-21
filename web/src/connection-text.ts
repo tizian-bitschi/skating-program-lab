@@ -1,6 +1,7 @@
 // The service key envelope is context + whole code + direct-step assumption.
 // Compare the opaque whole suffix across categories; never parse its jump grammar.
 export const connectionIdentity=(key:string)=>key.split(':').slice(3).join(':');
+export const isJumpSequence=(key:string)=>key.endsWith(':true');
 export const connectionCode=(key:string)=>key.split(':').at(-2)??key;
 export const connectionText={
  en:{exclude:'Exclude connection',excluded:'Excluded',scope:'Only this whole connection is excluded. Its solo jumps and longer connections remain available.',sequence:'Direct step into Axel assumed',update:'Update suggestions',outdated:'Outdated',undo:'Undo exclusion',removed:'Removed occurrences',undone:'Exclusion undone; removed occurrences restored.',program:'Program',value:'Credited BV'},

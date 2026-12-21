@@ -74,7 +74,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Saved programs, favorites, trash and library recovery | [Save programs](program-library.md) | [Program library and history](program-tests.md#program-library-and-history) |
 | Undo and redo, keyboard shortcuts, print view and text export | [Undo and training](program-library.md#undo-and-redo) | [Program library and history](program-tests.md#program-library-and-history) |
 | Catalog modes, pasted connections, row replacement, level and drag controls | [Edit a program](program.md#edit-the-plan) | [Program library and history](program-tests.md#program-library-and-history) |
-| Jump and spin filters, distance from the current plan, BV difference and saved proposals | [Compare programs](suggestions.md#compare-the-alternatives) | [Result controls](suggestion-tests.md#result-controls) |
+| Jump and spin filters, similarity after a category change, BV difference and saved proposals | [Compare programs](suggestions.md#compare-the-alternatives) | [Result controls](suggestion-tests.md#result-controls) |
 | Independent combination and sequence filters, count and reset | [Connection filters](suggestions.md#filter-by-connection-type) | [Result controls](suggestion-tests.md#result-controls) |
 | Level names, catalog position, language changes, current library data and live checks on the training sheet | [Edit a program](program.md#edit-the-plan) and [Library](program-library.md) | [First use](program-tests.md#first-use) |
 
@@ -149,11 +149,11 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Bronze comparison](images/bronze-comparison.png) | Check the six common elements and the two jumps at 0.40 BV each. |
 | [Phone comparison](images/phone-compare.png) | Read the differences. Select the back arrow to return to the suggestions. |
 | [Long sequence](images/phone-sequence.png) | Check the complete code and credited BV on a narrow screen. |
-| [Full program](images/detail.png) | Element values, origins and actions. |
+| [Full program](images/detail.png) | The first match for 1F+1Lo shows element values, origins and actions. |
 | [Saved suggestion](images/variant.png) | The draft has 2.20 BV. The saved suggestion has 10.20 BV. |
 | [Adoption](images/adoption.png) | The app checks Winter after adoption. Check the local save and the undo button. |
 | [Adopted program on a phone](images/phone-adoption.png) | Check the credited BV and the two required elements, 1Lz and SSp1. |
-| [Outdated results](images/stale.png) | A single warning applies to all results. The adoption buttons are disabled. |
+| [Outdated results](images/stale.png) | After you disable the toe loop, one warning applies to all results. The adoption buttons are disabled. |
 | [Paused collection](images/pause-desktop.png) | Check the partial count and select **Continue collection**. |
 | [Phone navigation](images/paused.png) | A pause stays visible in another area. |
 | [Training](images/training.png) | Program order, print and text export. |

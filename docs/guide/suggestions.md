@@ -179,7 +179,10 @@ To hide combinations or sequences, [filter by connection type](#filter-by-connec
 Under **Avoid jump**, enter a jump type or code. For example, `Lz, 1A` excludes all Lutz jumps and the single Axel.
 Use **Spin code** for an exact code, for example `CCSp1`.
 **Closest to my program** sorts the results by the number of additions and removals.
-This count includes duplicates and ignores order. It does not measure difficulty.
+This count includes duplicates and ignores the order of whole elements.
+After a category change, the same element still counts as a match.
+For a connection, the jump order and the direct step assumption must also agree.
+The count does not measure difficulty.
 These filters apply to received programs. They do not change the maximum.
 **Matches among received programs** gives the number of matches and the number of programs in the browser.
 For example, **1 / 3** means that one of three programs meets the filter conditions.
