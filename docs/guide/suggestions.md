@@ -25,7 +25,9 @@ Exclude `1Lz+1Lo`. The two solo jumps stay available.
 Add `1F+1Lo` to **My program**. Keep the connection for suggestions.
 Check the [settings and required connection](images/restrictions.png).
 A lower limit keeps the whole connection in your program.
-If a required entry has a personal conflict, change the limit or clear **Keep for suggestions** for that entry.
+If a required entry exceeds a limit, the [warning](images/required-loop.png) shows its position, code and reason.
+The calculation stays disabled until you correct the limit or clear **Keep for suggestions** for that entry.
+The same procedure applies to a conflict with the rotation preference.
 Changes do not start a calculation.
 
 ## Start a calculation

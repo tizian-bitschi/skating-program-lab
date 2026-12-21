@@ -135,6 +135,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Solo settings](images/solo-config.png) | Allow only solo jumps in the results. |
 | [Checked alternative](images/solo.png) | The checked layout can have a lower BV. |
 | [Solo program](images/solo-used.png) | Check the Silver program after adoption. Each jump is a solo jump. |
+| [Required Loop](images/required-loop.png) | Only the first of two identical connections blocks the calculation. |
 | [Repeated jump](images/search-conflict.png) | Three required toe loops in Adult Bronze. |
 | [Search diagnostics](images/search-diagnostics.png) | Rule IDs and positions for three required spins. |
 | [Required entries on a phone](images/requirements.png) | Only the first two toe loops are required. |
