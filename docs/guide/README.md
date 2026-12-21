@@ -33,14 +33,13 @@ An empty program shows **No elements yet**.
 
 - To enter a plan in skating order, select **Add an element**.
 - To set your limits, open **Ability**. On a phone, select **More** first.
-- To open **Suggestions** from an empty program, select **Find suggestions**.
-  If the program has entries, **Find suggestions** starts the search.
+- Select **Find suggestions** to check the search settings for an empty program or a program with entries.
 
 On a short screen, scroll down to show **Find suggestions** above the navigation buttons.
 
 The default settings permit all elements in the category and one rotation direction in each connection.
 The [list in Ability](program.md#adjust-ability) shows the forms that the category permits.
-In **Suggestions**, select **Find highest base value** or **Update suggestions**.
+In **Suggestions**, select **Calculate suggestions**.
 See the [desktop](images/start.png), [phone](images/mobile.png) and [320 px phone](images/planner-320.png) examples.
 
 | Goal | Start here |

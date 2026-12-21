@@ -60,6 +60,7 @@ for(const width of [1280,390,320]){
   await page.screenshot({path:info.outputPath('required.png'),fullPage:true});
   await entryAction(page,'complete-program').scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('required-viewport.png')});
   await entryAction(page,'complete-program').click();
+  await page.getByTestId('calculate').click();
   await expect(page.getByTestId('search-stale')).toHaveCount(0,{timeout:30000});
   await expect(page.locator('.planning-search>.result-browser summary').first()).toBeVisible({timeout:30000});
   expect(bodies[1]!.requiredElements).toEqual(ids.map(id=>({id,elementKey:expect.stringContaining(':1Lo:')})));

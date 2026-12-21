@@ -40,7 +40,8 @@ for(const width of [1280,390,320])for(const path of ['discovery','required'] as 
  if(path==='required'){await entryAction(page,'specify-elements').click();await add(page,'ChSq1');}
  const required=await program(page);
  if(path==='required')await entryAction(page,'complete-program').click();
- else {await navigate(page,'suggestions');await page.getByTestId('calculate').click();}
+ else await navigate(page,'suggestions');
+ await page.getByTestId('calculate').click();
  await expect(page.locator('.planning-search')).toContainText('All highest-value variants found.',{timeout:45000});
  console.log(`${path}/${width}: ${await page.getByTestId('search-maximum').textContent()}; ${await page.locator('.planning-search [role=status]').first().textContent()}`);
  expect(inputs[0]!.requiredElements.map(e=>e.id)).toEqual(required.map(e=>e.id));

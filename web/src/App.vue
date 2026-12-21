@@ -18,7 +18,7 @@ import RestrictionList from './RestrictionList.vue';
 import SearchRequirements from './SearchRequirements.vue';
 import PlanningSearch from './PlanningSearch.vue';
 import { type ProgramEntry,type Form,type Profile,type Repertoire,type Limit,emptyLimits,fetchJson,assessProgram } from './api';
-import { type Locale,type TextKey,formName,text,keepForSuggestions } from './i18n';
+import { type Locale,type TextKey,formName,text } from './i18n';
 import {parseWorkspace,serializeWorkspace,workspaceKey,workspaceText,type Workspace} from './workspace';
 const editor=ref<InstanceType<typeof ManualEditor>>(),entries=ref<ProgramEntry[]>([]),complete=ref(false),excludedConnections=ref<string[]>([]),allowMixedDirections=ref(false);
 const exclusionLabels=computed(()=>connectionText[locale.value]);
@@ -29,13 +29,6 @@ const exclusionFeedback=computed(()=>{
 });
 const exclusionUndo=ref<string>();
 function replaceProgram(next:ProgramEntry[]){entries.value=next;editor.value?.editEntries(next);}
-const releasedIds=ref(new Set<string>());
-watch(entries,(next,previous)=>{
- for(const entry of next){
-  if(entry.retained)releasedIds.value.delete(entry.id);
-  else if(previous.some(old=>old.id===entry.id && old.retained))releasedIds.value.add(entry.id);
- }
-});
 function setRequired(id:string,required:boolean){
  replaceProgram(entries.value.map(entry=>entry.id===id?{...entry,retained:required}:entry));
 }
@@ -77,21 +70,21 @@ const panelCopy={
  en:{
   more:'More options',mixed:'Allow mixed rotation directions within a connection',navigation:'Planning areas',
   ability:'Ability',program:'My program',suggestions:'Suggestions',exclusions:'Exclusions',
-  calculate:'Find highest base value',paused:'Paused',
+  paused:'Paused',
   required:'Which elements stay?',help:'New entries are marked. Clear a mark to allow replacement in suggestions.',
   same:'Same direction',both:'Mixed directions allowed'
  },
  de:{
   more:'Weitere Optionen',mixed:'Gemischte Drehrichtungen erlauben',navigation:'Planungsbereiche',
   ability:'Können',program:'Meine Kür',suggestions:'Vorschläge',exclusions:'Ausschlüsse',
-  calculate:'Höchsten Basiswert suchen',paused:'Pausiert',
+  paused:'Pausiert',
   required:'Welche Elemente bleiben?',help:'Neue Einträge sind markiert. Entferne den Haken, damit Vorschläge den Eintrag ersetzen dürfen.',
   same:'Gleiche Drehrichtung',both:'Gemischte Drehrichtungen erlaubt'
  },
  ru:{
   more:'Дополнительные настройки',mixed:'Разрешить разные направления вращения в каскадах и комбинациях',navigation:'Разделы планирования',
   ability:'Навыки',program:'Моя программа',suggestions:'Варианты',exclusions:'Исключения',
-  calculate:'Найти максимальную базовую стоимость',paused:'Пауза',
+  paused:'Пауза',
   required:'Какие элементы останутся?',help:'Новые элементы отмечены. Снимите отметку, чтобы разрешить замену в вариантах.',
   same:'Одно направление',both:'Разные направления разрешены'
  }
@@ -217,6 +210,7 @@ async function restorePanel(event:PopStateEvent){
  if(!panel)return;
  const list=search.value;
  if(panel!==activePanel.value)await showPanel(panel,'history');
+ if(panel==='program'&&event.state?.fromProgramAction)findButton.value?.focus({preventScroll:true});
  if(panel==='suggestions'&&list){
   if(settingCaller){
    const {button,group}=settingCaller;
@@ -261,11 +255,13 @@ onUnmounted(()=>{
  window.removeEventListener('popstate',restorePanel);
  history.scrollRestoration=originalRestoration;
 });
-async function calculate(){
+const findButton=ref<HTMLButtonElement>();
+async function reviewConditions(){
+ history.replaceState({...history.state,fromProgramAction:true},'');
  if(search.value)search.value.comparisonOpen=false;
  readingPositions.suggestions=0;
  await showPanel('suggestions');
- await search.value?.calculate();
+ document.getElementById('suggestions')?.focus();
 }
 async function adoptProgram(next:ProgramEntry[],position:number){
  abilityUndo.value=undefined;abilityNotice.value=undefined;exclusionUndo.value=undefined;
@@ -483,7 +479,6 @@ async function openLibraryProgram(w:Workspace,id:string){
   timeline.reset();
   applyWorkspace(w);
   await nextTick();
-  releasedIds.value.clear();
   ready.value=true;
   timeline.record(w);
   storageState.value='saved';
@@ -597,7 +592,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
   <section id="area-program" class="planning-panel" tabindex="-1" v-show="activePanel==='program'" :aria-label="panelLabels.program">
    <h1 id="program" tabindex="-1">{{panelLabels.program}}</h1>
      <fieldset :disabled="loadingWorkspace" class="editor-guard"><ManualEditor :category="profile && profileName(profile)" :sources="profile?.sources" :saved-message="draftStatus" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" ref="editor" @change="onProgramChange" :context="profile?.context" :limits="limits" :repertoire="repertoire" :locale="locale">
-      <button class="main-action" data-testid="complete-program" :disabled="pending||!profile||search?.busy" @click="entries.length?calculate():showPanel('suggestions')">{{menuText.find}}</button>
+      <button class="main-action" ref="findButton" data-testid="complete-program" :disabled="pending||!profile" @click="reviewConditions">{{menuText.find}}</button>
      </ManualEditor></fieldset>
    <template v-if="entries.length">
     <p data-testid="kept-summary">{{keepSummary}}</p>
@@ -660,10 +655,9 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
       <button v-for="(key,i) in excludedConnections" :key="key" @click="reviewSetting('exclusions',$event,i)">{{connectionCode(key)}} {{exclusionsBuilder?.connectionName(key)}}</button>
      </RestrictionList>
     </div>
-    <button v-if="!entries.length" @click="reviewSetting('program',$event)">{{keepForSuggestions[locale]}} <strong>0</strong></button>
    </div>
    <SearchRequirements v-if="activePanel==='suggestions' && entries.length && !search?.comparisonOpen && editor"
-    :conflicts="search?.conflicts ?? []" :entries="entries" :locale="locale" :released-ids="releasedIds" :entry-name="editor.entryName" :summary="keepSummary" @change="setRequired"/>
+    :conflicts="search?.conflicts ?? []" :entries="entries" :locale="locale" :entry-name="editor.entryName" :summary="keepSummary" @change="setRequired"/>
    <PlanningSearch :assessment="editor?.assessment" @review="reviewSetting" :active="activePanel==='suggestions'" :program-name="programName" :key="session" :repertoire="repertoire" @variant="saveVariant" :current-bv="editor?.assessment?.totalHundredths" @comparison="comparisonChanged" ref="search" :context="loadingWorkspace?undefined:profile?.context" :limits="limits" :entries="entries" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @adopt="adoptProgram" @exclude="excludeConnection" />
   </section>
   <section id="area-exclusions" class="planning-panel" tabindex="-1" v-show="activePanel==='exclusions'" :aria-label="panelLabels.exclusions">

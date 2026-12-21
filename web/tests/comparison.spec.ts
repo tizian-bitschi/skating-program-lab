@@ -133,7 +133,7 @@ for(const width of [1280,390,360,320])test(`real comparison differences, exclusi
  await expect(comparison.getByTestId('save-comparison-variant').first()).toBeDisabled();
  expect(creates).toBe(1);await expect(comparison.getByTestId('adopt-comparison').first()).toBeDisabled();await expect(page.getByTestId('search-stale')).toBeVisible();
  await page.getByTestId('undo-exclusion').click();await expect(comparison.getByRole('button',{name:'Exclude combination 1Lz+1Lo',exact:true}).first()).toBeDisabled();
- await page.getByTestId('close-comparison').click();await page.getByRole('button',{name:'Update suggestions',exact:true}).click();await expect(page.locator('.planning-search')).toContainText('All highest-value variants found.',{timeout:45000});expect(creates).toBe(2);
+ await page.getByTestId('close-comparison').click();await page.getByRole('button',{name:'Calculate suggestions',exact:true}).click();await expect(page.locator('.planning-search')).toContainText('All highest-value variants found.',{timeout:45000});expect(creates).toBe(2);
 });
 
 

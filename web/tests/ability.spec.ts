@@ -24,6 +24,10 @@ test('Loop Off keeps both connections and blocks only the required occurrence',a
  await editProgram(page,-1);await page.getByTestId('program-entry').last().getByRole('checkbox').uncheck();
  const before=await workspace(page);
  expect(before.entries.map((entry:{retained:boolean})=>entry.retained)).toEqual([true,true,false]);
+ const starts:string[]=[];
+ page.on('request',req=>{
+  if(req.url().endsWith('/searches/identity')||req.url().endsWith('/searches'))starts.push(req.method());
+ });
  await setEnabled(page,'Lo',false);
  for(const reload of [false,true]){
   if(reload)await openPlanner(page);
@@ -41,6 +45,7 @@ test('Loop Off keeps both connections and blocks only the required occurrence',a
  await page.getByRole('checkbox',{name:'Keep for suggestions · 1 · 1Lz+1Lo'}).uncheck();
  await expect(page.getByTestId('calculate')).toBeEnabled();
  expect((await workspace(page)).entries).toEqual([{...before.entries[0],retained:false},...before.entries.slice(1)]);
+ expect(starts).toEqual([]);
 });
 
 test('group changes keep duplicate connections and undo restores only the preference',async({page})=>{
@@ -207,7 +212,7 @@ test('all search paths count the toe loop inside a required connection',async({p
   await expect(page.getByRole('alert')).toContainText('1, 2, 3');
  }
  expect(calls).toEqual([]);
- await page.getByRole('button',{name:'Allow replacement of the whole connection · 3 · 1Lz+1T'}).click();
+ await page.getByRole('checkbox',{name:'Keep for suggestions · 3 · 1Lz+1T'}).click();
  await expect(page.getByTestId('calculate')).toBeEnabled();
  expect(await workspace(page)).toEqual({...before,entries:[...before.entries.slice(0,2),{...before.entries[2],retained:false}]});
  await page.getByTestId('calculate').click();
@@ -227,6 +232,6 @@ test('Suggestions releases a whole connection and follows its ID after a move',a
  await editProgram(page,-1);
  await page.getByTestId('program-entry').last().getByRole('button',{name:'Move up'}).click();
  await navigate(page,'suggestions');
- await group.getByRole('button',{name:'Undo release · 1 · 1Lz+1T'}).click();
+ await group.getByRole('checkbox',{name:'Keep for suggestions · 1 · 1Lz+1T'}).click();
  expect((await workspace(page)).entries).toEqual([before.entries[1],before.entries[0]]);
 });

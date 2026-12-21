@@ -46,6 +46,7 @@ test('a saved suggestion leaves the current draft unchanged and training exports
  await add(page,'1Lz');
  await add(page,'SSp1');
  await page.getByTestId('complete-program').click();
+ await page.getByTestId('calculate').click();
  const first=page.getByTestId('result-details').first();
  await first.locator('summary').click({timeout:30000});
  const draft=()=>page.evaluate(()=>localStorage.getItem('skating-c2-workspace'));

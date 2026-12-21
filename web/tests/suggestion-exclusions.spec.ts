@@ -26,7 +26,7 @@ test('block outdated cards and refresh the Silver search after two exclusions',a
  await navigate(page,'suggestions');
  expect(creates).toBe(1);const excluded=(await workspace(page)).excludedConnections;expect(excluded).toHaveLength(2);
  expect(excluded.some((key:string)=>key.endsWith(':1Lz+1A+1A+SEQ:true'))).toBe(true);
- await page.getByRole('button',{name:'Update suggestions',exact:true}).click();
+ await page.getByRole('button',{name:'Calculate suggestions',exact:true}).click();
  await expect(page.locator('.planning-search')).toContainText('All highest-value variants found.',{timeout:45000});
  expect(creates).toBe(2);expect(inputs[1].excludedConnections).toEqual(excluded);
  do{
