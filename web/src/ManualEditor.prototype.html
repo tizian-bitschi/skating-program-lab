@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototyp #210 · Kürprüfung</title>
+<style>
+*{box-sizing:border-box}
+body{max-width:780px;padding:20px;margin:auto;color:#122c3e;font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+h1,h2,p{margin:0 0 .6rem}h1{font-size:1.55rem}h2{font-size:1.12rem}
+header{margin-bottom:20px}small{color:#006956;font-weight:650}
+section{padding:16px 0}#current{padding:16px;background:#e2f5ef}
+dl{display:grid;grid-template-columns:1fr 2fr;gap:6px;margin:12px 0}dd{font-weight:600;margin:0}
+button{color:#006956;background:white;border:1px solid #006956;border-radius:5px;font:inherit;min-height:44px;padding:6px 12px;cursor:pointer}
+button[aria-selected=true],button.next{color:white;background:#006956}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible{outline:3px solid #122c3e;outline-offset:3px}
+.buttons{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#guided{border-top:1px solid #bbcfc9}
+@media(max-width:460px){dl{display:block}dd{margin-bottom:8px}}
+</style>
+<header>
+<small>WEGWERFPROTOTYP · #210 · ADULT SILVER</small>
+<h1>Welches Prüfergebnis gilt?</h1>
+<p>In deiner Kür fehlt eine Pflichtpirouette. Du wiederholst den Toeloop zu oft und hast den Lutz ausgeschaltet. Welche Meldung siehst du, wenn eine ältere Antwort später eintrifft?</p>
+<p>Hier steuerst du die Antworten selbst. Jede Änderung startet eine neue Prüfung. Die Beispiele simulieren nur diese drei Fälle und speichern keine Daten.</p>
+</header>
+<section id="current" aria-live="polite">
+<h2 id="status"></h2>
+<dl>
+<dt>Kür</dt><dd id="codes"></dd>
+<dt>Lutz in Können</dt><dd id="limit"></dd>
+<dt>Kategorie</dt><dd id="rules"></dd>
+<dt>Persönlicher Konflikt</dt><dd id="personal"></dd>
+<dt>Aktuelle Prüfung</dt><dd id="number"></dd>
+<dt>Ausstehende Antworten</dt><dd id="waiting"></dd>
+</dl>
+<p id="note"></p>
+</section>
+<section>
+<h2>Selbst ausprobieren</h2>
+<div class="buttons" id="actions"></div>
+</section>
+<section id="guided">
+<h2>Beispiele Schritt für Schritt</h2>
+<div role="tablist" aria-label="Beispiele" id="tabs" class="buttons"></div>
+<div role="tabpanel" id="example">
+<p id="intro"></p>
+<div id="steps" class="buttons"></div>
+</div>
+<button id="restart">Beispiel neu starten</button>
+</section>
+<script>
+// Pure model of the example checks. Each pending reply belongs to one edit.
+function initial(){
+ return {spin:false,excess:false,blocked:false,version:1,open:[1],phase:'pending',note:'Prüfung 1 läuft.'};
+}
+function transition(s,action){
+ if(action==='reset')return initial();
+ if(['spin','excess','blocked','retry'].includes(action)){
+  const version=s.version+1;
+  const change=action==='retry'?{}:{[action]:!s[action]};
+  return {...s,...change,version,open:[...s.open,version],phase:'pending',note:'Prüfung '+version+' gestartet.'};
+ }
+ const old=action==='old'||action==='oldFail';
+ const id=old?s.open.find(n=>n<s.version):s.version;
+ if(!s.open.includes(id))return {...s,note:old?'Keine ältere Antwort steht aus.':'Diese Prüfung ist bereits beendet.'};
+ const open=s.open.filter(n=>n!==id);
+ const failed=action==='fail'||action==='oldFail';
+ if(id!==s.version)return {...s,open,note:(failed?'Fehler':'Antwort')+' aus Prüfung '+id+' verworfen. Prüfung '+s.version+' bleibt maßgeblich.'};
+ return {...s,open,phase:failed?'failed':'done',note:'Prüfung '+id+(failed?' fehlgeschlagen.':' abgeschlossen.')};
+}
+function result(s){
+ if(s.phase!=='done')return [s.phase==='pending'?'Prüfung läuft …':'Prüfung fehlgeschlagen','Noch kein Ergebnis','Noch kein Ergebnis'];
+ const issues=[];
+ if(s.excess)issues.push('1T kommt dreimal vor. Erlaubt sind zwei.');
+ if(!s.spin)issues.push('Eine Pirouette in einer Position ohne Einsprung fehlt.');
+ return [s.excess?'Regelverstoß':!s.spin?'Unvollständig':'Regelkonform',issues.join(' ')||'Alle Anforderungen erfüllt.',s.blocked?'1Lz ist ausgeschaltet.':'Keiner'];
+}
+</script>
+<script>
+const labels={spin:'SSpB hinzufügen oder entfernen',excess:'Dritten 1T hinzufügen oder entfernen',blocked:'Lutz aus- oder einschalten',ok:'Aktuelle Antwort empfangen',fail:'Aktuelle Prüfung fehlschlagen lassen',old:'Ältere Antwort empfangen',oldFail:'Älteren Fehler empfangen',retry:'Erneut prüfen',reset:'Zurücksetzen'};
+const examples=[
+ ['Pflicht erfüllt','Schließe die erste Prüfung ab. Ergänze die Pirouette und prüfe das neue Ergebnis.',['ok','spin','ok']],
+ ['Alle Konflikte','Schalte Lutz aus. Ergänze den dritten 1T. Nach der Prüfung steht der Regelverstoß vor der fehlenden Pirouette. Entferne den dritten 1T und ergänze die Pirouette. Der persönliche Konflikt bleibt.',['blocked','excess','ok','old','excess','ok','spin','ok','oldFail']],
+ ['Späte Antwort','Ergänze SSpB vor der ersten Antwort. Lass die neue Prüfung scheitern. Die alte Antwort darf den Fehler nicht verdecken. Wiederhole die Prüfung.',['spin','fail','old','retry','ok']]
+];
+const el=id=>document.getElementById(id);
+let state=initial(),selected=0,step=0;
+function button(parent,text,click){
+ const b=document.createElement('button');b.textContent=text;b.onclick=click;el(parent).append(b);return b;
+}
+function render(){
+ const [status,rules,personal]=result(state);
+ const codes=['1Lz','1T','1T',...(state.excess?['1T']:[]),...(state.spin?['SSpB']:[])].join(' · ');
+ for(const [id,value] of Object.entries({status,rules,personal,codes,limit:state.blocked?'Aus':'Ein',number:state.version,waiting:state.open.join(', ')||'Keine',note:state.note}))el(id).textContent=value;
+}
+function start(i){
+ selected=i;step=0;state=initial();render();
+ [...el('tabs').children].forEach((tab,j)=>tab.setAttribute('aria-selected',i===j));
+ el('intro').textContent=examples[i][1];
+ el('steps').replaceChildren();
+ examples[i][2].forEach((action,j)=>{
+  const stepLabel=action==='excess'?(j===1?'Dritten 1T hinzufügen':'Dritten 1T entfernen'):action==='spin'?'SSpB hinzufügen':action==='blocked'?'Lutz ausschalten':labels[action];
+  const b=button('steps',(j+1)+'. '+stepLabel,()=>{
+   state=transition(state,action);render();step++;b.disabled=true;b.className='';
+   const next=el('steps').children[step];
+   if(next){next.disabled=false;next.className='next';next.focus();}
+   else el('restart').focus();
+  });
+  b.disabled=j!==0;if(!j)b.className='next';
+ });
+}
+for(const [action,label] of Object.entries(labels))button('actions',label,()=>{
+ state=transition(state,action);render();el('steps').replaceChildren();el('intro').textContent='Freies Ausprobieren. Wähle ein Beispiel für einen neuen Durchlauf.';
+ for(const tab of el('tabs').children)tab.setAttribute('aria-selected','false');
+});
+examples.forEach(([name],i)=>button('tabs',name,()=>start(i)).setAttribute('role','tab'));
+el('restart').onclick=()=>start(selected);
+start(0);
+</script>
+</html>
