@@ -198,6 +198,8 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Empty editor after undo](images/empty-redo.png) | Check the message above the empty list and the available **Redo** button. |
 | [Outdated results](images/stale.png) | After you disable the toe loop, all codes stay visible. You cannot compare, copy or adopt these programs or exclude their connections. |
 | [Search status and suggestion cards](../240-results.md) | Compare collection, cancellation and all eight Bronze summaries before and after the change. |
+| [Partial filter count](../evidence/240/pending-filter.png) | Two of eight confirmed suggestions are available. Both match the filter. |
+| [Sequence and combination](../evidence/240/phone-sequence.png) and [copy dialog](../evidence/240/copy-suggestion.png) | Check the connection type below each code and the suggestion number in the dialog. |
 | [Partial count](images/partial.png) | Check the maximum while collection continues. |
 | [Paused collection](images/pause-desktop.png) | Check the partial count and select **Continue collection**. |
 | [Phone navigation](images/paused.png) | A pause stays visible in another area. |

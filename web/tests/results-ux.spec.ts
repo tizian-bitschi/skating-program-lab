@@ -249,21 +249,62 @@ test('compact Bronze summaries keep both matching suggestion numbers',async({pag
    await page.setViewportSize({width,height});
    await expect(page.locator('.filters output')).toHaveText(count);
    await expect(page.getByTestId('search-maximum')).toHaveCount(1);
-   await expect(summary.getByText(action)).toBeVisible();
-   await expect(summary).not.toContainText(type);
-   expect((await summary.locator('.codes').innerText()).split(' · ')).toHaveLength(7);
-   expect((await checkSearchBounds(summary,width,height)).height).toBeGreaterThanOrEqual(44);
-   await summary.press('Enter');
-   await expect(summary).toBeFocused();
-   await expect(summary).not.toHaveCSS('outline-style','none');
-   const row=first.getByRole('listitem').filter({hasText:'1F+1Lo'});
-   await expect(row.getByText(type,{exact:true})).toBeVisible();
-   expect((await checkSearchBounds(row.getByRole('button'),width,height)).height).toBeGreaterThanOrEqual(44);
-   await summary.press('Enter');
+   for(const card of await cards.all()){
+    const summary=card.locator('summary');
+    await expect(summary.getByText(action)).toBeVisible();
+    await expect(summary).not.toContainText(type);
+    expect((await summary.locator('.codes').innerText()).split(' · ')).toHaveLength(7);
+    expect((await checkSearchBounds(summary,width,height)).height).toBeGreaterThanOrEqual(44);
+    await summary.press('Enter');
+    await expect(summary).toBeFocused();
+    await expect(summary).not.toHaveCSS('outline-style','none');
+    const row=card.getByRole('listitem').filter({hasText:'1F+1Lo'});
+    await expect(row.getByText(type,{exact:true})).toBeVisible();
+    expect((await checkSearchBounds(row.getByRole('button'),width,height)).height).toBeGreaterThanOrEqual(44);
+    await summary.press('Enter');
+   }
   }
  }
  await page.goBack();
  await expect(page.getByTestId('calculate')).toBeVisible();
  await page.goForward();
  await expect(filter).toHaveValue('1F+1Lo');
+});
+
+test('Bronze filter count stays provisional until all confirmed suggestions arrive',async({page},info)=>{
+ await openPlanner(page);
+ await page.getByLabel('Language').selectOption('en');
+ await setEnabled(page,'Lz',false);
+ await navigate(page,'suggestions');
+ let release!:()=>void;
+ const held=new Promise<void>(resolve=>release=resolve);
+ // Ask the real service for a small first page. Hold the next request.
+ await page.route('**/api/v1/searches/*/updates?*',async route=>{
+  const url=new URL(route.request().url());
+  if(url.searchParams.get('after')!=='0'){
+   await held;
+   return route.continue();
+  }
+  url.searchParams.set('limit','2');
+  await expect.poll(async()=>{
+   const response=await route.fetch({url:url.href});
+   return (await response.json()).status;
+  },{timeout:15000}).toBe('completed');
+  return route.continue({url:url.href});
+ });
+ await page.getByTestId('calculate').click();
+ await expect(page.locator('.confirmed')).toHaveText('Confirmed programs: 8',{timeout:20000});
+ await expect(page.getByTestId('result-details')).toHaveCount(2);
+ await page.getByTestId('result-filter').fill('CCSp1');
+ const count=page.locator('.filters output');
+ await page.screenshot({path:info.outputPath('pending-filter.png')});
+ try{
+  for(const [locale,label] of [['en','So far: 2 of 2 suggestions'],['de','Bisher: 2 von 2 Vorschlägen'],['ru','Пока: 2 из 2 вариантов']]){
+   await page.getByLabel('Language').selectOption(locale);
+   await expect(count).toHaveText(label);
+  }
+ }finally{release();}
+ await page.getByLabel('Language').selectOption('en');
+ await expect(count).toHaveText('8 of 8 suggestions');
+ await expect(page.getByTestId('result-details')).toHaveCount(8);
 });

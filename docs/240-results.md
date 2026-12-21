@@ -37,3 +37,15 @@ The two spins give 2.40 each for CCSp1 and CLSp1. ChSq1 gives 3.50. The total is
 The [search tests](../web/tests/search.spec.ts) also check [proof](evidence/240/proof.png), [continuation](evidence/240/continued.png) and [cancellation](evidence/240/cancelled.png).
 A cancellation after proof keeps the partial count and the confirmed suggestions.
 The [guide](guide/suggestions.md#read-the-calculation-status) gives the steps for each phase.
+
+## Review checks
+
+The [test](../web/tests/results-ux.spec.ts) `Bronze filter count stays provisional until all confirmed suggestions arrive` failed before the correction.
+The service had confirmed all eight suggestions. The browser had received only two.
+The [original count](evidence/240/before/pending-filter.png) gave **2 of 2 suggestions** without a limit.
+The [new count](evidence/240/pending-filter.png) gives **So far: 2 of 2 suggestions**.
+After delivery of the other six suggestions, the filter for `CCSp1` gives **8 of 8 suggestions**.
+All seven review tests passed with one worker. The compact Bronze test now opens both matches in each language and screen size.
+
+The [Silver comparison](evidence/240/phone-sequence.png) shows the sequence and the combination in separate rows at 320 pixels.
+The [copy dialog](evidence/240/copy-suggestion.png) identifies the selected suggestion.

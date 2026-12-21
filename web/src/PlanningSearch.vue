@@ -64,7 +64,9 @@ const matchCount=computed(()=>{
  const total=results.value.length;
  const count=matches.value.length;
  const plural=new Intl.PluralRules(props.locale).select(total);
- return {
+ const final=update.value?.status==='completed' && update.value.cursor>=update.value.confirmedCount;
+ const prefix=final?'':{de:'Bisher: ',en:'So far: ',ru:'Пока: '}[props.locale];
+ return prefix+{
   de:count+' von '+total+(total===1?' Vorschlag':' Vorschlägen'),
   en:count+' of '+total+(total===1?' suggestion':' suggestions'),
   ru:count+' из '+total+(plural==='one'?' варианта':' вариантов')
