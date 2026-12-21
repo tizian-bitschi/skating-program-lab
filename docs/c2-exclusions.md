@@ -110,13 +110,14 @@ the pair. Restoration permits the original 10.30 maximum again.
 In Gold, the two 1Lz+1Lo entries each keep 1.10 BV (0.60 + 0.50).
 Only the first is required. Both show a personal conflict after reload.
 
-Changed constraints dispose obsolete search work through the existing generation
-guard. Old cards, totals and credited values remain visible and marked outdated;
-adoption is disabled. Excluded connections remain marked, with a guarded
-aria-disabled action retaining keyboard focus. Further exclusions can be collected
-from these old cards. Update suggestions is the explicit recalculation action;
-neither exclusion, undo nor restoration starts optimization. Pagination still
-exposes every confirmed result with no new collection cap.
+### Search state after integration with #218
+
+A change to the search conditions stops the old calculation.
+The suggestions, totals and credited values stay visible with the **Outdated** label.
+Prevent adoption, copies and further exclusions from these results.
+To exclude another connection, use **Ability** or calculate new suggestions.
+Select **Update suggestions** to start a new calculation.
+Exclusion, undo and restoration do not start a search.
 
 ### Browser acceptance
 
