@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prototyp · Versionen und Papierkorb</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:950px;padding:1rem;font:16px/1.45 system-ui;color:#122c3e}
+h1,h2,p{margin:.5rem 0}h1{font-size:1.55rem}h2{font-size:1.08rem}
+section{margin:1rem 0;padding-top:.5rem;border-top:1px solid #bdd3d4}
+#state{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:1rem}
+article{overflow-wrap:anywhere}article p{border-top:1px solid #dae7e8;padding-top:.35rem}
+[role=status]{background:#e2f5ef;padding:.75rem;font-weight:600}
+button{color:#006956;background:white;border:1px solid #006956;border-radius:6px;min-height:44px;font:inherit;padding:.45rem .7rem;cursor:pointer}
+button:hover,button[aria-selected=true],#steps button:enabled{color:white;background:#006956}
+button:disabled{background:white;color:#64717a;border-color:#ccd5d5;cursor:default}
+nav,div.controls{display:flex;flex-wrap:wrap;gap:.45rem}
+</style>
+<h1>Versionen und Papierkorb · Prototyp #229</h1>
+<p>Bleiben alle Fassungen von Winter erhalten, wenn du eine ältere Version änderst, Winter entfernst und später wiederherstellst? Prüfe auch, was bei vollem Speicher passiert.</p>
+<small>Diese Demo speichert nichts im Browser. Beim Neuladen beginnt sie von vorn.</small>
+<section id="state"></section>
+<p role="status"></p>
+<section><h2>Frei ausprobieren</h2><div class="controls" id="actions"></div></section>
+<section><h2>Geführte Beispiele</h2>
+<p>Wähle ein Beispiel für einen Neustart. Die grüne Schaltfläche führt den nächsten Schritt aus.</p>
+<nav role="tablist" aria-label="Beispiele"></nav>
+<div role="tabpanel" id="scenario"><p id="description"></p><div id="steps" class="controls"></div></div>
+</section>
+<script>
+function initial(){
+ const early={category:'Adult Silver',mixed:true,codes:['1Lz']};
+ const current={category:'Adult Bronze',mixed:false,codes:['1Lz','1T']};
+ return {active:'Winter',draft:current,versions:[early,current],summer:{...current,codes:['1S']},
+  trash:false,confirm:false,full:false,message:'Winter ist geöffnet. Version 2 ist die neueste Fassung.'};
+}
+function transition(previous,action){
+ if(action==='reset')return initial();
+ const s=structuredClone(previous);
+ const result=message=>({...s,message});
+ const blocked=()=>({...previous,message:'Speicher voll. Entwurf und Versionen bleiben erhalten.'});
+ const inWinter=s.active==='Winter';
+ const latest=s.versions.at(-1);
+ const changed=inWinter&&JSON.stringify(s.draft)!==JSON.stringify(latest);
+ if(action==='space'){
+  s.full=!s.full;
+  return result(s.full?'Der nächste Speicherversuch schlägt fehl.':'Speicher ist wieder verfügbar.');
+ }
+ if(s.confirm){
+  if(action==='cancel'){s.confirm=false;return result('Winter bleibt in der Bibliothek.');}
+  if(action!=='confirm')return result('Bestätige den Schritt oder brich ihn ab.');
+  if(s.full)return blocked();
+  if(changed)s.versions.push(s.draft);
+  if(inWinter){s.active=null;s.draft={...s.draft,codes:[]};}
+  s.trash=true;s.confirm=false;
+  return result('Winter liegt mit allen Versionen im Papierkorb.');
+ }
+ if(action==='restore'&&s.trash){
+  if(s.full)return blocked();
+  s.trash=false;
+  return result('Winter ist wieder in der Bibliothek. Der Editor bleibt unverändert.');
+ }
+ if(action==='summer'||action==='early'||action==='latest'){
+  if(action!=='summer'&&s.trash)return result('Stelle Winter zuerst wieder her.');
+  if(s.full)return blocked();
+  if(changed)s.versions.push(s.draft);
+  s.active=action==='summer'?'Summer':'Winter';
+  s.draft=action==='summer'?s.summer:action==='early'?s.versions[0]:latest;
+  return result(s.active+' ist geöffnet. Alle gespeicherten Versionen bleiben erhalten.');
+ }
+ if(action==='remove'&&!s.trash){s.confirm=true;return result('Winter mit allen Versionen in den Papierkorb verschieben?');}
+ if(action==='add'&&inWinter){
+  s.draft={...s.draft,codes:[...s.draft.codes,'1S']};
+  return result('1S steht jetzt am Ende des Entwurfs.');
+ }
+ if(action==='save'&&inWinter){
+  if(s.full)return blocked();
+  if(!changed)return result('Keine Änderung. Die Versionszahl bleibt gleich.');
+  s.versions.push(s.draft);
+  return result('Version '+s.versions.length+' von Winter ist gespeichert.');
+ }
+ return result('Diese Aktion ist im aktuellen Zustand nicht verfügbar. Du kannst nur Winter bearbeiten.');
+}
+</script>
+<script>
+const labels={early:'Winter · Version 1 öffnen',latest:'Winter · neueste Version öffnen',add:'1S hinzufügen',save:'Version speichern',
+ remove:'Winter entfernen',confirm:'Verschieben',cancel:'Abbrechen',summer:'Summer öffnen',restore:'Winter wiederherstellen',
+ space:'Speicher füllen',reset:'Zurücksetzen'};
+const examples=[
+ ['Frühere Version','Prüfe die Kategorie und die Drehrichtung. Version 2 bleibt nach dem Speichern erhalten. Erneutes Speichern erzeugt keine Version 4.',['early','add','save','save']],
+ ['Papierkorb','Der leere Editor behält die Einstellungen. Nach der Wiederherstellung bleibt Summer geöffnet.',['add','remove','confirm','summer','restore']],
+ ['Speicher voll','Vergleiche den Entwurf vor und nach dem fehlgeschlagenen Verschieben. Gib Speicher frei und versuche es erneut.',['add','space','remove','confirm','space','confirm','restore']],
+ ['Abbrechen','Der Abbruch erhält die Änderung im Entwurf. Die gespeicherten Versionen bleiben unverändert.',['add','remove','cancel']]
+];
+let state=initial(),tab=0,step=0;
+const el=id=>document.getElementById(id);
+const control=(text,click)=>{const b=document.createElement('button');b.textContent=text;b.onclick=click;return b;};
+const plan=p=>p.category+' · '+(p.mixed?'Gemischte Drehrichtungen erlaubt':'Eine Drehrichtung')+'<br><b>'+(p.codes.join(' · ')||'Keine Elemente')+'</b>';
+const buttons={};
+for(const [key,text] of Object.entries(labels)){
+ buttons[key]=control(text,()=>{state=transition(state,key);step=-1;render();});
+ el('actions').append(buttons[key]);
+}
+const tabs=examples.map(([title],index)=>{
+ const b=control(title,()=>{tab=index;step=0;state=initial();render();});
+ b.setAttribute('role','tab');b.id='tab'+index;b.setAttribute('aria-controls','scenario');
+ document.querySelector('nav').append(b);return b;
+});
+function render(){
+ el('state').innerHTML='<article><h2>Editor · '+(state.active||'Ohne Namen')+'</h2><p>'+plan(state.draft)+'</p>Speicher '+(state.full?'voll':'verfügbar')+'<br>'+(state.confirm?'Bestätigung offen':'')+'</article>'+
+  '<article><h2>Winter · '+(state.trash?'Papierkorb':'Bibliothek')+'</h2>'+state.versions.map((p,i)=>'<p>Version '+(i+1)+(i===state.versions.length-1?' · Neueste':'')+'<br>'+plan(p)+'</p>').reverse().join('')+'</article>'+
+  '<article><h2>Summer · Bibliothek</h2><p>Version 1<br>'+plan(state.summer)+'</p></article>';
+ document.querySelector('[role=status]').textContent=state.message;
+ buttons.space.textContent=state.full?'Speicher freigeben':labels.space;
+ tabs.forEach((b,i)=>b.setAttribute('aria-selected',i===tab));
+ el('scenario').setAttribute('aria-labelledby',tabs[tab].id);
+ const [,description,actions]=examples[tab];
+ el('description').textContent=step<0?'Freies Ausprobieren. Wähle ein Beispiel zum Starten.':description;
+ el('steps').replaceChildren();
+ if(step<0)return;
+ actions.forEach((action,i)=>{
+  const label=action==='space'&&i!==actions.indexOf('space')?'Speicher freigeben':labels[action];
+  const b=control((i+1)+'. '+label,()=>{
+   state=transition(state,action);step++;render();
+   (el('steps').querySelector(':enabled')||tabs[tab]).focus();
+  });
+  b.disabled=i!==step;el('steps').append(b);
+ });
+ if(step===actions.length)el('description').textContent+=' Beispiel abgeschlossen.';
+}
+render();
+</script>
+</html>
