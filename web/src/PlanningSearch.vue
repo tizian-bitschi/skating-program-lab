@@ -32,6 +32,8 @@ interface Result {id:string;entries:ResultEntry[];assessment:ResultAssessment}
 interface Identity {id:string;accessToken:string;requestId:string;revision:number}
 interface Update {id:string;requestId:string;revision:number;status:'running'|'paused'|'completed'|'cancelled'|'infeasible'|'failed';phase:'proving'|'collecting'|'terminal';maximumBaseHundredths:number|null;confirmedCount:number;cursor:number;results:Result[];diagnostics?:{ruleId?:string|null;entryIds:string[]}[];failure?:{code:string;entryIds?:string[]};controlRequested?:string}
 const results=ref<Result[]>([]),update=ref<Update>(),stale=ref(false),busy=ref(false),connection=ref(false),problem=ref(''),cancelRequested=ref(false);
+const includeCurrent=ref(false);
+const compareCurrent=computed(()=>({en:'Compare my program',de:'Meine Kür vergleichen',ru:'Сравнить мою программу'}[props.locale]));
 const selected=ref<string[]>([]);
 const availableNow=computed(()=>({
  en:'You can use a program now.',de:'Du kannst schon eine Kür übernehmen.',ru:'Уже можно выбрать программу.'
@@ -49,7 +51,11 @@ const noSequences=ref(false);
 watch(()=>props.context?.profile,()=>{noSequences.value=false;});
 const noCombinations=ref(false),nearest=ref(false),avoid=ref(''),spin=ref('');
 watch(()=>props.entries.length,count=>{
- if(!count)nearest.value=false;
+ if(!count){
+  nearest.value=false;
+  includeCurrent.value=false;
+  if(comparisonOpen.value && compared.value.length<2)void closeComparison();
+ }
 });
 const spinCode=computed(()=>spin.value.trim().toLowerCase());
 const avoidCode=computed(()=>tokens(avoid.value));
@@ -66,9 +72,9 @@ const summary=computed(()=>({
  ru:{partial:'Подтверждено на данный момент',against:'по сравнению с',matches:'Совпадения среди полученных программ'}
 }[props.locale]));
 const view=computed(()=>({
- en:{filters:'Filters',combinations:'No jump combinations',sequences:'No jump sequences',spin:'Spin code',avoid:'Avoid jump',nearest:'Closest to my program',reset:'Reset filters',none:'No matching programs.',current:'My program',common:'Shared by all selected programs',retained:'Required',delta:'Change in BV',keep:'Same as my program',order:'Numbered in order of arrival. All have the same BV.'},
- de:{filters:'Filter',combinations:'Keine Sprungkombis',sequences:'Keine Sprungsequenzen',spin:'Pirouettencode',avoid:'Sprung vermeiden',nearest:'Meiner Kür am ähnlichsten',reset:'Filter zurücksetzen',none:'Keine passende Kür.',current:'Meine Kür',common:'In allen ausgewählten Küren',retained:'Festgelegt',delta:'BV-Differenz',keep:'Wie in meiner Kür',order:'Nummern zeigen die Reihenfolge des Eingangs. Alle bestätigten Küren haben denselben Basiswert.'},
- ru:{filters:'Фильтры',combinations:'Без каскадов прыжков',sequences:'Без комбинаций прыжков',spin:'Код вращения',avoid:'Исключить прыжок',nearest:'Ближе к моей программе',reset:'Сбросить фильтры',none:'Нет подходящих программ.',current:'Моя программа',common:'Во всех выбранных программах',retained:'Обязательные',delta:'Разница в стоимости',keep:'Как в моей программе',order:'Номера отражают порядок получения. Базовая стоимость одинакова.'}
+ en:{filters:'Filters',combinations:'No jump combinations',sequences:'No jump sequences',spin:'Spin code',avoid:'Avoid jump',nearest:'Closest to my program',reset:'Reset filters',none:'No matching programs.',current:'My program',delta:'Change in BV',order:'Numbered in order of arrival. All have the same BV.'},
+ de:{filters:'Filter',combinations:'Keine Sprungkombis',sequences:'Keine Sprungsequenzen',spin:'Pirouettencode',avoid:'Sprung vermeiden',nearest:'Meiner Kür am ähnlichsten',reset:'Filter zurücksetzen',none:'Keine passende Kür.',current:'Meine Kür',delta:'BV-Differenz',order:'Nummern zeigen die Reihenfolge des Eingangs. Alle bestätigten Küren haben denselben Basiswert.'},
+ ru:{filters:'Фильтры',combinations:'Без каскадов прыжков',sequences:'Без комбинаций прыжков',spin:'Код вращения',avoid:'Исключить прыжок',nearest:'Ближе к моей программе',reset:'Сбросить фильтры',none:'Нет подходящих программ.',current:'Моя программа',delta:'Разница в стоимости',order:'Номера отражают порядок получения. Базовая стоимость одинакова.'}
 }[props.locale]));
 
 // Count each matching whole element at most once, even for repeated entries.
@@ -100,20 +106,32 @@ const filterLabel=computed(()=>({
  en:'Filter by code',de:'Code suchen',ru:'Фильтр по коду'
 }[props.locale]));
 const compared=computed(()=>results.value.filter(r=>selected.value.includes(r.id)));
+const current=computed<Result|undefined>(()=>{
+ if(!includeCurrent.value || !props.entries.length)return;
+ const assessed=new Map(props.assessment?.elements.map(row=>[row.entryId,row]));
+ return {
+  id:'current',
+  entries:props.entries.map(row=>({...row,requiredId:row.retained?row.id:null})),
+  assessment:{totalHundredths:props.currentBv??null,elements:props.entries.map(row=>
+   assessed.get(row.id)??{creditedHundredths:null,parts:[]})}
+ };
+});
+const participants=computed(()=>current.value?[...compared.value,current.value]:compared.value);
 const comparisonOpen=ref(false),openButton=ref<HTMLButtonElement>(),backButton=ref<HTMLButtonElement>();
 const commonLabel=computed(()=>({en:'Common elements',de:'Gemeinsame Elemente',ru:'Общие элементы'}[props.locale]));
 const comparisonLabels=computed(()=>({en:{back:'Back to suggestions',differences:'Differences',same:'Same whole-element composition'},de:{back:'Zurück zu Vorschlägen',differences:'Unterschiede',same:'Gleiche Zusammenstellung ganzer Elemente'},ru:{back:'Назад к вариантам',differences:'Различия',same:'Одинаковый состав целых элементов'}}[props.locale]));
 let browsingY=0;
-async function openComparison(){if(comparisonOpen.value||compared.value.length<2)return;browsingY=window.scrollY;comparisonOpen.value=true;await nextTick();backButton.value?.focus({preventScroll:true});backButton.value?.scrollIntoView({block:'center'});}
+async function openComparison(){if(comparisonOpen.value||participants.value.length<2)return;browsingY=window.scrollY;comparisonOpen.value=true;await nextTick();backButton.value?.focus({preventScroll:true});backButton.value?.scrollIntoView({block:'center'});}
 async function closeComparison(){if(!comparisonOpen.value)return;comparisonOpen.value=false;await nextTick();openButton.value?.focus({preventScroll:true});window.scrollTo(0,browsingY);}
 // Intersect whole-element multisets, preserving compound identity and duplicate counts.
 function splitElements(programs: Result[]) {
  const groups=programs.map(result=>{
   const indices=new Map<string,number[]>();
   result.entries.forEach((entry,index)=>{
-   const group=indices.get(entry.elementKey)??[];
+   const key=connectionIdentity(entry.elementKey)||entry.elementKey;
+   const group=indices.get(key)??[];
    group.push(index);
-   indices.set(entry.elementKey,group);
+   indices.set(key,group);
   });
   return indices;
  });
@@ -138,14 +156,13 @@ function splitElements(programs: Result[]) {
   return [result.id,part];
  }));
 }
-const comparisonParts=computed(()=>splitElements(compared.value));
-const allLabel=computed(()=>({en:'All',de:'Alle',ru:'Все'}[props.locale]));
-const retainedCodes=computed(()=>compared.value[0]?.entries.filter(e=>e.requiredId).map(e=>e.code) ?? []);
-const allRetained=computed(()=>!stale.value && props.entries.length>0 && props.entries.every(e=>e.retained));
+const comparisonParts=computed(()=>splitElements(participants.value));
 const shared=computed(()=>{
  const first=compared.value[0];
  return first?comparisonParts.value.get(first.id)?.identical.map(i=>first.entries[i]!.code) ?? []:[];
 });
+const sameComposition=computed(()=>participants.value.every(program=>program.entries.length===shared.value.length));
+const noExtra=computed(()=>({en:'No additional elements',de:'Keine weiteren Elemente',ru:'Нет дополнительных элементов'}[props.locale]));
 const difference=computed(()=>{
  const maximum=update.value?.maximumBaseHundredths;
  if(stale.value||!props.entries.length||props.currentBv==null||maximum==null)return '';
@@ -225,7 +242,7 @@ async function poll(own:number){if(!identity||own!==generation)return;stopPollin
  pendingControl.value=undefined;connection.value=false;problem.value='';update.value=next;cursor=next.cursor;const known=new Set(results.value.map(r=>r.id));for(const r of next.results)if(!known.has(r.id)){results.value.push(r);known.add(r.id);}busy.value=next.status==='running'||next.status==='paused';cancelRequested.value=next.controlRequested==='cancel';if(next.failure)problem.value=next.failure.code;
  if(busy.value||cursor<next.confirmedCount)timer=setTimeout(()=>poll(own),cursor<next.confirmedCount?0:1000);
  }catch(error){if(own===generation&&sequence===pollSequence)failed(error);}}
-async function submit(){if(!creation)return;const current=creation;busy.value=true;connection.value=false;problem.value='';try{const owner=await request<Identity>('/api/v1/searches','POST',current.body);if(current.generation!==generation){void release(owner);return;}if(creation!==current)return;identity=owner;creation=undefined;results.value=[];selected.value=[];resetFilters();comparisonOpen.value=false;update.value=undefined;stale.value=false;cursor=0;void poll(generation);}catch(error){if(current.generation===generation){busy.value=false;failed(error);}}}
+async function submit(){if(!creation)return;const current=creation;busy.value=true;connection.value=false;problem.value='';try{const owner=await request<Identity>('/api/v1/searches','POST',current.body);if(current.generation!==generation){void release(owner);return;}if(creation!==current)return;identity=owner;creation=undefined;results.value=[];selected.value=[];includeCurrent.value=false;resetFilters();comparisonOpen.value=false;update.value=undefined;stale.value=false;cursor=0;void poll(generation);}catch(error){if(current.generation===generation){busy.value=false;failed(error);}}}
 async function calculate(){
  const before=generation;
  if(!await ready()||before!==generation||!props.active||busy.value||conflicts.value.length)return;
@@ -242,7 +259,7 @@ onBeforeUnmount(()=>{window.removeEventListener('pagehide',pagehide);invalidate(
 const detailProps=computed(()=>({
  locale:props.locale,excludedConnections:props.excludedConnections,retained:labels.value.retained,
  added:props.entries.length?labels.value.added:'',adoptLabel:labels.value.adopt,replaceable:replaceable.value,
- stale:stale.value,replace:tools.value.replace,same:comparisonLabels.value.same
+ stale:stale.value,replace:tools.value.replace,same:sameComposition.value?comparisonLabels.value.same:noExtra.value
 }));
 const reloaded=(performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming|undefined)?.type==='reload';
 const workspaceBoundary=computed(()=>({
@@ -256,7 +273,7 @@ const actionText=computed(()=>({
  ru:{again:'Искать снова',compare:'Выберите для сравнения',bv:'Максимум'}
 }[props.locale]));
 const hasResults=computed(()=>results.value.length>0);
-const comparedCount=computed(()=>compared.value.length);
+const comparedCount=computed(()=>participants.value.length);
 defineExpose({conflicts,invalidate,calculate,busy,paused,hasResults,comparedCount,comparisonOpen,openComparison,closeComparison});
 </script>
 <template>
@@ -300,25 +317,17 @@ defineExpose({conflicts,invalidate,calculate,busy,paused,hasResults,comparedCoun
    {{results.indexOf(result)+1}} ×
   </button>
  </div>
- <section v-if="compared.length>1" v-show="comparisonOpen" :aria-label="labels.comparison" data-testid="program-comparison" :class="{'comparison-open':comparisonOpen}">
+ <section v-if="comparedCount>1" v-show="comparisonOpen" :aria-label="labels.comparison" data-testid="program-comparison" :class="{'comparison-open':comparisonOpen}">
  <button ref="backButton" class="result-icon" :aria-label="comparisonLabels.back" data-testid="close-comparison" @click="closeComparison();emit('comparison',false)"><ActionIcon name="back"/></button>
  <h3>{{comparisonLabels.differences}}</h3>
- <span>{{commonLabel}} · {{shared.length}}</span>
- <ResultList :results="compared" :locale="locale" v-slot="{result}">
-  <ProgramElements v-bind="detailProps" :entries="result.entries" :assessment="result.assessment"
-   :position="results.indexOf(result)+1" :variable="comparisonParts.get(result.id)?.different" :credit-changes="comparisonParts.get(result.id)?.creditChanges" comparison :overlap="overlap(result).map(e=>e.code).join(' · ')" :keep-label="view.keep"
+ <ResultList :results="participants" :locale="locale" v-slot="{result}">
+  <ProgramElements v-bind="detailProps"
+   :current-label="result===current ? [view.current,programName,number(currentBv)+' BV',difference && view.delta+' '+difference].filter(Boolean).join(' · ') : undefined" :entries="result.entries" :assessment="result.assessment"
+   :position="results.indexOf(result)+1" :variable="comparisonParts.get(result.id)?.different" :credit-changes="comparisonParts.get(result.id)?.creditChanges" comparison
    @variant="adopt(result,true)" @adopt="adopt(result)" @exclude="emit('exclude',$event)" />
  </ResultList>
- <dl class="reference" data-testid="comparison-reference">
-  <dt>{{view.current}} · {{programName}}</dt><dd>{{entries.map(e=>e.code).join(' · ') || '—'}}<template v-if="entries.length && currentBv!=null"> · {{number(currentBv)}} BV</template></dd>
-  <template v-if="difference"><dt>{{view.delta}}</dt><dd>{{difference}}</dd></template>
- </dl>
- <details data-testid="comparison-retained">
-  <summary>{{view.retained}} · {{allRetained ? allLabel : retainedCodes.length}}</summary>
-  <p>{{retainedCodes.join(' · ') || '—'}}</p>
- </details>
  <details data-testid="comparison-shared">
-  <summary>{{view.common}} · {{shared.length}}</summary>
+  <summary>{{commonLabel}} · {{shared.length}}</summary>
   <p>{{shared.join(' · ') || '—'}}</p>
  </details>
  </section>
@@ -342,10 +351,11 @@ defineExpose({conflicts,invalidate,calculate,busy,paused,hasResults,comparedCoun
    <output>{{summary.matches}}: {{matches.length}} / {{results.length}} <span v-if="!matches.length" class="empty-filter">{{view.none}}</span></output>
    <button v-if="filtered" data-testid="filter-reset" @click="resetFilters(); codeInput?.focus()" class="labelled"><ActionIcon name="resetFilters"/>{{view.reset}}</button>
  </div>
- <div class="compare-bar" v-if="!comparisonOpen && ((results.length>1 && matches.length)||compared.length)">
- <span v-if="!compared.length">{{actionText.compare}}</span>
- <p v-if="compared.length===1" class="next-choice">{{nextChoice}}</p>
- <button v-if="compared.length" :disabled="compared.length<2" ref="openButton" :class="{primary:!stale}" data-testid="open-comparison" @click="openComparison();emit('comparison',true)"><ActionIcon name="compare"/> {{labels.compare}} ({{compared.length}})</button>
+ <div class="compare-bar" v-if="!comparisonOpen && ((results.length>1 && matches.length)||comparedCount||(entries.length && results.length))">
+ <label class="labelled" v-if="entries.length"><input type="checkbox" v-model="includeCurrent">{{compareCurrent}}</label>
+ <span v-else-if="!comparedCount">{{actionText.compare}}</span>
+ <p v-if="comparedCount===1 && !entries.length" class="next-choice">{{nextChoice}}</p>
+ <button v-if="comparedCount" :disabled="comparedCount<2" ref="openButton" :class="{primary:!stale}" data-testid="open-comparison" @click="openComparison();emit('comparison',true)"><ActionIcon name="compare"/> {{labels.compare}} ({{comparedCount}})</button>
  </div>
  <ResultList :key="filterKey" v-show="!comparisonOpen" :results="matches" :locale="locale" v-slot="{result}">
   <label class="compare-toggle">
@@ -371,11 +381,6 @@ defineExpose({conflicts,invalidate,calculate,busy,paused,hasResults,comparedCoun
 .filters,.filters label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .filters details[open]{flex-basis:100%}
 .filters label{min-height:44px}
-.reference{display:grid;grid-template-columns:fit-content(36%) minmax(0,1fr);margin:12px 0}
-.reference>*{margin:0;padding:7px;border-bottom:1px solid var(--line)}
-.reference dt{color:var(--muted)}
-.reference dd{font-weight:600}
-@media(max-width:500px){.reference{display:block}.reference dt{padding-bottom:0;border-bottom:0}}
 .compare-toggle{display:flex;align-items:center;justify-content:center;min-height:44px;width:44px;cursor:pointer}
 .code-filter{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
 .code-filter input{min-height:44px;width:9rem;max-width:100%;padding:6px;border:1px solid var(--border);border-radius:4px}

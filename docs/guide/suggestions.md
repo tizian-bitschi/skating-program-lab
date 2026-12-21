@@ -197,16 +197,22 @@ The calculation, proof and selection stay the same.
 
 [Code filter](images/overview.png) · [Suggestions](images/results.png) · [Phone selection](images/phone-results.png)
 
-1. Select the box beside a program number. **Compare (1)** shows the count. Select a second program to enable comparison.
-2. To select more programs, use **Next programs**, **Previous programs** or the **Page** field.
-3. With a filter or more than 20 results, select **×** beside a selected number to remove it.
-4. Select **Compare**. The number beside the two columns shows how many programs you selected.
-5. Read **Differences**. Each program shows the name, code and credited BV of each different element.
-6. Expand a program to see its [full contents](images/detail.png), order and origin of each element.
-   Below the programs, compare your current program with the maximum.
-   **Change in BV** requires a current assessment and maximum.
-7. Expand **Required** or **Shared by all selected programs** for the applicable codes.
-8. Select the back arrow (**Back to suggestions**). The app restores the page, the scroll position and keyboard focus on **Compare**.
+1. Select the box beside a program number. **Compare (1)** shows the count.
+2. Select another program. To include your current program, select **Compare my program**.
+   This box is available only if your program has entries.
+3. To select more programs, use **Next programs**, **Previous programs** or the **Page** field.
+4. With a filter or more than 20 results, select **×** beside a selected number to remove it.
+5. Select **Compare** when the count is two or more.
+6. Read **Differences**. Each program shows the name, code and credited BV of each different element.
+7. Expand **Common elements** to see the codes that all selected programs have in common.
+8. Expand a program to see its [full contents](images/detail.png), order and origin of each element.
+   You can copy or adopt a suggestion.
+9. Select the back arrow (**Back to suggestions**). The app restores the page, the scroll position and keyboard focus on **Compare**.
+
+For example, keep only `ChSq1` in Adult Bronze. Set only **Lutz** to **Off**.
+Calculate the suggestions. Select one suggestion and **Compare my program**.
+Select **Compare (2)**. In [this comparison](images/current-comparison.png), only `ChSq1` is common to both programs.
+**Change in BV** gives the difference between the maximum and your current BV (10.70 − 3.50 = 7.20).
 
 For example, select program 1 on page 1 and program 21 on page 2.
 To hide both programs in Adult Silver, enter `3A` in **Filter by code**.
