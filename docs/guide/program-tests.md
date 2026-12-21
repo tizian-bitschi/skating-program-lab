@@ -162,13 +162,9 @@ Each link names a test in the selected file. Titles with variables cover several
 | --- | --- |
 | Back and Forward keep the search and restore the active area. | [`phone history restores focus and reading position without restarting the search`](../../web/tests/workspace-ux.spec.ts) |
 | Both tasks keep the search idle. The Axel limit applies in Silver, has no effect in Bronze and stays off in Silver after a reload. | [`entry shows the selected category and current repertoire without starting a search`](../../web/tests/workspace-ux.spec.ts) |
-<<<<<<< HEAD
 | At 320 x 568 px, the skater can scroll and tap both planner actions in each language. The navigation buttons stay clear of both actions. | [`reach both planner actions by touch at 320x568 in ${locale}`](../../web/tests/workspace-ux.spec.ts) |
 | At 320 px, wide text in each language keeps both entry actions above the navigation buttons. | [`both planner actions stay above navigation with wide text at 320px`](../../web/tests/workspace-ux.spec.ts) |
-| Both tasks and the category control are available in all three languages. The page shows the default settings and the purpose of the search. | [`both entry paths explain the search at ${width}px`](../../web/tests/workspace-ux.spec.ts) |
-=======
 | The empty editor shows both actions in all three languages. | [`both empty editor actions fit at ${width}px`](../../web/tests/workspace-ux.spec.ts) |
->>>>>>> 6760c0d (feat(editor): keep one program list and edit individual occurrences (#212))
 | The desktop has one search action and four spin groups. | [`desktop starts with the plan and one search action, preserving access to limits`](../../web/tests/workspace-ux.spec.ts) |
 | Both phone actions and the limit settings are available. | [`phone offers both paths and a shortcut to edit limits before calculation`](../../web/tests/workspace-ux.spec.ts) |
 | The Silver check gives direct access to the spin list. | [`Silver prompts for its required spin after each edit`](../../web/tests/editor-ux.spec.ts) |

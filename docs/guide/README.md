@@ -40,13 +40,8 @@ On a short screen, scroll down to show **Adjust ability** above the navigation b
 
 The default settings permit all elements in the category and one rotation direction in each connection.
 The [summary](program.md#adjust-ability) changes with the category and your settings.
-<<<<<<< HEAD
-The search starts only when you select **Find highest base value** or **Update suggestions**.
-See the [desktop](images/start.png), [phone](images/mobile.png) and [320 px phone](images/planner-320.png) examples.
-=======
 In **Suggestions**, select **Find highest base value** or **Update suggestions**.
-See the [desktop](images/start.png) and [phone](images/mobile.png) examples.
->>>>>>> 6760c0d (feat(editor): keep one program list and edit individual occurrences (#212))
+See the [desktop](images/start.png), [phone](images/mobile.png) and [320 px phone](images/planner-320.png) examples.
 
 | Goal | Start here |
 | --- | --- |

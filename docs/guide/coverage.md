@@ -99,16 +99,12 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | --- | --- |
 | [Start page](images/tools.png) | Select the planner or the generator. |
 | [Phone start page](images/tools-phone.png) | Change the language or select a tool. |
-<<<<<<< HEAD
-| [Desktop workspace](images/start.png) | Enter a program or check the category and search objective. |
-| [Planner at 320 px](images/planner-320.png) | Both entry actions are above the navigation buttons. |
-| [Practice at 320 px](images/practice-320.png) | Both passes, the tracing control, help and the download button fit in one row. |
-=======
 | [Desktop workspace](images/start.png) | Select the category and enter a program or open Suggestions. |
 | [History controls](images/editor-history.png) | Check the last row of a long program. Undo and Redo stay in view. |
 | [Menu label](images/menu-label.png) | Use Tab or move the pointer over the three dots. |
 | [Program menu](images/program-menu.png) | Select an action for the open draft. |
->>>>>>> 6760c0d (feat(editor): keep one program list and edit individual occurrences (#212))
+| [Planner at 320 px](images/planner-320.png) | Both entry actions are above the navigation buttons. |
+| [Practice at 320 px](images/practice-320.png) | Both passes, the tracing control, help and the download button fit in one row. |
 | [Phone workspace](images/mobile.png) | Select **Start** to return to the list of tools. Check the category and four navigation buttons. |
 | [More](images/menu.png) | Current training sheet, ability, exclusions and sources. |
 | [Step generator](images/steps.png) | Select **Same side** and require Three Turn, Bracket and Rocker. Use **−** and **+** to change the length. |
