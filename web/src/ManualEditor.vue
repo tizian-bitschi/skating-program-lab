@@ -491,6 +491,7 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
 .program-check details {overflow-wrap:anywhere}
 .program-check code {white-space:normal;overflow-wrap:anywhere}
 .program-check summary {color:var(--accent)}
+.program-check details[open] > summary {margin-bottom:10px}
 .program-tools .manual-search {color:var(--accent);border-color:var(--accent);font-weight:600}
 .manual-editor [data-testid=assessment] p {margin:0;overflow-wrap:anywhere}
 .program-list {margin:12px 0 0;font-variant-numeric:tabular-nums}

@@ -300,7 +300,14 @@ test('Bronze excess follows the component in skating order',async({page})=>{
   await expect(result).toContainText('1.40');
   await expect(rows.locator('.entry-finding')).toHaveCount(1);
   await expect(rows.last().locator('mark')).toHaveText('1T');
-  await result.getByText('Rule and source').press('Enter');
+  const source=result.getByText('Rule and source');
+  await source.press('Enter');
+  await expect(source).toBeFocused();
+  expect(await source.evaluate(summary=>{
+    const style=getComputedStyle(summary);
+    const outline=summary.getBoundingClientRect().bottom+parseFloat(style.outlineOffset)+parseFloat(style.outlineWidth);
+    return summary.nextElementSibling!.getBoundingClientRect().top-outline;
+  })).toBeGreaterThan(0);
   await expect(result).toContainText('Extra jump · 3 · 1T');
   await expect(result).toContainText('Rule 612');
   await expect(result).toContainText('2026-07-16');

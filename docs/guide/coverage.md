@@ -121,7 +121,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Three toe loops](images/toe-repetition.png) | One finding. Only row 3 has an excess mark. |
 | [Four toe loops in Gold](images/gold-repetition.png) | Two singles and two doubles exceed the limit of three toe loops. |
 | [Third repeated triple](images/senior-repetition.png) | The second triple Salchow exceeds the Senior limit on row 6. |
-| [Extra jump in a connection](images/connection-repetition.png) | Row 3 keeps the Lutz value. The expanded finding shows both sources. |
+| [Extra jump in a connection](images/connection-repetition.png) | Row 3 keeps the Lutz value. The expanded finding shows both sources. The focus outline stays clear of the code. |
 | [Duplicate spin](images/error.png) | Find **Replace** on rows 2 and 4. |
 | [Category findings](images/findings.png) | Rule and source of a violation. |
 | [Original sources](images/sources.png) | Bronze requirements, edition and source locations. |
