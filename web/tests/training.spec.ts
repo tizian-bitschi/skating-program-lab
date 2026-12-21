@@ -30,7 +30,7 @@ test('Winter exports the edited Bronze draft in skating order',async({page},info
  expect(saved).toHaveLength(1);
  expect(saved[0].workspace.entries.map(e=>e.code)).toEqual(['1Lz','SSpB','ChSq1']);
  const sheet=page.getByRole('article');
- const lutz=['1Lz','Lutz 1','0.60'];
+ const lutz=['1Lz','Lutz','0.60'];
  const spin=['SSp1','Sit spin · Level 1','1.60'];
  const choreo=['ChSq1','Choreographic sequence','3.50'];
  async function verify(rows:string[][]){

@@ -38,7 +38,9 @@ Use **Undo** and **Redo** beside the title to change the entries.
 The green area shows **Credited BV** and the result of the category check.
 Read the findings and personal conflicts below this area.
 Each row shows the position, code, name and credited value.
-The code includes the number of rotations or the spin level.
+Read the jump class in the code. For example, `1T` and `2T` both have the name **Toe loop**.
+In a connection, `Eu` identifies the Euler. A count such as **3×** gives the number of occurrences.
+The code `SSp1` specifies a sit spin at level 1. The 1 in `ChSq1` is part of the fixed code.
 
 Select **Add an element** below the list to continue with the next entry.
 Select **Find suggestions** below this button to check the search conditions.
@@ -117,7 +119,7 @@ The catalog opens the group of the original entry. You can select a different gr
 After one replacement, the catalog closes and the app checks the program again.
 To cancel, select **Cancel** or press Escape. Focus returns to **Replace**. The program stays the same.
 Check the position, code, name and credited value of the original entry.
-For a connection, select the complete replacement. See [a sequence replacement](images/replace-connection.png).
+For a connection, select the complete replacement. See [a sequence replacement](../evidence/237/replace-connection.png).
 For example, enter `1T`, `1Lz+1T` and `1T` in Adult Bronze.
 Row 3 has the excess `1T`. The row values are 0.40, 1.00 and 0.00.
 Move row 2 down one position.
@@ -161,7 +163,7 @@ The picker stays open after each addition.
 Each addition clears the search text. Escape closes the picker and keeps any unused search text.
 Check the category at the top. Select **Jumps**, **Spins**, **Combinations & sequences** or **Choreography & steps**.
 A name or code finds individual elements in all groups. In **Combinations & sequences**, the field also finds the next jump.
-For example, after `1Lz`, [enter `Loop`](images/catalog-search.png). Select `1Lo` as the next part or select **+** beside the individual jump.
+For example, after `1Lz`, [enter `Loop`](../evidence/237/catalog-search.png). Select `1Lo` as the next part or select **+** beside the individual jump.
 You can also enter a complete connection, for example `1Lz+1A+SEQ`.
 The [spin list](images/catalog-spins.png) groups upright, sit, camel, layback and combination spins by type.
 The category and your limits control which forms and levels you can select.
@@ -316,7 +318,7 @@ For this example, select **Adult Gold** with Lutz and Loop enabled.
    To replace an entry, select **Replace 1Lz+1Lo**.
 6. After an addition, select **Back to program**. To add another connection, open the builder again and select the parts.
 
-![The builder offers the pair and also shows possible next parts](images/connection.png)
+![The builder offers the pair and also shows possible next parts](../evidence/237/connection.png)
 
 You can also paste `1Lz+1Lo` in the element search field.
 Check the parts and select the available connection. Select **Jumps** to return to individual jumps.
@@ -339,7 +341,7 @@ The planner assumes a direct step into the Axel. Adding two separate rows does n
 2. Select **Add exclusion**.
 3. Select the jumps in order or enter the complete code.
 4. Select **Exclude connection** for that code.
-5. Check the [list of exclusions](images/phone-exclusion.png).
+5. Check the [list of exclusions](../evidence/237/phone-exclusion.png).
    The builder clears the parts and closes. Focus moves to **Restore connection**.
 
 In Adult Gold, exclude `1Lz+1Lo` under **Jump combinations**.

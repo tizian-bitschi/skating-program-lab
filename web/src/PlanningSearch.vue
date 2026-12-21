@@ -73,7 +73,7 @@ const summary=computed(()=>({
 }[props.locale]));
 const view=computed(()=>({
  en:{filters:'Filters',combinations:'No jump combinations',sequences:'No jump sequences',spin:'Spin code',avoid:'Avoid jump',nearest:'Closest to my program',reset:'Reset filters',none:'No matching programs.',current:'My program',delta:'Change in BV',order:'Numbered in order of arrival. All have the same BV.'},
- de:{filters:'Filter',combinations:'Keine Sprungkombis',sequences:'Keine Sprungsequenzen',spin:'Pirouettencode',avoid:'Sprung vermeiden',nearest:'Meiner Kür am ähnlichsten',reset:'Filter zurücksetzen',none:'Kein passender Vorschlag.',current:'Meine Kür',delta:'BV-Differenz',order:'Nummern zeigen die Reihenfolge des Eingangs. Alle bestätigten Vorschläge haben denselben Basiswert.'},
+ de:{filters:'Filter',combinations:'Keine Sprungkombis',sequences:'Keine Sprungsequenzen',spin:'Pirouettencode',avoid:'Sprung vermeiden',nearest:'Meiner Kür am ähnlichsten',reset:'Filter zurücksetzen',none:'Kein passender Vorschlag.',current:'Meine Kür',delta:'Differenz',order:'Nummern zeigen die Reihenfolge des Eingangs. Alle bestätigten Vorschläge haben denselben Basiswert.'},
  ru:{filters:'Фильтры',combinations:'Без каскадов прыжков',sequences:'Без комбинаций прыжков',spin:'Код вращения',avoid:'Исключить прыжок',nearest:'Ближе к моей программе',reset:'Сбросить фильтры',none:'Нет подходящих программ.',current:'Моя программа',delta:'Разница в стоимости',order:'Номера отражают порядок получения. Базовая стоимость одинакова.'}
 }[props.locale]));
 
@@ -163,6 +163,10 @@ const shared=computed(()=>{
 });
 const sameComposition=computed(()=>participants.value.every(program=>program.entries.length===shared.value.length));
 const noExtra=computed(()=>({en:'No additional elements',de:'Keine weiteren Elemente',ru:'Нет дополнительных элементов'}[props.locale]));
+const currentTotal=computed(()=>{
+ const value=number(props.currentBv);
+ return props.locale==='de'?'Basiswert '+value:value+' BV';
+});
 const difference=computed(()=>{
  const maximum=update.value?.maximumBaseHundredths;
  if(stale.value||!props.entries.length||props.currentBv==null||maximum==null)return '';
@@ -343,7 +347,7 @@ defineExpose({resultsOpen,resultsTitle,showResults,stale,conflicts,invalidate,bu
   <p v-if="update?.controlRequested==='continue'||pendingControl?.action==='continue'">{{labels.continueRequested}}</p>
   <p v-if="(cancelRequested||pendingControl?.action==='cancel')&&busy">{{labels.requested}}</p>
   <p v-if="update?.maximumBaseHundredths!=null" data-testid="search-maximum">{{actionText.bv}}<span v-if="stale"> · {{connectionLabels.outdated}}</span>: <strong>{{number(update.maximumBaseHundredths)}}</strong>
-   <span v-if="difference && !comparisonOpen" class="gain">{{difference}} BV {{summary.against}} {{programName}} ({{number(currentBv)}} BV)</span></p>
+   <span v-if="difference && !comparisonOpen" class="gain">{{difference}} BV {{summary.against}} {{programName}} ({{currentTotal}})</span></p>
   <p v-if="update?.maximumBaseHundredths!=null" class="confirmed">{{update.status==='completed'?labels.count:summary.partial}}: {{update.confirmedCount}}<span v-if="busy && !stale"> · {{labels.unknown}}</span></p>
   <p v-if="results.length && !comparisonOpen">{{view.order}}</p>
  </div>
@@ -371,7 +375,7 @@ defineExpose({resultsOpen,resultsTitle,showResults,stale,conflicts,invalidate,bu
  <h3>{{comparisonLabels.differences}}</h3>
  <ResultList :results="participants" :locale="locale" v-slot="{result}">
   <ProgramElements v-bind="detailProps"
-   :is-current="result===current" :current-label="[view.current,programName,number(currentBv)+' BV',difference && view.delta+' '+difference].filter(Boolean).join(' · ')" :entries="result.entries" :assessment="result.assessment"
+   :is-current="result===current" :current-label="[view.current,programName,currentTotal,difference && view.delta+' '+difference].filter(Boolean).join(' · ')" :entries="result.entries" :assessment="result.assessment"
    :position="results.indexOf(result)+1" :variable="comparisonParts.get(result.id)?.different" :credit-changes="comparisonParts.get(result.id)?.creditChanges" comparison
    @variant="adopt(result,true)" @adopt="adopt(result)" @exclude="emit('exclude',$event)" />
  </ResultList>

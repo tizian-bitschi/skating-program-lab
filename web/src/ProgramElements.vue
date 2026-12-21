@@ -60,7 +60,7 @@ const counts=computed(()=>{
    <span v-if="!variable?.length" class="codes">{{same}}</span>
    <span v-for="index in changes" :key="index" class="change">
     <span><small v-if="creditChanges?.includes(index)">{{creditLabel}}</small>{{name(index)}} <span class="codes">{{entries[index]!.code}}</span></span>
-    <span>{{number(assessment.elements[index]?.creditedHundredths)}} BV</span>
+    <span>{{number(assessment.elements[index]?.creditedHundredths)}}</span>
    </span>
   </template>
   <span v-else class="codes">{{summaryCodes.join(' · ')}}</span>

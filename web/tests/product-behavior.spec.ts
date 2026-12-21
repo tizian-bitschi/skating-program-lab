@@ -652,9 +652,9 @@ test('training and text export distinguish pending and failed checks',async({pag
     await page.getByTestId('download-plan').click();
     const text=await readFile(await (await file).path(),'utf8');
     expect(text).toContain(status);
-    expect(text).toMatch(/1Lz  Lutz 1  —\n\nBase value —$/);
+    expect(text).toMatch(/1Lz  Lutz  —\n\nBase value —$/);
     await page.emulateMedia({media:'print'});
-    await expect(page.locator('.sheet li')).toContainText('Lutz 1');
+    await expect(page.locator('.sheet li')).toContainText('Lutz');
     await expect(page.locator('.sheet li strong')).toHaveText('—');
     await expect(page.locator('.sheet .total strong')).toHaveText('—');
     await page.emulateMedia({media:'screen'});

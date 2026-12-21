@@ -26,9 +26,9 @@ test('whole-element multiplicity, compound order and uncapped selection',async({
  const comparison=page.getByTestId('program-comparison');await expect(comparison.getByText('Same whole-element composition',{exact:true})).toHaveCount(20);
  const second=comparison.getByTestId('result-details').nth(1).locator('summary');
  await expect(second).toContainText('Different credit');
- await expect(second).toContainText('2.10 BV');
- await expect(second).toContainText('0.60 BV');
- await expect(second).not.toContainText('0.40 BV');
+ await expect(second).toContainText('2.10');
+ await expect(second).toContainText('0.60');
+ await expect(second).not.toContainText('0.40');
  await comparison.getByRole('button',{name:'Next programs',exact:true}).click();await expect(comparison.getByText('Same whole-element composition',{exact:true})).toHaveCount(2);
  await page.getByTestId('close-comparison').click();await cards.getByRole('checkbox').nth(2).check();await cards.getByRole('checkbox').nth(3).check();await page.getByTestId('open-comparison').click();
  if(await comparison.getByRole('button',{name:'Next programs',exact:true}).isEnabled())await comparison.getByRole('button',{name:'Next programs',exact:true}).click();

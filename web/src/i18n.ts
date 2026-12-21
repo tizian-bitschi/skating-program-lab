@@ -23,7 +23,7 @@ export function formName(locale:Locale,id:string):string {
  return [text(locale,suffix as TextKey),prefix.includes('F')?text(locale,'flying'):'',prefix.includes('C')?text(locale,'change'):''].filter(Boolean).join(', ');
 }
 
-// A fixed choreographic code ending in 1 does not have a level.
+// Jump codes already give the rotation class. Only spins and steps have levels.
 export function partLabel(locale:Locale,part:{form:string;level:number|null}):string {
  const {form,level}=part;
  const name=form==='Eu'?(locale==='ru'?'Ойлер':'Euler'):formName(locale,form);
@@ -32,5 +32,5 @@ export function partLabel(locale:Locale,part:{form:string;level:number|null}):st
   const label=locale==='ru'?'уровень':'Level';
   return name+' · '+label+' '+(level||'B');
  }
- return name+' '+level;
+ return name;
 }

@@ -24,9 +24,9 @@ Use the browser Back button to return to **Suggestions**.
 For example, select **Adult Gold**. Set **Toe loop** to **Single**.
 Exclude `1Lz+1Lo`. The two solo jumps stay available.
 Add `1F+1Lo` to **My program**. Keep the connection for suggestions.
-Check the [settings and required connection](images/restrictions.png).
+Check the [settings and required connection](../evidence/237/restrictions.png).
 A lower limit keeps the whole connection in your program.
-If a required entry exceeds a limit, the [warning](images/required-loop.png) shows its position, code and reason.
+If a required entry exceeds a limit, the [warning](../evidence/237/required-loop.png) shows its position, code and reason.
 The calculation stays disabled until you correct the limit or clear **Keep for suggestions** for that entry.
 The same procedure applies to a conflict with the rotation preference.
 Changes do not start a calculation.
@@ -77,9 +77,9 @@ You can still use the confirmed programs.
 4. Make sure that only positions 1 and 2 have a check mark.
 5. To keep the first two jumps, select **Calculate suggestions**.
 
-[Three required toe loops before release](images/search-conflict.png)
+[Three required toe loops before release](../evidence/237/search-conflict.png)
 
-![Three toe loops with only the first two required](images/requirements.png)
+![Three toe loops with only the first two required](../evidence/237/requirements.png)
 
 To require the third jump again, select its row again. With the keyboard, focus the check box and press Space.
 The **Keep for suggestions** box shows the same setting in **My program** and **Suggestions**.
@@ -166,6 +166,9 @@ Read the maximum BV above the list. All confirmed programs have this BV.
 Each row shows the suggestion number and all element codes in order.
 A repeated element has one code for each occurrence.
 Select **Show all elements** to see names, credited values, jump counts and connections.
+Read the jump class in the code, as in the [program editor](program.md#use-the-program-editor).
+In the comparison, each value beside an element is its credited base value. The total has a separate label.
+In [German](../evidence/237/current.png), **Basiswert** identifies the current total and **Differenz** gives the change.
 You can adopt a program with the details closed.
 The maximum applies to the full search. The difference is the maximum minus the BV of the named current program.
 For example, **+2.00 BV vs. Winter (8.30 BV)** gives a maximum of 10.30 BV.
@@ -210,13 +213,13 @@ The calculation, proof and selection stay the same.
 5. Select **Compare** when the count is two or more.
 6. Read **Differences**. Each program shows the name, code and credited BV of each different element.
 7. Expand **Common elements** to see the codes that all selected programs have in common.
-8. Expand a program to see its [full contents](images/detail.png), order and origin of each element.
+8. Expand a program to see its [full contents](../evidence/237/detail.png), order and origin of each element.
    You can copy or adopt a suggestion.
 9. Select the back arrow (**Back to suggestions**). The app restores the page, the scroll position and keyboard focus on **Compare**.
 
 For example, keep only `ChSq1` in Adult Bronze. Set only **Lutz** to **Off**.
 Calculate the suggestions. Select one suggestion and **Compare my program**.
-Select **Compare (2)**. In [this comparison](images/current-comparison.png), only `ChSq1` is common to both programs.
+Select **Compare (2)**. In [this comparison](../evidence/237/current-comparison.png), only `ChSq1` is common to both programs.
 **Change in BV** gives the difference between the maximum and your current BV (10.70 − 3.50 = 7.20).
 
 For example, select suggestion 1 on page 1 and suggestion 21 on page 2.
@@ -247,9 +250,9 @@ The comparison ignores the order of whole elements. It distinguishes jump order 
 If a common occurrence has different values, read **Different credit** for each program.
 For repeated elements, compare the first occurrence in each program, then the second.
 
-![Differences and common elements in selected programs](images/compare.png)
+![Differences and common elements in selected programs](../evidence/237/compare.png)
 
-[Phone comparison](images/phone-compare.png) · [Long connection on a narrow screen](images/phone-sequence.png)
+[Phone comparison](../evidence/237/phone-compare.png) · [Long connection on a narrow screen](images/phone-sequence.png)
 
 ### Example with eight Bronze programs
 
@@ -260,7 +263,7 @@ For repeated elements, compare the first occurrence in each program, then the se
 5. Select both programs.
 6. Select **Compare (2)**.
 
-![Bronze comparison with a Salchow or a toe loop](images/bronze-comparison.png)
+![Bronze comparison with a Salchow or a toe loop](../evidence/237/bronze-comparison.png)
 
 Six elements are common to both programs. The Salchow (`1S`) and toe loop (`1T`) each give 0.40 BV.
 To use the program with the toe loop, select its numbered adoption button.
