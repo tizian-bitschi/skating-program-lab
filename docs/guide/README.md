@@ -36,6 +36,8 @@ Select **Change category** to move to the category list.
 - To prepare a search for the highest credited base value, select **Adjust ability**.
   Set limits for the elements that you can do.
 
+On a short screen, scroll down to show **Adjust ability** above the navigation buttons.
+
 The default settings permit all elements in the category and one rotation direction in each connection.
 The [summary](program.md#adjust-ability) changes with the category and your settings.
 The search starts only when you select **Find highest base value** or **Update suggestions**.

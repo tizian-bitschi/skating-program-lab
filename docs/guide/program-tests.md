@@ -22,6 +22,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | Step practice keeps the search result, saved data and text export. The tracing has a separate SVG file. | [`a saved suggestion leaves the current draft unchanged and training exports the original order`](../../web/tests/app-workflow.spec.ts) |
 | The card shows the held edges. Two numbered steps with two glides give two full semicircles. | [`two axis steps draw two complete unnumbered glides`](../../web/tests/steps.spec.ts) |
 | The phone shows the S pattern by default. Each new card gives the positions and the repeat state. | [`S pattern alternates lobes and axis crossings on a phone`](../../web/tests/steps.spec.ts) |
+| At 320 x 568 px, a tap starts the generator and a second tap downloads the SVG in each language. | [`generate and download by touch at 320x568 in ${locale}`](../../web/tests/start.spec.ts) |
 | With wide text at 320 px, the pass buttons and tracing controls fit on the screen. | [`both practice passes and tools fit a 320px phone with wide text`](../../web/tests/start.spec.ts) |
 | On a phone, the path starts at the bottom. The card and actions fit the screen. A skater can switch views and return from settings without a new draw. | [`phone practice shows the entire pass from the bottom and keeps both actions in reach`](../../web/tests/steps.spec.ts) |
 | The tracing and SVG file give the entry edge and code for each step of the selected pass. | [`tracing labels use the entry edge of the selected pass and export as SVG`](../../web/tests/steps.spec.ts) |
@@ -143,6 +144,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | --- | --- |
 | Back and Forward keep the search and restore the active area. | [`phone history restores focus and reading position without restarting the search`](../../web/tests/workspace-ux.spec.ts) |
 | Both tasks keep the search idle. The Axel limit applies in Silver, has no effect in Bronze and stays off in Silver after a reload. | [`entry shows the selected category and current repertoire without starting a search`](../../web/tests/workspace-ux.spec.ts) |
+| At 320 x 568 px, the skater can scroll and tap both planner actions in each language. The navigation buttons stay clear of both actions. | [`reach both planner actions by touch at 320x568 in ${locale}`](../../web/tests/workspace-ux.spec.ts) |
 | At 320 px, wide text in each language keeps both entry actions above the navigation buttons. | [`both planner actions stay above navigation with wide text at 320px`](../../web/tests/workspace-ux.spec.ts) |
 | Both tasks and the category control are available in all three languages. The page shows the default settings and the purpose of the search. | [`both entry paths explain the search at ${width}px`](../../web/tests/workspace-ux.spec.ts) |
 | The desktop has one search action and four spin groups. | [`desktop starts with the plan and one search action, preserving access to limits`](../../web/tests/workspace-ux.spec.ts) |

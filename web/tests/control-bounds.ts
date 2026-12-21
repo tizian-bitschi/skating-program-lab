@@ -1,4 +1,4 @@
-import {expect,type Locator} from '@playwright/test';
+import {expect,type Locator,type Page} from '@playwright/test';
 
 export async function checkTarget(button:Locator){
  const bounds=await button.boundingBox();
@@ -23,4 +23,21 @@ export async function checkText(container:Locator){
   return null;
  });
  expect(clipped).toBeNull();
+}
+
+export async function useWideText(page:Page){
+ await page.addStyleTag({content:'body * {font-family: Verdana, sans-serif !important; letter-spacing: .04em !important}'});
+}
+
+export async function tapUncovered(button:Locator){
+ await expect(button).toBeVisible();
+ await checkTarget(button);
+ await checkText(button);
+ const uncovered=await button.evaluate(el=>{
+  const {left,right,top,bottom}=el.getBoundingClientRect();
+  return [left+5,(left+right)/2,right-5].every(x=>
+   [top+5,(top+bottom)/2,bottom-5].every(y=>el.contains(document.elementFromPoint(x,y))));
+ });
+ expect(uncovered).toBe(true);
+ await button.tap();
 }

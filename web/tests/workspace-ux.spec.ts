@@ -1,3 +1,4 @@
+import {tapUncovered,useWideText} from './control-bounds';
 import {openPlanner} from './picker';
 import { openAbility, openPicker, navigate } from './picker';
 import { test, expect } from '@playwright/test';
@@ -209,7 +210,7 @@ test('phone Back closes comparison before leaving suggestions and Forward restor
 test('both planner actions stay above navigation with wide text at 320px',async({page})=>{
  await page.setViewportSize({width:320,height:740});
  await openPlanner(page);
- await page.addStyleTag({content:'body * {font-family: Verdana, sans-serif !important; letter-spacing: .04em !important}'});
+ await useWideText(page);
  await expect(page.getByRole('combobox').first()).toBeEnabled();
  for(const locale of ['de','ru','en']){
   await page.getByLabel('Language').selectOption(locale);
@@ -218,5 +219,33 @@ test('both planner actions stay above navigation with wide text at 320px',async(
    const action=(await page.getByTestId(id).boundingBox())!;
    expect(action.y+action.height,locale).toBeLessThanOrEqual(bottom);
   }
+ }
+});
+
+test.describe('short phone planner',()=>{
+ test.use({hasTouch:true,viewport:{width:320,height:568}});
+ for(const locale of ['de','en','ru']){
+  test(`reach both planner actions by touch at 320x568 in ${locale}`,async({page})=>{
+   await openPlanner(page);
+   await useWideText(page);
+   await page.getByLabel('Language').selectOption(locale);
+   await expect(page.getByTestId('open-element-picker')).toBeEnabled();
+   const navigation=page.getByRole('navigation');
+   for(const id of ['open-element-picker','start-ability']){
+    const button=page.getByTestId(id);
+    await button.evaluate(el=>el.scrollIntoView({block:'center'}));
+    if(id==='start-ability')expect(await page.evaluate(()=>window.scrollY)).toBeGreaterThan(0);
+    const box=(await button.boundingBox())!;
+    expect(box.y+box.height).toBeLessThanOrEqual((await navigation.boundingBox())!.y);
+    await tapUncovered(button);
+    if(id==='open-element-picker'){
+     await expect(page.getByRole('dialog')).toBeVisible();
+     await page.goBack();
+     await expect(page.getByRole('dialog')).toHaveCount(0);
+    }else{
+     await expect(page.locator('#area-ability')).toBeVisible();
+    }
+   }
+  });
  }
 });

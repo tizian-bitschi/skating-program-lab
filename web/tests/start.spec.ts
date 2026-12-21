@@ -1,4 +1,4 @@
-import {checkTarget,checkText} from './control-bounds';
+import {checkTarget,checkText,tapUncovered,useWideText} from './control-bounds';
 import {test,expect} from '@playwright/test';
 
 test('practice starts without a planner or library and Back restores focus',async({page})=>{
@@ -119,7 +119,7 @@ test('desktop help shows its label on hover and keyboard focus in both views',as
 test('both practice passes and tools fit a 320px phone with wide text',async({page})=>{
  await page.setViewportSize({width:320,height:780});
  await page.goto('/');
- await page.addStyleTag({content:'body * {font-family: Verdana, sans-serif !important; letter-spacing: .04em !important}'});
+ await useWideText(page);
  await page.getByLabel('Language').selectOption('en');
  await page.locator('#open-steps').click();
  await page.getByRole('button',{name:'Generate pattern'}).click();
@@ -129,4 +129,29 @@ test('both practice passes and tools fit a 320px phone with wide text',async({pa
   await checkText(button);
  }
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test.describe('short phone practice',()=>{
+ test.use({hasTouch:true,viewport:{width:320,height:568}});
+ for(const [locale,create,download] of [
+  ['de','Folge erzeugen','SVG speichern'],
+  ['en','Generate pattern','Download SVG'],
+  ['ru','Составить связку','Скачать SVG']
+ ]){
+  test(`generate and download by touch at 320x568 in ${locale}`,async({page})=>{
+   await page.goto('/');
+   await useWideText(page);
+   await page.getByLabel('Language').selectOption(locale);
+   await page.locator('#open-steps').tap();
+   await tapUncovered(page.getByRole('button',{name:create,exact:true}));
+   await expect(page.getByRole('article')).toContainText('RBO');
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+   const [file]=await Promise.all([
+    page.waitForEvent('download'),
+    tapUncovered(page.getByRole('button',{name:download,exact:true}))
+   ]);
+   expect(file.suggestedFilename()).toMatch(/\.svg$/);
+   expect(await file.failure()).toBeNull();
+  });
+ }
 });
