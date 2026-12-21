@@ -36,6 +36,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Feature and boundary | Instructions | Verification |
 | --- | --- | --- |
 | [Read the rules or change the category](categories.md#read-the-rules-for-a-different-category) | Keep the current search when you read another category. | [Category tests](category-tests.md#read-and-select-a-category) |
+| Sources for construction, recognition and credit by category and edition | [Read the rules](categories.md#read-the-rules-for-a-different-category) | [Source links](program-tests.md#choose-a-profile-and-use-the-workspace) and [findings](program-tests.md#enter-and-assess-a-program) |
 | Six categories, versioned rules, table, source links, three languages | [Start and inspect a plan](program.md) | [Choose a profile and use the workspace](program-tests.md#choose-a-profile-and-use-the-workspace) |
 | Side menu, phone navigation and the More menu, keyboard controls, two entry paths | [Workspace](program.md) | [Choose a profile and use the workspace](program-tests.md#choose-a-profile-and-use-the-workspace) |
 | Full program order, last addition from this visit and search controls | [Correct the last addition](program.md#correct-the-last-addition) | [Program entry tests](program-tests.md#enter-and-assess-a-program) |
@@ -132,10 +133,10 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Third repeated triple](images/senior-repetition.png) | The second triple Salchow exceeds the Senior limit on row 6. |
 | [Extra jump in a connection](images/connection-repetition.png) | Row 3 keeps the Lutz value. The expanded finding shows both sources. The focus outline stays clear of the code. |
 | [Duplicate spin](images/error.png) | Find **Replace** on rows 2 and 4. |
-| [Category findings](images/findings.png) | Rule and source of a violation. |
+| [Category findings](images/findings.png) | Check the spin rule on page 11 of the Adult announcement. |
 | [Category list](images/categories.png) | Select a name to change the category or select **Rules** to read the requirements. |
 | [Silver rules](images/silver-rules.png) | Check the jump limits, spin requirements and sequences. |
-| [Original sources](images/sources.png) | Bronze requirements, edition and source locations. |
+| [Original sources](images/sources.png) | Bronze requirements, topics, editions and original links. |
 | [Search settings](images/restrictions.png) | Gold limits, an exclusion and a required connection. |
 | [Gold connection](images/connection.png) | Check 1.10 for the pair. Select a third part or **Undo last part**. |
 | [Sequence replacement](images/replace-connection.png) | Check the original row and the sequence value of 1.70. |

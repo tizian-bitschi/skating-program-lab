@@ -16,11 +16,20 @@ All six profiles use the Scale of Values in Communication 2786 of 2 June 2026.
    A check mark identifies the current category in the [category list](images/categories.png).
 2. Select **Rules** next to a category name.
    The [Silver example](images/silver-rules.png) shows the season, jump limits, spin requirements and sequences.
-3. Select **Back** to return to the same **Rules** button.
-4. Select **Close** to return to the planner.
+3. Expand **Rules and scoring table** to see the [sources for this category](images/sources.png).
+   Each document has a list of topics and page numbers for that edition.
+   Select **Open original source** to open the document in a separate tab.
+   If a reference has no link, use the title and location.
+4. Select **Back** to return to the same **Rules** button.
+5. Select **Close** to return to the planner.
 
 You can also use the browser Back button or press Escape for each step back.
 The open program, personal settings, search and results stay available.
+
+The list includes rules for construction, recognition and credit.
+It excludes references that apply only to time, deductions or grades of execution.
+For example, page 11 of the Adult announcement gives the Bronze jump and spin limits.
+The list excludes the fall deduction on the same page. The library keeps all references.
 
 To change the category, select its name in the list. The planner keeps the entries and personal settings.
 It checks the program again and stops the previous search. You cannot use the old results.

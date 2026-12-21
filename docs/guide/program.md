@@ -48,7 +48,7 @@ A compliant program can have unused places.
 
 1. Add a second `SSp1` and close the picker.
 2. Under **Category findings**, check rows 2 and 4.
-3. Expand **Rule and source**. Find `spin-distinct-abbreviation`.
+3. Expand **Rule and source**. Check **Spin types and levels** on page 11 of the Adult announcement.
 
 The total increases to **7.30 BV**, but the two spins have the same abbreviation.
 A change of level alone cannot correct this violation.
@@ -69,9 +69,9 @@ A finding for the program as a whole does not mark a row.
 Check that the total returns to **5.70** and the construction complies.
 
 To check the selected profile, select **Rules and sources**. On a phone, open **More** first.
-Check the season, category, jumps, spins and sequences.
+Check the season, category, jumps, spins and sequences. Expand **Rules and scoring table**.
 Select **Open original source** to open the document in a separate tab.
-Compare the rule edition, table identifier and source locations with the event requirements.
+Compare the rule edition, table date and source locations with the event requirements.
 
 ![Bronze profile, technical announcement, scoring table and links to the original documents](images/sources.png)
 

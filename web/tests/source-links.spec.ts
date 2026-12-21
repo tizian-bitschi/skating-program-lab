@@ -4,9 +4,71 @@ import {test,expect} from '@playwright/test';
 test('original source edition link preserves exact reference',async({page})=>{
  await openPlanner(page);await page.getByLabel('Language').selectOption('en');
  await navigate(page,'sources');
+ const sources=page.locator('#area-sources .sources');
+ await expect(sources).not.toHaveAttribute('open','');
+ await sources.locator('summary').press('Enter');
+ await expect(sources.locator('li')).toHaveCount(6);
+ const adult=sources.locator('li').first();
+ await expect(adult).toContainText('16 July 2026');
+ await expect(adult).toContainText('p. 11');
+ await expect(adult).toContainText('Jumps and repetitions');
+ await expect(adult).toContainText('Spins and choreography');
+ await expect(sources).not.toContainText(/deduction|GOE|duration|issue-39|isu-adult/i);
  const reference=page.locator('.sources li').filter({hasText:'ISU Communication 2786'});
- await expect(reference).toContainText('2026-06-02');
+ await expect(reference).toContainText('2 June 2026');
  await expect(reference.getByRole('link',{name:/Open original source/})).toHaveAttribute('href','https://isu-d8g8b4b7ece7aphs.a03.azurefd.net/isudamcontainer/CMS/Corporate-Site/Governance/Transparency/ISU-Communications/2786-SinglesPairs-SOV-Update-260602-1780481099-6311.pdf');
  await page.getByLabel('Language').selectOption('de');await expect(reference.getByRole('link',{name:/Originalquelle öffnen/})).toBeVisible();
+ await expect(adult).toContainText('S. 11 · Sprünge und Wiederholungen');
  await page.getByLabel('Language').selectOption('ru');await expect(reference.getByRole('link',{name:/Открыть оригинал источника/})).toBeVisible();
+ await expect(adult).toContainText('с. 11 · Прыжки и повторы');
+});
+
+test.use({hasTouch:true});
+test('each category cites the applicable editions and locations without deductions',async({page},info)=>{
+ await openPlanner(page);
+ await page.getByLabel('Language').selectOption('en');
+ await page.getByTestId('category').tap();
+ const dialog=page.getByRole('dialog');
+ const list=dialog.locator('.sources');
+ const originals=[
+  'https://isu-d8g8b4b7ece7aphs.a03.azurefd.net/isudamcontainer/CMS/Fansite/Figure-Skating/2026-2027/Events/Adult-Skating/Documents/IAFSC-Technical-Announcement---2026-27--1--1786956273-6936.pdf',
+  'https://isu-d8g8b4b7ece7aphs.a03.azurefd.net/isudamcontainer/CMS/Corporate-Site/Governance/Transparency/ISU-Communications/2786-SinglesPairs-SOV-Update-260602-1780481099-6311.pdf',
+  'https://isu-d8g8b4b7ece7aphs.a03.azurefd.net/isudamcontainer/CMS/Corporate-Site/Sports-Rules/Figure-Skating-Rules/Handbooks-Single-%26-Pair-Skating/TP-HandbookSingles-26-27-15-July-2026-1784641784-3364.pdf',
+  'https://isu-d8g8b4b7ece7aphs.a03.azurefd.net/isudamcontainer/uploads/isunewrevamp/document/original/f0e21d6e25df4e42395cb70a6c06b269b590597e823034cbd94476e1ea6dd502.pdf',
+  'https://isu-d8g8b4b7ece7aphs.a03.azurefd.net/isudamcontainer/CMS/Corporate-Site/Governance/Isu-Regulations/2026-FS---Pair-Sports-Rules-FINAL-20260513-1778685370-9916.pdf',
+  'https://isu-d8g8b4b7ece7aphs.a03.azurefd.net/isudamcontainer/CMS/Corporate-Site/Governance/Transparency/ISU-Communications/2788-SP-Levels-and-GOE-2026-Updated-MAY-19-1779351385-9626.pdf'
+ ];
+ for(const [name,location] of [
+  ['Adult Bronze','p. 11'],['Adult Silver','p. 10'],['Adult Gold','p. 9'],['Adult Masters','p. 8'],
+  ['Senior Women','Rule 612, p. 70'],['Senior Men','Rule 612, p. 70']
+ ]){
+  const button=dialog.getByRole('button',{name:'Rules · '+name});
+  await button.tap();
+  await expect(list.locator('ul')).toBeHidden();
+  await list.locator('summary').tap();
+  const senior=name.startsWith('Senior');
+  await expect(list).not.toContainText(/deduction|GOE|duration|tolerance|issue-39|isu-adult/i);
+  await expect(list.locator('li').first()).toContainText(location);
+  const links=list.getByRole('link');
+  expect(await links.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')).sort())).toEqual(originals.slice(senior?1:0,senior?6:5).sort());
+  for(const [title,date,topic] of [
+   ['ISU Communication 2786','2 June 2026','pp. 2–9, 14 · Base values'],
+   ['Technical Panel Handbook, Single Skating','15 July 2026','pp. 2, 6, 30–33 · Jump calls'],
+   ['Technical Committee Q&A 3','8 October 2026','p. 1 · Question 2, starred jumps'],
+   ['ISU Sports Rules','12 June 2026','Rule 610, p. 65'],
+   senior?['ISU Communication 2788','19 May 2026','pp. 2–5 · Spin and step levels']:
+          ['International Adult','16 July 2026','Jumps and repetitions']
+  ]){
+   const item=list.locator('li').filter({hasText:title});
+   await expect(item).toContainText(date);
+   await expect(item).toContainText(topic);
+  }
+  if(!senior)await expect(list.locator('li').filter({hasText:'Rotation count'}).getByRole('link')).toHaveCount(0);
+  if(name==='Adult Bronze'){
+   await page.setViewportSize({width:1280,height:1500});
+   await dialog.screenshot({path:info.outputPath('sources.png')});
+  }
+  await page.goBack();
+  await expect(button).toBeFocused();
+ }
 });

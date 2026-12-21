@@ -74,7 +74,8 @@ test('Bronze explains a duplicate spin and clears the finding after removal', as
   await expect(verdict.getByText(/This spin type repeats/)).toBeVisible();
   await page.screenshot({path:test.info().outputPath('error.png')});
   await verdict.getByText('Rule and source').click();
-  await expect(verdict.getByText('spin-distinct-abbreviation', { exact: true })).toBeVisible();
+  await expect(verdict).not.toContainText('spin-distinct-abbreviation');
+  await expect(verdict).toContainText('p. 11 · Spin types and levels');
   await expect(verdict.getByRole('link', { name: /Open original source/ })).toBeVisible();
 
   await page.screenshot({path:test.info().outputPath('findings.png')});
@@ -311,7 +312,7 @@ test('Bronze excess follows the component in skating order',async({page})=>{
   })).toBeGreaterThan(0);
   await expect(result).toContainText('Extra jump · 3 · 1T');
   await expect(result).toContainText('Rule 612');
-  await expect(result).toContainText('2026-07-16');
+  await expect(result).toContainText('16 July 2026');
   await expect(result.getByRole('link').last()).toHaveAttribute('href',/2026-FS/);
   await page.screenshot({path:'test-results/connection-repetition.png',fullPage:true});
   const replace=rows.last().getByRole('button',{name:/Replace/});
@@ -355,7 +356,18 @@ test('Bronze reports one repetition for three toe loops after navigation', async
   await result.getByText('Rule and source').click();
   await expect(result).not.toContainText('jump-repetition');
   await expect(result).toContainText('Maximum 2');
-  await expect(result.getByRole('link',{name:/Open original source/}).first()).toHaveAttribute('href',/^https:/);
+  const reference=result.locator('details');
+  for(const [lang,date,location,creditDate,credit] of [
+    ['en','16 July 2026','p. 11 · Each listed jump can occur at most twice.','12 June 2026','Rule 612, p. 71'],
+    ['de','16. Juli 2026','S. 11 · Jeder gelistete Sprung ist höchstens zweimal erlaubt.','12. Juni 2026','Regel 612, S. 71'],
+    ['ru','16 июля 2026','с. 11 · Каждый прыжок из списка разрешён не более двух раз.','12 июня 2026','Правило 612, с. 71']
+  ]){
+    await page.getByLabel('Language').selectOption(lang);
+    for(const text of ['International Adult Figure Skating Competitions Technical Announcement',date,location,'ISU Sports Rules — Figure Skating',creditDate,credit])
+      await expect(reference).toContainText(text);
+    await expect(reference.getByRole('link').first()).toHaveAttribute('href','https://isu-d8g8b4b7ece7aphs.a03.azurefd.net/isudamcontainer/CMS/Fansite/Figure-Skating/2026-2027/Events/Adult-Skating/Documents/IAFSC-Technical-Announcement---2026-27--1--1786956273-6936.pdf');
+    await expect(reference.getByRole('link').last()).toHaveAttribute('href','https://isu-d8g8b4b7ece7aphs.a03.azurefd.net/isudamcontainer/CMS/Corporate-Site/Governance/Isu-Regulations/2026-FS---Pair-Sports-Rules-FINAL-20260513-1778685370-9916.pdf');
+  }
 });
 
 test('a late complete response cannot replace the edited draft',async({page})=>{
