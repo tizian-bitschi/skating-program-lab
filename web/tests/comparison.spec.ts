@@ -1,4 +1,4 @@
-import {openPlanner,openPicker} from './picker';
+import {openPlanner,add} from './picker';
 import {checkTarget} from './control-bounds';
 import type {Locator} from '@playwright/test';
 import {configureSilver,entryAction,navigate,setEnabled} from './picker';
@@ -321,9 +321,7 @@ test('one Bronze suggestion compares with the selected current program',async({p
  await openPlanner(page);
  const language=page.getByLabel('Language');
  await language.selectOption('en');
- await openPicker(page);
- await page.getByTestId('element-query').fill('ChSq1');
- await page.getByTestId('add-ChSq1').click();
+ await add(page,'ChSq1');
  await setEnabled(page,'Lz',false);
  await navigate(page,'suggestions');
  await page.getByTestId('calculate').click();
