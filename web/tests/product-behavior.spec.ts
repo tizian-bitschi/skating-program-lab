@@ -625,7 +625,13 @@ test('training and text export distinguish pending and failed checks',async({pag
     await expect(page.locator('.sheet .total strong')).toHaveText('—');
     const file=page.waitForEvent('download');
     await page.getByTestId('download-plan').click();
-    expect(await readFile(await (await file).path(),'utf8')).toContain(status);
+    const text=await readFile(await (await file).path(),'utf8');
+    expect(text).toContain(status);
+    expect(text).toMatch(/1Lz +—\n\nBase value —$/);
+    await page.emulateMedia({media:'print'});
+    await expect(page.locator('.sheet li strong')).toHaveText('—');
+    await expect(page.locator('.sheet .total strong')).toHaveText('—');
+    await page.emulateMedia({media:'screen'});
   }
   try{await check('Assessing…');}finally{release();}
   await check('Assessment unavailable');

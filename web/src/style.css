@@ -195,8 +195,8 @@ button:has(>.copy-source)>svg{flex:none}
  .storage-saved{margin:4px 0}
 }
 @media print{
- .app-frame:has(.sheet) {display:block}
- .app-frame:has(.sheet) :is(.panel-navigation,.workbar,.navbar,.storage-saved,.ability-feedback,.exclusion-feedback,.app-toast){display:none}
+ .app-frame[data-panel=training]{display:block;min-height:auto}
+ [data-panel=training]>:not(main),[data-panel=training]>main>:not(.workspace),#area-training>.page-heading{display:none}
  body,main,.planning-panel{background:white;border:0;padding:0}
 }
 /* Compact program sheet. Only actions for the current task stay on the page. */
@@ -218,6 +218,7 @@ button:active{background:#c9e8e2}
 .page-heading,.workbar,.work-title{display:flex;align-items:center;gap:12px;justify-content:space-between}
 .page-heading{margin:0 0 14px}
 .page-heading h1{margin:0}
+#area-training .page-heading{flex-wrap:wrap}
 #panel-training,[data-testid=open-training]{display:flex;align-items:center;gap:8px;min-height:44px}
 #panel-training svg{flex:none;margin:0}
 .text-action{border:none;background:none;padding:6px;font-size:14px}
