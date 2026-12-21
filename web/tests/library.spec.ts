@@ -251,6 +251,7 @@ test('draft storage and version history report different changes',async({page})=
  await expect(status).toContainText('No version yet');
  await page.getByRole('textbox',{name:'Program name'}).fill('Winter');
  await expect(status).toContainText('Name not saved');
+ await page.getByTestId('program-menu').click();
  await page.getByRole('button',{name:'Save version',exact:true}).click();
  await expect(status).not.toContainText('No version yet');
  await add(page,'1S');
@@ -271,6 +272,7 @@ test('another tab cannot silently replace a saved version',async({page,context})
  const draft=page.getByTestId('workspace-storage');
  await expect(draft).toContainText('Draft changed in another tab');
  await expect(draft).not.toContainText('Draft saved on this device');
+ await second.getByTestId('program-menu').click();
  await second.getByTestId('save-version').click();
  await expect(second.getByText('Version saved.',{exact:true})).toBeVisible();
  await expect(page.getByRole('alert').filter({hasText:'library'})).toContainText('another tab');
@@ -300,12 +302,13 @@ test.describe('localized version and copy actions',()=>{
     ['en','Save version','Make a copy','Rename','Draft','Draft saved on this device']
    ]){
     await page.getByLabel('Language').selectOption(locale);
+    await page.getByTestId('program-menu').tap();
     await expect(button).toHaveText(save);
     await expect(button).toHaveAccessibleName(save);
     await checkText(button);
     await checkTarget(button);
     await expect(page.getByTestId('workspace-storage')).toContainText(saved);
-    if(locale==='de')await button.press('Enter');
+    if(locale==='de')await button.press('Enter');else await page.keyboard.press('Escape');
     await navigate(page,'library');
     const original=page.getByTestId('library-program').first();
     const make=page.getByTestId('library-variant');
@@ -340,6 +343,7 @@ test.describe('localized version and copy actions',()=>{
     await navigate(page,'program');
    }
    await add(page,'1S');
+   await page.getByTestId('program-menu').tap();
    await button.tap();
    await navigate(page,'library');
    const copy=page.getByTestId('library-program').filter({hasText:'Winter · Copy'});

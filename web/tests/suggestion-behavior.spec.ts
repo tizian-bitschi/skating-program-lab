@@ -79,13 +79,12 @@ test('three required Bronze spins have no solution until the duplicate requireme
   await page.screenshot({path:info.outputPath('diagnostics.png'),fullPage:true});
   const rows = page.getByTestId('program-entry');
   const retained = await rows.first().getAttribute('data-entry-id');
-  await editProgram(page);
-  for (const index of [1, 2]) await rows.nth(index).getByRole('checkbox').uncheck();
+  for (const index of [1, 2]) {await editProgram(page,index);await rows.nth(index).getByRole('checkbox').uncheck();}
   await calculateMaximum(page);
   await page.getByTestId('result-details').first().locator('summary').click();
   await page.getByTestId('adopt-result').first().click();
   await expect(rows.locator('code').filter({hasText:/^CCSp1$/})).toHaveCount(1);
-  await editProgram(page);
+  await page.locator(`[data-entry-id="${retained}"] .entry-line`).click();
   await expect(page.locator(`[data-entry-id="${retained}"]`).getByRole('checkbox')).toBeChecked();
   await expect(page.getByTestId('assessment')).toContainText('Construction complies');
 });
@@ -149,7 +148,7 @@ test('a rotation conflict identifies the required connection and permits correct
 
 test('a compared program preserves element values and requirements through adoption', async ({ page }) => {
   for (const code of ['CCSp1', 'CLSp1', 'ChSq1', '1F']) await add(page, code);
-  await editProgram(page);
+  await editProgram(page,3);
   await page.getByRole('button', { name: 'Remove · 4 · 1F', exact: true }).click();
   await calculateMaximum(page);
   const cards = suggestions(page).locator('[data-result-id]');
@@ -179,7 +178,7 @@ test('a compared program preserves element values and requirements through adopt
   expect(await (await assessment).json()).toMatchObject({construction:'compliant', totalHundredths:1030});
   await expect(page.getByTestId('program-entry').locator('code')).toHaveText(order);
   await expect(page.getByTestId('assessment')).toContainText('10.30');
-  await editProgram(page);
+  await editProgram(page,order.indexOf('1F'));
   await page.getByRole('button', { name: 'Remove · '+(order.indexOf('1F')+1)+' · 1F', exact: true }).click();
   await expect(page.getByTestId('assessment')).toContainText('9.80');
   await expect(comparison.getByTestId('adopt-comparison')).toBeEnabled();

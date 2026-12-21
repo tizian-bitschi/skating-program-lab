@@ -62,6 +62,10 @@ Each link names a test in the selected file. Titles with variables cover several
 
 | Expected result | Test |
 | --- | --- |
+| A new program keeps the original and the copy in the library. | [`program menu copies the draft and starts a new program without losing the original`](../../web/tests/continuous-editor.spec.ts) |
+| The menu closes on Back. Rename selects the name field. | [`continuous editor keeps the title and returns focus after Back and Rename`](../../web/tests/continuous-editor.spec.ts) |
+| The Bronze total changes from 5.70 to 5.40. Only the spin has a level control. | [`Bronze 2026/27 checks the selected spin level only`](../../web/tests/continuous-editor.spec.ts) |
+| Move one of two toe loops. Undo restores the last row and its required status. | [`moving one toe loop preserves its flag and undo restores the last removed row`](../../web/tests/continuous-editor.spec.ts) |
 | [Replace a connection](program.md#edit-the-plan) to correct a jump repetition. The spin finding and required settings stay. | [`replacing one affected connection keeps the other finding and all occurrence identities`](../../web/tests/product-behavior.spec.ts) |
 | [Replace, move or remove one repeated jump](program.md#correct-a-violation) in each language. Escape returns focus. Undo restores the removed jump. | [`correct a repeated jump and move the chosen occurrence ${locale}`](../../web/tests/icons.spec.ts) |
 | Each category permits the maximum number of jumps. One more jump causes a violation. The check identifies each missing role. | [`${category} checks the jump limit and each missing role`](../../web/tests/product-behavior.spec.ts) |
@@ -142,7 +146,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | --- | --- |
 | Back and Forward keep the search and restore the active area. | [`phone history restores focus and reading position without restarting the search`](../../web/tests/workspace-ux.spec.ts) |
 | Both tasks keep the search idle. The Axel limit applies in Silver, has no effect in Bronze and stays off in Silver after a reload. | [`entry shows the selected category and current repertoire without starting a search`](../../web/tests/workspace-ux.spec.ts) |
-| Both tasks and the category control are available in all three languages. The page shows the default settings and the purpose of the search. | [`both entry paths explain the search at ${width}px`](../../web/tests/workspace-ux.spec.ts) |
+| The empty editor shows both actions in all three languages. | [`both empty editor actions fit at ${width}px`](../../web/tests/workspace-ux.spec.ts) |
 | The desktop has one search action and four spin groups. | [`desktop starts with the plan and one search action, preserving access to limits`](../../web/tests/workspace-ux.spec.ts) |
 | Both phone actions and the limit settings are available. | [`phone offers both paths and a shortcut to edit limits before calculation`](../../web/tests/workspace-ux.spec.ts) |
 | The Silver check gives direct access to the spin list. | [`Silver prompts for its required spin after each edit`](../../web/tests/editor-ux.spec.ts) |
@@ -152,7 +156,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | The picker accepts spaces and stays open for more entries. | [`filter and paste several codes without reopening the picker`](../../web/tests/editor-ux.spec.ts) |
 | The search for a connection part accepts spaces and reports an empty result. | [`pasted connection parts accept surrounding spaces and explain no match`](../../web/tests/editor-ux.spec.ts) |
 | Group changes preserve stored maxima. Group controls stay available with entries. | [`group controls preserve maxima, undo restores individual settings with existing entries`](../../web/tests/mixer.spec.ts) |
-| Edit shows row controls. An addition clears the query. Escape keeps unused text. | [`reading the plan hides row actions and single entry clears only a successful query`](../../web/tests/editor-ux.spec.ts) |
+| Select a row to show its controls. An addition clears the query. Escape keeps unused text. | [`reading the plan hides row actions and single entry clears only a successful query`](../../web/tests/editor-ux.spec.ts) |
 | The summary identifies the entries to keep. | [`editing shows which occurrences the next search keeps`](../../web/tests/editor-ux.spec.ts) |
 
 ## Program library and history

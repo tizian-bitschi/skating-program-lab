@@ -60,7 +60,7 @@ test('excluding a connection removes duplicate required occurrences and undo res
  await openPicker(page);await builder.locator('summary').click();
  for(const part of ['1Lz','1Lo'])await builder.getByRole('button',{name:'Next part: '+part,exact:true}).click();
  await builder.getByRole('button',{name:'Add connection 1Lz+1Lo',exact:true}).click();
- await editProgram(page);await page.getByTestId('program-entry').last().getByRole('checkbox').uncheck();
+ await editProgram(page,-1);await page.getByTestId('program-entry').last().getByRole('checkbox').uncheck();
  const before=await workspace(page);
  await navigate(page,'suggestions');await page.getByTestId('calculate').click();await expect(page.getByTestId('adopt-result').first()).toBeEnabled({timeout:45000});
  const action=await connection(page,'1Lz+1Lo');await action.locator('xpath=ancestor::li[@data-result-id]').getByRole('checkbox').check();

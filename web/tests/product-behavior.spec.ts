@@ -46,12 +46,12 @@ test('Bronze explains a duplicate spin and clears the finding after removal', as
   await page.getByLabel('Category').selectOption({ label: 'Adult Bronze' });
   for (const code of ['1Lz', 'SSpB', 'ChSq1']) await add(page, code);
   await expect(page.getByTestId('assessment')).toContainText('5.40');
-  await editProgram(page);
+  await editProgram(page,1);
   await page.getByTestId('program-entry').nth(1).getByLabel('Level').selectOption({label:'SSp1'});
   await expect(page.getByTestId('assessment')).toContainText('5.70');
   await page.mouse.move(0,0);
   await page.screenshot({path:test.info().outputPath('edit.png'),fullPage:true});
-  await page.getByTestId('edit-program').click();
+  await page.locator('.entry-line').nth(1).click();
   const verdict = page.getByTestId('assessment');
   await expect(verdict).toContainText('Construction complies');
   await expect(verdict).toContainText('5.70');
@@ -89,7 +89,7 @@ test('Bronze explains a duplicate spin and clears the finding after removal', as
   await page.getByRole('button',{name:'Replace SSpB',exact:true}).click();
   await expect(rows.last().locator('code')).toHaveText('SSpB');
   await expect(verdict.getByText(/This spin type repeats/)).toBeVisible();
-  await editProgram(page);
+  await editProgram(page,-1);
   await rows.last().getByRole('button',{name:'Remove · 4 · SSpB',exact:true}).click();
   await expect(verdict).toContainText('Construction complies');
   await expect(verdict).toContainText('5.70');
@@ -434,7 +434,7 @@ test.describe('phone checks',()=>{
         await page.setViewportSize({width,height});
         await link.evaluate(el=>el.scrollIntoView({block:'center'}));
         expect(await result.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
-        for(const target of [source,link,page.getByTestId('edit-program')]){
+        for(const target of [source,link,page.locator('.entry-line').first()]){
           const box=(await target.boundingBox())!;
           expect(box.width).toBeGreaterThanOrEqual(44);
           expect(box.height).toBeGreaterThanOrEqual(44);
@@ -513,9 +513,9 @@ test('replacing one affected connection keeps the other finding and all occurren
   const result=page.getByTestId('assessment');
   await expect(result).toContainText('Toe loop (1T) occurs 3 times');
   await expect(result).toContainText('This spin type repeats');
-  await editProgram(page);
+  await editProgram(page,1);
   await rows.nth(1).getByRole('checkbox').uncheck();
-  await page.getByTestId('edit-program').click();
+  await rows.nth(1).locator('.entry-line').click();
   await rows.nth(1).getByRole('button',{name:'Replace · 2 · 1Lz+1T',exact:true}).click();
   await page.getByTestId('element-query').fill('1Lz+1Lo');
   await page.getByRole('button',{name:'Replace 1Lz+1Lo',exact:true}).click();
@@ -525,7 +525,7 @@ test('replacing one affected connection keeps the other finding and all occurren
   await expect(rows.getByRole('button',{name:/^Replace/})).toHaveCount(2);
   expect(await ids()).toEqual(before);
   await editProgram(page);
-  for(let i=0;i<5;i++)await expect(rows.nth(i).getByRole('checkbox')).toBeChecked({checked:i!==1});
+  for(let i=0;i<5;i++)await expect(rows.nth(i).getByRole('checkbox',{includeHidden:true})).toBeChecked({checked:i!==1});
 });
 
 // Adult announcement (16 July 2026), Senior Rule 612 (12 June 2026).
@@ -549,8 +549,9 @@ for(const {category,codes,total} of examples){
       if(!senior && ['StSq4','ChSq1'].includes(code))continue;
       if(!roles[code])continue;
       const count=codes.filter(c=>c===code).length;
-      await editProgram(page);
       for(let i=0;i<count;i++){
+        const line=rows.filter({has:page.getByText(code,{exact:true})}).first().locator('.entry-line');
+        if(await line.getAttribute('aria-expanded')!=='true')await line.click();
         await rows.filter({has:page.getByText(code,{exact:true})}).first().getByRole('button',{name:/Remove/}).click();
         if(i+1<count)await expect(verdict).toContainText('Construction complies');
       }
@@ -614,6 +615,7 @@ test('training and text export distinguish pending and failed checks',async({pag
     await route.abort();
   });
   await add(page,'1Lz');
+  await page.getByTestId('program-menu').click();
   await page.getByTestId('open-training').click();
   async function check(status:string){
     await expect(page.locator('.sheet')).toContainText(status);

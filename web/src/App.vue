@@ -198,7 +198,34 @@ async function reviewSetting(panel:'program'|'ability'|'exclusions'|'sources',ev
  control?.focus();
  control?.scrollIntoView({block:'center'});
 }
+const programMenu=ref<HTMLDialogElement>();
+const nameField=ref<HTMLInputElement>();
+const menuText=computed(()=>({
+ en:{menu:'Program menu',rename:'Rename',close:'Close',find:'Find suggestions'},
+ de:{menu:'Kürmenü',rename:'Umbenennen',close:'Schließen',find:'Vorschläge suchen'},
+ ru:{menu:'Меню программы',rename:'Переименовать',close:'Закрыть',find:'Найти варианты'}
+}[locale.value]));
+function openMenu(){
+ history.pushState({...history.state,programMenu:true},'');
+ programMenu.value?.showModal();
+}
+let menuAction:(()=>void)|undefined;
+function closeMenu(action?:()=>void){
+ menuAction=action;
+ history.back();
+}
+function copyDraft(){
+ if(currentWorkspace.value&&library.value?.saveVariant(currentWorkspace.value))notify(ui.value.variant);
+ else void showPanel('library');
+}
 async function restorePanel(event:PopStateEvent){
+ if(event.state?.programMenu){programMenu.value?.showModal();return;}
+ if(programMenu.value?.open){
+  programMenu.value.close();
+  menuAction?.();
+  menuAction=undefined;
+  return;
+ }
  if(event.state?.picker||editor.value?.pickerOpen)return;
  const panel=savedPanel(event.state);
  if(!panel)return;
@@ -217,7 +244,7 @@ async function restorePanel(event:PopStateEvent){
 }
 watch(()=>props.narrow,()=>{more.value=false;});
 function shortcuts(event:KeyboardEvent){
- if(!props.visible)return;
+ if(!props.visible||programMenu.value?.open)return;
  if(event.key==='Escape'&&more.value){more.value=false;document.getElementById('panel-more')?.focus();return;}
  if(event.defaultPrevented||event.altKey||!(event.ctrlKey||event.metaKey)||editor.value?.pickerOpen)return;
  if(event.target instanceof HTMLElement&&event.target.closest('input:not([type=checkbox],[type=range]), textarea, [contenteditable]'))return;
@@ -547,15 +574,26 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
   </button>
  </nav>
  <main>
- <div class="workbar" v-if="(activePanel==='program' && (entries.length || library?.activeName || canUndo || canRedo)) || activePanel==='ability'">
+ <div class="workbar" v-if="activePanel==='program' || activePanel==='ability'">
   <div v-if="activePanel==='program'" class="work-title">
-    <input v-model="draftName" maxlength="100" :aria-label="stageText.name" :placeholder="library?.activeName||stageText.name" @keydown.enter.prevent="saveVersion">
+    <input ref="nameField" v-model="draftName" maxlength="100" :aria-label="stageText.name" :placeholder="library?.activeName||stageText.name" @keydown.enter.prevent="saveVersion">
    </div>
   <div class="work-actions">
    <button v-if="activePanel==='ability' && abilityUndo" data-testid="undo-ability" @click="undoAbility">{{abilityLabels.undo}}</button>
    <button v-show="activePanel!=='ability'||!abilityUndo" data-testid="undo" aria-keyshortcuts="Control+z Meta+z" :aria-label="ui.undo" :title="historyHint(false)" :disabled="!canUndo||loadingWorkspace" @click="moveHistory(false)">↶</button>
    <button data-testid="redo" aria-keyshortcuts="Control+y Meta+Shift+z" :aria-label="ui.redo" :title="historyHint(true)" :disabled="!canRedo||loadingWorkspace" @click="moveHistory(true)">↷</button>
-   <button v-if="activePanel==='program'" :aria-label="ui.save" data-testid="save-version" :disabled="!ready||loadingWorkspace" @click="saveVersion"><ActionIcon name="save"/>{{ui.save}}</button>
+   <template v-if="activePanel==='program'">
+    <button data-testid="program-menu" :aria-label="menuText.menu" aria-haspopup="dialog" @click="openMenu"><ActionIcon name="more"/></button>
+    <dialog ref="programMenu" class="program-menu" :aria-label="menuText.menu" @cancel.prevent="closeMenu()">
+     <strong>{{menuText.menu}}</strong>
+     <button @click="closeMenu(()=>nameField?.select())">{{menuText.rename}}</button>
+     <button data-testid="save-version" :disabled="!ready||loadingWorkspace" @click="closeMenu(saveVersion)"><ActionIcon name="save"/>{{ui.save}}</button>
+     <button :disabled="!ready||loadingWorkspace" @click="closeMenu(copyDraft)">{{ui.copy}}</button>
+     <button data-testid="open-training" :disabled="!entries.length" @click="closeMenu(()=>showPanel('training'))"><ActionIcon name="clipboard"/>{{ui.training}}</button>
+     <button :disabled="!ready||loadingWorkspace" @click="closeMenu(()=>library?.newProgram())">{{ui.unnamed}}</button>
+     <button @click="closeMenu()">{{menuText.close}}</button>
+    </dialog>
+   </template>
   </div>
  </div>
  <p v-if="toast&&!library?.error&&ready" class="app-toast" role="status">{{toast}}</p>
@@ -578,26 +616,13 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
    </fieldset>
   </section>
   <section id="area-program" class="planning-panel" tabindex="-1" v-show="activePanel==='program'" :aria-label="panelLabels.program">
-   <div class="page-heading"><h1 id="program" tabindex="-1">{{entries.length?panelLabels.program:ui.start}}</h1>
-   <button v-if="entries.length" data-testid="open-training" class="text-action" @click="showPanel('training')"><ActionIcon name="clipboard"/>{{ui.training}}</button></div>
-   <div :class="{'plan-start':!entries.length}">
-    <div>
-     <template v-if="!entries.length"><h2>{{ui.direct}}</h2><p>{{pathLabels.guide}}</p></template>
-     <fieldset :disabled="loadingWorkspace" class="editor-guard"><ManualEditor :sources="profile?.sources" :saved-message="draftStatus" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" ref="editor" @change="onProgramChange" :context="profile?.context" :limits="limits" :repertoire="repertoire" :locale="locale" /></fieldset>
-    </div>
-    <div v-if="!entries.length">
-     <h2>{{profile ? ui.assisted + ' ' + profileName(profile) : ui.suggestions}}</h2>
-     <button class="text-action" :disabled="loadingWorkspace" @click="categoryControl?.focus()">{{ui.changeCategory}}</button>
-     <p>{{ui.skills}}</p>
-     <p v-if="profile && !failure">{{abilitySummary}}</p>
-     <button class="main-action" data-testid="start-ability" @click="showPanel('ability')">{{ui.adjust}}</button>
-     <small>{{ui.prediction}}</small>
-    </div>
-   </div>
+   <h1 id="program" tabindex="-1">{{panelLabels.program}}</h1>
+     <fieldset :disabled="loadingWorkspace" class="editor-guard"><ManualEditor :sources="profile?.sources" :saved-message="draftStatus" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" ref="editor" @change="onProgramChange" :context="profile?.context" :limits="limits" :repertoire="repertoire" :locale="locale">
+      <button class="main-action" data-testid="complete-program" :disabled="pending||!profile||search?.busy" @click="entries.length?calculate():showPanel('suggestions')">{{menuText.find}}</button>
+     </ManualEditor></fieldset>
    <template v-if="entries.length">
     <p data-testid="kept-summary">{{keepSummary}}</p>
     <details class="program-help"><summary>{{panelLabels.required}}</summary><p>{{panelLabels.help}}</p></details>
-    <button class="main-action" data-testid="complete-program" :disabled="loadingWorkspace||pending||!profile||search?.busy" @click="calculate">{{panelLabels.calculate}}</button>
    </template>
   </section>
   <section id="area-ability" class="mixer planning-panel" tabindex="-1" v-show="activePanel==='ability'" :aria-label="panelLabels.ability" :aria-busy="pending">

@@ -63,7 +63,7 @@ A finding for the program as a whole does not mark a row.
 1. On row 4, select **Replace** (two opposite arrows).
 2. In the picker, select **Replace** beside `SSpB`.
 3. Check that the finding stays in the list. Both codes still specify a sit spin.
-4. Select the pencil (**Edit**).
+4. Select row 4.
 5. On row 4, select the trash can (**Remove**).
 
 Check that the total returns to **5.70** and the construction complies.
@@ -79,7 +79,9 @@ Compare the rule edition, table identifier and source locations with the event r
 
 Each row represents one occurrence of a whole element. Two identical rows are separate occurrences.
 Select an element to open [its controls](images/row.png).
-Select **Level** to change the level if other levels are available.
+If other levels are available, use [**Level**](images/edit.png) to change the level.
+For example, change `SSp1` to `SSpB`. The Bronze total decreases from 5.70 to 5.40.
+`ChSq1` has no level control.
 To change the element, select **Replace**. In the catalog, select **Replace** beside the new element.
 For example, select **Replace** beside [`1T`](images/replace-element.png) to change the selected jump to a toe loop.
 The number of entries stays the same.
@@ -97,12 +99,12 @@ Select **Replace** on row 3. Enter `1Lz+1Lo` and select **Replace 1Lz+1Lo**.
 Only the two solo toe loops remain in the repetition count. The total increases to 1.90.
 The app checks the program again. Other violations stay in the list.
 To change the order, drag the row to another position or use the arrow buttons.
-Select the pencil (**Edit**) to show the controls for all rows.
+Select the arrow beside a row number. The controls for the previous row close.
 To see the action, position and code, move the pointer over an arrow or the trash can.
 You can also use Tab.
-Select **Done** to return to the [program list](images/phone-plan.png).
-The [edit view](images/edit.png) includes **Which elements stay?**.
-When you close this view, check which entries the search must keep below the list.
+Select the same arrow again to close the controls.
+The [program list](images/phone-plan.png) includes **Which elements stay?**.
+Check the required entries below the list.
 
 | Control | Effect |
 | --- | --- |
@@ -114,6 +116,8 @@ When you close this view, check which entries the search must keep below the lis
 | **Find highest base value** in **Suggestions** | [Start a search](suggestions.md) that can move required elements and replace all other entries. |
 
 If you remove the last element, the assessment disappears.
+The name and edit history stay. The focus moves to **Add an element**.
+Select **Undo** to restore the last row with its required status.
 Use [Undo and Redo](program-library.md#undo-and-redo) for recent edits.
 
 Wait for **Assessing…** to finish after each edit. The picker shows table values.
@@ -207,10 +211,10 @@ The app checks the plan again. A choice from the previous category can now be in
 Try this example with an empty plan and the default settings.
 
 1. Select **Adult Silver**.
-2. Under **Suggestions for Adult Silver**, select **Adjust ability**.
+2. Open **Ability**. On a phone, select **More** first.
 3. Set **Axel** to **Off**.
-4. Return to **My program**. The summary shows **My limits: 1**.
-5. Select **Change category**.
+4. Check that the summary shows **My limits: 1**.
+5. Open the category list.
 6. Select **Adult Bronze**. The summary shows **All permitted elements** because Bronze excludes the Axel.
 7. Select **Adult Silver** again. The Axel stays off after a reload.
 

@@ -17,9 +17,9 @@ export async function openPicker(page:Page){
  if(!await page.locator('.element-picker').evaluate((dialog:HTMLDialogElement)=>dialog.open))await page.getByTestId('open-element-picker').click();
  await page.getByTestId('continuous-entry').uncheck();
 }
-export async function editProgram(page:Page){
+export async function editProgram(page:Page,index=0){
  await navigate(page,'program');
- const toggle=page.getByTestId('edit-program');
+ const toggle=page.getByTestId('program-entry').nth(index).locator('.entry-line');
  if(await toggle.getAttribute('aria-expanded')!=='true')await toggle.click();
 }
 export async function setEnabled(page:Page,id:string,enabled:boolean){

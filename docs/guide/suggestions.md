@@ -31,7 +31,7 @@ Changes do not start a calculation.
 ## Start a calculation
 
 1. Select the category. Check the summary in **Ability**.
-2. To keep specific elements, add them in **My program**. Select **Edit**. Check **Keep for suggestions** for each occurrence to keep.
+2. To keep specific elements, add them in **My program**. Select the applicable row. Check **Keep for suggestions** for each occurrence to keep.
 3. To let the search choose all elements, clear all the **Keep for suggestions** boxes or start with an empty program.
 4. In **Suggestions**, select **Find highest base value**. To repeat a completed search, select **Search again**. For outdated results, select **Update suggestions**.
 
