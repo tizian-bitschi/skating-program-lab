@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototyp · Vorschläge filtern</title>
+<style>
+*{box-sizing:border-box}
+body{max-width:48rem;margin:auto;padding:1rem;font:16px/1.5 "Segoe UI",sans-serif;color:#122c3e}
+h1,h2,p{margin:.5rem 0} h1{font-size:1.55rem} h2{font-size:1.15rem}
+section{margin:1rem 0;padding:1rem;background:#e2f5ef}
+button,label{font:inherit;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;gap:.45rem}
+button{color:#006956;border:1px solid;border-radius:5px;background:white;padding:.4rem .65rem}
+button[aria-selected=true],button[aria-current=step]{background:#006956;color:white}
+button:disabled{opacity:.52;cursor:default}
+input{width:20px;height:20px;accent-color:#006956}
+nav,div{display:flex;flex-wrap:wrap;gap:.5rem}
+#rows{display:block}#rows label{display:flex;flex-wrap:wrap;border-bottom:1px solid #c9dcd7;padding:.45rem 0}
+code{font-size:.95rem;margin-left:auto}
+</style>
+<main>
+<strong>Prototyp · Adult Silber</strong>
+<h1>Vorschläge filtern</h1>
+<p>Welche Vorschläge bleiben bei jedem Filter sichtbar? Bleiben die Auswahl und der höchste Basiswert erhalten, wenn du beide Filter kombinierst?</p>
+<p>Vier Beispiele aus einer Suche. Alle enthalten zwei Axel und zwei Loops. Die Liste zeigt nur die Sprünge.</p>
+<section aria-live="polite">
+<strong id="summary"></strong>
+<p id="selection"></p>
+<div id="rows"></div>
+</section>
+<h2>Filter ausprobieren</h2>
+<div>
+<label><input type="checkbox" id="combo">Keine Sprungkombis</label>
+<label><input type="checkbox" id="sequence">Keine Sprungsequenzen</label>
+<button id="reset">Filter zurücksetzen</button>
+</div>
+<h2>Schritt für Schritt</h2>
+<p>Wähle ein Beispiel, um mit leerer Auswahl und ohne Filter zu starten.</p>
+<nav role="tablist" aria-label="Beispiele"></nav>
+<p id="hint"></p>
+<div id="steps"></div>
+</main>
+<script>
+const programs=[
+ {id:1,name:'Solo',codes:'1A · 1A · 1Lo · 1Lo',combo:false,sequence:false},
+ {id:2,name:'Kombi',codes:'1A · 1A · 1Lo+1Lo',combo:true,sequence:false},
+ {id:3,name:'Sequenz',codes:'1A+1A+SEQ · 1Lo · 1Lo',combo:false,sequence:true},
+ {id:4,name:'Beide',codes:'1A+1A+SEQ · 1Lo+1Lo',combo:true,sequence:true}
+];
+const initial={maximum:'10,70',selected:[],combo:false,sequence:false};
+function visible(state){
+ return programs.filter(p=>!(state.combo&&p.combo)&&!(state.sequence&&p.sequence));
+}
+function change(state,action){
+ if(action==='reset')return {...state,combo:false,sequence:false};
+ if(typeof action==='number'){
+  if(!visible(state).some(p=>p.id===action))return state;
+  const ids=state.selected;
+  return {...state,selected:ids.includes(action)?ids.filter(n=>n!==action):[...ids,action]};
+ }
+ return {...state,[action]:!state[action]};
+}
+</script>
+<script>
+const scenarios=[
+ ['Kombis aus','Nur 1 und 3 bleiben sichtbar. Der höchste Basiswert bleibt gleich.',['Keine Sprungkombis','combo'],['Filter zurücksetzen','reset']],
+ ['Beide Filter','Ohne Sequenzen bleiben 1 und 2. Beide Filter lassen nur 1 stehen.',['Keine Sprungsequenzen','sequence'],['Keine Sprungkombis','combo'],['Filter zurücksetzen','reset']],
+ ['Verdeckte Auswahl','Markiere 4 und blende ihn aus. Die Auswahl bleibt erhalten. Du kannst einen ausgeblendeten Vorschlag hier nicht erneut markieren.',['4 auswählen',4],['Keine Sprungkombis','combo'],['4 erneut markieren',4],['Filter zurücksetzen','reset']]
+];
+const get=id=>document.getElementById(id);
+let state=initial;
+function render(){
+ const list=visible(state);
+ get('summary').textContent='Höchster Basiswert '+state.maximum+' · '+list.length+' von '+programs.length+' Vorschlägen';
+ get('selection').textContent='Auswahl · '+(state.selected.map(id=>id+(list.some(p=>p.id===id)?'':' (ausgeblendet)')).join(', ')||'Keine');
+ get('rows').replaceChildren();
+ for(const p of list){
+  const label=document.createElement('label');
+  label.innerHTML='<input type="checkbox">'+p.id+' · '+p.name+'<code>'+p.codes+'</code>';
+  const checkbox=label.querySelector('input');
+  checkbox.checked=state.selected.includes(p.id);
+  checkbox.onchange=()=>free(p.id);
+  get('rows').append(label);
+ }
+ for(const id of ['combo','sequence'])get(id).checked=state[id];
+}
+function free(action){
+ state=change(state,action);
+ get('steps').replaceChildren();
+ get('hint').textContent='Du probierst eigene Schritte aus. Wähle ein Beispiel für einen Neustart.';
+ for(const tab of document.querySelectorAll('[role=tab]'))tab.setAttribute('aria-selected','false');
+ render();
+}
+for(const id of ['combo','sequence','reset'])get(id).onclick=()=>free(id);
+for(const [title,hint,...steps] of scenarios){
+ const tab=document.createElement('button');
+ tab.setAttribute('role','tab');
+ tab.textContent=title;
+ document.querySelector('nav').append(tab);
+ tab.onclick=()=>{
+  state=initial;
+  render();
+  for(const other of document.querySelectorAll('[role=tab]'))other.setAttribute('aria-selected',String(other===tab));
+  get('hint').textContent=hint;
+  const buttons=steps.map(([name,action],i)=>{
+   const button=document.createElement('button');
+   button.textContent=(i+1)+'. '+name;
+   button.disabled=i>0;
+   if(!i)button.setAttribute('aria-current','step');
+   button.onclick=()=>{
+    const next=change(state,action);
+    if(next===state)get('hint').textContent='Vorschlag 4 ist ausgeblendet und bleibt ausgewählt.';
+    state=next;
+    render();
+    button.disabled=true;
+    button.removeAttribute('aria-current');
+    if(buttons[i+1]){
+     buttons[i+1].disabled=false;
+     buttons[i+1].setAttribute('aria-current','step');
+     buttons[i+1].focus();
+    }else tab.focus();
+   };
+   return button;
+  });
+  get('steps').replaceChildren(...buttons);
+ };
+}
+document.querySelector('[role=tab]').click();
+</script>
+</html>
