@@ -71,6 +71,8 @@ test('Silver separates combinations and sequences in the received list',async({p
  await configureSilver(page);
  for(const kind of ['Lz','T','S','F'])await setEnabled(page,kind,false);
  await navigate(page,'suggestions');
+ let starts=0;
+ page.on('request',r=>{if(r.method()==='POST'&&r.url().endsWith('/api/v1/searches'))starts++;});
  await page.getByTestId('calculate').click();
  await expect(page.getByText('All highest-value variants found.')).toBeVisible({timeout:20000});
  const cards=page.locator('.search-results [data-result-id]');
@@ -88,19 +90,38 @@ test('Silver separates combinations and sequences in the received list',async({p
   }
  }
  const original=await readList();
- for(const codes of [
-  ['1A','1A','1Lo','1Lo'],['1A','1A','1Lo+1Lo'],
-  ['1A+1A+SEQ','1Lo','1Lo'],['1A+1A+SEQ','1Lo+1Lo']
- ])expect(original.map(row=>row.codes)).toContainEqual(codes);
+ // Two Axels and two Loops, grouped by the Adult Silver rules and same-direction transitions.
+ // Only a Loop can directly follow a jump in a combination. An Euler permits an Axel.
+ const solos=['1A 1A 1Lo 1Lo'];
+ const comboOnly=[
+  '1A+Eu+1A 1Lo 1Lo','1A+1Lo 1A 1Lo','1Lo+Eu+1A 1A 1Lo','1Lo+1Lo 1A 1A',
+  '1A+Eu+1A+1Lo 1Lo','1A+1Lo+Eu+1A 1Lo','1A+1Lo+1Lo 1A',
+  '1Lo+Eu+1A+1Lo 1A','1Lo+1Lo+Eu+1A 1A',
+  '1A+Eu+1A 1Lo+1Lo','1A+1Lo 1A+1Lo','1A+1Lo 1Lo+Eu+1A'
+ ];
+ const sequenceOnly=[
+  '1A+1A+SEQ 1Lo 1Lo','1Lo+1A+SEQ 1A 1Lo',
+  '1A+1A+1Lo+SEQ 1Lo','1A+1Lo+1A+SEQ 1Lo','1Lo+1A+1A+SEQ 1Lo',
+  '1Lo+Eu+1A+1A+SEQ 1Lo','1Lo+1A+Eu+1A+SEQ 1Lo',
+  '1Lo+1A+1Lo+SEQ 1A','1Lo+1Lo+1A+SEQ 1A'
+ ];
+ const both=['1A+1A+SEQ 1Lo+1Lo','1Lo+1A+SEQ 1A+1Lo'];
+ const key=(codes:string[])=>[...codes].sort().join(' ');
+ expect(new Set(original.map(row=>row.id)).size).toBe(24);
  await page.getByTestId('more-filters').locator('summary').click();
  const combinations=page.getByLabel('No jump combinations'),sequences=page.getByLabel('No jump sequences');
  await expect(sequences).toBeVisible();
  for(const [combo,seq] of [[true,false],[false,true],[true,true],[false,false]]){
   await combinations.setChecked(combo);
   await sequences.setChecked(seq);
-  // +SEQ marks a whole sequence even when it contains three jumps.
-  const expected=original.filter(row=>row.codes.every(code=>!code.includes('+')||(code.endsWith('+SEQ')?!seq:!combo)));
-  expect(await readList()).toEqual(expected);
+  const expected=[...solos,...(combo?[]:comboOnly),...(seq?[]:sequenceOnly),...(combo||seq?[]:both)]
+   .map(layout=>key(layout.split(' '))).sort();
+  const actual=await readList();
+  expect(actual.map(row=>key(row.codes)).sort()).toEqual(expected);
+  expect(actual).toEqual(original.filter(row=>expected.includes(key(row.codes))));
+  // 2 × (1.10 + 0.50) + SSp1 1.60 + CCoSp1 2.40 + ChSq1 3.50.
+  await expect(page.getByTestId('search-maximum')).toContainText('10.70');
+  expect(starts).toBe(1);
  }
  await combinations.tap();
  for(const [language,label1,label2] of [

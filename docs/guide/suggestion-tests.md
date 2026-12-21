@@ -65,6 +65,7 @@ Browser tests use the local service unless the row describes a simulated respons
 
 | Expected result | Test |
 | --- | --- |
+| The first selection shows a disabled button. The second enables it. The last suggestion stays in view above the button. | [`selection leaves the last suggestion accessible above navigation`](../../web/tests/selection.spec.ts) |
 | With only Lutz off, compare one suggestion with the current Bronze program. Only `ChSq1` is common. Check 3.50 BV and a change of +7.20 BV. | [`one Bronze suggestion compares with the selected current program`](../../web/tests/comparison.spec.ts) |
 | Removing a Flip from the editor still permits a suggested solo Flip. The card gives the correct BV and origin for each element. Adoption from a closed comparison summary keeps the chosen order. A new complete check gives 10.30 BV. | [`a compared program preserves element values and requirements through adoption`](../../web/tests/suggestion-behavior.spec.ts) |
 | With only Lutz off, check all codes and repeated elements before you open [all eight programs at 10.70 BV](suggestions.md#example-with-eight-bronze-programs). Compare the Salchow and toe loop by name in three languages. Filter, compare three programs, adopt and undo. | [`Bronze without Lutz compares eight layouts by name at ${width}px`](../../web/tests/comparison.spec.ts) |
@@ -121,7 +122,7 @@ Browser tests use the local service unless the row describes a simulated respons
 | Expected result | Test |
 | --- | --- |
 | In Bronze, disable only Lutz. Hide combinations to get zero matches. Reset to restore all eight results and the selection without a new search. | [`Bronze filters keep the eight confirmed suggestions at 10.70 without substitution`](../../web/tests/connection-filters.spec.ts) |
-| In Silver, permit only single Axels and single Loops as listed jumps. Check the original numbers and whole codes for all four filter settings. | [`Silver separates combinations and sequences in the received list`](../../web/tests/connection-filters.spec.ts) |
+| In Silver, permit only single Axels and single Loops as listed jumps. Check all 24 layouts, their identities and the maximum of 10.70 BV for all four filter settings. | [`Silver separates combinations and sequences in the received list`](../../web/tests/connection-filters.spec.ts) |
 | Enter 1Lo, 1F, 1Lo in Silver. Release all three entries. Select Bronze and disable Lutz. The program with 1F+1T keeps all three solo jumps. The programs with 1Lo+1Lo keep only the solo Flip. Remove all three entries. The eight programs stay in the list. The similarity option is clear and disabled. The filter count disappears. | [`similarity counts both solo Loops in either order`](../../web/tests/connection-filters.spec.ts) |
 | The total stays visible in three languages. A filter reset keeps the selection and calculation. An empty program has no BV difference. | [`localized totals and filter reset keep the selected program`](../../web/tests/results-ux.spec.ts) |
 | Filters respect jump types, spin codes and connections. Two suggestions exclude the current program until you select it. Then check the three common elements and the change in BV. | [`Bronze shortlist shows the different whole jumps before adoption`](../../web/tests/results-ux.spec.ts) |

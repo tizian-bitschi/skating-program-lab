@@ -200,13 +200,17 @@ Use the cross in a search field to clear that field.
 Select **Reset filters** (filter with a cross) to restore the full list and its original order.
 The calculation, proof and selection stay the same.
 
-[Code filter](images/overview.png) · [Suggestions](images/results.png) · [Phone selection](images/phone-results.png)
+[Code filter](images/overview.png) · [Suggestions](images/results.png) · [Phone selection](../evidence/241/after/en-390.png)
 
-1. Select the box beside a suggestion number. **Compare (1)** shows the count.
+1. Select the box beside a suggestion number.
+   [**Compare (1)**](../evidence/241/after/one.png) shows the count. The button stays disabled until you select a second program.
+   On a phone, the button stays above the navigation buttons when you scroll.
 2. Select another program. To include your current program, select **Compare my program**.
    This box is available only if your program has entries.
 3. To select more programs, use **Next programs**, **Previous programs** or the **Page** field.
-4. With a filter or more than 20 results, select **×** beside a selected number to remove it.
+4. With a filter or more than 20 results, find the selected numbers above the filters.
+   Select **×** beside a number to remove that suggestion from the comparison.
+   You can also remove a suggestion that the filter hides.
 5. Select **Compare** when the count is two or more.
 6. Read **Differences**. Each program shows the name, code and credited BV of each different element.
 7. Expand **Common elements** to see the codes that all selected programs have in common.

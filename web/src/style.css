@@ -309,9 +309,15 @@ button:active{background:#c9e8e2}
 #area-suggestions .filters .code-filter input{width:100%;font-size:16px;min-width:0}
 #area-suggestions .filters details[open]{background:#e2f5ef;padding:0 14px;min-width:0}
 #area-suggestions .selection{max-height:108px;overflow:auto}
-#area-suggestions .compare-bar{position:sticky;top:0;display:flex;align-items:center;min-height:44px;background:white;color:var(--muted);font-size:14px;z-index:3;gap:6px;flex-wrap:wrap;padding:4px 0}
-#area-suggestions .compare-bar:has([data-testid=open-comparison]){padding:8px 0}
-#area-suggestions .compare-bar>span:before{content:'☑';padding-right:7px;color:var(--accent)}
+#area-suggestions .compare-bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,480px);background:white;z-index:5;padding:8px 16px;box-shadow:0 -6px 12px -10px #0f304c88}
+[data-panel=suggestions]:has(.compare-bar) .app-toast{top:8px;bottom:auto}
+html:has([data-panel=suggestions] .compare-bar){scroll-padding-bottom:72px}
+#area-suggestions:has(.compare-bar){padding-bottom:72px}
+@media(max-width:1099px){
+ .panel-navigation{anchor-name:--panels}
+ #area-suggestions .compare-bar{bottom:var(--nav-clearance);bottom:anchor(--panels top)}
+ html:has([data-panel=suggestions] .compare-bar){scroll-padding-bottom:calc(var(--nav-clearance) + 72px)}
+}
 #area-suggestions .compare-bar button{width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
 #area-suggestions .search-results{border-top:1px solid var(--line);margin:8px 0}
 #area-suggestions .search-results>li{padding:3px 4px;gap:5px}
@@ -346,8 +352,6 @@ button:active{background:#c9e8e2}
 
 /* Keep the active task above the first fold even when the keyboard opens. */
 #area-suggestions .search-results>li details summary:focus-visible{outline-offset:0}
-#area-suggestions .populated .compare-bar{background:var(--surface);font-size:14px}
-#area-suggestions .populated .compare-bar:has(button){box-shadow:0 6px 12px -10px #0f304c88}
 #area-suggestions .populated:not(.comparing) .search-results>li:has(details[open]){border-left:3px solid var(--accent)}
 #area-suggestions .result-pages>span{white-space:nowrap;font-size:13px}
 #area-suggestions .result-pages input[type=number]{width:49px}

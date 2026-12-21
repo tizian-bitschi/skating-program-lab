@@ -65,7 +65,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Maximum proof, alternatives, pause, continue, cancel, retry and session loss | [Calculation](suggestions.md) | [Proof and collection](suggestion-tests.md#proof-and-collection) |
 | Compare one or more suggestions with your current program | [Select your program](suggestions.md#compare-the-alternatives) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
 | Short and full lists with each difference once, including repeated elements and changes in credit | [Eight Bronze programs](suggestions.md#example-with-eight-bronze-programs) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
-| All codes in each summary, selection across pages and filters, removal of hidden selections and keyboard focus | [Comparison](suggestions.md#compare-the-alternatives) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
+| All codes in each summary, comparison button above navigation, selection across pages and filters, removal of hidden selections and keyboard focus | [Comparison](suggestions.md#compare-the-alternatives) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
 | Exclusion from results, outdated values and recalculation | [Calculate suggestions](suggestions.md#exclude-a-connection-and-calculate-again) | [Exclusion and recalculation](suggestion-tests.md#exclusion-and-recalculation) |
 | Adoption from the list or comparison, required occurrences, undo and redo in the program history | [Adoption](suggestions.md#use-a-program-and-undo-the-change) | [Adoption and undo](suggestion-tests.md#adoption-and-undo) |
 | Active limits, exclusions and category rules | [Check the search settings](suggestions.md#check-the-search-settings) | [Search settings](suggestion-tests.md#search-settings) |
@@ -183,7 +183,8 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Code filter](images/overview.png) | Restrict the list to a connection. |
 | [Filters](images/filters.png) | Hide jump combinations in Silver. The first result still has a sequence. |
 | [Empty list](images/empty-filter.png) | The filter hides all eight programs. Suggestion 8 stays selected. |
-| [Phone selection](images/phone-results.png) | Check the count on **Compare (2)** or adopt a program directly. |
+| [Phone selection](../evidence/241/after/en-390.png) | Check **Compare (2)** above the navigation buttons. You can adopt suggestion 8. |
+| [Selection states](../evidence/241/README.md) | Check the first selection and the last action in three languages. |
 | [Comparison](images/compare.png) | Compare the Flip and the Loop at 0.50 BV each. |
 | [Current program](images/current-comparison.png) | Check the change of +7.20 BV and the common `ChSq1`. |
 | [Bronze comparison](images/bronze-comparison.png) | Check the six common elements and the two jumps at 0.40 BV each. |

@@ -38,9 +38,6 @@ const selected=ref<string[]>([]);
 const availableNow=computed(()=>({
  en:'You can use a program now.',de:'Du kannst schon einen Vorschlag übernehmen.',ru:'Уже можно выбрать программу.'
 }[props.locale]));
-const nextChoice=computed(()=>({
- en:'Select another program to compare.',de:'Wähle einen zweiten Vorschlag zum Vergleich.',ru:'Выберите вторую программу для сравнения.'
-}[props.locale]));
 const codeFilter=ref('');
 function tokens(text:string){
  return text.toLowerCase().split(',').map(value=>value.trim()).filter(Boolean);
@@ -306,9 +303,9 @@ const workspaceBoundary=computed(()=>({
  ru:'После перезагрузки повторите поиск.'
 }[props.locale]));
 const actionText=computed(()=>({
- de:{compare:'Zum Vergleich markieren',bv:'Höchster Basiswert'},
- en:{compare:'Select to compare',bv:'Highest BV'},
- ru:{compare:'Выберите для сравнения',bv:'Максимум'}
+ de:{bv:'Höchster Basiswert'},
+ en:{bv:'Highest BV'},
+ ru:{bv:'Максимум'}
 }[props.locale]));
 const hasResults=computed(()=>results.value.length>0);
 const comparedCount=computed(()=>participants.value.length);
@@ -400,11 +397,9 @@ defineExpose({resultsOpen,resultsTitle,showResults,stale,conflicts,invalidate,bu
    <output>{{summary.matches}}: {{matches.length}} / {{results.length}} <span v-if="!matches.length" class="empty-filter">{{view.none}}</span></output>
    <button v-if="filtered" data-testid="filter-reset" @click="resetFilters(); codeInput?.focus()" class="labelled"><ActionIcon name="resetFilters"/>{{view.reset}}</button>
  </div>
- <div class="compare-bar" v-if="showingList && ((results.length>1 && matches.length)||comparedCount||(entries.length && results.length))">
- <label class="labelled" v-if="entries.length"><input type="checkbox" :disabled="stale" v-model="includeCurrent">{{compareCurrent}}</label>
- <span v-else-if="!stale && !comparedCount">{{actionText.compare}}</span>
- <p v-if="!stale && comparedCount===1 && !entries.length" class="next-choice">{{nextChoice}}</p>
- <button v-if="comparedCount" :disabled="stale||comparedCount<2" ref="openButton" :class="{primary:!stale}" data-testid="open-comparison" @click="openComparison();emit('comparison',true)"><ActionIcon name="compare"/> {{labels.compare}} ({{comparedCount}})</button>
+ <label class="labelled" v-if="showingList && entries.length && results.length"><input type="checkbox" :disabled="stale" v-model="includeCurrent">{{compareCurrent}}</label>
+ <div class="compare-bar" v-if="showingList && comparedCount">
+ <button :disabled="stale||comparedCount<2" ref="openButton" :class="{primary:!stale}" data-testid="open-comparison" @click="openComparison();emit('comparison',true)"><ActionIcon name="compare"/> {{labels.compare}} ({{comparedCount}})</button>
  </div>
  <ResultList :key="filterKey" v-show="showingList" :results="matches" :locale="locale" v-slot="{result}">
   <label class="compare-toggle">
@@ -439,7 +434,6 @@ defineExpose({resultsOpen,resultsTitle,showResults,stale,conflicts,invalidate,bu
 .planning-search button{max-width:100%;overflow-wrap:anywhere}
 .planning-search .search-actions button:not(.primary){background:var(--surface);color:inherit;border-color:var(--border)}
 .planning-search button.primary{background:var(--accent);color:white;border-color:var(--accent);font-weight:600}
-.next-choice{margin:4px 0;color:var(--muted);font-size:.9rem}
 .selection{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .selection button{min-width:44px}
 .planning-search :deep(.result-browser>.search-results){list-style:none;padding:0;display:block;margin:8px 0}
