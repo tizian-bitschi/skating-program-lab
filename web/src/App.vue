@@ -149,7 +149,12 @@ async function showPanel(panel:Panel,source:'menu'|'history'='menu'){
  const returning=activePanel.value==='training'&&panel==='program';
  const changed=panel!==activePanel.value;
  if(changed)readingPositions[activePanel.value]=window.scrollY;
- if(changed&&source!=='history')history.pushState({planningPanel:panel,results:panel==='suggestions'&&!!search.value?.resultsOpen,comparison:panel==='suggestions'&&!!search.value?.comparisonOpen},'');
+ if(changed&&source!=='history')history.pushState({
+  planningPanel:panel,
+  abilityGroup:panel==='ability'?activeGroup.value:undefined,
+  results:panel==='suggestions'&&!!search.value?.resultsOpen,
+  comparison:panel==='suggestions'&&!!search.value?.comparisonOpen
+ },'');
  if(source==='menu')library.value?.restoreVersions();
  activePanel.value=panel;
  await nextTick();
@@ -161,7 +166,9 @@ async function showPanel(panel:Panel,source:'menu'|'history'='menu'){
 async function selectGroup(group:typeof activeGroup.value|'exclusions'){
  const target=group==='exclusions'?'exclusions':'ability';
  if(group!=='exclusions')activeGroup.value=group;
- if(activePanel.value==='ability')history.replaceState({...history.state,abilityGroup:activeGroup.value},'');
+ if(activePanel.value==='ability')history.replaceState({
+  ...history.state,abilityGroup:activeGroup.value,focusExclusions:group==='exclusions'
+ },'');
  if(activePanel.value!==target){
   readingPositions[target]=0;
   await showPanel(target);
@@ -231,7 +238,10 @@ async function restorePanel(event:PopStateEvent){
  const previous=activePanel.value;
  if(panel==='ability'&&groups.some(([group])=>group===event.state?.abilityGroup))activeGroup.value=event.state.abilityGroup;
  if(panel!==activePanel.value)await showPanel(panel,'history');
- if(panel==='ability'&&previous==='exclusions')exclusionsButton.value?.focus();
+ if(panel==='ability'&&previous==='exclusions'){
+  if(event.state?.focusExclusions)exclusionsButton.value?.focus();
+  else document.querySelector<HTMLElement>('.group-selector [aria-pressed=true]')?.focus();
+ }
  if(panel==='program'&&previous!=='training'&&event.state?.fromProgramAction)findButton.value?.focus({preventScroll:true});
  library.value?.restoreVersions(event.state?.versions);
  if(panel==='suggestions'&&list){
@@ -662,7 +672,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
       <h3 v-if="part.title">{{part.title}}</h3>
       <div class="channels">
        <div v-for="form in part.forms" :key="form.id" :data-testid="`form-${form.id}`" :data-family="form.family" class="channel">
-        <template v-if="profile?.label==='bronze' && form.family==='jump'">
+        <template v-if="profile?.label==='bronze' && form.family==='jump' && faderStops(form).length===1">
          <span :id="`name-${form.id}`">{{formName(locale,form.id)}}</span>
          <div class="jump-options" role="radiogroup" :aria-labelledby="`name-${form.id}`"
               @keydown.home.prevent="selectJump(form,false)"
@@ -672,7 +682,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
             :data-testid="enabled?`fader-${form.id}`:undefined" :value="faderValue(form)" :checked="!!faderValue(form)===enabled"
             :disabled="repertoire?.context.profile!==profile?.context.profile"
             @change="commitAbility(form,{...limit(form),enabled})">
-           <span>{{enabled?stopText(form,1):t('off')}}</span>
+           <span>{{enabled?stopText(form,faderStops(form)[0]!):t('off')}}</span>
           </label>
          </div>
         </template>
