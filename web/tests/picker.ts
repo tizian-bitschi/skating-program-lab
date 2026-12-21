@@ -46,7 +46,7 @@ export async function setEnabled(page:Page,id:string,enabled:boolean){
 export async function setMaximum(page:Page,id:string,maximum:number){
  await openAbility(page,id);
  const slider=page.getByTestId(`fader-${id}`);await expect(slider).toBeEnabled();
- if(await slider.getAttribute('role')==='switch'){expect(maximum).toBe(1);await slider.check();return;}
+ if(await slider.getAttribute('role')==='switch'||await slider.getAttribute('type')==='radio'){expect(maximum).toBe(1);await slider.check();return;}
  const rotation=['Single','Double','Triple','Quadruple','Quintuple'];
  const jump=['T','S','Lo','F','Lz','A'].includes(id);
  const wanted=`Maximum: ${jump?rotation[maximum-1]:maximum===0?'Basic':maximum}`;
