@@ -1,3 +1,4 @@
+import {renameProgram,saveVersion} from './picker';
 import {selectCategory} from './category';
 import {openPlanner} from './picker';
 import {readFile} from 'node:fs/promises';
@@ -106,8 +107,8 @@ test('Bronze mixed directions add two compositions at the same maximum', async (
   test.setTimeout(90000);
   await selectCategory(page,'Adult Bronze');
   for (const code of ['CCSp1', 'CLSp1', 'ChSq1']) await add(page, code);
-  await page.locator('.work-title input').fill('Winter');
-  await expect(page.getByTestId('assessment')).toContainText('Credited BV: 8.30');
+  await renameProgram(page,'Winter');
+  await expect(page.getByTestId('assessment')).toContainText('Credited BV 8.30');
   for (const form of ['T', 'S', 'Lz', 'W']) await setEnabled(page, form, false);
 
   const ids = await page.getByTestId('program-entry').evaluateAll(rows => rows.map(row=>row.dataset.entryId));
@@ -125,7 +126,7 @@ test('Bronze mixed directions add two compositions at the same maximum', async (
     await expect(area).toContainText('All highest-value variants found.', { timeout: 30000 });
     await expect(page.getByTestId('search-maximum')).toContainText('10.30');
     await expect(area.getByText('Confirmed programs: ' + expected.length, {exact:true})).toBeVisible();
-    await expect(area.getByText('Numbered in order of arrival. All have the same BV.')).toBeVisible();
+    await expect(area.getByText('Numbered in order of arrival. All have the same BV.')).toHaveCount(0);
     await expect(page.getByTestId('search-maximum')).toContainText('+2.00 BV vs. Winter (8.30 BV)');
     const cards = area.locator('[data-result-id]');
     await expect(cards).toHaveCount(expected.length);
@@ -178,14 +179,16 @@ test('Silver automatically reports a missing spin without losing credit', async 
   await selectCategory(page,'Adult Silver');
   await add(page, '1Lz');
   const verdict = page.getByTestId('assessment');
-  await expect(verdict).toContainText('Incomplete · Credited BV: 0.60');
+  await expect(verdict).toContainText('Incomplete');
+  await expect(verdict).toContainText('Credited BV 0.60');
   await page.screenshot({path:test.info().outputPath('draft.png')});
   await expect(verdict).toContainText('Add a spin in one position without a flying entry.');
   await expect(page.getByTestId('program-entry').getByRole('button',{name:/Replace/})).toHaveCount(0);
   await add(page, 'SSpB');
-  await expect(verdict).toContainText('Construction complies with category rules · Credited BV: 1.90');
+  await expect(verdict).toContainText('Construction complies with category rules');
+  await expect(verdict).toContainText('Credited BV 1.90');
   await page.getByLabel('Language').selectOption('de');
-  await expect(verdict).toContainText('Basiswert: 1,90');
+  await expect(verdict).toContainText('Basiswert 1,90');
   await expect(page.getByTestId('program-entry').locator('code')).toHaveText(['1Lz', 'SSpB']);
 });
 
@@ -235,7 +238,8 @@ test('assessment errors preserve the plan and retry restores the credited value'
   await expect(assessment).toContainText('Assessment unavailable');
   await expect(page.getByTestId('program-entry').locator('code')).toHaveText('1Lz');
   await retry.click();
-  await expect(assessment).toContainText('Construction complies with category rules · Credited BV: 0.60');
+  await expect(assessment).toContainText('Construction complies with category rules');
+  await expect(assessment).toContainText('Credited BV 0.60');
 });
 
 // The examples in docs/guide/categories.md use the published table values.
@@ -275,9 +279,7 @@ for (const { category, codes, credit, total } of examples) {
     for (const [index, value] of credit.entries()) {
       await expect(rows.nth(index).getByText(value, { exact: true })).toBeVisible();
     }
-    await navigate(page,'library');
-    await page.getByLabel('Program name',{exact:true}).filter({visible:true}).fill('Example');
-    await page.getByTestId('library-save').click();
+    await saveVersion(page,'Example');
     await page.getByTestId('library-new').click();
     await page.getByRole('dialog',{name:'New program'}).getByRole('textbox').press('Enter');
     await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
@@ -389,11 +391,13 @@ test('a late complete response cannot replace the edited draft',async({page})=>{
   await first;
   await expect(result).toContainText('Assessing');
   await add(page,'1T');
-  await expect(result).toContainText('Construction complies with category rules · Credited BV: 0.80');
+  await expect(result).toContainText('Construction complies with category rules');
+  await expect(result).toContainText('Credited BV 0.80');
   const late=page.waitForResponse(r=>r.url().endsWith('program-assessments')&&r.request().postDataJSON().submission==='complete');
   release();
   await (await late).finished();
-  await expect(result).toContainText('Construction complies with category rules · Credited BV: 0.80');
+  await expect(result).toContainText('Construction complies with category rules');
+  await expect(result).toContainText('Credited BV 0.80');
 });
 
 test('a restored personal conflict preserves Bronze compliance and credit',async({page})=>{
@@ -409,7 +413,8 @@ test('a restored personal conflict preserves Bronze compliance and credit',async
   await navigate(page,'program');
   const result=page.getByTestId('assessment');
   await expect(result).toContainText('Personal conflicts (1)');
-  await expect(result).toContainText('Construction complies with category rules · Credited BV: 5.70');
+  await expect(result).toContainText('Construction complies with category rules');
+  await expect(result).toContainText('Credited BV 5.70');
   await expect(result).not.toContainText('Category findings');
   await navigate(page,'library');
   await expect(page.getByText('Personal conflicts: 1',{exact:true})).toBeVisible();
@@ -595,9 +600,7 @@ for(const complete of [false,true]){
     await selectCategory(page,'Adult Silver');
     await add(page,'1Lz');
     await expect(page.getByTestId('assessment')).toContainText('0.60');
-    await navigate(page,'library');
-    await page.getByLabel('Program name',{exact:true}).filter({visible:true}).fill('Winter');
-    await page.getByTestId('library-save').click();
+    await saveVersion(page,'Winter');
     await expect(page.getByTestId('library-program')).toContainText('Winter');
     await page.evaluate(complete=>{
       const w=JSON.parse(localStorage['skating-c2-workspace']);
@@ -645,9 +648,9 @@ test('training and text export distinguish pending and failed checks',async({pag
     await page.getByTestId('download-plan').click();
     const text=await readFile(await (await file).path(),'utf8');
     expect(text).toContain(status);
-    expect(text).toMatch(/1Lz  Lutz 1  —\n\nBase value —$/);
+    expect(text).toMatch(/1Lz  Lutz  —\n\nBase value —$/);
     await page.emulateMedia({media:'print'});
-    await expect(page.locator('.sheet li')).toContainText('Lutz 1');
+    await expect(page.locator('.sheet li')).toContainText('Lutz');
     await expect(page.locator('.sheet li strong')).toHaveText('—');
     await expect(page.locator('.sheet .total strong')).toHaveText('—');
     await page.emulateMedia({media:'screen'});

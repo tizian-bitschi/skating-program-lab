@@ -57,7 +57,10 @@ for(const width of [1280,390,320]){
   const resultBrowser=page.locator('.planning-search>.result-browser');
   await resultBrowser.getByRole('checkbox').first().check();
   await resultBrowser.getByRole('button',{name:'Next programs'}).click();
-  await resultBrowser.locator('[data-result-id]').first().scrollIntoViewIfNeeded();
+  // A short second page can fit in the viewport until a suggestion is open.
+  const reading=resultBrowser.locator('[data-result-id]').first();
+  await reading.locator('summary').click();
+  await reading.evaluate(row=>row.scrollIntoView({block:'start'}));
   const readingY=await page.evaluate(()=>scrollY),beforeDeletes=deletes;
   await navigate(page,'ability');
   await navigate(page,'exclusions');

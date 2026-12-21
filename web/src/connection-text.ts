@@ -1,3 +1,13 @@
+import type {Locale} from './i18n';
+
+export function jumpKind(locale:Locale,sequence:boolean){
+ return {
+  en:sequence?'Jump sequence':'Jump combination',
+  de:sequence?'Sprungsequenz':'Sprungkombination',
+  ru:sequence?'Комбинация прыжков':'Каскад прыжков'
+ }[locale];
+}
+
 // The service key envelope is context + whole code + direct-step assumption.
 // Compare the opaque whole suffix across categories; never parse its jump grammar.
 export const connectionIdentity=(key:string)=>key.split(':').slice(3).join(':');

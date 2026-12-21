@@ -1,6 +1,6 @@
 import {openPlanner} from './picker';
 import {test,expect} from '@playwright/test';
-import {checkTarget,checkText} from './control-bounds';
+import {checkSitSpinChoices,checkTarget,checkText} from './control-bounds';
 
 const translations={
  en:{nav:['My program','Ability','Suggestions','Library'],add:'Add',replace:'Replace'},
@@ -75,9 +75,16 @@ for(const [locale,labels] of Object.entries(translations)){
    await entries.last().getByRole('button').first().tap();
    await entries.last().getByRole('button',{name:labels.replace}).tap();
    await expect(page.getByRole('dialog')).toHaveAccessibleName(labels.replace);
+   await query.fill('SSp');
+   await checkSitSpinChoices(
+    code=>page.getByRole('button',{name:labels.replace+' '+code,exact:true}),
+    level=>expect(level.getByText(labels.replace,{exact:true})).toBeVisible()
+   );
+   if(locale==='en' && width===390)await page.screenshot({path:test.info().outputPath('replace-spin.png')});
    await query.fill('SSp1');
+   if(width===320)await page.screenshot({path:test.info().outputPath('short.png')});
    const replace=page.getByRole('button',{name:labels.replace+' SSp1',exact:true});
-   await expect(replace).toHaveText(labels.replace);
+   await expect(replace).toContainText('SSp1');
    if(height<400)await replace.evaluate(el=>el.scrollIntoView({block:'center'}));
    await checkTarget(replace);
    await checkText(page.getByRole('dialog').getByRole('listitem').filter({has:replace}));

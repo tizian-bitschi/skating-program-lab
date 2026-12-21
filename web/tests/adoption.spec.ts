@@ -1,3 +1,4 @@
+import {renameProgram} from './picker';
 import {selectCategory} from './category';
 import {add,openPlanner} from './picker';
 import {checkSearchBounds} from './search-fixture';
@@ -295,6 +296,7 @@ test.describe('Suggestion requirements',()=>{
    await expect(list.getByRole('button')).toHaveCount(0);
    await expect(row).toContainText(excess);
    await expect(page.getByTestId('calculate')).toHaveText(calculate);
+   await expect(list.getByRole('alert')).toContainText('1T · 3×');
    await expect(list.getByRole('alert')).toContainText('1, 2, 3');
    const target=await checkSearchBounds(row,width,height);
    expect(Math.min(target.width,target.height)).toBeGreaterThanOrEqual(44);
@@ -501,7 +503,7 @@ test('adoption keeps the two required Bronze entries and checks the result',asyn
  await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
  for(const code of ['1Lz','SSp1'])await add(page,code);
- await page.getByLabel('Program name',{exact:true}).filter({visible:true}).fill('Winter');
+ await renameProgram(page,'Winter');
  await page.getByTestId('program-menu').click();
  await page.getByTestId('save-version').click();
  await navigate(page,'suggestions');
@@ -516,5 +518,24 @@ test('adoption keeps the two required Bronze entries and checks the result',asyn
  for(const [width,height,file] of [[1440,1000,'adoption.png'],[390,1080,'phone-adoption.png']] as const){
   await page.setViewportSize({width,height});
   await page.screenshot({path:info.outputPath(file),fullPage:true});
+  const connections=page.getByTestId('program-entry').locator('code').filter({hasText:'+'});
+  expect(await connections.count()).toBeGreaterThan(0);
+  for(const code of await connections.all()){
+   const split=await code.evaluate(el=>{
+    const range=document.createRange();
+    const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+    const broken:string[]=[];
+    while(walker.nextNode()){
+     const text=walker.currentNode;
+     for(const part of text.textContent!.matchAll(/[^+]+/g)){
+      range.setStart(text,part.index!);
+      range.setEnd(text,part.index!+part[0].length);
+      if(range.getClientRects().length>1)broken.push(part[0]);
+     }
+    }
+    return broken;
+   });
+   expect(split).toEqual([]);
+  }
  }
 });

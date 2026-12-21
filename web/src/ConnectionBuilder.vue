@@ -3,7 +3,7 @@ import ActionIcon from './ActionIcon.vue';
 import AddChoice from './AddChoice.vue';
 import {computed,nextTick,ref,watch} from 'vue';
 import {type Context,type Limits,fetchJson} from './api';
-import {connectionCode,connectionIdentity,isJumpSequence,connectionText} from './connection-text';
+import {jumpKind,connectionCode,connectionIdentity,isJumpSequence,connectionText} from './connection-text';
 import {type Locale,partLabel,baseValueFormatter} from './i18n';
 const props=defineProps<{context?:Context;limits:Limits;locale:Locale;excludedConnections?:string[];allowMixedDirections?:boolean;replacementLabel?:string;purpose?:'add'|'exclude'}>();
 const emit=defineEmits<{mode:[open:boolean];select:[whole:{key:string;code:string}];change:[keys:string[]]}>();
@@ -53,13 +53,6 @@ async function select(whole:Whole){if(props.purpose!=='exclude'){
  restoreButton(whole.key)?.focus();
 }
 async function setPrefix(next:string[]){selected.value=next;query.value='';await nextTick();const parts=root.value?.querySelectorAll<HTMLButtonElement>('[data-prefix]');(parts?.[parts.length-1]??builder.value?.querySelector('summary'))?.focus();}
-function jumpKind(sequence:boolean){
- return {
-  en:sequence?'Jump sequence':'Jump combination',
-  de:sequence?'Sprungsequenz':'Sprungkombination',
-  ru:sequence?'Комбинация прыжков':'Каскад прыжков'
- }[props.locale];
-}
 const builder = ref<HTMLDetailsElement>();
 watch(query,text=>{
   if(builder.value && text.includes('+')){
@@ -122,7 +115,7 @@ watch([prefix,()=>props.context,()=>props.limits,()=>props.excludedConnections,(
  <button @click="setPrefix(prefix.slice(0,-1))"><ActionIcon name="back"/>{{labels.undo}}</button>
 </div>
 <div v-for="whole in completions" :key="whole.key" class="completion">
- <strong class="jump-kind">{{jumpKind(whole.directTransitionsAssumed)}}</strong>
+ <strong class="jump-kind">{{jumpKind(locale,whole.directTransitionsAssumed)}}</strong>
  <strong class="table-value">{{tableLabel}} {{formatValue(whole.baseHundredths)}}</strong>
  <div class="connection-choice">
   <button v-if="purpose==='exclude'||replacementLabel" :disabled="pending" @click="select(whole)">

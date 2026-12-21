@@ -14,14 +14,16 @@ A change to the open program does not change a saved version.
 5. Open **Program menu** again.
 6. Select **Save version**.
 
-In **Library**, expand **Edit** for a saved program. Select the pencil to change its name.
+In **Library**, expand **Edit** in the applicable row.
+For a saved program, select the pencil. For a [draft without a version](images/draft-menu.png), select **Rename**.
+To save a version from the list, select the active row. Then use **Program menu** in the editor.
 To close a name dialog without changes, select **Cancel**, press Escape or use the Back button.
 After Back, select Forward to open the dialog again with the text you entered.
 This works while the draft and library stay the same. Check the name before you confirm it.
 
 To see the [menu label](images/menu-label.png), move the pointer over the three dots or use Tab.
-You can also enter the name directly above the list.
-If the program has a saved version, press Enter to change only the name.
+The program title shows the new name.
+If the program has a saved version, **Rename** changes only the name.
 The number of versions stays the same, even if you changed the entries.
 To keep a separate copy in **Library**, select **Make a copy** in **Program menu**.
 To start another program, select **New program** in the same menu.
@@ -38,7 +40,11 @@ To keep the name before a reload, select **Save version**. The draft can show **
 
 ## Compare programs in Library
 
-Select **Library**. Favorites come first. The most recent version comes first in each group.
+Select **Library**. In an [empty library](images/library-empty.png), select **New program** to enter a name.
+If you have a [draft without a version](images/library-draft.png), use **Edit** in its row to rename or copy it.
+The app shows the name field only after you select an action.
+
+Favorites come first. The most recent version comes first in each group.
 Each row shows the name, category, **Credited BV**, check result and element codes.
 **Last saved** gives the date and time of the latest version.
 **Active** identifies the open draft. A changed draft without a version has a separate row.
@@ -116,7 +122,7 @@ If you save version 3 again without changes, the list still has three versions.
 ## Make a copy
 
 1. In **Program menu**, select **Make a copy**.
-   In **Library**, expand **Edit** for a saved program and select **Make a copy**.
+   In **Library**, expand **Edit** for the draft or a saved program. Select **Make a copy**.
 2. Check the source in the [dialog](images/copy-program.png).
    **Draft** identifies the open program with its current entries and settings.
    For a different program, the app uses the latest version.
@@ -179,11 +185,15 @@ The text fields and the open element catalog use their own keyboard controls.
 2. Check the program name, category, season, status and total base value.
 3. Read the numbered rows in skating order. Each row gives the code, name and credited base value.
 4. To print the program, select **Print / PDF**. To save a PDF, select a PDF destination if available.
-   The [print view](images/training-print.png) excludes controls and navigation.
+   The [print view](../evidence/237/training-print.png) excludes controls and navigation.
 5. For a plain text copy, select **Download text**.
 6. Select **Back to program** to return to the editor.
    If you opened the sheet from **Program menu**, browser Back also returns to the editor.
    The **Program menu** button gets the focus.
+
+The sheet, print view and text file use the same names and values.
+For example, the first row in this [German text file](../evidence/237/Winter.txt) gives `1Lz`, **Lutz** and **0,60**.
+The second row gives the spin level. **Basiswert** identifies the total.
 
 You cannot edit the program on the sheet. Neither export saves a version.
 For example, save the [Bronze program](program.md#check-a-bronze-program) at 5.40.
@@ -205,7 +215,7 @@ Return to **My program** to try again.
 The text download message identifies the requested file. Check the downloads in your browser.
 It gives the base values for planning. It cannot give an official score.
 
-[Training sheet](images/training.png) · [Training on a phone](images/phone-training.png)
+[Training sheet](../evidence/237/training.png) · [Training on a phone](../evidence/237/phone-training.png)
 
 ## Local storage
 

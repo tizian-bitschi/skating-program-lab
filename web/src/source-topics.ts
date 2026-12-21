@@ -8,8 +8,12 @@ export function isSportsRules2026(source:Source){
  return source.document==='ISU Sports Rules — Figure Skating' && source.version==='2026-06-12';
 }
 
+export function isApplicationSource(source:Source){
+ return source.document==='Skating Program Lab input contract';
+}
+
 export function edition(source:Source,locale:Locale){
- if(source.document==='Skating Program Lab input contract' && source.version==='issue-39')return '';
+ if(isApplicationSource(source))return '';
  if(!/^\d{4}-\d{2}-\d{2}$/.test(source.version))return source.version;
  return new Intl.DateTimeFormat(locale==='en'?'en-GB':locale,{dateStyle:'long',timeZone:'UTC'}).format(new Date(source.version));
 }
@@ -23,7 +27,6 @@ export function topic(source:Source,locale:Locale,finding?:string){
  if(document===adult && version==='2026-07-16'){
   for(const [name,n] of Object.entries({Bronze:'11',Silver:'10',Gold:'9',Masters:'8'})){
    const page=pages(n);
-   const spins=tr('Spins and choreography','Pirouetten und Choreografie','Вращения и хореография');
    switch(location){
     case 'p. '+n:
     case 'p. 6, time deductions; p. '+n+', required duration':
@@ -33,13 +36,13 @@ export function topic(source:Source,locale:Locale,finding?:string){
       return page+' · '+tr('Only single jumps other than Axel are permitted.','Nur einfache Sprünge außer Axel sind erlaubt.','Разрешены только одинарные прыжки, кроме акселя.');
      if(finding==='jump_exact')return page+' · '+tr('Each listed jump can occur at most twice.','Jeder gelistete Sprung ist höchstens zweimal erlaubt.','Каждый прыжок из списка разрешён не более двух раз.');
      if(finding)return page+' · '+tr('Jump requirements','Sprungregeln','Требования к прыжкам');
-     return page+' · '+tr('Jumps and repetitions','Sprünge und Wiederholungen','Прыжки и повторы')+' · '+spins;
+     return page+' · '+tr('Jumps and repetitions','Sprünge und Wiederholungen','Прыжки и повторы');
     case 'p. '+n+', Free Skating, spins and level cap; p. 4, precedence':
      return page+' · '+tr('Spin types and levels','Pirouettenarten und Level','Виды и уровни вращений')+' · '+pages('4')+' '+tr('Rule precedence','Regelvorrang','Приоритет правил');
     case 'p. '+n+', Free Skating, step sequence eligibility, movement requirements and level cap; p. 4, precedence':
      return page+' · '+tr('Step sequence','Schrittfolge','Дорожка шагов');
     case 'p. '+n+', Free Skating, choreographic spin and sequence eligibility and counts; p. 4, precedence':
-     return page+' · '+spins;
+     return page+' · '+tr('Choreographic spins and sequences','Choreografische Pirouetten und Sequenzen','Хореографические вращения и последовательности');
    }
   }
  }
@@ -93,14 +96,18 @@ export function topic(source:Source,locale:Locale,finding?:string){
   if(location==='p. 1 Q2-4, starred jumps')
    return pages('1')+' · '+tr('Question 2, starred jumps','Frage 2, Sprünge mit Stern','Вопрос 2, прыжки со звёздочкой');
  }
- if(document==='Skating Program Lab input contract' && version==='issue-39' && location==='ListedJump, rotation count')
-  return tr('Rotation count for listed jumps','Drehzahl gelisteter Sprünge','Число оборотов в прыжках из списка');
+ if(isApplicationSource(source)){
+  if(version==='issue-39' && location==='ListedJump, rotation count')
+   return tr('Each listed jump has a positive rotation count.','Jeder gelistete Sprung hat mehr als null Umdrehungen.','Число оборотов каждого прыжка из списка больше нуля.');
+  return null;
+ }
  return location;
 }
 
 export function references(sources:Source[],locale:Locale){
  const groups=new Map<string,{source:Source;locations:Set<string>}>();
  for(const original of sources){
+  if(isApplicationSource(original))continue;
   const document=original.document==='ISU '+handbook?handbook:original.document;
   const source={...original,document};
   const location=topic(source,locale);

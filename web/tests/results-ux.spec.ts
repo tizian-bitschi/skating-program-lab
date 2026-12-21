@@ -30,7 +30,7 @@ test('Bronze shortlist shows the different whole jumps before adoption',async({p
  await expect(cards).toHaveCount(3);
  await page.getByLabel('No jump combinations').check();
  await expect(cards).toHaveCount(1);
- await expect(page.getByText('Matches among received programs: 1 / 3')).toBeVisible();
+ await expect(page.getByText('1 of 3 suggestions')).toBeVisible();
  await expect(rows).toContainText('Jumps: 4 · Connections: 0');
  await page.getByTestId('filter-avoid').fill('Lz, 1A');
  await expect(cards).toHaveCount(1);
@@ -199,4 +199,112 @@ test.describe('Confirmed programs',()=>{
   await page.getByTestId('open-comparison').click();
   await expect(page.getByTestId('comparison-reference')).toHaveCount(0);
  });
+});
+
+test('compact Bronze summaries keep both matching suggestion numbers',async({page},info)=>{
+ test.setTimeout(60000);
+ await page.setViewportSize({width:390,height:844});
+ await openPlanner(page);
+ const language=page.getByLabel('Language');
+ await language.selectOption('de');
+ await setEnabled(page,'Lz',false);
+ await navigate(page,'suggestions');
+ await page.getByTestId('calculate').click();
+ const cards=page.getByTestId('result-details'),filter=page.getByTestId('result-filter');
+ await expect(cards).toHaveCount(8,{timeout:20000});
+ const shot=async(name:string)=>{
+  await page.screenshot({path:info.outputPath(name+'-phone.png')});
+  // Keep the fixed navigation outside the list in the full-length capture.
+  const height=await page.evaluate(()=>document.documentElement.scrollHeight);
+  await page.setViewportSize({width:390,height});
+  await page.screenshot({path:info.outputPath(name+'.png')});
+  await page.setViewportSize({width:390,height:844});
+ };
+ await expect(page.locator('.confirmed')).toHaveText('Bestätigte Vorschläge: 8');
+ await expect(page.locator('.filters output')).toHaveCount(0);
+ await shot('eight');
+ const matching=cards.filter({hasText:'1F+1Lo'});
+ const numbers=await matching.locator('summary strong').allInnerTexts();
+ await filter.fill('1F+1Lo');
+ await expect(cards).toHaveCount(2);
+ await expect(cards.locator('summary strong')).toHaveText(numbers);
+ const expected=['1S','1T'].map(jump=>['1F+1Lo','1F','1Lo',jump,'CCSp1','CLSp1','ChSq1'].sort().join(' '));
+ const codes=await cards.locator('summary .codes').allInnerTexts();
+ expect(codes.map(row=>row.split(' · ').sort().join(' ')).sort()).toEqual(expected.sort());
+ await shot('filtered');
+ const first=cards.first(),summary=first.locator('summary');
+ await summary.press('Enter');
+ await shot('expanded');
+ expect.soft(await page.locator('.search-status').innerText()).not.toContain('Reihenfolge');
+ expect.soft(await summary.innerText()).not.toContain('Sprungkombination');
+ expect.soft(await page.locator('.filters output').innerText()).toBe('2 von 8 Vorschlägen');
+ await summary.press('Enter');
+ for(const [locale,action,count,type] of [
+  ['de','Alle Elemente anzeigen','2 von 8 Vorschlägen','Sprungkombination'],
+  ['en','Show all elements','2 of 8 suggestions','Jump combination'],
+  ['ru','Показать все элементы','2 из 8 вариантов','Каскад прыжков']
+ ]){
+  await language.selectOption(locale);
+  for(const [width,height] of [[320,568],[390,844],[844,390],[1280,940]]){
+   await page.setViewportSize({width,height});
+   await expect(page.locator('.filters output')).toHaveText(count);
+   await expect(page.getByTestId('search-maximum')).toHaveCount(1);
+   for(const card of await cards.all()){
+    const summary=card.locator('summary');
+    await expect(summary.getByText(action)).toBeVisible();
+    await expect(summary).not.toContainText(type);
+    expect((await summary.locator('.codes').innerText()).split(' · ')).toHaveLength(7);
+    expect((await checkSearchBounds(summary,width,height)).height).toBeGreaterThanOrEqual(44);
+    await summary.press('Enter');
+    await expect(summary).toBeFocused();
+    await expect(summary).not.toHaveCSS('outline-style','none');
+    const row=card.getByRole('listitem').filter({hasText:'1F+1Lo'});
+    await expect(row.getByText(type,{exact:true})).toBeVisible();
+    expect((await checkSearchBounds(row.getByRole('button'),width,height)).height).toBeGreaterThanOrEqual(44);
+    await summary.press('Enter');
+   }
+  }
+ }
+ await page.goBack();
+ await expect(page.getByTestId('calculate')).toBeVisible();
+ await page.goForward();
+ await expect(filter).toHaveValue('1F+1Lo');
+});
+
+test('Bronze filter count stays provisional until all confirmed suggestions arrive',async({page},info)=>{
+ await openPlanner(page);
+ await page.getByLabel('Language').selectOption('en');
+ await setEnabled(page,'Lz',false);
+ await navigate(page,'suggestions');
+ let release!:()=>void;
+ const held=new Promise<void>(resolve=>release=resolve);
+ // Ask the real service for a small first page. Hold the next request.
+ await page.route('**/api/v1/searches/*/updates?*',async route=>{
+  const url=new URL(route.request().url());
+  if(url.searchParams.get('after')!=='0'){
+   await held;
+   return route.continue();
+  }
+  url.searchParams.set('limit','2');
+  await expect.poll(async()=>{
+   const response=await route.fetch({url:url.href});
+   return (await response.json()).status;
+  },{timeout:15000}).toBe('completed');
+  return route.continue({url:url.href});
+ });
+ await page.getByTestId('calculate').click();
+ await expect(page.locator('.confirmed')).toHaveText('Confirmed programs: 8',{timeout:20000});
+ await expect(page.getByTestId('result-details')).toHaveCount(2);
+ await page.getByTestId('result-filter').fill('CCSp1');
+ const count=page.locator('.filters output');
+ await page.screenshot({path:info.outputPath('pending-filter.png')});
+ try{
+  for(const [locale,label] of [['en','So far: 2 of 2 suggestions'],['de','Bisher: 2 von 2 Vorschlägen'],['ru','Пока: 2 из 2 вариантов']]){
+   await page.getByLabel('Language').selectOption(locale);
+   await expect(count).toHaveText(label);
+  }
+ }finally{release();}
+ await page.getByLabel('Language').selectOption('en');
+ await expect(count).toHaveText('8 of 8 suggestions');
+ await expect(page.getByTestId('result-details')).toHaveCount(8);
 });

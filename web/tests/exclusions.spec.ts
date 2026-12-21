@@ -117,7 +117,21 @@ test.describe('Gold exclusions on a phone',()=>{
   await expect(conflicts).toHaveCount(0);
   expect(await entries()).toEqual(before);
   await exclude();
-  await page.reload();
+  for(const reload of [false,true]){
+   if(reload)await page.reload();
+   await page.getByTestId('ability-jump').tap();
+   await expect(page.getByTestId('ability-jump')).toHaveAttribute('aria-pressed','true');
+   await openPicker(page);
+   for(const code of ['1Lo','1Lz','1Lz+1Lo+1Lo']){
+    await page.getByTestId('element-query').fill(code);
+    if(code.includes('+'))await expect(page.getByRole('button',{name:'Add connection '+code,exact:true})).toBeVisible();
+    else await expect(page.getByTestId('add-'+code)).toBeVisible();
+   }
+   await page.getByTestId('close-element-picker').tap();
+   await expect(conflicts).toHaveText(['1Lz+1Lo','1Lz+1Lo']);
+   expect(await entries()).toEqual(before);
+   await navigate(page,'exclusions');
+  }
   await navigate(page,'program');
   await expect(conflicts).toHaveText(['1Lz+1Lo','1Lz+1Lo']);
   await expect(rows.locator('strong')).toHaveText(['1.10','1.10']);
@@ -127,6 +141,10 @@ test.describe('Gold exclusions on a phone',()=>{
   await expect(warning).toContainText('Personal conflict · 1 · 1Lz+1Lo');
   await expect(warning).not.toContainText('2 · 1Lz+1Lo');
   await expect(page.getByTestId('calculate')).toBeDisabled();
+  const required=page.getByRole('checkbox',{name:'Keep for suggestions · 1 · 1Lz+1Lo'});
+  await required.uncheck();
+  await expect(page.getByTestId('calculate')).toBeEnabled();
+  await required.check();
   await setEnabled(page,'Lo',false);
   await selectCategory(page,'Adult Silver');
   await navigate(page,'exclusions');

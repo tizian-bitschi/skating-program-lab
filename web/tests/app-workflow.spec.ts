@@ -1,3 +1,4 @@
+import {renameProgram} from './picker';
 import {openPlanner} from './picker';
 import {test, expect, type Page} from '@playwright/test';
 import {openPicker, navigate, editProgram, setEnabled} from './picker';
@@ -76,7 +77,8 @@ test('a saved suggestion leaves the current draft unchanged and training exports
  await expect(page.getByTestId('library-program')).not.toContainText('Personal conflicts');
  await expect(page.getByTestId('library-draft')).toContainText('1Lz · SSp1');
  await expect(page.getByText('Credited BV: 2.20',{exact:true})).toBeVisible();
- await page.screenshot({path:info.outputPath('variant.png'),fullPage:true});
+ await page.mouse.move(0,0);
+ await page.screenshot({animations:'disabled',path:info.outputPath('variant.png'),fullPage:true});
  await navigate(page,'training');
  await expect(page.locator('.sheet code')).toHaveText(['1Lz','SSp1']);
  await expect(page.locator('.sheet .total')).toContainText('2.20');
@@ -141,7 +143,7 @@ test.describe('training sheet',()=>{
     const longSheet=locale==='de'&&width===360;
     if(longSheet)for(let i=0;i<11;i++)await add(page,'1T');
     const name='Winter'.repeat(16);
-    await page.getByLabel('Program name',{exact:true}).filter({visible:true}).fill(name);
+    await renameProgram(page,name);
     await page.getByTestId('program-menu').click();
     await page.getByTestId('save-version').click();
     await page.getByLabel('Language').selectOption(locale);
@@ -151,7 +153,7 @@ test.describe('training sheet',()=>{
     await open.tap();
     await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
     if(longSheet){
-     await expect(page.getByRole('article').getByText('Toeloop 1',{exact:true})).toHaveCount(11);
+     await expect(page.getByRole('article').getByText('Toeloop',{exact:true})).toHaveCount(11);
      await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
     }
     for(const action of [button(print),button(download)]){

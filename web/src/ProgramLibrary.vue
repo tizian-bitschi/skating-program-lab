@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LibraryCopyButton from './LibraryCopyButton.vue';
 import LibraryAssessment from './LibraryAssessment.vue';
 import {useLibraryChecks,type LibraryCheck} from './library-assessments';
 import ActionIcon from './ActionIcon.vue';
@@ -10,7 +11,7 @@ import type {Locale} from './i18n';
 import {workspaceText,type Workspace} from './workspace';
 
 const props=defineProps<{visible:boolean;draftCheck?:LibraryCheck;locale:Locale;draftName:string;workspace?:Workspace;writable:boolean;profiles:Profile[];categoryLabel:(profile:Profile)=>string}>();
-const emit=defineEmits<{versions:[id:string];naming:[];back:[];saved:[];resume:[];name:[value:string];open:[workspace:Workspace,commit:()=>boolean,unchanged:()=>boolean]}>();
+const emit=defineEmits<{versions:[id:string];naming:[];back:[];resume:[];name:[value:string];open:[workspace:Workspace,commit:()=>boolean,unchanged:()=>boolean]}>();
 const labels=computed(()=>({
  de:{
   version:'Version',latest:'Neueste',versionOpen:'Version öffnen',storage:'Deine Küren werden in diesem Browser gespeichert.',title:'Bibliothek',name:'Name der Kür',base:'Kür',copy:'Kopie',create:'Neue Kür',
@@ -236,9 +237,6 @@ function requestRename(program=current.value){
   else emit('name',value);
  });
 }
-function renameCurrent(){
- if(current.value)renameProgram(current.value,props.draftName.trim());
-}
 async function confirmRemoval(id:string,event:MouseEvent){
  const row=(event.currentTarget as HTMLElement).closest('details');
  confirmId.value=id;
@@ -268,7 +266,7 @@ function contextName(w:Workspace){
  return profile?props.categoryLabel(profile):w.context.profile;
 }
 function codes(w:Workspace){return w.entries.map(e=>e.code).join(' · ')||labels.value.blank;}
-defineExpose({restoreVersions,activeId,activeName,isDirty,saveCurrent,renameCurrent,newProgram,requestRename,copySuggestion,copyProgram,naming,finishNaming,restoreNaming,error,problem});
+defineExpose({restoreVersions,activeId,activeName,isDirty,saveCurrent,newProgram,requestRename,copySuggestion,copyProgram,naming,finishNaming,restoreNaming,error,problem});
 </script>
 
 <template>
@@ -291,12 +289,7 @@ defineExpose({restoreVersions,activeId,activeName,isDirty,saveCurrent,renameCurr
     </ol>
    </section>
    <div v-show="!selected">
-   <div class="toolbar">
-    <button class="primary" data-testid="library-new" @click="newProgram">{{labels.create}}</button>
-    <input v-if="!current" :value="draftName" @input="emit('name',($event.target as HTMLInputElement).value)" :aria-label="labels.name" :placeholder="labels.name" maxlength="100" @keydown.enter.prevent="saveCurrent() && emit('saved')">
-    <button class="primary" data-testid="library-save" @click="saveCurrent() && emit('saved')"><ActionIcon name="save"/>{{appText[locale].save}}</button>
-    <button v-if="!current" data-testid="library-variant" @click="copyProgram()"><ActionIcon name="copy"/><span class="copy-source">{{appText[locale].copy}} · {{draftSource}}</span></button>
-   </div>
+    <button class="primary create" data-testid="library-new" @click="newProgram">{{labels.create}}</button>
    <p v-if="!live.length&&!isDirty">{{labels.empty}}</p>
    <article v-for="p in live" :key="p.id" data-testid="library-program" :class="{active:p.id===activeId}">
     <div class="row program-heading">
@@ -317,7 +310,7 @@ defineExpose({restoreVersions,activeId,activeName,isDirty,saveCurrent,renameCurr
      </button>
     </div>
     <details>
-     <summary>{{labels.options}}</summary>
+     <summary :aria-label="labels.options+' · '+displayName(p)">{{labels.options}}</summary>
      <div class="row">
      <button data-testid="library-versions" @click="showVersions(p.id,$event)">{{labels.versions}} ({{p.versions.length}})</button>
      <span class="icon-action"><button data-testid="library-rename" :aria-label="labels.rename+' · '+displayName(p)" :title="labels.rename+' · '+displayName(p)" @click="requestRename(p)"><ActionIcon name="rename"/></button><span role="tooltip">{{labels.rename}}</span></span>
@@ -328,8 +321,8 @@ defineExpose({restoreVersions,activeId,activeName,isDirty,saveCurrent,renameCurr
       <button class="danger" data-testid="library-confirm" @click="remove(p)">{{labels.yes}}</button>
      </div>
      <div v-else class="row">
-       <button v-if="p.id===activeId" data-testid="library-variant" @click="copyProgram()"><ActionIcon name="copy"/><span class="copy-source">{{appText[locale].copy}} · {{draftSource}}</span></button>
-       <button v-else data-testid="library-duplicate" @click="copyProgram(p)"><ActionIcon name="copy"/><span class="copy-source">{{appText[locale].copy}} · {{p.name}}</span></button>
+      <LibraryCopyButton v-if="p.id===activeId" data-testid="library-variant" @click="copyProgram()" :locale="locale" :source="draftSource"/>
+      <LibraryCopyButton v-else data-testid="library-duplicate" @click="copyProgram(p)" :locale="locale" :source="p.name"/>
       <button class="danger" data-testid="library-delete" @click="confirmRemoval(p.id,$event)">{{labels.delete}}</button>
      </div>
     </details>
@@ -340,7 +333,7 @@ defineExpose({restoreVersions,activeId,activeName,isDirty,saveCurrent,renameCurr
    </details>
    </div>
   </fieldset>
-   <article v-if="workspace && (error || (!current && isDirty))">
+   <article v-if="workspace && (error || (!selected && !current && isDirty))">
     <button class="open" data-testid="library-draft" aria-current="true" @click="emit('resume')">
      <strong>{{draftName.trim()||activeName||labels.draft}}</strong>
      <span class="current">{{labels.current}}<template v-if="!error"> · {{workspaceText[locale].first}}</template></span>
@@ -348,6 +341,13 @@ defineExpose({restoreVersions,activeId,activeName,isDirty,saveCurrent,renameCurr
      <LibraryAssessment :locale="locale" :check="draftCheck"/>
      <code>{{codes(workspace)}}</code>
     </button>
+    <details v-if="!error">
+     <summary :aria-label="labels.options+' · '+draftSource">{{labels.options}}</summary>
+     <div class="row">
+      <button :disabled="!writable" @click="requestRename()">{{labels.rename}}</button>
+      <LibraryCopyButton :disabled="!writable" data-testid="library-variant" @click="copyProgram()" :locale="locale" :source="draftSource"/>
+     </div>
+    </details>
    </article>
  </div>
  <Teleport to="body">
@@ -374,9 +374,10 @@ defineExpose({restoreVersions,activeId,activeName,isDirty,saveCurrent,renameCurr
 
 .library{overflow-wrap:anywhere;max-width:900px;margin-inline:auto}
 fieldset{min-width:0;border:0;margin:0;padding:0}
-.toolbar,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .row span,.row strong{flex:1 1 10rem}
 input{max-width:100%;min-height:44px;background:white;border:1px solid var(--border);border-radius:6px;padding:8px}
+.create{margin-bottom:8px}
 article,.trash{border-top:1px solid var(--line);padding:12px 0}
 .meta{font-size:14px;color:var(--muted);margin:4px 0}
 .primary{color:white;background:var(--accent)}

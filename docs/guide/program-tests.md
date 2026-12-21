@@ -8,6 +8,11 @@ Each link names a test in the selected file. Titles with variables cover several
 
 | Expected result | Test |
 | --- | --- |
+| The eight step types each have three buttons. A tap or Space changes the selection directly. | [`each step condition changes with one tap or one key`](../../web/tests/step-conditions.spec.ts) |
+| The back arrow shows its name in three languages. The language selector shows the code and has a full name for each option. | [`the practice back arrow shows its local name on hover and keyboard focus`](../../web/tests/start.spec.ts) |
+| At 320 × 568, scroll to Choctaw. All three buttons and **Generate pattern** are visible together. | [`Choctaw choices and Generate stay in reach together at 320 × 568`](../../web/tests/step-conditions.spec.ts) |
+| The German settings show all eight rows at 390 × 844. | [`all eight step rows fit above Generate at the reference size`](../../web/tests/step-conditions.spec.ts) |
+| Help opens after you reload the settings. | [`practice settings and Help return after reload`](../../web/tests/step-conditions.spec.ts) |
 | All eight steps give the specified exits from each of the eight states. | [`original_eight_state_transition_table`](../../service/src/steps.rs) |
 | Only the steps on the axis reverse the curve. | [`only_axis_steps_reverse_the_curve`](../../service/src/steps.rs) |
 | The service supports lengths from 2 to 16 with a Loop and Counter on the same side. It rejects a pattern without axis steps. | [`serpentine_places_each_step_and_closes_both_passes`](../../service/tests/steps.rs) |
@@ -28,10 +33,11 @@ Each link names a test in the selected file. Titles with variables cover several
 | On a phone, the path starts at the bottom. The card and actions fit the screen. A skater can switch views and return from settings without a new draw. | [`phone practice shows the entire pass from the bottom and keeps both actions in reach`](../../web/tests/steps.spec.ts) |
 | The tracing and SVG file give the entry edge and code for each step of the selected pass. | [`tracing labels use the entry edge of the selected pass and export as SVG`](../../web/tests/steps.spec.ts) |
 | The SVG description gives the name of the Mohawk. The repeat starts at RBO and ends at LFO. | [`the selected pass uses local labels and keeps its edge codes in the SVG`](../../web/tests/tracing.spec.ts) |
-| The Three Turn points inwards. The Bracket points outwards. A reversal of the first point changes the result. | [`rotated Three Turn and Bracket cusps point in and out on opposite lobes`](../../web/tests/tracing.spec.ts) |
-| For 16 Rockers, the card shows 16 glides. Each step stays next to its mark. | [`long S patterns keep glides and steps beside their marks in landscape`](../../web/tests/tracing.spec.ts) |
+| Four steps fit on a 320 px phone. The tracing is more than 330 px high at a screen height of 780 px. | [`four steps use the available width on a narrow phone`](../../web/tests/tracing.spec.ts) |
+| The four-step tracing keeps its shape. The Three Turn points inwards. The Bracket points outwards. A reversal of the first point changes the result. | [`rotated Three Turn and Bracket cusps point in and out on opposite lobes`](../../web/tests/tracing.spec.ts) |
+| For 16 Rockers, the card shows 16 glides. Each step stays next to its mark. The last glide and Rocker stay in view at the end. | [`long S patterns keep glides and steps beside their marks in landscape`](../../web/tests/tracing.spec.ts) |
 | A failed request keeps the end of the repeat in view. A new pattern shows the start of the first pass. | [`only a successful replacement returns the card to the starting edge`](../../web/tests/tracing.spec.ts) |
-| Both passes have the same step order. The first ends at RBO. The second ends at LFO. | [`both 16-step passes join every exit to the next entry and export the same arcs`](../../web/tests/tracing.spec.ts) |
+| The start arrow points up on both passes and in both SVG files. Both passes have the same step order. The first ends at RBO. The second ends at LFO. | [`both 16-step passes join every exit to the next entry and export the same arcs`](../../web/tests/tracing.spec.ts) |
 | A change of starting foot reflects the lobes across the same axis. | [`opposite starting feet mirror the lobes and keep both crossings on the axis`](../../web/tests/steps.spec.ts) |
 | The arcs between turns have a constant radius. Their tangents at the axis are perpendicular to it. | [`the tracing follows circular lobes and crosses the axis at right angles`](../../web/tests/steps.spec.ts) |
 | Rockers and Counters have opposite points. Choctaws show two crossing tracks in both pattern types. | [`rockers point into the entry lobe, counters point out and choctaws cross`](../../web/tests/steps.spec.ts) |
@@ -52,7 +58,8 @@ Each link names a test in the selected file. Titles with variables cover several
 | Expected result | Test |
 | --- | --- |
 | The service offers six categories and twenty spin forms. It rejects an unknown context. | [`six_profiles_and_twenty_forms_are_real_and_unknown_context_is_rejected`](../../service/tests/http.rs) |
-| Only the exact source edition supplies the original document link. | [`original_source_urls_match_exact_document_editions`](../../service/tests/http.rs) |
+| The catalog and the registry have the same profiles. The service adds the extra references only to the response. | [`listed_profiles_match_the_registered_profiles`](../../service/tests/http.rs) |
+| Only the exact source edition supplies the original document link. The service gives separate Bronze references for jumps, spins, steps and choreography. | [`original_source_urls_match_exact_document_editions`](../../service/tests/http.rs) |
 | A registered profile changes the available elements in the browser. | [`an independently registered policy uses the unchanged browser and HTTP path`](../../web/tests/repertoire.spec.ts) |
 | The service distinguishes Off, Basic and an omitted maximum. The spin limit also applies to V variants. | [`off_basic_and_omitted_maxima_are_distinct_and_v_levels_share_the_form`](../../service/tests/http.rs) |
 | A category change preserves a previously selected element and reports personal conflicts. | [`category_switch_keeps_unavailable_content_and_personal_conflict`](../../service/tests/manual.rs) |
@@ -68,6 +75,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | After a change from Silver to Bronze, the source for `1A` gives the jump restriction on page 11. | [`the Bronze finding for a Silver Axel cites only jump eligibility`](../../web/tests/source-links.spec.ts) |
 | A transition finding for Rule 610 shows only the combination rule on page 65. | [`a Rule 610 transition finding cites only the combination rule`](../../web/tests/source-links.spec.ts) |
 | An unknown location keeps its text. The planner adds no link. | [`unmapped locations keep their original text and have no inferred link`](../../web/tests/source-links.spec.ts) |
+| In all three languages, the Bronze list gives the topic, page, edition and link for each of five documents. A separate note gives the application assumption. The third `1T` gets 0.00. The total stays at 0.80. | [`Bronze separates the application assumption, repetition limit and credit in ${locale}`](../../web/tests/source-links.spec.ts) |
 | The original document link identifies the table edition in each language. | [`original source edition link preserves exact reference`](../../web/tests/source-links.spec.ts) |
 | A saved language takes priority. An unsupported browser language gives English. | [`saved locale wins over browser locale; unsupported browser falls back to English`](../../web/tests/workspace.spec.ts) |
 | The program, suggestions and exclusions have separate pages in each language. | [`desktop gives the program, suggestions and exclusions separate pages with one scroll`](../../web/tests/layout.spec.ts) |
@@ -83,10 +91,15 @@ Each link names a test in the selected file. Titles with variables cover several
 
 | Expected result | Test |
 | --- | --- |
+| The Bronze program gives 0.60, 1.60 and 3.50 in order. The sheet and text file give a total of 5.70. | [`Bronze element names from catalog to print and download in ${locale}`](../../web/tests/element-names.spec.ts) |
+| A suggestion keeps the three Bronze elements. The comparison gives the credited values without a BV suffix on each row. | [`Bronze suggestion and comparison show each required name and credit`](../../web/tests/element-names.spec.ts) |
+| The German name for 1T and 2T is Toeloop. The connection has a Lutz, an Euler and a Flip in this order. | [`Gold distinguishes rotation classes in codes and spells out Euler`](../../web/tests/element-names.spec.ts) |
 | A new program keeps the original and the copy in the library. | [`program menu copies the draft and starts a new program without losing the original`](../../web/tests/continuous-editor.spec.ts) |
 | The new name stays after a reload. The version count stays at one. | [`Enter renames an active program without saving a changed draft as a version`](../../web/tests/continuous-editor.spec.ts) |
 | Hover and keyboard focus show the menu label in each language. | [`program menu label is visible on hover and keyboard focus in all languages`](../../web/tests/continuous-editor.spec.ts) |
-| The required summary stays visible when you open the help. | [`row help and required summary stay accessible together`](../../web/tests/continuous-editor.spec.ts) |
+| At row 16, the confirmation stays in view and the menu keeps the focus. | [`saving from the sticky menu keeps the confirmation clear of controls`](../../web/tests/continuous-editor.spec.ts) |
+| Winter shows 5.70 above three rows. The confirmation does not cover a control. | [`Winter shows one title, credited points and ordered actions clear of confirmation`](../../web/tests/continuous-editor.spec.ts) |
+| The search conditions show the change to a required entry. | [`row requirement changes the search conditions`](../../web/tests/continuous-editor.spec.ts) |
 | Undo and Redo stay in view when you change row 16. | [`history stays visible and leaves the last row accessible on long programs`](../../web/tests/continuous-editor.spec.ts) |
 | The menu closes on Back. Rename selects the name field. | [`continuous editor keeps the title and returns focus after Back and Rename`](../../web/tests/continuous-editor.spec.ts) |
 | The Bronze total changes from 5.70 to 5.40. Only the spin has a level control. | [`Bronze 2026/27 checks the selected spin level only`](../../web/tests/continuous-editor.spec.ts) |
@@ -121,6 +134,9 @@ Each link names a test in the selected file. Titles with variables cover several
 
 | Expected result | Test |
 | --- | --- |
+| Back restores focus to the button that opened the group. Forward moves focus to the selected group. | [`Forward restores Spins and focus after two visits to Ability`](../../web/tests/ability-groups.spec.ts) |
+| In Exclusions, select any other group directly. Back restores focus. | [`Exclusions keeps all four groups accessible and Back restores focus`](../../web/tests/ability-groups.spec.ts) |
+| The rotation switch follows the jump limits. Select Off or Single for each listed Bronze jump. | [`Bronze jump choices precede rotation and support touch and keyboard in ${locale}`](../../web/tests/ability-groups.spec.ts) |
 | Bronze shows eight eligible spin forms. Basic permits the basic spin. Off removes it. | [`category changes preserve explicit limits and eligible spin controls`](../../web/tests/repertoire.spec.ts) |
 | Category limits determine which jumps and step levels the user can select. | [`one category-bounded slider provides Off, Basic and only eligible maxima`](../../web/tests/mixer.spec.ts) |
 | In Bronze, switch off CSSp and then SSp separately. Check the catalog, conflict and search result each time. | [`Bronze sit spin variants have independent limits in the catalog and search`](../../web/tests/mixer.spec.ts) |
@@ -183,6 +199,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | The Silver check gives direct access to the spin list. | [`Silver prompts for its required spin after each edit`](../../web/tests/editor-ux.spec.ts) |
 | The first toe loop stays after you remove the connection and the second toe loop. A reload keeps the first ID. | [`undo keeps earlier occurrences and removes one whole connection per step`](../../web/tests/editor-ux.spec.ts) |
 | Start with `1T`. Add `SSpB` and `1Lz+1Lo`. Two undo actions leave only the original `1T`. | [`Bronze catalog searches all groups and undoes only additions from this visit`](../../web/tests/catalog-entry.spec.ts) |
+| [Select a level](program.md#edit-the-plan) in the SSp or CSSp group. Replace the required SSp1 in Winter and check 5.40 BV. | [`Winter offers each Bronze sit spin level directly and replaces only the selected spin`](../../web/tests/catalog-entry.spec.ts) · [Results and images](../issue-236/README.md) |
 | Check the sit spin values against [ISU 2786, pages 6 and 8](../../tests/fixtures/isu-2786-2026-06-02-source-values.tsv). Replace `SSp1` after `1Lz` with `1T`. Check 1.00, the same occurrence and the cleared check box. | [`Bronze groups spins by type and replaces only the selected occurrence`](../../web/tests/catalog-entry.spec.ts) |
 | Search for `Loop` after `1Lz`. Select the next jump. Find a sit spin to add or replace an element. | [`connection search keeps continuations and finds individual elements for addition and replacement`](../../web/tests/catalog-entry.spec.ts) |
 | Check the group controls at phone, landscape and desktop sizes. | [`all four catalog groups fit in three languages`](../../web/tests/catalog-entry.spec.ts) |
@@ -207,6 +224,8 @@ Each link names a test in the selected file. Titles with variables cover several
 | The active program and a saved version show different messages for a service failure and an input error. | [`library distinguishes ${failure} errors for active and saved programs`](../../web/tests/library.spec.ts) |
 | Two checks can run together. A failed check shows unknown values. A late result cannot replace 5.10 BV. | [`library checks limit requests and discard late values after a version change`](../../web/tests/library.spec.ts) |
 | A personal conflict does not change 5.70 BV or add a category finding. | [`a restored personal conflict preserves Bronze compliance and credit`](../../web/tests/product-behavior.spec.ts) |
+| An empty library has only the New program button. | [`empty library offers a new program without shared naming or save controls`](../../web/tests/library.spec.ts) |
+| Cancel Rename and Make a copy. After a reload, the draft still has 1T in Adult Silver. | [`independent draft has its own rename and copy actions`](../../web/tests/library.spec.ts) |
 | A copy uses the current draft. Winter keeps 1T and 1S. Summer also has 1Lo after an edit and a reload. | [`Summer opens with the Winter draft and edits stay independent after reload`](../../web/tests/library.spec.ts) |
 | Leave the planner during a switch. Winter stays open. Back returns from either tool to the start page. | [`leaving the planner cancels a late switch after opening ${tool}`](../../web/tests/library.spec.ts) |
 | Clear Keep for suggestions during a switch. Winter stays open. After a reload, the box is still clear. | [`editing Winter during validation cancels the switch to Summer`](../../web/tests/library.spec.ts) |

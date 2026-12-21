@@ -67,7 +67,10 @@ contextual credit. See the [source review and coverage matrix](rules/isu-senior-
 
 The accepted [profile ADR](adr/0002-rule-profiles-proposal.md) defines the additive
 migration. `src/profiles.rs` owns profile identities, immutable registration,
-source bindings and explicit event overrides. Validation, numerical scoring and
+source bindings and explicit event overrides. The registry and the HTTP service use
+[the same Adult adapter](../src/adult_adapter.rs) for the category list and policy selection.
+Only an exact match with a built-in Adult profile gives access to its policy.
+Validation, numerical scoring and
 the bounded jump solver share profile policy through additive entry points;
 legacy APIs select built-in Adult definitions. SOV values remain in the catalog.
 Unknown identities retain the request and error reason. Missing sources,

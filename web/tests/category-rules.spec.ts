@@ -98,7 +98,8 @@ test('reading during a Bronze search preserves the eight optima until Silver is 
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('skating-c2-workspace')!).excludedConnections)).toEqual([]);
  await navigate(page,'program');
  await expect(page.getByTestId('program-entry').locator('code')).toHaveText(['1F']);
- await expect(page.getByTestId('assessment')).toContainText('Incomplete · Credited BV: 0.50');
+ await expect(page.getByTestId('assessment')).toContainText('Incomplete');
+ await expect(page.getByTestId('assessment')).toContainText('Credited BV 0.50');
  await navigate(page,'ability');
  await expect(page.getByTestId('fader-Lz')).toHaveValue('0');
  expect(starts).toHaveLength(1);

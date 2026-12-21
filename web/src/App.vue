@@ -67,6 +67,7 @@ function destination(panel:Panel){
  return panel;
 }
 const activePanel=ref<Panel>('program'),search=ref<InstanceType<typeof PlanningSearch>>();
+const plannerHeader=computed(()=>activePanel.value==='program'||destination(activePanel.value)==='ability');
 let categoryCaller:HTMLElement|undefined;
 function openCategories(event:Event){
  categoryCaller=event.currentTarget as HTMLElement;
@@ -79,21 +80,18 @@ const panelCopy={
   mixed:'Allow mixed rotation directions within a connection',navigation:'Planning areas',
   ability:'Ability',program:'My program',suggestions:'Suggestions',exclusions:'Exclusions',
   paused:'Paused',
-  required:'Which elements stay?',help:'New entries are marked. Clear a mark to allow replacement in suggestions.',
   same:'Same direction',both:'Mixed directions allowed'
  },
  de:{
   mixed:'Gemischte Drehrichtungen erlauben',navigation:'Planungsbereiche',
   ability:'Können',program:'Meine Kür',suggestions:'Vorschläge',exclusions:'Ausschlüsse',
   paused:'Pausiert',
-  required:'Welche Elemente bleiben?',help:'Neue Einträge sind markiert. Entferne den Haken, damit Vorschläge den Eintrag ersetzen dürfen.',
   same:'Gleiche Drehrichtung',both:'Gemischte Drehrichtungen erlaubt'
  },
  ru:{
   mixed:'Разрешить разные направления вращения в каскадах и комбинациях',navigation:'Разделы планирования',
   ability:'Навыки',program:'Моя программа',suggestions:'Варианты',exclusions:'Исключения',
   paused:'Пауза',
-  required:'Какие элементы останутся?',help:'Новые элементы отмечены. Снимите отметку, чтобы разрешить замену в вариантах.',
   same:'Одно направление',both:'Разные направления разрешены'
  }
 };
@@ -110,11 +108,6 @@ const keepSummary=computed(()=>{
 const hasPlan=computed(()=>Boolean(entries.value.length || excludedConnections.value.length || allowMixedDirections.value
  || Object.keys(limits.value.jumps).length || Object.keys(limits.value.spins).length || limits.value.steps
  || Object.keys(limits.value.unlevelledElements).length));
-const stageText=computed(()=>({
- de:{name:'Name der Kür'},
- en:{name:'Program name'},
- ru:{name:'Название'}
-}[locale.value]));
 const draftName=ref('');
 const panelLabels=computed(()=>panelCopy[locale.value]);
 const readingPositions:Partial<Record<Panel,number>>={};
@@ -122,6 +115,7 @@ const ui=computed(()=>appText[locale.value]);
 const library=ref<InstanceType<typeof ProgramLibrary>>();
 const programName=computed(()=>draftName.value.trim()||library.value?.activeName||ui.value.unnamed);
 const toast=ref('');
+const notice=ref<HTMLElement>();
 watch(()=>library.value?.error,()=>{toast.value='';});
 let toastTimer:ReturnType<typeof setTimeout>;
 function notify(text:string){
@@ -146,6 +140,7 @@ function comparisonChanged(open:boolean){
   else history.replaceState({planningPanel:'suggestions',results:true},'');
  }
 }
+let panelPosition=history.state?.panelPosition??0;
 const originalRestoration=history.scrollRestoration;
 activePanel.value=savedPanel(history.state)??'program';
 
@@ -155,7 +150,12 @@ async function showPanel(panel:Panel,source:'menu'|'history'='menu'){
  const returning=activePanel.value==='training'&&panel==='program';
  const changed=panel!==activePanel.value;
  if(changed)readingPositions[activePanel.value]=window.scrollY;
- if(changed&&source!=='history')history.pushState({planningPanel:panel,results:panel==='suggestions'&&!!search.value?.resultsOpen,comparison:panel==='suggestions'&&!!search.value?.comparisonOpen},'');
+ if(changed&&source!=='history')history.pushState({
+  planningPanel:panel,panelPosition:++panelPosition,
+  abilityGroup:panel==='ability'?activeGroup.value:undefined,
+  results:panel==='suggestions'&&!!search.value?.resultsOpen,
+  comparison:panel==='suggestions'&&!!search.value?.comparisonOpen
+ },'');
  if(source==='menu')library.value?.restoreVersions();
  activePanel.value=panel;
  await nextTick();
@@ -164,7 +164,19 @@ async function showPanel(panel:Panel,source:'menu'|'history'='menu'){
  if(returning){menuTrigger.value?.focus({preventScroll:true});return;}
  document.getElementById('panel-'+destination(panel))?.focus({preventScroll:true});
 }
-const exclusionsButton=ref<HTMLButtonElement>();
+const activeGroupSelector='.group-selector [aria-pressed=true]';
+async function selectGroup(group:typeof activeGroup.value|'exclusions'){
+ const target=group==='exclusions'?'exclusions':'ability';
+ if(group!=='exclusions')activeGroup.value=group;
+ history.replaceState({
+  ...history.state,abilityGroup:activeGroup.value,groupCaller:group
+ },'');
+ if(activePanel.value!==target){
+  readingPositions[target]=0;
+  await showPanel(target);
+  document.querySelector<HTMLElement>(activeGroupSelector)?.focus();
+ }
+}
 const exclusionsBuilder=ref<InstanceType<typeof ConnectionBuilder>>();
 let settingCaller:{button:HTMLElement;group:string}|undefined;
 async function reviewSetting(panel:'program'|'ability'|'exclusions'|'sources',event:Event,target?:'rotation'|Form|number){
@@ -177,7 +189,7 @@ async function reviewSetting(panel:'program'|'ability'|'exclusions'|'sources',ev
  const targets={
   program:'#program',sources:'#area-sources h1',
   exclusions:'#area-exclusions [data-restore], #area-exclusions .connection-builder>summary',
-  ability:target==='rotation'?'.rotation-preference input':'.group-selector [aria-pressed=true]'
+  ability:target==='rotation'?'.rotation-preference input':activeGroupSelector
  };
  const control=typeof target==='object'?document.getElementById('fader-'+target.id):
   typeof target==='number'?exclusionsBuilder.value?.restoreButton(excludedConnections.value[target]!):
@@ -225,8 +237,15 @@ async function restorePanel(event:PopStateEvent){
  if(!panel)return;
  const list=search.value;
  const previous=activePanel.value;
+ const position=event.state?.panelPosition??0;
+ const back=position<panelPosition;
+ panelPosition=position;
+ if(panel==='ability'&&groups.some(([group])=>group===event.state?.abilityGroup))activeGroup.value=event.state.abilityGroup;
  if(panel!==activePanel.value)await showPanel(panel,'history');
- if(panel==='ability'&&previous==='exclusions')exclusionsButton.value?.focus();
+ if(panel!==previous&&destination(panel)==='ability'&&destination(previous)==='ability'){
+  if(back&&event.state?.groupCaller)document.getElementById('group-'+event.state.groupCaller)?.focus();
+  else document.querySelector<HTMLElement>(activeGroupSelector)?.focus();
+ }
  if(panel==='program'&&previous!=='training'&&event.state?.fromProgramAction)findButton.value?.focus({preventScroll:true});
  library.value?.restoreVersions(event.state?.versions);
  if(panel==='suggestions'&&list){
@@ -244,7 +263,7 @@ async function restorePanel(event:PopStateEvent){
 function shortcuts(event:KeyboardEvent){
  if(!props.visible||programMenu.value?.open||categories.value?.opened||library.value?.naming)return;
  if(activePanel.value==='training'||event.defaultPrevented||event.altKey||!(event.ctrlKey||event.metaKey)||editor.value?.pickerOpen)return;
- if(event.target instanceof HTMLElement&&event.target.closest('input:not([type=checkbox],[type=range]), textarea, [contenteditable]'))return;
+ if(event.target instanceof HTMLElement&&event.target.closest('input:not([type=checkbox],[type=range],[type=radio]), textarea, [contenteditable]'))return;
  const key=event.key.toLowerCase();
  if(key==='z'||key==='y'){
   event.preventDefault();
@@ -260,7 +279,7 @@ function workspaceChanged(event:StorageEvent){
 onMounted(()=>{
  window.addEventListener('storage',workspaceChanged);
  history.scrollRestoration='manual';
- history.replaceState({planningPanel:activePanel.value},'');
+ history.replaceState({planningPanel:activePanel.value,panelPosition},'');
  window.addEventListener('keydown',shortcuts);
  window.addEventListener('popstate',restorePanel);
  if(activePanel.value!=='program')void showPanel(activePanel.value,'history');
@@ -304,6 +323,7 @@ function setLimit(form:Form,value?:Limit){
 }
 const abilityUndo=ref<{form:Form;previous?:Limit}[]>();
 const abilityNotice=ref<'undone'>();
+const connectionHeading={de:'Sprungkombis und Sprungsequenzen',en:'Jump combinations and sequences',ru:'Каскады и комбинации прыжков'};
 const abilityLabels=computed(()=>abilityText[locale.value]);
 function commitAbility(form:Form,value:Limit){
  const previous=limit(form);if(JSON.stringify(previous)===JSON.stringify(value))return;
@@ -311,6 +331,10 @@ function commitAbility(form:Form,value:Limit){
  abilityUndo.value=[{form,previous}];
  abilityNotice.value=undefined;
  setLimit(form,value);
+}
+function selectJump(form:Form,enabled:boolean){
+ commitAbility(form,{...limit(form),enabled});
+ document.getElementById((enabled?'fader-':'off-')+form.id)?.focus();
 }
 async function undoAbility(){
  const undo=abilityUndo.value;if(!undo)return;
@@ -458,9 +482,17 @@ function moveHistory(redo:boolean){
  applyWorkspace(w);
  if(undoAdoption)adoptionState.value='undone';
 }
-function saveVersion(){
- if(library.value?.saveCurrent(draftName.value.trim())){draftName.value='';notify(ui.value.saved);}
- else void showPanel('library');
+async function saveVersion(){
+ if(!library.value?.saveCurrent(draftName.value.trim()))return showPanel('library');
+ draftName.value='';
+ notify(ui.value.saved);
+ await nextTick();
+ const message=notice.value;
+ if(!message||!menuTrigger.value)return;
+ // The sticky menu can hide the confirmation when the skater saves farther down the list.
+ if(message.getBoundingClientRect().top<menuTrigger.value.getBoundingClientRect().bottom){
+  message.scrollIntoView({block:'center'});
+ }
 }
 function saveVariant(next:ProgramEntry[],position:number){
  const w=currentWorkspace.value;
@@ -556,13 +588,13 @@ watch([selected,limits,allowMixedDirections],()=>{exclusionUndo.value=undefined;
 watch([selected,limits],refresh,{deep:true});onMounted(initialize);
 </script>
 <template>
- <div class="app-frame" :data-panel="activePanel">
+ <div class="app-frame" :class="{'planner-header':plannerHeader}" :data-panel="activePanel">
  <header v-if="visible" class="navbar">
-  <button class="home" data-testid="home" :aria-label="ui.home" @click="$emit('home')"><span aria-hidden="true">←</span> <span>{{narrow?ui.shortHome:ui.home}}</span></button>
+  <button class="home" data-testid="home" :aria-label="plannerHeader?ui.planner+' · '+ui.home:ui.home" @click="$emit('home')"><ActionIcon v-if="plannerHeader" name="previous"/><span v-else aria-hidden="true">←</span> <span>{{plannerHeader?ui.planner:narrow?ui.shortHome:ui.home}}</span></button>
   <label v-if="activePanel!=='training'"><span>{{t('category')}} · 2026/27</span>
-   <button ref="categoryControl" data-testid="category" aria-haspopup="dialog" :aria-label="t('category')" :aria-description="profile && profileName(profile)" :value="selected" :disabled="loadingWorkspace" @click="openCategories">{{profile?profileName(profile):t('category')}} ▾</button>
+   <button ref="categoryControl" data-testid="category" aria-haspopup="dialog" :aria-label="t('category')" :aria-description="profile && profileName(profile)" :value="selected" :disabled="loadingWorkspace" @click="openCategories">{{profile?profileName(profile):t('category')}} <ActionIcon v-if="plannerHeader" name="next"/><template v-else>▾</template></button>
   </label>
-  <LanguageControl v-model="locale"/>
+  <LanguageControl v-model="locale" :compact="plannerHeader && narrow"/>
  </header>
  <CategoryDialog ref="categories" v-model="selected" :profiles="profiles" :locale="locale" :name="profileName" @closed="(categoryCaller ?? categoryControl)?.focus()"/>
  <nav class="panel-navigation" :aria-label="panelLabels.navigation">
@@ -574,17 +606,15 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
  </nav>
  <main>
  <div class="workbar" v-if="activePanel==='program' || activePanel==='ability'">
-  <div v-if="activePanel==='program'" class="work-title">
-    <input v-model="draftName" maxlength="100" :aria-label="stageText.name" :placeholder="library?.activeName||stageText.name" @keydown.enter.prevent="library?.renameCurrent()">
-   </div>
+  <h1 v-if="activePanel==='program'" id="program" class="work-title" :class="{'long-title':programName.length>16}" tabindex="-1">{{programName}}</h1>
   <div class="work-actions">
    <button v-if="activePanel==='ability' && abilityUndo" data-testid="undo-ability" @click="undoAbility">{{abilityLabels.undo}}</button>
    <span class="history-trigger" v-show="activePanel!=='ability'||!abilityUndo">
-    <button data-testid="undo" aria-keyshortcuts="Control+z Meta+z" :aria-label="ui.undo" :title="historyHint(false)" :disabled="!canUndo||loadingWorkspace" @click="moveHistory(false)">↶</button>
+    <button data-testid="undo" aria-keyshortcuts="Control+z Meta+z" :aria-label="ui.undo" :title="historyHint(false)" :disabled="!canUndo||loadingWorkspace" @click="moveHistory(false)"><ActionIcon name="undo"/></button>
     <span role="tooltip">{{ui.undo}}</span>
    </span>
    <span class="history-trigger">
-    <button data-testid="redo" aria-keyshortcuts="Control+y Meta+Shift+z" :aria-label="ui.redo" :title="historyHint(true)" :disabled="!canRedo||loadingWorkspace" @click="moveHistory(true)">↷</button>
+    <button data-testid="redo" aria-keyshortcuts="Control+y Meta+Shift+z" :aria-label="ui.redo" :title="historyHint(true)" :disabled="!canRedo||loadingWorkspace" @click="moveHistory(true)"><ActionIcon name="redo"/></button>
     <span role="tooltip">{{ui.redo}}</span>
    </span>
    <template v-if="activePanel==='program'">
@@ -604,7 +634,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
    </template>
   </div>
  </div>
- <p v-if="toast&&!library?.error&&ready" class="app-toast" role="status">{{toast}}</p>
+ <p v-if="toast&&!library?.error&&ready" ref="notice" class="app-toast" role="status">{{toast}}</p>
  <p v-if="failure" role="alert">{{t('failure')}} <button @click="profiles.length?refresh():initialize()">{{t('retry')}}</button></p>
  <p v-if="loadingError" role="alert">{{ui[loadingError]}}</p>
  <p v-if="library?.problem && activePanel!=='library'" role="alert">{{library.problem}} <button @click="showPanel('library')">{{ui.library}}</button></p>
@@ -621,54 +651,71 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
   <section id="area-library" class="planning-panel" tabindex="-1" v-show="activePanel==='library'">
    <fieldset class="editor-guard" :disabled="loadingWorkspace">
     <ProgramLibrary @versions="libraryHistory({versions:$event})" @naming="libraryHistory({naming:true})" @back="libraryBack"
-     :visible="activePanel==='library'" :draft-check="editor?.libraryCheck" :draft-name="draftName" @name="draftName=$event" :profiles="profiles" :category-label="profileName" ref="library" :locale="locale" :workspace="currentWorkspace" :writable="ready" @open="openLibraryProgram" @resume="showPanel('program')" @saved="notify(ui.saved)"/>
+     :visible="activePanel==='library'" :draft-check="editor?.libraryCheck" :draft-name="draftName" @name="draftName=$event" :profiles="profiles" :category-label="profileName" ref="library" :locale="locale" :workspace="currentWorkspace" :writable="ready" @open="openLibraryProgram" @resume="showPanel('program')"/>
    </fieldset>
   </section>
   <section id="area-program" class="planning-panel" tabindex="-1" v-show="activePanel==='program'" :aria-label="panelLabels.program">
-   <h1 id="program" tabindex="-1">{{panelLabels.program}}</h1>
      <fieldset :disabled="loadingWorkspace" class="editor-guard"><ManualEditor :adoption-state="adoptionState" :adopted-position="adoptedPosition" @undo-adoption="moveHistory(false)" :category="profile && profileName(profile)" :sources="profile?.sources" :saved-message="draftStatus" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" ref="editor" @change="onProgramChange" :context="profile?.context" :limits="limits" :repertoire="repertoire" :locale="locale">
-      <button class="main-action" ref="findButton" data-testid="complete-program" :disabled="pending||!profile" @click="reviewConditions">{{menuText.find}}</button>
+      <button ref="findButton" data-testid="complete-program" :disabled="pending||!profile" @click="reviewConditions">{{menuText.find}}</button>
      </ManualEditor></fieldset>
-   <template v-if="entries.length">
-    <p data-testid="kept-summary">{{keepSummary}}</p>
-    <details class="program-help"><summary>{{panelLabels.required}}</summary><p>{{panelLabels.help}}</p></details>
-   </template>
   </section>
-  <section id="area-ability" class="mixer planning-panel" tabindex="-1" v-show="activePanel==='ability'" :aria-label="panelLabels.ability" :aria-busy="pending">
+  <section id="area-ability" class="mixer planning-panel" tabindex="-1" v-show="destination(activePanel)==='ability'" :aria-label="panelLabels.ability" :aria-busy="pending">
    <h1>{{panelLabels.ability}}</h1>
    <fieldset id="mixer-controls" :disabled="loadingWorkspace" class="workspace-guard">
     <div class="group-selector" role="group" :aria-label="panelLabels.ability">
-     <button v-for="[group,title] in groups" :key="group" :aria-pressed="activeGroup===group"
-       :data-testid="`ability-${group}`" @click="activeGroup=group">{{t(title)}}</button>
-     <button ref="exclusionsButton" data-testid="ability-exclusions" @click="showPanel('exclusions')">{{panelLabels.exclusions}}</button>
+     <button v-for="[group,title] in groups" :key="group" :aria-pressed="activePanel==='ability'&&activeGroup===group"
+       :id="`group-${group}`" :data-testid="`ability-${group}`" @click="selectGroup(group)">{{t(title)}}</button>
+     <button id="group-exclusions" data-testid="ability-exclusions" :aria-pressed="activePanel==='exclusions'" @click="selectGroup('exclusions')">{{panelLabels.exclusions}}</button>
     </div>
-    <div class="batch-actions" v-if="!failure">
+    <div class="batch-actions" v-if="activePanel==='ability'&&!failure">
      <button :disabled="pending||!availableForms.some(form=>!faderValue(form))" @click="changeGroup(true)">{{mixerText.on}}</button>
      <button :disabled="pending||!availableForms.some(form=>faderValue(form))" @click="changeGroup(false)">{{mixerText.off}}</button>
     </div>
-    <section v-for="[group,title] in groups" :key="group" v-show="activeGroup===group" :class="['group',group]" :aria-label="t(title)">
-     <label v-if="group==='jump'" class="rotation-preference"><input type="checkbox" role="switch" class="toggle" v-model="allowMixedDirections" :disabled="loadingWorkspace">{{panelLabels.mixed}}</label>
+    <section v-for="[group,title] in groups" :key="group" v-show="activePanel==='ability'&&activeGroup===group" :class="['group',group]" :aria-label="t(title)">
      <div v-for="part in formGroups(group)" :key="part.title" :class="part.title?'form-group':'plain-group'">
       <h3 v-if="part.title">{{part.title}}</h3>
       <div class="channels">
        <div v-for="form in part.forms" :key="form.id" :data-testid="`form-${form.id}`" :data-family="form.family" class="channel">
-        <label class="form-name" :for="`fader-${form.id}`" :title="formName(locale,form.id)">{{formName(locale,form.id)}}<span>{{form.id}}</span><span v-if="form.family==='jump'&&faderValue(form)">{{stopText(form,faderStops(form)[faderValue(form)-1]!)}}</span></label>
-        <input v-if="faderStops(form).length===1" type="checkbox" role="switch" class="toggle" :id="`fader-${form.id}`"
-          :data-testid="`fader-${form.id}`" :aria-label="formName(locale,form.id)" :value="faderValue(form)" :checked="!!faderValue(form)"
-          :disabled="repertoire?.context.profile!==profile?.context.profile"
-          @change="commitAbility(form,{...limit(form),enabled:($event.target as HTMLInputElement).checked})"
-          @keydown.home.prevent="commitAbility(form,{...limit(form),enabled:false})" @keydown.end.prevent="commitAbility(form,{...limit(form),enabled:true})">
-        <div v-else class="scale" :class="{wide:form.family==='jump'||faderStops(form).length>3}" :style="{'--places':faderStops(form).length+1}">
-          <div class="scale-marks" aria-hidden="true">
-           <span v-for="(mark,i) in [t('off'),...faderStops(form).map(n=>form.family==='jump' ? (locale==='de'?stopText(form,n):String(n)) : n===0?'B':String(n))]" :key="mark" :class="{chosen:faderValue(form)===i}">{{mark}}</span>
-          </div>
- <input :id="`fader-${form.id}`" class="fader" type="range" min="0" :max="Math.max(1,faderStops(form).length)" step="1" :value="faderValue(form)" :disabled="repertoire?.context.profile!==profile?.context.profile" :aria-label="formName(locale,form.id)" :aria-valuetext="faderText(form)" :data-testid="`fader-${form.id}`" @input="previewFader(form,$event)" @change="fader(form,$event)" @keydown="faderKey(form,$event)" :title="faderText(form)">
-        </div>
+        <template v-if="profile?.label==='bronze' && form.family==='jump' && faderStops(form).length===1">
+         <span :id="`name-${form.id}`">{{formName(locale,form.id)}}</span>
+         <div class="jump-options" role="radiogroup" :aria-labelledby="`name-${form.id}`"
+              @keydown.home.prevent="selectJump(form,false)"
+              @keydown.end.prevent="selectJump(form,true)">
+          <label v-for="enabled in [false,true]" :key="String(enabled)">
+           <input type="radio" :name="`jump-${form.id}`" :id="(enabled?'fader-':'off-')+form.id"
+            :data-testid="enabled?`fader-${form.id}`:undefined" :value="faderValue(form)" :checked="!!faderValue(form)===enabled"
+            :disabled="repertoire?.context.profile!==profile?.context.profile"
+            @change="commitAbility(form,{...limit(form),enabled})">
+           <span>{{enabled?stopText(form,faderStops(form)[0]!):t('off')}}</span>
+          </label>
+         </div>
+        </template>
+        <template v-else>
+         <label class="form-name" :for="`fader-${form.id}`" :title="formName(locale,form.id)">{{formName(locale,form.id)}}<span v-if="form.id!=='W'">{{form.id}}</span><span v-if="form.family==='jump'&&faderValue(form)">{{stopText(form,faderStops(form)[faderValue(form)-1]!)}}</span></label>
+         <input v-if="faderStops(form).length===1" type="checkbox" role="switch" class="toggle" :id="`fader-${form.id}`"
+           :data-testid="`fader-${form.id}`" :aria-label="formName(locale,form.id)" :value="faderValue(form)" :checked="!!faderValue(form)"
+           :disabled="repertoire?.context.profile!==profile?.context.profile"
+           @change="commitAbility(form,{...limit(form),enabled:($event.target as HTMLInputElement).checked})"
+           @keydown.home.prevent="commitAbility(form,{...limit(form),enabled:false})" @keydown.end.prevent="commitAbility(form,{...limit(form),enabled:true})">
+         <div v-else class="scale" :class="{wide:form.family==='jump'||faderStops(form).length>3}" :style="{'--places':faderStops(form).length+1}">
+           <div class="scale-marks" aria-hidden="true">
+            <span v-for="(mark,i) in [t('off'),...faderStops(form).map(n=>form.family==='jump' ? (locale==='de'?stopText(form,n):String(n)) : n===0?'B':String(n))]" :key="mark" :class="{chosen:faderValue(form)===i}">{{mark}}</span>
+           </div>
+          <input :id="`fader-${form.id}`" class="fader" type="range" min="0" :max="Math.max(1,faderStops(form).length)" step="1" :value="faderValue(form)" :disabled="repertoire?.context.profile!==profile?.context.profile" :aria-label="formName(locale,form.id)" :aria-valuetext="faderText(form)" :data-testid="`fader-${form.id}`" @input="previewFader(form,$event)" @change="fader(form,$event)" @keydown="faderKey(form,$event)" :title="faderText(form)">
+         </div>
+        </template>
        </div>
       </div>
      </div>
+     <template v-if="group==='jump'">
+      <h2>{{connectionHeading[locale]}}</h2>
+      <label class="rotation-preference">{{panelLabels.mixed}}<input type="checkbox" role="switch" class="toggle" v-model="allowMixedDirections" :disabled="loadingWorkspace"></label>
+     </template>
     </section>
    </fieldset>
+   <section id="area-exclusions" tabindex="-1" v-show="activePanel==='exclusions'" :aria-label="panelLabels.exclusions">
+    <fieldset :disabled="loadingWorkspace" class="editor-guard"><ConnectionBuilder ref="exclusionsBuilder" purpose="exclude" :context="profile?.context" :limits="limits" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @change="changeExclusions" /></fieldset>
+   </section>
   </section>
   <section id="area-suggestions" class="planning-panel" tabindex="-1" v-show="activePanel==='suggestions'" :aria-label="panelLabels.suggestions">
    <div class="page-heading"><h1 id="suggestions" tabindex="-1">{{search?.comparisonOpen?ui.compare:search?.resultsOpen?search.resultsTitle:panelLabels.suggestions}}</h1>
@@ -695,10 +742,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
     :conflicts="search?.conflicts ?? []" :entries="entries" :locale="locale" :entry-name="editor.entryName" :summary="keepSummary" @change="setRequired"/>
    <PlanningSearch :profile-label="profile?.label" @results="resultsChanged" :assessment="editor?.assessment" @review="reviewSetting" :active="activePanel==='suggestions'" :program-name="programName" :key="session" :repertoire="repertoire" @variant="saveVariant" :current-bv="editor?.assessment?.totalHundredths" @comparison="comparisonChanged" ref="search" :context="profile?.context" :limits="limits" :entries="entries" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @adopt="adoptProgram" @exclude="excludeConnection" />
   </section>
-  <section id="area-exclusions" class="planning-panel" tabindex="-1" v-show="activePanel==='exclusions'" :aria-label="panelLabels.exclusions">
-   <h1>{{panelLabels.exclusions}}</h1>
-   <fieldset :disabled="loadingWorkspace" class="editor-guard"><ConnectionBuilder ref="exclusionsBuilder" purpose="exclude" :context="profile?.context" :limits="limits" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @change="changeExclusions" /></fieldset>
-  </section>
+
   <section id="area-training" class="planning-panel" tabindex="-1" v-show="activePanel==='training'">
    <div class="page-heading">
     <h1 ref="trainingHeading" tabindex="-1">{{ui.training}}</h1>
@@ -719,19 +763,36 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
 
 <style scoped>
 .group-selector,.batch-actions{display:flex;flex-wrap:wrap;gap:6px;margin-block:8px}
+.group-selector{margin-bottom:0}
 .group-selector button{flex:1 1 auto;padding:6px 10px}
 .group-selector [aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:white}
-.batch-actions button{border:0;text-decoration:underline;text-underline-offset:3px;padding-inline:8px}
+.batch-actions{justify-content:flex-end;margin:0}
+.batch-actions button:last-child{padding-right:0}
+.batch-actions button{border:0;color:var(--accent);padding:0 6px;font-weight:400}
+#mixer-controls .jump .channel{align-content:center;min-height:60px;border-top:none;border-bottom:1px solid var(--line)}
+#mixer-controls .jump .channel:has(.jump-options){grid-template-columns:1fr minmax(0,63%);font-size:15px}
+.jump-options{display:grid;grid-template-columns:repeat(2,1fr);background:#edf3f5;border-radius:8px;padding:2px}
+:global(html[lang=ru] .jump-options){grid-template-columns:2fr 3fr}
+.jump-options label{display:grid;min-width:0}
+.jump-options input,.jump-options span{grid-area:1/1;border-radius:6px;min-height:44px}
+.jump-options input{appearance:none;cursor:pointer;width:100%;margin:0;border:0;background:transparent}
+.jump-options span{pointer-events:none;display:grid;place-items:center;font-size:14px}
+.jump-options input:checked+span{background:var(--accent);color:white;font-weight:700}
+.jump-options input:focus-visible{outline:3px solid #02729c;outline-offset:1px;z-index:1}
+@media(forced-colors:active){.jump-options input:checked+span{border:3px solid Highlight}}
+#mixer-controls .jump .form-name{font-weight:400;font-size:15px}
+.jump h2{margin:18px 0 6px;font-size:18px}
+.rotation-preference{justify-content:space-between;font-size:15px;min-height:60px;border-bottom:1px solid var(--line)}
 #mixer-controls .group{padding:0;border:0}
 #mixer-controls .channels{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 24px}
 #mixer-controls .channel{align-items:center;padding:0}
 #mixer-controls .form-name{display:flex;align-items:center;flex-wrap:wrap;min-height:44px;cursor:pointer}
-#mixer-controls .toggle{flex-shrink:0;width:44px;height:44px;margin:0;cursor:pointer;appearance:none;display:grid;place-items:center}
+#mixer-controls .toggle{flex-shrink:0;width:48px;height:44px;margin:0;cursor:pointer;appearance:none;display:grid;place-items:center}
 .toggle::before,.toggle::after{content:'';grid-area:1/1}
-.toggle::before{width:42px;height:24px;border-radius:20px;background:var(--muted)}
+.toggle::before{width:48px;height:28px;border-radius:20px;background:var(--line)}
 .toggle:checked::before{background:var(--accent)}
-.toggle::after{width:18px;height:18px;border-radius:50%;background:white;transform:translateX(-9px)}
-.toggle:checked::after{transform:translateX(9px)}
+.toggle::after{width:22px;height:22px;border-radius:50%;background:white;transform:translateX(-10px)}
+.toggle:checked::after{transform:translateX(10px)}
 .toggle:disabled{opacity:.5}
 @media(forced-colors:active){#mixer-controls .toggle{appearance:auto}}
 </style>

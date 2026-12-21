@@ -25,6 +25,28 @@ A reload keeps the page and saved inputs. It ends access to the live search.
 
 [Desktop workspace](images/start.png) · [Phone controls](images/mobile.png) · [Phone program](images/phone-plan.png)
 
+## Use the program editor
+
+The title shows the name of the open program.
+On a narrow screen, a long name can use more than one line.
+At 390 px, the buttons stay beside the [long title](images/long-title.png).
+On narrower screens, the buttons move below names with more than 16 characters.
+To change it, select **Program menu**, then [**Rename**](program-library.md#keep-a-version).
+Select **Cancel** to keep the name and all saved versions.
+Use **Undo** and **Redo** beside the title to change the entries.
+
+The green area shows **Credited BV** and the result of the category check.
+Read the findings and personal conflicts below this area.
+Each row shows the position, code, name and credited value.
+Read the jump class in the code. For example, `1T` and `2T` both have the name **Toe loop**.
+In a connection, `Eu` identifies the Euler. A count such as **3×** gives the number of occurrences.
+The code `SSp1` specifies a sit spin at level 1. The 1 in `ChSq1` is part of the fixed code.
+
+Select **Add an element** below the list to continue with the next entry.
+Select **Find suggestions** below this button to check the search conditions.
+The app starts the calculation only when you select **Calculate suggestions**.
+To return to the start page, select **Program planner** in the header.
+
 ## Check a Bronze program
 
 Use an empty workspace with the default limits for this example.
@@ -39,8 +61,8 @@ To keep an existing plan, [save a version and start a new program](program-libra
    ![The name Lutz finds the single jump 1Lz with a table value of 0.60](images/picker.png)
 
 6. Enter `SSpB` in the empty search field.
-7. Select **+** on the `SSpB` row.
-8. Use the same procedure to add `ChSq1`.
+7. Under `SSp`, select **SSpB** (1.30).
+8. Enter `ChSq1`. Select **+** beside the code.
 9. Select **Back to program (3)**.
 
 The assessment shows **Construction complies with category rules** and **5.40**.
@@ -67,7 +89,7 @@ A personal conflict shows **Conflicts with your limits** on the applicable row.
 A finding for the program as a whole does not mark a row.
 
 1. On row 4, select **Replace** (two opposite arrows).
-2. In the picker, select **Replace** beside `SSpB`.
+2. In the picker, select **SSpB** under `SSp`.
 3. Check that the finding stays in the list. Both codes still specify a sit spin.
 4. Select row 4.
 5. On row 4, select the trash can (**Remove**).
@@ -88,7 +110,8 @@ Select an element to open [its controls](images/row.png).
 If other levels are available, use [**Level**](images/edit.png) to change the level.
 For example, change `SSp1` to `SSpB`. The Bronze total decreases from 5.70 to 5.40.
 `ChSq1` has no level control.
-To change the element, select **Replace**. In the catalog, select **Replace** beside the new element.
+To change the element, select **Replace**. For a spin with levels, [select **Replace** on the new level button](images/replace-spin.png).
+For other elements, select **Replace** beside the new element.
 For example, to replace `SSp1`, change from **Spins** to **Jumps**.
 Select **Replace** beside [`1T`](images/replace-element.png) to change the sit spin to a toe loop.
 The number of entries stays the same.
@@ -97,7 +120,7 @@ The catalog opens the group of the original entry. You can select a different gr
 After one replacement, the catalog closes and the app checks the program again.
 To cancel, select **Cancel** or press Escape. Focus returns to **Replace**. The program stays the same.
 Check the position, code, name and credited value of the original entry.
-For a connection, select the complete replacement. See [a sequence replacement](images/replace-connection.png).
+For a connection, select the complete replacement. See [a sequence replacement](../evidence/237/replace-connection.png).
 For example, enter `1T`, `1Lz+1T` and `1T` in Adult Bronze.
 Row 3 has the excess `1T`. The row values are 0.40, 1.00 and 0.00.
 Move row 2 down one position.
@@ -110,12 +133,12 @@ The app checks the program again. Other violations stay in the list.
 To change the order, drag the row to another position or use the arrow buttons.
 After a move, press Enter to move the same row again in the same direction.
 At the first or last position, the focus moves to the opposite arrow.
-Select the arrow beside a row number. The controls for the previous row close.
+Select the arrow at the right end of a row. The controls for the previous row close.
 To see the action, position and code, move the pointer over an arrow or the trash can.
 You can also use Tab.
 Select the same arrow again to close the controls.
-Select **Which elements stay?** below the [program list](images/phone-plan.png) for help.
-Check the required entries below the list.
+Select **Find suggestions** below the [program list](images/phone-plan.png).
+Check the [required entries](suggestions.md#check-the-required-entries) before you start the calculation.
 
 | Control | Effect |
 | --- | --- |
@@ -136,19 +159,24 @@ The catalog opens at the right on a wide screen. On a phone it fills the screen.
 Back closes the catalog before it changes the page.
 Use **×** (**Clear search**) to clear only the search field. The selected type and the program stay the same.
 Use the filter symbol with a cross (**Reset filters**) to clear the search and show all types.
-Select **+** to add one occurrence. To see the action and code, move the pointer over **+** or use Tab.
+For a spin with levels, select the level to add one occurrence. For other elements, select **+**. To see the action and code, move the pointer over **+** or use Tab.
 The picker stays open after each addition.
 Each addition clears the search text. Escape closes the picker and keeps any unused search text.
 Check the category at the top. Select **Jumps**, **Spins**, **Combinations & sequences** or **Choreography & steps**.
 A name or code finds individual elements in all groups. In **Combinations & sequences**, the field also finds the next jump.
-For example, after `1Lz`, [enter `Loop`](images/catalog-search.png). Select `1Lo` as the next part or select **+** beside the individual jump.
+For example, after `1Lz`, [enter `Loop`](../evidence/237/catalog-search.png). Select `1Lo` as the next part or select **+** beside the individual jump.
 You can also enter a complete connection, for example `1Lz+1A+SEQ`.
 The [spin list](images/catalog-spins.png) groups upright, sit, camel, layback and combination spins by type.
 The category and your limits control which forms and levels you can select.
-In Adult Bronze, `SSpB` has a table value of 1.30. With a change of foot, `CSSpB` has a value of 1.90.
-For spins, read the level beside the name. For example, `SSpB` and `SSp1` are different levels of the sit spin.
+Each variant has a separate group of buttons. Each button shows the code, table value and level.
+In Adult Bronze, [enter `SSp`](images/sit-spins.png) to compare the two sit spins.
+Under `SSp`, select **SSpB** (1.30) for the basic level or **SSp1** (1.60) for level 1.
+For a change of foot, select **CSSpB** (1.90) or **CSSp1** (2.30).
+For example, replace `SSp1` with `SSpB` between `1Lz` and `ChSq1`.
+The total changes from 5.70 to 5.40 BV. The required setting stays the same.
 The fixed 1 in `ChSp1` and `ChSq1` is part of the code. It does not indicate a level.
 The search field ignores spaces at the start and end of the text.
+When you change the search text, the list starts at the first result.
 If you add an element from the list without a query, the list keeps its position.
 After a search, the field clears for the next code.
 Select **Back to program** or press Escape to close the catalog.
@@ -239,6 +267,13 @@ Try this example with an empty plan and the default settings.
 
 Select **Ability**.
 Select one of the four groups.
+The four buttons stay in view when you select [Exclusions](images/ability-exclusions.png).
+To change groups, select another button.
+For example, go from **Jumps** to **Exclusions**, then select **Spins**.
+Select Back. **Exclusions** opens and the **Spins** button has focus.
+Select Back again. **Jumps** opens and the **Exclusions** button has focus.
+Select Forward twice to return to **Spins**. Each time, the selected group button gets focus.
+If you open a setting from **Suggestions**, use Back to return to that setting in **Suggestions**.
 
 | Group | Settings |
 | --- | --- |
@@ -248,7 +283,9 @@ Select one of the four groups.
 | **Exclusions** | Open the [connection controls](#exclude-or-restore-a-connection). |
 
 The list shows only forms that the category permits. Forms that you switch off stay in the list.
-If a form has only one choice, use its switch or press Space.
+In Adult Bronze, select **Off** or **Single** for Toe loop, Salchow, Loop, Flip and Lutz.
+You can also use Tab to go to a jump and the arrow keys to change the selection.
+For the Waltz jump and other forms with a switch, select the switch or press Space.
 For other forms, select the maximum on the scale. Lower permitted choices stay available.
 Use the arrow keys to change the value by one position. Press Home for **Off** or End for the highest permitted value.
 When you drag a slider, the change takes effect on release. **B** means Basic.
@@ -281,7 +318,9 @@ A change to the category, rotation preference or exclusions clears this undo.
 
 ## Connect jumps
 
-In **Ability**, select **Jumps** to enable **Allow mixed rotation directions within a connection**.
+In **Ability**, select **Jumps**.
+Below the jump limits, find **Jump combinations and sequences**.
+To permit both directions, select **Allow mixed rotation directions within a connection**.
 If you open a program with `1Lo+1F` and this option is off, **Personal conflicts** shows **Mixed rotation directions are off.**
 The default uses one direction within each connection. This preference does not link separate solo jumps.
 See [jump rules and Euler examples](categories.md#combinations-and-jump-sequences).
@@ -296,7 +335,7 @@ For this example, select **Adult Gold** with Lutz and Loop enabled.
    To replace an entry, select **Replace 1Lz+1Lo**.
 6. After an addition, select **Back to program**. To add another connection, open the builder again and select the parts.
 
-![The builder offers the pair and also shows possible next parts](images/connection.png)
+![The builder offers the pair and also shows possible next parts](../evidence/237/connection.png)
 
 You can also paste `1Lz+1Lo` in the element search field.
 Check the parts and select the available connection. Select **Jumps** to return to individual jumps.
@@ -319,7 +358,7 @@ The planner assumes a direct step into the Axel. Adding two separate rows does n
 2. Select **Add exclusion**.
 3. Select the jumps in order or enter the complete code.
 4. Select **Exclude connection** for that code.
-5. Check the [list of exclusions](images/phone-exclusion.png).
+5. Check the [list of exclusions](../evidence/234/phone-exclusion.png).
    The builder clears the parts and closes. Focus moves to **Restore connection**.
 
 In Adult Gold, exclude `1Lz+1Lo` under **Jump combinations**.
@@ -337,13 +376,14 @@ Neither action adds rows.
 ## Save and recover a workspace
 
 The browser saves the draft automatically after each change. Only a failure gives a message.
-When you select **Save version**, **Version saved.** appears for a short time.
+When you select **Save version**, the [confirmation](images/save-320.png) appears for a short time.
+If the menu hides the message, the page scrolls to the [confirmation](images/save-scrolled.png).
 Use the same browser profile and site to open the draft again.
 
 **No version yet** identifies a draft without a saved version.
 **Changed since the last version** means that the open program differs from its latest version.
 For a new draft, select **Save version** to keep the name after a reload.
-For a saved program, press Enter in **Program name** to [change only the name](program-library.md#keep-a-version).
+For a saved program, select **Rename** in **Program menu** to [change only the name](program-library.md#keep-a-version).
 For named versions, use the [local library](program-library.md). A different browser profile, host or port uses separate storage.
 
 | After reload | What to expect |
