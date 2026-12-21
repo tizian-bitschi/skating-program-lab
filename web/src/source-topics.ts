@@ -63,16 +63,30 @@ export function topic(source:Source,locale:Locale,finding?:string){
  if(document==='ISU Communication 2788' && version==='2026-05-19'){
   if(location==='pp. 12, 14, 16, GOE limits and reductions')return null;
   if(location==='p. 3, jump sequences')return pages('3')+' · '+tr('Jump sequences','Sprungsequenzen','Комбинации прыжков');
+  if(!['pp. 2–5, spin and step levels, feature credit and recognition',
+       'pp. 2, 4–5, Single spin and step level features and recognition',
+       'pp. 2, 4-5, Single spin feature credit, reuse, quotas and level 4'].includes(location))return location;
   return pages('2–5')+' · '+tr('Spin and step levels','Level für Pirouetten und Schritte','Уровни вращений и дорожек шагов');
  }
  if(document==='ISU Handbook for Referees and Judges' && version==='2026-05-19' && location==='pp. 2-6, GOE and calls')return null;
- if(document===handbook && version==='2026-07-15')
-  return pages('14–25')+' · '+tr('Spin and sequence recognition','Anerkennung von Pirouetten und Folgen','Зачёт вращений и дорожек')+
+ if(document===handbook && version==='2026-07-15'){
+  if(location==='pp. 14–25, spins, steps and choreography')
+   return pages('14–25')+' · '+tr('Spins, steps and choreography','Pirouetten, Schritte und Choreografie','Вращения, шаги и хореография');
+  if(location==='pp. 6–25, spin/sequence recognition; pp. 30–33, jump repetition and calls')
+   return pages('6–25')+' · '+tr('Spin and sequence recognition','Anerkennung von Pirouetten und Folgen','Зачёт вращений и дорожек')+
+    ' · '+pages('30–33')+' · '+tr('Jump repetitions and calls','Sprungwiederholungen und Entscheidungen','Повторы и определение прыжков');
+  if(location==='pp. 2, 6, 25, 30-33, recognition and calls')
+   return pages('14–25')+' · '+tr('Spin and sequence recognition','Anerkennung von Pirouetten und Folgen','Зачёт вращений и дорожек')+
    ' · '+pages('2')+' · '+tr('Elements without value','Elemente ohne Wert','Элементы без стоимости')+
    ' · '+pages('6, 30–33')+' · '+tr('Jump calls','Sprungentscheidungen','Определение прыжков');
- if(document==='Technical Committee Q&A 3' && version==='2026-10-08')
-  return pages('1')+' · '+tr('Question 2, starred jumps','Frage 2, Sprünge mit Stern','Вопрос 2, прыжки со звёздочкой');
- if(document==='Skating Program Lab input contract' && version==='issue-39')
+ }
+ if(document==='Technical Committee Q&A 3' && version==='2026-10-08'){
+  if(location==='p. 1, Q2–4, starred jumps and repetition order')
+   return pages('1')+' · '+tr('Question 2, starred jumps in execution order','Frage 2, Sprünge mit Stern in Laufreihenfolge','Вопрос 2, прыжки со звёздочкой в порядке исполнения');
+  if(location==='p. 1 Q2-4, starred jumps')
+   return pages('1')+' · '+tr('Question 2, starred jumps','Frage 2, Sprünge mit Stern','Вопрос 2, прыжки со звёздочкой');
+ }
+ if(document==='Skating Program Lab input contract' && version==='issue-39' && location==='ListedJump, rotation count')
   return tr('Rotation count for listed jumps','Drehzahl gelisteter Sprünge','Число оборотов в прыжках из списка');
  return location;
 }

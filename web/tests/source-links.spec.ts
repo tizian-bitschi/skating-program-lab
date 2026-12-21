@@ -1,3 +1,4 @@
+import {references} from '../src/source-topics';
 import {openPlanner} from './picker';
 import {navigate} from './picker';
 import {test,expect} from '@playwright/test';
@@ -53,8 +54,8 @@ test('each category cites the applicable editions and locations without deductio
   expect(await links.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')).sort())).toEqual(originals.slice(senior?1:0,senior?6:5).sort());
   for(const [title,date,topic] of [
    ['ISU Communication 2786','2 June 2026','pp. 2–9, 14 · Base values'],
-   ['Technical Panel Handbook, Single Skating','15 July 2026','p. 2 · Elements without value · pp. 6, 30–33 · Jump calls'],
-   ['Technical Committee Q&A 3','8 October 2026','p. 1 · Question 2, starred jumps'],
+   ['Technical Panel Handbook, Single Skating','15 July 2026',senior?'pp. 30–33 · Jump repetitions and calls':'p. 2 · Elements without value · pp. 6, 30–33 · Jump calls'],
+   ['Technical Committee Q&A 3','8 October 2026',senior?'p. 1 · Question 2, starred jumps in execution order':'p. 1 · Question 2, starred jumps'],
    ['ISU Sports Rules','12 June 2026','Rule 610, p. 65'],
    senior?['ISU Communication 2788','19 May 2026','pp. 2–5 · Spin and step levels']:
           ['International Adult','16 July 2026','Jumps and repetitions']
@@ -63,6 +64,10 @@ test('each category cites the applicable editions and locations without deductio
    await expect(item).toContainText(date);
    await expect(item).toContainText(topic);
   }
+  if(senior){
+   await expect(list).not.toContainText('Elements without value');
+   await expect(list).toContainText('pp. 14–25 · Spins, steps and choreography');
+  }
   if(!senior)await expect(list.locator('li').filter({hasText:'Rotation count'}).getByRole('link')).toHaveCount(0);
   if(name==='Adult Bronze'){
    await page.setViewportSize({width:1280,height:1500});
@@ -70,5 +75,16 @@ test('each category cites the applicable editions and locations without deductio
   }
   await page.goBack();
   await expect(button).toBeFocused();
+ }
+});
+
+test('unmapped locations keep their original text and have no inferred link',()=>{
+ for(const [document,version] of [
+  ['Technical Panel Handbook, Single Skating','2026-07-15'],
+  ['Technical Committee Q&A 3','2026-10-08'],
+  ['ISU Communication 2788','2026-05-19']
+ ]){
+  const source={document,version,location:'p. 1, additional clarification'};
+  expect(references([source],'de')).toEqual([source]);
  }
 });
