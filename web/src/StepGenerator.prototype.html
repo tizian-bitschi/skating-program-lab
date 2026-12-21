@@ -1,0 +1,95 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step choices · Prototype</title>
+<style>
+body{max-width:760px;margin:3vh auto;padding:1rem;font:16px/1.5 system-ui;color:#18323a}
+section{padding:1rem;background:#edf6f5;border-radius:10px}
+button{color:#075852;background:white;border:1px solid;border-radius:6px;padding:.55rem;margin:3px;font:inherit;cursor:pointer}
+button[aria-pressed=true],button:hover:enabled{background:#075852;color:white}
+button:disabled{opacity:.5;cursor:default}
+strong{display:inline-block;min-width:110px}
+</style>
+<small>Throwaway prototype · #244 · Reload to reset</small>
+<h1>Step choices</h1>
+<p>Can each step have one choice at a time? Check which steps the generator can use and which it must include. This demo checks the request only.</p>
+<section id="panel" aria-live="polite"></section>
+<h2>Try it</h2>
+<div id="play"></div>
+<h2>Walkthroughs</h2>
+<nav></nav>
+<p id="note"></p>
+<div id="steps"></div>
+<script>
+const names=['Three Turn','Bracket','Rocker','Counter','Loop','Twizzle','Mohawk','Choctaw']
+const modes=['Off','Allowed','Required']
+const initial=()=>Object.fromEntries(names.map(name=>[name,'Allowed']))
+function change(state,action){
+ const [name,mode]=action.split(' → ')
+ return {...state,[name]:mode}
+}
+function request(state){
+ return {
+  allowed:names.filter(name=>state[name]!=='Off'),
+  required:names.filter(name=>state[name]==='Required')
+ }
+}
+</script>
+<script>
+const examples=[
+ ['Mix choices','Required steps also stay in the list of permitted steps.','Three Turn → Required','Choctaw → Off'],
+ ['Select twice','Select the same button twice. Then remove the requirement.','Bracket → Required','Bracket → Required','Bracket → Allowed'],
+ ['No steps','Switch off all steps. Check when Generate pattern becomes available again.',...names.map(n=>n+' → Off'),'Mohawk → Required']
+]
+function show(){
+ const {allowed,required}=request(state)
+ panel.innerHTML='<b>Permitted</b> '+(allowed.join(', ')||'None')+'<br><b>Required</b> '+(required.join(', ')||'None')+'<br><b>Generate pattern</b> '+(allowed.length?'Available':'Unavailable. Select at least one step.')
+ for(const name of names){
+  const row=document.createElement('div')
+  row.innerHTML='<strong>'+name+'</strong>'
+  play.append(row)
+  for(const mode of modes)button(row,mode,()=>act(name+' → '+mode),state[name]===mode)
+ }
+}
+let state, current, index
+function button(parent,label,click,pressed){
+ const b=document.createElement('button')
+ b.textContent=label
+ b.onclick=click
+ if(pressed!==undefined)b.setAttribute('aria-pressed',pressed)
+ parent.append(b)
+ return b
+}
+function act(action,guided=false){
+ state=change(state,action)
+ if(guided) index++
+ else current=null
+ render()
+}
+function render(){
+ play.replaceChildren()
+ show()
+ const nav=document.querySelector('nav')
+ nav.replaceChildren()
+ steps.replaceChildren()
+ note.textContent='Select a walkthrough to start again.'
+ for(const example of examples){
+  const [title,description,...sequence]=example
+  button(nav,title,()=>{
+   current=example
+   index=0
+   state=initial()
+   render()
+  },current===example)
+  if(current!==example)continue
+  note.textContent=description
+  sequence.forEach((action,i)=>{
+   button(steps,(i<index?'✓ ':i+1+'. ')+action,()=>act(action,true)).disabled=i!==index
+  })
+ }
+}
+current=examples[0]
+index=0
+state=initial()
+render()
+</script>
