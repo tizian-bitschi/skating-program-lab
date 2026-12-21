@@ -2,6 +2,7 @@
 import {computed} from 'vue';
 import type {Conflict} from './required-check';
 import type {ProgramEntry} from './api';
+import {excessJump} from './manual-text';
 import {keepForSuggestions,type Locale} from './i18n';
 
 const props=defineProps<{
@@ -13,11 +14,11 @@ const props=defineProps<{
 }>();
 defineEmits<{change:[id:string,required:boolean]}>();
 const labels=computed(()=>({
- en:{rows:'Repeated too often in rows',excess:'Excess repetition',
+ en:{rows:'Repeated too often in rows',
   help:'Required elements can move. Each connection stays together in the same jump order.'},
- de:{rows:'Zu oft in den Zeilen',excess:'Zu oft wiederholt',
+ de:{rows:'Zu oft in den Zeilen',
   help:'Markierte Elemente können den Platz wechseln. Jede Verbindung bleibt mit derselben Sprungfolge erhalten.'},
- ru:{rows:'Слишком много повторов в строках',excess:'Лишний повтор',
+ ru:{rows:'Слишком много повторов в строках',
   help:'Отмеченные элементы могут менять место. Каждый каскад и каждая комбинация сохраняют состав и порядок прыжков.'}
 }[props.locale]));
 function positions(conflict:Conflict){
@@ -37,7 +38,7 @@ function positions(conflict:Conflict){
      <input type="checkbox" :checked="entry.retained" :aria-label="keepForSuggestions[locale]+' · '+(index+1)+' · '+entry.code"
       @change="$emit('change',entry.id,!entry.retained)">
      <span>{{index+1}} · {{entryName(entry)}} · <code>{{entry.code}}</code>
-      <strong v-if="conflicts.some(c=>c.excessIds.includes(entry.id))">{{labels.excess}}</strong>
+      <strong v-for="conflict in conflicts.filter(c=>c.excessIds.includes(entry.id))" :key="conflict.code">{{excessJump[locale]}} · {{index+1}} · {{conflict.code}}</strong>
      </span>
     </label>
    </li>

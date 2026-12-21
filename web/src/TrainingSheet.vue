@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import {computed,ref,watch} from 'vue';
 import ActionIcon from './ActionIcon.vue';
-import {constructionStatus} from './assessment-findings';
-import type {LibraryCheck} from './library-assessments';
+import CheckState from './CheckState.vue';
+import {checkState,type LibraryCheck} from './library-assessments';
 import {editorText} from './manual-text';
 import type {ProgramEntry,Repertoire} from './api';
 import {partLabel,type Locale} from './i18n';
@@ -21,12 +21,9 @@ const rows=computed(()=>props.entries.map((entry,i)=>{
  const label=parts.map(part=>partLabel(props.locale,part)).join(' + ');
  return {order:i+1,code:entry.code,label,bv:value(detail?.creditedHundredths)};
 }));
-const status=computed(()=>{
- const labels=editorText[props.locale];
- if(props.check?.pending)return labels.checking;
- if(props.check?.failed)return labels.failed;
- return props.check?.plan?ui.value[constructionStatus(props.check.plan)]:ui.value.input_unavailable;
-});
+const state=computed(()=>checkState(props.check));
+// The sheet uses the short names of the results.
+const status=computed(()=>({...editorText[props.locale],...ui.value})[state.value]);
 const receipt=ref('');
 watch(()=>[props.name,props.locale,props.entries,props.check],()=>{receipt.value='';});
 function download(){
@@ -51,8 +48,8 @@ function print(){
  <article class="sheet">
   <h2>{{name}}</h2>
   <p>{{category}} · 2026/27</p>
-  <div class="summary">
-   <strong>{{status}}</strong>
+  <div class="summary" :data-check="state">
+   <strong><CheckState :state="state">{{status}}</CheckState></strong>
    <span class="total">{{ui.value}} <strong>{{value(check?.plan?.totalHundredths)}}</strong></span>
   </div>
   <ol>
@@ -72,7 +69,7 @@ function print(){
 .sheet{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .sheet h2{font-size:1.6rem;margin-bottom:4px}
 .sheet p{margin:0 0 16px}
-.summary{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;background:var(--ice);padding:12px;font-size:1.125rem}
+.summary{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;padding:12px;font-size:1.125rem}
 .total{font-size:1.25rem}
 .sheet ol{padding:0;margin:0 0 16px}
 .sheet li{display:grid;grid-template-columns:1.5em 1fr auto;align-items:baseline;gap:2px 8px;padding:14px 0;border-bottom:1px solid var(--line);break-inside:avoid;font-size:1.25rem}

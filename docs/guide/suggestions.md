@@ -73,7 +73,7 @@ You can still use the confirmed programs.
 
 1. In **Adult Bronze**, add three separate `1T` entries to an empty program.
 2. Open **Suggestions**.
-3. Select the third row, marked **Excess repetition**. This clears its check box.
+3. Select the third row, marked **Extra jump · 3 · 1T**. This clears its check box.
 4. Make sure that only positions 1 and 2 have a check mark.
 5. To keep the first two jumps, select **Calculate suggestions**.
 
