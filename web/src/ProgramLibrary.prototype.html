@@ -1,0 +1,101 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Program names and copies · Prototype</title>
+<style>
+body{max-width:760px;margin:3vh auto;padding:1rem;font:16px/1.5 system-ui;color:#18323a}
+section{padding:1rem;background:#edf6f5;border-radius:10px}
+button{color:#075852;background:white;border:1px solid;border-radius:6px;padding:.55rem;margin:3px;font:inherit;cursor:pointer}
+button[aria-pressed=true],button:hover:enabled{background:#075852;color:white}
+button:disabled{opacity:.5;cursor:default}
+strong{display:inline-block;min-width:110px}
+</style>
+<small>Throwaway prototype · #243 · Reload to reset</small>
+<h1>Program names and copies</h1>
+<p>Does closing the dialog change Winter? Try Back and Forward. Then confirm a copy and compare its entries with the saved version and the open draft.</p>
+<section id="panel" aria-live="polite"></section>
+<h2>Try it</h2>
+<div id="play"></div>
+<h2>Walkthroughs</h2>
+<nav></nav>
+<p id="note"></p>
+<div id="steps"></div>
+<script>
+const initial=()=>({programs:[{name:'Winter',draft:'1T 1S',saved:'1T'}],dialog:null,pending:null})
+function change(state,action){
+ const {programs,dialog,pending}=state
+ const active=programs.at(-1)
+ const replace=program=>[...programs.slice(0,-1),program]
+ if(!dialog){
+  if(action==='Back'||action==='Cancel')return state
+  if(action==='Forward'&&pending)return {...state,dialog:pending,pending:null}
+  if(action==='Add 1Lo')return {...state,pending:null,programs:replace({...active,draft:active.draft+' 1Lo'})}
+  if(action==='Rename'||action==='Make a copy')
+   return {...state,pending:null,dialog:{action,name:active.name+(action==='Rename'?'':' Copy')}}
+  return state
+ }
+ if(action==='Cancel'||action==='Back'||action==='Escape')return {...state,dialog:null,pending:dialog}
+ if(action==='Enter Summer')return {...state,dialog:{...dialog,name:'Summer'}}
+ if(action!=='Confirm')return state
+ const name=dialog.name
+ if(dialog.action==='Rename')return {...state,dialog:null,programs:replace({...active,name})}
+ return {...state,dialog:null,programs:[...programs,{name,draft:active.draft,saved:active.draft}]}
+}
+</script>
+<script>
+const examples=[
+ ['Cancel','Check that the program name stays the same.','Rename','Enter Summer','Cancel'],
+ ['Restore','Forward restores the text. Confirm to open a separate program. Edit the copy.','Make a copy','Enter Summer','Back','Forward','Confirm','Add 1Lo'],
+ ['Change the source','Edit the draft after Back. Forward cannot restore the old dialog.','Make a copy','Enter Summer','Back','Add 1Lo','Forward'],
+ ['Rename','Check that the saved entries stay the same.','Rename','Enter Summer','Confirm']
+]
+function show(){
+ const {programs,dialog,pending}=state
+ panel.innerHTML=programs.map((p,i)=>'<b>'+p.name+'</b> '+(i===programs.length-1?'(Active) ':'')+'· Draft '+p.draft+' · Version 1 '+p.saved).join('<br>')+
+ '<br>Dialog · '+(dialog?dialog.action+' · '+dialog.name:'Closed')+
+ '<br>Forward · '+(pending?pending.action+' · '+pending.name:'Unavailable')
+ for(const action of ['Rename','Make a copy','Enter Summer','Confirm','Cancel','Escape','Back','Forward','Add 1Lo'])
+  button(play,action,()=>act(action)).disabled=change(state,action)===state
+}
+let state, current, index
+function button(parent,label,click,pressed){
+ const b=document.createElement('button')
+ b.textContent=label
+ b.onclick=click
+ if(pressed!==undefined)b.setAttribute('aria-pressed',pressed)
+ parent.append(b)
+ return b
+}
+function act(action,guided=false){
+ state=change(state,action)
+ if(guided) index++
+ else current=null
+ render()
+}
+function render(){
+ play.replaceChildren()
+ show()
+ const nav=document.querySelector('nav')
+ nav.replaceChildren()
+ steps.replaceChildren()
+ note.textContent='Select a walkthrough to start again.'
+ for(const example of examples){
+  const [title,description,...sequence]=example
+  button(nav,title,()=>{
+   current=example
+   index=0
+   state=initial()
+   render()
+  },current===example)
+  if(current!==example)continue
+  note.textContent=description
+  sequence.forEach((action,i)=>{
+   button(steps,(i<index?'✓ ':i+1+'. ')+action,()=>act(action,true)).disabled=i!==index
+  })
+ }
+}
+current=examples[0]
+index=0
+state=initial()
+render()
+</script>
