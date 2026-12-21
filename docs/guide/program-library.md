@@ -110,7 +110,6 @@ The text fields and the open element catalog use their own keyboard controls.
 ## Take the plan to training
 
 1. In **My program**, open **Program menu** and select **Training sheet**.
-   On a phone, you can also select **More** and then **Training sheet**.
 2. Check the name, category, program status and order.
 3. Select **Print / PDF** for the browser print dialog. Select a PDF destination if available.
 4. For a plain text copy, select **Download text**.

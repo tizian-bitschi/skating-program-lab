@@ -92,7 +92,7 @@ test('a saved suggestion leaves the current draft unchanged and training exports
 });
 test('phone Back closes the catalog and then returns to the previous tool',async({page})=>{
  await page.setViewportSize({width:390,height:844});
- await expect(page.getByTestId('panel-more')).toBeVisible();
+ await expect(page.getByTestId('panel-ability')).toBeVisible();
  await navigate(page,'ability');
  await navigate(page,'program');
  await page.getByTestId('open-element-picker').click();
@@ -130,10 +130,7 @@ test.describe('training sheet',()=>{
     const open=page.getByTestId('open-training');
     await expect(open).toHaveAccessibleName(sheet);
     await open.tap();
-    const more=page.getByTestId('panel-more');
-    if(width<1100)await more.tap();
-    await expect(page.getByTestId('panel-training')).toHaveAccessibleName(sheet);
-    if(width<1100)await page.keyboard.press('Escape');
+    await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
     if(longSheet){
      await expect(page.getByRole('article').getByText('Toeloop 1',{exact:true})).toHaveCount(11);
      await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
@@ -147,6 +144,8 @@ test.describe('training sheet',()=>{
      }
     }
     await expect(button(practice)).toHaveCount(0);
+    await page.goBack();
+    await expect(page.getByTestId('program-menu')).toBeFocused();
    });
   }
  }

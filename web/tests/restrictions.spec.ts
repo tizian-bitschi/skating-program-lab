@@ -41,9 +41,8 @@ test('six category summaries give the season and the jump, spin and sequence req
  await page.setViewportSize({width:1280,height:1024});
  await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
- await navigate(page,'sources');
- const rules=page.locator('#area-sources');
- const change=rules.getByRole('button',{name:'Change category'});
+ const rules=page.getByRole('dialog');
+ const change=page.getByTestId('category');
  await change.click();
  await expect(page.getByRole('dialog',{name:'Category'})).toBeVisible();
  await page.keyboard.press('Escape');
@@ -56,10 +55,13 @@ test('six category summaries give the season and the jump, spin and sequence req
   ['Adult Masters','5 jump elements','Required: Axel','flying spin without change of foot','Optional: StSq through level 4'],
   ['Senior Women',...senior],['Senior Men',...senior]
  ]){
-  await selectCategory(page,category);
+  await change.click();
+  await rules.getByRole('button',{name:'Rules · '+category}).click();
   await expect(rules.getByRole('heading',{level:1})).toContainText(category+' · 2026/27');
   for(const fact of facts)await expect(rules).toContainText(fact);
   if(category==='Adult Bronze')await page.screenshot({path:info.outputPath('sources.png'),fullPage:true});
+  await rules.getByRole('button',{name:'Back'}).click();
+  await rules.getByRole('button',{name:'Close'}).click();
  }
 });
 

@@ -6,12 +6,21 @@ export async function openPlanner(page:Page,url='/'){
  if(await page.locator('#open-planner').count())await page.locator('#open-planner').click();
 }
 export async function navigate(page:Page,panel:string){
- const target=page.getByTestId('panel-'+panel);
- await target.waitFor({state:'attached'});
- if(await target.getAttribute('aria-current')==='page')return;
- if(!await target.isVisible())await page.getByTestId('panel-more').click();
- await target.click();
- await expect(target).toHaveAttribute('aria-current','page');
+ const area=page.locator('#area-'+panel);
+ if(await area.isVisible())return;
+ if(panel==='exclusions'){
+  await navigate(page,'ability');
+  await page.getByTestId('ability-exclusions').click();
+ }else if(panel==='training'){
+  await navigate(page,'program');
+  await page.getByTestId('program-menu').click();
+  await page.getByTestId('open-training').click();
+ }else{
+  const target=page.getByTestId('panel-'+panel);
+  await target.click();
+  await expect(target).toHaveAttribute('aria-current','page');
+ }
+ await expect(area).toBeVisible();
 }
 export async function openPicker(page:Page){
  await navigate(page,'program');

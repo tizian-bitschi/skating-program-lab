@@ -70,7 +70,8 @@ Each link names a test in the selected file. Titles with variables cover several
 | The original document link identifies the table edition in each language. | [`original source edition link preserves exact reference`](../../web/tests/source-links.spec.ts) |
 | A saved language takes priority. An unsupported browser language gives English. | [`saved locale wins over browser locale; unsupported browser falls back to English`](../../web/tests/workspace.spec.ts) |
 | The program, suggestions and exclusions have separate pages in each language. | [`desktop gives the program, suggestions and exclusions separate pages with one scroll`](../../web/tests/layout.spec.ts) |
-| Each phone destination has a label. More identifies the current page after a return from Ability. | [`labelled destinations and current child ${locale} ${width}`](../../web/tests/icons.spec.ts) |
+| The four buttons have the same order, icons and focus behavior in all three languages. | [`labelled destinations and current child ${locale} ${width}`](../../web/tests/icons.spec.ts) |
+| Back returns focus to **Exclusions** or the applicable **Rules** button. Practice opens from the start page. | [`return to the caller from exclusions and rules at ${width}px`](../../web/tests/icons.spec.ts) |
 | Each selection adds one entry. Replace changes only the second of two identical entries. | [`add once and replace only the selected entry ${locale} ${width}`](../../web/tests/icons.spec.ts) |
 | Keyboard navigation opens the selected phone area without hiding active controls. | [`phone navigation exposes full panels with keyboard focus and bottom clearance`](../../web/tests/layout.spec.ts) |
 | Switching areas preserves the element query and the active search. | [`phone panel changes preserve an in-flight real search and editor query`](../../web/tests/panels.spec.ts) |

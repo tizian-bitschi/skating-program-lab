@@ -32,7 +32,7 @@ Select the category name in the header to [read the rules or change the category
 An empty program shows **No elements yet**.
 
 - To enter a plan in skating order, select **Add an element**.
-- To set your limits, open **Ability**. On a phone, select **More** first.
+- To set your limits, open **Ability**.
 - Select **Find suggestions** to check the search settings for an empty program or a program with entries.
 
 On a short screen, scroll down to show **Find suggestions** above the navigation buttons.

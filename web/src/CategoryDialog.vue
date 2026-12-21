@@ -24,9 +24,7 @@ const groups=computed(()=>['Adult','Senior','other'].map(group=>({
  title:group==='Senior'&&props.locale==='ru'?'Сеньоры':group==='other'?text(props.locale,'category'):group,
  items:props.profiles.filter(p=>groupOf(p)===group)
 })).filter(group=>group.items.length));
-let caller:HTMLElement|undefined;
-function open(profile?:Profile,event?:Event){
- caller=event?.currentTarget as HTMLElement|undefined;
+function open(profile?:Profile){
  history.pushState({...history.state,categories:profile?.context.profile??true},'');
  restore();
 }
@@ -36,12 +34,12 @@ function restore(){
   if(!dialog.value?.open)return false;
   dialog.value.close();
   opened.value=false;
-  caller=undefined;
   emit('closed');
  }else{
   opened.value=true;
+  const previous=reading.value;
   reading.value=props.profiles.find(p=>p.context.profile===state);
-  const target=reading.value?undefined:caller;
+  const target=previous&&!reading.value?document.getElementById('rules-'+previous.context.profile):undefined;
   nextTick(()=>{
    if(!dialog.value)return;
    if(!dialog.value.open)dialog.value.showModal();
@@ -75,7 +73,7 @@ defineExpose({open,restore,opened});
      <button :data-testid="'select-'+p.context.profile" :aria-current="p.context.profile===selected" :aria-label="labels.select+' · '+name(p)" @click="choose(p)">
       {{name(p)}} <span v-if="p.context.profile===selected">✓</span>
      </button>
-     <button v-if="groupOf(p)!=='other'" :aria-label="labels.rules+' · '+name(p)" @click="open(p,$event)">{{labels.rules}}</button>
+     <button v-if="groupOf(p)!=='other'" :id="'rules-'+p.context.profile" :aria-label="labels.rules+' · '+name(p)" @click="open(p)">{{labels.rules}}</button>
     </div>
    </section>
   </div>
