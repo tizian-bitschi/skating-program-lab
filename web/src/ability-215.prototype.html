@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype #215 · Two identical connections</title>
+<style>
+body{font:1rem/1.5 "Segoe UI",sans-serif;color:#122c3e;margin:2rem auto;max-width:45rem;padding:0 1rem}
+h1,h2,p{margin:.5rem 0}h1{font-size:1.55rem}h2{font-size:1.15rem;margin-top:1.4rem}
+button{color:#006956;font:inherit;background:white;border:1px solid;padding:.55rem .8rem;border-radius:.35rem;min-height:44px;margin:3px 4px 3px 0;cursor:pointer}
+button[aria-pressed=true],button:hover:enabled{color:white;background:#006956}
+button:disabled{opacity:.55;cursor:default}
+section{background:#e2f5ef;padding:1rem;margin:1rem 0;border-radius:.4rem}
+ol{padding-left:1.65rem}li{padding:.35rem 0}strong,small{color:#006956}small{font-weight:bold;letter-spacing:.08em}
+</style>
+<small>THROWAWAY PROTOTYPE · #215</small>
+<h1>Two identical connections</h1>
+<p>When Loop is off, can you release one required connection for suggestions and keep both entries in your program? Each row has its own letter and requirement. Only the Loop limit is checked here.</p>
+<section aria-live="polite" id="state"></section>
+<h2>Try a change</h2>
+<div id="actions"></div>
+<h2>Follow an example</h2>
+<p>Select an example to start again. Select each step in order.</p>
+<div id="choices"></div>
+<p id="note"></p>
+<div id="steps"></div>
+<script>
+const initial = () => ({
+  loop: true, previous: null, message: 'No calculation requested.',
+  entries: [{id:'A',required:true},{id:'B',required:false}]
+});
+const blocked = state => state.entries.filter(row => !state.loop && row.required);
+function change(state,action) {
+  if(action==='Reset') return initial();
+  if(action==='Check search') {
+    const ids=blocked(state).map(row=>row.id);
+    return {...state,message:ids.length?'Search blocked by '+ids.join(' and ')+'.':'The Loop check passed.'};
+  }
+  if(action==='Undo limit' && state.previous===null) return state;
+  const next={...state,message:'Check the search again.'};
+  if(action==='Undo limit') return {...next,loop:state.previous,previous:null};
+  if(action==='Loop off'||action==='Loop on') {
+    const loop=action==='Loop on';
+    return loop===state.loop?state:{...next,loop,previous:state.loop};
+  }
+  return {...next,entries:state.entries.map(row =>
+    row.id===action.slice(-1)?{...row,required:action.startsWith('Require')}:row)};
+}
+</script>
+<script>
+const examples=[
+ ['Release one','Only A is required. Release A to clear the block. Both rows keep their credit.',['Loop off','Check search','Release A','Check search']],
+ ['Two required','Require both entries. Release A. B still blocks the search.',['Require B','Loop off','Release A','Check search','Release B','Check search']],
+ ['Undo the limit','Undo the limit after you release A. Check that A stays released.',['Loop off','Release A','Undo limit','Check search']]
+];
+const find=id=>document.getElementById(id);
+let state=initial(), example=0, step=0;
+function button(parent,text,click) {
+  const b=document.createElement('button');
+  b.textContent=text;
+  b.onclick=click;
+  find(parent).append(b);
+  return b;
+}
+function render() {
+  const row=entry=>'<li><b>'+entry.id+' · 1Lz+1Lo · 1.10 BV</b><br>'+
+    (entry.required?'Required':'Released')+' · '+(state.loop?'Permitted':'Personal conflict')+'</li>';
+  find('state').innerHTML='<b>Loop '+(state.loop?'on':'off')+' · 2.20 BV</b>'+
+    '<ol>'+state.entries.map(row).join('')+'</ol><p>Undo limit: '+
+    (state.previous===null?'unavailable':state.previous?'restore on':'restore off')+
+    '</p><strong>'+(blocked(state).length?'Blocked by '+blocked(state).map(r=>r.id).join(' and '):'No required conflict')+
+    '</strong><br>'+state.message;
+  find('note').textContent=examples[example][1];
+  [...find('choices').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===example)));
+  find('steps').replaceChildren();
+  examples[example][2].forEach((label,i)=>{
+    const b=button('steps',(i+1)+'. '+label,()=>{
+      state=change(state,label);step++;render();
+      (find('steps').children[step]||find('choices').children[example]).focus();
+    });
+    b.disabled=i!==step;
+  });
+}
+for(const label of ['Loop off','Loop on','Undo limit','Require A','Release A','Require B','Release B','Check search','Reset']){
+  button('actions',label,()=>{state=change(state,label);render()});
+}
+examples.forEach(([label],i)=>button('choices',label,()=>{state=initial();example=i;step=0;render()}));
+render();
+</script>
+</html>
