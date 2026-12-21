@@ -71,7 +71,7 @@ const counts=computed(()=>{
   <code>{{entries[index]!.code}}</code><small v-if="entries[index]!.requiredId || added" class="provenance">{{entries[index]!.requiredId?retained:added}}</small>
   <template v-if="(assessment.elements[index]?.parts.length??0)>1">
    <small v-if="isJumpSequence(entries[index]!.elementKey)">{{labels.sequence}}</small>
-   <button data-testid="exclude-result" :aria-disabled="excluded.has(connectionIdentity(entries[index]!.elementKey))" @click="!excluded.has(connectionIdentity(entries[index]!.elementKey))&&emit('exclude',entries[index]!.elementKey)">{{exclusion(entries[index]!)}}</button>
+   <button data-testid="exclude-result" :aria-disabled="stale||excluded.has(connectionIdentity(entries[index]!.elementKey))" @click="!stale&&!excluded.has(connectionIdentity(entries[index]!.elementKey))&&emit('exclude',entries[index]!.elementKey)">{{exclusion(entries[index]!)}}</button>
   </template>
  </li>
 </ol>

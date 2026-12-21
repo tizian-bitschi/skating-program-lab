@@ -127,12 +127,12 @@ for(const width of [1280,390,360,320])test(`real comparison differences, exclusi
   await page.screenshot({path:test.info().outputPath(`connection-${width}-${locale}.png`)});
  }
  await page.getByLabel('Language').selectOption('en');
- for(const code of ['1Lz+1A+1A+SEQ','1Lz+1Lo']){
-  const action=comparison.getByRole('button',{name:`Exclude ${code.endsWith('SEQ')?'sequence':'combination'} ${code}`,exact:true}).first();await action.focus();await page.keyboard.press('Enter');
-  await expect(comparison.getByRole('button',{name:`Excluded ${code}`,exact:true}).first()).toHaveAttribute('aria-disabled','true');
- }
+ const action=comparison.getByRole('button',{name:'Exclude sequence 1Lz+1A+1A+SEQ',exact:true}).first();
+ await action.press('Enter');
+ await expect(comparison.getByRole('button',{name:'Excluded 1Lz+1A+1A+SEQ',exact:true}).first()).toBeDisabled();
+ await expect(comparison.getByTestId('save-comparison-variant').first()).toBeDisabled();
  expect(creates).toBe(1);await expect(comparison.getByTestId('adopt-comparison').first()).toBeDisabled();await expect(page.getByTestId('search-stale')).toBeVisible();
- await page.getByTestId('undo-exclusion').click();await expect(comparison.getByRole('button',{name:'Exclude combination 1Lz+1Lo',exact:true}).first()).toBeEnabled();
+ await page.getByTestId('undo-exclusion').click();await expect(comparison.getByRole('button',{name:'Exclude combination 1Lz+1Lo',exact:true}).first()).toBeDisabled();
  await page.getByTestId('close-comparison').click();await page.getByRole('button',{name:'Update suggestions',exact:true}).click();await expect(page.locator('.planning-search')).toContainText('All highest-value variants found.',{timeout:45000});expect(creates).toBe(2);
 });
 

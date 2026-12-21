@@ -65,7 +65,7 @@ test('reading during a Bronze search preserves the eight optima until Silver is 
  const silver=dialog.getByRole('button',{name:'Rules · Adult Silver'});
  await silver.click();
  await expect(dialog).toContainText('Required: one nonflying');
- const cards=page.locator('.search-results [data-result-id]');
+ const cards=page.locator('.planning-search>.result-browser [data-result-id]');
  await expect(cards).toHaveCount(8,{timeout:20000});
  const ids=()=>cards.evaluateAll(rows=>rows.map(row=>row.getAttribute('data-result-id')));
  const original=await ids();
@@ -78,6 +78,9 @@ test('reading during a Bronze search preserves the eight optima until Silver is 
  await expect(page.getByTestId('search-maximum')).toContainText('10.70');
  await expect(page.getByTestId('adopt-result').first()).toBeEnabled();
  expect(stops).toEqual([]);
+ for(const card of [cards.first(),cards.nth(1)])await card.getByRole('checkbox').check();
+ const compare=page.getByTestId('open-comparison');
+ await expect(compare).toBeEnabled();
  await header.click();
  await dialog.getByRole('button',{name:'Select · Adult Silver'}).click();
  await expect(header).toBeFocused();
@@ -85,6 +88,14 @@ test('reading during a Bronze search preserves the eight optima until Silver is 
  await expect.poll(()=>stops).toEqual([starts[0]+'/'+id]);
  await expect(page.getByTestId('search-stale')).toBeVisible();
  await expect(page.getByTestId('adopt-result').first()).toBeDisabled();
+ await expect(compare).toBeDisabled();
+ await expect(cards.first().getByRole('checkbox')).toBeDisabled();
+ await cards.first().locator('summary').click();
+ await expect(cards.first().getByTestId('save-result-variant')).toBeDisabled();
+ const exclusion=cards.first().getByTestId('exclude-result').first();
+ await expect(exclusion).toBeDisabled();
+ await exclusion.press('Enter');
+ expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('skating-c2-workspace')!).excludedConnections)).toEqual([]);
  await navigate(page,'program');
  await expect(page.getByTestId('program-entry').locator('code')).toHaveText(['1F']);
  await expect(page.getByTestId('assessment')).toContainText('Incomplete · Credited BV: 0.50');

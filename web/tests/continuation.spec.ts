@@ -1,7 +1,7 @@
 import {add,openPlanner} from './picker';
 import {navigate} from './picker';
 import { entryAction,openAbility } from './picker';
-import {test,expect,cards,findConnection,exclusionAction} from './search-fixture';
+import {test,expect,cards,findConnection,exclusionAction,excludeFromSettings} from './search-fixture';
 import type {Page} from '@playwright/test';
 import {configureSilver,openPicker,setEnabled} from './picker';
 
@@ -58,10 +58,13 @@ for(const width of [1280,390,320])for(const path of ['discovery','required'] as 
  await builder.getByRole('button',{name:'Add connection 1Lz+1Lo',exact:true}).click();
  await page.getByTestId('close-element-picker').click();
  const before=await program(page);await navigate(page,'suggestions');await expect(comparison).toBeVisible();
- await comparison.getByRole('button',{name:'Exclude combination 1Lz+1Lo',exact:true}).first().click();
+ await expect(comparison.getByRole('button',{name:'Exclude combination 1Lz+1Lo',exact:true}).first()).toBeDisabled();
+ await navigate(page,'exclusions');
+ await excludeFromSettings(page,'1Lz+1Lo');
  expect(await program(page)).toEqual(before.filter(e=>e.code!=='1Lz+1Lo'));
  await verifySaved(page);await page.getByTestId('undo-exclusion').click();expect(await program(page)).toEqual(before);await verifySaved(page);
- for(const code of ['1Lz+1Lo','1Lz+1A+1A+SEQ'])await comparison.getByRole('button',{name:`Exclude ${code.endsWith('SEQ')?'sequence':'combination'} ${code}`,exact:true}).first().click();
+ for(const code of ['1Lz+1Lo','1Lz+1A+1A+SEQ'])await excludeFromSettings(page,code);
+ await navigate(page,'suggestions');
  expect(creates).toBe(1);await expect(page.getByTestId('search-stale')).toBeVisible();await expect(comparison.getByTestId('adopt-comparison').first()).toBeDisabled();
  await navigate(page,'exclusions');await page.screenshot({path:test.info().outputPath(`${path}-exclusions-${width}.png`)});
  await navigate(page,'suggestions');await page.getByTestId('close-comparison').click();

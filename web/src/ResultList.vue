@@ -1,9 +1,12 @@
+<script lang="ts">
+export const pageSize=20;
+</script>
 <script setup lang="ts" generic="T extends {id:string}">
 import ActionIcon from './ActionIcon.vue';
 import {computed,nextTick,ref,watch} from 'vue';
 import type {Locale} from './i18n';
 const props=defineProps<{results:T[];locale:Locale}>();
-const page=ref(0),pageSize=20;
+const page=ref(0);
 const labels=computed(()=>({en:{previous:'Previous programs',next:'Next programs',page:'Programs',number:'Page',confirmed:'confirmed'},de:{previous:'Vorherige Programme',next:'Weitere Programme',page:'Programme',number:'Seite',confirmed:'bestätigt'},ru:{previous:'Предыдущие программы',next:'Следующие программы',page:'Программы',number:'Страница',confirmed:'подтверждено'}}[props.locale]));
 const visible=computed(()=>props.results.slice(page.value*pageSize,(page.value+1)*pageSize));
 watch(()=>props.results[0]?.id,()=>{page.value=0;});

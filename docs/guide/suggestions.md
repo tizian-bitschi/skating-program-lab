@@ -277,7 +277,7 @@ An exclusion also removes all matching entries from **My program**, including re
 1. Expand a program in the list or comparison. Select **Exclude combination** or **Exclude sequence** with the correct code.
 2. Check the removed occurrences.
    If you made a mistake, select **Undo exclusion**.
-3. If necessary, exclude more connections from the old results.
+3. To exclude more connections, open **Exclusions**.
 4. Select **Update suggestions**.
 
 For example, excluding `1Lz+1Lo` still permits the solo jumps and `1Lz+1Lo+1Lo` if the other settings permit them.
@@ -285,7 +285,9 @@ To allow a connection again, use **Exclusions**. See [exact connection exclusion
 
 A change to the category, ability, required occurrences, rotation preference or exclusions stops the old search.
 The **Outdated** label beside the maximum applies to all results.
-You cannot use these programs. Even after you undo an exclusion, start the calculation again.
+You can read the programs and an open comparison.
+You cannot select, compare, copy or adopt these programs or exclude a connection from them.
+Even after you undo an exclusion, start the calculation again.
 When the service accepts a new calculation, the browser clears the old results and comparison.
 
 Language changes, changes to interchangeable entries and changes to the order leave suggestions current.

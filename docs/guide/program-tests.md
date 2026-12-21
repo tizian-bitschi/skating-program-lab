@@ -65,6 +65,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | The six categories show the applicable topics, editions, pages and links. The Bronze list excludes fall deductions on page 11. | [`each category cites the applicable editions and locations without deductions`](../../web/tests/source-links.spec.ts) |
 | The same edition shows pages 1 and 11 once each in the order received. | [`one edition keeps page 1 and page 11 in either order without duplicates`](../../web/tests/source-links.spec.ts) |
 | After a change from Silver to Bronze, the source for `1A` gives the jump restriction on page 11. | [`the Bronze finding for a Silver Axel cites only jump eligibility`](../../web/tests/source-links.spec.ts) |
+| A transition finding for Rule 610 shows only the combination rule on page 65. | [`a Rule 610 transition finding cites only the combination rule`](../../web/tests/source-links.spec.ts) |
 | An unknown location keeps its text. The planner adds no link. | [`unmapped locations keep their original text and have no inferred link`](../../web/tests/source-links.spec.ts) |
 | The original document link identifies the table edition in each language. | [`original source edition link preserves exact reference`](../../web/tests/source-links.spec.ts) |
 | A saved language takes priority. An unsupported browser language gives English. | [`saved locale wins over browser locale; unsupported browser falls back to English`](../../web/tests/workspace.spec.ts) |

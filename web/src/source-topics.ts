@@ -50,7 +50,7 @@ export function topic(source:Source,locale:Locale,finding?:string){
    case 'pp. 50–51, Rule 502, Senior Free Skating duration and tolerance':
    case 'pp. 11–12, Rule 353.1.n; pp. 50–51, Rule 502':
    case 'pp. 11–12, Rule 353.1.n, progressive Senior fall deductions; p. 51, Rule 503':return null;
-   case 'p. 65, Rule 610, jump combinations':return combinations+' · '+limits;
+   case 'p. 65, Rule 610, jump combinations':return combinations;
    case 'p. 65, Rule 610, jump combinations; p. 71, Rule 612':
     return combinations+' · '+rule(612)+', '+pages('71')+' · '+tr('Jump sequences','Sprungsequenzen','Комбинации прыжков');
    case 'p. 70, Rule 612, Senior well-balanced program':return rule(612)+', '+pages('70')+' · '+tr('Required elements','Pflichtelemente','Обязательные элементы');

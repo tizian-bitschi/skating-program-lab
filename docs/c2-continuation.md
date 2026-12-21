@@ -21,7 +21,8 @@ required-occurrence-first planning run at 1280×800, 390×844 and 320×844:
   Basic, SSp1, CSp Basic, CCoSp1; other spins off; ChSq on; ChSp/W off; same
   rotation directions only. The required-first path starts with required ChSq1.
 - Calculate, select cards, compare full connections and switch panels without
-  losing comparison. Add a required pair, exclude it from comparison, verify
+  losing comparison. Add a required pair. Check that the old comparison cannot change exclusions.
+  Exclude the pair in **Exclusions**, verify
   removal and restore its exact identity with undo.
 - Collect the exact pair `1Lz+1Lo` and sequence `1Lz+1A+1A+SEQ` exclusions
   without automatic search, then explicitly refresh and inspect every result page.

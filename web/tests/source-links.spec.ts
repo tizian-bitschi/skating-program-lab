@@ -1,4 +1,4 @@
-import {references} from '../src/source-topics';
+import {references,topic} from '../src/source-topics';
 import {selectCategory} from './category';
 import {openPicker,openPlanner} from './picker';
 import {navigate} from './picker';
@@ -78,6 +78,11 @@ test('each category cites the applicable editions and locations without deductio
   await page.goBack();
   await expect(button).toBeFocused();
  }
+});
+
+test('a Rule 610 transition finding cites only the combination rule',()=>{
+ const source={document:'ISU Sports Rules — Figure Skating',version:'2026-06-12',location:'p. 65, Rule 610, jump combinations'};
+ expect(topic(source,'en','connection')).toBe('Rule 610, p. 65 · Jump combinations');
 });
 
 test('unmapped locations keep their original text and have no inferred link',()=>{

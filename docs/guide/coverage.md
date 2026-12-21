@@ -167,7 +167,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Saved suggestion](images/variant.png) | The draft has 2.20 BV. The saved suggestion has 10.20 BV. |
 | [Adoption](images/adoption.png) | The app checks Winter after adoption. Check the local save and the undo button. |
 | [Adopted program on a phone](images/phone-adoption.png) | Check the credited BV and the two required elements, 1Lz and SSp1. |
-| [Outdated results](images/stale.png) | After you disable the toe loop, all codes stay visible. The adoption buttons are disabled. |
+| [Outdated results](images/stale.png) | After you disable the toe loop, all codes stay visible. You cannot compare, copy or adopt these programs or exclude their connections. |
 | [Paused collection](images/pause-desktop.png) | Check the partial count and select **Continue collection**. |
 | [Phone navigation](images/paused.png) | A pause stays visible in another area. |
 | [Training](images/training.png) | Program order, print and text export. |

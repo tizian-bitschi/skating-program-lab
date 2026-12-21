@@ -3,7 +3,7 @@ import {computed,nextTick,onBeforeUnmount,onMounted,ref,watch} from 'vue';
 import {useRequiredCheck} from './required-check';
 import {conflictText} from './assessment-findings';
 import ActionIcon from './ActionIcon.vue';
-import ResultList from './ResultList.vue';
+import ResultList,{pageSize} from './ResultList.vue';
 import ProgramElements, {type ResultEntry,type ResultAssessment} from './ProgramElements.vue';
 import {connectionIdentity,connectionText,isJumpSequence} from './connection-text';
 import {type Context,type Repertoire,type Limits,type ProgramEntry,type Assessment} from './api';
@@ -104,7 +104,7 @@ const comparisonOpen=ref(false),openButton=ref<HTMLButtonElement>(),backButton=r
 const commonLabel=computed(()=>({en:'Common elements',de:'Gemeinsame Elemente',ru:'Общие элементы'}[props.locale]));
 const comparisonLabels=computed(()=>({en:{back:'Back to suggestions',differences:'Differences',same:'Same whole-element composition'},de:{back:'Zurück zu Vorschlägen',differences:'Unterschiede',same:'Gleiche Zusammenstellung ganzer Elemente'},ru:{back:'Назад к вариантам',differences:'Различия',same:'Одинаковый состав целых элементов'}}[props.locale]));
 let browsingY=0;
-async function openComparison(){if(comparisonOpen.value||compared.value.length<2)return;browsingY=window.scrollY;comparisonOpen.value=true;await nextTick();backButton.value?.focus({preventScroll:true});backButton.value?.scrollIntoView({block:'center'});}
+async function openComparison(){if(stale.value||comparisonOpen.value||compared.value.length<2)return;browsingY=window.scrollY;comparisonOpen.value=true;await nextTick();backButton.value?.focus({preventScroll:true});backButton.value?.scrollIntoView({block:'center'});}
 async function closeComparison(){if(!comparisonOpen.value)return;comparisonOpen.value=false;await nextTick();openButton.value?.focus({preventScroll:true});window.scrollTo(0,browsingY);}
 // Intersect whole-element multisets, preserving compound identity and duplicate counts.
 function splitElements(programs: Result[]) {
@@ -264,7 +264,7 @@ const actionText=computed(()=>({
 }[props.locale]));
 const hasResults=computed(()=>results.value.length>0);
 const comparedCount=computed(()=>compared.value.length);
-defineExpose({conflicts,invalidate,calculate,busy,paused,hasResults,comparedCount,comparisonOpen,openComparison,closeComparison});
+defineExpose({stale,conflicts,invalidate,calculate,busy,paused,hasResults,comparedCount,comparisonOpen,openComparison,closeComparison});
 </script>
 <template>
 <div class="planning-search" :class="{populated:hasResults,finished:update?.status==='completed',comparing:comparisonOpen}">
@@ -306,8 +306,8 @@ defineExpose({conflicts,invalidate,calculate,busy,paused,hasResults,comparedCoun
  <p v-if="stale" data-testid="search-stale" role="status">{{labels.stale}}</p>
  <p v-if="reloaded && !update && !busy && !problem" data-testid="workspace-result-boundary">{{workspaceBoundary}}</p>
 
- <div v-if="(results.length>20 || filtered) && compared.length && !comparisonOpen" class="selection" ref="selection">
-  <button v-for="(result,index) in compared" :key="result.id" :aria-label="tools.remove+' '+(results.indexOf(result)+1)" @click="deselect(result.id,index)">
+ <div v-if="(results.length>pageSize || filtered) && compared.length && !comparisonOpen" class="selection" ref="selection">
+  <button v-for="(result,index) in compared" :disabled="stale" :key="result.id" :aria-label="tools.remove+' '+(results.indexOf(result)+1)" @click="deselect(result.id,index)">
    {{results.indexOf(result)+1}} ×
   </button>
  </div>
@@ -354,13 +354,13 @@ defineExpose({conflicts,invalidate,calculate,busy,paused,hasResults,comparedCoun
    <button v-if="filtered" data-testid="filter-reset" @click="resetFilters(); codeInput?.focus()" class="labelled"><ActionIcon name="resetFilters"/>{{view.reset}}</button>
  </div>
  <div class="compare-bar" v-if="!comparisonOpen && ((results.length>1 && matches.length)||compared.length)">
- <span v-if="!compared.length">{{actionText.compare}}</span>
- <p v-if="compared.length===1" class="next-choice">{{nextChoice}}</p>
- <button v-if="compared.length" :disabled="compared.length<2" ref="openButton" :class="{primary:!stale}" data-testid="open-comparison" @click="openComparison();emit('comparison',true)"><ActionIcon name="compare"/> {{labels.compare}} ({{compared.length}})</button>
+ <span v-if="!stale && !compared.length">{{actionText.compare}}</span>
+ <p v-if="!stale && compared.length===1" class="next-choice">{{nextChoice}}</p>
+ <button v-if="compared.length" :disabled="stale||compared.length<2" ref="openButton" :class="{primary:!stale}" data-testid="open-comparison" @click="openComparison();emit('comparison',true)"><ActionIcon name="compare"/> {{labels.compare}} ({{compared.length}})</button>
  </div>
  <ResultList :key="filterKey" v-show="!comparisonOpen" :results="matches" :locale="locale" v-slot="{result}">
   <label class="compare-toggle">
-   <input v-model="selected" type="checkbox" :value="result.id" :aria-label="labels.compare+' '+(results.indexOf(result)+1)">
+   <input v-model="selected" :disabled="stale" type="checkbox" :value="result.id" :aria-label="labels.compare+' '+(results.indexOf(result)+1)">
   </label>
   <ProgramElements v-bind="detailProps" :entries="result.entries" :assessment="result.assessment"
    :position="results.indexOf(result)+1"

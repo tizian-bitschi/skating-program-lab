@@ -26,6 +26,14 @@ export async function checkSearchBounds(element:Locator,width:number,height:numb
  return box;
 }
 
+export async function excludeFromSettings(page:Page,code:string){
+ const manager=page.getByTestId('connection-exclusions');
+ for(const part of code.split('+').filter(part=>part!=='SEQ')){
+  await manager.getByRole('button',{name:'Next part: '+part,exact:true}).click();
+ }
+ await manager.getByRole('button',{name:'Exclude connection '+code,exact:true}).click();
+}
+
 export const cards=(page:Page)=>page.locator('.planning-search>.result-browser');
 export function exclusionAction(page:Page,code:string){
  const type=code.endsWith('SEQ')?'sequence':'combination';

@@ -2,14 +2,14 @@ import {selectCategory} from './category';
 import {openPlanner} from './picker';
 import {navigate} from './picker';
 import { editProgram,entryAction } from './picker';
-import {test,expect,cards,findConnection,exclusionAction} from './search-fixture';
+import {test,expect,cards,findConnection,exclusionAction,excludeFromSettings} from './search-fixture';
 import type {Page} from '@playwright/test';
 import {configureSilver,openPicker} from './picker';
 
 async function workspace(page:Page){return page.evaluate(()=>JSON.parse(localStorage.getItem('skating-c2-workspace')!));}
 async function start(page:Page){await openPlanner(page);await page.getByLabel('Language').selectOption('en');await configureSilver(page);}
 
-test('collect pair and sequence exclusions from old cards and explicitly refresh the real Silver search',async({page})=>{
+test('block outdated cards and refresh the Silver search after two exclusions',async({page})=>{
  test.setTimeout(120000);await start(page);
  let creates=0;const inputs:{excludedConnections:string[]}[]=[];
  page.on('request',r=>{if(new URL(r.url()).pathname==='/api/v1/searches'&&r.method()==='POST'){creates++;inputs.push(r.postDataJSON());}});
@@ -17,7 +17,13 @@ test('collect pair and sequence exclusions from old cards and explicitly refresh
  await (await findConnection(page,'1Lz+1A+1A+SEQ')).click();
  await expect(page.getByTestId('search-stale')).toBeVisible();
  await expect(cards(page).getByTestId('adopt-result').first()).toBeDisabled();
- await (await findConnection(page,'1Lz+1Lo')).focus();await page.keyboard.press('Enter');
+ const blocked=await findConnection(page,'1Lz+1Lo');
+ await expect(blocked).toBeDisabled();
+ await blocked.press('Enter');
+ expect((await workspace(page)).excludedConnections).toHaveLength(1);
+ await navigate(page,'exclusions');
+ await excludeFromSettings(page,'1Lz+1Lo');
+ await navigate(page,'suggestions');
  expect(creates).toBe(1);const excluded=(await workspace(page)).excludedConnections;expect(excluded).toHaveLength(2);
  expect(excluded.some((key:string)=>key.endsWith(':1Lz+1A+1A+SEQ:true'))).toBe(true);
  await page.getByRole('button',{name:'Update suggestions',exact:true}).click();
@@ -76,11 +82,13 @@ for(const width of [1280,390,320])test(`readable complete cards, comparison and 
  await expect(excluded).toHaveAttribute('aria-disabled','true');
  await page.getByTestId('undo-exclusion').scrollIntoViewIfNeeded();await page.screenshot({path:test.info().outputPath(`undo-${width}.png`)});
  await page.getByTestId('undo-exclusion').click();await expect(page.getByTestId('exclusion-feedback')).toBeFocused();
- await (await findConnection(page,'1Lz+1A+1A+SEQ')).click();
- await (await findConnection(page,'1Lz+1Lo')).click();
- await page.getByTestId('undo-exclusion').click();expect((await workspace(page)).excludedConnections).toHaveLength(1);
+ await expect(sequence).toBeDisabled();
+ await page.getByTestId('calculate').click();
+ await expect(page.locator('.planning-search')).toContainText('All highest-value variants found.',{timeout:45000});
  const checkbox=cards(page).getByRole('checkbox').first();await checkbox.check();await cards(page).getByRole('checkbox',{checked:false}).first().check();
  await page.getByTestId('open-comparison').click();const comparison=page.getByTestId('program-comparison');await comparison.scrollIntoViewIfNeeded();await page.screenshot({path:test.info().outputPath(`comparison-${width}.png`)});
+ await page.getByTestId('close-comparison').click();
+ await (await findConnection(page,'1Lz+1Lo')).click();
  await navigate(page,'exclusions');await expect(page.getByTestId('connection-exclusions')).toContainText('solo jumps and longer connections');
  await page.screenshot({path:test.info().outputPath(`exclusions-${width}.png`)});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

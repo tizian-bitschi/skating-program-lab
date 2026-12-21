@@ -55,6 +55,7 @@ function changeExclusions(keys:string[]){
  }
 }
 function excludeConnection(key:string){
+ if(search.value?.stale)return;
  if(!excludedConnections.value.some(saved=>connectionIdentity(saved)===connectionIdentity(key)))changeExclusions([...excludedConnections.value,key]);
 }
 async function undoExclusion(){
@@ -236,7 +237,7 @@ async function restorePanel(event:PopStateEvent){
    (button.isConnected?button:fallback)?.focus();
   }
   settingCaller=undefined;
-  if(event.state?.comparison && list.comparedCount>=2)await list.openComparison();
+  if(event.state?.comparison && !list.stale && list.comparedCount>=2)await list.openComparison();
   else if(list.comparisonOpen)await list.closeComparison();
  }
 }

@@ -106,8 +106,9 @@ content. The optional builder and central list remain available independently.
 Changed constraints dispose obsolete search work through the existing generation
 guard. Old cards, totals and credited values remain visible and marked outdated;
 adoption is disabled. Excluded connections remain marked, with a guarded
-aria-disabled action retaining keyboard focus. Further exclusions can be collected
-from these old cards. Update suggestions is the explicit recalculation action;
+aria-disabled action retaining keyboard focus. You can read old cards and an open comparison.
+You cannot start a comparison, copy a program or exclude another connection from these cards.
+Use **Exclusions** to add more connections. Update suggestions is the explicit recalculation action;
 neither exclusion, undo nor restoration starts optimization. Pagination still
 exposes every confirmed result with no new collection cap.
 
