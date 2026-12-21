@@ -139,7 +139,8 @@ test('Summer opens with the Winter draft and edits stay independent after reload
  const field=dialog.getByRole('textbox');
  await page.getByTestId('library-new').click();
  await field.fill('Autumn');
- await page.screenshot({path:info.outputPath('new-program.png')});
+ await page.mouse.move(0,0);
+ await page.screenshot({animations:'disabled',path:info.outputPath('new-program.png')});
  await dialog.getByRole('button',{name:'Cancel'}).click();
  const winter=page.getByTestId('library-program').filter({has:page.getByText('Winter',{exact:true})});
  await winter.locator('summary').click();
@@ -1031,7 +1032,8 @@ test('empty library offers a new program without shared naming or save controls'
  await navigate(page,'library');
  const library=page.locator('.library');
  await expect(library).toContainText('No programs saved.');
- await page.screenshot({path:info.outputPath('library-empty.png')});
+ await page.mouse.move(0,0);
+ await page.screenshot({animations:'disabled',path:info.outputPath('library-empty.png')});
  await expect(library.getByRole('textbox')).toHaveCount(0);
  await expect(library.getByRole('button')).toHaveText(['New program']);
 });
@@ -1045,7 +1047,8 @@ test('independent draft has its own rename and copy actions',async({page},info)=
  const row=page.locator('.library article');
  await expect(row).toHaveCount(1);
  await expect(row).toContainText('Credited BV: 0.40');
- await page.screenshot({path:info.outputPath('library-draft.png')});
+ await page.mouse.move(0,0);
+ await page.screenshot({animations:'disabled',path:info.outputPath('library-draft.png')});
  await expect(row.locator('summary')).toBeVisible();
  await row.locator('summary').click();
  await page.screenshot({path:info.outputPath('draft-menu.png')});
