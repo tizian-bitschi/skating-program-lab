@@ -126,6 +126,7 @@ Each link names a test in the selected file. Titles with variables cover several
 
 | Expected result | Test |
 | --- | --- |
+| After two Back actions, two Forward actions select Spins and restore focus. | [`Forward restores Spins and focus after two visits to Ability`](../../web/tests/ability-groups.spec.ts) |
 | In Exclusions, select any other group directly. Back restores focus. | [`Exclusions keeps all four groups accessible and Back restores focus`](../../web/tests/ability-groups.spec.ts) |
 | The rotation switch follows the jump limits. Select Off or Single for each listed Bronze jump. | [`Bronze jump choices precede rotation and support touch and keyboard in ${locale}`](../../web/tests/ability-groups.spec.ts) |
 | Bronze shows eight eligible spin forms. Basic permits the basic spin. Off removes it. | [`category changes preserve explicit limits and eligible spin controls`](../../web/tests/repertoire.spec.ts) |

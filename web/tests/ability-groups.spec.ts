@@ -92,3 +92,24 @@ for(const [locale,off,single] of [['de','Aus','1-fach'],['en','Off','Single'],['
   }
  });
 }
+
+test('Forward restores Spins and focus after two visits to Ability',async({page})=>{
+ await openPlanner(page);
+ await openAbility(page,'T');
+ const jumps=page.getByTestId('ability-jump');
+ const exclusions=page.getByTestId('ability-exclusions');
+ const spins=page.getByTestId('ability-spin');
+ await exclusions.press('Enter');
+ await spins.press('Enter');
+ await expect(spins).toBeFocused();
+ await page.goBack();
+ await expect(exclusions).toHaveAttribute('aria-pressed','true');
+ await page.goBack();
+ await expect(jumps).toHaveAttribute('aria-pressed','true');
+ await expect(exclusions).toBeFocused();
+ await page.goForward();
+ await expect(exclusions).toHaveAttribute('aria-pressed','true');
+ await page.goForward();
+ await expect(spins).toHaveAttribute('aria-pressed','true');
+ await expect(spins).toBeFocused();
+});

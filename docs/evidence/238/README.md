@@ -55,3 +55,18 @@ Chrome used one worker with service ports 3238 and 3338.
    all four group tests, the Gold case and both Bronze spin checks.
 
 The web build and the guide test index check passed.
+
+## Browser history after review
+
+At commit `555b7c9`, the [Forward test](../../../web/tests/ability-groups.spec.ts) failed.
+From **Jumps**, the test selected **Exclusions** and **Spins**.
+After two Back actions and two Forward actions, **Jumps** was still selected.
+The test measured `aria-pressed="false"` on **Spins**.
+
+Each new Ability history entry now includes the selected group.
+After two Back actions, **Jumps** is selected and **Exclusions** has focus.
+After two Forward actions, **Spins** is selected and has focus.
+
+All 11 review checks passed with one Chrome worker.
+They included the history test, the three languages at four sizes, category limits and focus on return from search settings.
+The new German 390 × 844 capture of the jump limits is identical to [the previous capture](after.png).
