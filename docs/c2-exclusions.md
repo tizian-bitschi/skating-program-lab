@@ -85,7 +85,7 @@ or participant evidence; translations have not received native-language approval
 Complete program cards show localized element names, whole codes, individual
 credited base values and a program total. Repeated retained/added provenance is
 secondary text. Both cards and comparison reuse the same element presentation
-and named Exclude connection action. Solo jumps and spins have no such action.
+and show **Exclude combination** or **Exclude sequence** with the exact code. Solo jumps and spins have no such action.
 The scope explanation is visible on desktop and phone; only the exact whole is
 excluded, leaving its solo components and longer connections available.
 

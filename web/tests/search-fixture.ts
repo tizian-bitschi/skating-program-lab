@@ -28,6 +28,7 @@ export async function checkSearchBounds(element:Locator,width:number,height:numb
 
 export async function excludeFromSettings(page:Page,code:string){
  const manager=page.getByTestId('connection-exclusions');
+ await manager.getByText('Add exclusion',{exact:true}).click();
  for(const part of code.split('+').filter(part=>part!=='SEQ')){
   await manager.getByRole('button',{name:'Next part: '+part,exact:true}).click();
  }

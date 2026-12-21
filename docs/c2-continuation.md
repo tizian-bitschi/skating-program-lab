@@ -22,10 +22,11 @@ required-occurrence-first planning run at 1280×800, 390×844 and 320×844:
   rotation directions only. The required-first path starts with required ChSq1.
 - Calculate, select cards, compare full connections and switch panels without
   losing comparison. Add a required pair. Check that the old comparison cannot change exclusions.
-  Exclude the pair in **Exclusions**, verify
-  removal and restore its exact identity with undo.
+  Exclude the pair in **Exclusions**. Check that the program stays the same.
+  Undo the exclusion and check the program again.
 - Collect the exact pair `1Lz+1Lo` and sequence `1Lz+1A+1A+SEQ` exclusions
-  without automatic search, then explicitly refresh and inspect every result page.
+  in **Exclusions**. Check that the required pair prevents a new calculation.
+  Release the pair. Update the suggestions and inspect every result page.
 - Adopt, undo adoption, adopt again, disable Loop and check personal conflicts.
   Keep each occurrence. Undo the limit change. Each checkpoint opens a separate page to verify the
   coherent saved inputs without discarding the original page's undo action.

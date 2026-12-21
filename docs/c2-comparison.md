@@ -17,15 +17,15 @@ There is no client-side jump grammar or scoring calculation.
 
 The shared result-element renderer emits the same whole-connection exclusion as
 cards. The workspace keeps every matching program occurrence, offers undo and
-invalidates the old search. Comparison values and entries remain visibly outdated,
-adoption is disabled, and additional exclusions remain available. Only explicit
-Update suggestions starts a replacement optimization.
+invalidates the old search. You can read an open comparison.
+You cannot adopt or copy a program or exclude another connection from outdated results.
+Select **Update suggestions** to start a new calculation.
 
 ## Acceptance evidence
 
 `web/tests/comparison.spec.ts` exercises the real Adult Silver service: selection
-across pages, differences and expanded identical content, pair and sequence
-exclusion, undo, stale adoption, explicit update, panel switches and phone return.
+across pages, differences and expanded identical content, sequence exclusion,
+undo, disabled actions for outdated suggestions, explicit update, panel switches and phone return.
 The existing duplicate-occurrence exclusion test now invokes the action from
 comparison and checks both entries before undo and after later edits.
 The large-result regression retains live-append focus and selection checks.

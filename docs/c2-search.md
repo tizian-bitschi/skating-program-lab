@@ -227,9 +227,10 @@ library baseline was not rerun for this controller change.
 are available in complete cards and comparison. Collecting exclusions, undo and
 central restoration all invalidate search inputs without starting optimization.
 The existing generation, poll sequencing and disposal lifecycle remains in use.
-Old cards, maximum and credited values are marked outdated; adoption is disabled,
-but further direct exclusions remain available. Update suggestions explicitly
-starts a fresh request with every current exclusion. Proof, collection, pause,
+The planner marks the old cards, maximum and credited values as outdated.
+You can read the cards and an open comparison. You cannot start a comparison,
+copy or adopt a program, or exclude another connection from these results.
+Select **Update suggestions** to calculate with all current exclusions. Proof, collection, pause,
 completion, infeasibility, cancellation and failures retain their distinct states.
 The additional real-service browser regression holds an actual cursor response,
 excludes directly, then releases it and verifies unchanged old cards and HTTP

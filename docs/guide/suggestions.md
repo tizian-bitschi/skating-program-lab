@@ -278,7 +278,8 @@ The highest permitted spins with different abbreviations are `CCSp1` and `CLSp1`
 3. Check the personal conflicts. Each required conflict prevents calculation.
 4. To keep the exclusion, clear **Keep for suggestions** for each affected occurrence.
    To cancel the last exclusion, select **Undo exclusion**.
-5. Select **Update suggestions**.
+5. To exclude more connections, open **Exclusions**.
+6. In **Suggestions**, select **Update suggestions**.
 
 For example, excluding `1Lz+1Lo` still permits the solo jumps and `1Lz+1Lo+1Lo` if the other settings permit them.
 To allow a connection again, use **Exclusions**. See [exact connection exclusions](../c2-exclusions.md).
