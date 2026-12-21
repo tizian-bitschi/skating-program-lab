@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prototyp #222 · Vorschläge</title>
+<style>
+*{box-sizing:border-box}body{max-width:780px;margin:auto;padding:20px;font:16px/1.45 "Segoe UI",sans-serif;color:#122c3e}
+h1,h2,p{margin:8px 0}h2{font-size:19px;margin-top:24px}small{color:#006956;font-weight:bold}
+section{padding:16px;background:#e2f5ef;margin:18px 0}dl{display:grid;grid-template-columns:1fr 1.4fr;margin:0;gap:4px}dd{margin:0;font-weight:600}
+button{color:#006956;background:white;border:1px solid #006956;min-height:44px;padding:8px 12px;border-radius:6px;margin:3px;cursor:pointer;font:inherit}
+button[aria-pressed=true],button.next{background:#006956;color:white}button:disabled{opacity:.55;cursor:default}
+</style>
+<small>PROTOTYP #222 · SIMULATION</small>
+<h1>Wann ist ein Vorschlag nutzbar?</h1>
+<p>Was bleibt nach Pause, Abbruch oder einer Änderung der Vorgaben verfügbar? Prüfe dies mit Adult Bronze ohne Lutz, ohne Pflichtangaben und mit gleicher Drehrichtung.</p>
+<section aria-live="polite"><dl id="state"></dl><p id="effect"></p></section>
+<h2>Frei ausprobieren</h2>
+<div id="actions"></div>
+<h2>Beispiele Schritt für Schritt</h2>
+<nav id="tabs"></nav>
+<p id="description"></p><div id="steps"></div>
+<script>
+const initial={phase:'Bereit',maximum:false,count:0,run:0,revision:1,held:null,stale:false};
+function transition(s,key){
+ const collecting=s.phase==='Sammlung', proving=s.phase==='Maximumsuche', paused=s.phase==='Pause';
+ const unchanged=reason=>[s,reason];
+ if(key==='reset')return [initial,'Ausgangslage wiederhergestellt.'];
+ if(key==='start'&&!collecting&&!paused&&!proving)
+  return [{...initial,phase:'Maximumsuche',run:s.run+1,revision:s.revision,held:s.held},'Die Suche prüft, ob ein höherer Basiswert möglich ist.'];
+ if(key==='proof'&&proving)return [{...s,phase:'Sammlung',maximum:true,count:1},'Der höchste Basiswert steht fest. Vorschlag 1 ist nutzbar.'];
+ if(key==='pause'&&collecting)return [{...s,phase:'Pause'},'Bestätigte Vorschläge bleiben nutzbar.'];
+ if(key==='resume'&&paused)return [{...s,phase:'Sammlung'},'Die gleiche Suche läuft weiter.'];
+ if(key==='stop'&&(proving||paused||collecting))
+  return [{...s,phase:'Abgebrochen'},proving?'Kein Maximum bestätigt.':'Die Anzahl bleibt vorläufig. Fortsetzen ist ausgeschlossen.'];
+ if(key==='finish'&&collecting)return [{...s,phase:'Vollständig',count:8},'Alle acht Zusammensetzungen sind bestätigt.'];
+ if(key==='hold'&&collecting&&s.held===null)return [{...s,held:s.run},'Die Antwort mit Vorschlag 2 wartet.'];
+ if(key==='reply'&&s.held!==null){
+  const valid=s.held===s.run&&collecting;
+  return [{...s,held:null,count:valid?2:s.count},valid?'Vorschlag 2 ist bestätigt.':'Alte Antwort verworfen. Die Liste bleibt unverändert.'];
+ }
+ if(key==='edit')return [{...s,phase:'Vorgaben geändert',revision:s.revision+1,stale:s.maximum},'Die alte Suche endet. Für aktuelle Ergebnisse neu berechnen.'];
+ if(key==='use')return unchanged(s.count&&!s.stale?'Vorschlag 1 kann übernommen werden.':'Es gibt keinen nutzbaren Vorschlag.');
+ return unchanged(key==='pause'?'Nur die laufende Sammlung lässt sich pausieren.':'Diese Aktion ist jetzt gesperrt.');
+}
+</script>
+<script>
+const labels={start:'Berechnen',proof:'Maximum bestätigen',pause:'Pausieren',resume:'Fortsetzen',stop:'Abbrechen',finish:'Sammlung abschließen',hold:'Antwort zurückhalten',reply:'Antwort zustellen',edit:'Vorgaben ändern',use:'Übernahme prüfen',reset:'Zurücksetzen'};
+const scenarios=[
+ ['Pause','Prüfe, wann die Anzahl endgültig ist.',['start','proof','pause','use','resume','finish']],
+ ['Maximumsuche','Versuche zu pausieren, bevor das Maximum feststeht. Brich dann ab.',['start','pause','stop','use']],
+ ['Abbruch','Prüfe die Übernahme nach dem Abbruch. Versuche anschließend, die Sammlung fortzusetzen.',['start','proof','stop','use','resume']],
+ ['Alte Antwort','Ändere die Vorgaben vor dem Empfang einer Antwort. Prüfe, ob die neue Suche geschützt bleibt.',['start','proof','hold','edit','use','start','proof','reply']]
+];
+const el=id=>document.getElementById(id);
+let current=initial,tab=0,step=0;
+function button(parent,text,click){
+ const node=document.createElement('button');node.textContent=text;node.onclick=click;el(parent).append(node);return node;
+}
+function render(message){
+ const s=current;
+ const fields={'Vorgaben':'Stand '+s.revision,'Suche':s.run||'–','Status':s.phase,'Maximum':s.maximum?'10,70 BV'+(s.stale?' · veraltet':''):'offen','Vorschläge':s.count+(s.phase==='Vollständig'?' · endgültig':' · vorläufig'),'Nutzbar':s.stale||!s.count?'keine':s.count===1?'Vorschlag 1':'Vorschläge 1 bis '+s.count,'Offene Antwort':s.held?'Suche '+s.held:'keine'};
+ el('state').innerHTML=Object.entries(fields).map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('');
+ el('effect').textContent=message;
+ el('steps').replaceChildren();
+ [...el('tabs').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===tab)));
+ el('description').textContent=tab===-1?'Wähle ein Beispiel für einen Neustart.':scenarios[tab][1];
+ if(tab===-1)return;
+ scenarios[tab][2].forEach((key,i)=>{
+  const b=button('steps',(i+1)+'. '+labels[key],()=>{step++;act(key)});
+  b.disabled=i!==step;
+  if(i===step)b.className='next';
+ });
+}
+function act(key){const [next,message]=transition(current,key);current=next;render(message)}
+Object.entries(labels).forEach(([key,label])=>button('actions',label,()=>{tab=-1;act(key)}));
+scenarios.forEach(([title],i)=>button('tabs',title,()=>{tab=i;step=0;act('reset')}));
+render('Starte eine Berechnung oder wähle ein Beispiel.');
+</script>
+</html>
