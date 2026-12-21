@@ -94,6 +94,7 @@ test('phone history restores focus and reading position without restarting the s
   await panel('program').click();
   await page.goBack();
   await expect(panel('ability')).toBeFocused();
+  await expect(page.getByTestId('ability-spin')).toHaveAttribute('aria-pressed','true');
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(offset);
   await page.goForward();
   await expect(panel('program')).toBeFocused();
@@ -173,7 +174,7 @@ test('phone offers both paths and a shortcut to edit limits before calculation',
   await navigate(page,'ability');
   const area=page.locator('#area-ability');
   await expect(area.locator('.group-selector button')).toHaveText(['Sprünge','Pirouetten','Schritte & Choreo','Ausschlüsse']);
-  await expect(area.locator('details')).toHaveCount(0);
+  await expect(area.locator('details:visible')).toHaveCount(0);
   await expect(page.getByTestId('discover-programs')).toHaveCount(0);
   await expect(page.getByTestId('form-T')).toContainText('1-fach');
   await page.getByTestId('ability-exclusions').press('Enter');

@@ -51,6 +51,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Full semicircles without a step, held edges and step count | [Glide on a lobe](steps.md#glide-on-a-lobe) | [Step patterns](program-tests.md#step-patterns) |
 | Start arrow, size of short tracings, Three Turn and Bracket points, step codes in each language and long patterns | [Read the tracing](steps.md#read-and-save-the-step-tracing) | [Step patterns](program-tests.md#step-patterns) |
 | Step tracings, circular arcs, Rocker, Counter and Choctaw marks, entry edges, repeat view and SVG download | [Read and save the tracing](steps.md#read-and-save-the-step-tracing) | [Step patterns](program-tests.md#step-patterns) |
+| Four group buttons, direct Bronze jump selection and rotation below the jump limits | [Adjust ability](program.md#adjust-ability) | [Group selection and Bronze jumps](program-tests.md#set-personal-limits) |
 | Category limits, separate spin variants, jump classes, rotation preference, steps, choreography, group changes, personal conflicts and undo | [Ability](program.md#adjust-ability) | [Set personal limits](program-tests.md#set-personal-limits) |
 | Program title, credited value, check result, entry actions and save confirmation | [Program editor](program.md#use-the-program-editor) | [Winter and the program menu](program-tests.md#enter-and-assess-a-program) |
 | Direct replacement of an affected occurrence or whole connection, movement, removal and undo | [Correct a violation](program.md#correct-a-violation) | [Occurrence tests](program-tests.md#enter-and-assess-a-program) |
@@ -146,7 +147,8 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Library](images/library.png) | The list shows 0.40 BV for the favorite Summer and 0.80 BV for the active program Winter. |
 | [Ability with a program](images/ability-group.png) | Group controls and **Undo ability change** after a change to Loop. |
 | [Personal conflict](images/ability-conflict.png) | The program panel shows the personal conflict and the full 1.10 BV for the connection. |
-| [Jumps](images/jumps.png) | Group settings and jump limits. |
+| [Jumps](images/jumps.png) and [three languages at four sizes](../evidence/238/README.md) | Bronze with Lutz off. The rotation switch is below the jump limits. |
+| [Exclusions](images/ability-exclusions.png) | The four buttons stay in view. **Exclusions** is selected. |
 | [Spin settings](images/spin.png) | Adult Bronze with CSSp off and SSp at level 1. |
 | [Ability](images/limits.png) | The eight eligible Bronze spins with Basic and level 1. |
 | [Element picker](images/picker.png) | Clear the search, reset the filters or select **+** beside the Lutz. |

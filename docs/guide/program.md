@@ -259,6 +259,9 @@ Try this example with an empty plan and the default settings.
 
 Select **Ability**.
 Select one of the four groups.
+The four buttons stay in view when you select [Exclusions](images/ability-exclusions.png).
+To change groups, select another button.
+If you open a setting from **Suggestions**, use Back to return to that setting in **Suggestions**.
 
 | Group | Settings |
 | --- | --- |
@@ -268,7 +271,9 @@ Select one of the four groups.
 | **Exclusions** | Open the [connection controls](#exclude-or-restore-a-connection). |
 
 The list shows only forms that the category permits. Forms that you switch off stay in the list.
-If a form has only one choice, use its switch or press Space.
+In Adult Bronze, select **Off** or **Single** for Toe loop, Salchow, Loop, Flip and Lutz.
+You can also use Tab to go to a jump and the arrow keys to change the selection.
+For the Waltz jump and other forms with a switch, select the switch or press Space.
 For other forms, select the maximum on the scale. Lower permitted choices stay available.
 Use the arrow keys to change the value by one position. Press Home for **Off** or End for the highest permitted value.
 When you drag a slider, the change takes effect on release. **B** means Basic.
@@ -301,7 +306,9 @@ A change to the category, rotation preference or exclusions clears this undo.
 
 ## Connect jumps
 
-In **Ability**, select **Jumps** to enable **Allow mixed rotation directions within a connection**.
+In **Ability**, select **Jumps**.
+Below the jump limits, find **Jump combinations and sequences**.
+To permit both directions, select **Allow mixed rotation directions within a connection**.
 If you open a program with `1Lo+1F` and this option is off, **Personal conflicts** shows **Mixed rotation directions are off.**
 The default uses one direction within each connection. This preference does not link separate solo jumps.
 See [jump rules and Euler examples](categories.md#combinations-and-jump-sequences).
