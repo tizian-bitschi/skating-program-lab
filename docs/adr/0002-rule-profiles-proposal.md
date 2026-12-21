@@ -182,3 +182,24 @@ recomputation. This exception covers only the corrections listed in the
 [accepted compatibility decisions](../specs/issue-132-compatibility-proposal.md);
 future policy, interpretation-scope or source-edition changes still require a new
 profile version.
+
+## Approved correction exception (#211)
+
+On 2026-12-21 the user approved the same credit correction for existing and new
+Adult programs. Keep the four built-in profile IDs `isu-adult-2026-27-<category>`
+and version `2026-07-16`. The [source editions](../guide/categories.md#repetitions),
+repetition limits and scoring table values stay the same.
+
+The previous calculation gave credit for jumps that exceeded the repetition
+limits. Apply Rule 612, page 71, in skating order. Count each listed jump in a
+connection. Only the jump that exceeds the limit for its code or kind loses
+credit. If both limits apply to one jump, remove its value once.
+
+Keep the saved entries and their order. When you open a saved program, the
+service calculates the row values and total again. For example, three solo
+`1T` jumps in Bronze now give 0.40 + 0.40 + 0.00 = 0.80 BV. Discard the
+previous total of 1.20 BV. See the [credit tests](../guide/category-tests.md#repetitions-and-waltz).
+
+This exception applies only to the correction in #211. It excludes Senior
+profiles, synthetic profiles and profiles with overrides. A change to policy,
+scope or a source edition still requires a new profile version.
