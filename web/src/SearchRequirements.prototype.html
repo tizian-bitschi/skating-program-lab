@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prototyp #221 · Drei Toeloops</title>
+<style>
+body{max-width:42rem;margin:auto;padding:1rem;font:1rem/1.5 "Segoe UI",sans-serif;color:#122c3e}
+h1,h2{line-height:1.2;font-size:1.4rem}
+h2{font-size:1.15rem;margin-top:1.6rem}
+section{padding:1rem;background:#e2f5ef}
+section p{margin:0 0 .45rem}
+button,label{box-sizing:border-box;min-height:44px;font:inherit;cursor:pointer}
+button{color:#006956;background:white;border:1px solid;padding:.4rem .8rem;margin:.2rem 0;border-radius:.35rem}
+[aria-pressed=true],#calculate:enabled{color:white;background:#006956}
+button:disabled{color:#63717a;cursor:default}
+label{display:flex;align-items:center;gap:.8rem;border-bottom:1px solid #ccdada}
+input{width:20px;height:20px;accent-color:#006956}
+#steps{padding-left:1.6rem}
+</style>
+<main>
+<strong>Wegwerfprototyp · #221 · Adult Bronze</strong>
+<h1>Welcher Toeloop bleibt?</h1>
+<p>Die Kür enthält drei einzelne Toeloops. Kannst du genau einen freigeben, alle drei in der Kür behalten und erst mit „Vorschläge berechnen“ eine Suche starten?</p>
+<section aria-live="polite">
+<p>Meine Kür · 1T (A), 1T (B), 1T (C)</p>
+<p id="kept"></p>
+<p id="status"></p>
+<strong id="count"></strong>
+<div id="requests"></div>
+</section>
+<h2>Für Vorschläge behalten</h2>
+<p>Bronze erlaubt höchstens zwei 1T. Die Buchstaben kennzeichnen die drei Einträge. Die Berechnung ist simuliert.</p>
+<div id="rows"></div>
+<button id="calculate">Vorschläge berechnen</button>
+<button id="reset">Zurücksetzen</button>
+<h2>Geführte Beispiele</h2>
+<p>Wähle ein Beispiel, um mit drei markierten Sprüngen von vorn zu beginnen.</p>
+<nav id="tabs"></nav>
+<p id="intro"></p>
+<ol id="steps"></ol>
+</main>
+<script>
+const entries=['A','B','C'];
+const start=()=>({kept:[...entries],requests:[],message:''});
+function change(state,action){
+ if(action==='calculate'){
+  if(state.kept.length>2)return {...state,message:'Die Berechnung ist gesperrt.'};
+  return {...state,requests:[...state.requests,state.kept],message:'Berechnung gestartet.'};
+ }
+ const kept=entries.filter(id=>state.kept.includes(id)!==(id===action));
+ return {...state,kept,message:'Auswahl geändert.'};
+}
+</script>
+<script>
+const byId=id=>document.getElementById(id);
+const examples=[
+ ['Dritten freigeben','Gib C frei. Prüfe vor dem Start, dass noch keine Anfrage vorliegt.', ['C','calculate']],
+ ['Ersten freigeben','Gib A statt C frei. Die Anfrage muss B und C enthalten.', ['A','calculate']],
+ ['Sperre prüfen','Versuche die Berechnung mit drei Markierungen. Prüfe die Sperre auch nach erneuter Auswahl von B.', ['calculate','B','B','calculate']]
+];
+const describe=ids=>ids.length?ids.map(id=>'1T ('+id+')').join(', '):'keine';
+let state,scenario,index;
+function render(){
+ byId('kept').textContent='Markiert · '+describe(state.kept);
+ byId('status').textContent=state.message+' '+(state.kept.length>2?'Drei Markierungen. Gib mindestens einen Sprung frei.':'Berechnung möglich.');
+ byId('count').textContent='Suchanfragen · '+state.requests.length;
+ byId('requests').replaceChildren(...state.requests.map((ids,i)=>{
+  const div=document.createElement('div');
+  div.textContent=(i+1)+'. Behalten · '+describe(ids);
+  return div;
+ }));
+ byId('calculate').disabled=state.kept.length>2;
+ for(const id of entries)byId(id).checked=state.kept.includes(id);
+ Array.from(byId('tabs').children).forEach((tab,i)=>tab.setAttribute('aria-pressed',String(i===scenario)));
+ Array.from(byId('steps').querySelectorAll('button')).forEach((button,i)=>button.disabled=i!==index);
+}
+function play(action){
+ state=change(state,action);
+ if(scenario!==null&&examples[scenario][2][index]===action)index++;
+ else scenario=null;
+ if(scenario===null){byId('intro').textContent='Freies Ausprobieren';byId('steps').replaceChildren()}
+ render();
+}
+function begin(i){
+ state=start();scenario=i;index=0;
+ const [,text,actions]=examples[i];
+ byId('intro').textContent=text;
+ byId('steps').replaceChildren(...actions.map(action=>{
+  const item=document.createElement('li'),button=document.createElement('button');
+  button.textContent=action==='calculate'?'Berechnung versuchen':'Markierung für '+action+' ändern';
+  button.onclick=()=>{play(action);byId('steps').querySelector('button:enabled')?.focus()};
+  item.append(button);return item;
+ }));
+ render();
+}
+entries.forEach((id,i)=>{
+ const row=document.createElement('label'),check=document.createElement('input');
+ check.type='checkbox';check.id=id;check.onchange=()=>play(id);
+ row.append(check,(i+1)+' · 1T · Toeloop ('+id+')');
+ byId('rows').append(row);
+});
+examples.forEach(([title],i)=>{
+ const tab=document.createElement('button');tab.textContent=title;tab.onclick=()=>begin(i);
+ byId('tabs').append(tab,' ');
+});
+byId('calculate').onclick=()=>play('calculate');
+byId('reset').onclick=()=>begin(scenario??0);
+begin(0);
+</script>
+</html>
