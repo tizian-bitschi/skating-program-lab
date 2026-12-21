@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype · Bronze sources</title>
+<style>
+body{max-width:48rem;margin:2rem auto;padding:0 1rem;font:1rem/1.5 system-ui;color:#122c3e}
+h1,h2{line-height:1.2}
+h2{font-size:1.15rem;margin:1.5rem 0 .5rem}
+section{padding:1rem;background:#e2f5ef}
+dl{display:grid;grid-template-columns:8rem 1fr;gap:.3rem;margin:0}
+dd{margin:0;font-weight:600}
+button{border:1px solid #006956;color:#006956;background:white;border-radius:.25rem;padding:.6rem;font:inherit;min-height:44px;margin:0 .25rem .4rem 0}
+a{color:#006956}
+button[aria-pressed=true],button:hover:enabled{color:white;background:#006956}
+button:disabled{opacity:.55}
+</style>
+<h1>Prototype · Two rules on page 11</h1>
+<p>Which reference belongs with a third toe loop? Change the category, topic, edition or link to see which parts of the Adult announcement the planner can show.</p>
+<section aria-live="polite">
+<dl id="facts"></dl>
+<p id="decision"></p>
+<a id="original" target="_blank" rel="noopener">Open original source</a>
+</section>
+<h2>Try a change</h2>
+<div id="actions"></div>
+<h2>Walk through an example</h2>
+<nav id="tabs"></nav>
+<p id="scenario"></p>
+<div id="steps"></div>
+<script>
+const start={category:'Bronze',topic:'Jump repetitions',edition:'16 July 2026',link:true};
+const changes={
+ 'Show the third 1T':{topic:'Jump repetitions'},
+ 'Show fall deductions':{topic:'Fall deductions'},
+ 'Read Silver':{category:'Silver'},
+ 'Read Bronze':{category:'Bronze'},
+ 'Use an unverified edition':{edition:'Unverified edition'},
+ 'Use 16 July 2026':{edition:'16 July 2026'},
+ 'Remove link':{link:false},
+ 'Restore link':{link:true},
+ 'Reset':start
+};
+function evaluate(state){
+ const known=state.edition===start.edition;
+ const applies=state.category==='Bronze';
+ const construction=state.topic==='Jump repetitions';
+ const visible=known&&applies&&construction;
+ const reason=!known?'Keep the original citation. The rule and link for 16 July do not apply.':
+  !applies?'Hide this Bronze reference. The Silver requirements are on page 10.':
+  !construction?'Hide this topic. Fall deductions do not affect program construction.':
+  'Show the rule. Each listed jump can occur at most twice. The third 1T exceeds this limit.';
+ return {reason,url:visible&&state.link?'https://isu-d8g8b4b7ece7aphs.a03.azurefd.net/isudamcontainer/CMS/Fansite/Figure-Skating/2026-2027/Events/Adult-Skating/Documents/IAFSC-Technical-Announcement---2026-27--1--1786956273-6936.pdf':''};
+}
+</script>
+<script>
+const walks=[
+ ['Jump limit','Start with Bronze and check the rule when the original link is unavailable.',['Show the third 1T','Remove link','Restore link']],
+ ['Same page','Compare deductions and the repetition limit on the same page.',['Show fall deductions','Show the third 1T']],
+ ['Wrong category','Try to apply the Bronze page to Silver.',['Read Silver','Show the third 1T','Read Bronze']],
+ ['Wrong edition','Try to use the verified link for another edition.',['Use an unverified edition','Restore link','Use 16 July 2026']]
+];
+let current=start,walk=0,step=0;
+function buttons(id,labels,click,selected=-1){
+ const parent=document.getElementById(id);
+ parent.replaceChildren();
+ labels.forEach((text,i)=>{
+  const button=document.createElement('button');
+  button.textContent=text;
+  button.onclick=()=>click(i);
+  if(id==='steps')button.disabled=i!==step;
+  if(id==='tabs')button.setAttribute('aria-pressed',String(i===selected));
+  parent.append(button);
+ });
+}
+function render(){
+ const result=evaluate(current);
+ const fields={'Category':current.category,'Document':'International Adult Figure Skating Competitions Technical Announcement','Edition':current.edition,'Location':'Bronze, page 11','Topic':current.topic,'Link on file':current.link?'Yes':'No','Link shown':result.url?'Yes':'No'};
+ document.querySelector('#facts').innerHTML=Object.entries(fields).map(([label,value])=>'<dt>'+label+'</dt><dd>'+value+'</dd>').join('');
+ document.querySelector('#decision').textContent=result.reason;
+ const link=document.querySelector('#original');
+ link.hidden=!result.url;
+ if(result.url)link.href=result.url;
+ else link.removeAttribute('href');
+ buttons('tabs',walks.map(w=>w[0]),i=>{walk=i;step=0;current=start;render()},walk);
+ const [,description,sequence]=walks[walk];
+ document.querySelector('#scenario').textContent=description+(step===sequence.length?' Done. Select the example to restart.':'');
+ buttons('steps',sequence,i=>{current={...current,...changes[sequence[i]]};step++;render()});
+}
+buttons('actions',Object.keys(changes),i=>{current={...current,...Object.values(changes)[i]};step=0;render()});
+render();
+</script>
+</html>
