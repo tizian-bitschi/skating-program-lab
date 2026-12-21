@@ -157,15 +157,16 @@ const fit=computed(()=>{
  const available=(height-4)/count;
  // Tall rows can put the placement below the edges to leave more room for the blade.
  const stacked=props.compact&&available>=57&&width>=296;
+ const desktopTrackPercent=55;
  const maxUnit=props.compact
   ?Math.max(width*0.44,width-(stacked?146:178))*58/152
-  :(width-2)*0.55*58/340;
+  :(width-2)*desktopTrackPercent/100*58/340;
  // Keep every glide in the same row as its lobe. Scroll from the start
  // when the available height cannot accommodate readable labels.
  const unit=Math.max(props.compact?32:48,Math.min(maxUnit,available));
  return {
   stacked,dense:unit<46,
-  style:{'--track':unit*152/58+'px','--card':unit*count+'px','--full':count*50+'px'}
+  style:{'--track':props.compact?unit*152/58+'px':desktopTrackPercent+'%','--card':unit*count+'px','--full':count*50+'px'}
  };
 });
 async function generate(animation?:Animation){
@@ -367,7 +368,7 @@ p{font-size:.92rem;margin:14px 0}
 .trace-tools h2{margin:0 auto 0 0;font-size:1.12rem}
 .passes{margin-right:12px}
 .passes [aria-pressed=true]{background:var(--ink);color:white}
-article{display:grid;grid-template-columns: 55% minmax(0,1fr);align-items:center}
+article{display:grid;grid-template-columns:var(--track) minmax(0,1fr);align-items:center}
 article svg{width:100%;height:auto;display:block;margin:auto}
 .passes-table{display:flex;flex-direction:column-reverse;justify-content:flex-start;align-self:stretch;border-left:1px solid var(--line)}
 .passes-table .row{min-height:0;flex:1}
@@ -428,7 +429,7 @@ small{display:inline-block;width:2em;font-size:.8rem}
  .passes button:first-child{border-radius:8px 0 0 8px}
  .passes button:last-child{border-radius:0 8px 8px 0}
  .clip{background:white;flex:1}
- article{grid-template-columns:var(--track) minmax(0,1fr);height:calc(var(--card) + 2px);border-color:var(--line)}
+ article{height:calc(var(--card) + 2px);border-color:var(--line)}
  article svg{height:var(--card);max-width:none}
  article :deep(.annotation){display:none}
  .mobile-table{min-width:0;border-left:1px solid var(--line);align-self:start}

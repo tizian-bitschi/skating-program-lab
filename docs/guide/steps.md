@@ -72,7 +72,8 @@ The browser keeps these notes unchanged.
 5. To save the complete SVG of the selected pass, select the download icon.
 
 For a short pattern, the card increases the size of the tracing and keeps the shape of the lobes.
-If the rows have sufficient height, the position of each step is below the edge codes.
+In an S pattern, each numbered step has a position (**Lobe** or **Axis**). Glides have no position label.
+If the card has sufficient width and height, the position label is below the edge codes.
 
 For a long pattern, scroll up from [Start](images/steps-long.png) to [Finish](images/steps-long-end.png).
 In landscape, scroll in the same direction from [Start](images/steps-long-landscape.png) to [Finish](images/steps-long-landscape-end.png).
