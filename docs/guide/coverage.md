@@ -80,7 +80,8 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Numbered versions, earlier settings and later changes | [Open an earlier version](program-library.md#open-an-earlier-version) | [Program library and history](program-tests.md#program-library-and-history) |
 | Removal, storage failure and recovery of all versions | [Remove and restore](program-library.md#remove-and-restore-a-program) | [Program library and history](program-tests.md#program-library-and-history) |
 | Saved programs, favorites, trash and library recovery | [Save programs](program-library.md) | [Program library and history](program-tests.md#program-library-and-history) |
-| Undo and redo, keyboard shortcuts, print view and text export | [Undo and training](program-library.md#undo-and-redo) | [Program library and history](program-tests.md#program-library-and-history) |
+| Current training sheet, print view, text download and return to the editor | [Training sheet](program-library.md#take-the-plan-to-training) | [Training tests](program-tests.md#first-use) |
+| Undo and redo, keyboard shortcuts | [Undo and redo](program-library.md#undo-and-redo) | [Program library and history](program-tests.md#program-library-and-history) |
 | Catalog groups, spin levels, pasted connections, row replacement, level and drag controls | [Edit a program](program.md#edit-the-plan) | [Workspace controls](program-tests.md#workspace-controls) |
 | Jump and spin filters, similarity after a category change or removal of the last entry, BV difference and saved proposals | [Compare programs](suggestions.md#compare-the-alternatives) | [Result controls](suggestion-tests.md#result-controls) |
 | Independent combination and sequence filters, count and reset | [Connection filters](suggestions.md#filter-by-connection-type) | [Result controls](suggestion-tests.md#result-controls) |
@@ -184,6 +185,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Outdated results](images/stale.png) | After you disable the toe loop, all codes stay visible. You cannot compare, copy or adopt these programs or exclude their connections. |
 | [Paused collection](images/pause-desktop.png) | Check the partial count and select **Continue collection**. |
 | [Phone navigation](images/paused.png) | A pause stays visible in another area. |
+| [Print view](images/training-print.png) | Program data without controls. |
 | [Training](images/training.png) | Program order, print and text export. |
 | [Phone training sheet](images/phone-training.png) | Check the total and select an export format. |
 

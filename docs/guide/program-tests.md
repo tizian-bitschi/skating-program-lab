@@ -232,4 +232,6 @@ Each link names a test in the selected file. Titles with variables cover several
 | A coach sees the name and current category of each draft. | [`a coach can keep two named drafts and see the current category before saving a version`](../../web/tests/first-use.spec.ts) |
 | The training sheet and text file show different messages for a check in progress and a failed check. | [`training and text export distinguish pending and failed checks`](../../web/tests/product-behavior.spec.ts) |
 | The Senior check identifies missing spin roles and sequences separately. | [`senior_missing_roles_keep_distinct_translation_keys`](../../service/tests/manual.rs) |
+| The sheet, print view and text file show 5.70 and the new order. The saved version stays at 5.40. | [`Winter exports the edited Bronze draft in skating order`](../../web/tests/training.spec.ts) |
+| The sheet keeps a long sequence and shows the incomplete status. | [`an incomplete Gold sequence stays readable and read-only in each language`](../../web/tests/training.spec.ts) |
 | Training shows the new violation after an edit. | [`the training sheet follows the live check after an edit`](../../web/tests/first-use.spec.ts) |

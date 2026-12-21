@@ -151,13 +151,16 @@ async function showPanel(panel:Panel,source:'menu'|'history'='menu'){
  toast.value='';
  more.value=false;
  if(source==='menu'&&panel==='suggestions')settingCaller=undefined;
+ const returning=activePanel.value==='training'&&panel==='program';
  const changed=panel!==activePanel.value;
  if(changed)readingPositions[activePanel.value]=window.scrollY;
  if(changed&&source!=='history')history.pushState({planningPanel:panel,comparison:panel==='suggestions'&&!!search.value?.comparisonOpen},'');
  if(source==='menu')library.value?.restoreVersions();
  activePanel.value=panel;
  await nextTick();
- window.scrollTo(0,changed?readingPositions[panel]??0:0);
+ window.scrollTo(0,panel==='training'?0:changed?readingPositions[panel]??0:0);
+ if(panel==='training'){trainingHeading.value?.focus({preventScroll:true});return;}
+ if(returning){menuTrigger.value?.focus({preventScroll:true});return;}
  const button=document.getElementById('panel-'+panel);
  const target=button?.getClientRects().length ? button : document.getElementById('panel-more');
  target?.focus({preventScroll:true});
@@ -183,6 +186,8 @@ async function reviewSetting(panel:'program'|'ability'|'exclusions'|'sources',ev
  control?.scrollIntoView({block:'center'});
 }
 const programMenu=ref<HTMLDialogElement>();
+const trainingHeading=ref<HTMLElement>();
+const menuTrigger=ref<HTMLButtonElement>();
 const menuText=computed(()=>({
  en:{menu:'Program menu',rename:'Rename',close:'Close',find:'Find suggestions'},
  de:{menu:'Kürmenü',rename:'Umbenennen',close:'Schließen',find:'Vorschläge suchen'},
@@ -229,7 +234,7 @@ watch(()=>props.narrow,()=>{more.value=false;});
 function shortcuts(event:KeyboardEvent){
  if(!props.visible||programMenu.value?.open||categories.value?.opened||library.value?.naming)return;
  if(event.key==='Escape'&&more.value){more.value=false;document.getElementById('panel-more')?.focus();return;}
- if(event.defaultPrevented||event.altKey||!(event.ctrlKey||event.metaKey)||editor.value?.pickerOpen)return;
+ if(activePanel.value==='training'||event.defaultPrevented||event.altKey||!(event.ctrlKey||event.metaKey)||editor.value?.pickerOpen)return;
  if(event.target instanceof HTMLElement&&event.target.closest('input:not([type=checkbox],[type=range]), textarea, [contenteditable]'))return;
  const key=event.key.toLowerCase();
  if(key==='z'||key==='y'){
@@ -538,7 +543,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
  <div class="app-frame" :data-panel="activePanel" :class="{'menu-open':more}">
  <header v-if="visible" class="navbar">
   <button class="home" data-testid="home" :aria-label="ui.home" @click="$emit('home')"><span aria-hidden="true">←</span> <span>{{narrow?ui.shortHome:ui.home}}</span></button>
-  <label><span>{{t('category')}} · 2026/27</span>
+  <label v-if="activePanel!=='training'"><span>{{t('category')}} · 2026/27</span>
    <button ref="categoryControl" data-testid="category" aria-haspopup="dialog" :aria-label="t('category')" :aria-description="profile && profileName(profile)" :value="selected" :disabled="loadingWorkspace" @click="openCategories">{{profile?profileName(profile):t('category')}} ▾</button>
   </label>
   <LanguageControl v-model="locale"/>
@@ -569,7 +574,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
    <button data-testid="redo" aria-keyshortcuts="Control+y Meta+Shift+z" :aria-label="ui.redo" :title="historyHint(true)" :disabled="!canRedo||loadingWorkspace" @click="moveHistory(true)">↷</button>
    <template v-if="activePanel==='program'">
     <span class="menu-trigger">
-     <button data-testid="program-menu" :aria-label="menuText.menu" aria-haspopup="dialog" @click="openMenu"><ActionIcon name="more"/></button>
+     <button ref="menuTrigger" data-testid="program-menu" :aria-label="menuText.menu" aria-haspopup="dialog" @click="openMenu"><ActionIcon name="more"/></button>
      <span role="tooltip">{{menuText.menu}}</span>
     </span>
     <dialog ref="programMenu" class="program-menu" :aria-label="menuText.menu" @cancel.prevent="closeMenu()">
@@ -679,8 +684,12 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
    <fieldset :disabled="loadingWorkspace" class="editor-guard"><ConnectionBuilder ref="exclusionsBuilder" purpose="exclude" :context="profile?.context" :limits="limits" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @change="changeExclusions" /></fieldset>
   </section>
   <section id="area-training" class="planning-panel" tabindex="-1" v-show="activePanel==='training'">
+   <div class="page-heading">
+    <h1 ref="trainingHeading" tabindex="-1">{{ui.training}}</h1>
+    <button @click="showPanel('program')"><span aria-hidden="true">←</span> {{ui.backToProgram}}</button>
+   </div>
    <TrainingSheet v-if="profile&&entries.length" :name="programName" :category="profileName(profile)" :locale="locale" :entries="entries" :check="editor?.libraryCheck"/>
-   <template v-else><h1>{{ui.training}}</h1><p>{{ui.emptyTraining}}</p><button @click="showPanel('program')">{{ui.program}}</button></template>
+   <p v-else>{{ui.emptyTraining}}</p>
   </section>
   <section id="area-sources" class="planning-panel" tabindex="-1" v-show="activePanel==='sources'">
    <h1 tabindex="-1">{{profile ? profileName(profile)+' · 2026/27' : ui.sources}}</h1>

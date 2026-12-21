@@ -165,9 +165,18 @@ The text fields and the open element catalog use their own keyboard controls.
 
 1. In **My program**, open **Program menu** and select **Training sheet**.
    On a phone, you can also select **More** and then **Training sheet**.
-2. Check the name, category, program status and order.
-3. Select **Print / PDF** for the browser print dialog. Select a PDF destination if available.
-4. For a plain text copy, select **Download text**.
+2. Check the program name, category, season, status and total base value.
+3. Read the numbered rows in skating order. Each row gives the code, name and credited base value.
+4. To print the program, select **Print / PDF**. To save a PDF, select a PDF destination if available.
+   The [print view](images/training-print.png) excludes controls and navigation.
+5. For a plain text copy, select **Download text**.
+6. Select **Back to program** or use browser Back to return to the program menu button.
+
+You cannot edit the program on the sheet. Neither export saves a version.
+For example, save the [Bronze program](program.md#check-a-bronze-program) at 5.40.
+Change `SSpB` to `SSp1` without a new version.
+The sheet, print view and text file show 5.70.
+If you move the spin to the first row, all three show `SSp1`, `1Lz`, `ChSq1` in that order.
 
 To practise steps, return to the start page. Select [**Step generator**](steps.md).
 Practice keeps the program, its assessment, search results and saved versions.

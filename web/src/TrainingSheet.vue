@@ -48,15 +48,18 @@ function print(){
 <template>
  <article class="sheet">
   <h2>{{name}}</h2>
-  <p>{{category}} · 2026/27 · {{status}}</p>
+  <p>{{category}} · 2026/27</p>
+  <div class="summary">
+   <strong>{{status}}</strong>
+   <span class="total">{{ui.value}} <strong>{{value(check?.plan?.totalHundredths)}}</strong></span>
+  </div>
   <ol>
    <li v-for="row in rows" :key="row.order">
     <span>{{row.order}}</span><code>{{row.code}}</code><span>{{row.label}}</span><strong>{{row.bv}}</strong>
    </li>
   </ol>
-  <p class="total">{{ui.value}} <strong>{{value(check?.plan?.totalHundredths)}}</strong></p>
   <div class="sheet-actions">
-   <button @click="print"><ActionIcon name="printer"/>{{ui.print}}</button>
+   <button class="main-action" @click="print"><ActionIcon name="printer"/>{{ui.print}}</button>
    <button data-testid="download-plan" @click="download"><ActionIcon name="download"/>{{ui.download}}</button>
    <span role="status">{{receipt}}</span>
   </div>
@@ -65,11 +68,18 @@ function print(){
 
 <style scoped>
 .sheet{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.sheet ol{padding:0;margin:20px 0}
-.sheet li{display:grid;grid-template-columns:1.75em minmax(4em,22%) 1fr auto;align-items:baseline;gap:8px;padding:14px 0;border-bottom:1px solid var(--line);break-inside:avoid}
-.sheet li span{margin:0}
+.sheet h2{font-size:1.6rem;margin-bottom:4px}
+.sheet p{margin:0 0 16px}
+.summary{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;background:var(--ice);padding:12px;font-size:1.125rem}
+.total{font-size:1.25rem}
+.sheet ol{padding:0;margin:0 0 16px}
+.sheet li{display:grid;grid-template-columns:1.5em 1fr auto;align-items:baseline;gap:2px 8px;padding:14px 0;border-bottom:1px solid var(--line);break-inside:avoid;font-size:1.25rem}
 .sheet li span:first-child{color:var(--muted)}
-.total{text-align:right;font-size:1.25rem}
+.sheet li span:last-of-type{grid-column:2/-1;grid-row:2;font-size:1.125rem}
+@media(min-width:740px){
+ .sheet li{grid-template-columns:1.5em minmax(10em,28%) 1fr auto}
+ .sheet li span:last-of-type{grid-column:3;grid-row:1}
+}
 .sheet-actions{display:flex;flex-wrap:wrap;gap:8px}
 .sheet-actions button{display:flex;align-items:center;gap:8px}
 @media print{.sheet-actions{display:none}}
