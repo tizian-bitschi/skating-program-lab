@@ -59,6 +59,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Rotation direction, combinations, sequences, Euler and exact exclusions | [Connections](program.md#connect-jumps) | [Connect jumps and exclude exact connections](program-tests.md#connect-jumps-and-exclude-exact-connections) |
 | [Correct an extra jump](program.md#edit-the-plan) | [Adult credit](categories.md#repetitions) | [Browser](program-tests.md#enter-and-assess-a-program) and [library](category-tests.md#repetitions-and-waltz) |
 | Eligibility, repetitions, required roles, reduced values and zero credit | [Category tables](categories.md) | [Profiles and base value](category-tests.md#profiles-and-base-value) |
+| Search settings, results, Back and Forward, suggestion numbers and the eight Bronze compositions | [Start a calculation](suggestions.md#start-a-calculation) | [Proof and collection](suggestion-tests.md#proof-and-collection) |
 | Maximum proof, alternatives, pause, continue, cancel, retry and session loss | [Calculation](suggestions.md) | [Proof and collection](suggestion-tests.md#proof-and-collection) |
 | Compare one or more suggestions with your current program | [Select your program](suggestions.md#compare-the-alternatives) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
 | Names, codes and credit for differences, including repeated elements | [Eight Bronze programs](suggestions.md#example-with-eight-bronze-programs) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
@@ -154,12 +155,12 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Gold exclusions](images/phone-exclusion.png) | Check the separate lists and the direct step into the Axel. |
 | [Required Loop](images/required-loop.png) | Only the first of two identical connections blocks the calculation. |
 | [Repeated jump](images/search-conflict.png) | Three required toe loops in Adult Bronze. The third row shows the excess repetition. |
-| [Search diagnostics](images/search-diagnostics.png) | Rule IDs and positions for three required spins. |
+| [Search diagnostics](images/search-diagnostics.png) | Reasons and positions for three required spins. |
 | [Required entries on a phone](images/requirements.png) | One check box per occurrence. Only the first two toe loops are required. |
-| [Suggestions](images/results.png) | Check the codes for both spins and choreography at 10.70 BV. |
+| [Results](images/results.png) | Check the maximum of 10.70 BV and the count of eight suggestions. |
 | [Code filter](images/overview.png) | Restrict the list to a connection. |
 | [More filters](images/filters.png) | Hide jump combinations in Silver. The first result still has a sequence. |
-| [Empty list](images/empty-filter.png) | The filter hides all eight programs. Program 8 stays selected. |
+| [Empty list](images/empty-filter.png) | The filter hides all eight programs. Suggestion 8 stays selected. |
 | [Phone selection](images/phone-results.png) | Check the count on **Compare (2)** or adopt a program directly. |
 | [Comparison](images/compare.png) | Compare the Flip and the Loop at 0.50 BV each. |
 | [Current program](images/current-comparison.png) | Check the change of +7.20 BV and the common `ChSq1`. |

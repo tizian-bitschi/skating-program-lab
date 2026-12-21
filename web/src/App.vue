@@ -136,12 +136,17 @@ function savedPanel(state:unknown):Panel|undefined{
  const id=(state as {planningPanel?:unknown}|null)?.planningPanel;
  return panels.find(panel=>panel===id);
 }
+function resultsChanged(open:boolean){
+ if(open)history.pushState({planningPanel:'suggestions',results:true,fromConditions:true},'');
+ else if(history.state?.fromConditions)history.back();
+ else history.replaceState({planningPanel:'suggestions'},'');
+}
 function comparisonChanged(open:boolean){
  if(open&&!history.state?.comparison){
-  history.pushState({planningPanel:'suggestions',comparison:true,fromList:true},'');
+  history.pushState({planningPanel:'suggestions',results:true,comparison:true,fromList:true},'');
  }else if(!open&&history.state?.comparison){
   if(history.state.fromList)history.back();
-  else history.replaceState({planningPanel:'suggestions'},'');
+  else history.replaceState({planningPanel:'suggestions',results:true},'');
  }
 }
 const originalRestoration=history.scrollRestoration;
@@ -153,7 +158,7 @@ async function showPanel(panel:Panel,source:'menu'|'history'='menu'){
  if(source==='menu'&&panel==='suggestions')settingCaller=undefined;
  const changed=panel!==activePanel.value;
  if(changed)readingPositions[activePanel.value]=window.scrollY;
- if(changed&&source!=='history')history.pushState({planningPanel:panel,comparison:panel==='suggestions'&&!!search.value?.comparisonOpen},'');
+ if(changed&&source!=='history')history.pushState({planningPanel:panel,results:panel==='suggestions'&&!!search.value?.resultsOpen,comparison:panel==='suggestions'&&!!search.value?.comparisonOpen},'');
  activePanel.value=panel;
  await nextTick();
  window.scrollTo(0,changed?readingPositions[panel]??0:0);
@@ -217,6 +222,7 @@ async function restorePanel(event:PopStateEvent){
  if(panel!==activePanel.value)await showPanel(panel,'history');
  if(panel==='program'&&event.state?.fromProgramAction)findButton.value?.focus({preventScroll:true});
  if(panel==='suggestions'&&list){
+  await list.showResults(!!event.state?.results);
   if(settingCaller){
    const {button,group}=settingCaller;
    const fallback=document.getElementById('review-'+group)??document.getElementById('suggestions');
@@ -224,7 +230,7 @@ async function restorePanel(event:PopStateEvent){
   }
   settingCaller=undefined;
   if(event.state?.comparison && !list.stale && list.comparedCount>=2)await list.openComparison();
-  else if(list.comparisonOpen)await list.closeComparison();
+  else if(!event.state?.comparison&&list.comparisonOpen)await list.closeComparison();
  }
 }
 watch(()=>props.narrow,()=>{more.value=false;});
@@ -263,7 +269,7 @@ onUnmounted(()=>{
 const findButton=ref<HTMLButtonElement>();
 async function reviewConditions(){
  history.replaceState({...history.state,fromProgramAction:true},'');
- if(search.value)search.value.comparisonOpen=false;
+ if(search.value){search.value.comparisonOpen=false;search.value.resultsOpen=false;}
  readingPositions.suggestions=0;
  await showPanel('suggestions');
  document.getElementById('suggestions')?.focus();
@@ -652,9 +658,9 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
    </fieldset>
   </section>
   <section id="area-suggestions" class="planning-panel" tabindex="-1" v-show="activePanel==='suggestions'" :aria-label="panelLabels.suggestions">
-   <div class="page-heading"><h1 id="suggestions" tabindex="-1">{{search?.comparisonOpen?ui.compare:panelLabels.suggestions}}</h1>
+   <div class="page-heading"><h1 id="suggestions" tabindex="-1">{{search?.comparisonOpen?ui.compare:search?.resultsOpen?search.resultsTitle:panelLabels.suggestions}}</h1>
    </div>
-   <div class="search-context" v-if="!search?.comparisonOpen">
+   <div class="search-context" v-if="!search?.resultsOpen">
     <button @click="reviewSetting('sources',$event)">{{ui.sources}} <strong v-if="profile">{{profileName(profile)}}</strong></button>
     <div>
      <button id="review-ability" @click="reviewSetting('ability',$event)">{{ui.ability}} <strong v-if="!longLimitSummary">{{limitSummary}}</strong></button>
@@ -672,9 +678,9 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
      </RestrictionList>
     </div>
    </div>
-   <SearchRequirements v-if="activePanel==='suggestions' && entries.length && !search?.comparisonOpen && editor"
+   <SearchRequirements v-if="activePanel==='suggestions' && entries.length && !search?.resultsOpen && editor"
     :conflicts="search?.conflicts ?? []" :entries="entries" :locale="locale" :entry-name="editor.entryName" :summary="keepSummary" @change="setRequired"/>
-   <PlanningSearch :assessment="editor?.assessment" @review="reviewSetting" :active="activePanel==='suggestions'" :program-name="programName" :key="session" :repertoire="repertoire" @variant="saveVariant" :current-bv="editor?.assessment?.totalHundredths" @comparison="comparisonChanged" ref="search" :context="loadingWorkspace?undefined:profile?.context" :limits="limits" :entries="entries" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @adopt="adoptProgram" @exclude="excludeConnection" />
+   <PlanningSearch @results="resultsChanged" :assessment="editor?.assessment" @review="reviewSetting" :active="activePanel==='suggestions'" :program-name="programName" :key="session" :repertoire="repertoire" @variant="saveVariant" :current-bv="editor?.assessment?.totalHundredths" @comparison="comparisonChanged" ref="search" :context="loadingWorkspace?undefined:profile?.context" :limits="limits" :entries="entries" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @adopt="adoptProgram" @exclude="excludeConnection" />
   </section>
   <section id="area-exclusions" class="planning-panel" tabindex="-1" v-show="activePanel==='exclusions'" :aria-label="panelLabels.exclusions">
    <h1>{{panelLabels.exclusions}}</h1>

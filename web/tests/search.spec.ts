@@ -57,18 +57,7 @@ test('semantic edits during namespace or creation waits cannot start or adopt st
 
 test('real collection pauses, continues, compares and adopts without losing focus',async({page})=>{
  test.setTimeout(90000);
- await openPlanner(page);
- await page.getByLabel('Language').selectOption('en');
- await selectCategory(page,{id:'isu-adult-2026-27-silver'});
- // Use the larger Silver repertoire from collecting_owner_recovery in the HTTP tests.
- // The smaller same-direction search can finish before the cancel request arrives.
- await openAbility(page);
- await page.getByTestId('ability-jump').click();
- await page.getByRole('switch',{name:/mixed rotation/}).check();
- for(const kind of ['T','S','Lz'])await setEnabled(page,kind,false);
- for(const kind of ['F','Lo','A'])await setMaximum(page,kind,1);
- await setEnabled(page,'W',false);
- await navigate(page,'suggestions');await page.getByTestId('calculate').click();
+ await startSilverCollection(page);
  const control=page.getByTestId('collection-control');
  const partial=page.getByText(/^Programs confirmed so far: \d+/);
  await expect(control).toHaveAccessibleName('Pause collection',{timeout:30000});
@@ -110,7 +99,7 @@ test('real collection pauses, continues, compares and adopts without losing focu
   await expect(control).toHaveAccessibleName(label);
   await expect(page.getByText(new RegExp('^'+count+':'))).toBeVisible();
   await expect(page.getByRole('button',{name:cancel,exact:true})).toBeVisible();
-  for(const [width,height] of searchScreens){
+  for(const [width,height] of [[320,568],[844,390],...searchScreens] as const){
    await page.setViewportSize({width,height});
    const box=await checkSearchBounds(control,width,height);
    expect(box.height).toBeGreaterThanOrEqual(44);
@@ -166,4 +155,81 @@ test('called Waltz stays in the program with an Axel Off conflict until undo',as
  await page.getByTestId('undo-ability').click();await restored;
  await expect(page.getByTestId('program-entry')).toHaveCount(1);
  await openPicker(page);await page.getByTestId('element-query').fill('W');await expect(page.getByTestId(`add-${w.code}`)).toBeVisible();
+});
+
+async function startSilverCollection(page:import('@playwright/test').Page){
+ await openPlanner(page);
+ await page.getByLabel('Language').selectOption('en');
+ await selectCategory(page,{id:'isu-adult-2026-27-silver'});
+ // Use the larger Silver repertoire from collecting_owner_recovery in the HTTP tests.
+ // The smaller same-direction search can finish before the cancel request arrives.
+ await openAbility(page);
+ await page.getByTestId('ability-jump').click();
+ await page.getByRole('switch',{name:/mixed rotation/}).check();
+ for(const kind of ['T','S','Lz'])await setEnabled(page,kind,false);
+ for(const kind of ['F','Lo','A'])await setMaximum(page,kind,1);
+ await setEnabled(page,'W',false);
+ await navigate(page,'suggestions');await page.getByTestId('calculate').click();
+}
+
+test('a late Silver collection update cannot restore obsolete suggestions',async({page})=>{
+ test.setTimeout(60000);
+ let starts=0;
+ page.on('request',req=>{if(req.method()==='POST'&&req.url().endsWith('/searches'))starts++;});
+ await startSilverCollection(page);
+ const control=page.getByTestId('collection-control');
+ await expect(control).toBeVisible({timeout:30000});
+ const first=page.getByTestId('adopt-result').first();
+ await expect(first).toBeEnabled();
+ let hold!:()=>void;
+ const wait=new Promise<void>(resolve=>hold=resolve);
+ let captured!:()=>void;
+ const delayed=new Promise<void>(resolve=>captured=resolve);
+ await page.route('**/api/v1/searches/*/updates?*',async route=>{
+  const response=await route.fetch();
+  captured();
+  await wait;
+  await route.fulfill({response});
+ },{times:1});
+ await delayed;
+ const count=await page.locator('.confirmed').innerText();
+ await page.getByTestId('result-filter').fill('1');
+ await page.getByLabel('Language').selectOption('de');
+ await expect(first).toHaveText('Vorschlag 1 übernehmen');
+ await page.getByLabel('Language').selectOption('en');
+ await setEnabled(page,'F',false);
+ await navigate(page,'suggestions');
+ await expect(page.getByTestId('search-stale')).toBeVisible();
+ const late=page.waitForResponse('**/api/v1/searches/*/updates?*');
+ hold();
+ await (await late).finished();
+ await expect(control).toHaveCount(0);
+ await expect(first).toBeDisabled();
+ await expect(page.locator('.confirmed')).toHaveText(count.split(' · ')[0]!);
+ await page.getByTestId('result-details').first().locator('summary').click();
+ await expect(page.getByTestId('save-result-variant').first()).toBeDisabled();
+ expect(starts).toBe(1);
+});
+
+test('cancel before proof does not start collection or publish a maximum',async({page})=>{
+ await openPlanner(page);
+ await page.getByLabel('Language').selectOption('en');
+ await navigate(page,'suggestions');
+ let release!:()=>void;
+ const wait=new Promise<void>(resolve=>release=resolve);
+ await page.route('**/api/v1/searches/identity',async route=>{
+  const response=await route.fetch();
+  await wait;
+  await route.fulfill({response});
+ });
+ await page.getByTestId('calculate').press('Enter');
+ await expect(page.getByText('Proving the maximum…')).toBeVisible();
+ await expect(page.getByTestId('collection-control')).toHaveCount(0);
+ const cancel=page.getByRole('button',{name:'Cancel calculation'});
+ await expect(cancel).toBeVisible();
+ await cancel.click();
+ release();
+ await expect(page.getByText('Calculation cancelled.')).toBeVisible();
+ await expect(page.getByTestId('search-maximum')).toHaveCount(0);
+ await expect(page.getByTestId('calculate')).toBeEnabled();
 });

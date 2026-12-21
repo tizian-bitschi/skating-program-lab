@@ -84,9 +84,9 @@ for(const width of [1280,390,360,320])test(`real comparison differences, exclusi
  const program=cards.getByTestId('result-details').first();
  await program.locator('summary').tap();
  for(const [locale,compare,remove,previous,next] of [
-  ['en','Compare','Deselect program','Previous programs','Next programs'],
-  ['de','Vergleichen','Programm abwählen','Vorherige Programme','Weitere Programme'],
-  ['ru','Сравнить','Снять выбор программы','Предыдущие программы','Следующие программы']
+  ['en','Compare','Deselect suggestion','Previous programs','Next programs'],
+  ['de','Vergleichen','Vorschlag abwählen','Vorherige Vorschläge','Weitere Vorschläge'],
+  ['ru','Сравнить','Снять выбор варианта','Предыдущие программы','Следующие программы']
  ] as const){
   await page.getByLabel('Language').selectOption(locale);
   await expect(open).toHaveText(compare+' (2)');
@@ -169,7 +169,7 @@ test('German Flip fits the first expanded Bronze comparison program',async({page
  await setEnabled(page,'Lz',false);
  await navigate(page,'suggestions');
  await page.getByTestId('calculate').tap();
- await expect(page.locator('.planning-search')).toContainText('Alle Varianten mit höchstem Basiswert gefunden.');
+ await expect(page.locator('.planning-search')).toContainText('Alle Vorschläge mit höchstem Basiswert gefunden.');
  const cards=page.locator('.planning-search>.result-browser [data-result-id]');
  const flips=cards.filter({has:page.getByText('1F',{exact:true})});
  for(const index of [0,1])await flips.nth(index).getByRole('checkbox').tap();
@@ -197,11 +197,12 @@ for(const width of [360,390])test(`Bronze without Lutz compares eight layouts by
  await setEnabled(page,'Lz',false);
  await navigate(page,'suggestions');
  await page.getByTestId('calculate').tap();
- await expect(page.locator('.planning-search')).toContainText('Alle Varianten mit höchstem Basiswert gefunden.');
+ await expect(page.locator('.planning-search')).toContainText('Alle Vorschläge mit höchstem Basiswert gefunden.');
  await expect(page.getByTestId('search-maximum')).toContainText('10,70');
  const cards=page.locator('.planning-search>.result-browser [data-result-id]');
  await expect(cards).toHaveCount(8);
  await expect(page.getByRole('checkbox',{name:'Meine Kür vergleichen'})).toHaveCount(0);
+ await expect(page.locator('.confirmed')).toHaveText('Bestätigte Vorschläge: 8');
  const key=(codes:string[])=>[...codes].sort().join(' ');
  const expected=bronzeLayouts.map(layout=>key([...layout.split(' '),'CCSp1','CLSp1','ChSq1'])).sort();
  const summariesBeforeExpansion=await cards.locator('summary .codes').allInnerTexts();
@@ -212,7 +213,13 @@ for(const width of [360,390])test(`Bronze without Lutz compares eight layouts by
   await expect(card.locator('summary')).toContainText('Alle Elemente anzeigen');
   await expect(card.locator('.suggestion-elements')).not.toContainText('Ergänzt');
   await expect(card.getByTestId('exclude-result')).toHaveText(/Sprungkombination .+ ausschließen/);
-  orders.push(await card.locator('code').allTextContents());
+  const codes=await card.locator('code').allTextContents();
+  orders.push(codes);
+  const jumps=codes.filter(code=>code.startsWith('1')).flatMap(code=>code.split('+'));
+  expect(jumps.sort()).toEqual(['1F','1F','1Lo','1Lo',expect.stringMatching(/^1[ST]$/)]);
+  const values=await card.locator('.suggestion-element-heading strong').allTextContents();
+  const sum=(type:RegExp)=>values.reduce((n,value,i)=>n+(type.test(codes[i]!)?Number(value.replace(',','')):0),0);
+  expect([sum(/^1/),sum(/Sp1$/),sum(/^ChSq1$/),sum(/./)]).toEqual([240,480,350,1070]);
   await card.locator('summary').tap();
  }
  expect(orders.map(key).sort()).toEqual(expected);
@@ -300,12 +307,12 @@ test('Silver keeps selections 1 and 21 when a filter hides both',async({page})=>
  await expect(list.getByRole('checkbox')).toHaveCount(0);
  await expect(compare).toHaveText('Compare (2)');
  await compare.press('Enter');
- await expect(page.getByTestId('program-comparison').locator('summary strong')).toHaveText(['Program 1','Program 21']);
+ await expect(page.getByTestId('program-comparison').locator('summary strong')).toHaveText(['Suggestion 1','Suggestion 21']);
  await page.goBack();
  await expect(compare).toBeFocused();
- const remove=page.getByRole('button',{name:'Deselect program 21',exact:true});
+ const remove=page.getByRole('button',{name:'Deselect suggestion 21',exact:true});
  await remove.press('Enter');
- await expect(page.getByRole('button',{name:'Deselect program 1',exact:true})).toBeFocused();
+ await expect(page.getByRole('button',{name:'Deselect suggestion 1',exact:true})).toBeFocused();
  await expect(compare).toHaveText('Compare (1)');
  await expect(compare).toBeDisabled();
  await page.getByTestId('filter-reset').press('Enter');

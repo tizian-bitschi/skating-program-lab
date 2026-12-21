@@ -3,13 +3,13 @@
 [User guide](README.md) · [Manual entry](program.md) · [Category rules](categories.md) · [Feature tests](suggestion-tests.md)
 
 The calculation finds the highest credited base value (BV) for the selected category and your restrictions.
-All confirmed programs have this BV. The program number gives the order of delivery.
+All confirmed suggestions have this BV. The suggestion number gives the order of delivery.
 It does not indicate difficulty, execution quality or a preference between programs.
 
 ## Check the search settings
 
 In **My program**, select **Find suggestions**. The app opens **Suggestions** without a calculation.
-Previous results stay below the settings. Select a row with an arrow to check a setting.
+Select **Results** to open the last calculation again. Select a row with an arrow to check a setting.
 Select **Rules and sources** to check the [category requirements](categories.md).
 Select **Change category** to open the [category list](categories.md#read-the-rules-for-a-different-category).
 Use the browser Back button to return to **Suggestions**.
@@ -38,7 +38,11 @@ Changes do not start a calculation.
 3. To let the search choose all elements, clear all the **Keep for suggestions** boxes or start with an empty program.
 4. In **Suggestions**, select **Calculate suggestions**. Use the same button to repeat a search after a change.
 
-After a change in **Ability**, open **Suggestions** to check the settings.
+The [Results view](images/results.png) opens when you start the calculation.
+Select **Search settings** or use the browser Back button to return to the settings.
+Select **Results** or use Forward to return to the same calculation.
+These actions keep your filter and selection. They do not start a calculation.
+After a change in **Ability**, open **Suggestions**. If you see results, select **Search settings**.
 If required jumps repeat too often, **Suggestions** shows the conflict.
 Use the browser Back button to return to the previous panel.
 Each path uses your limits, rotation preference, exclusions and required elements.
@@ -128,9 +132,10 @@ You can also use `1Lo+1F` with one solo Flip and one solo Loop. The maximum stay
 
 **Programs confirmed so far** gives a partial count during collection, during a pause and after cancellation.
 Only **All highest-value variants found.** gives a final total under **Confirmed programs**.
-The program numbers show the sequence in which the browser received the results.
+The suggestion numbers show the sequence in which the browser received the results.
 
 To stop collection temporarily, select **Pause collection** after proof.
+See the [maximum and partial count during a pause](images/pause-desktop.png).
 To end the calculation, select **Cancel calculation**. This action also works during a pause.
 On a phone, the **Suggestions** button shows **Paused** during a pause. See the [paused search](images/paused.png).
 The pause symbol identifies **Pause collection**. The play symbol identifies **Continue collection**.
@@ -158,7 +163,7 @@ The app keeps your selection and moves the focus to **Filter by code**.
 ## Compare the alternatives
 
 Read the maximum BV above the list. All confirmed programs have this BV.
-Each row shows the program number and all element codes in order.
+Each row shows the suggestion number and all element codes in order.
 A repeated element has one code for each occurrence.
 Select **Show all elements** to see names, credited values, jump counts and connections.
 You can adopt a program with the details closed.
@@ -172,7 +177,7 @@ For a sequence, check **Direct step into Axel assumed**.
 Use **Filter by code** to find a code or part of a code.
 Separate alternatives with commas. A program can match any one of these codes.
 For example, `1Lo` also finds connections with this jump.
-The filter checks all received programs. It keeps program numbers and the selection.
+The filter checks all received programs. It keeps suggestion numbers and the selection.
 Clear the field to see all programs. A new accepted calculation clears the code filter.
 
 Expand [**Filters**](images/filters.png) for more criteria.
@@ -197,7 +202,7 @@ The calculation, proof and selection stay the same.
 
 [Code filter](images/overview.png) · [Suggestions](images/results.png) · [Phone selection](images/phone-results.png)
 
-1. Select the box beside a program number. **Compare (1)** shows the count.
+1. Select the box beside a suggestion number. **Compare (1)** shows the count.
 2. Select another program. To include your current program, select **Compare my program**.
    This box is available only if your program has entries.
 3. To select more programs, use **Next programs**, **Previous programs** or the **Page** field.
@@ -214,12 +219,12 @@ Calculate the suggestions. Select one suggestion and **Compare my program**.
 Select **Compare (2)**. In [this comparison](images/current-comparison.png), only `ChSq1` is common to both programs.
 **Change in BV** gives the difference between the maximum and your current BV (10.70 − 3.50 = 7.20).
 
-For example, select program 1 on page 1 and program 21 on page 2.
+For example, select suggestion 1 on page 1 and suggestion 21 on page 2.
 To hide both programs in Adult Silver, enter `3A` in **Filter by code**.
 You can still select **Compare (2)**.
-To remove program 21 from the selection, select **21 ×** above the filter.
+To remove suggestion 21 from the selection, select **21 ×** above the filter.
 Focus moves to **1 ×**. Select **Reset filters**.
-Program 1 stays selected. On page 2, the box for program 21 is clear.
+Suggestion 1 stays selected. On page 2, the box for suggestion 21 is clear.
 There is no fixed limit on the number of programs that you can select.
 On a phone, long names and codes can use more than one line.
 Read the credited BV on the right. For example, the Silver sequence `1Lz+1A+1A+SEQ` has a BV of 2.80.
@@ -310,13 +315,13 @@ During a pause, you can still adopt a confirmed program.
 If the results are outdated, select **Calculate suggestions** first.
 See the [adopted program](images/adoption.png).
 
-1. In the list or comparison, find the program number.
-2. Select the numbered button below the summary. For example, select **Adopt program 1** for **Program 1**.
+1. In the list or comparison, find the suggestion number.
+2. Select the numbered button below the summary. For example, select **Adopt suggestion 1** for **Suggestion 1**.
 3. In **My program**, check the order and the new assessment.
 4. Before the next edit, select **Undo adoption** or **Undo** to restore the previous program.
 5. To restore the adopted program, select **Redo**.
 
-The editor shows the selected program number. It replaces all interchangeable entries. Required occurrences keep their identity and required status.
+The editor shows the selected suggestion number. It replaces all interchangeable entries. Required occurrences keep their identity and required status.
 The new entries are interchangeable. The editor marks the program as fully described and assesses it again.
 The editor also checks the program again if all entries and their order stay the same.
 The app saves the program after adoption, undo and redo.

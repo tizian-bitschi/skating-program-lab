@@ -53,6 +53,9 @@ Browser tests use the local service unless the row describes a simulated respons
 
 | Expected result | Test |
 | --- | --- |
+| Back opens the settings. Forward opens the results without a new calculation. | [Bronze filters](../../web/tests/connection-filters.spec.ts) |
+| With only Lutz disabled, check each of the [eight compositions](suggestions.md#example-with-eight-bronze-programs). Count each jump in the combination. Check 2.40 for jumps, 4.80 for spins and 3.50 for choreography. | [Bronze without Lutz](../../web/tests/comparison.spec.ts) |
+| Cancel before proof. No maximum appears. A late reply after a limit change cannot restore the old suggestions. | [Cancellation and late Silver updates](../../web/tests/search.spec.ts) |
 | During proof, cancellation ends the calculation. The service rejects pause and continue. | [`collection_controls_reject_proof_and_wrong_receipt_action`](../../service/tests/search.rs) |
 | The confirmed count stops during a pause. It increases after continuation in the same session. | [`pause_continue_and_cancel_reach_the_same_collecting_owner`](../../service/tests/search.rs) |
 | Check the partial count and the pending pause. Compare, adopt and undo while paused. Retry interrupted controls. After cancellation, a confirmed program still passes assessment. | [`real collection pauses, continues, compares and adopts without losing focus`](../../web/tests/search.spec.ts) |
