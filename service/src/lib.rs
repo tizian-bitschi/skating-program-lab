@@ -32,7 +32,14 @@ impl Default for Catalog {
             AdultCategory::Gold,
             AdultCategory::Masters,
         ]
-        .map(adult_profile)
+        .map(|category| {
+            let mut profile = adult_profile(category);
+            let policy = adult_program_policy(category);
+            profile
+                .sources
+                .extend([policy.spins.source, policy.choreography_source]);
+            profile
+        })
         .to_vec();
         for category in [SeniorCategory::Women, SeniorCategory::Men] {
             let profile = senior_profile(category);

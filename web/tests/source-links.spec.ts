@@ -18,7 +18,7 @@ test('original source edition link preserves exact reference',async({page})=>{
  await expect(adult).toContainText('16 July 2026');
  await expect(adult).toContainText('p. 11');
  await expect(adult).toContainText('Jumps and repetitions');
- await expect(adult).toContainText('Spins and choreography');
+ await expect(adult).toContainText('p. 11 · Choreographic spins and sequences');
  await expect(sources).not.toContainText(/deduction|GOE|duration|issue-39|isu-adult/i);
  const reference=page.locator('.sources li').filter({hasText:'ISU Communication 2786'});
  await expect(reference).toContainText('2 June 2026');
@@ -38,14 +38,54 @@ const originals=[
   'https://isu-d8g8b4b7ece7aphs.a03.azurefd.net/isudamcontainer/CMS/Corporate-Site/Governance/Isu-Regulations/2026-FS---Pair-Sports-Rules-FINAL-20260513-1778685370-9916.pdf',
   'https://isu-d8g8b4b7ece7aphs.a03.azurefd.net/isudamcontainer/CMS/Corporate-Site/Governance/Transparency/ISU-Communications/2788-SP-Levels-and-GOE-2026-Updated-MAY-19-1779351385-9626.pdf'
  ];
-for(const [locale,button,title,assumption,jumps,spins,limit,credit] of [
- ['en','Rules · Adult Bronze','Application assumption','Each listed jump has a positive rotation count.',
-  'p. 11 · Jumps and repetitions','Spins and choreography','p. 11 · Each listed jump can occur at most twice.','Rule 612, p. 71. Only the extra jump loses its value in skating order.'],
- ['de','Regeln · Adult Bronze','Annahme der Anwendung','Jeder gelistete Sprung hat mehr als null Umdrehungen.',
-  'S. 11 · Sprünge und Wiederholungen','Pirouetten und Choreografie','S. 11 · Jeder gelistete Sprung ist höchstens zweimal erlaubt.','Regel 612, S. 71. In Laufreihenfolge verliert nur der überzählige Sprung seinen Wert.'],
- ['ru','Правила · Adult Бронза','Допущение приложения','Число оборотов каждого прыжка из списка больше нуля.',
-  'с. 11 · Прыжки и повторы','Вращения и хореография','с. 11 · Каждый прыжок из списка разрешён не более двух раз.','Правило 612, с. 71. Только лишний прыжок в порядке исполнения теряет стоимость.']
-]){
+const bronzeCases=[
+ {
+  locale:'en',
+  button:'Rules · Adult Bronze',
+  title:'Application assumption',
+  assumption:'Each listed jump has a positive rotation count.',
+  limit:'p. 11 · Each listed jump can occur at most twice.',
+  credit:'Rule 612, p. 71. Only the extra jump loses its value in skating order.',
+  topics:{
+   announcement:'p. 11 · Jumps and repetitions · p. 11 · Spin types and levels · p. 4 Rule precedence · p. 11 · Choreographic spins and sequences',
+   values:'pp. 2–9, 14 · Base values for jumps, spins and sequences',
+   handbook:'pp. 14–25 · Spin and sequence recognition · p. 2 · Elements without value · pp. 6, 30–33 · Jump calls',
+   questions:'p. 1 · Question 2, starred jumps',
+   rules:'Rule 610, p. 65 · Jump combinations'
+  }
+ },
+ {
+  locale:'de',
+  button:'Regeln · Adult Bronze',
+  title:'Annahme der Anwendung',
+  assumption:'Jeder gelistete Sprung hat mehr als null Umdrehungen.',
+  limit:'S. 11 · Jeder gelistete Sprung ist höchstens zweimal erlaubt.',
+  credit:'Regel 612, S. 71. In Laufreihenfolge verliert nur der überzählige Sprung seinen Wert.',
+  topics:{
+   announcement:'S. 11 · Sprünge und Wiederholungen · S. 11 · Pirouettenarten und Level · S. 4 Regelvorrang · S. 11 · Choreografische Pirouetten und Sequenzen',
+   values:'S. 2–9, 14 · Basiswerte für Sprünge, Pirouetten und Folgen',
+   handbook:'S. 14–25 · Anerkennung von Pirouetten und Folgen · S. 2 · Elemente ohne Wert · S. 6, 30–33 · Sprungentscheidungen',
+   questions:'S. 1 · Frage 2, Sprünge mit Stern',
+   rules:'Regel 610, S. 65 · Sprungkombinationen'
+  }
+ },
+ {
+  locale:'ru',
+  button:'Правила · Adult Бронза',
+  title:'Допущение приложения',
+  assumption:'Число оборотов каждого прыжка из списка больше нуля.',
+  limit:'с. 11 · Каждый прыжок из списка разрешён не более двух раз.',
+  credit:'Правило 612, с. 71. Только лишний прыжок в порядке исполнения теряет стоимость.',
+  topics:{
+   announcement:'с. 11 · Прыжки и повторы · с. 11 · Виды и уровни вращений · с. 4 Приоритет правил · с. 11 · Хореографические вращения и последовательности',
+   values:'с. 2–9, 14 · Базовая стоимость прыжков, вращений и дорожек',
+   handbook:'с. 14–25 · Зачёт вращений и дорожек · с. 2 · Элементы без стоимости · с. 6, 30–33 · Определение прыжков',
+   questions:'с. 1 · Вопрос 2, прыжки со звёздочкой',
+   rules:'Правило 610, с. 65 · Каскады прыжков'
+  }
+ }
+];
+for(const {locale,button,title,assumption,limit,credit,topics} of bronzeCases){
  test(`Bronze separates the application assumption, repetition limit and credit in ${locale}`,async({page},info)=>{
   await openPlanner(page);
   await page.getByLabel('Language').selectOption(locale);
@@ -67,17 +107,17 @@ for(const [locale,button,title,assumption,jumps,spins,limit,credit] of [
   const documents=sources.getByRole('list');
   await expect(documents).not.toContainText(title);
   await expect(documents.getByRole('listitem')).toHaveCount(5);
-  const announcement=documents.getByRole('listitem').filter({hasText:'International Adult'});
-  await expect(announcement).toContainText(jumps+' · '+spins);
-  for(const [index,name,date] of [
-   [0,'International Adult Figure Skating Competitions Technical Announcement','2026-07-16'],
-   [1,'ISU Communication 2786','2026-06-02'],
-   [2,'Technical Panel Handbook, Single Skating','2026-07-15'],
-   [3,'Technical Committee Q&A 3','2026-10-08'],
-   [4,'ISU Sports Rules — Figure Skating','2026-06-12']
+  for(const [index,name,date,location] of [
+   [0,'International Adult Figure Skating Competitions Technical Announcement','2026-07-16',topics.announcement],
+   [1,'ISU Communication 2786','2026-06-02',topics.values],
+   [2,'Technical Panel Handbook, Single Skating','2026-07-15',topics.handbook],
+   [3,'Technical Committee Q&A 3','2026-10-08',topics.questions],
+   [4,'ISU Sports Rules — Figure Skating','2026-06-12',topics.rules]
   ] as const){
    const edition=new Intl.DateTimeFormat(locale==='en'?'en-GB':locale,{dateStyle:'long',timeZone:'UTC'}).format(new Date(date));
-   await expect(documents.getByRole('link',{name:name+', '+edition})).toHaveAttribute('href',originals[index]);
+   const item=documents.getByRole('listitem').filter({hasText:name});
+   await expect(item.getByRole('link',{name:name+', '+edition})).toHaveAttribute('href',originals[index]);
+   await expect(item.getByText(location,{exact:true})).toBeVisible();
   }
   for(const [width,height] of [[320,568],[390,844],[844,390],[1280,1600]]){
    await page.setViewportSize({width,height});
@@ -100,7 +140,7 @@ for(const [locale,button,title,assumption,jumps,spins,limit,credit] of [
    const citation=finding.locator('small').filter({hasText:location});
    await expect(citation.getByRole('link')).toHaveAttribute('href',originals[index]);
   }
-  await expect(finding).not.toContainText(spins);
+  await expect(finding).not.toContainText(/spin|choreograph|pirouette|choreograf|вращен|хореограф/i);
   if(locale==='en')await result.screenshot({path:info.outputPath('bronze-repetition.png')});
   await finding.locator('summary').press('Enter');
   const rows=page.getByTestId('program-entry');

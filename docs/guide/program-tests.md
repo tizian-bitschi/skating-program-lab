@@ -52,7 +52,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | Expected result | Test |
 | --- | --- |
 | The service offers six categories and twenty spin forms. It rejects an unknown context. | [`six_profiles_and_twenty_forms_are_real_and_unknown_context_is_rejected`](../../service/tests/http.rs) |
-| Only the exact source edition supplies the original document link. | [`original_source_urls_match_exact_document_editions`](../../service/tests/http.rs) |
+| Only the exact source edition supplies the original document link. The service gives separate Bronze references for jumps, spins and choreography. | [`original_source_urls_match_exact_document_editions`](../../service/tests/http.rs) |
 | A registered profile changes the available elements in the browser. | [`an independently registered policy uses the unchanged browser and HTTP path`](../../web/tests/repertoire.spec.ts) |
 | The service distinguishes Off, Basic and an omitted maximum. The spin limit also applies to V variants. | [`off_basic_and_omitted_maxima_are_distinct_and_v_levels_share_the_form`](../../service/tests/http.rs) |
 | A category change preserves a previously selected element and reports personal conflicts. | [`category_switch_keeps_unavailable_content_and_personal_conflict`](../../service/tests/manual.rs) |
@@ -68,7 +68,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | After a change from Silver to Bronze, the source for `1A` gives the jump restriction on page 11. | [`the Bronze finding for a Silver Axel cites only jump eligibility`](../../web/tests/source-links.spec.ts) |
 | A transition finding for Rule 610 shows only the combination rule on page 65. | [`a Rule 610 transition finding cites only the combination rule`](../../web/tests/source-links.spec.ts) |
 | An unknown location keeps its text. The planner adds no link. | [`unmapped locations keep their original text and have no inferred link`](../../web/tests/source-links.spec.ts) |
-| In all three languages, the Bronze list has five documents. A separate note gives the application assumption. The third `1T` gets 0.00. The total stays at 0.80. | [`Bronze separates the application assumption, repetition limit and credit in ${locale}`](../../web/tests/source-links.spec.ts) |
+| In all three languages, the Bronze list gives the topic, page, edition and link for each of five documents. A separate note gives the application assumption. The third `1T` gets 0.00. The total stays at 0.80. | [`Bronze separates the application assumption, repetition limit and credit in ${locale}`](../../web/tests/source-links.spec.ts) |
 | The original document link identifies the table edition in each language. | [`original source edition link preserves exact reference`](../../web/tests/source-links.spec.ts) |
 | A saved language takes priority. An unsupported browser language gives English. | [`saved locale wins over browser locale; unsupported browser falls back to English`](../../web/tests/workspace.spec.ts) |
 | The program, suggestions and exclusions have separate pages in each language. | [`desktop gives the program, suggestions and exclusions separate pages with one scroll`](../../web/tests/layout.spec.ts) |

@@ -27,7 +27,6 @@ export function topic(source:Source,locale:Locale,finding?:string){
  if(document===adult && version==='2026-07-16'){
   for(const [name,n] of Object.entries({Bronze:'11',Silver:'10',Gold:'9',Masters:'8'})){
    const page=pages(n);
-   const spins=tr('Spins and choreography','Pirouetten und Choreografie','Вращения и хореография');
    switch(location){
     case 'p. '+n:
     case 'p. 6, time deductions; p. '+n+', required duration':
@@ -37,13 +36,13 @@ export function topic(source:Source,locale:Locale,finding?:string){
       return page+' · '+tr('Only single jumps other than Axel are permitted.','Nur einfache Sprünge außer Axel sind erlaubt.','Разрешены только одинарные прыжки, кроме акселя.');
      if(finding==='jump_exact')return page+' · '+tr('Each listed jump can occur at most twice.','Jeder gelistete Sprung ist höchstens zweimal erlaubt.','Каждый прыжок из списка разрешён не более двух раз.');
      if(finding)return page+' · '+tr('Jump requirements','Sprungregeln','Требования к прыжкам');
-     return page+' · '+tr('Jumps and repetitions','Sprünge und Wiederholungen','Прыжки и повторы')+' · '+spins;
+     return page+' · '+tr('Jumps and repetitions','Sprünge und Wiederholungen','Прыжки и повторы');
     case 'p. '+n+', Free Skating, spins and level cap; p. 4, precedence':
      return page+' · '+tr('Spin types and levels','Pirouettenarten und Level','Виды и уровни вращений')+' · '+pages('4')+' '+tr('Rule precedence','Regelvorrang','Приоритет правил');
     case 'p. '+n+', Free Skating, step sequence eligibility, movement requirements and level cap; p. 4, precedence':
      return page+' · '+tr('Step sequence','Schrittfolge','Дорожка шагов');
     case 'p. '+n+', Free Skating, choreographic spin and sequence eligibility and counts; p. 4, precedence':
-     return page+' · '+spins;
+     return page+' · '+tr('Choreographic spins and sequences','Choreografische Pirouetten und Sequenzen','Хореографические вращения и последовательности');
    }
   }
  }
