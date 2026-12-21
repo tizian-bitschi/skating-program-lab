@@ -44,6 +44,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Full program order, last addition from this visit and search controls | [Correct the last addition](program.md#correct-the-last-addition) | [Program entry tests](program-tests.md#enter-and-assess-a-program) |
 | Phone icons, current page, addition and replacement of one occurrence | [Use the picker](program.md#check-a-bronze-program) | [Navigation and entry tests](program-tests.md#choose-a-profile-and-use-the-workspace) |
 | Tool selection, language and keyboard return | [Start page](README.md#choose-a-task) | [Step patterns](program-tests.md#step-patterns) |
+| Back arrow label on hover and keyboard focus | [Practice settings](steps.md) | [Start page tests](../../web/tests/start.spec.ts) |
 | Practice without a program, help and preservation of old notes | [Step generator](steps.md) | [Step patterns](program-tests.md#step-patterns) |
 | One tap or one key to select a step condition | [Step types](steps.md) | [Step conditions](../../web/tests/step-conditions.spec.ts) |
 | S patterns, free patterns, required steps, repeat sides and length controls with button names | [Step generator](steps.md) | [Step patterns](program-tests.md#step-patterns) |
@@ -123,6 +124,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Phone workspace](images/mobile.png) | Select **Start** to return to the list of tools. Check the category and four navigation buttons. |
 | [Ability at 1099 px](images/navigation-phone.png) and [1100 px](images/navigation-desktop.png) | The navigation buttons move from the bottom to the left. |
 | [Step generator](images/steps.png) | Select **Same side**. Under **Step types**, select **Required** for Three Turn, Bracket and Rocker. Use **−** and **+** to change the length. |
+| [Back arrow on a phone](images/practice-back.png) | Use Tab to show **Start page** below the arrow. |
 | [Length on a phone](images/step-length-phone.png) | Under **Starting edge and length**, use **−** and **+** on each side of the number. |
 | [Length buttons](images/step-length.png) | Use Tab to show **Increase length** above **Length (2–16)**. |
 | [Glides](images/glides.png) | Hold the same edge on each semicircle. Only the two Rockers have step numbers. |
