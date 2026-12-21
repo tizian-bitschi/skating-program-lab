@@ -121,7 +121,9 @@ The generator distributes the lobe steps among the crossings and returns `placem
 The browser shows a glide before an initial axis step or between consecutive axis steps.
 The glide adds no state transition or numbered step. Free patterns retain the original response fields.
 The service returns the ordered steps and both state paths. The browser keeps the current card in memory.
-An explicit action saves a [training note](adr/0004-training-note.md) under the program ID.
+[Tools.vue](../web/src/Tools.vue) controls tool selection and the display language.
+It starts the planner only on request and keeps it available during practice.
+[ADR 0005](adr/0005-independent-practice.md) explains why practice has no access to program IDs or training notes.
 `StepTracing.vue` draws a schematic SVG for the selected pass. The browser uses the returned
 edges and step positions for the drawing. It rotates the path and keeps the text upright.
 `StepGenerator.vue` measures the available space and scales the tracing and rows together.

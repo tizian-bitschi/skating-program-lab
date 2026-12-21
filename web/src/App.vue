@@ -3,7 +3,6 @@ import ActionIcon from './ActionIcon.vue';
 import {assessmentInput} from './library-assessments';
 import ProgramLibrary from './ProgramLibrary.vue';
 import TrainingSheet from './TrainingSheet.vue';
-import StepGenerator from './StepGenerator.vue';
 import {categorySummary} from './category-summary';
 import {appText} from './app-text';
 import {usePlanHistory} from './plan-history';
@@ -18,7 +17,7 @@ import RestrictionList from './RestrictionList.vue';
 import SearchRequirements from './SearchRequirements.vue';
 import PlanningSearch from './PlanningSearch.vue';
 import { type ProgramEntry,type Form,type Profile,type Repertoire,type Limit,emptyLimits,fetchJson,assessProgram } from './api';
-import { type Locale,type TextKey,browserLocale,formName,text,keepForSuggestions } from './i18n';
+import { type Locale,type TextKey,formName,text,keepForSuggestions } from './i18n';
 import {parseWorkspace,serializeWorkspace,workspaceKey,workspaceText,type Workspace} from './workspace';
 const editor=ref<InstanceType<typeof ManualEditor>>(),entries=ref<ProgramEntry[]>([]),complete=ref(false),excludedConnections=ref<string[]>([]),allowMixedDirections=ref(false);
 const exclusionLabels=computed(()=>connectionText[locale.value]);
@@ -65,12 +64,14 @@ async function undoExclusion(){
 }
 const loadingWorkspace=ref(true),ready=ref(false),storageState=ref<'conflict'|'pending'|'saved'|'access'|'save'|'invalid'|'context'>();
 function onProgramChange(next:ProgramEntry[],fullyDescribed:boolean){entries.value=next;complete.value=fullyDescribed;}
-const locale=ref<Locale>(browserLocale());
+const locale=defineModel<Locale>({required:true});
+const props=defineProps<{visible:boolean}>();
+defineEmits<{home:[]}>();
 const t=(key:TextKey)=>text(locale.value,key);
 const profiles=ref<Profile[]>([]),selected=ref(''),repertoire=ref<Repertoire>(),limits=ref(emptyLimits());
 const pending=ref(false),failure=ref(false);let revision=0;
 const primaryPanels=['library','program','suggestions'] as const;
-const panels=[...primaryPanels,'training','steps','ability','exclusions','sources'] as const;
+const panels=[...primaryPanels,'training','ability','exclusions','sources'] as const;
 type Panel=typeof panels[number];
 function isPrimary(panel:Panel):panel is typeof primaryPanels[number]{
  return primaryPanels.some(id=>id===panel);
@@ -159,12 +160,9 @@ function comparisonChanged(open:boolean){
 const originalRestoration=history.scrollRestoration;
 activePanel.value=savedPanel(history.state)??'program';
 
-let practiceFromSheet=false;
-async function showPanel(panel:Panel,source:'menu'|'history'|'practice'='menu'){
+async function showPanel(panel:Panel,source:'menu'|'history'='menu'){
  toast.value='';
  more.value=false;
- const returning=panel==='training'&&activePanel.value==='steps'&&practiceFromSheet;
- practiceFromSheet=source==='practice';
  if(source==='menu'&&panel==='suggestions')settingCaller=undefined;
  const changed=panel!==activePanel.value;
  if(changed)readingPositions[activePanel.value]=window.scrollY;
@@ -177,7 +175,7 @@ async function showPanel(panel:Panel,source:'menu'|'history'|'practice'='menu'){
   if(builder)builder.open=true;
  }
  window.scrollTo(0,changed?readingPositions[panel]??0:0);
- const button=document.getElementById(returning?'practise-steps':'panel-'+panel);
+ const button=document.getElementById('panel-'+panel);
  const target=button?.getClientRects().length ? button : document.getElementById('panel-more');
  target?.focus({preventScroll:true});
 }
@@ -220,6 +218,7 @@ async function restorePanel(event:PopStateEvent){
 }
 function layoutChanged(){narrow.value=phoneLayout.matches;more.value=false;}
 function shortcuts(event:KeyboardEvent){
+ if(!props.visible)return;
  if(event.key==='Escape'&&more.value){more.value=false;document.getElementById('panel-more')?.focus();return;}
  if(event.defaultPrevented||event.altKey||!(event.ctrlKey||event.metaKey)||editor.value?.pickerOpen)return;
  if(event.target instanceof HTMLElement&&event.target.closest('input:not([type=checkbox],[type=range]), textarea, [contenteditable]'))return;
@@ -527,7 +526,7 @@ async function restoreWorkspace(){
  let raw:string|null;
  try{raw=localStorage.getItem(workspaceKey);}catch{storageState.value='access';return;}
  let saved:Workspace|undefined;
- if(raw!==null){try{saved=parseWorkspace(raw);locale.value=saved.locale;}catch{storageState.value='invalid';return;}}
+ if(raw!==null){try{saved=parseWorkspace(raw);}catch{storageState.value='invalid';return;}}
  if(saved){
   try{await validateWorkspace(saved);}catch{storageState.value='context';return;}
   applyWorkspace(saved);
@@ -549,13 +548,13 @@ async function initialize(){loadingWorkspace.value=true;failure.value=false;try{
 watch([selected,limits,entries,complete,excludedConnections,allowMixedDirections,locale],saveWorkspace,{deep:true});
 watch(selected,()=>{faderPreview.value={};changedAbilityForms.clear();abilityUndo.value=undefined;abilityNotice.value=undefined;});
 watch([selected,limits,allowMixedDirections],()=>{exclusionUndo.value=undefined;},{deep:true});
-watch([selected,limits],refresh,{deep:true});watch(locale,value=>{document.documentElement.lang=value;},{immediate:true});onMounted(initialize);
+watch([selected,limits],refresh,{deep:true});onMounted(initialize);
 </script>
 <template>
  <div class="app-frame" :data-panel="activePanel" :class="{'menu-open':more}">
- <header v-if="activePanel!=='steps'||!narrow" class="navbar">
-  <strong><span>Skating Program Lab</span></strong>
-  <label v-if="activePanel!=='steps'"><span>{{t('category')}} · 2026/27</span>
+ <header v-if="visible" class="navbar">
+  <button class="home" data-testid="home" :aria-label="ui.home" @click="$emit('home')"><span aria-hidden="true">←</span> <span>{{ui.home}}</span></button>
+  <label><span>{{t('category')}} · 2026/27</span>
    <select ref="categoryControl" v-model="selected" :disabled="loadingWorkspace" :aria-label="t('category')">
     <option v-for="p in profiles" :key="p.context.profile" :value="p.context.profile">{{profileName(p)}}</option>
    </select>
@@ -602,15 +601,6 @@ watch([selected,limits],refresh,{deep:true});watch(locale,value=>{document.docum
  <div v-if="abilityFeedback" v-show="(activePanel==='ability'||activePanel==='program') && (abilityUndo?.removed.length || abilityNotice==='undone')" :class="['ability-feedback',{quiet:!abilityUndo?.removed.length}]"><p id="ability-feedback" tabindex="-1" data-testid="ability-feedback" role="status">{{abilityFeedback}}</p><button v-if="abilityUndo?.removed.length" data-testid="undo-ability" @click="undoAbility">{{abilityLabels.undo}}</button></div>
 
  <div class="workspace" :aria-busy="loadingWorkspace">
-  <section id="area-steps" class="planning-panel" v-show="activePanel==='steps'" :aria-label="ui.steps">
-   <StepGenerator :locale="locale" :compact="narrow" :active="activePanel==='steps'"
-    :program-id="library?.activeId??null" :program-name="library?.activeName||programName"
-    :can-save="ready&&!loadingWorkspace&&!library?.error" @first-version="library?.saveCurrent()">
-    <label v-if="activePanel==='steps'&&narrow">{{t('language')}}
-     <select v-model="locale" aria-label="Language"><option value="de">Deutsch</option><option value="en">English</option><option value="ru">Русский</option></select>
-    </label>
-   </StepGenerator>
-  </section>
   <section id="area-library" class="planning-panel" tabindex="-1" v-show="activePanel==='library'">
    <fieldset class="editor-guard" :disabled="loadingWorkspace">
     <ProgramLibrary :visible="activePanel==='library'" :draft-check="editor?.libraryCheck" :draft-name="draftName" @name="draftName=$event" :profiles="profiles" :category-label="profileName" ref="library" :locale="locale" :workspace="currentWorkspace" :writable="ready" @open="openLibraryProgram"/>
@@ -715,7 +705,7 @@ watch([selected,limits],refresh,{deep:true});watch(locale,value=>{document.docum
    <fieldset :disabled="loadingWorkspace" class="editor-guard"><ConnectionBuilder ref="exclusionsBuilder" purpose="exclude" :context="profile?.context" :limits="limits" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @change="changeExclusions" /></fieldset>
   </section>
   <section id="area-training" class="planning-panel" tabindex="-1" v-show="activePanel==='training'">
-   <TrainingSheet @practice="showPanel('steps','practice')" v-if="profile&&entries.length" :name="programName" :category="profileName(profile)" :locale="locale" :entries="entries" :assessment="editor?.checkedPlan"/>
+   <TrainingSheet v-if="profile&&entries.length" :name="programName" :category="profileName(profile)" :locale="locale" :entries="entries" :assessment="editor?.checkedPlan"/>
    <template v-else><h1>{{ui.training}}</h1><p>{{ui.emptyTraining}}</p><button @click="showPanel('program')">{{ui.program}}</button></template>
   </section>
   <section id="area-sources" class="planning-panel" tabindex="-1" v-show="activePanel==='sources'">

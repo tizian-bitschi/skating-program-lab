@@ -12,12 +12,11 @@ Each link names a test in the selected file. Titles with variables cover several
 | Only the steps on the axis reverse the curve. | [`only_axis_steps_reverse_the_curve`](../../service/src/steps.rs) |
 | The service supports lengths from 2 to 16 with a Loop and Counter on the same side. It rejects a pattern without axis steps. | [`serpentine_places_each_step_and_closes_both_passes`](../../service/tests/steps.rs) |
 | Two Rockers permit a same-side repeat. One additional Mohawk permits a repeat on the opposite side. | [`empty_lobes_keep_the_edge_and_do_not_count_as_steps`](../../service/tests/steps.rs) |
-| Back returns to the same position on the sheet and puts the focus on **Practise steps**. **Close** returns to **?**. | [`return from step practice ${locale} ${width}`](../../web/tests/app-workflow.spec.ts) |
-| After a reload, the note gives the same order and both paths as the first card. No new generation request occurs. | [`a training note restores both passes from the sheet without generation`](../../web/tests/library.spec.ts) |
-| If the browser cannot save the first version, the dialog shows an error. The exercise stays available. | [`a failed first version keeps the training note dialog and original card`](../../web/tests/library.spec.ts) |
-| A full store keeps the first pattern and the new card that starts on RFI. An invalid edge leaves 1Lz available. | [`failed replacement preserves the training note and visible exercise, damage spares the plan`](../../web/tests/library.spec.ts) |
-| The original keeps its note after recovery. A copy has no note. A switch in another tab prevents replacement. | [`training note follows versions and trash recovery, a switch blocks stale confirmation`](../../web/tests/library.spec.ts) |
-| [ISU Communication 2786](../rule-sources.md), pages 2 and 8, gives 0.60 for 1Lz and 1.60 for SSp1. The sum stays at 2.20. Both entries stay required. The search result and text file stay available. | [`attach, replace and remove keep the search, requirements, versions and training export`](../../web/tests/app-workflow.spec.ts) |
+| With an empty library, only the step request occurs. The first pass ends at RBO. Back selects the generator. | [`practice starts without a planner or library and Back restores focus`](../../web/tests/start.spec.ts) |
+| Back closes the dialog and returns the focus to Help. | [`Back closes help before leaving practice`](../../web/tests/start.spec.ts) |
+| Both tools have readable controls at four screen sizes in German, English and Russian. | [`touch and keyboard access in ${language}`](../../web/tests/start.spec.ts) |
+| For Winter with 1Lz and an old Mohawk pattern, practice leaves the stored data unchanged. No note access occurs. | [`practice leaves the old note, draft, settings and versions untouched`](../../web/tests/library.spec.ts) |
+| The training sheet has controls for print and text only. | [`training exports without a practice link ${locale} ${width}`](../../web/tests/app-workflow.spec.ts) |
 | Step practice keeps the search result, saved data and text export. The tracing has a separate SVG file. | [`a saved suggestion leaves the current draft unchanged and training exports the original order`](../../web/tests/app-workflow.spec.ts) |
 | The card shows the held edges. Two numbered steps with two glides give two full semicircles. | [`two axis steps draw two complete unnumbered glides`](../../web/tests/steps.spec.ts) |
 | The phone shows the S pattern by default. Each new card gives the positions and the repeat state. | [`S pattern alternates lobes and axis crossings on a phone`](../../web/tests/steps.spec.ts) |
@@ -51,7 +50,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | The original document link identifies the table edition in each language. | [`original source edition link preserves exact reference`](../../web/tests/source-links.spec.ts) |
 | A saved language takes priority. An unsupported browser language gives English. | [`saved locale wins over browser locale; unsupported browser falls back to English`](../../web/tests/workspace.spec.ts) |
 | The program, suggestions and exclusions have separate pages in each language. | [`desktop gives the program, suggestions and exclusions separate pages with one scroll`](../../web/tests/layout.spec.ts) |
-| Each phone destination has a label. More identifies the current page after a return from practice. | [`labelled destinations and current child ${locale} ${width}`](../../web/tests/icons.spec.ts) |
+| Each phone destination has a label. More identifies the current page after a return from Ability. | [`labelled destinations and current child ${locale} ${width}`](../../web/tests/icons.spec.ts) |
 | Each selection adds one entry. Replace changes only the second of two identical entries. | [`add once and replace only the selected entry ${locale} ${width}`](../../web/tests/icons.spec.ts) |
 | Keyboard navigation opens the selected phone area without hiding active controls. | [`phone navigation exposes full panels with keyboard focus and bottom clearance`](../../web/tests/layout.spec.ts) |
 | Switching areas preserves the element query and the active search. | [`phone panel changes preserve an in-flight real search and editor query`](../../web/tests/panels.spec.ts) |

@@ -1,10 +1,11 @@
+import {openPlanner} from './picker';
 import {navigate} from './picker';
 import { openAbility } from './picker';
 import {openPicker} from './picker';
 import {test,expect} from '@playwright/test';
 
 test('desktop gives the program, suggestions and exclusions separate pages with one scroll',async({page})=>{
- await page.setViewportSize({width:1280,height:800});await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await page.setViewportSize({width:1280,height:800});await openPlanner(page);await page.getByLabel('Language').selectOption('en');
  for(const code of ['1Lz','SSp1','ChSq1']){await openPicker(page);await page.getByTestId('element-query').fill(code);await page.getByTestId(`add-${code}`).click();}
  await page.getByText('Check as a complete program',{exact:true}).click();await expect(page.getByTestId('assessment')).toContainText('Construction complies');
  for(const locale of ['en','de','ru']){
@@ -25,7 +26,7 @@ test('desktop gives the program, suggestions and exclusions separate pages with 
 });
 
 test('fader pointer preview stays local and keyboard preserves Off versus Basic',async({page})=>{
- await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');
  await openAbility(page,'SSp');
  const slider=page.getByTestId('fader-SSp');await expect(slider).toBeEnabled();
  let requests=0;page.on('request',request=>{if(request.method()==='POST'&&/repertoire|assessments/.test(request.url()))requests++;});
@@ -40,7 +41,7 @@ test('fader pointer preview stays local and keyboard preserves Off versus Basic'
 });
 
 test('phone navigation exposes full panels with keyboard focus and bottom clearance',async({page})=>{
- await page.setViewportSize({width:390,height:844});await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await page.setViewportSize({width:390,height:844});await openPlanner(page);await page.getByLabel('Language').selectOption('en');
  await expect(page.getByTestId('open-element-picker')).toBeInViewport();await expect(page.getByTestId('start-ability')).toBeInViewport();
  await expect(page.locator('[data-family=spin]')).toHaveCount(20);
  for(const panel of ['program','suggestions','exclusions','ability']){
@@ -52,5 +53,5 @@ test('phone navigation exposes full panels with keyboard focus and bottom cleara
 });
 
 test('Escape closes the picker even while a search query is filled and restores focus',async({page})=>{
- await page.goto('/');await page.getByLabel('Language').selectOption('en');await openPicker(page);await page.getByTestId('element-query').fill('Lutz');await page.keyboard.press('Escape');await expect(page.getByRole('dialog')).toHaveCount(0);await expect(page.getByTestId('open-element-picker')).toBeFocused();
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');await openPicker(page);await page.getByTestId('element-query').fill('Lutz');await page.keyboard.press('Escape');await expect(page.getByRole('dialog')).toHaveCount(0);await expect(page.getByTestId('open-element-picker')).toBeFocused();
 });

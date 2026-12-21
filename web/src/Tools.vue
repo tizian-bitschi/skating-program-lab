@@ -1,0 +1,114 @@
+<script setup lang="ts">
+import {computed,nextTick,onUnmounted,ref,watch} from 'vue';
+import Planner from './App.vue';
+import StepGenerator from './StepGenerator.vue';
+import ActionIcon from './ActionIcon.vue';
+import {appText} from './app-text';
+import {browserLocale,text,type Locale} from './i18n';
+
+type Tool='planner'|'steps';
+function currentTool():Tool|undefined{
+ if(history.state?.planningPanel)return 'planner';
+ if(history.state?.practice)return 'steps';
+}
+function initialLocale():Locale{
+ try{
+  const saved=localStorage.getItem('skating-c2-language');
+  if(saved==='de'||saved==='ru'||saved==='en')return saved;
+ }catch{/* Storage is optional for practice. */}
+ return browserLocale();
+}
+const locale=ref(initialLocale());
+const ui=computed(()=>appText[locale.value]);
+const tool=ref(currentTool());
+const plannerOpened=ref(tool.value==='planner');
+const plannerLocale=ref(locale.value);
+const phone=matchMedia('(max-width:1099px)');
+const compact=ref(phone.matches);
+const resize=()=>compact.value=phone.matches;
+phone.addEventListener('change',resize);
+document.documentElement.lang=locale.value;
+watch(locale,value=>{
+ document.documentElement.lang=value;
+ try{localStorage.setItem('skating-c2-language',value);}catch{/* Keep the session language. */}
+});
+let plannerState=history.state?.planningPanel?history.state:undefined;
+async function display(next?:Tool){
+ const previous=tool.value;
+ if(next===previous)return;
+ if(next==='planner'){
+  plannerOpened.value=true;
+  plannerLocale.value=locale.value;
+ }
+ tool.value=next;
+ await nextTick();
+ window.scrollTo(0,0);
+ document.querySelector<HTMLElement>(next?'.home':'#open-'+previous)?.focus();
+}
+function open(next:Tool){
+ history.pushState(next==='steps'?{practice:true}:plannerState??{planningPanel:'program'},'');
+ void display(next);
+}
+function home(){
+ if(tool.value==='planner')plannerState=history.state;
+ history.pushState({},'');
+ void display();
+}
+function back(){
+ void display(currentTool());
+}
+window.addEventListener('popstate',back);
+onUnmounted(()=>{
+ phone.removeEventListener('change',resize);
+ window.removeEventListener('popstate',back);
+});
+</script>
+
+<template>
+ <Planner v-if="plannerOpened" v-show="tool==='planner'" :visible="tool==='planner'"
+  v-model="plannerLocale" @update:model-value="locale=$event" @home="home"/>
+ <div v-if="tool!=='planner'" :class="tool?'app-frame practice-frame':'start'" :data-panel="tool">
+  <header class="tool-bar">
+   <button v-if="tool" class="home" data-testid="practice-home" @click="home"><span aria-hidden="true">←</span> {{ui.home}}</button>
+   <strong v-else>Skating Program Lab</strong>
+   <label><span>{{text(locale,'language')}}</span>
+    <select aria-label="Language" v-model="locale">
+     <option value="de">Deutsch</option><option value="en">English</option><option value="ru">Русский</option>
+    </select>
+   </label>
+  </header>
+  <main v-if="tool"><div class="workspace">
+   <section id="area-steps" class="planning-panel" :aria-label="ui.steps">
+    <StepGenerator :compact="compact" :locale="locale"/>
+   </section>
+  </div></main>
+  <main v-else>
+   <h1>{{ui.tools}}</h1>
+   <button v-for="id in (['planner','steps'] as const)" :key="id" :id="'open-'+id" @click="open(id)">
+    <ActionIcon :name="id==='planner'?'program':'steps'"/>
+    <span><strong>{{ui[id]}}</strong>{{id==='planner'?ui.plan:ui.practise}}</span>
+    <span aria-hidden="true">→</span>
+   </button>
+  </main>
+ </div>
+</template>
+
+<style>
+.start,.app-frame.practice-frame{background:white;color:#122c3e;min-height:100dvh;font:16px/1.4 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.app-frame.practice-frame{grid-template-columns:1fr}
+.tool-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px clamp(12px,3vw,40px);background:#122c3e;color:white}
+.tool-bar label{display:flex;gap:10px;align-items:center}
+.tool-bar select,.navbar .home,.tool-bar .home{min-height:44px;background:#122c3e;color:white;border:1px solid #759197;padding:4px 8px;white-space:nowrap}
+.navbar .home{margin-right:auto;min-width:44px}
+.start main{max-width:880px;padding:clamp(24px,6vw,72px) 16px}
+.start h1{font-size:1.55rem;margin:0 0 16px}
+.start main button{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px;width:100%;text-align:left;background:white;border:0;border-top:1px solid #c0d4d1;border-radius:0;color:#122c3e;white-space:normal;font:inherit;padding:22px 4px;box-shadow:none}
+.start main button:last-child{border-bottom:1px solid #c0d4d1}
+.start main button:hover,.start main button:focus-visible{background:#e2f5ef}
+.start main strong{display:block;color:#006956;font-size:1.15rem;margin-bottom:4px}
+.start main svg{width:44px;height:44px;padding:10px;border-radius:50%;background:#e2f5ef;color:#006956}
+.start main [aria-hidden=true]:last-child{font-size:24px;color:#006956}
+@media(max-width:600px){
+ .tool-bar label span,.navbar .home span:last-child{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+}
+</style>

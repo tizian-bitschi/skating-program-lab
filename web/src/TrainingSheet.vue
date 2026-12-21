@@ -5,7 +5,6 @@ import type {ProgramEntry} from './api';
 import {partLabel,type Locale} from './i18n';
 import {appText} from './app-text';
 
-defineEmits<{practice:[]}>();
 const props=defineProps<{
  name:string; category:string; locale:Locale; entries:ProgramEntry[];
  assessment?:{
@@ -55,7 +54,6 @@ function print(){
   <div class="sheet-actions">
    <button @click="print"><ActionIcon name="printer"/>{{ui.print}}</button>
    <button data-testid="download-plan" @click="download"><ActionIcon name="download"/>{{ui.download}}</button>
-   <button id="practise-steps" @click="$emit('practice')">{{ui.practice}}</button>
    <span role="status">{{receipt}}</span>
   </div>
  </article>

@@ -1,3 +1,4 @@
+import {openPlanner} from './picker';
 import {test,expect} from '@playwright/test';
 import {navigate,openPicker,setEnabled,setMaximum} from './picker';
 import {searchScreens,checkSearchBounds} from './search-fixture';
@@ -5,7 +6,7 @@ import {checkTarget,checkText} from './control-bounds';
 
 test.use({hasTouch:true});
 test('each search setting opens its control and Back restores the caller',async({page})=>{
- await page.goto('/');
+ await openPlanner(page);
  await navigate(page,'suggestions');
  const area=page.locator('#area-suggestions');
  for(const [locale,category,ability,rotation,exclusions,required] of [
@@ -35,7 +36,7 @@ test('each search setting opens its control and Back restores the caller',async(
 // Adult announcement pp. 8–11 and Sports Rules 612 pp. 70–72, see docs/rules.
 test('six category summaries give the season and the jump, spin and sequence requirements',async({page},info)=>{
  await page.setViewportSize({width:1280,height:1024});
- await page.goto('/');
+ await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
  await navigate(page,'sources');
  const rules=page.locator('#area-sources');
@@ -60,7 +61,7 @@ test('named limits and exact exclusions preserve required connections and undo',
  await page.setViewportSize({width:390,height:844});
  const starts:string[]=[];
  page.on('request',r=>{if(r.method()==='POST'&&r.url().endsWith('/searches'))starts.push(r.url())});
- await page.goto('/');
+ await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
  await page.getByLabel('Category').selectOption({label:'Adult Gold'});
  await setMaximum(page,'T',1);

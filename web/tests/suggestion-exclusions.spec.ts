@@ -1,3 +1,4 @@
+import {openPlanner} from './picker';
 import {navigate} from './picker';
 import { editProgram,entryAction } from './picker';
 import {test,expect} from './search-fixture';
@@ -5,7 +6,7 @@ import type {Page} from '@playwright/test';
 import {configureSilver,openPicker} from './picker';
 
 async function workspace(page:Page){return page.evaluate(()=>JSON.parse(localStorage.getItem('skating-c2-workspace')!));}
-async function start(page:Page){await page.goto('/');await page.getByLabel('Language').selectOption('en');await configureSilver(page);}
+async function start(page:Page){await openPlanner(page);await page.getByLabel('Language').selectOption('en');await configureSilver(page);}
 const cards=(page:Page)=>page.locator('.planning-search>.result-browser');
 async function connection(page:Page,code:string){
  const list=cards(page);

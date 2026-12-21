@@ -1,9 +1,10 @@
+import {openPlanner} from './picker';
 import { entryAction, navigate } from './picker';
 import {test,expect} from '@playwright/test';
 import {editProgram,openPicker,configureSilver} from './picker';
 
 test('phone panel changes preserve an in-flight real search and editor query',async({page})=>{
- await page.setViewportSize({width:390,height:844});await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await page.setViewportSize({width:390,height:844});await openPlanner(page);await page.getByLabel('Language').selectOption('en');
  let release=()=>{},seen=()=>{},creates=0,deletes=0;
  const held=new Promise<void>(resolve=>release=resolve),captured=new Promise<void>(resolve=>seen=resolve);
  await page.route('**/api/v1/searches',async route=>{creates++;const response=await route.fetch();seen();await held;await route.fulfill({response});});
@@ -21,7 +22,7 @@ for(const width of [1280,390,320]){
  test(`both planning paths preserve required occurrences and search ownership at ${width}px`,async({page},info)=>{
   test.setTimeout(90000);
   await page.setViewportSize({width,height:width===1280?800:844});
-  await page.goto('/');await page.getByLabel('Language').selectOption('en');
+  await openPlanner(page);await page.getByLabel('Language').selectOption('en');
   await configureSilver(page);
   let creates=0,deletes=0;const bodies:Record<string,unknown>[]=[];
   page.on('request',request=>{const path=new URL(request.url()).pathname;if(path==='/api/v1/searches'&&request.method()==='POST'){creates++;bodies.push(request.postDataJSON());}if(path.startsWith('/api/v1/searches/')&&request.method()==='DELETE')deletes++;});

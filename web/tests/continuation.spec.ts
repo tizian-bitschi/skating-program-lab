@@ -1,3 +1,4 @@
+import {openPlanner} from './picker';
 import {navigate} from './picker';
 import { entryAction,openAbility } from './picker';
 import {test,expect} from './search-fixture';
@@ -27,7 +28,7 @@ async function verifySaved(page:Page){
  const restored=await page.context().newPage();let searches=0;
  restored.on('request',request=>{if(new URL(request.url()).pathname.startsWith('/api/v1/searches'))searches++;});
  try{
-  await restored.goto(page.url());await expect(restored.getByTestId('workspace-storage')).toContainText('saved');
+  await openPlanner(restored,page.url());await expect(restored.getByTestId('workspace-storage')).toContainText('saved');
   expect(await program(restored)).toEqual(expected);
   expect(await restored.evaluate(()=>JSON.parse(localStorage.getItem('skating-c2-workspace')!))).toEqual(saved);
   const complete=restored.getByLabel('Check as a complete program',{exact:true});
@@ -43,7 +44,7 @@ async function verifySaved(page:Page){
 
 for(const width of [1280,390,320])for(const path of ['discovery','required'] as const)test(`${path} continuation journey at ${width}px`,async({page})=>{
  test.setTimeout(180000);await page.setViewportSize({width,height:width===1280?800:844});
- await page.goto('/');await page.getByLabel('Language').selectOption('en');await configureSilver(page);
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');await configureSilver(page);
  await expect(page.getByTestId('fader-ChSq')).not.toHaveValue('0');
  await openAbility(page,'Lz');
  await page.getByTestId('fader-Lz').focus();await page.screenshot({path:test.info().outputPath(`${path}-ability-${width}.png`)});
@@ -112,7 +113,7 @@ for(const width of [1280,390,320])for(const path of ['discovery','required'] as 
 test('restored workspace offers a fresh search without starting calculation',async({page})=>{
  let searches=0;
  page.on('request',request=>{if(new URL(request.url()).pathname.startsWith('/api/v1/searches'))searches++;});
- await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');
  await expect(page.getByTestId('workspace-storage')).toContainText('saved');
  await page.reload();await navigate(page,'suggestions');
  await expect(page.getByTestId('workspace-result-boundary')).toContainText('After reload, calculate suggestions explicitly');

@@ -1,3 +1,4 @@
+import {openPlanner} from './picker';
 import {navigate} from './picker';
 import {test,expect} from '@playwright/test';
 
@@ -15,7 +16,7 @@ test('whole-element multiplicity, compound order and uncapped selection',async({
   return {id:`fixture-${i}`,entries,assessment:{totalHundredths:310,elements:entries.map((_,j)=>({creditedHundredths:credits[j],parts:[]}))}};
  })}}));
  await page.route('**/api/v1/searches/presentation',r=>r.fulfill({json:{}}));
- await page.goto('/');await page.getByLabel('Language').selectOption('en');await navigate(page,'suggestions');await page.getByTestId('calculate').click();
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');await navigate(page,'suggestions');await page.getByTestId('calculate').click();
  const cards=page.locator('.planning-search>.result-browser');
  await expect(cards.getByRole('checkbox')).toHaveCount(20);
  for(const checkbox of await cards.getByRole('checkbox').all())await checkbox.check();

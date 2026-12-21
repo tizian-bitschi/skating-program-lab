@@ -1,3 +1,4 @@
+import {openPlanner} from './picker';
 import {navigate} from './picker';
 import { openAbility, entryAction, editProgram } from './picker';
 import type { Page } from '@playwright/test';
@@ -14,7 +15,7 @@ async function add(page: Page, code: string) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/');
+  await openPlanner(page);
   await page.getByLabel('Language').selectOption('en');
   await page.getByLabel('Category').selectOption({ label: 'Adult Bronze' });
   for (const kind of ['T', 'S', 'Lz', 'W']) await setEnabled(page, kind, false);

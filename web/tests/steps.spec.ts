@@ -1,22 +1,20 @@
 import {test,expect} from '@playwright/test';
-import {navigate} from './picker';
 import {readFile} from 'node:fs/promises';
 
 test('phone practice shows the entire pass from the bottom and keeps both actions in reach',async({page})=>{
  await page.setViewportSize({width:390,height:844});
  await page.goto('/');
  await page.getByLabel('Language').selectOption('de');
- await navigate(page,'steps');
+ await page.locator('#open-steps').click();
  const panel=page.locator('#area-steps');
  await expect(page.getByLabel('Kategorie')).toHaveCount(0);
  const checkFit=async()=>{
   await expect.poll(()=>page.evaluate(()=>{
-   const nav=document.querySelector('.panel-navigation')!.getBoundingClientRect();
    const controls=Array.from(document.querySelectorAll('#area-steps :is(select,button,article,.step-name)'));
    return document.documentElement.scrollHeight<=innerHeight&&document.documentElement.scrollWidth<=innerWidth&&
     controls.every(el=>{
      const r=el.getBoundingClientRect();
-     return !r.width||(r.top>=0&&r.bottom<=nav.top&&r.left>=0&&r.right<=innerWidth);
+     return !r.width||(r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth);
     });
   })).toBe(true);
  };
@@ -59,7 +57,8 @@ test('phone practice shows the entire pass from the bottom and keeps both action
   await expect(steps.first()).toBeInViewport({ratio:1});
   await expect(steps.last()).toBeInViewport({ratio:1});
  }
- await navigate(page,'program');
+ await page.getByTestId('practice-home').click();
+ await page.locator('#open-planner').click();
  await expect(page.getByLabel('Kategorie')).toBeVisible();
 });
 
@@ -67,7 +66,7 @@ test('tracing labels use the entry edge of the selected pass and export as SVG',
  await page.setViewportSize({width:320,height:780});
  await page.goto('/');
  await page.getByLabel('Language').selectOption('en');
- await navigate(page,'steps');
+ await page.locator('#open-steps').click();
  const panel=page.locator('#area-steps');
  await panel.getByLabel('Length').selectOption('16');
  const codes:Record<string,string>={ThreeTurn:'3',Bracket:'Br',Rocker:'Rk',Counter:'Ctr',Loop:'Loop',Twizzle:'Tw',Mohawk:'Mo',Choctaw:'Cho'};
@@ -99,7 +98,7 @@ test('tracing labels use the entry edge of the selected pass and export as SVG',
 test('opposite starting feet mirror the lobes and keep both crossings on the axis',async({page})=>{
  await page.goto('/');
  await page.getByLabel('Language').selectOption('en');
- await navigate(page,'steps');
+ await page.locator('#open-steps').click();
  const panel=page.locator('#area-steps');
  await panel.getByLabel('Repeat on').selectOption('same');
  for(const name of ['Three Turn','Bracket','Counter','Twizzle','Mohawk','Choctaw']){
@@ -123,7 +122,7 @@ test('opposite starting feet mirror the lobes and keep both crossings on the axi
 test('rockers point into the entry lobe, counters point out and choctaws cross',async({page})=>{
  await page.goto('/');
  await page.getByLabel('Language').selectOption('en');
- await navigate(page,'steps');
+ await page.locator('#open-steps').click();
  const panel=page.locator('#area-steps');
  await panel.getByLabel('Repeat on').selectOption('same');
  await panel.getByLabel('Length').selectOption('2');
@@ -168,7 +167,7 @@ test('rockers point into the entry lobe, counters point out and choctaws cross',
 test('the tracing follows circular lobes and crosses the axis at right angles',async({page})=>{
  await page.goto('/');
  await page.getByLabel('Language').selectOption('en');
- await navigate(page,'steps');
+ await page.locator('#open-steps').click();
  const panel=page.locator('#area-steps');
  await panel.getByLabel('Length').selectOption('8');
  for(const name of ['Three Turn','Bracket','Loop','Mohawk','Rocker','Counter','Choctaw'])await panel.getByLabel(name,{exact:true}).selectOption('required');
@@ -213,7 +212,7 @@ test('the tracing follows circular lobes and crosses the axis at right angles',a
 test('a long free lobe keeps all turns on the same side and returns horizontally',async({page})=>{
  await page.goto('/');
  await page.getByLabel('Language').selectOption('en');
- await navigate(page,'steps');
+ await page.locator('#open-steps').click();
  const panel=page.locator('#area-steps');
  await panel.getByLabel('Pattern type').selectOption('free');
  await panel.getByLabel('Length').selectOption('16');
@@ -238,7 +237,7 @@ test('two axis steps draw two complete unnumbered glides',async({page})=>{
  await page.setViewportSize({width:320,height:780});
  await page.goto('/');
  await page.getByLabel('Language').selectOption('en');
- await navigate(page,'steps');
+ await page.locator('#open-steps').click();
  const panel=page.locator('#area-steps');
  await panel.getByLabel('Length').selectOption('2');
  await panel.getByLabel('Repeat on').selectOption('same');
@@ -270,7 +269,7 @@ test('S pattern alternates lobes and axis crossings on a phone',async({page})=>{
  await page.setViewportSize({width:320,height:780});
  await page.goto('/');
  await page.getByLabel('Language').selectOption('en');
- await navigate(page,'steps');
+ await page.locator('#open-steps').click();
  const panel=page.locator('#area-steps');
  await expect(panel.getByLabel('Pattern type')).toHaveValue('serpentine');
  await expect(panel.getByLabel('Length').locator('option')).toHaveText(Array.from({length:15},(_,i)=>String(i+2)));
@@ -295,7 +294,7 @@ test('swipe a repeatable step pattern and correct impossible settings',async({pa
  await page.setViewportSize({width:360,height:800});
  await page.goto('/');
  await page.getByLabel('Language').selectOption('en');
- await navigate(page,'steps');
+ await page.locator('#open-steps').click();
  const panel=page.locator('#area-steps');
  await panel.getByLabel('Pattern type').selectOption('free');
  await panel.getByLabel('Length').selectOption('1');

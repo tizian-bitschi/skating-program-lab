@@ -1,8 +1,9 @@
+import {openPlanner} from './picker';
 import { openAbility, openPicker } from './picker';
 import {test,expect} from '@playwright/test';
 
 test('expandable rotation preference is localized, persisted and reaches assessment',async({page})=>{
- await page.setViewportSize({width:390,height:844});await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await page.setViewportSize({width:390,height:844});await openPlanner(page);await page.getByLabel('Language').selectOption('en');
  await openAbility(page);await expect(page.getByRole('switch')).toBeHidden();await page.getByText('More options',{exact:true}).click();
  const assessment=page.waitForResponse(response=>response.url().endsWith('/program-assessments')&&response.request().postDataJSON().allowMixedDirections===true);
  await page.getByRole('switch',{name:'Allow mixed rotation directions within a connection'}).check();expect((await assessment).ok()).toBe(true);
@@ -11,7 +12,7 @@ test('expandable rotation preference is localized, persisted and reaches assessm
 });
 
 test('one category-bounded slider provides Off, Basic and only eligible maxima',async({page})=>{
- await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');
  await openAbility(page,'SSp');
  const sit=page.getByTestId('fader-SSp');await expect(sit).toBeEnabled();
  await expect(sit).toHaveAttribute('max','2'); // Bronze: Off, Basic, 1.
@@ -31,7 +32,7 @@ test('one category-bounded slider provides Off, Basic and only eligible maxima',
 });
 
 test('category changes clamp the displayed ceiling without erasing saved personal maxima',async({page})=>{
- await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');
  await page.getByLabel('Category').selectOption({label:'Adult Silver'});
  await openAbility(page,'CLSp');
  const spin=page.getByTestId('fader-CLSp');await expect(spin).toHaveAttribute('max','3');await spin.press('Home');await spin.press('End');
@@ -45,7 +46,7 @@ test('category changes clamp the displayed ceiling without erasing saved persona
 });
 
 test('group controls preserve maxima, undo restores individual settings and an entered plan blocks bulk changes',async({page})=>{
- await page.goto('/');
+ await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
  await page.getByLabel('Category').selectOption({label:'Adult Silver'});
  await openAbility(page,'SSp');
