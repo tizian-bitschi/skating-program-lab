@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcher Toeloop zählt? · Prototyp #211</title>
+<style>
+*{box-sizing:border-box}
+body{max-width:740px;margin:0 auto;padding:clamp(12px,4vw,36px);font:16px/1.45 "Segoe UI",sans-serif;color:#122c3e}
+h1,h2,p{margin:0 0 .6rem}h1{font-size:clamp(24px,5vw,36px)}h2{font-size:18px;margin-top:1.2rem}
+small{color:#006956;font-weight:650}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:.6rem .25rem;border-bottom:1px solid #ccdcd9;text-align:right}
+td:nth-child(2),th:nth-child(2){text-align:left}td:nth-child(2){font-weight:600}
+tfoot,#note{background:#e2f5ef;font-weight:600}#note{padding:10px}
+mark{background:#122c3e;color:white;padding:2px;text-decoration:line-through}
+button{color:#006956;background:white;border:1px solid #006956;border-radius:6px;min-height:44px;font:inherit;font-weight:600;padding:6px 12px}
+button:enabled{cursor:pointer}button:disabled{opacity:.52}button:focus-visible{outline:3px solid #122c3e;outline-offset:2px}
+button[aria-pressed=true],#steps button:enabled{background:#006956;color:white}
+nav,section{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+footer{margin-top:24px;padding-top:12px;border-top:1px solid #ccdcd9;font-size:14px}
+@media(max-width:410px){td,th{font-size:14px;padding:.5rem 2px}}
+</style>
+<main>
+<small>PROTOTYP #211 · ADULT BRONZE · 2026/27</small>
+<h1>Welcher Toeloop zählt?</h1>
+<p>Wir zählen die Sprünge in Laufreihenfolge, auch innerhalb einer Kombination. Was passiert mit dem dritten Toeloop und dem Basiswert, wenn du die Kombination ans Ende schiebst?</p>
+<div aria-live="polite">
+<table>
+<thead><tr><th>Nr.</th><th>Element</th><th>Tabelle</th><th>Gewertet</th></tr></thead>
+<tbody id="rows"></tbody><tfoot id="total"></tfoot>
+</table>
+<p id="note"></p>
+</div>
+<h2>Selbst ausprobieren</h2>
+<section id="free"></section>
+<h2>Beispiele</h2>
+<nav id="tabs" aria-label="Beispiel wählen"></nav>
+<p id="hint"></p>
+<section id="steps"></section>
+<footer>Nur für diese Sprungfolgen. Ein 1T ist ein einfacher Toeloop, 1Lz ein einfacher Lutz und 1Lo ein einfacher Rittberger. Die Demo speichert nichts.
+<p>Adult Technical Announcement vom 16. Juli 2026, S. 4 und 11 · ISU Sports Rules vom 12. Juni 2026, Regel 612, S. 71 · ISU Communication 2786 vom 2. Juni 2026, S. 2</p></footer>
+</main>
+<script>
+const values={'1T':40,'1Lz':60,'1Lo':50};
+function change(program,action){
+ const pair=program.find(row=>row.length>1) || ['1Lz','1T'];
+ switch(action){
+  case 'two':return [['1T'],['1T']];
+  case 'three':return [['1T'],['1T'],['1T']];
+  case 'middle':return [['1T'],pair,['1T']];
+  case 'last':return [['1T'],['1T'],pair];
+  case 'loop':
+  case 'toe':{
+   const next=['1Lz',action==='loop'?'1Lo':'1T'];
+   return program.includes(pair)?program.map(row=>row===pair?next:row):[['1T'],['1T'],next];
+  }
+ }
+}
+function assess(program){
+ const counts={};
+ return program.map(row=>{
+  const parts=row.map(code=>{
+   counts[code]=(counts[code]||0)+1;
+   return {code,extra:counts[code]>2};
+  });
+  const table=parts.reduce((sum,p)=>sum+values[p.code],0);
+  const credit=parts.reduce((sum,p)=>sum+(p.extra?0:values[p.code]),0);
+  return {parts,table,credit};
+ });
+}
+</script>
+<script>
+const el=id=>document.getElementById(id);
+const bv=n=>(n/100).toFixed(2).replace('.',',');
+const labels={two:'Zwei Solo-1T',three:'Drei Solo-1T',middle:'Kombi auf Platz 2',last:'Kombi auf Platz 3',loop:'Kombi mit 1Lo',toe:'Kombi mit 1T'};
+const examples=[
+ ['Reihenfolge','middle','Vergleiche den letzten Solosprung mit dem zweiten Sprung in der Kombination. Bleibt die Summe gleich?',['last','middle']],
+ ['Grenze','two','Zwei Toeloops sind erlaubt. Prüfe, wie viel der dritte zur Summe beiträgt.',['three','two']],
+ ['Korrektur','middle','Verschiebe die Kombination und ersetze ihren Toeloop durch einen Rittberger. Danach kannst du den Toeloop wieder einsetzen.',['last','loop','toe']]
+];
+let program=[],example,step;
+function render(){
+ const rows=assess(program);
+ el('rows').innerHTML=rows.map(({parts,table,credit},i)=>
+  '<tr><td>'+(i+1)+'</td><td>'+parts.map(p=>p.extra?'<mark>'+p.code+'</mark>':p.code).join('+')+'</td><td>'+bv(table)+'</td><td>'+bv(credit)+'</td></tr>').join('');
+ const sum=key=>bv(rows.reduce((n,r)=>n+r[key],0));
+ el('total').innerHTML='<tr><th colspan="2">Basiswert</th><th>'+sum('table')+'</th><th>'+sum('credit')+'</th></tr>';
+ const index=rows.findIndex(r=>r.table!==r.credit);
+ el('note').textContent=index<0?'Zwei Toeloops. Alle Sprünge zählen.':
+  'Zeile '+(index+1)+' · Der dritte 1T erhält 0,00 Punkte.'+(program[index].length>1?' Der 1Lz behält 0,60 Punkte.':'');
+}
+function button(parent,label,click){
+ const b=document.createElement('button');
+ b.textContent=label;b.onclick=click;el(parent).append(b);return b;
+}
+function start(i){
+ example=i;step=0;
+ const [,initial,hint,actions]=examples[i];
+ program=change([],initial);
+ el('hint').textContent=hint;
+ [...el('tabs').children].forEach((tab,n)=>tab.setAttribute('aria-pressed',String(n===i)));
+ el('steps').replaceChildren();
+ actions.forEach((action,n)=>{
+  const b=button('steps',(n+1)+'. '+labels[action],()=>{
+   program=change(program,action);render();b.disabled=true;
+   const next=el('steps').children[++step];
+   next.disabled=false;next.focus();
+  });
+  b.disabled=n!==0;
+ });
+ button('steps','Von vorn',()=>{start(i);el('steps').firstChild.focus()});
+ render();
+}
+for(const [action,label] of Object.entries(labels)){
+ button('free',label,()=>{
+  program=change(program,action);render();
+  [...el('tabs').children].forEach(b=>b.setAttribute('aria-pressed','false'));
+  el('steps').replaceChildren();
+  el('hint').textContent='Wähle ein Beispiel für eine feste Startreihenfolge.';
+ });
+}
+examples.forEach(([title],i)=>button('tabs',title,()=>start(i)));
+start(0);
+</script>
+</html>
