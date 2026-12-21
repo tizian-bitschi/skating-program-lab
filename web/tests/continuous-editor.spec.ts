@@ -31,6 +31,21 @@ test('continuous editor keeps the title and returns focus after Back and Rename'
  await checkText(title);
  await renameProgram(page,'Winter'.repeat(16));
  await checkText(title);
+ await page.setViewportSize({width:390,height:844});
+ await checkText(title);
+ const heading=(await title.boundingBox())!;
+ for(const control of [page.getByTestId('undo'),page.getByTestId('redo'),menu]){
+  const box=(await control.boundingBox())!;
+  expect(heading.x+heading.width).toBeLessThanOrEqual(box.x);
+  expect(Math.abs(box.y+box.height/2-heading.y-heading.height/2)).toBeLessThan(2);
+ }
+ await renameProgram(page,'Winter at the Lake · Free Skating');
+ await title.click();
+ await checkText(title);
+ expect((await title.boundingBox())!.height).toBeGreaterThan(44);
+ await page.mouse.move(1,1);
+ await page.screenshot({path:info.outputPath('long-title.png')});
+ await page.setViewportSize({width:320,height:568});
  await addElements(page,Array(8).fill('1T'));
  await page.getByTestId('program-entry').last().scrollIntoViewIfNeeded();
  await expect(page.getByTestId('undo')).toBeInViewport({ratio:1});
@@ -217,15 +232,18 @@ test('Winter shows one title, credited points and ordered actions clear of confi
  await menu.click();
  await page.getByTestId('save-version').click();
  const message=page.getByText('Version saved.',{exact:true});
- await expect(message).toBeInViewport({ratio:1});
- await page.screenshot({path:info.outputPath('save-320.png')});
- expect(await message.evaluate(el=>{
-  const m=el.getBoundingClientRect();
-  return [...document.querySelectorAll('button,input,select,summary')].filter(control=>{
-   const b=control.getBoundingClientRect();
-   return b.width && b.height && m.left<b.right && m.right>b.left && m.top<b.bottom && m.bottom>b.top;
-  }).map(c=>c.textContent);
- })).toEqual([]);
+ for(const [width,height] of [[320,568],[390,844]]){
+  await page.setViewportSize({width,height});
+  await expect(message).toBeInViewport({ratio:1});
+  await page.screenshot({path:info.outputPath(`save-${width}.png`)});
+  expect(await message.evaluate(el=>{
+   const m=el.getBoundingClientRect();
+   return [...document.querySelectorAll('button,input,select,summary')].filter(control=>{
+    const b=control.getBoundingClientRect();
+    return b.width && b.height && m.left<b.right && m.right>b.left && m.top<b.bottom && m.bottom>b.top;
+   }).map(c=>c.textContent);
+  })).toEqual([]);
+ }
  await expect(message).toBeHidden();
  // Return to the saved plan with both history actions available.
  await addElements(page,['1T']);
@@ -236,7 +254,8 @@ test('Winter shows one title, credited points and ordered actions clear of confi
  await page.getByLabel('Language').selectOption('de');
  await page.mouse.move(1,1);
  await expect(total).toHaveText('5,70');
- await page.screenshot({path:info.outputPath('winter.png')});
+ await expect(page.getByTestId('category')).toContainText('Adult Bronze');
+ await page.screenshot({path:info.outputPath('winter.png'),animations:'disabled'});
  const summary=page.getByTestId('assessment').getByRole('status');
  await expect(summary).toHaveCSS('background-color','rgb(226, 245, 239)');
  await expect(summary).toContainText('Regelkonform');

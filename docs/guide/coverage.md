@@ -117,6 +117,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Cancelled switch](images/switch-cancelled.png) | Check the message after a change to the draft. |
 | [History controls](images/editor-history.png) | Check the last row of a long program. Undo and Redo stay in view. The pointer shows the Undo label. |
 | [Menu label](images/menu-label.png) | Use Tab or move the pointer over the three dots. |
+| [Long program title](images/long-title.png) | At 390 px, the title uses two lines beside the history controls. |
 | [Save confirmation](images/save-320.png) | Check the message below Winter on a 320 px screen. |
 | [Program menu](images/program-menu.png) | Select an action for the open draft. |
 | [Planner at 320 px](images/planner-320.png) | Both entry actions are above the navigation buttons. |
