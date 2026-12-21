@@ -16,7 +16,7 @@ name, credited value, required/added provenance and direct exclusion action.
 There is no client-side jump grammar or scoring calculation.
 
 The shared result-element renderer emits the same whole-connection exclusion as
-cards. The workspace removes every matching program occurrence, offers undo and
+cards. The workspace keeps every matching program occurrence, offers undo and
 invalidates the old search. Comparison values and entries remain visibly outdated,
 adoption is disabled, and additional exclusions remain available. Only explicit
 Update suggestions starts a replacement optimization.
@@ -27,7 +27,7 @@ Update suggestions starts a replacement optimization.
 across pages, differences and expanded identical content, pair and sequence
 exclusion, undo, stale adoption, explicit update, panel switches and phone return.
 The existing duplicate-occurrence exclusion test now invokes the action from
-comparison and verifies exact restoration while preserving later program edits.
+comparison and checks both entries before undo and after later edits.
 The large-result regression retains live-append focus and selection checks.
 
 `comparison-identity.spec.ts` is explicitly synthetic presentation evidence. It

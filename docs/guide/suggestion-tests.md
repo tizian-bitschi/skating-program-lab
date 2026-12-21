@@ -75,7 +75,7 @@ Browser tests use the local service unless the row describes a simulated respons
 | Expected result | Test |
 | --- | --- |
 | Exclude a sequence and a pair from earlier results. You cannot adopt outdated programs. After an explicit update, neither connection appears on any page. The solo and longer combination remain available. | [`collect pair and sequence exclusions from old cards and explicitly refresh the real Silver search`](../../web/tests/suggestion-exclusions.spec.ts) |
-| An exclusion from comparison removes duplicate occurrences. Undo restores them without losing later edits. | [`excluding a connection removes duplicate required occurrences and undo restores exact program without losing later edits`](../../web/tests/suggestion-exclusions.spec.ts) |
+| An exclusion from comparison keeps both occurrences. Undo keeps later edits. | [`comparison exclusion preserves both occurrences and undo keeps later edits`](../../web/tests/suggestion-exclusions.spec.ts) |
 | An exclusion stops the old calculation. A late reply cannot restore its results as current. | [`direct exclusions reject a delayed real collection response and dispose the obsolete session`](../../web/tests/suggestion-exclusions.spec.ts) |
 | Language and order changes keep the result current. An ability change prevents adoption. | [`explicit proof adopts a freshly assessed program and preserves retained identity`](../../web/tests/search.spec.ts) |
 | Removing an interchangeable entry keeps adoption available. Changing the category disables adoption and marks the maximum as outdated. | [`a compared program preserves element values and requirements through adoption`](../../web/tests/suggestion-behavior.spec.ts) |

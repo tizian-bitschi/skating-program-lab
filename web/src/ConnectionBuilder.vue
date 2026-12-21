@@ -3,11 +3,11 @@ import ActionIcon from './ActionIcon.vue';
 import AddChoice from './AddChoice.vue';
 import {computed,nextTick,ref,watch} from 'vue';
 import {type Context,type Limits,fetchJson} from './api';
-import {connectionText} from './connection-text';
+import {connectionCode,connectionIdentity,isJumpSequence,connectionText} from './connection-text';
 import {type Locale,partLabel,baseValueFormatter} from './i18n';
 const props=defineProps<{context?:Context;limits:Limits;locale:Locale;excludedConnections?:string[];allowMixedDirections?:boolean;replacementLabel?:string;purpose?:'add'|'exclude'}>();
 const emit=defineEmits<{mode:[open:boolean];select:[whole:{key:string;code:string}];change:[keys:string[]]}>();
-const copy={en:{title:'Excluded connections',build:'Combinations & sequences',next:'Next part',add:'Add connection',exclude:'Exclude connection',restore:'Restore connection',edit:'Change from this part',undo:'Undo last part',sequence:'Direct step into Axel assumed',failed:'Connection choices unavailable. Try again.',retry:'Try again',empty:'No connections excluded.'},de:{title:'Ausgeschlossene Sprungkombinationen und Sprungsequenzen',build:'Kombis & Sequenzen',next:'Nächster Teil',add:'Hinzufügen',exclude:'Ausschließen',restore:'Wieder zulassen',edit:'Ab diesem Teil ändern',undo:'Letzten Teil zurücknehmen',sequence:'Direkter Schritt in den Axel angenommen',failed:'Sprungauswahl nicht verfügbar. Erneut versuchen.',retry:'Erneut versuchen',empty:'Keine Sprungkombinationen oder Sprungsequenzen ausgeschlossen.'},ru:{title:'Исключённые каскады и комбинации',build:'Каскад или комбинация',next:'Следующая часть',add:'Добавить',exclude:'Исключить',restore:'Восстановить',edit:'Изменить с этой части',undo:'Отменить последнюю часть',sequence:'Предполагается прямой шаг в аксель',failed:'Варианты прыжков недоступны. Повторите попытку.',retry:'Повторить',empty:'Нет исключённых каскадов и комбинаций.'}};
+const copy={en:{title:'Add exclusion',pairs:'Jump combinations',sequences:'Jump sequences',build:'Combinations & sequences',next:'Next part',add:'Add connection',exclude:'Exclude connection',restore:'Restore connection',edit:'Change from this part',undo:'Undo last part',sequence:'Direct step into Axel assumed',failed:'Connection choices unavailable. Try again.',retry:'Try again',empty:'No connections excluded.'},de:{title:'Ausschluss hinzufügen',pairs:'Sprungkombinationen',sequences:'Sprungsequenzen',build:'Kombis & Sequenzen',next:'Nächster Teil',add:'Hinzufügen',exclude:'Ausschließen',restore:'Wieder zulassen',edit:'Ab diesem Teil ändern',undo:'Letzten Teil zurücknehmen',sequence:'Direkter Schritt in den Axel angenommen',failed:'Sprungauswahl nicht verfügbar. Erneut versuchen.',retry:'Erneut versuchen',empty:'Keine Sprungkombinationen oder Sprungsequenzen ausgeschlossen.'},ru:{title:'Добавить исключение',pairs:'Каскады прыжков',sequences:'Комбинации прыжков',build:'Каскад или комбинация',next:'Следующая часть',add:'Добавить',exclude:'Исключить',restore:'Восстановить',edit:'Изменить с этой части',undo:'Отменить последнюю часть',sequence:'Предполагается прямой шаг в аксель',failed:'Варианты прыжков недоступны. Повторите попытку.',retry:'Повторить',empty:'Нет исключённых каскадов и комбинаций.'}};
 const labels=computed(()=>copy[props.locale]),selected=ref<string[]>([]),failed=ref(false),pending=ref(false),root=ref<HTMLElement>();
 const query=defineModel<string>('query',{default:''});
 const filter=computed(()=>query.value.includes('+')?'':query.value.trim().toLocaleLowerCase());
@@ -21,14 +21,37 @@ const options=ref<Options>(),known=ref<Record<string,Whole>>({});let revision=0;
 function name(parts:Part[]){return parts.map(part=>partLabel(props.locale,part)).join(' + ');}
 const matches=computed(()=>options.value?.next.filter(code=>`${code} ${name(options.value?.nextParts.find(parts=>parts[0]?.code===code)??[])}`.toLocaleLowerCase().includes(filter.value))??[]);
 async function load(){const own=++revision;if(!props.context){options.value=undefined;return;}failed.value=false;pending.value=true;const requestId=crypto.randomUUID();try{const next=await fetchJson<Options>('/api/v1/connections/options',{requestId,revision:own,context:props.context,personalLimits:props.limits,prefix:prefix.value,excludedConnections:props.excludedConnections??[],allowMixedDirections:props.allowMixedDirections??false});if(own===revision&&next.requestId===requestId&&next.revision===own){options.value=next;for(const whole of [...next.completions,...next.excludedConnections])known.value[whole.key]=whole;}}catch{if(own===revision){failed.value=true;options.value=undefined;}}finally{if(own===revision)pending.value=false;}}
-async function restore(key:string){const keys=props.excludedConnections??[],index=keys.indexOf(key);emit('change',keys.filter(k=>k!==key));await nextTick();const buttons=root.value?.querySelectorAll<HTMLButtonElement>('[data-restore]');(buttons?.[Math.min(index,(buttons?.length??0)-1)]??root.value?.querySelector<HTMLElement>('.connection-builder>summary'))?.focus();}
+const groups=computed(()=>[false,true].map(sequence=>({
+ label:sequence?labels.value.sequences:labels.value.pairs,
+ keys:(props.excludedConnections??[]).filter(key=>isJumpSequence(key)===sequence)
+})).filter(group=>group.keys.length));
+function restoreButton(key:string){
+ return Array.from(root.value?.querySelectorAll<HTMLButtonElement>('[data-restore]')??[])
+  .find(button=>button.dataset.restore===key);
+}
+async function restore(key:string){
+ const keys=groups.value.flatMap(group=>group.keys);
+ const index=keys.indexOf(key);
+ emit('change',(props.excludedConnections??[]).filter(k=>k!==key));
+ await nextTick();
+ (restoreButton(keys[index+1]??keys[index-1]??'')??builder.value?.querySelector('summary'))?.focus();
+}
 async function select(whole:Whole){if(props.purpose!=='exclude'){
   query.value='';
   selected.value=[];
   root.value?.querySelector('details')?.removeAttribute('open');
   emit('select',whole);
   return;
- }if(whole.excluded){const original=options.value?.excludedConnections.find(e=>e.code===whole.code&&e.directTransitionsAssumed===whole.directTransitionsAssumed);if(original)void restore(original.key);return;}if(!(props.excludedConnections??[]).includes(whole.key)){selected.value=[];query.value='';emit('change',[...(props.excludedConnections??[]),whole.key]);await nextTick();const buttons=root.value?.querySelectorAll<HTMLButtonElement>('[data-restore]');buttons?.[buttons.length-1]?.focus();}}
+ }
+ const keys=props.excludedConnections??[];
+ const original=keys.find(key=>connectionIdentity(key)===connectionIdentity(whole.key));
+ if(original)return restore(original);
+ closeBuilder();
+ query.value='';
+ emit('change',[...keys,whole.key]);
+ await nextTick();
+ restoreButton(whole.key)?.focus();
+}
 async function setPrefix(next:string[]){selected.value=next;query.value='';await nextTick();const parts=root.value?.querySelectorAll<HTMLButtonElement>('[data-prefix]');(parts?.[parts.length-1]??builder.value?.querySelector('summary'))?.focus();}
 function jumpKind(sequence:boolean){
  return {
@@ -72,14 +95,27 @@ function connectionName(key:string){
  return whole?name(whole.parts):'';
 }
 function openBuilder(){if(builder.value)builder.value.open=true;}
-defineExpose({openBuilder,closeBuilder,connectionName});
+defineExpose({openBuilder,closeBuilder,connectionName,restoreButton});
 watch([prefix,()=>props.context,()=>props.limits,()=>props.excludedConnections,()=>props.allowMixedDirections],load,{deep:true,immediate:true});
 </script>
 <template>
 <div ref="root" :data-testid="purpose==='exclude'?'connection-exclusions':'program-connection-builder'">
-<template v-if="purpose==='exclude'"><h2>{{labels.title}}</h2><ul v-if="excludedConnections?.length" class="excluded-connections"><li v-for="key in excludedConnections" :key="key"><code>{{known[key]?.code??key.split(':').at(-2)}}</code> <span v-if="known[key]">{{name(known[key]!.parts)}}</span> <small v-if="known[key]?.directTransitionsAssumed">{{labels.sequence}}</small> <button data-restore @click="restore(key)">{{labels.restore}} {{known[key]?.code??key.split(':').at(-2)}}</button></li></ul></template>
+<template v-if="purpose==='exclude'">
+ <p class="connection-scope">{{connectionText[locale].scope}}</p>
+ <p v-if="!groups.length">{{labels.empty}}</p>
+ <section v-for="group in groups" :key="group.label">
+  <h2>{{group.label}}</h2>
+  <ul class="excluded-connections" :aria-label="group.label">
+   <li v-for="key in group.keys" :key="key">
+    <strong>{{connectionCode(key)}}</strong>
+    <span>{{connectionName(key)}}</span>
+    <small v-if="isJumpSequence(key)">{{labels.sequence}}</small>
+    <button :data-restore="key" @click="restore(key)">{{labels.restore}} {{connectionCode(key)}}</button>
+   </li>
+  </ul>
+ </section>
+</template>
 <details ref="builder" class="connection-builder" @toggle="emit('mode',!!builder?.open)"><summary>{{purpose==='exclude'?labels.title:labels.build}}</summary>
-<template v-if="purpose==='exclude'"><p class="connection-scope">{{connectionText[locale].scope}}</p><p v-if="!excludedConnections?.length">{{labels.empty}}</p></template>
 <label v-if="purpose==='exclude'">{{locale==='de'?'Name oder Code':locale==='ru'?'Название или код':'Name or code'}}<input type="search" v-model="query"></label>
 <div v-if="prefix.length" class="selected-parts">
  <button v-for="(part,index) in prefix" :key="index" data-prefix :aria-label="`${labels.edit}: ${index+1} (${part})`" @click="setPrefix(prefix.slice(0,index))">{{part}}<ActionIcon name="close"/></button>
