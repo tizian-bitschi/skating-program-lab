@@ -4,11 +4,11 @@ import ActionIcon from './ActionIcon.vue';
 import SourceReference from './SourceReference.vue';
 import {computed,ref,watch,nextTick,onMounted,onUnmounted} from 'vue';
 import ConnectionBuilder from './ConnectionBuilder.vue';
-import {type Context,type Limits,type Repertoire,type Element,type ProgramEntry,assessProgram,isAssessmentInputError,type Part,type Assessment} from './api';
+import {type Source,type Context,type Limits,type Repertoire,type Element,type ProgramEntry,assessProgram,isAssessmentInputError,type Part,type Assessment} from './api';
 import {keepForSuggestions,type Locale,formName,partLabel} from './i18n';
 import {constructionStatus,adultRepetition,conflictText,groupFindings} from './assessment-findings';
 import {guidance,editorText as copy,checkText} from './manual-text';
-const props=defineProps<{savedMessage?:string;context?:Context;limits:Limits;repertoire?:Repertoire;locale:Locale;excludedConnections?:string[];allowMixedDirections?:boolean}>();
+const props=defineProps<{sources?:Source[];savedMessage?:string;context?:Context;limits:Limits;repertoire?:Repertoire;locale:Locale;excludedConnections?:string[];allowMixedDirections?:boolean}>();
 type Entry=ProgramEntry;
 const emit=defineEmits<{change:[entries:Entry[],complete:boolean];assessed:[assessment:Assessment]}>();
 
@@ -297,15 +297,16 @@ const excess=computed(()=>categoryGroups.value.flatMap(group=>group.excess));
 function extra(id:string,index:number){
  return excess.value.some(f=>f.entryId===id && (f.componentIndex??0)===index);
 }
-const creditSource=computed(()=>({
- document:'ISU Sports Rules — Figure Skating',version:'2026-06-12',
- url:'https://isu-d8g8b4b7ece7aphs.a03.azurefd.net/isudamcontainer/CMS/Corporate-Site/Governance/Isu-Regulations/2026-FS---Pair-Sports-Rules-FINAL-20260513-1778685370-9916.pdf',
+const creditSource=computed(()=>{
+ const source=props.sources?.find(s=>s.document==='ISU Sports Rules — Figure Skating' && s.version==='2026-06-12');
+ return source && {...source,
  location:{
   en:'Rule 612, p. 71. Only the extra jump loses its value in skating order.',
   de:'Regel 612, S. 71. In Laufreihenfolge verliert nur der überzählige Sprung seinen Wert.',
   ru:'Правило 612, с. 71. Только лишний прыжок в порядке исполнения теряет стоимость.'
  }[props.locale]
-}));
+ };
+});
 const limit=computed(()=>({
  en:'Maximum 2',de:'Maximal 2',ru:'Максимум 2'
 }[props.locale]));
@@ -354,7 +355,7 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
      <code>{{finding.ruleId}}</code>
      <small v-if="finding.entryId">{{entries.find(e=>e.id===finding.entryId)?.code}}</small>
      <small v-if="finding.source"><SourceReference :source="finding.source" :locale="locale"/></small>
-     <small v-if="adultRepetition(finding.ruleId)"><SourceReference :source="creditSource" :locale="locale"/></small>
+     <small v-if="creditSource && adultRepetition(finding.ruleId)"><SourceReference :source="creditSource" :locale="locale"/></small>
     </details>
    </li></ul>
   </template>

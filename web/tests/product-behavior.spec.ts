@@ -435,6 +435,20 @@ test.describe('phone checks',()=>{
     }
   });
 });
+test('Senior marks the second execution of the third repeated triple',async({page})=>{
+  // Sports Rules 2026 Rule 612 p. 71. A and T already use both repeats.
+  await page.getByLabel('Category').selectOption({label:'Senior Women'});
+  for(const code of ['3A','3A','3T','3T','3S','3S'])await add(page,code);
+  const rows=page.getByTestId('program-entry');
+  await expect(rows.locator('mark')).toHaveCount(1);
+  await expect(rows.last().locator('mark')).toHaveText('3S');
+  const result=page.getByTestId('assessment');
+  await expect(result).toContainText('Extra jump · 6 · 3S');
+  await expect(result).toContainText('Only two different triples, quads or quints can repeat');
+  await expect(result).not.toContainText('occurs 2 times');
+  await page.screenshot({path:'test-results/senior-repetition.png',fullPage:true});
+});
+
 test('Senior keeps exact and same-kind repetitions on the same jump distinct',async({page})=>{
   // Rule 612, pp. 70–71. The third 3T and the fourth toe loop are both row 4.
   await page.getByLabel('Category').selectOption({label:'Senior Women'});

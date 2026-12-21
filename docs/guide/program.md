@@ -188,6 +188,11 @@ Rows 2, 3 and 4 have the same code.
 Rows 1 to 4 have the same jump kind.
 Expand **Rule and source** for each finding to compare the references.
 
+In Senior Women, enter `3A`, `3A`, `3T`, `3T`, `3S`, `3S`.
+The Axel and toe loop use the two permitted repeats.
+The [excess mark on row 6](images/senior-repetition.png) identifies the second Salchow.
+For this invalid Senior program, the dash means that the service cannot give an exact total.
+
 ## Adjust ability
 
 Select the category first. A category change keeps existing rows, personal settings and exclusions.

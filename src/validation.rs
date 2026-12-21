@@ -590,11 +590,30 @@ impl<'a> Validator<'a> {
         }
     }
     fn program_checks(&mut self) {
-        if crate::senior::selected(self.profile, Rule::Repetition)
-            && crate::senior::advanced_repeat_limit_exceeded(&self.occurrences)
-        {
-            self.add(FindingKind::Violation, Rule::Repetition, None, None,
-                "Only two triple/quad/quint types may repeat, including at most one quad or quint type.");
+        if crate::senior::selected(self.profile, Rule::Repetition) {
+            let binding = self.profile.binding(Rule::Repetition);
+            for occurrence in crate::senior::excess_advanced_repeats(&self.occurrences) {
+                let (index, component) = self.occurrence_locations[occurrence];
+                let mut source = binding.source.clone();
+                source
+                    .location
+                    .push_str("; repeated triple, quad and quint types");
+                record_rule(
+                    &mut self.applied_rules,
+                    binding.id,
+                    Some(index),
+                    component,
+                    &source,
+                );
+                self.findings.push(Finding {
+                    kind: FindingKind::Violation,
+                    rule_id: binding.id,
+                    element_index: Some(index),
+                    component_index: component,
+                    explanation: "Only two triple/quad/quint types may repeat, including at most one quad or quint type.",
+                    source,
+                });
+            }
         }
         {
             for kind in [
@@ -613,7 +632,7 @@ impl<'a> Validator<'a> {
                     .iter()
                     .enumerate()
                     .filter(|(_, jump)| jump.0 == kind)
-                    .skip(3)
+                    .skip(crate::senior::DEFINITION.max_kind_occurrences)
                     .map(|(i, _)| self.occurrence_locations[i])
                 {
                     if !self.credit_blocks.excess.contains(&(index, component)) {

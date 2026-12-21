@@ -220,6 +220,41 @@ fn senior_compounds_and_euler_have_independent_boundaries() {
 }
 
 #[test]
+fn senior_excess_starts_at_the_second_execution_of_the_third_repeated_type() {
+    // Rule 612 p. 71. A second quad type also exceeds the separate quad limit.
+    use JumpKind::*;
+    for (elements, expected) in [
+        (
+            vec![
+                solo(Axel, 3),
+                solo(Axel, 3),
+                solo(ToeLoop, 3),
+                solo(ToeLoop, 3),
+                solo(Salchow, 3),
+                solo(Salchow, 3),
+            ],
+            (Some(5), None),
+        ),
+        (
+            vec![
+                solo(ToeLoop, 4),
+                solo(Axel, 4),
+                solo(Axel, 4),
+                compound(&[(Lutz, 3), (ToeLoop, 4)], false),
+            ],
+            (Some(3), Some(1)),
+        ),
+    ] {
+        let targets: Vec<_> = findings(elements)
+            .into_iter()
+            .filter(|f| f.rule_id == "senior-repetition")
+            .map(|f| (f.element_index, f.component_index))
+            .collect();
+        assert_eq!(targets, [expected]);
+    }
+}
+
+#[test]
 fn repetition_counts_kinds_doubles_and_advanced_types_separately() {
     use JumpKind::*;
     assert!(!violates(vec![solo(ToeLoop, 1); 3], "senior-repetition"));
