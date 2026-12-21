@@ -62,21 +62,23 @@ test('Bronze shortlist shows the different whole jumps before adoption',async({p
  await page.setViewportSize({width:390,height:844});
  await navigate(page,'suggestions');
  await page.getByTestId('open-comparison').click();
+ await expect(page.getByTestId('comparison-reference')).toHaveCount(0);
+ await page.goBack();
+ const include=page.getByRole('checkbox',{name:'Compare my program'});
+ await expect(include).not.toBeChecked();
+ await include.check();
+ await expect(page.getByTestId('open-comparison')).toHaveText('Compare (3)');
+ await page.getByTestId('open-comparison').click();
  const reference=page.getByTestId('comparison-reference');
  await expect(reference).toContainText('8.30 BV');
  await expect(reference).toContainText('+2.00');
- await expect(reference).toContainText('CCSp1 · CLSp1 · ChSq1');
- const retained=page.getByTestId('comparison-retained');
+ await reference.locator('summary').click();
+ await expect(reference.locator('code')).toHaveText(['CCSp1','CLSp1','ChSq1']);
  const shared=page.getByTestId('comparison-shared');
- await expect(retained.locator('summary')).toHaveText('Required · All');
- await expect(retained.locator('p')).toBeHidden();
+ await expect(shared.locator('summary')).toHaveText('Common elements · 3');
  await expect(shared.locator('p')).toBeHidden();
- await retained.locator('summary').click();
  await shared.locator('summary').click();
- for(const code of ['CCSp1','CLSp1','ChSq1']){
-  await expect(retained.locator('p')).toContainText(code);
-  await expect(shared.locator('p')).toContainText(code);
- }
+ for(const code of ['CCSp1','CLSp1','ChSq1'])await expect(shared.locator('p')).toContainText(code);
  const strip=page.getByTestId('program-comparison').getByTestId('result-details').locator('summary');
  await expect(strip.locator('strong')).toHaveText(['Program 1','Program 3']);
  for(const summary of await strip.all())await expect(summary).toContainText(/1(F|Lo)/);
@@ -193,10 +195,6 @@ test.describe('Confirmed programs',()=>{
   expect(starts).toBe(1);
   await page.locator('.search-results').getByRole('checkbox').nth(1).check();
   await page.getByTestId('open-comparison').click();
-  const reference=page.getByTestId('comparison-reference');
-  await expect(reference).toBeVisible();
-  await expect(reference).not.toContainText('Change in BV');
-  await expect(reference).not.toContainText('+');
-  await expect(reference).not.toContainText('0.00 BV');
+  await expect(page.getByTestId('comparison-reference')).toHaveCount(0);
  });
 });
