@@ -121,11 +121,11 @@ for(const width of [1280,390,360,320])test(`real comparison differences, exclusi
  }
  await page.getByLabel('Language').selectOption('en');
  for(const code of ['1Lz+1A+1A+SEQ','1Lz+1Lo']){
-  const action=comparison.getByRole('button',{name:`Exclude connection ${code}`,exact:true}).first();await action.focus();await page.keyboard.press('Enter');
+  const action=comparison.getByRole('button',{name:`Exclude ${code.endsWith('SEQ')?'sequence':'combination'} ${code}`,exact:true}).first();await action.focus();await page.keyboard.press('Enter');
   await expect(comparison.getByRole('button',{name:`Excluded ${code}`,exact:true}).first()).toHaveAttribute('aria-disabled','true');
  }
  expect(creates).toBe(1);await expect(comparison.getByTestId('adopt-comparison').first()).toBeDisabled();await expect(page.getByTestId('search-stale')).toBeVisible();
- await page.getByTestId('undo-exclusion').click();await expect(comparison.getByRole('button',{name:'Exclude connection 1Lz+1Lo',exact:true}).first()).toBeEnabled();
+ await page.getByTestId('undo-exclusion').click();await expect(comparison.getByRole('button',{name:'Exclude combination 1Lz+1Lo',exact:true}).first()).toBeEnabled();
  await page.getByTestId('close-comparison').click();await page.getByRole('button',{name:'Update suggestions',exact:true}).click();await expect(page.locator('.planning-search')).toContainText('All highest-value variants found.',{timeout:45000});expect(creates).toBe(2);
 });
 
@@ -194,14 +194,20 @@ for(const width of [360,390])test(`Bronze without Lutz compares eight layouts by
  await expect(page.getByTestId('search-maximum')).toContainText('10,70');
  const cards=page.locator('.planning-search>.result-browser [data-result-id]');
  await expect(cards).toHaveCount(8);
+ const key=(codes:string[])=>[...codes].sort().join(' ');
+ const expected=bronzeLayouts.map(layout=>key([...layout.split(' '),'CCSp1','CLSp1','ChSq1'])).sort();
+ const summariesBeforeExpansion=await cards.locator('summary .codes').allInnerTexts();
+ expect(summariesBeforeExpansion.map(text=>key(text.split(' · '))).sort()).toEqual(expected);
  const orders:string[][]=[];
  for(const card of await cards.all()){
   await card.locator('summary').tap();
+  await expect(card.locator('summary')).toContainText('Alle Elemente anzeigen');
+  await expect(card.locator('.suggestion-elements')).not.toContainText('Ergänzt');
+  await expect(card.getByTestId('exclude-result')).toHaveText(/Sprungkombination .+ ausschließen/);
   orders.push(await card.locator('code').allTextContents());
   await card.locator('summary').tap();
  }
- const key=(codes:string[])=>[...codes].sort().join(' ');
- expect(orders.map(key).sort()).toEqual(bronzeLayouts.map(layout=>key([...layout.split(' '),'CCSp1','CLSp1','ChSq1'])).sort());
+ expect(orders.map(key).sort()).toEqual(expected);
  const choice=(code:string)=>cards.filter({hasText:'1F+1Lo'}).filter({has:page.getByText(code,{exact:true})});
  for(const code of ['1S','1T'])await choice(code).getByRole('checkbox').tap();
  const filter=page.getByTestId('result-filter');
@@ -250,4 +256,55 @@ for(const width of [360,390])test(`Bronze without Lutz compares eight layouts by
  await expect(page.getByTestId('assessment')).toContainText('10,70');
  await page.getByTestId('undo-adoption').tap();
  await expect(page.getByTestId('program-entry')).toHaveCount(0);
+});
+
+test('Silver keeps selections 1 and 21 when a filter hides both',async({page})=>{
+ test.setTimeout(60000);
+ await openPlanner(page);
+ await page.getByLabel('Language').selectOption('en');
+ await configureSilver(page);
+ await navigate(page,'suggestions');
+ await page.getByTestId('calculate').click();
+ await expect(page.getByText('All highest-value variants found.')).toBeVisible({timeout:45000});
+ const list=page.locator('.planning-search>.result-browser');
+ const choice=list.getByRole('checkbox').first();
+ const compare=page.getByTestId('open-comparison');
+ await choice.press('Space');
+ await expect(choice).toBeFocused();
+ await expect(compare).toHaveText('Compare (1)');
+ await expect(compare).toBeDisabled();
+ const first=list.getByTestId('result-details').first();
+ await first.locator('summary').press('Enter');
+ for(const [language,label] of [['de','Alle Elemente anzeigen'],['ru','Показать все элементы'],['en','Show all elements']] as const){
+  await page.getByLabel('Language').selectOption(language);
+  await expect(first.locator('summary')).toContainText(label);
+  for(const [width,height] of [[320,568],[390,844],[844,390],[1280,900]] as const){
+   await page.setViewportSize({width,height});
+   await checkRows(first);
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+   await checkComparisonTarget(compare);
+  }
+ }
+ await list.getByRole('button',{name:'Next programs'}).press('Enter');
+ await expect(choice).toHaveAccessibleName('Compare 21');
+ await choice.tap();
+ await page.getByTestId('result-filter').fill('3A');
+ await expect(list.getByRole('checkbox')).toHaveCount(0);
+ await expect(compare).toHaveText('Compare (2)');
+ await compare.press('Enter');
+ await expect(page.getByTestId('program-comparison').locator('summary strong')).toHaveText(['Program 1','Program 21']);
+ await page.goBack();
+ await expect(compare).toBeFocused();
+ const remove=page.getByRole('button',{name:'Deselect program 21',exact:true});
+ await remove.press('Enter');
+ await expect(page.getByRole('button',{name:'Deselect program 1',exact:true})).toBeFocused();
+ await expect(compare).toHaveText('Compare (1)');
+ await expect(compare).toBeDisabled();
+ await page.getByTestId('filter-reset').press('Enter');
+ await expect(page.getByTestId('result-filter')).toBeFocused();
+ await expect(choice).toHaveAccessibleName('Compare 1');
+ await expect(choice).toBeChecked();
+ await list.getByRole('button',{name:'Next programs'}).tap();
+ await expect(choice).toHaveAccessibleName('Compare 21');
+ await expect(choice).not.toBeChecked();
 });

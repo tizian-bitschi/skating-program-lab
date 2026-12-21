@@ -11,10 +11,10 @@ async function findConnection(page:Page,code:string){
  const list=cards(page);
  const number=list.getByRole('spinbutton');if(await number.count()){await number.fill('1');await number.press('Tab');}
  while(true){
-  const action=list.getByTestId('exclude-result').filter({hasText:new RegExp('^Exclude connection '+code.replaceAll('+','[+]')+'$')}).first();if(await action.count()){
+  const action=list.getByTestId('exclude-result').filter({hasText:new RegExp('^Exclude (?:combination|sequence) '+code.replaceAll('+','[+]')+'$')}).first();if(await action.count()){
    const detail=action.locator('xpath=ancestor::details');
    if(await detail.getAttribute('open')===null)await detail.locator('summary').click();
-   return list.getByRole('button',{name:`Exclude connection ${code}`,exact:true}).first();
+   return list.getByRole('button',{name:`Exclude ${code.endsWith('SEQ')?'sequence':'combination'} ${code}`,exact:true}).first();
   }
   const next=list.getByRole('button',{name:'Next programs',exact:true});await expect(next).toBeEnabled();await next.click();
  }
@@ -71,10 +71,10 @@ for(const width of [1280,390,320])for(const path of ['discovery','required'] as 
  await builder.getByRole('button',{name:'Add connection 1Lz+1Lo',exact:true}).click();
  await page.getByTestId('close-element-picker').click();
  const before=await program(page);await navigate(page,'suggestions');await expect(comparison).toBeVisible();
- await comparison.getByRole('button',{name:'Exclude connection 1Lz+1Lo',exact:true}).first().click();
+ await comparison.getByRole('button',{name:'Exclude combination 1Lz+1Lo',exact:true}).first().click();
  expect(await program(page)).toEqual(before.filter(e=>e.code!=='1Lz+1Lo'));
  await verifySaved(page);await page.getByTestId('undo-exclusion').click();expect(await program(page)).toEqual(before);await verifySaved(page);
- for(const code of ['1Lz+1Lo','1Lz+1A+1A+SEQ'])await comparison.getByRole('button',{name:`Exclude connection ${code}`,exact:true}).first().click();
+ for(const code of ['1Lz+1Lo','1Lz+1A+1A+SEQ'])await comparison.getByRole('button',{name:`Exclude ${code.endsWith('SEQ')?'sequence':'combination'} ${code}`,exact:true}).first().click();
  expect(creates).toBe(1);await expect(page.getByTestId('search-stale')).toBeVisible();await expect(comparison.getByTestId('adopt-comparison').first()).toBeDisabled();
  await navigate(page,'exclusions');await page.screenshot({path:test.info().outputPath(`${path}-exclusions-${width}.png`)});
  await navigate(page,'suggestions');await page.getByTestId('close-comparison').click();
@@ -82,7 +82,7 @@ for(const width of [1280,390,320])for(const path of ['discovery','required'] as 
  expect(creates).toBe(2);expect(inputs[1]!.excludedConnections).toHaveLength(2);
  console.log(`${path}/${width} after exclusions: ${await page.locator('.planning-search [role=status]').first().textContent()}`);
  do{
-  for(const code of ['1Lz+1Lo','1Lz+1A+1A+SEQ'])await expect(cards(page).getByTestId('exclude-result').filter({hasText:new RegExp('^Exclude connection '+code.replaceAll('+','[+]')+'$')})).toHaveCount(0);
+  for(const code of ['1Lz+1Lo','1Lz+1A+1A+SEQ'])await expect(cards(page).getByTestId('exclude-result').filter({hasText:new RegExp('^Exclude (?:combination|sequence) '+code.replaceAll('+','[+]')+'$')})).toHaveCount(0);
   const next=cards(page).getByRole('button',{name:'Next programs',exact:true});if(!await next.count()||await next.isDisabled())break;await next.click();
  }while(true);
  await cards(page).locator('summary').first().click();await page.getByTestId('adopt-result').first().click();const adopted=await program(page);

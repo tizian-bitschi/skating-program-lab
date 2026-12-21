@@ -60,7 +60,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Eligibility, repetitions, required roles, reduced values and zero credit | [Category tables](categories.md) | [Profiles and base value](category-tests.md#profiles-and-base-value) |
 | Maximum proof, alternatives, pause, continue, cancel, retry and session loss | [Calculation](suggestions.md) | [Proof and collection](suggestion-tests.md#proof-and-collection) |
 | Names, codes and credit for differences, including repeated elements | [Eight Bronze programs](suggestions.md#example-with-eight-bronze-programs) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
-| Pagination, selection, complete rows on a phone, common elements and differences | [Comparison](suggestions.md#compare-the-alternatives) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
+| All codes in each summary, selection across pages and filters, removal of hidden selections and keyboard focus | [Comparison](suggestions.md#compare-the-alternatives) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
 | Exclusion from results, outdated values and recalculation | [Update suggestions](suggestions.md#exclude-a-connection-and-calculate-again) | [Exclusion and recalculation](suggestion-tests.md#exclusion-and-recalculation) |
 | Adoption from a numbered summary in the list or comparison, required occurrences and undo after replacement | [Adoption](suggestions.md#use-a-program-and-undo-the-change) | [Adoption and undo](suggestion-tests.md#adoption-and-undo) |
 | Active limits, exclusions and category rules | [Check the search settings](suggestions.md#check-the-search-settings) | [Search settings](suggestion-tests.md#search-settings) |
@@ -154,16 +154,16 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Repeated jump](images/search-conflict.png) | Three required toe loops in Adult Bronze. |
 | [Search diagnostics](images/search-diagnostics.png) | Rule IDs and positions for three required spins. |
 | [Required entries on a phone](images/requirements.png) | Only the first two toe loops are required. |
-| [Suggestions](images/results.png) | Eight confirmed programs at 10.70 BV. |
+| [Suggestions](images/results.png) | Check the codes for both spins and choreography at 10.70 BV. |
 | [Code filter](images/overview.png) | Restrict the list to a connection. |
 | [More filters](images/filters.png) | Hide jump combinations in Silver. |
-| [Empty list](images/empty-filter.png) | No Bronze program at 10.70 BV passes the filter. |
-| [Phone selection](images/phone-results.png) | Select two programs or adopt one directly. |
+| [Empty list](images/empty-filter.png) | The filter hides all eight programs. Program 8 stays selected. |
+| [Phone selection](images/phone-results.png) | Check the count on **Compare (2)** or adopt a program directly. |
 | [Comparison](images/compare.png) | Compare the Flip and the Loop at 0.50 BV each. |
 | [Bronze comparison](images/bronze-comparison.png) | Check the six common elements and the two jumps at 0.40 BV each. |
 | [Phone comparison](images/phone-compare.png) | Read the differences. Select the back arrow to return to the suggestions. |
 | [Long sequence](images/phone-sequence.png) | Check the complete code and credited BV on a narrow screen. |
-| [Full program](images/detail.png) | The first match for 1F+1Lo shows element values, origins and actions. |
+| [Full program](images/detail.png) | The first match for 1F+1Lo shows element names, values and the exact combination to exclude. |
 | [Saved suggestion](images/variant.png) | The draft has 2.20 BV. The saved suggestion has 10.20 BV. |
 | [Adoption](images/adoption.png) | The app checks Winter after adoption. Check the local save and the undo button. |
 | [Adopted program on a phone](images/phone-adoption.png) | Check the credited BV and the two required elements, 1Lz and SSp1. |

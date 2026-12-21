@@ -185,7 +185,7 @@ test('phone Back closes comparison before leaving suggestions and Forward restor
   const select = list.getByRole('checkbox');
   await select.nth(1).waitFor({timeout:20000});
   await select.nth(0).check();
-  await expect(page.getByTestId('open-comparison')).toHaveCount(0);
+  await expect(page.getByTestId('open-comparison')).toBeDisabled();
   await select.nth(1).check();
   const open = page.getByTestId('open-comparison');
   await open.click();
