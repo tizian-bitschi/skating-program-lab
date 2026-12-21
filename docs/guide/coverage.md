@@ -80,6 +80,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Partial and final counts, common BV, delivery order and filter reset | [Calculation status](suggestions.md#read-the-calculation-status) and [filters](suggestions.md#compare-the-alternatives) | [Proof and collection](suggestion-tests.md#proof-and-collection) and [result controls](suggestion-tests.md#result-controls) |
 | Differences by row, code filter, selection, comparison history, single warning and restart | [Compare programs](suggestions.md#compare-the-alternatives) | [Result tests](suggestion-tests.md#result-controls) |
 | Changes to the draft or tool during a program switch | [Start or open a program](program-library.md#start-or-open-a-program) | [Program library and history](program-tests.md#program-library-and-history) |
+| Name dialogs and actions for a draft without a version | [Library](program-library.md#compare-programs-in-library) | [Program library and history](program-tests.md#program-library-and-history) and [checks for G](../evidence/243/README.md) |
 | Names for new programs, copies and suggestions, automatic names, cancellation and Forward | [New program](program-library.md#start-or-open-a-program) and [suggestion copy](suggestions.md#use-a-program-and-undo-the-change) | [Program library and history](program-tests.md#program-library-and-history) |
 | Draft status, versions, independent copies, rename and changes in another tab | [Make a copy](program-library.md#make-a-copy) | [Program library and history](program-tests.md#program-library-and-history) |
 | Active row, return to the editor, latest versions, credited BV and separate counts | [Compare programs](program-library.md#compare-programs-in-library) | [Program checks](program-tests.md#program-library-and-history) |
@@ -139,6 +140,8 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Long pattern](images/steps-long.png) and [finish](images/steps-long-end.png) | Scroll from the start of a 16-step pass to the last glide and Rocker. |
 | [Landscape start](images/steps-long-landscape.png) and [finish](images/steps-long-landscape-end.png) | Read the same pass with the phone horizontal. |
 | [Step tracing](images/step-tracing.png) | Compare the points on the two lobes. Download the SVG. |
+| [Empty library](images/library-empty.png) | Select New program to open the name dialog. |
+| [Draft](images/library-draft.png) and [Edit](images/draft-menu.png) | The draft has 1T in Adult Silver. You can rename it or make a copy. |
 | [New program](images/new-program.png) | The category for Autumn is Adult Bronze. |
 | [Rename](images/rename-program.png) | The old name is Winter. The new name is Spring. |
 | [Make a copy](images/copy-program.png) | Summer is a copy of the Winter draft. |

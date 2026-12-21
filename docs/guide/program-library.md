@@ -14,7 +14,9 @@ A change to the open program does not change a saved version.
 5. Open **Program menu** again.
 6. Select **Save version**.
 
-In **Library**, expand **Edit** for a saved program. Select the pencil to change its name.
+In **Library**, expand **Edit** in the applicable row.
+For a saved program, select the pencil. For a [draft without a version](images/draft-menu.png), select **Rename**.
+To save a version from the list, select the active row. Then use **Program menu** in the editor.
 To close a name dialog without changes, select **Cancel**, press Escape or use the Back button.
 After Back, select Forward to open the dialog again with the text you entered.
 This works while the draft and library stay the same. Check the name before you confirm it.
@@ -38,7 +40,11 @@ To keep the name before a reload, select **Save version**. The draft can show **
 
 ## Compare programs in Library
 
-Select **Library**. Favorites come first. The most recent version comes first in each group.
+Select **Library**. In an [empty library](images/library-empty.png), select **New program** to enter a name.
+If you have a [draft without a version](images/library-draft.png), use **Edit** in its row to rename or copy it.
+The app shows the name field only after you select an action.
+
+Favorites come first. The most recent version comes first in each group.
 Each row shows the name, category, **Credited BV**, check result and element codes.
 **Last saved** gives the date and time of the latest version.
 **Active** identifies the open draft. A changed draft without a version has a separate row.
@@ -116,7 +122,7 @@ If you save version 3 again without changes, the list still has three versions.
 ## Make a copy
 
 1. In **Program menu**, select **Make a copy**.
-   In **Library**, expand **Edit** for a saved program and select **Make a copy**.
+   In **Library**, expand **Edit** for the draft or a saved program. Select **Make a copy**.
 2. Check the source in the [dialog](images/copy-program.png).
    **Draft** identifies the open program with its current entries and settings.
    For a different program, the app uses the latest version.

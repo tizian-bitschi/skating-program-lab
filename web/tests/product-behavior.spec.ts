@@ -1,4 +1,4 @@
-import {renameProgram} from './picker';
+import {renameProgram,saveVersion} from './picker';
 import {selectCategory} from './category';
 import {openPlanner} from './picker';
 import {readFile} from 'node:fs/promises';
@@ -279,9 +279,7 @@ for (const { category, codes, credit, total } of examples) {
     for (const [index, value] of credit.entries()) {
       await expect(rows.nth(index).getByText(value, { exact: true })).toBeVisible();
     }
-    await navigate(page,'library');
-    await page.getByLabel('Program name',{exact:true}).filter({visible:true}).fill('Example');
-    await page.getByTestId('library-save').click();
+    await saveVersion(page,'Example');
     await page.getByTestId('library-new').click();
     await page.getByRole('dialog',{name:'New program'}).getByRole('textbox').press('Enter');
     await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
@@ -602,9 +600,7 @@ for(const complete of [false,true]){
     await selectCategory(page,'Adult Silver');
     await add(page,'1Lz');
     await expect(page.getByTestId('assessment')).toContainText('0.60');
-    await navigate(page,'library');
-    await page.getByLabel('Program name',{exact:true}).filter({visible:true}).fill('Winter');
-    await page.getByTestId('library-save').click();
+    await saveVersion(page,'Winter');
     await expect(page.getByTestId('library-program')).toContainText('Winter');
     await page.evaluate(complete=>{
       const w=JSON.parse(localStorage['skating-c2-workspace']);
