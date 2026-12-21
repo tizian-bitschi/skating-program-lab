@@ -11,6 +11,8 @@ const paths={
  copy:'M8 8h13v13H8ZM4 16H3V3h13v1',
  rename:'M4 16 17 3l4 4-13 13-5 1ZM14 6l4 4',
  compare:'M3 4h7v16H3ZM14 4h7v16h-7Z',
+ undo:'M9 5l-6 6 6 6M3 11h11a7 7 0 0 1 7 7',
+ redo:'M15 5l6 6-6 6M21 11H10a7 7 0 0 0-7 7',
  back:'M20 12H4m7-7-7 7 7 7',
  previous:'M15 5l-7 7 7 7',
  next:'M9 5l7 7-7 7',
@@ -23,9 +25,9 @@ const paths={
  close:'M6 6l12 12M6 18 18 6',
  external:'M14 4h6v6M20 4 10 14M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5',
  add:'M12 5v14M5 12h14',
- ability:'M3 6h5m4 0h9M3 18h10m4 0h4M8 3h4v6H8zM13 15h4v6h-4z',
- library:'M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z',
- program:'M10 5h11M10 12h11M10 19h11M3 4l1-1v4M3 11a1 1 0 1 1 2 0l-2 2h2M3 17h1a1 1 0 0 1 0 2 1 1 0 0 1 0 2H3',
+ ability:'M5 3v5m0 4v9M12 3v10m0 4v4M19 3v2m0 4v12M3 8h4v4H3zM10 13h4v4h-4zM17 5h4v4h-4z',
+ library:'M3 7a2 2 0 0 1 2-2h6l2 3h7a1 1 0 0 1 1 1v10H3Z',
+ program:'M10 5h11M10 12h11M10 19h11M4 5h.2M4 12h.2M4 19h.2',
  suggestions:'M9 17c0-4-4-4-4-8a7 7 0 1 1 14 0c0 4-4 4-4 8ZM10 21h4',
  more:'M5 12h.01M12 12h.01M19 12h.01'
 };

@@ -139,6 +139,10 @@ function message(key?:string){
  if(key==='required_spin' && props.context?.profile.endsWith('-silver'))return correction.value.silver;
  return guidance[props.locale][key as keyof typeof guidance.en]??labels.value.violation;}
 function partName(part:Part){return partLabel(props.locale,part);}
+function rowName(entry:Entry){
+ const parts=assessment.value?.elements.find(e=>e.entryId===entry.id)?.parts;
+ return parts?.map(part=>partLabel(props.locale,{...part,level:null})).join(' + ')??entryName(entry);
+}
 function entryName(entry:Entry){const parts=assessment.value?.elements.find(e=>e.entryId===entry.id)?.parts;const solo=props.repertoire?.elements.find(e=>e.code===entry.code);return parts?.map(partName).join(' + ')??(solo?formName(props.locale,solo.form):entry.code);}
 const assessment=ref<Assessment>(),checking=ref(false),failed=ref(false),inputFailure=ref(false);let revision=0,timer:ReturnType<typeof setTimeout>;
 const tools = computed(() => ({
@@ -352,7 +356,10 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
  <div role="status">
   <p v-if="checking">{{labels.checking}}</p>
   <p v-else-if="failed">{{inputFailure?labels.input_unavailable:labels.failed}} <button @click="schedule">{{labels.retry}}</button></p>
-  <p v-else-if="assessment">{{labels[constructionStatus(assessment)]}} · {{labels.total}}: <strong>{{number(assessment.totalHundredths)}}</strong></p>
+  <p v-else-if="assessment" class="assessment-summary">
+   <span :class="{compliant:constructionStatus(assessment)==='compliant'}">{{labels[constructionStatus(assessment)]}}</span>
+   <span class="credited"><span>{{labels.total}}</span> <strong>{{number(assessment.totalHundredths)}}</strong></span>
+  </p>
  </div>
  <template v-if="assessment">
   <template v-if="categoryGroups.length">
@@ -419,10 +426,11 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
       @dragstart="startDrag(entry,$event)" @dragover.prevent @drop.prevent="moveHere(index)" @dragend="dragging=''">
     <button class="entry-line" :aria-expanded="expanded(entry)" :title="actions.edit"
       @click="selected=selected===entry.id?'':entry.id">
-      <span class="entry-number"><span aria-hidden="true">{{expanded(entry)?'▾':'▸'}}</span> {{index+1}}</span>
+      <span class="entry-number">{{index+1}}</span>
       <code><template v-for="(code,i) in entry.code.split('+')" :key="i">{{i?'+':''}}<mark v-if="extra(entry.id,i)">{{code}}</mark><template v-else>{{code}}</template></template></code>
-      <span>{{entryName(entry)}}</span>
+      <span>{{rowName(entry)}}</span>
       <strong>{{number(assessment?.elements.find(e=>e.entryId===entry.id)?.creditedHundredths)}}</strong>
+      <span class="expand-arrow" aria-hidden="true"></span>
     </button>
     <div v-show="expanded(entry)" class="entry-controls">
       <label><input type="checkbox" v-model="entry.retained">{{keepForSuggestions[locale]}}</label>
@@ -444,7 +452,7 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
 </ol>
 <p v-else class="empty-program">{{ {en:'No elements yet',de:'Noch keine Elemente',ru:'Пока нет элементов'}[locale]}}</p>
 <div class="program-tools">
-<button ref="pickerButton" data-testid="open-element-picker" class="manual-search" @click="openPicker"><ActionIcon name="add"/><span>{{pickerLabels.open}}</span></button>
+<button ref="pickerButton" data-testid="open-element-picker" class="manual-search main-action" @click="openPicker"><ActionIcon name="add"/><span>{{pickerLabels.open}}</span></button>
 <slot/>
 </div>
 
@@ -501,11 +509,16 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
 .element-choices li code {flex:0 0 5.5em}
 .program-tools .manual-search span {min-width:0;flex:0 1 auto}
 .program-tools .manual-search svg {flex:none}
-.program-tools {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.program-tools .manual-search {flex:1}
+.program-tools {display:grid;grid-template-columns:100%;gap:10px}
+
 .program-tools button {min-width:44px;overflow-wrap:anywhere}
-.program-check {margin-bottom:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
-.program-check [role=status] {background:#E2F5EF;color:#122C3E;padding:12px;font-size:1rem}
+.program-check {margin-bottom:18px;font-variant-numeric:tabular-nums}
+.program-check [role=status] {background:var(--ice);color:var(--accent);padding:14px 16px;border-radius:12px;font-size:.9rem}
+.assessment-summary {display:flex;align-items:center;justify-content:space-between;gap:10px}
+.assessment-summary > span:first-child {text-align:right;font-weight:500}
+.credited {order:-1;display:flex;align-items:center;gap:2px 8px;flex-wrap:wrap;flex-shrink:0;max-width:51%;overflow-wrap:normal;font-size:1rem;font-weight:600}
+.credited strong {font-size:1.875rem;font-weight:700;line-height:1.5}
+.compliant::before {content:"✓";display:inline-grid;place-content:center;border:1px solid;border-radius:50%;width:14px;height:14px;margin-right:6px;font-size:11px}
 .program-check h3 {margin:8px 0 4px;font-size:1rem}
 .program-check ul {margin:0}
 .program-check small {display:block}
@@ -513,15 +526,18 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
 .program-check details {overflow-wrap:anywhere}
 .program-check summary {color:var(--accent)}
 .program-check details[open] > summary {margin-bottom:10px}
-.program-tools .manual-search {color:var(--accent);border-color:var(--accent);font-weight:600}
+
 .manual-editor [data-testid=assessment] p {margin:0;overflow-wrap:anywhere}
 .program-list {margin:12px 0 0;font-variant-numeric:tabular-nums}
-.program-list li {display:block;border-top:1px solid var(--line);padding:1px 0}
-.entry-line {display:grid;grid-template-columns:3em minmax(4em,22%) 1fr auto;gap:8px;align-items:baseline;overflow-wrap:anywhere}
+.program-list li {display:block;border:0;border-bottom:1px solid var(--line);padding:0}
+.entry-line {display:grid;grid-template-columns:1.1rem 3.8rem 1fr auto 1.2rem;gap:8px;align-items:center;min-height:66px;overflow-wrap:anywhere}
 mark {background:#fee4d7;color:#882a10;text-decoration:underline double;text-underline-offset:3px}
 .entry-line span {margin:0}
 .entry-line code {font-size:1em;font-weight:700;color:var(--accent)}
-.entry-number {color:var(--muted)}
+.entry-number {text-align:center;color:var(--muted);font-size:.875rem}
+.entry-line code,.entry-line strong {font-family:inherit;font-size:1rem}
+.expand-arrow {width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);justify-self:center}
+[aria-expanded=true] .expand-arrow {transform:rotate(225deg)}
 .entry-controls {font-size:.875rem}
 .entry-controls label {min-height:44px;flex-basis:auto;gap:4px}
 .entry-actions {flex:1;align-items:center;min-width:min(100%,225px)}
@@ -532,7 +548,7 @@ mark {background:#fee4d7;color:#882a10;text-decoration:underline double;text-und
 .correction .swap {margin-left:auto}
 .entry-finding {color:#963114;font-size:.925rem;margin-top:6px;overflow-wrap:anywhere}
 @media(max-width:600px){
-  .entry-line {grid-template-columns:2.3em minmax(3.5em,22%) 1fr auto;font-size:.9rem;gap:5px}
+  .entry-line {font-size:.925rem;gap:8px}
   .entry-actions button {padding:6px}
   .element-choices li code {flex-basis:auto}
   .element-choices li span:first-of-type {min-width:6em}

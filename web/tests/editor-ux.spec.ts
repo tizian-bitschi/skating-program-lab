@@ -191,18 +191,23 @@ test('editing shows which occurrences the next search keeps', async ({page}) => 
     await page.getByTestId('add-'+code).click();
     await page.getByTestId('close-element-picker').click();
   }
-  const summary=page.getByTestId('kept-summary');
+  async function checkSummary(value:string){
+    await page.getByTestId('complete-program').click();
+    await expect(page.locator('.requirements h2')).toHaveText(value);
+    await page.goBack();
+    await expect(page.getByTestId('complete-program')).toBeVisible();
+  }
   const edit=page.locator('.entry-line');
   const boxes=page.getByLabel('Keep for suggestions');
-  await expect(summary).toHaveText('All entries stay');
+  await checkSummary('All entries stay');
   await edit.first().click();
   await boxes.first().uncheck();
   await edit.first().click();
-  await expect(summary).toHaveText('Keep · SSp1');
+  await checkSummary('Keep · SSp1');
   await edit.last().click();
   await boxes.last().uncheck();
   await edit.last().click();
-  await expect(summary).toHaveText('All entries can change');
+  await checkSummary('All entries can change');
 });
 
 test('undo keeps earlier occurrences and removes one whole connection per step',async({page})=>{

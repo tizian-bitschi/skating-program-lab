@@ -79,21 +79,18 @@ const panelCopy={
   mixed:'Allow mixed rotation directions within a connection',navigation:'Planning areas',
   ability:'Ability',program:'My program',suggestions:'Suggestions',exclusions:'Exclusions',
   paused:'Paused',
-  required:'Which elements stay?',help:'New entries are marked. Clear a mark to allow replacement in suggestions.',
   same:'Same direction',both:'Mixed directions allowed'
  },
  de:{
   mixed:'Gemischte Drehrichtungen erlauben',navigation:'Planungsbereiche',
   ability:'Können',program:'Meine Kür',suggestions:'Vorschläge',exclusions:'Ausschlüsse',
   paused:'Pausiert',
-  required:'Welche Elemente bleiben?',help:'Neue Einträge sind markiert. Entferne den Haken, damit Vorschläge den Eintrag ersetzen dürfen.',
   same:'Gleiche Drehrichtung',both:'Gemischte Drehrichtungen erlaubt'
  },
  ru:{
   mixed:'Разрешить разные направления вращения в каскадах и комбинациях',navigation:'Разделы планирования',
   ability:'Навыки',program:'Моя программа',suggestions:'Варианты',exclusions:'Исключения',
   paused:'Пауза',
-  required:'Какие элементы останутся?',help:'Новые элементы отмечены. Снимите отметку, чтобы разрешить замену в вариантах.',
   same:'Одно направление',both:'Разные направления разрешены'
  }
 };
@@ -110,11 +107,6 @@ const keepSummary=computed(()=>{
 const hasPlan=computed(()=>Boolean(entries.value.length || excludedConnections.value.length || allowMixedDirections.value
  || Object.keys(limits.value.jumps).length || Object.keys(limits.value.spins).length || limits.value.steps
  || Object.keys(limits.value.unlevelledElements).length));
-const stageText=computed(()=>({
- de:{name:'Name der Kür'},
- en:{name:'Program name'},
- ru:{name:'Название'}
-}[locale.value]));
 const draftName=ref('');
 const panelLabels=computed(()=>panelCopy[locale.value]);
 const readingPositions:Partial<Record<Panel,number>>={};
@@ -558,11 +550,11 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
 <template>
  <div class="app-frame" :data-panel="activePanel">
  <header v-if="visible" class="navbar">
-  <button class="home" data-testid="home" :aria-label="ui.home" @click="$emit('home')"><span aria-hidden="true">←</span> <span>{{narrow?ui.shortHome:ui.home}}</span></button>
+  <button class="home" data-testid="home" :aria-label="ui.home" @click="$emit('home')"><ActionIcon v-if="activePanel==='program'" name="previous"/><span v-else aria-hidden="true">←</span> <span>{{activePanel==='program'?ui.planner:narrow?ui.shortHome:ui.home}}</span></button>
   <label v-if="activePanel!=='training'"><span>{{t('category')}} · 2026/27</span>
-   <button ref="categoryControl" data-testid="category" aria-haspopup="dialog" :aria-label="t('category')" :aria-description="profile && profileName(profile)" :value="selected" :disabled="loadingWorkspace" @click="openCategories">{{profile?profileName(profile):t('category')}} ▾</button>
+   <button ref="categoryControl" data-testid="category" aria-haspopup="dialog" :aria-label="t('category')" :aria-description="profile && profileName(profile)" :value="selected" :disabled="loadingWorkspace" @click="openCategories">{{profile?profileName(profile):t('category')}} <ActionIcon v-if="activePanel==='program'" name="next"/><template v-else>▾</template></button>
   </label>
-  <LanguageControl v-model="locale"/>
+  <LanguageControl v-model="locale" :compact="activePanel==='program' && narrow"/>
  </header>
  <CategoryDialog ref="categories" v-model="selected" :profiles="profiles" :locale="locale" :name="profileName" @closed="(categoryCaller ?? categoryControl)?.focus()"/>
  <nav class="panel-navigation" :aria-label="panelLabels.navigation">
@@ -574,17 +566,15 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
  </nav>
  <main>
  <div class="workbar" v-if="activePanel==='program' || activePanel==='ability'">
-  <div v-if="activePanel==='program'" class="work-title">
-    <input v-model="draftName" maxlength="100" :aria-label="stageText.name" :placeholder="library?.activeName||stageText.name" @keydown.enter.prevent="library?.renameCurrent()">
-   </div>
+  <h1 v-if="activePanel==='program'" id="program" class="work-title" tabindex="-1">{{programName}}</h1>
   <div class="work-actions">
    <button v-if="activePanel==='ability' && abilityUndo" data-testid="undo-ability" @click="undoAbility">{{abilityLabels.undo}}</button>
    <span class="history-trigger" v-show="activePanel!=='ability'||!abilityUndo">
-    <button data-testid="undo" aria-keyshortcuts="Control+z Meta+z" :aria-label="ui.undo" :title="historyHint(false)" :disabled="!canUndo||loadingWorkspace" @click="moveHistory(false)">↶</button>
+    <button data-testid="undo" aria-keyshortcuts="Control+z Meta+z" :aria-label="ui.undo" :title="historyHint(false)" :disabled="!canUndo||loadingWorkspace" @click="moveHistory(false)"><ActionIcon name="undo"/></button>
     <span role="tooltip">{{ui.undo}}</span>
    </span>
    <span class="history-trigger">
-    <button data-testid="redo" aria-keyshortcuts="Control+y Meta+Shift+z" :aria-label="ui.redo" :title="historyHint(true)" :disabled="!canRedo||loadingWorkspace" @click="moveHistory(true)">↷</button>
+    <button data-testid="redo" aria-keyshortcuts="Control+y Meta+Shift+z" :aria-label="ui.redo" :title="historyHint(true)" :disabled="!canRedo||loadingWorkspace" @click="moveHistory(true)"><ActionIcon name="redo"/></button>
     <span role="tooltip">{{ui.redo}}</span>
    </span>
    <template v-if="activePanel==='program'">
@@ -625,14 +615,9 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
    </fieldset>
   </section>
   <section id="area-program" class="planning-panel" tabindex="-1" v-show="activePanel==='program'" :aria-label="panelLabels.program">
-   <h1 id="program" tabindex="-1">{{panelLabels.program}}</h1>
      <fieldset :disabled="loadingWorkspace" class="editor-guard"><ManualEditor :adoption-state="adoptionState" :adopted-position="adoptedPosition" @undo-adoption="moveHistory(false)" :category="profile && profileName(profile)" :sources="profile?.sources" :saved-message="draftStatus" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" ref="editor" @change="onProgramChange" :context="profile?.context" :limits="limits" :repertoire="repertoire" :locale="locale">
-      <button class="main-action" ref="findButton" data-testid="complete-program" :disabled="pending||!profile" @click="reviewConditions">{{menuText.find}}</button>
+      <button ref="findButton" data-testid="complete-program" :disabled="pending||!profile" @click="reviewConditions">{{menuText.find}}</button>
      </ManualEditor></fieldset>
-   <template v-if="entries.length">
-    <p data-testid="kept-summary">{{keepSummary}}</p>
-    <details class="program-help"><summary>{{panelLabels.required}}</summary><p>{{panelLabels.help}}</p></details>
-   </template>
   </section>
   <section id="area-ability" class="mixer planning-panel" tabindex="-1" v-show="activePanel==='ability'" :aria-label="panelLabels.ability" :aria-busy="pending">
    <h1>{{panelLabels.ability}}</h1>
@@ -702,7 +687,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
   <section id="area-training" class="planning-panel" tabindex="-1" v-show="activePanel==='training'">
    <div class="page-heading">
     <h1 ref="trainingHeading" tabindex="-1">{{ui.training}}</h1>
-    <button @click="showPanel('program')"><span aria-hidden="true">←</span> {{ui.backToProgram}}</button>
+    <button @click="showPanel('program')"><ActionIcon v-if="activePanel==='program'" name="previous"/><span v-else aria-hidden="true">←</span> {{ui.backToProgram}}</button>
    </div>
    <TrainingSheet :repertoire="repertoire" v-if="profile&&entries.length" :name="programName" :category="profileName(profile)" :locale="locale" :entries="entries" :check="editor?.libraryCheck"/>
    <p v-else>{{ui.emptyTraining}}</p>

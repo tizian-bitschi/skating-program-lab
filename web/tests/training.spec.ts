@@ -1,3 +1,4 @@
+import {renameProgram} from './picker';
 import {selectCategory} from './category';
 import {checkText,tapUncovered} from './control-bounds';
 import {readFile} from 'node:fs/promises';
@@ -16,7 +17,7 @@ test('Winter exports the edited Bronze draft in skating order',async({page},info
  for(const code of ['1Lz','SSpB','ChSq1'])await add(page,code);
  const assessment=page.getByTestId('assessment');
  await expect(assessment).toContainText('5.40');
- await page.getByRole('textbox',{name:'Program name'}).fill('Winter');
+ await renameProgram(page,'Winter');
  const menu=page.getByTestId('program-menu');
  await menu.click();
  await page.getByTestId('save-version').click();

@@ -1,3 +1,4 @@
+import {renameProgram} from './picker';
 import {selectCategory} from './category';
 import {add,openPlanner} from './picker';
 import {checkSearchBounds} from './search-fixture';
@@ -501,7 +502,7 @@ test('adoption keeps the two required Bronze entries and checks the result',asyn
  await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
  for(const code of ['1Lz','SSp1'])await add(page,code);
- await page.getByLabel('Program name',{exact:true}).filter({visible:true}).fill('Winter');
+ await renameProgram(page,'Winter');
  await page.getByTestId('program-menu').click();
  await page.getByTestId('save-version').click();
  await navigate(page,'suggestions');

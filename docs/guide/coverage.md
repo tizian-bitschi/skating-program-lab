@@ -51,6 +51,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Three Turn and Bracket points, step codes in each language and long patterns | [Read the tracing](steps.md#read-and-save-the-step-tracing) | [Step patterns](program-tests.md#step-patterns) |
 | Step tracings, circular arcs, Rocker, Counter and Choctaw marks, entry edges, repeat view and SVG download | [Read and save the tracing](steps.md#read-and-save-the-step-tracing) | [Step patterns](program-tests.md#step-patterns) |
 | Category limits, separate spin variants, jump classes, rotation preference, steps, choreography, group changes, personal conflicts and undo | [Ability](program.md#adjust-ability) | [Set personal limits](program-tests.md#set-personal-limits) |
+| Program title, credited value, check result, entry actions and save confirmation | [Program editor](program.md#use-the-program-editor) | [Winter and the program menu](program-tests.md#enter-and-assess-a-program) |
 | Direct replacement of an affected occurrence or whole connection, movement, removal and undo | [Correct a violation](program.md#correct-a-violation) | [Occurrence tests](program-tests.md#enter-and-assess-a-program) |
 | Automatic checks for missing requirements and violations, grouped findings, personal conflicts and original sources | [Read the result](program.md#read-the-assessment) | [Assessment tests](program-tests.md#enter-and-assess-a-program) |
 | Element lookup, duplicates, requirements, order, draft, complete plan, credited values and findings | [Editor](program.md#edit-the-plan) | [Enter and assess a program](program-tests.md#enter-and-assess-a-program) |
@@ -101,7 +102,7 @@ The [solver comparison](../solver-comparison.md) and [benchmarks](../senior-gran
 
 ## Screenshots
 
-These 84 images show the English application in Chrome.
+These images show the English application in Chrome.
 The phone images show screens 320 or 390 pixels wide.
 The desktop images show screens 1280, 1366 or 1440 pixels wide.
 Two images show the change in navigation between 1099 and 1100 pixels.
@@ -115,10 +116,11 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Cancelled switch](images/switch-cancelled.png) | Check the message after a change to the draft. |
 | [History controls](images/editor-history.png) | Check the last row of a long program. Undo and Redo stay in view. The pointer shows the Undo label. |
 | [Menu label](images/menu-label.png) | Use Tab or move the pointer over the three dots. |
+| [Save confirmation](images/save-320.png) | Check the message below Winter on a 320 px screen. |
 | [Program menu](images/program-menu.png) | Select an action for the open draft. |
 | [Planner at 320 px](images/planner-320.png) | Both entry actions are above the navigation buttons. |
 | [Practice at 320 px](images/practice-320.png) | Both passes, the tracing control, help and the download button fit in one row. |
-| [Phone workspace](images/mobile.png) | Select **Start** to return to the list of tools. Check the category and four navigation buttons. |
+| [Phone workspace](images/mobile.png) | Select **Program planner** to return to the list of tools. Check the category and four navigation buttons. |
 | [Ability at 1099 px](images/navigation-phone.png) and [1100 px](images/navigation-desktop.png) | The navigation buttons move from the bottom to the left. |
 | [Step generator](images/steps.png) | Select **Same side** and require Three Turn, Bracket and Rocker. Use **−** and **+** to change the length. |
 | [Length on a phone](images/step-length-phone.png) | Use **−** and **+** on each side of the number. |

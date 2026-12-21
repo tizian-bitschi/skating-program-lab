@@ -86,7 +86,8 @@ Each link names a test in the selected file. Titles with variables cover several
 | A new program keeps the original and the copy in the library. | [`program menu copies the draft and starts a new program without losing the original`](../../web/tests/continuous-editor.spec.ts) |
 | The new name stays after a reload. The version count stays at one. | [`Enter renames an active program without saving a changed draft as a version`](../../web/tests/continuous-editor.spec.ts) |
 | Hover and keyboard focus show the menu label in each language. | [`program menu label is visible on hover and keyboard focus in all languages`](../../web/tests/continuous-editor.spec.ts) |
-| The required summary stays visible when you open the help. | [`row help and required summary stay accessible together`](../../web/tests/continuous-editor.spec.ts) |
+| Winter shows 5.70 above three rows. The confirmation does not cover a control. | [`Winter shows one title, credited points and ordered actions clear of confirmation`](../../web/tests/continuous-editor.spec.ts) |
+| The search conditions show the change to a required entry. | [`row requirement changes the search conditions`](../../web/tests/continuous-editor.spec.ts) |
 | Undo and Redo stay in view when you change row 16. | [`history stays visible and leaves the last row accessible on long programs`](../../web/tests/continuous-editor.spec.ts) |
 | The menu closes on Back. Rename selects the name field. | [`continuous editor keeps the title and returns focus after Back and Rename`](../../web/tests/continuous-editor.spec.ts) |
 | The Bronze total changes from 5.70 to 5.40. Only the spin has a level control. | [`Bronze 2026/27 checks the selected spin level only`](../../web/tests/continuous-editor.spec.ts) |
