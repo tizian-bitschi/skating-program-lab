@@ -118,7 +118,8 @@ For a Loop, the label follows the [SAFSA forward loop diagram](https://safsa.org
 1. If you selected **Alternate sides**, select **First pass** or **Repeat**.
    The tracing shows the entry edges for that pass. The desktop table keeps both passes.
 2. Select **Download SVG** to save the selected tracing as a vector image.
-   Save it before you swipe. A new pattern starts with the first pass.
+   Save it before you swipe. A new pattern starts at the bottom of the first pass.
+   If the request fails, the card keeps your pass and scroll position.
 
 The tracing is schematic. It does not specify distances, speed or the size of the lobes.
 Free patterns can have several steps on one curve. They have no fixed axis.

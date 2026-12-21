@@ -29,6 +29,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | The SVG description gives the name of the Mohawk. The repeat starts at RBO and ends at LFO. | [`the selected pass uses local labels and keeps its edge codes in the SVG`](../../web/tests/tracing.spec.ts) |
 | The Three Turn points inwards. The Bracket points outwards. A reversal of the first point changes the result. | [`rotated Three Turn and Bracket cusps point in and out on opposite lobes`](../../web/tests/tracing.spec.ts) |
 | For 16 Rockers, the card shows 16 glides. Each step stays next to its mark. | [`long S patterns keep glides and steps beside their marks in landscape`](../../web/tests/tracing.spec.ts) |
+| A failed request keeps the end of the repeat in view. A new pattern shows the start of the first pass. | [`only a successful replacement returns the card to the starting edge`](../../web/tests/tracing.spec.ts) |
 | Both passes have the same step order. The first ends at RBO. The second ends at LFO. | [`both 16-step passes join every exit to the next entry and export the same arcs`](../../web/tests/tracing.spec.ts) |
 | A change of starting foot reflects the lobes across the same axis. | [`opposite starting feet mirror the lobes and keep both crossings on the axis`](../../web/tests/steps.spec.ts) |
 | The arcs between turns have a constant radius. Their tangents at the axis are perpendicular to it. | [`the tracing follows circular lobes and crosses the axis at right angles`](../../web/tests/steps.spec.ts) |

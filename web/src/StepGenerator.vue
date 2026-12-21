@@ -100,6 +100,7 @@ onUnmounted(()=>{
  window.removeEventListener('popstate',syncView);
 });
 const stage=ref<HTMLElement>();
+const clip=ref<HTMLElement>();
 const size=ref({width:340,height:440});
 const expanded=ref(false);
 const previous=ref<{
@@ -184,6 +185,8 @@ async function generate(animation?:Animation){
    repeat.value=false;
    previous.value=undefined;
    pattern.value=result;
+   clip.value?.scrollTo(0,0);
+   if(document.querySelector('#panel-steps[aria-current]'))window.scrollTo(0,0);
   }else problem.value=result.code==='noPattern'?'none':'error';
  }catch{if(!controller.signal.aborted)problem.value='error';}
  finally{
@@ -285,7 +288,7 @@ function finish(e:PointerEvent){
     </button>
    </div>
    <div ref="stage" class="stage">
-   <div class="clip" tabindex="0" aria-live="polite"
+   <div ref="clip" class="clip" tabindex="0" aria-live="polite"
      @pointerdown="begin" @pointermove="move" @pointerup="finish" @pointercancel="finish" @lostpointercapture="finish">
     <article :class="{dense:fit.dense,expanded:compact&&expanded}"
      :style="[fit.style,{transform:'translateX('+offset+'px) rotate('+offset/35+'deg)'}]">

@@ -161,3 +161,24 @@ test('both 16-step passes join every exit to the next entry and export the same 
   await preview.close();
  }
 });
+
+test('only a successful replacement returns the card to the starting edge',async({page})=>{
+ await page.setViewportSize({width:320,height:568});
+ await start(page);
+ await page.getByLabel('Length').selectOption('16');
+ await page.getByRole('button',{name:/Generate .*pattern/}).click();
+ await page.getByRole('button',{name:'Repeat',exact:true}).click();
+ const first=page.locator('article .boundary').first();
+ const last=page.locator('article .boundary').last();
+ await last.scrollIntoViewIfNeeded();
+ await expect(first).not.toBeInViewport();
+ const next=page.getByRole('button',{name:'Next pattern'});
+ await page.route('**/api/v1/step-patterns',route=>route.abort(),{times:1});
+ await next.click();
+ await expect(page.getByRole('alert')).toBeVisible();
+ await expect(last).toBeInViewport();
+ await expect(first).toContainText('RBO');
+ await next.click();
+ await expect(first).toContainText('LFO');
+ await expect(first).toBeInViewport({ratio:1});
+});
