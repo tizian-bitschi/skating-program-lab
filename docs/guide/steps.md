@@ -8,19 +8,22 @@ Use the language selector at the top. Select **?** for edge codes and [instructi
 On a computer, move the pointer over **?** or use Tab to see **Help**.
 Select **× Close** to return to **?**.
 
+The initial settings are **S pattern**, **LFO**, four steps and **Alternate sides**. All eight step types are **Allowed**.
+
 1. Select **Pattern type**. In the default **S pattern**, each lobe ends with a step on the axis.
    On the lobe, do one step or glide on the same edge.
    Select **Free pattern** to remove this position limit.
 2. Select the **Starting edge**. The first letter gives the foot (L or R).
    The second gives the direction (F for forward or B for backward).
    The last gives the edge (O for outside or I for inside).
-3. Set **Length** to the number of steps in one pass.
+3. For **Length**, enter the number of steps in one pass or use **−** and **+**.
    For an S pattern, select 2 to 16. A glide does not count as a step.
    For a free pattern, select 1 to 16.
    If you switch to an S pattern with an incompatible length, the length changes to 4.
 4. Under **Repeat on**, select **Same side** to finish in the starting state.
    Select **Alternate sides** to change foot and direction and keep the edge.
 5. Set each step to **Off**, **Allowed** or **Required**.
+   Permit at least one step. If all steps are **Off**, you cannot generate a pattern.
    A required step occurs at least once. A permitted step can occur more than once.
 6. Select **Generate pattern**. If no pattern fits, change the length, step selection or side.
    For example, four steps in an S pattern give at most two places for steps on a lobe.
@@ -33,9 +36,17 @@ In the example, start at LFO. Do a Three Turn on the first lobe and a Rocker on 
 Do a Loop on the second lobe and a Choctaw on the axis.
 You finish at RBO. Select **Repeat** (on a phone, **2 · RBO**) for the same steps from RBO to LFO.
 
-Swipe the card left or right, or select **Next pattern**, for another random draw.
-The same pattern can occur again. Select **Change settings** (**Settings** on a phone) to edit your selection.
-Select **Back to pattern** to discard your edits and return to the same pass.
+## Change a pattern
+
+Swipe the card left or select **Next pattern** to use the same settings again.
+The same pattern can occur again. A swipe to the right has no effect.
+
+1. Select **Change settings** (**Settings** on a phone) to edit your selection.
+2. Select **Generate new pattern** to replace the pattern and start on the first pass.
+   If no pattern fits, change your settings. If the service is not available, try again.
+   To discard your changes, select **Cancel** or use the browser Back button.
+   You return to the same pattern and pass, also after a failed request.
+
 When you leave the generator or reload the page, the browser clears the card.
 Download the SVG before you leave. You cannot open or change a training note from an earlier release.
 The browser keeps these notes unchanged.

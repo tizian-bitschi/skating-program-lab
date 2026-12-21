@@ -41,7 +41,8 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Phone icons, current page, addition and replacement of one occurrence | [Use the picker](program.md#check-a-bronze-program) | [Navigation and entry tests](program-tests.md#choose-a-profile-and-use-the-workspace) |
 | Tool selection, language and keyboard return | [Start page](README.md#choose-a-task) | [Step patterns](program-tests.md#step-patterns) |
 | Practice without a program, help and preservation of old notes | [Step generator](steps.md) | [Step patterns](program-tests.md#step-patterns) |
-| S patterns, free patterns, required steps, repeat sides and swipe | [Step generator](steps.md) | [Step patterns](program-tests.md#step-patterns) |
+| S patterns, free patterns, required steps, repeat sides and length controls | [Step generator](steps.md) | [Step patterns](program-tests.md#step-patterns) |
+| Next pattern, swipe to the left, cancellation and service failure | [Change a pattern](steps.md#change-a-pattern) | [Step patterns](program-tests.md#step-patterns) |
 | Phone practice, full tracing, pass selection and return from settings | [Practise on a phone](steps.md#practise-on-a-phone) | [Step patterns](program-tests.md#step-patterns) |
 | Full semicircles without a step, held edges and step count | [Glide on a lobe](steps.md#glide-on-a-lobe) | [Step patterns](program-tests.md#step-patterns) |
 | Step tracings, circular arcs, Rocker, Counter and Choctaw marks, entry edges, repeat view and SVG download | [Read and save the tracing](steps.md#read-and-save-the-step-tracing) | [Step patterns](program-tests.md#step-patterns) |
@@ -101,10 +102,10 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Practice at 320 px](images/practice-320.png) | Both passes, the tracing control, help and the download button fit in one row. |
 | [Phone workspace](images/mobile.png) | Select **Start** to return to the list of tools. Check the category and four navigation buttons. |
 | [More](images/menu.png) | Current training sheet, ability, exclusions and sources. |
-| [Step generator](images/steps.png) | Select an S pattern and four required steps. Find **Help** above **?**. |
+| [Step generator](images/steps.png) | Select an S pattern and four required steps. Use **−** and **+** to change the length. |
 | [Glides](images/glides.png) | Hold the same edge on each semicircle. Only the two Rockers have step numbers. |
-| [Phone settings](images/step-settings.png) | Edit the selection or return to the previous pattern. |
-| [Help](images/step-help.png) | Check the edge codes and close the dialog. |
+| [Phone settings](images/step-settings.png) | Select **Generate new pattern** or **Cancel**. |
+| [Help](images/step-help.png) | Check the edge codes and the swipe direction. |
 | [Practice card](images/pattern.png) | Read the steps from the bottom and select a pass below the tracing. |
 | [Tracing only](images/steps-full.png) | Read all the step codes on the selected pass. |
 | [Long pattern](images/steps-long.png) | Check the complete list and the controls for a 16-step pass. |

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import ActionIcon from './ActionIcon.vue';
-import {computed,onMounted,onUnmounted,ref,watch,watchEffect} from 'vue';
+import {computed,nextTick,onMounted,onUnmounted,ref,watch,watchEffect} from 'vue';
 import type {Locale} from './i18n';
 import {appText} from './app-text';
 import StepTracing from './StepTracing.vue';
@@ -9,42 +9,42 @@ import {glideBefore,kinds,type Step,type Pattern} from './step-tracing';
 const props=defineProps<{locale:Locale,compact:boolean}>();
 const copy={
  de:{
-  help:'Hilfe',close:'Schließen',settings:'Einstellungen',end:'Ende',zoom:'Nur Spurenbild',both:'Spur und Schritte',cancel:'Zur Folge',read:'Lies von unten nach oben. 1 und 2 wechseln zwischen den Durchgängen.',
+  help:'Hilfe',close:'Schließen',settings:'Einstellungen',end:'Ende',zoom:'Nur Spurenbild',both:'Spur und Schritte',cancel:'Abbrechen',replace:'Neue Folge erzeugen',minus:'Länge verringern',plus:'Länge erhöhen',read:'Lies von unten nach oben. 1 und 2 wechseln zwischen den Durchgängen.',
   tracing:'Spurenbild',download:'SVG speichern',pass:'Erster Durchgang',note:'Schematische Spur mit Einlaufkante und Schrittkürzel.',
   lobe:'Bogen',axis:'Linie',
   type:'Spurmuster',serpentine:'S-Muster',free:'Freie Folge',
   glide:'Gleiten',guide:'Auf jedem Halbkreis machst du einen Schritt oder gleitest auf derselben Kante. Gleiten zählt nicht als Schritt. An der Linie wechselst du mit Wende, Gegenwende oder Choctaw den Bogen.',
   start:'Startkante',length:'Schritte am Stück',side:'Wiederholung',same:'Gleiche Seite',alternate:'Seitenwechsel',
   off:'Aus',allowed:'Erlaubt',required:'Pflicht',hint:'Pflichtschritte kommen mindestens einmal vor. Alle Schritte dürfen sich wiederholen.',
-  create:'Folge erzeugen',edit:'Einstellungen ändern',next:'Nächste Folge',swipe:'Wische nach links oder rechts für die nächste Folge.',
+  create:'Folge erzeugen',edit:'Einstellungen ändern',next:'Nächste Folge',swipe:'Wische nach links für die nächste Folge.',
   first:'Start',again:'Wiederholung',empty:'Wähle mindestens einen Schritt aus.',none:'Keine passende Folge. Ändere die Länge, die Pflichtschritte oder die Seite.',
   error:'Die Verbindung zum Dienst ist fehlgeschlagen. Versuche es erneut.',
   key:'L/R = links/rechts · F/B = vorwärts/rückwärts · O/I = außen/innen',
   names:{ThreeTurn:'Dreier',Bracket:'Gegendreier',Rocker:'Wende',Counter:'Gegenwende',Loop:'Schlinge',Twizzle:'Twizzle',Mohawk:'Mohawk',Choctaw:'Choctaw'} satisfies Record<Step,string>
  },
  en:{
-  help:'Help',close:'Close',settings:'Settings',end:'Finish',zoom:'Tracing only',both:'Tracing and steps',cancel:'Back to pattern',read:'Read from bottom to top. Use 1 and 2 to switch passes.',
+  help:'Help',close:'Close',settings:'Settings',end:'Finish',zoom:'Tracing only',both:'Tracing and steps',cancel:'Cancel',replace:'Generate new pattern',minus:'Decrease length',plus:'Increase length',read:'Read from bottom to top. Use 1 and 2 to switch passes.',
   tracing:'Step tracing',download:'Download SVG',pass:'First pass',note:'Schematic tracing with entry edges and step codes.',
   lobe:'Lobe',axis:'Axis',
   type:'Pattern type',serpentine:'S pattern',free:'Free pattern',
   glide:'Glide',guide:'On each lobe, do one step or glide on the same edge. A glide does not count as a step. At the axis, use a Rocker, Counter or Choctaw.',
   start:'Starting edge',length:'Length',side:'Repeat on',same:'Same side',alternate:'Alternate sides',
   off:'Off',allowed:'Allowed',required:'Required',hint:'Each required step occurs at least once. Any step can occur more than once.',
-  create:'Generate pattern',edit:'Change settings',next:'Next pattern',swipe:'Swipe left or right for the next pattern.',
+  create:'Generate pattern',edit:'Change settings',next:'Next pattern',swipe:'Swipe left for the next pattern.',
   first:'Start',again:'Repeat',empty:'Select at least one step.',none:'No pattern fits. Change the length, required steps or side.',
   error:'Cannot reach the service. Try again.',
   key:'L/R = left/right · F/B = forward/backward · O/I = outside/inside',
   names:{ThreeTurn:'Three Turn',Bracket:'Bracket',Rocker:'Rocker',Counter:'Counter',Loop:'Loop',Twizzle:'Twizzle',Mohawk:'Mohawk',Choctaw:'Choctaw'} satisfies Record<Step,string>
  },
  ru:{
-  help:'Справка',close:'Закрыть',settings:'Настройки',end:'Финиш',zoom:'Только рисунок',both:'Рисунок и шаги',cancel:'К связке',read:'Читайте снизу вверх. Нажмите 1 или 2 для выбора прохода.',
+  help:'Справка',close:'Закрыть',settings:'Настройки',end:'Финиш',zoom:'Только рисунок',both:'Рисунок и шаги',cancel:'Отмена',replace:'Создать новую связку',minus:'Уменьшить длину',plus:'Увеличить длину',read:'Читайте снизу вверх. Нажмите 1 или 2 для выбора прохода.',
   tracing:'Рисунок следа',download:'Скачать SVG',pass:'Первый проход',note:'Схема следа с указанием входного ребра и обозначения шага.',
   lobe:'Дуга',axis:'Ось',
   type:'Рисунок',serpentine:'По змейке',free:'Свободный',
   glide:'Скольжение',guide:'На каждой дуге выполните один шаг или скользите на том же ребре. Скольжение не считается шагом. На оси выполните крюк, выкрюк или чоктау.',
   start:'Начальное ребро',length:'Число шагов',side:'Повтор',same:'Та же сторона',alternate:'Смена стороны',
   off:'Выкл.',allowed:'Можно',required:'Обязательно',hint:'Каждый обязательный шаг встречается хотя бы один раз. Шаги могут повторяться.',
-  create:'Составить связку',edit:'Изменить настройки',next:'Следующая связка',swipe:'Смахните влево или вправо для следующей связки.',
+  create:'Составить связку',edit:'Изменить настройки',next:'Следующая связка',swipe:'Смахните влево для следующей связки.',
   first:'Старт',again:'Повтор',empty:'Выберите хотя бы один шаг.',none:'Нет подходящей связки. Измените длину, обязательные шаги или сторону.',
   error:'Нет связи с сервером. Повторите попытку.',
   key:'L/R = левая/правая · F/B = вперёд/назад · O/I = наружу/внутрь',
@@ -57,42 +57,50 @@ const allowed=computed(()=>kinds.filter((_,i)=>modes.value[i]!=='off'));
 const start=ref('LFO'),length=ref(4),side=ref('alternate');
 const layout=ref<'serpentine'|'free'>('serpentine');
 const serpentine=computed(()=>layout.value==='serpentine');
-const lengths=computed(()=>Array.from({length:16},(_,i)=>i+1).slice(serpentine.value?1:0));
-watch(layout,()=>{if(!lengths.value.includes(length.value))length.value=4;});
+const minimum=computed(()=>serpentine.value?2:1);
+const validLength=computed(()=>Number.isInteger(length.value)&&length.value>=minimum.value&&length.value<=16);
+watch(layout,()=>{if(!validLength.value)length.value=4;});
 const diagram=ref<InstanceType<typeof StepTracing>>();
 const repeat=ref(false);
 const pattern=ref<Pattern>(),busy=ref(false),problem=ref<'none'|'error'>();
 const help=ref<HTMLDialogElement>();
 function openHelp(event:MouseEvent){
  (event.currentTarget as HTMLButtonElement).focus({preventScroll:true});
- history.pushState({practice:true,help:true},'');
+ history.pushState({...history.state,help:true},'');
  help.value?.showModal();
 }
-function syncHelp(){
+function syncView(){
  if(history.state?.help)help.value?.showModal();
  else help.value?.close();
+ if(previous.value&&!history.state?.editing)restore();
 }
 function dismissHelp(){
  if(history.state?.help)history.back();
 }
 onMounted(()=>{
- syncHelp();
- window.addEventListener('popstate',syncHelp);
+ syncView();
+ window.addEventListener('popstate',syncView);
 });
-onUnmounted(()=>window.removeEventListener('popstate',syncHelp));
+onUnmounted(()=>window.removeEventListener('popstate',syncView));
 const stage=ref<HTMLElement>();
 const size=ref({width:340,height:440});
 const expanded=ref(false);
 const previous=ref<{
  pattern:Pattern,layout:'serpentine'|'free',start:string,length:number,side:string,modes:string[]
 }>();
+const editButton=ref<HTMLButtonElement>(),mainAction=ref<HTMLButtonElement>(),settings=ref<HTMLFormElement>();
+let request:AbortController|undefined;
 function edit(){
  if(!pattern.value)return;
+ history.pushState({practice:true,editing:true},'');
  previous.value={pattern:pattern.value,layout:layout.value,start:start.value,length:length.value,side:side.value,modes:[...modes.value]};
  pattern.value=undefined;
  problem.value=undefined;
+ void nextTick(()=>settings.value?.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus());
 }
-function cancel(){
+function cancel(){history.back();}
+function restore(){
+ request?.abort();
  const saved=previous.value;
  if(!saved)return;
  layout.value=saved.layout;
@@ -103,6 +111,7 @@ function cancel(){
  pattern.value=saved.pattern;
  previous.value=undefined;
  problem.value=undefined;
+ void nextTick(()=>editButton.value?.focus());
 }
 watchEffect(onCleanup=>{
  if(!stage.value)return;
@@ -137,25 +146,32 @@ const fit=computed(()=>{
  };
 });
 async function generate(animation?:Animation){
- if(busy.value)return;
+ if(busy.value||!validLength.value||!allowed.value.length)return;
+ const controller=new AbortController();
+ request=controller;
  busy.value=true;
  problem.value=undefined;
  try{
   await animation?.finished;
   const response=await fetch('/api/v1/step-patterns',{
-   method:'POST',headers:{'Content-Type':'application/json'},
+   signal:controller.signal,method:'POST',headers:{'Content-Type':'application/json'},
    body:JSON.stringify({start:start.value,length:length.value,alternate:side.value==='alternate',serpentine:serpentine.value,
     allowed:allowed.value,required:kinds.filter((_,i)=>modes.value[i]==='required')})
   });
   const result=await response.json();
+  if(controller.signal.aborted)return;
   if(response.ok){
+   if(previous.value)history.back();
    repeat.value=false;
    previous.value=undefined;
    pattern.value=result;
-   if(document.querySelector('#panel-steps[aria-current]'))window.scrollTo(0,0);
   }else problem.value=result.code==='noPattern'?'none':'error';
- }catch{problem.value='error';}
- finally{busy.value=false;}
+ }catch{if(!controller.signal.aborted)problem.value='error';}
+ finally{
+  request=undefined;
+  busy.value=false;
+  if(!controller.signal.aborted)void nextTick(()=>mainAction.value?.focus());
+ }
 }
 
 const offset=ref(0);
@@ -166,15 +182,15 @@ function begin(e:PointerEvent){
  drag={id:e.pointerId,x:e.clientX,y:e.clientY};
 }
 function move(e:PointerEvent){
- if(drag?.id===e.pointerId)offset.value=e.clientX-drag.x;
+ if(drag?.id===e.pointerId)offset.value=Math.min(0,e.clientX-drag.x);
 }
 function finish(e:PointerEvent){
  if(drag?.id!==e.pointerId)return;
  const distance=e.clientX-drag.x;
- if(e.type==='pointerup'&&Math.abs(distance)>Math.max(58,Math.abs(e.clientY-drag.y))){
+ if(e.type==='pointerup'&&-distance>Math.max(58,Math.abs(e.clientY-drag.y))){
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
   const card=(e.currentTarget as HTMLElement).querySelector('article')!;
-   void generate(card.animate([{transform:card.style.transform},{transform:'translateX('+Math.sign(distance)*110+'%)'}],140));
+   void generate(card.animate([{transform:card.style.transform},{transform:'translateX(-110%)'}],140));
   }else void generate();
  }
  drag=undefined;
@@ -198,13 +214,23 @@ function finish(e:PointerEvent){
   <button class="main-action" @click="help?.close()"><ActionIcon name="close"/>{{t.close}}</button>
  </dialog>
  <div class="practice" :aria-busy="busy">
-  <form v-if="!pattern" id="pattern-settings" @submit.prevent="generate()" @change="problem=undefined">
+  <form ref="settings" v-if="!pattern" id="pattern-settings" @submit.prevent="generate()" @change="problem=undefined">
    <fieldset :disabled="busy">
     <div class="settings">
-     <label>{{t.type}}<select v-model="layout"><option value="serpentine">{{t.serpentine}}</option><option value="free">{{t.free}}</option></select></label>
+     <div role="group" :aria-label="t.type">{{t.type}}
+      <div class="pair"><button v-for="mode in (['serpentine','free'] as const)" :key="mode" type="button" :aria-pressed="layout===mode" @click="layout=mode;problem=undefined">{{t[mode]}}</button></div>
+     </div>
      <label>{{t.start}}<select v-model="start"><option v-for="s in ['LFO','LFI','LBO','LBI','RFO','RFI','RBO','RBI']" :key="s">{{s}}</option></select></label>
-     <label>{{t.length}}<select v-model="length"><option v-for="n in lengths" :key="n" :value="n">{{n}}</option></select></label>
-     <label>{{t.side}}<select v-model="side"><option value="same">{{t.same}}</option><option value="alternate">{{t.alternate}}</option></select></label>
+     <div><label for="practice-length">{{t.length}} ({{minimum}}–16)</label>
+      <div class="pair">
+       <button type="button" :aria-label="t.minus" :disabled="!validLength||length<=minimum" @click="length--;problem=undefined">−</button>
+       <input id="practice-length" type="number" inputmode="numeric" required :min="minimum" max="16" v-model="length" :aria-invalid="!validLength">
+       <button type="button" :aria-label="t.plus" :disabled="!validLength||length>=16" @click="length++;problem=undefined">+</button>
+      </div>
+     </div>
+     <div role="group" :aria-label="t.side">{{t.side}}
+      <div class="pair"><button v-for="option in (['same','alternate'] as const)" :key="option" type="button" :aria-pressed="side===option" @click="side=option;problem=undefined">{{t[option]}}</button></div>
+     </div>
     </div>
     <p v-if="!compact">{{t.key}}</p>
     <p v-if="serpentine&&!compact" class="guide">{{t.guide}}</p>
@@ -278,13 +304,13 @@ function finish(e:PointerEvent){
   </div>
   <div class="actions">
    <template v-if="pattern">
-    <button :disabled="busy" :aria-label="t.edit" @click="edit">{{compact?t.settings:t.edit}}</button>
-    <button class="main-action" :disabled="busy" @click="generate()">{{t.next}}</button>
+    <button ref="editButton" :disabled="busy" :aria-label="t.edit" @click="edit">{{compact?t.settings:t.edit}}</button>
+    <button ref="mainAction" class="main-action" :disabled="busy" @click="generate()">{{t.next}}</button>
    </template>
    <template v-else>
     <button v-if="compact" type="button" class="short-help tool" :aria-label="t.help" @click="openHelp">?</button>
-    <button v-if="previous" type="button" :disabled="busy" @click="cancel">{{t.cancel}}</button>
-    <button form="pattern-settings" class="main-action" :disabled="busy||!allowed.length">{{t.create}}</button>
+    <button v-if="previous" type="button" @click="cancel">{{t.cancel}}</button>
+    <button ref="mainAction" form="pattern-settings" class="main-action" :disabled="busy||!allowed.length||!validLength">{{previous?t.replace:t.create}}</button>
    </template>
   </div>
   <p v-if="problem&&(!compact||pattern)" role="alert">{{t[problem]}}</p>
@@ -293,9 +319,10 @@ function finish(e:PointerEvent){
 
 <style scoped>
 .practice{max-width:760px}
+.practice:has(form){max-width:100%}
 fieldset{border:0;padding:0;margin:0;min-width:0}
 .settings,.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 24px}
-.settings{grid-template-columns:1.2fr 1fr 1fr 1.35fr;gap:12px}
+.settings{grid-template-columns:1.5fr 1fr 1fr 1.6fr;gap:12px}
 .settings label{align-content:end}
 .guide{background:var(--ice);color:var(--ink);border-left:3px solid var(--accent);padding:10px 12px}
 label{font-weight:600;display:grid;gap:6px;align-items:center}
@@ -440,7 +467,26 @@ small{display:inline-block;width:2em;font-size:.8rem}
 @media(max-height:380px) and (max-width:1099px){
  .practice-title :is(h1,button){display:none}
  .actions .short-help{display:block}
- .settings select,.choices select{font-size:14px;min-height:36px}
+ .settings select,.choices select{font-size:14px}
  .practice-title [role=alert]{padding:2px 6px;font-size:13px;line-height:1.1}
+}
+.settings>div{display:grid;align-content:end;gap:4px;font-weight:600}
+.pair{display:flex;gap:3px}
+.pair button,.pair input{flex:1;min-width:0;min-height:44px;padding:3px;text-align:center;white-space:normal;font-size:1rem}
+.pair button[aria-pressed=true]{background:#e2f5ef;color:#006956;border-color:#006956}
+.pair input{appearance:textfield}
+.pair input::-webkit-inner-spin-button{appearance:none}
+.pair input[aria-invalid=true]{border-color:#a32222}
+.pair button[aria-label]{flex:none;width:44px}
+.actions{position:sticky;bottom:0;background:white;padding-block:4px}
+@media(max-width:1099px){
+ form{display:block;overflow:auto}
+ .settings>div{font-size:.9rem}
+ .settings [role=group]{grid-column:1/-1}
+ .choices{margin-top:8px}
+}
+@media(min-width:560px) and (max-width:1099px){
+ .settings{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .settings [role=group]{grid-column:auto}
 }
 </style>
