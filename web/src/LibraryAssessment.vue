@@ -19,6 +19,8 @@ const total=computed(()=>{
 <template>
  <p v-if="check?.pending">{{labels.checking}}</p>
  <p v-else>
+  <span v-if="check?.failed">{{labels.failed}}</span>
+  <span v-else-if="check && !plan">{{labels.input_unavailable}}</span>
   <strong>{{labels.total}}: {{total}}</strong>
   <span>{{labels.category}}: {{plan?findings:unknown}}</span>
   <span>{{labels.personal}}: {{plan?.personalConflicts.length??unknown}}</span>

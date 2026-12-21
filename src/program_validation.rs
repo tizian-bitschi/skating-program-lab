@@ -536,7 +536,7 @@ pub(crate) fn validate_program_scope_with_credit(
             FindingKind::Violation,
             REQUIRED_CHOREOGRAPHIC_SPIN_RULE,
             None,
-            "The profile requires a choreographic spin.",
+            crate::required_messages::SPIN_OBLIGATION,
             &policy.choreography_source,
         );
     }

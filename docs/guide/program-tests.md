@@ -151,6 +151,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | --- | --- |
 | Each latest version has the [guide total](categories.md) and both counts are zero. | [`${category} shows the guide example with the correct credit for each entry`](../../web/tests/product-behavior.spec.ts) |
 | After a workspace save failure, the active row shows `1T · 1Lz` and 1.00 BV. The saved version still contains only `1T`. | [`active library row matches the draft after a workspace write fails`](../../web/tests/library.spec.ts) |
+| The active program and a saved version show different messages for a service failure and an input error. | [`library distinguishes ${failure} errors for active and saved programs`](../../web/tests/library.spec.ts) |
 | Two checks can run together. A failed check shows unknown values. A late result cannot replace 5.10 BV. | [`library checks limit requests and discard late values after a version change`](../../web/tests/library.spec.ts) |
 | A personal conflict does not change 5.70 BV or add a category finding. | [`a restored personal conflict preserves Bronze compliance and credit`](../../web/tests/product-behavior.spec.ts) |
 | An earlier version opens without loss of changes. | [`saving, switching and reading older versions preserve edited programs across reloads`](../../web/tests/library.spec.ts) |

@@ -47,6 +47,9 @@ test('Bronze explains a duplicate spin and clears the finding after removal', as
   await expect(page.getByTestId('assessment')).toContainText('5.40');
   await editProgram(page);
   await page.getByTestId('program-entry').nth(1).getByLabel('Level').selectOption({label:'SSp1'});
+  await expect(page.getByTestId('assessment')).toContainText('5.70');
+  await page.mouse.move(0,0);
+  await page.screenshot({path:test.info().outputPath('edit.png'),fullPage:true});
   await page.getByTestId('edit-program').click();
   const verdict = page.getByTestId('assessment');
   await expect(verdict).toContainText('Construction complies');
@@ -57,6 +60,11 @@ test('Bronze explains a duplicate spin and clears the finding after removal', as
   await page.setViewportSize({width:390,height:844});
   await page.screenshot({path:test.info().outputPath('phone-plan.png')});
   await page.setViewportSize({width:1280,height:900});
+  const spinRow=page.getByTestId('program-entry').nth(1).locator('.entry-line');
+  await spinRow.click();
+  await page.mouse.move(0,0);
+  await page.screenshot({path:test.info().outputPath('row.png'),fullPage:true});
+  await spinRow.click();
   await add(page, 'SSp1');
   await expect(verdict).toContainText('Construction breaks');
   await expect(verdict).toContainText('7.30');

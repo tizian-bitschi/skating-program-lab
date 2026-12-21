@@ -29,6 +29,16 @@ test('Silver solo preference yields a checked program when the maximum needs con
  expect(codes).toContain('SSp1');
  expect(codes).toContain('USp1');
  expect(codes.every(code=>!code.includes('+')&&!code.includes('1A')&&code!=='ChSp1')).toBe(true);
+ await page.getByLabel('Language').selectOption('en');
+ await alternative.getByTestId('solo-use').click();
+ await expect(page.getByTestId('assessment')).toContainText('Construction complies');
+ await page.setViewportSize({width:390,height:1080});
+ await page.mouse.move(0,0);
+ await page.screenshot({path:test.info().outputPath('solo-used.png')});
+ await page.setViewportSize({width:390,height:844});
+ await page.getByTestId('undo-adoption').click();
+ await navigate(page,'suggestions');
+ await page.getByLabel('Language').selectOption('de');
  await alternative.getByTestId('solo-save').click();
  await navigate(page,'library');
  await expect(page.getByTestId('library-program')).toContainText('Solosprünge');

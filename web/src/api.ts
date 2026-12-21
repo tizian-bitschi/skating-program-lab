@@ -36,6 +36,10 @@ export interface AssessmentInput {
  allowMixedDirections:boolean;
 }
 
+export function isAssessmentInputError(error:unknown){
+ return error instanceof Error && ['assessment_input_unavailable','invalid_element_key','context_unavailable'].includes(error.message);
+}
+
 export async function assessProgram(input:AssessmentInput,revision:number){
  const requestId=crypto.randomUUID();
  const result=await fetchJson<Assessment>('/api/v1/program-assessments',{...input,requestId,revision});
