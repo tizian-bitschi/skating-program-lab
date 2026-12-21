@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototyp · Navigation im Kürplaner</title>
+<style>
+body{max-width:48rem;margin:2rem auto;padding:0 1rem;color:#122c3e;font:16px/1.5 "Segoe UI",sans-serif}
+h1,h2{line-height:1.2;font-size:1.3rem}h1{font-size:1.7rem}
+section{padding:1rem;background:#e2f5ef;border-left:4px solid #006956}
+button{color:#006956;background:white;border:1px solid currentColor;border-radius:6px;min-height:44px;padding:.5rem .75rem;margin:.2rem;font:inherit}
+button:not(:disabled){cursor:pointer}
+button[aria-selected=true],button[aria-current=step]{background:#006956;color:white}
+button:disabled{opacity:.6}
+:focus-visible{outline:3px solid #122c3e;outline-offset:2px}
+</style>
+<h1>Prototyp · Verlauf im Kürplaner</h1>
+<p>Wie wechseln Bereich und Tastaturfokus bei „Zurück“ und „Vorwärts“? Prüfe, ob „Zurück“ zuerst den Dialog schließt und zum auslösenden Knopf führt. Die Knöpfe simulieren den Browserverlauf.</p>
+<section aria-live="polite">
+<strong id="change"></strong>
+<div id="current"></div>
+<div id="focusLabel"></div>
+<div id="trail"></div>
+</section>
+<h2>Frei ausprobieren</h2>
+<div id="actions"></div>
+<h2>Geführte Abläufe</h2>
+<div id="tabs" role="tablist" aria-label="Beispiele"></div>
+<p id="hint"></p>
+<div id="steps"></div>
+<script>
+const areas=['Meine Kür','Können','Vorschläge','Bibliothek'];
+const category='Kategorie',rules='Regeln für Silber',back='Zurück',next='Vorwärts';
+function start(){
+ return {pages:[{area:areas[0]}],index:0,focus:areas[0],message:'Start in Bronze'};
+}
+function move(state,action){
+ const {pages,index}=state;
+ const current=pages[index];
+ const stay=message=>({...state,message});
+ if(action===back||action===next){
+  const to=index+(action===back?-1:1);
+  const target=pages[to];
+  if(!target)return stay('Kein weiterer Eintrag');
+  const focus=action===back&&current.dialog?current.dialog:
+    target.dialog===rules?'Zurück zur Kategorienliste':target.dialog?'Schließen':target.area;
+  return {pages,index:to,focus,message:action};
+ }
+ if(current.dialog&&!(current.dialog===category&&action===rules))
+  return stay('Schließe zuerst den Dialog mit „Zurück“.');
+ if(action===rules&&!current.dialog)return stay('Öffne zuerst die Kategorie.');
+ if(action===current.area)return stay('Dieser Bereich ist bereits offen.');
+ const page=areas.includes(action)?{area:action}:{area:current.area,dialog:action};
+ const focus=action===category?'Schließen':action===rules?'Zurück zur Kategorienliste':action;
+ return {pages:[...pages.slice(0,index+1),page],index:index+1,focus,message:action+' geöffnet'};
+}
+</script>
+<script>
+const examples=[
+ ['Vier Bereiche','Wechsle durch alle Bereiche und prüfe den Fokus beim Zurückgehen.',[...areas.slice(1),back,next]],
+ ['Regeln','Lies die Silber-Regeln. Gehe zweimal zurück, wieder vor und erneut zurück. Welcher Knopf hat den Fokus?',[areas[2],category,rules,back,back,next,next,back,back]],
+ ['Gesperrter Wechsel','Versuche bei offenem Dialog die Bibliothek zu öffnen. Schließe ihn und versuche es erneut.',[category,areas[3],back,areas[3]]],
+ ['Neuer Weg','Wähle nach „Zurück“ ein anderes Ziel. Der bisherige Weg nach vorn entfällt.',[areas[1],areas[2],back,areas[3],next]]
+];
+let state=start(),selected=0,step=0;
+function button(parent,label,run){
+ const el=document.createElement('button');
+ el.textContent=label;
+ el.onclick=run;
+ document.getElementById(parent).append(el);
+ return el;
+}
+function render(){
+ const page=state.pages[state.index];
+ document.getElementById('change').textContent=state.message;
+ document.getElementById('current').textContent='Bereich · '+page.area+'   /   Dialog · '+(page.dialog||'geschlossen');
+ document.getElementById('focusLabel').textContent='Fokus im Planer · '+state.focus;
+ document.getElementById('trail').textContent='Verlauf · '+state.pages.map((p,i)=>{
+  const label=p.dialog||p.area;
+  return i===state.index?'['+label+']':label;
+ }).join(' → ');
+ document.querySelectorAll('#tabs button').forEach((el,i)=>el.setAttribute('aria-selected',i===selected));
+ document.getElementById('steps').replaceChildren();
+ document.getElementById('hint').textContent=selected<0?'Wähle ein Beispiel für einen Neustart.':examples[selected][1];
+ if(selected<0)return;
+ const path=examples[selected][2];
+ path.forEach((action,i)=>{
+  const el=button('steps',(i+1)+' · '+action,()=>{
+   state=move(state,action);
+   step++;
+   render();
+   document.querySelector('#steps button:enabled')?.focus();
+  });
+  el.disabled=i!==step;
+  if(i===step)el.setAttribute('aria-current','step');
+ });
+ if(step===path.length)button('steps','Wiederholen',()=>begin(selected));
+}
+function begin(i){
+ selected=i;
+ step=0;
+ state=start();
+ render();
+}
+for(const action of [...areas,category,rules,back,next]){
+ button('actions',action,()=>{
+  selected=-1;
+  state=move(state,action);
+  render();
+ });
+}
+button('actions','Neustart',()=>begin(-1));
+examples.forEach(([label],i)=>button('tabs',label,()=>begin(i)).setAttribute('role','tab'));
+render();
+</script>
+</html>
+
