@@ -66,6 +66,22 @@ test('row controls change level, replace in place, reorder and reset the empty p
   await expect(page.getByLabel('Check as a complete program')).toHaveCount(0);
 });
 
+test('Gold opens choreography for the missing ChSp1',async({page})=>{
+  await page.getByLabel('Category').selectOption({label:'Adult Gold'});
+  await openPicker(page);
+  await page.getByTestId('add-1T').click();
+  await page.getByTestId('close-element-picker').click();
+  const assessment=page.getByTestId('assessment');
+  await assessment.getByRole('button',{name:'Choose ChSp1'}).click();
+  const dialog=page.getByRole('dialog');
+  await expect(dialog.getByRole('button',{name:'Choreography & steps'})).toHaveAttribute('aria-pressed','true');
+  await dialog.getByTestId('add-ChSp1').click();
+  await page.getByTestId('close-element-picker').click();
+  await expect(page.getByTestId('program-entry').locator('code')).toHaveText(['1T','ChSp1']);
+  await expect(assessment).toContainText('Incomplete');
+  await expect(assessment).not.toContainText('Add ChSp1.');
+});
+
 test('Silver prompts for its required spin after each edit', async ({page}) => {
   await page.getByLabel('Category').selectOption({label:'Adult Silver'});
   await expect(page.getByTestId('requirements-preview')).toHaveCount(0);

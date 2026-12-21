@@ -74,7 +74,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Live draft and latest versions, complete checks, credited BV and separate counts | [Compare programs](program-library.md#compare-programs-in-library) | [Program checks](program-tests.md#program-library-and-history) |
 | Saved programs, favorites, trash and library recovery | [Save programs](program-library.md) | [Program library and history](program-tests.md#program-library-and-history) |
 | Undo and redo, keyboard shortcuts, print view and text export | [Undo and training](program-library.md#undo-and-redo) | [Program library and history](program-tests.md#program-library-and-history) |
-| Catalog groups, spin levels, pasted connections, row replacement, level and drag controls | [Edit a program](program.md#edit-the-plan) | [Program library and history](program-tests.md#program-library-and-history) |
+| Catalog groups, spin levels, pasted connections, row replacement, level and drag controls | [Edit a program](program.md#edit-the-plan) | [Workspace controls](program-tests.md#workspace-controls) |
 | Jump and spin filters, similarity after a category change or removal of the last entry, BV difference and saved proposals | [Compare programs](suggestions.md#compare-the-alternatives) | [Result controls](suggestion-tests.md#result-controls) |
 | Independent combination and sequence filters, count and reset | [Connection filters](suggestions.md#filter-by-connection-type) | [Result controls](suggestion-tests.md#result-controls) |
 | Level names, catalog position, language changes, current library data and live checks on the training sheet | [Edit a program](program.md#edit-the-plan) and [Library](program-library.md) | [First use](program-tests.md#first-use) |

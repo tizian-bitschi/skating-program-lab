@@ -234,7 +234,8 @@ async function add(e:Pick<Element,'key'|'code'>) {
     picker.value?.querySelector('.element-choices')?.scrollTo(0,0);
   }
 }
-async function edit(index:number,move:number){
+async function edit(index:number,move:number,event:MouseEvent){
+  const button=event.currentTarget as HTMLButtonElement;
   const id=entries.value[index]!.id;
   if(move===0) entries.value.splice(index,1);
   else {
@@ -244,6 +245,7 @@ async function edit(index:number,move:number){
   const next=move===0?entries.value[Math.min(index,entries.value.length-1)]?.id:id;
   if(selected.value===id)selected.value=next??'';
   await nextTick();
+  if(move && !button.disabled){button.focus();return;}
   if(!next){pickerButton.value?.focus();return;}
   document.querySelector<HTMLElement>(`[data-entry-id="${next}"] .entry-actions button:not(:disabled)`)?.focus();
 }
@@ -272,17 +274,18 @@ async function assess(own:number) {
 }
 
 const correction = computed(()=>({
- en:{spin:'Choose a spin',step:'Choose a sequence',jump:'Choose an Axel',silver:'Add a spin in one position without a flying entry.'},
- de:{spin:'Pirouette auswählen',step:'Schrittfolge auswählen',jump:'Axel auswählen',silver:'Ergänze eine Pirouette in einer Position ohne Einsprung.'},
- ru:{spin:'Выбрать вращение',step:'Выбрать дорожку',jump:'Выбрать аксель',silver:'Добавьте вращение в одной позиции без входа прыжком.'}
+ en:{choreographicSpin:'Choose ChSp1',spin:'Choose a spin',step:'Choose a sequence',jump:'Choose an Axel',silver:'Add a spin in one position without a flying entry.'},
+ de:{choreographicSpin:'ChSp1 auswählen',spin:'Pirouette auswählen',step:'Schrittfolge auswählen',jump:'Axel auswählen',silver:'Ergänze eine Pirouette in einer Position ohne Einsprung.'},
+ ru:{choreographicSpin:'Выбрать ChSp1',spin:'Выбрать вращение',step:'Выбрать дорожку',jump:'Выбрать аксель',silver:'Добавьте вращение в одной позиции без входа прыжком.'}
 }[props.locale]));
 function correctionType(key?:string){
+ if(key==='required_choreographic_spin')return 'choreographicSpin';
  if(key?.startsWith('required_') && key.endsWith('spin'))return 'spin';
  if(key==='required_step')return 'step';
  if(key==='required_axel')return 'jump';
 }
-function fixRequirement(kind:'spin'|'step'|'jump'){
- typeFilter.value=kind==='step'?'other':kind;
+function fixRequirement(kind:'spin'|'step'|'jump'|'choreographicSpin'){
+ chooseGroup(kind==='step'||kind==='choreographicSpin'?'other':kind);
  query.value=kind==='jump'?formName(props.locale,'A'):'';
  void openPicker();
 }
@@ -437,9 +440,9 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
         <option v-for="item in variants(entry)" :value="item.key" :key="item.key">{{item.code}}</option>
       </select></label>
       <div class="entry-actions">
-        <button class="result-icon" :disabled="index===0" :aria-label="actionLabel(labels.up,index,entry)" @click="edit(index,-1)"><ActionIcon name="up"/></button>
-        <button class="result-icon" :disabled="index===entries.length-1" :aria-label="actionLabel(labels.down,index,entry)" @click="edit(index,1)"><ActionIcon name="down"/></button>
-        <button class="result-icon remove" :aria-label="actionLabel(labels.remove,index,entry)" @click="edit(index,0)"><ActionIcon name="trash"/></button>
+        <button class="result-icon" :disabled="index===0" :aria-label="actionLabel(labels.up,index,entry)" @click="edit(index,-1,$event)"><ActionIcon name="up"/></button>
+        <button class="result-icon" :disabled="index===entries.length-1" :aria-label="actionLabel(labels.down,index,entry)" @click="edit(index,1,$event)"><ActionIcon name="down"/></button>
+        <button class="result-icon remove" :aria-label="actionLabel(labels.remove,index,entry)" @click="edit(index,0,$event)"><ActionIcon name="trash"/></button>
       </div>
     </div>
     <div v-if="expanded(entry) || replaceableIds.has(entry.id) || conflictIds.has(entry.id)" class="correction">

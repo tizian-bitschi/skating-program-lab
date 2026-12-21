@@ -81,6 +81,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | Undo and Redo stay in view when you change row 16. | [`history stays visible and leaves the last row accessible on long programs`](../../web/tests/continuous-editor.spec.ts) |
 | The menu closes on Back. Rename selects the name field. | [`continuous editor keeps the title and returns focus after Back and Rename`](../../web/tests/continuous-editor.spec.ts) |
 | The Bronze total changes from 5.70 to 5.40. Only the spin has a level control. | [`Bronze 2026/27 checks the selected spin level only`](../../web/tests/continuous-editor.spec.ts) |
+| Press Enter to move the toe loop down twice and up twice. The focus changes direction only at the ends. | [`keyboard moves keep the same direction until the first or last row`](../../web/tests/continuous-editor.spec.ts) |
 | Move one of two toe loops. Undo restores the last row and its required status. | [`moving one toe loop preserves its flag and undo restores the last removed row`](../../web/tests/continuous-editor.spec.ts) |
 | [Replace a connection](program.md#edit-the-plan) to correct a jump repetition. The spin finding and required settings stay. | [`replacing one affected connection keeps the other finding and all occurrence identities`](../../web/tests/product-behavior.spec.ts) |
 | [Replace, move or remove one repeated jump](program.md#correct-a-violation) in each language. Escape returns focus. Undo restores the removed jump. | [`correct a repeated jump and move the chosen occurrence ${locale}`](../../web/tests/icons.spec.ts) |
@@ -167,6 +168,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | The empty editor shows both actions in all three languages. | [`both empty editor actions fit at ${width}px`](../../web/tests/workspace-ux.spec.ts) |
 | The desktop has one search action and four spin groups. | [`desktop starts with the plan and one search action, preserving access to limits`](../../web/tests/workspace-ux.spec.ts) |
 | Both phone actions and the limit settings are available. | [`phone offers both paths and a shortcut to edit limits before calculation`](../../web/tests/workspace-ux.spec.ts) |
+| In Gold, **Choose ChSp1** opens **Choreography & steps**. Add the spin to clear the finding. | [`Gold opens choreography for the missing ChSp1`](../../web/tests/editor-ux.spec.ts) |
 | The Silver check gives direct access to the spin list. | [`Silver prompts for its required spin after each edit`](../../web/tests/editor-ux.spec.ts) |
 | The first toe loop stays after you remove the connection and the second toe loop. A reload keeps the first ID. | [`undo keeps earlier occurrences and removes one whole connection per step`](../../web/tests/editor-ux.spec.ts) |
 | Start with `1T`. Add `SSpB` and `1Lz+1Lo`. Two undo actions leave only the original `1T`. | [`Bronze catalog searches all groups and undoes only additions from this visit`](../../web/tests/catalog-entry.spec.ts) |

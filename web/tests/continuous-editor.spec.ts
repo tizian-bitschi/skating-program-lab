@@ -42,6 +42,22 @@ test('Bronze 2026/27 checks the selected spin level only',async({page},info)=>{
  await expect(rows.last().getByLabel('Level')).toHaveCount(0);
 });
 
+test('keyboard moves keep the same direction until the first or last row',async({page})=>{
+ await openPlanner(page);
+ await addElements(page,['1T','1S','1Lo']);
+ const rows=page.getByTestId('program-entry');
+ const toe=rows.filter({has:page.getByText('1T',{exact:true})});
+ await toe.locator('.entry-line').press('Enter');
+ const down=toe.getByRole('button',{name:'Move down'});
+ const up=toe.getByRole('button',{name:'Move up'});
+ await down.focus();
+ for(const [index,focus] of [[1,down],[2,up],[1,up],[0,down]] as const){
+  await page.keyboard.press('Enter');
+  await expect(rows.nth(index).locator('code')).toHaveText('1T');
+  await expect(focus).toBeFocused();
+ }
+});
+
 test('moving one toe loop preserves its flag and undo restores the last removed row',async({page})=>{
  await openPlanner(page);
  const name=page.getByRole('textbox',{name:'Program name'});

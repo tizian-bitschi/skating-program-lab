@@ -102,6 +102,8 @@ Select **Replace** on row 3. Enter `1Lz+1Lo` and select **Replace 1Lz+1Lo**.
 Only the two solo toe loops remain in the repetition count. The total increases to 1.90.
 The app checks the program again. Other violations stay in the list.
 To change the order, drag the row to another position or use the arrow buttons.
+After a move, press Enter to move the same row again in the same direction.
+At the first or last position, the focus moves to the opposite arrow.
 Select the arrow beside a row number. The controls for the previous row close.
 To see the action, position and code, move the pointer over an arrow or the trash can.
 You can also use Tab.
@@ -174,6 +176,8 @@ Read the result and **Credited BV** above the list.
 - **Incomplete** means that required elements are missing.
   In [Adult Silver](images/draft.png), `1Lz` alone gives 0.60 BV.
   Select **Choose a spin**. Add `SSpB`. The plan now complies and has 1.90 BV.
+  In Adult Gold, select **Choose ChSp1** for a missing choreographic spin.
+  Under **Choreography & steps**, select **+** beside `ChSp1`.
 - **Construction breaks category rules** means the complete plan has a violation.
   If required elements are also missing, the app shows the violation first.
   Read **Category findings** above **Add an element**.
