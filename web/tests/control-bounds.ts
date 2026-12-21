@@ -25,6 +25,16 @@ export async function checkText(container:Locator){
  expect(clipped).toBeNull();
 }
 
+export async function checkSitSpinChoices(choice:(code:string)=>Locator,checkAction:(level:Locator,code:string)=>Promise<void>){
+ for(const code of ['SSpB','SSp1','CSSpB','CSSp1']){
+  const level=choice(code);
+  await level.evaluate(el=>el.scrollIntoView({block:'center'}));
+  await checkAction(level,code);
+  await checkText(level);
+  await checkTarget(level);
+ }
+}
+
 export async function useWideText(page:Page){
  await page.addStyleTag({content:'body * {font-family: Verdana, sans-serif !important; letter-spacing: .04em !important}'});
 }
