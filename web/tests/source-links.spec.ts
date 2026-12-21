@@ -88,3 +88,11 @@ test('unmapped locations keep their original text and have no inferred link',()=
   expect(references([source],'de')).toEqual([source]);
  }
 });
+
+test('one edition keeps page 1 and page 11 in either order without duplicates',()=>{
+ const edition={document:'Event announcement',version:'2026-07-16'};
+ for(const [first,second] of [['p. 1','p. 11'],['p. 11','p. 1']]){
+  const sources=[first,second,first,second].map(location=>({...edition,location}));
+  expect(references(sources,'en')).toEqual([{...edition,location:first+' · '+second}]);
+ }
+});

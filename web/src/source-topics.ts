@@ -2,8 +2,11 @@ import type {Source} from './api';
 import type {Locale} from './i18n';
 
 const adult='International Adult Figure Skating Competitions Technical Announcement';
-const sports='ISU Sports Rules — Figure Skating';
 const handbook='Technical Panel Handbook, Single Skating';
+
+export function isSportsRules2026(source:Source){
+ return source.document==='ISU Sports Rules — Figure Skating' && source.version==='2026-06-12';
+}
 
 export function edition(source:Source,locale:Locale){
  if(source.document==='Skating Program Lab input contract' && source.version==='issue-39')return '';
@@ -37,7 +40,7 @@ export function topic(source:Source,locale:Locale,finding?:string){
    }
   }
  }
- if(document===sports && version==='2026-06-12'){
+ if(isSportsRules2026(source)){
   const combinations=rule(610)+', '+pages('65')+' · '+tr('Jump combinations','Sprungkombinationen','Каскады прыжков');
   const limits=rule(612)+', '+pages('70–71')+' · '+tr('Jump repetitions and credit','Sprungwiederholungen und Wertung','Повторы прыжков и зачёт');
   switch(location){
@@ -92,7 +95,7 @@ export function topic(source:Source,locale:Locale,finding?:string){
 }
 
 export function references(sources:Source[],locale:Locale){
- const groups=new Map<string,Source>();
+ const groups=new Map<string,{source:Source;locations:Set<string>}>();
  for(const original of sources){
   const document=original.document==='ISU '+handbook?handbook:original.document;
   const source={...original,document};
@@ -100,8 +103,8 @@ export function references(sources:Source[],locale:Locale){
   if(!location)continue;
   const key=JSON.stringify([document,source.version]);
   const group=groups.get(key);
-  if(!group)groups.set(key,{...source,location});
-  else if(!group.location.includes(location))group.location+=' · '+location;
+  if(group)group.locations.add(location);
+  else groups.set(key,{source,locations:new Set([location])});
  }
- return [...groups.values()];
+ return [...groups.values()].map(({source,locations})=>({...source,location:[...locations].join(' · ')}));
 }

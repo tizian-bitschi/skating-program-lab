@@ -2,7 +2,7 @@
 import {spinGroups} from './spin-groups';
 import AddChoice from './AddChoice.vue';
 import ActionIcon from './ActionIcon.vue';
-import {topic} from './source-topics';
+import {isSportsRules2026,topic} from './source-topics';
 import SourceReference from './SourceReference.vue';
 import {computed,ref,watch,nextTick,onMounted,onUnmounted} from 'vue';
 import ConnectionBuilder from './ConnectionBuilder.vue';
@@ -324,7 +324,7 @@ function extra(id:string,index:number){
  return excess.value.some(f=>f.entryId===id && (f.componentIndex??0)===index);
 }
 const creditSource=computed(()=>{
- const source=props.sources?.find(s=>s.document==='ISU Sports Rules — Figure Skating' && s.version==='2026-06-12');
+ const source=props.sources?.find(isSportsRules2026);
  return source && {...source,
  location:{
   en:'Rule 612, p. 71. Only the extra jump loses its value in skating order.',
