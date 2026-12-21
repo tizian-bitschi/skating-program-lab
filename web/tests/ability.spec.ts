@@ -47,7 +47,7 @@ test('group changes keep duplicate connections and undo restores only the prefer
  const batches=page.locator('.batch-actions');
  await batches.getByText('Disable all').click();
  await expect(conflicts(page)).toHaveText(['1Lz+1Lo','1Lz+1Lo']);
- await batches.getByText('Undo ability change').press('Enter');
+ await page.getByTestId('undo-ability').press('Enter');
  await expect(page.getByTestId('ability-feedback')).toBeFocused();
  await expect(conflicts(page)).toHaveCount(0);
  expect((await workspace(page)).entries).toEqual(before.entries);
@@ -108,6 +108,9 @@ test('rapid changes keep all occurrences and undo only the latest limit',async({
  await page.getByTestId('undo-ability').click();await expect(conflicts(page)).toHaveText(['1Lz+1Lo','SSp2','1Lz+1Lo']);
  expect((await workspace(page)).entries).toEqual(before.entries);expect((await workspace(page)).personalLimits.jumps.Lo.enabled).toBe(false);
  expect((await workspace(page)).personalLimits.jumps.T).toBeUndefined();expect((await workspace(page)).personalLimits.spins.SSp.enabled).toBe(false);
+ await openPlanner(page);
+ await expect(conflicts(page)).toHaveText(['1Lz+1Lo','SSp2','1Lz+1Lo']);
+ expect((await workspace(page)).entries).toEqual(before.entries);
 });
 
 test('step and choreography changes keep whole entries',async({page})=>{
@@ -158,7 +161,15 @@ for(const width of [1280,390,320,844])test(`ability labels, values and focus rem
  await page.getByLabel('Language').selectOption('en');await page.getByTestId('panel-program').click();await pair(page);
  await navigate(page,'ability');await setEnabled(page,'Lo',false);
  await expect(conflicts(page)).toHaveText(['1Lz+1Lo']);
- await page.locator('.batch-actions').scrollIntoViewIfNeeded();
+ const undo=page.getByTestId('undo-ability');
+ for(const [language,label] of [['de','Änderung rückgängig machen'],['ru','Отменить изменение навыков'],['en','Undo ability change']] as const){
+  await page.getByLabel('Language').selectOption(language);
+  await expect(undo).toHaveText(label);
+  await expect(undo).toBeVisible();
+  expect(await undo.evaluate(el=>el.scrollWidth<=el.clientWidth && el.getBoundingClientRect().height>=44)).toBe(true);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ }
+ await undo.scrollIntoViewIfNeeded();
  await page.screenshot({path:test.info().outputPath(`group-${width}.png`)});
  await page.goBack();
  await expect(page.getByTestId('program-entry')).toBeVisible();
