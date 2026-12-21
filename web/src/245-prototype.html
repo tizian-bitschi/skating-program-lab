@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice card · 16 steps · Prototype</title>
+<style>
+body{font:17px/1.5 system-ui;color:#172d40;background:#f6fafb;margin:5vh auto;padding:0 5%;max-width:760px}
+h1,h2{line-height:1.15}h2{font-size:1.2rem;margin-top:2rem}
+small{color:#006966;letter-spacing:.1em}
+dl{background:white;border-left:4px solid #006966;padding:1rem 1.4rem}
+dt{font-weight:bold}dd{margin:0 0 .6rem}
+button{font:inherit;color:#006966;background:white;border:1px solid currentColor;padding:.45rem .75rem;margin:.2rem;border-radius:.45rem;cursor:pointer}
+button:enabled:hover,button[aria-pressed=true],#steps button:enabled{background:#006966;color:white}
+button:disabled{opacity:.55;cursor:default}
+</style>
+<small>SKATING PROGRAM LAB / THROWAWAY PROTOTYPE</small>
+<h1>Practice card · 16 steps</h1>
+<p>With alternate sides and an LFO start, which pass and position stay on the card after a swipe, a failed request or a successful replacement? The pattern number counts successful generations, including identical patterns.</p>
+<dl id="panel" aria-live="polite"></dl>
+<h2>Try any action</h2>
+<div id="actions"></div>
+<h2>Guided practice</h2>
+<div id="tabs"></div>
+<p id="guide"></p>
+<div id="steps"></div>
+<script>
+const initial = {number:1, repeat:false, end:false, result:'Ready'}
+const labels = ['First pass','Repeat','Scroll to finish','Scroll to start','Swipe right','Next pattern succeeds','Next pattern fails','Save SVG']
+function change(s,action) {
+  switch(action) {
+    case 0: case 1: return {...s,repeat:action===1,result:labels[action]}
+    case 2: case 3: return {...s,end:action===2,result:labels[action]}
+    case 4: return {...s,result:'No change'}
+    case 5: return {...initial,number:s.number+1,result:'Pattern replaced'}
+    case 6: return {...s,result:'Request failed. Try again.'}
+    case 7: return {...s,result:'Simulated export of all 16 steps from '+(s.repeat?'RBO':'LFO')}
+  }
+}
+function fields(s) {
+  return {'Pattern':s.number,'Pass and starting edge':s.repeat?'Repeat · RBO':'First pass · LFO',
+    'Visible part':s.end?'Finish':'Start','Last action':s.result}
+}
+const scenarios = [
+  ['Replacement','A new pattern starts on the first pass.',[1,2,5]],
+  ['Retry','Compare the edge and position before and after each request.',[1,2,6,7,5]],
+  ['Wrong direction','A right swipe cannot replace the pattern.',[1,2,4]]
+]
+</script>
+<script>
+const byId = id => document.getElementById(id)
+let state, selected, index
+function button(parent, label, action) {
+  const b = document.createElement('button')
+  b.textContent = label
+  b.onclick = action
+  byId(parent).append(b)
+  return b
+}
+function draw() {
+  byId('panel').replaceChildren()
+  for (const [label, value] of Object.entries(fields(state))) {
+    for (const [tag, text] of [['dt',label],['dd',value]]) {
+      const row = document.createElement(tag)
+      row.textContent = text
+      byId('panel').append(row)
+    }
+  }
+  byId('steps').replaceChildren()
+  for (const [i,b] of [...byId('tabs').children].entries())
+    b.setAttribute('aria-pressed', i === selected)
+  if (selected === null) {
+    byId('guide').textContent = 'Select a scenario to start again.'
+    return
+  }
+  const [,intro,steps] = scenarios[selected]
+  byId('guide').textContent = intro
+  steps.forEach((action,i) => {
+    button('steps', (i < index ? '✓ ' : (i+1)+'. ') + labels[action], () => {
+      state = change(state,action)
+      index++
+      draw()
+    }).disabled = i !== index
+  })
+  button('steps','Restart',()=>start(selected))
+}
+function start(i) {
+  selected = i
+  state = initial
+  index = 0
+  draw()
+}
+labels.forEach((label,i)=>button('actions',label,()=>{
+  selected = null
+  state = change(state,i)
+  draw()
+}))
+button('actions','Reset',()=>start(null))
+scenarios.forEach(([label],i)=>button('tabs',label,()=>start(i)))
+start(0)
+</script>
+</html>
