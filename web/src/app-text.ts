@@ -1,5 +1,6 @@
 export const appText = {
  de: {
+  switchCancelled:'Der Entwurf oder die Bibliothek hat sich geändert. Die aktuelle Kür bleibt geöffnet. Versuche es erneut.',
   steps:'Schrittegenerator',shortHome:'Start',home:'Startseite',tools:'Werkzeuge',planner:'Kürplaner',plan:'Plane deine Kür und prüfe den Basiswert.',practise:'Erzeuge eine Schrittfolge zum Üben.',
   library:'Bibliothek', program:'Meine Kür', suggestions:'Vorschläge', ability:'Können', exclusions:'Ausschlüsse',
   backToProgram:'Zur Kür',training:'Trainingsblatt', sources:'Regeln und Quellen', undo:'Rückgängig', redo:'Wiederholen', save:'Version speichern',
@@ -13,6 +14,7 @@ export const appText = {
   value:'Basiswert', compare:'Vergleich', incomplete:'Unvollständig', loading:'Prüfung läuft …', compliant:'Regelkonform', noncompliant:'Regelverstoß', input_unavailable:'Prüfung nicht möglich'
  },
  en: {
+  switchCancelled:'The draft changed or the library was updated. The current program stays open. Try again.',
   steps:'Step generator',shortHome:'Start',home:'Start page',tools:'Tools',planner:'Program planner',plan:'Plan your program and check its base value.',practise:'Generate a step pattern for practice.',
   library:'Library', program:'My program', suggestions:'Suggestions', ability:'Ability', exclusions:'Exclusions',
   backToProgram:'Back to program',training:'Training sheet', sources:'Rules and sources', undo:'Undo', redo:'Redo', save:'Save version',
@@ -26,6 +28,7 @@ export const appText = {
   value:'Base value', compare:'Comparison', incomplete:'Incomplete', loading:'Checking…', compliant:'Compliant', noncompliant:'Rule violation', input_unavailable:'Cannot assess'
  },
  ru: {
+  switchCancelled:'Черновик или библиотека изменились. Текущая программа остаётся открытой. Повторите попытку.',
   steps:'Генератор шагов',shortHome:'Домой',home:'На главную',tools:'Инструменты',planner:'Планировщик программы',plan:'Составьте программу и проверьте базовую стоимость.',practise:'Создайте связку шагов для тренировки.',
   library:'Библиотека',program:'Моя программа',suggestions:'Варианты',ability:'Навыки',exclusions:'Исключения',
   backToProgram:'К программе',training:'Лист тренировки',sources:'Правила и источники',undo:'Отменить',redo:'Повторить',save:'Сохранить версию',

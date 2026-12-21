@@ -217,6 +217,43 @@ test('toolbar labels follow keyboard focus and hover on a short phone',async({pa
  await expect(tooltip).toBeInViewport({ratio:1});
 });
 
+test('editing Winter during validation cancels the switch to Summer',async({page})=>{
+ await start(page);
+ await add(page,'1T');
+ await save(page,'Winter');
+ const before=await read(page);
+ let release!:()=>void;
+ const gate=new Promise<void>(resolve=>{release=resolve;});
+ await page.route('**/api/v1/repertoire',async route=>{
+  await gate;
+  await route.continue();
+ },{times:1});
+ const pending=page.waitForRequest('**/api/v1/repertoire');
+ await page.getByTestId('library-new').click();
+ const name=page.getByRole('dialog').getByRole('textbox');
+ await name.fill('Summer');
+ await name.press('Enter');
+ await pending;
+ await navigate(page,'suggestions');
+ const keep=page.getByRole('checkbox',{name:/^Keep for suggestions · 1 ·/});
+ await keep.uncheck();
+ release();
+ await expect(page.getByRole('alert')).toContainText('The draft changed');
+ await expect(keep).not.toBeChecked();
+ await page.screenshot({path:test.info().outputPath('switch-cancelled.png')});
+ expect(await read(page)).toEqual(before);
+ await page.reload();
+ await navigate(page,'suggestions');
+ await expect(keep).not.toBeChecked();
+ await navigate(page,'library');
+ await page.getByTestId('library-new').click();
+ await name.fill('Summer');
+ await name.press('Enter');
+ await expect(page.locator('.work-title input')).toHaveAttribute('placeholder','Summer');
+ const winter=(await read(page)).programs.find(p=>p.name==='Winter')!;
+ expect(winter.versions.map(v=>v.workspace.entries[0].retained)).toEqual([true,false]);
+});
+
 test('a failed new program keeps the search, selection, history and last saved Winter',async({page})=>{
  await start(page);
  await add(page,'1Lz');
@@ -619,6 +656,7 @@ for(const blocked of ['workspace','library']){
   },{blocked,copyId:before.programs[1].id});
   await page.getByTestId('library-program').filter({hasText:'Winter · Copy'}).getByTestId('library-open').click();
   await expect(page.getByRole('alert')).toContainText(/could not be saved|Save failed/);
+  expect(await read(page)).toEqual(before);
   await page.reload();
   await navigate(page,'library');
   await page.getByTestId('library-save').click();

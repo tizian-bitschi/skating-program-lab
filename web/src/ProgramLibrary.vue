@@ -10,7 +10,7 @@ import type {Locale} from './i18n';
 import {workspaceText,type Workspace} from './workspace';
 
 const props=defineProps<{visible:boolean;draftCheck?:LibraryCheck;locale:Locale;draftName:string;workspace?:Workspace;writable:boolean;profiles:Profile[];categoryLabel:(profile:Profile)=>string}>();
-const emit=defineEmits<{versions:[id:string];naming:[];back:[];saved:[];resume:[];name:[value:string];open:[workspace:Workspace,commit:()=>boolean]}>();
+const emit=defineEmits<{versions:[id:string];naming:[];back:[];saved:[];resume:[];name:[value:string];open:[workspace:Workspace,commit:()=>boolean,unchanged:()=>boolean]}>();
 const labels=computed(()=>({
  de:{
   version:'Version',latest:'Neueste',versionOpen:'Version öffnen',storage:'Deine Küren werden in diesem Browser gespeichert.',title:'Bibliothek',name:'Name der Kür',base:'Kür',copy:'Kopie',create:'Neue Kür',
@@ -145,9 +145,9 @@ const naming=computed(()=>!!action.value);
 let submitName:((name:string)=>void)|undefined;
 let accepted=false;
 let suspended:{kind:NameAction;source:string|null;draft:string;submit:(name:string)=>void}|undefined;
-function namingDraft(){return JSON.stringify([props.draftName,props.workspace]);}
+function draftState(){return JSON.stringify([props.draftName,props.workspace]);}
 function restoreNaming(){
- if(!suspended||error.value||source!==suspended.source||namingDraft()!==suspended.draft)return false;
+ if(!suspended||error.value||source!==suspended.source||draftState()!==suspended.draft)return false;
  action.value=suspended.kind;
  submitName=suspended.submit;
  void showNaming();
@@ -174,7 +174,7 @@ function finishNaming(){
  dialog.value.close();
  if(accepted)submitName?.(title.value.trim());
  else if(action.value&&submitName){
-  suspended={kind:action.value,source,draft:namingDraft(),submit:submitName};
+  suspended={kind:action.value,source,draft:draftState(),submit:submitName};
  }
  submitName=undefined;
  action.value=undefined;
@@ -183,11 +183,13 @@ function finishNaming(){
 function switchProgram(target:Workspace,select:(next:Library)=>string|null){
  const draft=props.workspace;
  if(!draft||error.value)return;
+ const before=draftState();
+ const library=data.value;
  emit('open',target,()=>write(next=>{
   if(isDirty.value)keepDraft(next,draft,props.draftName.trim());
   next.activeId=select(next);
   if(next.activeId)delete next.inheritedFrom;
- }));
+ }),()=>data.value===library&&draftState()===before);
 }
 function copyProgram(program?:SavedProgram){
  const w=program?latest(program).workspace:props.workspace;

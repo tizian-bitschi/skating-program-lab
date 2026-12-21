@@ -8,7 +8,7 @@ import ProgramElements, {type ResultEntry,type ResultAssessment} from './Program
 import {connectionIdentity,connectionText,isJumpSequence} from './connection-text';
 import {type Context,type Repertoire,type Limits,type ProgramEntry,type Assessment} from './api';
 import {type Locale} from './i18n';
-const props=defineProps<{active:boolean;assessment?:Assessment;programName:string;currentBv?:number|null;repertoire?:Repertoire;context?:Context;limits:Limits;entries:ProgramEntry[];locale:Locale;excludedConnections:string[];allowMixedDirections:boolean}>();
+const props=defineProps<{active:boolean;profileLabel?:string;assessment?:Assessment;programName:string;currentBv?:number|null;repertoire?:Repertoire;context?:Context;limits:Limits;entries:ProgramEntry[];locale:Locale;excludedConnections:string[];allowMixedDirections:boolean}>();
 const emit=defineEmits<{review:[panel:'ability'|'exclusions',event:Event];adopt:[entries:ProgramEntry[],position:number];variant:[entries:ProgramEntry[],position:number];exclude:[key:string];results:[open:boolean];comparison:[open:boolean]}>();
 const copy={
  en:{service_unavailable:'The service is unavailable. Your confirmed programs remain available. Start a new calculation when the service returns.',control_invalid:'This action is unavailable for the current calculation state.',pause:'Pause collection',continue:'Continue collection',paused:'Collection paused. Confirmed programs remain available.',pauseRequested:'Pause requested…',continueRequested:'Continue requested…',unknown:'Total unknown until collection finishes.',compare:'Compare',comparison:'Selected programs',calculate:'Calculate suggestions',cancel:'Cancel calculation',retry:'Retry connection',proving:'Proving the maximum…',collecting:'Maximum proved. Collecting alternatives…',completed:'All highest-value variants found.',cancelled:'Calculation cancelled.',infeasible:'No compliant program exists for these constraints.',failed:'Calculation failed.',maximum:'Proved maximum BV',adopt:'Adopt suggestion {number}',retained:'Retained',added:'Added',stale:'These results refer to earlier constraints. Calculate again to use a current program.',count:'Confirmed programs',requested:'Cancellation requested…',connection:'Connection interrupted. The current search identity is retained.',request_invalid:'Check the retained elements and planning restrictions.',unsupported_search:'This planning context does not support calculation.',internal_failure:'The program could not be verified. Start a new calculation.',search_capacity:'The service is busy. This calculation has not started.',session_unavailable:'This session is unavailable. Start a new calculation.',newCalculation:'Start a new calculation'},
@@ -387,7 +387,7 @@ defineExpose({resultsOpen,resultsTitle,showResults,stale,conflicts,invalidate,bu
   <details data-testid="more-filters">
    <summary>{{view.filters}}<span v-if="filtered"> ({{activeFilters}})</span></summary>
    <label><input type="checkbox" v-model="noCombinations">{{view.combinations}}</label>
-   <label v-if="!context?.profile.endsWith('-bronze')"><input type="checkbox" v-model="noSequences">{{view.sequences}}</label>
+   <label v-if="profileLabel!=='bronze'"><input type="checkbox" v-model="noSequences">{{view.sequences}}</label>
 
    <label class="code-filter">{{view.avoid}}
     <input type="search" data-testid="filter-avoid" v-model="avoid" placeholder="Lz, 1A">

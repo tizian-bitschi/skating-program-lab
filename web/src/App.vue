@@ -411,7 +411,7 @@ function historyHint(redo:boolean){
  return label+' · '+action+' ('+key+')';
 }
 const session=ref(0);
-const loadingError=ref(false);
+const loadingError=ref<'error'|'switchCancelled'>();
 const currentWorkspace=computed<Workspace|undefined>(()=>profile.value?{
  version:1,context:profile.value.context,entries:entries.value,complete:complete.value,personalLimits:limits.value,
  excludedConnections:excludedConnections.value,allowMixedDirections:allowMixedDirections.value,locale:locale.value
@@ -495,13 +495,15 @@ function storeProgramSwitch(w:Workspace,commit:()=>boolean){
  }
  return false;
 }
-async function openLibraryProgram(w:Workspace,commit:()=>boolean){
+async function openLibraryProgram(w:Workspace,commit:()=>boolean,unchanged:()=>boolean){
  if(loadingWorkspace.value)return;
  loadingWorkspace.value=true;
- loadingError.value=false;
+ loadingError.value=undefined;
  try{
   await validateWorkspace(w);
-  if(!ready.value||library.value?.error||!storeProgramSwitch(w,commit))return;
+  if(!ready.value||library.value?.error)return;
+  if(!unchanged()){loadingError.value='switchCancelled';return;}
+  if(!storeProgramSwitch(w,commit))return;
   ready.value=false;
   session.value++;draftName.value='';
   timeline.reset();
@@ -512,7 +514,7 @@ async function openLibraryProgram(w:Workspace,commit:()=>boolean){
   storageState.value='saved';
   readingPositions.program=0;
   await showPanel('program');
- }catch{loadingError.value=true;}
+ }catch{loadingError.value='error';}
  finally{loadingWorkspace.value=false;}
 }
 async function restoreWorkspace(){
@@ -599,7 +601,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
  </div>
  <p v-if="toast&&!library?.error&&ready" class="app-toast" role="status">{{toast}}</p>
  <p v-if="failure" role="alert">{{t('failure')}} <button @click="profiles.length?refresh():initialize()">{{t('retry')}}</button></p>
- <p v-if="loadingError" role="alert">{{ui.error}}</p>
+ <p v-if="loadingError" role="alert">{{ui[loadingError]}}</p>
  <p v-if="library?.problem && activePanel!=='library'" role="alert">{{library.problem}} <button @click="showPanel('library')">{{ui.library}}</button></p>
  <p v-if="storageState==='saved'||storageState==='pending'" v-show="draftStatus && (hasPlan||library?.activeName||draftName||canUndo) && ['program','ability'].includes(activePanel)" data-testid="workspace-storage" :data-state="storageState" class="storage-saved">{{draftStatus}}</p>
  <p v-else-if="storageState" data-testid="workspace-storage" role="alert">
@@ -686,7 +688,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
    </div>
    <SearchRequirements v-if="activePanel==='suggestions' && entries.length && !search?.resultsOpen && editor"
     :conflicts="search?.conflicts ?? []" :entries="entries" :locale="locale" :entry-name="editor.entryName" :summary="keepSummary" @change="setRequired"/>
-   <PlanningSearch @results="resultsChanged" :assessment="editor?.assessment" @review="reviewSetting" :active="activePanel==='suggestions'" :program-name="programName" :key="session" :repertoire="repertoire" @variant="saveVariant" :current-bv="editor?.assessment?.totalHundredths" @comparison="comparisonChanged" ref="search" :context="profile?.context" :limits="limits" :entries="entries" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @adopt="adoptProgram" @exclude="excludeConnection" />
+   <PlanningSearch :profile-label="profile?.label" @results="resultsChanged" :assessment="editor?.assessment" @review="reviewSetting" :active="activePanel==='suggestions'" :program-name="programName" :key="session" :repertoire="repertoire" @variant="saveVariant" :current-bv="editor?.assessment?.totalHundredths" @comparison="comparisonChanged" ref="search" :context="profile?.context" :limits="limits" :entries="entries" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @adopt="adoptProgram" @exclude="excludeConnection" />
   </section>
   <section id="area-exclusions" class="planning-panel" tabindex="-1" v-show="activePanel==='exclusions'" :aria-label="panelLabels.exclusions">
    <h1>{{panelLabels.exclusions}}</h1>
