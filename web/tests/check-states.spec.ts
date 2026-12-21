@@ -1,7 +1,8 @@
 import {expect,test,type Locator,type Page} from '@playwright/test';
 import {selectCategory} from './category';
 import {checkText} from './control-bounds';
-import {add,navigate,openPlanner,saveVersion,setEnabled} from './picker';
+import {add,navigate,openPicker,openPlanner,saveVersion,setEnabled,setMaximum} from './picker';
+import {editorText} from '../src/manual-text';
 
 const check=(page:Page)=>page.getByTestId('assessment').getByRole('status');
 // WCAG 2.2 contrast between the text and its background.
@@ -34,15 +35,19 @@ test('compliant, incomplete and noncompliant programs have different text, symbo
   const editor=await look(check(page));
   views.push(editor);
   expect(await contrast(check(page))).toBeGreaterThanOrEqual(4.5);
-  for(const [width,height] of [[320,568],[390,844],[844,390],[1280,900]] as const){
-   await page.setViewportSize({width,height});
-   await check(page).evaluate(el=>el.scrollIntoView({block:'center'}));
-   await checkText(check(page));
-   const icon=(await check(page).locator('svg').boundingBox())!;
-   const text=(await check(page).locator('.check-state>span').boundingBox())!;
-   const area=(await check(page).boundingBox())!;
-   expect(area.x+area.width-text.x-text.width).toBeGreaterThanOrEqual(15);
-   expect(Math.abs(icon.y+icon.height/2-text.y-text.height/2)).toBeLessThan(3);
+  for(const locale of ['en','ru','de'] as const){
+   await page.getByLabel('Language').selectOption(locale);
+   await expect(check(page)).toContainText(editorText[locale][await check(page).getAttribute('data-check') as 'compliant']);
+   for(const [width,height] of [[320,568],[390,844],[844,390],[1280,900]] as const){
+    await page.setViewportSize({width,height});
+    await check(page).evaluate(el=>el.scrollIntoView({block:'center'}));
+    await checkText(check(page));
+    const icon=(await check(page).locator('svg').boundingBox())!;
+    const text=(await check(page).locator('.check-state>span').boundingBox())!;
+    const area=(await check(page).boundingBox())!;
+    expect(area.x+area.width-text.x-text.width).toBeGreaterThanOrEqual(15);
+    expect(Math.abs(icon.y+icon.height/2-text.y-text.height/2)).toBeLessThan(3);
+   }
   }
   await navigate(page,'library');
   const row=page.getByRole('button').and(page.locator('[aria-current=true]')).locator('[data-check]');
@@ -103,6 +108,34 @@ test('a personal conflict keeps the compliant result and names its cause in each
  await expect(saved).toContainText('Personal conflicts: 1');
 });
 
+test('a maximum and an exact exclusion give their own cause',async({page})=>{
+ await openPlanner(page);
+ await page.getByLabel('Language').selectOption('en');
+ await add(page,'SSp1');
+ await openPicker(page);
+ await page.getByTestId('element-query').fill('1Lz+1T');
+ await page.getByRole('button',{name:'Add connection 1Lz+1T',exact:true}).click();
+ await page.getByTestId('close-element-picker').click();
+ await setMaximum(page,'SSp',0);
+ await navigate(page,'exclusions');
+ const exclusions=page.getByTestId('connection-exclusions');
+ await exclusions.getByText('Add exclusion',{exact:true}).click();
+ await exclusions.getByRole('searchbox').fill('1Lz+1T');
+ await exclusions.getByRole('button',{name:'Exclude connection 1Lz+1T',exact:true}).click();
+ await navigate(page,'program');
+ const rows=page.getByTestId('program-entry');
+ for(const [locale,maximum,exclusion] of [
+  ['de','Überschreitet dein Maximum · Sitzpirouette','Diese Sprungkombination oder Sprungsequenz ist ausgeschlossen'],
+  ['ru','Превышает ваш максимум · Волчок','Этот каскад или комбинация исключены'],
+  ['en','Exceeds your maximum · Sit spin','This whole connection is excluded']
+ ]){
+  await page.getByLabel('Language').selectOption(locale);
+  await expect(rows.first()).toContainText(maximum);
+  await expect(rows.last()).toContainText(exclusion);
+ }
+ await expect(check(page)).toHaveAttribute('data-check','compliant');
+});
+
 test('the same extra jump has one name in the editor and the search settings',async({page})=>{
  await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
@@ -114,6 +147,17 @@ test('the same extra jump has one name in the editor and the search settings',as
   await navigate(page,'suggestions');
   await expect(page.locator('.requirements li').last()).toContainText(name);
  }
+});
+
+test('a called Waltz has the code 1A in both repetition findings',async({page})=>{
+ await openPlanner(page);
+ await page.getByLabel('Language').selectOption('en');
+ await selectCategory(page,'Adult Silver');
+ // The announcement calls W as a downgraded 1A. It is the third occurrence.
+ for(const code of ['1A','1A','W'])await add(page,code);
+ await expect(page.getByTestId('assessment').getByText('Extra jump · 3 · 1A')).toBeVisible();
+ await navigate(page,'suggestions');
+ await expect(page.locator('.requirements li').last()).toContainText('Extra jump · 3 · 1A');
 });
 
 test('pending and failed checks stay neutral and a late reply cannot replace the current result',async({page})=>{

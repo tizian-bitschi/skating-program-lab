@@ -307,7 +307,7 @@ Select **Undo ability change** above **Ability** to reverse the last group chang
 You can use the [group controls](images/ability-group.png) with entries in your program.
 To start a calculation, open **Suggestions**.
 
-[Jump settings](images/jumps.png) · [Personal conflict](images/ability-conflict.png)
+[Jump settings](images/jumps.png) · [Personal conflict](../evidence/251/after/personal-390.png)
 
 A change to a limit, a group or the rotation preference keeps each entry in its position.
 The app shows **Conflicts with your limits** on each affected row.

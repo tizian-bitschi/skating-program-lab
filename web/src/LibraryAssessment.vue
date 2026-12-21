@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {computed} from 'vue';
-import CheckState from './CheckState.vue';
+import CheckResult from './CheckResult.vue';
 import {groupFindings} from './assessment-findings';
 import type {Locale} from './i18n';
 import {checkState,type LibraryCheck} from './library-assessments';
@@ -20,7 +20,7 @@ const total=computed(()=>{
 
 <template>
  <span class="assessment" :data-check="state">
-  <CheckState v-if="check" :state="state">{{labels[state]}}</CheckState>
+  <CheckResult v-if="check" :state="state">{{labels[state]}}</CheckResult>
   <template v-if="!check?.pending">
    <strong>{{labels.total}}: {{total}}</strong>
    <span v-if="!plan||findings">{{labels.category}}: {{plan?findings:unknown}}</span>

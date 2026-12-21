@@ -397,7 +397,6 @@ li strong{color:var(--accent)}
 .open:hover{background:var(--ice)}
 .open>span,.open>strong,.open>code{display:block}
 .open>strong{font-size:1.15rem}
-.open>.assessment{display:flex}
 .current{color:#006956;font-weight:600}
 summary{min-height:44px;padding:10px 0;cursor:pointer}
 </style>

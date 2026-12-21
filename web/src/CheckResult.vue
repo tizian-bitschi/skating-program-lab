@@ -3,11 +3,11 @@ import ActionIcon from './ActionIcon.vue';
 import type {CheckState} from './library-assessments';
 
 defineProps<{state:CheckState}>();
-const icons={compliant:'check',incomplete:'incomplete',noncompliant:'warning'} as const;
+const icons:Partial<Record<CheckState,'check'|'incomplete'|'warning'>>={compliant:'check',incomplete:'incomplete',noncompliant:'warning'};
 </script>
 <template>
  <span class="check-state">
-  <ActionIcon v-if="state in icons" :name="icons[state as keyof typeof icons]"/>
+  <ActionIcon v-if="icons[state]" :name="icons[state]!"/>
   <span><slot/></span>
  </span>
 </template>

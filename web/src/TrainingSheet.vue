@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {computed,ref,watch} from 'vue';
 import ActionIcon from './ActionIcon.vue';
-import CheckState from './CheckState.vue';
+import CheckResult from './CheckResult.vue';
 import {checkState,type LibraryCheck} from './library-assessments';
 import {editorText} from './manual-text';
 import type {ProgramEntry,Repertoire} from './api';
@@ -49,7 +49,7 @@ function print(){
   <h2>{{name}}</h2>
   <p>{{category}} · 2026/27</p>
   <div class="summary" :data-check="state">
-   <strong><CheckState :state="state">{{status}}</CheckState></strong>
+   <strong><CheckResult :state="state">{{status}}</CheckResult></strong>
    <span class="total">{{ui.value}} <strong>{{value(check?.plan?.totalHundredths)}}</strong></span>
   </div>
   <ol>

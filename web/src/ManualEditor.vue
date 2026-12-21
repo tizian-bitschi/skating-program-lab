@@ -8,9 +8,9 @@ import {computed,ref,watch,nextTick,onMounted,onUnmounted} from 'vue';
 import ConnectionBuilder from './ConnectionBuilder.vue';
 import {type Source,type Context,type Limits,type Repertoire,type Element,type ProgramEntry,assessProgram,isAssessmentInputError,type Assessment} from './api';
 import {keepForSuggestions,type Locale,formName,partLabel,baseValueFormatter} from './i18n';
-import CheckState from './CheckState.vue';
+import CheckResult from './CheckResult.vue';
 import {checkState} from './library-assessments';
-import {adultRepetition,conflictText,groupFindings} from './assessment-findings';
+import {findingPart,adultRepetition,conflictText,groupFindings} from './assessment-findings';
 import {excessJump,guidance,editorText as copy,checkText} from './manual-text';
 const props=defineProps<{adoptionState?:'adopted'|'undone'|'edited';adoptedPosition?:number;category?:string;sources?:Source[];savedMessage?:string;context?:Context;limits:Limits;repertoire?:Repertoire;locale:Locale;excludedConnections?:string[];allowMixedDirections?:boolean}>();
 type Entry=ProgramEntry;
@@ -360,7 +360,7 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
 <div data-testid="assessment">
  <div role="status" :data-check="state">
   <p class="assessment-summary">
-   <CheckState :state="state">{{labels[state]}}</CheckState>
+   <CheckResult :state="state">{{labels[state]}}</CheckResult>
    <button v-if="failed" @click="schedule">{{labels.retry}}</button>
    <span v-if="assessment" class="credited"><span>{{labels.total}}</span> <strong>{{number(assessment.totalHundredths)}}</strong></span>
   </p>
@@ -373,7 +373,7 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
     <small v-if="entryIds.length">{{checkLabels.positions}} {{positions(entryIds)}}</small>
     <small v-if="finding.translationKey==='jump_exact' || finding.translationKey==='jump_kind'">{{limit}} {{finding.translationKey==='jump_kind'?3:2}}</small>
     <span v-for="target in targets" :key="target.entryId+'-'+target.componentIndex" class="extra">
-     {{excessJump[locale]}} · {{positions([target.entryId!])}} · {{entries.find(e=>e.id===target.entryId)?.code.split('+')[target.componentIndex??0]}}
+     {{excessJump[locale]}} · {{positions([target.entryId!])}} · {{assessment && findingPart(assessment,target)?.code}}
     </span>
     <button v-if="correctionType(finding.translationKey)" class="fix-requirement" @click="fixRequirement(correctionType(finding.translationKey)!)">{{correction[correctionType(finding.translationKey)!]}}</button>
     <details>
@@ -541,6 +541,7 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
 .program-check [role=status] {padding:14px 16px;border-radius:12px;font-size:.9rem}
 .assessment-summary {display:flex;align-items:center;justify-content:space-between;gap:10px}
 .check-state {font-weight:500}
+.assessment-summary button {flex:none;white-space:nowrap}
 .credited {order:-1;display:flex;align-items:center;gap:2px 8px;flex-wrap:wrap;max-width:51%;overflow-wrap:normal;font-size:1rem;font-weight:600}
 .credited strong {font-size:1.875rem;font-weight:700;line-height:1.5}
 .personal {border-left:3px solid var(--border);padding-left:10px}
