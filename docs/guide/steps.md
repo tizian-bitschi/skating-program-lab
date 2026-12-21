@@ -42,7 +42,7 @@ You finish at RBO. Select **Repeat** (on a phone, **2 · RBO**) for the same ste
 Swipe the card left or select **Next pattern** to use the same settings again.
 The same pattern can occur again. A swipe to the right has no effect.
 
-1. Select **Change settings** (**Settings** on a phone) to edit your selection.
+1. Select **Change settings** (**Settings** on a phone) to [edit your selection](images/step-settings.png).
 2. Select **Generate new pattern** to replace the pattern and start on the first pass.
    If no pattern fits, change your settings. If the service is not available, try again.
    To discard your changes, select **Cancel** or use the browser Back button.
@@ -55,7 +55,7 @@ The browser keeps these notes unchanged.
 
 ## Practise on a phone
 
-1. Select the [settings](images/step-settings.png). Select **Generate pattern**.
+1. Set the conditions for the first pass. Select **Generate pattern**.
 2. Read the [practice card](images/pattern.png) from the dot at the bottom to the arrow at the top.
    The step names are beside the tracing. An arrow between two edge codes shows the change from entry to exit.
 3. If you selected **Alternate sides**, use **1** or **2** below the tracing to select the pass.

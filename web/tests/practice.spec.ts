@@ -100,6 +100,8 @@ test.describe('practice controls',()=>{
     await page.getByRole('button',{name:'Help'}).hover();
     await page.screenshot({path:info.outputPath('steps.png')});
     await page.getByRole('button',{name:'Generate pattern'}).tap();
+    await expect(page.getByRole('article')).toContainText('Rocker');
+    await page.screenshot({path:info.outputPath('step-tracing.png')});
     await page.setViewportSize({width:390,height:844});
     await page.getByRole('button',{name:'Change settings'}).tap();
     await page.screenshot({path:info.outputPath('step-settings.png')});
@@ -156,10 +158,17 @@ test('length buttons show their names on hover and keyboard focus',async({page},
   const tip=page.getByRole('tooltip');
   await page.getByRole('button',{name:minus}).hover();
   await expect(tip).toHaveText(minus);
+  const label=page.locator('label[for=practice-length]');
+  await expect(label).toContainText('2–16');
+  await expect(label).not.toHaveCSS('color','rgba(0, 0, 0, 0)');
+  await expect(label).toBeInViewport({ratio:1});
   await page.mouse.move(0,0);
   await page.getByRole('spinbutton').press('Tab');
   await expect(page.getByRole('button',{name:plus})).toBeFocused();
   await expect(tip).toHaveText(plus);
+  const bounds=(await label.boundingBox())!;
+  const hint=(await tip.boundingBox())!;
+  expect(hint.y>=bounds.y+bounds.height||hint.y+hint.height<=bounds.y).toBe(true);
  }
  await page.screenshot({path:info.outputPath('step-length.png')});
 });

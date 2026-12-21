@@ -103,14 +103,14 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Phone workspace](images/mobile.png) | Select **Start** to return to the list of tools. Check the category and four navigation buttons. |
 | [More](images/menu.png) | Current training sheet, ability, exclusions and sources. |
 | [Step generator](images/steps.png) | Select an S pattern and four required steps. Use **−** and **+** to change the length. |
-| [Length buttons](images/step-length.png) | Use Tab to show **Increase length** above **+**. |
+| [Length buttons](images/step-length.png) | Use Tab to show **Increase length** above **Length (2–16)**. |
 | [Glides](images/glides.png) | Hold the same edge on each semicircle. Only the two Rockers have step numbers. |
-| [Phone settings](images/step-settings.png) | Select **Generate new pattern** or **Cancel**. |
+| [Change settings on a phone](images/step-settings.png) | Select **Generate new pattern** or **Cancel**. |
 | [Help](images/step-help.png) | Check the edge codes and the swipe direction. |
 | [Practice card](images/pattern.png) | Read the steps from the bottom and select a pass below the tracing. |
 | [Tracing only](images/steps-full.png) | Read all the step codes on the selected pass. |
 | [Long pattern](images/steps-long.png) | Check the complete list and the controls for a 16-step pass. |
-| [Step tracing](images/step-tracing.png) | Compare the Rocker point with the crossing tracks of the Choctaw. Select a pass and download the SVG. |
+| [Step tracing](images/step-tracing.png) | Compare the Rocker point with the crossing tracks of the Choctaw. Swipe left for the next pattern. |
 | [Library](images/library.png) | **Complete check** shows 0.40 BV for the favorite Summer and 0.80 BV for the active program Winter. |
 | [Ability with a program](images/ability-group.png) | Group controls and **Undo ability change** after a change to Loop. |
 | [Personal conflict](images/ability-conflict.png) | The program panel shows the personal conflict and the full 1.10 BV for the connection. |
