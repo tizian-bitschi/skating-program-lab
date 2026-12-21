@@ -10,8 +10,12 @@ A change to the open program does not change a saved version.
 1. In **My program**, open the [**Program menu**](images/program-menu.png) beside **Redo**.
 2. Select **Rename**.
 3. Enter a **Program name**, for example *Evening skate*.
-4. Open **Program menu** again.
-5. Select **Save version**.
+4. Select **Rename** in the [dialog](images/rename-program.png).
+5. Open **Program menu** again.
+6. Select **Save version**.
+
+In **Library**, expand **Edit** for a saved program. Select the pencil to change its name.
+To close a name dialog without changes, select **Cancel**, press Escape or use the Back button.
 
 To see the [menu label](images/menu-label.png), move the pointer over the three dots or use Tab.
 You can also enter the name directly above the list.
@@ -68,30 +72,40 @@ These checks do not open a program or change versions, edit history or search re
 
 ## Start or open a program
 
-To name the next program, enter its name in the toolbar. Select **New program** for an empty draft with the current category, limits, rotation preference and exclusions.
+1. In **Library** or **Program menu**, select **New program**.
+2. Check the category in the [dialog](images/new-program.png).
+3. Keep the automatic name or enter a **Program name**.
+4. Select **New program**.
+
+The empty program opens immediately. It keeps the category, limits, rotation preference and exclusions.
+
 Select the row of a different program to open its latest version.
 For an earlier version, expand **Edit** beside **Versions**. Select **Open version** for the applicable date and time.
 
 When you change programs, the app saves a changed draft before the switch.
 The app checks the selected version with the service before it opens the program.
-If storage is full during a switch, the original program stays open.
+If storage is full during a switch, the original program stays open. The search and edit history stay available.
 After you free space, use the recovery control and select the program again.
 The display language stays the same. The change ends the previous search and starts a new edit history.
 Select **Save version** to keep an earlier version as the latest one after you change it.
 
 ## Make a copy
 
-Check the source after **Make a copy**. Each copy starts a separate program with one version.
-The original program stays open.
+1. In **Program menu**, select **Make a copy**.
+   In **Library**, expand **Edit** for a saved program and select **Make a copy**.
+2. Check the source in the [dialog](images/copy-program.png).
+   **Draft** identifies the open program with its current entries and settings.
+   For a different program, the app uses the latest version.
+3. Keep the automatic name or enter a **Program name**.
+4. Select **Make a copy**.
 
-- In **Library**, expand **Edit** for the active program if it has a version. Select **Make a copy** with **Draft** to copy the open entries and settings.
-  For a named program, you can enter a name for the copy first.
-- For a different program, expand **Edit**. Select **Make a copy** with its name to copy its latest version.
-- For a suggestion, expand the program. Select **Make a copy** with the correct suggestion number.
+The copy opens immediately with one version. A change to the copy does not change the original.
 
-For example, save *Winter* with 1T. Make a copy.
-Expand **Edit** for *Winter · Copy*. Select the pencil. Enter *Summer* and select **Rename**.
-Add 1S to *Winter* and select **Save version**. *Summer* still contains only 1T.
+For example, save *Winter* with 1T. Add 1S without a manual save.
+Make a copy with the name *Summer*. Add 1Lo to *Summer*.
+After a reload, *Summer* has 1T, 1S and 1Lo. *Winter* has 1T and 1S.
+
+For a [suggestion](suggestions.md#use-a-program-and-undo-the-change), the app saves the copy and keeps the results open.
 
 [Saved suggestion](images/variant.png) · [Compare the alternatives](suggestions.md#compare-the-alternatives)
 

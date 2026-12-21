@@ -301,7 +301,10 @@ Language changes, changes to interchangeable entries and changes to the order le
 ## Use a program and undo the change
 
 To keep a proposal without changing the open program, expand it and select **Make a copy** with the suggestion number.
-The saved name includes the suggestion number. Open [**Library**](program-library.md#make-a-copy) to see the copy.
+Check the suggestion number in the [dialog](images/copy-suggestion.png).
+Keep the automatic name or enter a **Program name**. Select **Make a copy**.
+The open draft, search, selection and position in the results stay the same.
+Open [**Library**](program-library.md#make-a-copy) to see the copy.
 
 Expand **Adoption and exclusions** for the effects of these actions.
 To see the codes of interchangeable entries, expand a program and read **Replaces**.

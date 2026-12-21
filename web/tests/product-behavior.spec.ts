@@ -279,6 +279,7 @@ for (const { category, codes, credit, total } of examples) {
     await page.getByLabel('Program name',{exact:true}).filter({visible:true}).fill('Example');
     await page.getByTestId('library-save').click();
     await page.getByTestId('library-new').click();
+    await page.getByRole('dialog',{name:'New program'}).getByRole('textbox').press('Enter');
     await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
     await navigate(page,'library');
     const saved=page.getByTestId('library-program').filter({hasText:'Example'});

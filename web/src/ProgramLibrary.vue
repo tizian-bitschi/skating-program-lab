@@ -10,10 +10,10 @@ import type {Locale} from './i18n';
 import {workspaceText,type Workspace} from './workspace';
 
 const props=defineProps<{visible:boolean;draftCheck?:LibraryCheck;locale:Locale;draftName:string;workspace?:Workspace;writable:boolean;profiles:Profile[];categoryLabel:(profile:Profile)=>string}>();
-const emit=defineEmits<{saved:[];resume:[];name:[value:string];open:[workspace:Workspace,id:string]}>();
+const emit=defineEmits<{saved:[];resume:[];name:[value:string];open:[workspace:Workspace,commit:()=>boolean]}>();
 const labels=computed(()=>({
  de:{
-  versionOpen:'Version öffnen',storage:'Deine Küren werden in diesem Browser gespeichert.',title:'Bibliothek',name:'Name der Kür',base:'Kür',variant:'Name für Kopie oder neue Kür',copy:'Kopie',create:'Neue Kür',
+  versionOpen:'Version öffnen',storage:'Deine Küren werden in diesem Browser gespeichert.',title:'Bibliothek',name:'Name der Kür',base:'Kür',copy:'Kopie',create:'Neue Kür',
   current:'Aktiv',rename:'Umbenennen',
   delete:'In den Papierkorb',confirm:'Diese Kür mit allen Versionen in den Papierkorb verschieben?',yes:'Verschieben',cancel:'Abbrechen',
   trash:'Papierkorb',restore:'Wiederherstellen',versions:'Versionen',favorite:'Favorit',options:'Bearbeiten',empty:'Noch keine Kür gespeichert.',
@@ -22,7 +22,7 @@ const labels=computed(()=>({
   draft:'Entwurf',blank:'Ohne Elemente',updated:'Zuletzt gespeichert'
  },
  en:{
-  versionOpen:'Open version',storage:'Your programs are saved in this browser.',title:'Library',name:'Program name',base:'Program',variant:'Copy or new program name',copy:'Copy',create:'New program',
+  versionOpen:'Open version',storage:'Your programs are saved in this browser.',title:'Library',name:'Program name',base:'Program',copy:'Copy',create:'New program',
   current:'Active',rename:'Rename',
   delete:'Move to trash',confirm:'Move this program and all versions to the trash?',yes:'Move',cancel:'Cancel',
   trash:'Trash',restore:'Restore',versions:'Versions',favorite:'Favorite',options:'Edit',empty:'No programs saved.',
@@ -31,7 +31,7 @@ const labels=computed(()=>({
   draft:'Draft',blank:'No elements',updated:'Last saved'
  },
  ru:{
-  versionOpen:'Открыть версию',storage:'Ваши программы сохраняются в этом браузере.',title:'Библиотека',name:'Название программы',base:'Программа',variant:'Название копии или новой программы',copy:'Копия',create:'Новая программа',
+  versionOpen:'Открыть версию',storage:'Ваши программы сохраняются в этом браузере.',title:'Библиотека',name:'Название программы',base:'Программа',copy:'Копия',create:'Новая программа',
   current:'Активна',rename:'Переименовать',
   delete:'В корзину',confirm:'Переместить программу со всеми версиями в корзину?',yes:'Переместить',cancel:'Отмена',
   trash:'Корзина',restore:'Восстановить',versions:'Версии',favorite:'Избранное',options:'Изменить',empty:'Нет сохранённых программ.',
@@ -42,7 +42,7 @@ const labels=computed(()=>({
 })[props.locale]);
 
 const data=ref(emptyLibrary()),error=ref<'error'|'failed'|'conflict'>();
-const title=ref(''),confirmId=ref(''),editId=ref(''),editName=ref('');
+const title=ref(''),confirmId=ref('');
 const expanded=ref(new Set<string>());
 let source:string|null=null;
 function load(){
@@ -52,7 +52,7 @@ function load(){
   source=raw;
   expanded.value.clear();
   error.value=undefined;
-  confirmId.value=editId.value='';
+  confirmId.value='';
  }catch{error.value='error';}
 }
 load();
@@ -98,7 +98,7 @@ function write(mutate:(next:Library)=>void){
   localStorage.setItem(libraryKey,raw);
   source=raw;
   data.value=checked;
-  confirmId.value=editId.value='';
+  confirmId.value='';
   return true;
  }catch{error.value='failed';return false;}
 }
@@ -114,38 +114,68 @@ function saveCurrent(name?:string){
  const w=props.workspace;
  if(!w)return false;
  const ok=write(next=>keepDraft(next,w,name||props.draftName.trim()));
- if(ok){title.value='';emit('name','');}
+ if(ok)emit('name','');
  return ok;
 }
-function saveVariant(w:Workspace,name?:string){
- const variant=name?.trim()||[props.draftName.trim()||activeName.value,labels.value.copy].filter(Boolean).join(' · ');
- return write(next=>{createProgram(next,w,variant);});
+function copySuggestion(w:Workspace,label:string,automatic:string,saved:()=>void){
+ requestName(appText[props.locale].copy,label,automatic,name=>{
+  if(write(next=>createProgram(next,w,name||automatic)))saved();
+ });
 }
-function storeVariant(){
- if(props.workspace&&saveVariant(props.workspace,title.value))title.value='';
+const dialog=ref<HTMLDialogElement>();
+const field=ref<HTMLInputElement>();
+const action=ref(''),origin=ref('');
+const naming=computed(()=>!!action.value);
+let submitName:((name:string)=>void)|undefined;
+let accepted=false;
+async function requestName(label:string,from:string,initial:string,submit:(name:string)=>void){
+ action.value=label;
+ origin.value=from;
+ title.value=initial;
+ submitName=submit;
+ accepted=false;
+ history.pushState({...history.state,naming:true},'');
+ await nextTick();
+ dialog.value?.showModal();
+ field.value?.select();
 }
-function activate(id:string){
- title.value='';
- return write(next=>{next.activeId=id;});
+function closeNaming(save=false){accepted=save;history.back();}
+function finishNaming(){
+ if(!dialog.value?.open)return false;
+ dialog.value.close();
+ if(accepted)submitName?.(title.value.trim());
+ submitName=undefined;
+ action.value='';
+ return true;
+}
+function switchProgram(target:Workspace,select:(next:Library)=>string){
+ const draft=props.workspace;
+ if(!draft||error.value)return;
+ emit('open',target,()=>write(next=>{
+  if(isDirty.value)keepDraft(next,draft,props.draftName.trim());
+  next.activeId=select(next);
+ }));
+}
+function copyProgram(program?:SavedProgram){
+ const w=program?latest(program).workspace:props.workspace;
+ if(!w)return;
+ const target=snapshot({...w,locale:props.locale});
+ const sourceName=program?.name||props.draftName.trim()||activeName.value;
+ const automatic=[sourceName,labels.value.copy].filter(Boolean).join(' · ');
+ requestName(appText[props.locale].copy,program?.name??draftSource.value,automatic,name=>{
+  switchProgram(target,next=>createProgram(next,target,name||automatic).id);
+ });
 }
 function newProgram(){
  const w=props.workspace;
  if(!w)return;
  const fresh=snapshot({...w,entries:[],complete:false});
- let id='';
- if(write(next=>{
-  if(isDirty.value)keepDraft(next,w,props.draftName.trim());
-  id=createProgram(next,fresh,title.value.trim()||(!isDirty.value&&props.draftName.trim())||labels.value.base).id;
- })){
-  title.value='';
-  emit('open',fresh,id);
- }
+ requestName(labels.value.create,contextName(w),labels.value.base,name=>{
+  switchProgram(fresh,next=>createProgram(next,fresh,name||labels.value.base).id);
+ });
 }
 function openVersion(program:SavedProgram,w:Workspace){
- if(!props.workspace||error.value)return;
- const target=snapshot({...w,locale:props.locale});
- if(!write(next=>{if(isDirty.value)keepDraft(next,props.workspace!,props.draftName.trim());}))return;
- emit('open',target,program.id);
+ switchProgram(snapshot({...w,locale:props.locale}),()=>program.id);
 }
 function change(program:SavedProgram,mutate:(p:SavedProgram,next:Library)=>void){
  return write(next=>{
@@ -161,8 +191,15 @@ async function toggleFavorite(program:SavedProgram,event:MouseEvent){
   button.scrollIntoView({block:'nearest'});
  }
 }
-function renameProgram(program:SavedProgram,name=editName.value.trim()){
+function renameProgram(program:SavedProgram,name:string){
  if(name && change(program,item=>item.name=name) && program.id===activeId.value)emit('name','');
+}
+function requestRename(program=current.value){
+ const name=program?displayName(program):props.draftName.trim();
+ requestName(labels.value.rename,name||labels.value.draft,name,value=>{
+  if(program)renameProgram(program,value);
+  else emit('name',value);
+ });
 }
 function renameCurrent(){
  if(current.value)renameProgram(current.value,props.draftName.trim());
@@ -187,7 +224,7 @@ function contextName(w:Workspace){
  return profile?props.categoryLabel(profile):w.context.profile;
 }
 function codes(w:Workspace){return w.entries.map(e=>e.code).join(' · ')||labels.value.blank;}
-defineExpose({activeId,activeName,isDirty,saveCurrent,renameCurrent,newProgram,saveVariant,activate,error,problem});
+defineExpose({activeId,activeName,isDirty,saveCurrent,renameCurrent,newProgram,requestRename,copySuggestion,copyProgram,naming,finishNaming,error,problem});
 </script>
 
 <template>
@@ -200,8 +237,7 @@ defineExpose({activeId,activeName,isDirty,saveCurrent,renameCurrent,newProgram,s
     <button class="primary" data-testid="library-new" @click="newProgram">{{labels.create}}</button>
     <input v-if="!current" :value="draftName" @input="emit('name',($event.target as HTMLInputElement).value)" :aria-label="labels.name" :placeholder="labels.name" maxlength="100" @keydown.enter.prevent="saveCurrent() && emit('saved')">
     <button class="primary" data-testid="library-save" @click="saveCurrent() && emit('saved')"><ActionIcon name="save"/>{{appText[locale].save}}</button>
-    <input v-if="current" v-model="title" :aria-label="labels.variant" :placeholder="labels.name" maxlength="100" @keydown.enter.prevent="storeVariant">
-    <button v-if="!current" data-testid="library-variant" @click="storeVariant"><ActionIcon name="copy"/><span class="copy-source">{{appText[locale].copy}} · {{draftSource}}</span></button>
+    <button v-if="!current" data-testid="library-variant" @click="copyProgram()"><ActionIcon name="copy"/><span class="copy-source">{{appText[locale].copy}} · {{draftSource}}</span></button>
    </div>
    <p v-if="!live.length&&!isDirty">{{labels.empty}}</p>
    <article v-for="p in live" :key="p.id" data-testid="library-program" :class="{active:p.id===activeId}">
@@ -224,13 +260,8 @@ defineExpose({activeId,activeName,isDirty,saveCurrent,renameCurrent,newProgram,s
     </div>
     <details @toggle="toggleVersions(p.id,$event)">
      <summary>{{labels.options}} · {{labels.versions}} ({{p.versions.length}})</summary>
-    <form v-if="editId===p.id" class="row" @submit.prevent="renameProgram(p)">
-      <input v-model="editName" :aria-label="labels.name" maxlength="100" required>
-      <button type="submit" :disabled="!editName.trim()">{{labels.rename}}</button>
-      <button type="button" @click="editId=''">{{labels.cancel}}</button>
-     </form>
      <div class="row">
-     <span class="icon-action"><button data-testid="library-rename" :aria-label="labels.rename+' · '+displayName(p)" :title="labels.rename+' · '+displayName(p)" @click="editId=p.id;editName=displayName(p)"><ActionIcon name="rename"/></button><span role="tooltip">{{labels.rename}}</span></span>
+     <span class="icon-action"><button data-testid="library-rename" :aria-label="labels.rename+' · '+displayName(p)" :title="labels.rename+' · '+displayName(p)" @click="requestRename(p)"><ActionIcon name="rename"/></button><span role="tooltip">{{labels.rename}}</span></span>
      </div>
      <div v-if="confirmId===p.id" class="row">
       <strong>{{labels.confirm}}</strong>
@@ -238,8 +269,8 @@ defineExpose({activeId,activeName,isDirty,saveCurrent,renameCurrent,newProgram,s
       <button class="danger" data-testid="library-confirm" @click="remove(p)">{{labels.yes}}</button>
      </div>
      <div v-else class="row">
-       <button v-if="p.id===activeId" data-testid="library-variant" @click="storeVariant"><ActionIcon name="copy"/><span class="copy-source">{{appText[locale].copy}} · {{draftSource}}</span></button>
-       <button v-else data-testid="library-duplicate" @click="saveVariant(displayPlan(p),displayName(p)+' · '+labels.copy)"><ActionIcon name="copy"/><span class="copy-source">{{appText[locale].copy}} · {{p.name}}</span></button>
+       <button v-if="p.id===activeId" data-testid="library-variant" @click="copyProgram()"><ActionIcon name="copy"/><span class="copy-source">{{appText[locale].copy}} · {{draftSource}}</span></button>
+       <button v-else data-testid="library-duplicate" @click="copyProgram(p)"><ActionIcon name="copy"/><span class="copy-source">{{appText[locale].copy}} · {{p.name}}</span></button>
       <button class="danger" data-testid="library-delete" @click="confirmId=p.id">{{labels.delete}}</button>
      </div>
      <ol reversed>
@@ -266,9 +297,28 @@ defineExpose({activeId,activeName,isDirty,saveCurrent,renameCurrent,newProgram,s
     </button>
    </article>
  </div>
+ <Teleport to="body">
+  <dialog v-if="naming" ref="dialog" class="naming" aria-labelledby="naming-action" @cancel.prevent="closeNaming()">
+   <form @submit.prevent="closeNaming(true)">
+    <h2 id="naming-action">{{action}}</h2>
+    <p>{{origin}}</p>
+    <label>{{labels.name}}<input ref="field" v-model="title" maxlength="100" autofocus></label>
+    <div class="row">
+     <button class="primary" :disabled="action===labels.rename&&!title.trim()">{{action}}</button>
+     <button type="button" @click="closeNaming()">{{labels.cancel}}</button>
+    </div>
+   </form>
+  </dialog>
+ </Teleport>
 </template>
 
 <style scoped>
+.naming{width:min(26rem,94vw);padding:16px;border:1px solid var(--line);border-radius:8px;color:var(--ink);overflow-wrap:anywhere}
+.naming::backdrop{background:#122c3e66}
+.naming h2{margin:0}
+.naming p{background:#e2f5ef;padding:8px}
+.naming input{display:block;width:100%;margin:4px 0 16px}
+
 .library{overflow-wrap:anywhere;max-width:900px;margin-inline:auto}
 fieldset{min-width:0;border:0;margin:0;padding:0}
 .toolbar,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}

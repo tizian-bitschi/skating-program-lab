@@ -23,6 +23,12 @@ async function save(page:Page,name:string){
  await page.getByTestId('library-save').click();
  await expect(page.getByTestId('library-program').filter({hasText:name})).toContainText('Active');
 }
+async function confirmCopy(page:Page,name?:string){
+ const field=page.getByRole('dialog',{name:'Make a copy'}).getByRole('textbox');
+ if(name)await field.fill(name);
+ await field.press('Enter');
+ await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
+}
 async function read(page:Page){
  return parseLibrary(await page.evaluate(key=>localStorage.getItem(key)!,libraryKey));
 }
@@ -115,6 +121,99 @@ test('opening a saved optional entry does not offer undo release',async({page})=
  await expect(page.getByRole('button',{name:/^Undo release/})).toHaveCount(0);
 });
 
+test('Summer opens with the Winter draft and edits stay independent after reload',async({page},info)=>{
+ await page.setViewportSize({width:390,height:844});
+ await start(page);
+ await add(page,'1T');
+ await save(page,'Winter');
+ await add(page,'1S');
+ await navigate(page,'library');
+ const before=await read(page);
+ const dialog=page.getByRole('dialog');
+ const field=dialog.getByRole('textbox');
+ await page.getByTestId('library-new').click();
+ await field.fill('Autumn');
+ await page.screenshot({path:info.outputPath('new-program.png')});
+ await dialog.getByRole('button',{name:'Cancel'}).click();
+ const winter=page.getByTestId('library-program').filter({has:page.getByText('Winter',{exact:true})});
+ await winter.locator('summary').click();
+ await winter.getByTestId('library-rename').click();
+ await field.fill('Spring');
+ await page.screenshot({path:info.outputPath('rename-program.png')});
+ await field.press('Escape');
+ await expect(winter.getByTestId('library-rename')).toBeFocused();
+ expect(await read(page)).toEqual(before);
+ await page.getByTestId('library-variant').click();
+ await expect(dialog).toContainText('Draft · Winter');
+ await field.fill('Summer');
+ await page.screenshot({path:info.outputPath('copy-program.png')});
+ await field.press('Enter');
+ await expect(page.locator('.work-title input')).toHaveAttribute('placeholder','Summer');
+ await expect(page.getByTestId('undo')).toBeDisabled();
+ const codes=page.getByTestId('program-entry').locator('code');
+ await expect(codes).toHaveText(['1T','1S']);
+ await add(page,'1Lo');
+ await page.reload();
+ await expect(codes).toHaveText(['1T','1S','1Lo']);
+ await navigate(page,'library');
+ const summer=page.getByTestId('library-program').filter({hasText:'Summer'});
+ await expect(summer.getByTestId('library-version')).toHaveCount(1);
+ await expect(winter.getByTestId('library-version')).toHaveCount(2);
+ await winter.getByTestId('library-open').click();
+ await expect(codes).toHaveText(['1T','1S']);
+});
+
+test('a failed new program keeps the search, selection, history and last saved Winter',async({page})=>{
+ await start(page);
+ await add(page,'1Lz');
+ await save(page,'Winter');
+ await add(page,'SSp1');
+ await page.getByTestId('complete-program').click();
+ const first=page.locator('.result-browser').getByRole('checkbox').first();
+ await first.check();
+ await navigate(page,'library');
+ const before=await read(page);
+ await blockWrite(page,libraryKey);
+ await page.getByTestId('library-new').click();
+ await page.getByRole('dialog').getByRole('textbox').press('Enter');
+ await expect(page.getByRole('alert')).toContainText('Save failed');
+ expect(await read(page)).toEqual(before);
+ await navigate(page,'suggestions');
+ await expect(first).toBeChecked();
+ await expect(page.getByTestId('result-details').first()).toBeVisible();
+ await navigate(page,'program');
+ await expect(page.getByTestId('undo')).toBeEnabled();
+ await page.reload();
+ await expect(page.getByTestId('program-entry').locator('code')).toHaveText(['1Lz','SSp1']);
+});
+
+test('a new program keeps the category, language and mixed directions but ends the search',async({page})=>{
+ test.setTimeout(60000);
+ await start(page);
+ await page.getByLabel('Category').selectOption({label:'Adult Silver'});
+ await navigate(page,'ability');
+ await page.locator('.rotation-preference input').check();
+ await add(page,'1A');
+ await page.getByTestId('complete-program').click();
+ await expect(page.getByTestId('result-details').first()).toBeVisible({timeout:45000});
+ await navigate(page,'library');
+ await page.getByLabel('Language').selectOption('de');
+ await page.getByTestId('library-new').click();
+ const field=page.getByRole('dialog',{name:'Neue Kür'}).getByRole('textbox');
+ await field.fill('');
+ await field.press('Enter');
+ await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
+ await expect(page.getByTestId('program-entry')).toHaveCount(0);
+ await expect(page.getByTestId('undo')).toBeDisabled();
+ await expect(page.getByLabel('Language')).toHaveValue('de');
+ await page.getByLabel('Language').selectOption('en');
+ await expect(page.getByLabel('Category').locator('option:checked')).toHaveText('Adult Silver');
+ await navigate(page,'ability');
+ await expect(page.locator('.rotation-preference input')).toBeChecked();
+ await navigate(page,'suggestions');
+ await expect(page.getByTestId('result-details')).toHaveCount(0);
+});
+
 test('saving, switching and reading older versions preserve edited programs across reloads',async({page})=>{
  await start(page);
  await add(page,'1Lz');
@@ -122,6 +221,7 @@ test('saving, switching and reading older versions preserve edited programs acro
  await add(page,'SSp1');
  await navigate(page,'library');
  await page.getByTestId('library-new').click();
+ await page.getByRole('dialog',{name:'New program'}).getByRole('textbox').press('Enter');
  await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
  await expect(page.getByTestId('program-entry')).toHaveCount(0);
  await add(page,'ChSq1');
@@ -144,10 +244,13 @@ test('saving, switching and reading older versions preserve edited programs acro
  const other=page.getByTestId('library-program').filter({hasText:'ChSq1'});
  await other.locator('summary').click();
  await other.getByRole('button',{name:'Make a copy · Program',exact:true}).click();
+ await confirmCopy(page);
+ await expect(page.getByTestId('program-entry').locator('code')).toHaveText(['ChSq1']);
+ await navigate(page,'library');
  await expect(page.getByTestId('library-program')).toHaveCount(3);
  const saved=await read(page);
  expect(saved.programs[2].versions[0].workspace.entries.map(e=>e.code)).toEqual(['ChSq1']);
- expect(saved.activeId).toBe(saved.programs[0].id);
+ expect(saved.activeId).toBe(saved.programs[2].id);
  expect(saved.programs[0].versions[1].workspace.entries.map(e=>e.code)).toEqual(['1Lz','SSp1']);
  expect(saved.programs[1].versions.at(-1)?.workspace.entries.map(e=>e.code)).toEqual(['ChSq1']);
 });
@@ -161,16 +264,19 @@ test('phone favorites, named variants, rename, duplicate and reversible deletion
  await programs.first().locator('.star').click();
  await page.getByTestId('library-program').locator('summary').click();
  await page.getByTestId('library-variant').click();
+ await confirmCopy(page);
+ await navigate(page,'library');
  await expect(programs).toHaveCount(2);
  const original=programs.first();
  await expect(original.locator('.star')).toHaveAttribute('aria-pressed','true');
  await original.getByTestId('library-rename').click();
- await original.getByLabel('Program name').fill('Summer');
- await original.getByRole('button',{name:'Rename',exact:true}).click();
- await page.getByLabel('Copy or new program name').fill('Training');
- const copy=page.getByRole('button',{name:'Make a copy · Draft · Summer',exact:true});
+ await page.getByRole('dialog').getByLabel('Program name').fill('Summer');
+ await page.getByRole('dialog').getByRole('button',{name:'Rename',exact:true}).click();
+ const copy=page.getByRole('button',{name:'Make a copy · Summer',exact:true});
  await expect(copy).toHaveCount(1);
  await copy.click();
+ await confirmCopy(page,'Training');
+ await navigate(page,'library');
  await expect(programs).toHaveCount(3);
  await expect(programs.filter({hasText:'Training'})).toHaveCount(1);
  await original.getByTestId('library-delete').click();
@@ -248,6 +354,7 @@ test('failed library writes preserve the last valid version',async({page})=>{
  await blockWrite(page,libraryKey);
  await page.getByTestId('library-program').locator('summary').click();
  await page.getByTestId('library-variant').click();
+ await page.getByRole('dialog').getByRole('textbox').press('Enter');
  await expect(page.locator('.library [role=alert]')).toContainText('Save failed');
  await expect(page.getByText(/Draft saved on this device|^Saved$/)).not.toBeVisible();
  expect(await read(page)).toEqual(original);
@@ -357,10 +464,21 @@ test.describe('localized version and copy actions',()=>{
     await value.evaluate(el=>el.scrollIntoView({block:'center'}));
     await checkText(value);
     if(locale==='de')await expect(page.getByText('Deine Küren werden in diesem Browser gespeichert.',{exact:true})).toHaveCount(1);
+    await make.tap();
+    const dialog=page.getByRole('dialog',{name:copy});
+    await expect(dialog.getByRole('textbox')).toBeFocused();
+    await checkText(dialog);
+    await checkTarget(dialog.getByRole('button',{name:copy}));
+    await page.goBack();
+    await expect(make).toBeFocused();
     if(locale==='en'){
      await make.tap();
+     await confirmCopy(page);
+     await navigate(page,'library');
      await expect(page.getByTestId('library-program')).toHaveCount(2);
      await expect(original).toContainText(bv);
+     await page.getByTestId('library-open').filter({has:page.getByText('Winter',{exact:true})}).click();
+     await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
     }
     await navigate(page,'program');
    }
@@ -371,10 +489,11 @@ test.describe('localized version and copy actions',()=>{
    const copy=page.getByTestId('library-program').filter({hasText:'Winter · Copy'});
    await copy.locator('summary').tap();
    await copy.getByRole('button',{name:'Rename · Winter · Copy'}).tap();
-   await copy.getByLabel('Program name').fill('Summer');
-   await copy.getByLabel('Program name').press('Enter');
+   await page.getByRole('dialog').getByLabel('Program name').fill('Summer');
+   await page.getByRole('dialog').getByLabel('Program name').press('Enter');
    const rows=page.getByTestId('library-program');
    const star=page.getByRole('button',{name:'Favorite · Summer',exact:true});
+   await expect(star).toBeVisible();
    const data=await read(page);
    await expect(rows.first()).toContainText('Winter');
    await star.press('Enter');
@@ -413,7 +532,11 @@ for(const blocked of ['workspace','library']){
   await add(page,'1T');
   await save(page,'Winter');
   await page.getByTestId('library-program').locator('summary').click();
- await page.getByTestId('library-variant').click();
+  await page.getByTestId('library-variant').click();
+  await confirmCopy(page);
+  await navigate(page,'library');
+  await page.getByTestId('library-open').filter({has:page.getByText('Winter',{exact:true})}).click();
+  await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
   await add(page,'1S');
   await navigate(page,'library');
   // The original has an unsaved second entry. The independent copy has only 1T.
@@ -484,6 +607,7 @@ for(const failure of ['network','input']){
    return failure==='network'?route.abort():route.fulfill({status:422,json:{code:'assessment_input_unavailable'}});
   });
   await page.getByTestId('library-new').click();
+  await page.getByRole('dialog',{name:'New program'}).getByRole('textbox').press('Enter');
   await expect(page.getByTestId('program-entry')).toHaveCount(0);
   await add(page,'1Lz');
   const message=failure==='network'?'Assessment unavailable':'Input cannot be assessed';

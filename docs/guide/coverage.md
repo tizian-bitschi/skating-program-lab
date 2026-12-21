@@ -74,6 +74,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Continuous entry, reading and editing, retention summary, guided corrections and automatic checks | [Editor](program.md#edit-the-plan) | [Editor tests](program-tests.md#workspace-controls) |
 | Partial and final counts, common BV, delivery order and filter reset | [Calculation status](suggestions.md#read-the-calculation-status) and [filters](suggestions.md#compare-the-alternatives) | [Proof and collection](suggestion-tests.md#proof-and-collection) and [result controls](suggestion-tests.md#result-controls) |
 | Differences by row, code filter, selection, comparison history, single warning and restart | [Compare programs](suggestions.md#compare-the-alternatives) | [Result tests](suggestion-tests.md#result-controls) |
+| Names for new programs, copies and suggestions, automatic names and cancellation | [New program](program-library.md#start-or-open-a-program) and [suggestion copy](suggestions.md#use-a-program-and-undo-the-change) | [Program library and history](program-tests.md#program-library-and-history) |
 | Draft status, versions, independent copies, rename and changes in another tab | [Make a copy](program-library.md#make-a-copy) | [Program library and history](program-tests.md#program-library-and-history) |
 | Active row, return to the editor, latest versions, credited BV and separate counts | [Compare programs](program-library.md#compare-programs-in-library) | [Program checks](program-tests.md#program-library-and-history) |
 | Saved programs, favorites, trash and library recovery | [Save programs](program-library.md) | [Program library and history](program-tests.md#program-library-and-history) |
@@ -121,6 +122,10 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Tracing only](images/steps-full.png) | Read all the step codes on the selected pass. |
 | [Long pattern](images/steps-long.png) | Scroll from the start of a 16-step pass with glides. |
 | [Step tracing](images/step-tracing.png) | Compare the points on the two lobes. Download the SVG. |
+| [New program](images/new-program.png) | The category for Autumn is Adult Bronze. |
+| [Rename](images/rename-program.png) | The old name is Winter. The new name is Spring. |
+| [Make a copy](images/copy-program.png) | Summer is a copy of the Winter draft. |
+| [Copy a suggestion](images/copy-suggestion.png) | Final is a copy of Suggestion 1. |
 | [Library](images/library.png) | The list shows 0.40 BV for the favorite Summer and 0.80 BV for the active program Winter. |
 | [Ability with a program](images/ability-group.png) | Group controls and **Undo ability change** after a change to Loop. |
 | [Personal conflict](images/ability-conflict.png) | The program panel shows the personal conflict and the full 1.10 BV for the connection. |

@@ -60,8 +60,9 @@ test('a coach can keep two named drafts and see the current category before savi
  await page.getByTestId('program-menu').click();
  await page.getByTestId('save-version').click();
  await navigate(page,'library');
- await page.locator('.toolbar input').fill('Second program');
  await page.getByTestId('library-new').click();
+ await page.getByRole('dialog',{name:'New program'}).getByRole('textbox').fill('Second program');
+ await page.getByRole('dialog',{name:'New program'}).getByRole('textbox').press('Enter');
  await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
  await selectCategory(page,'Adult Silver');
  await page.locator('.work-title input').fill('Lea');

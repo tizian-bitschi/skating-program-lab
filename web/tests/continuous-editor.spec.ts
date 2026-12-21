@@ -18,7 +18,12 @@ test('continuous editor keeps the title and returns focus after Back and Rename'
  await expect(menu).toBeFocused();
  await menu.press('Enter');
  await page.getByRole('button',{name:'Rename',exact:true}).press('Enter');
- await expect(page.getByLabel('Program name').filter({visible:true})).toBeFocused();
+ const dialog=page.getByRole('dialog',{name:'Rename'});
+ await expect(dialog.getByLabel('Program name')).toBeFocused();
+ await dialog.getByLabel('Program name').fill('Winter');
+ await dialog.getByRole('button',{name:'Cancel'}).click();
+ await expect(menu).toBeFocused();
+ await expect(page.locator('.work-title input')).toHaveValue('');
 });
 
 test('Bronze 2026/27 checks the selected spin level only',async({page},info)=>{
@@ -100,9 +105,13 @@ test('program menu copies the draft and starts a new program without losing the 
  const menu=page.getByTestId('program-menu');
  await menu.click();
  await page.getByRole('button',{name:'Make a copy'}).click();
- await expect(page.getByText('Copy created in the library.',{exact:true})).toBeVisible();
+ const dialog=page.getByRole('dialog',{name:'Make a copy'});
+ await expect(dialog.getByRole('textbox')).toHaveValue('Winter · Copy');
+ await dialog.getByRole('textbox').press('Enter');
+ await expect(page.getByRole('textbox',{name:'Program name'})).toHaveAttribute('placeholder','Winter · Copy');
  await menu.click();
  await page.getByRole('button',{name:'New program'}).click();
+ await page.getByRole('dialog',{name:'New program'}).getByRole('textbox').press('Enter');
  await expect(page.getByText('No elements yet')).toBeVisible();
  await page.getByTestId('panel-library').click();
  const rows=page.getByTestId('library-program');
