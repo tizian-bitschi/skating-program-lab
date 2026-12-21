@@ -192,8 +192,8 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Required entries on a phone](../evidence/237/requirements.png) | One check box per occurrence. Only the first two toe loops are required. |
 | [Results](../evidence/241/after/results.png) | Check the maximum of 10.70 BV and the count of eight suggestions. |
 | [Code filter](../evidence/241/after/overview.png) | Restrict the list to a connection. |
-| [Filters](images/filters.png) | Hide jump combinations in Silver. The first result still has a sequence. |
-| [Empty list](images/empty-filter.png) | The filter hides all eight programs. Suggestion 8 stays selected. |
+| [Filters](../evidence/241/after/filters.png) | Hide jump combinations in Silver. The first result still has a sequence. |
+| [Empty list](../evidence/241/after/empty-filter.png) | The filter hides all eight programs. Suggestion 8 stays selected. |
 | [Phone selection](../evidence/241/after/en-390.png) | Check **Compare (2)** above the navigation buttons. You can adopt suggestion 8. |
 | [Selection states](../evidence/241/README.md) | Check the first selection and the last action in three languages. |
 | [Comparison](../evidence/237/compare.png) | Compare the Flip and the Loop at 0.50 BV each. |
@@ -207,8 +207,8 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Adoption](images/adoption.png) | The app checks Winter after adoption. Check the version status and the undo button. |
 | [Adopted program on a phone](images/phone-adoption.png) | Check the credited BV and the two required elements, 1Lz and SSp1. |
 | [Empty editor after undo](images/empty-redo.png) | Check the message above the empty list and the available **Redo** button. |
-| [Outdated results](images/stale.png) | After you disable the toe loop, all codes stay visible. You cannot compare, copy or adopt these programs or exclude their connections. |
-| [Paused collection](images/pause-desktop.png) | Check the partial count and select **Continue collection**. |
+| [Outdated results](../evidence/241/after/stale.png) | After you disable the toe loop, all codes stay visible. You cannot compare, copy or adopt these programs or exclude their connections. |
+| [Paused collection](../evidence/241/after/pause-desktop.png) | Check the partial count and select **Continue collection**. |
 | [Phone navigation](images/paused.png) | A pause stays visible in another area. |
 | [Print view](../evidence/237/training-print.png) | Program data without controls. |
 | [Winter in the editor](../evidence/237/editor.png) and [on the sheet](../evidence/237/sheet.png) | Check the same three codes and the total of 5.70. |
