@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filter counts • Throwaway prototype #240</title>
+<style>
+ body { margin: 3rem auto; padding: 0 1rem; max-width: 46rem; font: 17px/1.5 system-ui; color: #172f36 }
+ button { background: white; border: 1px solid #16665c; color: #16665c; padding: .5rem; margin: .2rem; font: inherit; border-radius: .3rem }
+ button:enabled { cursor: pointer }
+ button[aria-pressed=true], button:enabled:hover { background:#16665c; color:white }
+ button:disabled { opacity: .5 }
+ section { padding: 1rem; background: #eaf5f3 }
+ output { font-size: 1.4rem; font-weight: bold }
+</style>
+<h1>Filter counts · Throwaway prototype #240</h1>
+<p>When is the filter count final? Change the collection status and the number of suggestions in the browser independently. This Bronze example starts with two confirmed suggestions. Both contain CCSp1.</p>
+<section aria-live="polite">
+ <output id="count"></output>
+ <div id="details"></div>
+ <strong id="note"></strong>
+</section>
+<h2>Try any action</h2>
+<div id="actions"></div>
+<h2>Follow an example</h2>
+<nav id="tabs"></nav>
+<p id="description"></p>
+<div id="steps"></div>
+<script>
+const start = { status:'Collecting', confirmed:2, received:2, code:'CCSp1' }
+function change(s, action) {
+  switch (action) {
+    case 'Restart': return start
+    case 'Finish with eight': return s.status==='Collecting' ? {...s,status:'Complete',confirmed:8} : s
+    case 'Receive the rest': return {...s,received:s.confirmed}
+    case 'Pause': return s.status==='Collecting' ? {...s,status:'Paused'} : s
+    case 'Continue': return s.status==='Paused' ? {...s,status:'Collecting'} : s
+    case 'Cancel': return ['Collecting','Paused'].includes(s.status) ? {...s,status:'Cancelled'} : s
+    case 'CCSp1': case '3A': return {...s,code:action}
+  }
+}
+function summarize(s) {
+  const final = s.status==='Complete' && s.received===s.confirmed
+  const matches = s.code==='CCSp1' ? s.received : 0
+  return (final ? '' : 'So far: ') + matches + ' of ' + s.received + ' suggestions'
+}
+</script>
+<script>
+const examples = [
+ ['Delayed delivery','Finish the search. Watch the count when the last six suggestions arrive.',['Finish with eight','Receive the rest']],
+ ['No matches','No suggestion in this example contains a triple Axel. Check the count after the pause.',['3A','Pause','Continue','Finish with eight','Receive the rest']],
+ ['After cancellation','Try to continue a cancelled search. Only a new search can finish.',['Cancel','Continue','Restart','Finish with eight','Receive the rest']]
+]
+let state, active, index
+const el = id => document.getElementById(id)
+function button(area,label,click) {
+  const b = document.createElement('button')
+  b.textContent = label
+  b.onclick = click
+  el(area).append(b)
+  return b
+}
+function show(message) {
+  el('count').textContent = summarize(state)
+  el('details').textContent = [state.status, state.confirmed+' confirmed',state.received+' received','Filter by code: '+state.code].join(' · ')
+  el('note').textContent = message
+  Array.from(el('tabs').children).forEach((tab,i)=>tab.setAttribute('aria-pressed',i===active))
+  el('steps').replaceChildren()
+  el('description').textContent = examples[active]?.[1] ?? 'Select an example to start again.'
+  examples[active]?.[2].forEach((action,i)=>{
+    const b = button('steps', (i<index?'✓ ':'')+(i+1)+'. '+action,()=>apply(action,true))
+    b.disabled = i!==index
+  })
+}
+function apply(action,guided) {
+  const before = state
+  state = change(state,action)
+  if (guided) index++
+  else active = -1
+  show(state===before ? 'No change. This action is unavailable.' : action)
+}
+function selectExample(i) {
+  state=start
+  active=i
+  index=0
+  show('Collection in progress.')
+}
+for (const action of ['Pause','Continue','Cancel','Finish with eight','Receive the rest','3A','CCSp1','Restart'])
+  button('actions',action,()=>apply(action,false))
+examples.forEach(([label],i)=>button('tabs',label,()=>selectExample(i)))
+selectExample(0)
+</script>
+</html>
