@@ -10,7 +10,7 @@ The request and response fields are the same.
 
 The service also offered 18 single-jump sequences with three occurrences of 1A in Silver, for example `1A+1A+W+SEQ`.
 A Waltz counts as a downgraded 1A, so each of these sequences violates the repetition rule. The service now offers a Waltz only where a 1A fits.
-A saved program or exclusion that contains one of these sequences stays valid.
+You can still open and assess a saved program or exclusion with one of these sequences.
 
 ## Checks
 
