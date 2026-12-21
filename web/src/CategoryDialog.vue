@@ -67,7 +67,7 @@ defineExpose({open,restore,opened});
    <h1 id="category-title">{{reading?name(reading)+' · 2026/27':text(locale,'category')}}</h1>
    <button @click="back">{{reading?labels.back:labels.close}}</button>
   </div>
-  <CategoryRules v-if="reading" :label="reading.label" :locale="locale"/>
+  <CategoryRules v-if="reading" :label="reading.label" :sources="reading.sources" :locale="locale"/>
   <div v-show="!reading">
    <section v-for="group in groups" :key="group.title">
     <h2>{{group.title}}</h2>

@@ -91,6 +91,7 @@ test('named limits and exact exclusions preserve required connections and undo',
  const announcement='https://isu-d8g8b4b7ece7aphs.a03.azurefd.net/isudamcontainer/CMS/Fansite/Figure-Skating/2026-2027/Events/Adult-Skating/Documents/IAFSC-Technical-Announcement---2026-27--1--1786956273-6936.pdf';
  await page.context().route('https://**',route=>route.fulfill({body:'Offline reference'}));
  await area.getByRole('button',{name:/Rules and sources/}).tap();
+ await page.locator('#area-sources .sources summary').tap();
  const original=page.getByRole('link',{name:/Open original source: International Adult/}).first();
  await expect(original).toHaveAttribute('href',announcement);
  const opened=page.waitForEvent('popup');

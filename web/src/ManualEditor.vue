@@ -2,6 +2,7 @@
 import {spinGroups} from './spin-groups';
 import AddChoice from './AddChoice.vue';
 import ActionIcon from './ActionIcon.vue';
+import {topic} from './source-topics';
 import SourceReference from './SourceReference.vue';
 import {computed,ref,watch,nextTick,onMounted,onUnmounted} from 'vue';
 import ConnectionBuilder from './ConnectionBuilder.vue';
@@ -377,9 +378,8 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
     <button v-if="correctionType(finding.translationKey)" class="fix-requirement" @click="fixRequirement(correctionType(finding.translationKey)!)">{{correction[correctionType(finding.translationKey)!]}}</button>
     <details>
      <summary>{{checkLabels.source}}</summary>
-     <code v-if="!targets.length">{{finding.ruleId}}</code>
      <small v-if="finding.entryId">{{entries.find(e=>e.id===finding.entryId)?.code}}</small>
-     <small v-if="finding.source"><SourceReference :source="finding.source" :locale="locale"/></small>
+     <small v-if="finding.source"><SourceReference :source="{...finding.source,location:topic(finding.source,locale,finding.translationKey)??finding.source.location}" :locale="locale"/></small>
      <small v-if="creditSource && adultRepetition(finding.ruleId)"><SourceReference :source="creditSource" :locale="locale"/></small>
     </details>
    </li></ul>
@@ -522,7 +522,6 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
 .program-check small {display:block}
 .extra {font-weight:600;display:block;overflow-wrap:anywhere;color:#882a10;margin:4px 0 10px}
 .program-check details {overflow-wrap:anywhere}
-.program-check code {white-space:normal;overflow-wrap:anywhere}
 .program-check summary {color:var(--accent)}
 .program-check details[open] > summary {margin-bottom:10px}
 .program-tools .manual-search {color:var(--accent);border-color:var(--accent);font-weight:600}

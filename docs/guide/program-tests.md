@@ -62,6 +62,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | Expected result | Test |
 | --- | --- |
 | Each built-in category opens its own repertoire. | [`every service-advertised built-in profile renders through the same UI`](../../web/tests/repertoire.spec.ts) |
+| The six categories show the applicable topics, editions, pages and links. The Bronze list excludes fall deductions on page 11. | [`each category cites the applicable editions and locations without deductions`](../../web/tests/source-links.spec.ts) |
 | The original document link identifies the table edition in each language. | [`original source edition link preserves exact reference`](../../web/tests/source-links.spec.ts) |
 | A saved language takes priority. An unsupported browser language gives English. | [`saved locale wins over browser locale; unsupported browser falls back to English`](../../web/tests/workspace.spec.ts) |
 | The program, suggestions and exclusions have separate pages in each language. | [`desktop gives the program, suggestions and exclusions separate pages with one scroll`](../../web/tests/layout.spec.ts) |

@@ -11,7 +11,6 @@ import {appText} from './app-text';
 import {usePlanHistory} from './plan-history';
 import {restoreOccurrences} from './program-entries';
 import {abilityText} from './ability-text';
-import SourceReference from './SourceReference.vue';
 import {connectionIdentity,connectionCode,connectionText} from './connection-text';
 import { computed,nextTick,onMounted,onUnmounted,ref,watch } from 'vue';
 import ManualEditor from './ManualEditor.vue';
@@ -690,8 +689,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
   <section id="area-sources" class="planning-panel" tabindex="-1" v-show="activePanel==='sources'">
    <h1 tabindex="-1">{{profile ? profileName(profile)+' · 2026/27' : ui.sources}}</h1>
    <button class="text-action" @click="categoryControl?.focus()">{{ui.changeCategory}}</button>
-   <CategoryRules v-if="profile" :label="profile.label" :locale="locale"/>
-   <details class="sources" open><summary>{{t('source')}}</summary><p v-if="profile">{{profile.context.profile}} · {{profile.context.ruleEdition}} · {{profile.context.scoringTable}}</p><ul><li v-for="source in profile?.sources" :key="source.document+source.location"><SourceReference :source="source" :locale="locale" /></li></ul></details>
+   <CategoryRules v-if="profile" :label="profile.label" :sources="profile.sources" :locale="locale"/>
   </section>
  </div>
  </main>
