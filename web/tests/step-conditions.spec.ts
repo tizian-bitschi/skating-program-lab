@@ -1,3 +1,4 @@
+import {checkTarget,tapUncovered} from './control-bounds';
 import {test,expect} from '@playwright/test';
 
 test.use({hasTouch:true,viewport:{width:390,height:844}});
@@ -48,4 +49,18 @@ test('practice settings and Help return after reload',async({page})=>{
  await page.reload();
  await page.getByRole('button',{name:'Help'}).tap({timeout:3000});
  await expect(page.getByRole('dialog')).toBeVisible();
+});
+
+test('Choctaw choices and Generate stay in reach together at 320 × 568',async({page})=>{
+ await page.setViewportSize({width:320,height:568});
+ await page.goto('/');
+ await page.locator('#open-steps').tap();
+ const row=page.getByRole('group',{name:'Choctaw'});
+ const choices=row.getByRole('button');
+ await expect(choices).toHaveText(['Off','Allowed','Required']);
+ await expect(row).not.toBeInViewport();
+ await row.scrollIntoViewIfNeeded();
+ for(const button of await choices.all())await checkTarget(button);
+ await tapUncovered(page.getByRole('button',{name:'Generate pattern'}));
+ await expect(page.getByRole('article')).toContainText('RBO');
 });
