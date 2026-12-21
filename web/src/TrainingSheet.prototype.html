@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Training sheet prototype · Winter</title>
+<style>
+body{max-width:70rem;margin:auto;padding:1rem;font:1rem/1.5 Segoe UI,system-ui;color:#122c3e;font-variant-numeric:tabular-nums}
+h1,h2,p{margin:0 0 .55rem}h2{font-size:1.15rem}
+article{padding:1rem;background:#e2f5ef;overflow-wrap:anywhere}
+article:first-child{background:#f1f5f6}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:10px}
+button{color:#006956;background:white;border:1px solid #006956;border-radius:6px;min-height:44px;font:inherit;padding:.45rem .8rem;margin:3px}
+button[aria-selected=true],button:enabled:hover{background:#006956;color:white}
+button:disabled{opacity:.55}
+section{margin-top:1rem}pre{white-space:pre-wrap;font:inherit;margin:0}
+</style>
+<h1>Training sheet · throwaway prototype</h1>
+<p>Winter · Adult Bronze · 2026/27. Does each output follow the current order and spin level while version 1 stays at 5.40? Check which values remain available during a new assessment.</p>
+<main aria-live="polite"></main>
+<section><h2>Try a change</h2><div id="actions"></div></section>
+<section><h2>Guided examples</h2><div role="tablist"></div><div role="tabpanel"></div></section>
+<script>
+const saved={spin:'SSpB',first:false,check:'Compliant'};
+function change(state,action){
+ switch(action){
+  case 'Reset':return saved;
+  case 'Change level':return {...state,spin:state.spin==='SSpB'?'SSp1':'SSpB',check:'Assessing…'};
+  case 'Swap first two rows':return {...state,first:!state.first,check:'Assessing…'};
+  case 'Finish check':return {...state,check:'Compliant'};
+  case 'Fail check':return {...state,check:'Assessment unavailable'};
+ }
+}
+function output({spin,first,check}){
+ const basic=spin==='SSpB';
+ const credit=value=>check==='Compliant'?value:'—';
+ const jump='1Lz · Lutz 1 · '+credit('0.60');
+ const sit=spin+' · Sit spin · Level '+(basic?'B':'1')+' · '+credit(basic?'1.30':'1.60');
+ const rows=first?[sit,jump]:[jump,sit];
+ rows.push('ChSq1 · Choreographic sequence · '+credit('3.50'));
+ return [check,...rows.map((row,i)=>(i+1)+'. '+row),'Base value '+credit(basic?'5.40':'5.70')].join('\n\n');
+}
+</script>
+<script>
+const scenarios=[
+ ['Level','Change Basic to level 1. Check that the total changes to 5.70 only after the check.',['Change level','Finish check']],
+ ['Order','Move the spin to the start. Check the names and order before the values arrive.',['Change level','Finish check','Swap first two rows','Finish check']],
+ ['Unavailable credit','Try to get a total after a failed check. The outputs must keep the names and omit the previous credit.',['Swap first two rows','Fail check','Change level','Finish check']]
+];
+let state=saved,selected=0,step=0;
+function button(label,run){
+ const b=document.createElement('button');
+ b.textContent=label;b.onclick=run;
+ return b;
+}
+function render(){
+ const main=document.querySelector('main');
+ main.replaceChildren();
+ for(const title of ['Saved version 1','Current sheet','Print preview','Text preview']){
+  const panel=document.createElement('article');
+  const h=document.createElement('h2');
+  h.textContent=title;
+  const body=document.createElement('pre');
+  body.textContent=output(title==='Saved version 1'?saved:state);
+  panel.append(h,body);main.append(panel);
+ }
+ const tabs=document.querySelector('[role=tablist]');
+ tabs.replaceChildren();
+ scenarios.forEach(([title],index)=>{
+  const tab=button(title,()=>{selected=index;step=0;state=saved;render()});
+  tab.setAttribute('role','tab');tab.setAttribute('aria-selected',selected===index);
+  tabs.append(tab);
+ });
+ const panel=document.querySelector('[role=tabpanel]');
+ panel.replaceChildren();
+ if(selected<0){panel.textContent='Select an example to start from version 1.';return}
+ const [,intro,steps]=scenarios[selected];
+ const desc=document.createElement('p');desc.textContent=intro;panel.append(desc);
+ steps.forEach((action,index)=>{
+  const b=button((index+1)+'. '+action,()=>{state=change(state,action);step++;render()});
+  b.disabled=step!==index;panel.append(b);
+ });
+}
+for(const action of ['Change level','Swap first two rows','Finish check','Fail check','Reset']){
+ document.querySelector('#actions').append(button(action,()=>{selected=-1;state=change(state,action);render()}));
+}
+render();
+</script>
+</html>
