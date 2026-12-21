@@ -108,7 +108,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Long pattern](images/steps-long.png) | Check the complete list and the controls for a 16-step pass. |
 | [Step tracing](images/step-tracing.png) | Compare the Rocker point with the crossing tracks of the Choctaw. Select a pass and download the SVG. |
 | [Library](images/library.png) | **Complete check** shows 0.40 BV for the favorite Summer and 0.80 BV for the active program Winter. |
-| [Ability with a program](images/ability-group.png) | Group controls with an existing connection. |
+| [Ability with a program](images/ability-group.png) | Group controls and **Undo ability change** after a change to Loop. |
 | [Personal conflict](images/ability-conflict.png) | Loop is off. The complete connection keeps its BV. |
 | [Jumps](images/jumps.png) | Group settings and jump limits. |
 | [Spin settings](images/spin.png) | Check the permitted levels. Adult Bronze does not permit the choreographic spin. |

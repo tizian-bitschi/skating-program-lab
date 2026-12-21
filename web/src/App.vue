@@ -255,7 +255,7 @@ async function calculate(){
  await search.value?.calculate();
 }
 async function adoptProgram(next:ProgramEntry[],position:number){
- abilityUndo.value=undefined;groupUndo.value=undefined;abilityNotice.value=undefined;exclusionUndo.value=undefined;
+ abilityUndo.value=undefined;abilityNotice.value=undefined;exclusionUndo.value=undefined;
  editor.value?.adoptEntries(next,position);readingPositions.program=0;await showPanel('program');
  document.querySelector<HTMLElement>('[data-testid=adoption-feedback]')?.focus({preventScroll:true});
 }
@@ -269,24 +269,20 @@ function setLimit(form:Form,value?:Limit){
  const settings=form.family==='jump'?limits.value.jumps:limits.value.spins;
  if(value)settings[form.id]=value;else delete settings[form.id];
 }
-const abilityUndo=ref<{form:Form;previous?:Limit}>();
+const abilityUndo=ref<{form:Form;previous?:Limit}[]>();
 const abilityNotice=ref<'undone'>();
 const abilityLabels=computed(()=>abilityText[locale.value]);
 function commitAbility(form:Form,value:Limit){
  const previous=limit(form);if(JSON.stringify(previous)===JSON.stringify(value))return;
  exclusionNotice.value=undefined;
- abilityUndo.value={form,previous};
+ abilityUndo.value=[{form,previous}];
  abilityNotice.value=undefined;
- groupUndo.value=undefined;
  setLimit(form,value);
 }
-function undoAbility(){
+async function undoAbility(){
  const undo=abilityUndo.value;if(!undo)return;
  abilityUndo.value=undefined;
- setLimit(undo.form,undo.previous);
- showAbilityUndo();
-}
-async function showAbilityUndo(){
+ for(const {form,previous} of undo)setLimit(form,previous);
  abilityNotice.value='undone';
  await nextTick();document.getElementById('ability-feedback')?.focus({preventScroll:true});
 }
@@ -343,21 +339,15 @@ const mixerText=computed(()=>({
  ru:{on:'Включить все',off:'Отключить все'}
 })[locale.value]);
 const availableForms=computed(()=>formGroups(activeGroup.value).flatMap(part=>part.forms).filter(form=>form.available));
-const groupUndo=ref<{form:Form;previous?:Limit}[]>();
-watch([selected,excludedConnections,allowMixedDirections],()=>{abilityUndo.value=undefined;abilityNotice.value=undefined;groupUndo.value=undefined;},{flush:'sync'});
+watch([selected,excludedConnections,allowMixedDirections],()=>{abilityUndo.value=undefined;abilityNotice.value=undefined;},{flush:'sync'});
 function changeGroup(enabled:boolean){
  if(pending.value||failure.value)return;
  const changes=availableForms.value.filter(form=>Boolean(faderValue(form))!==enabled);
  if(!changes.length)return;
- abilityUndo.value=undefined;
+ exclusionNotice.value=undefined;
  abilityNotice.value=undefined;
- groupUndo.value=changes.map(form=>({form,previous:limit(form)}));
+ abilityUndo.value=changes.map(form=>({form,previous:limit(form)}));
  for(const form of changes)setLimit(form,{...limit(form),enabled});
-}
-function undoGroup(){
- for(const {form,previous} of groupUndo.value??[])setLimit(form,previous);
- groupUndo.value=undefined;
- showAbilityUndo();
 }
 const activeLimits=computed(()=>repertoire.value?.context.profile===selected.value
  ? repertoire.value.forms.filter(form=>form.available&&faderValue(form)<faderStops(form).length) : []);
@@ -426,7 +416,6 @@ function applyWorkspace(w:Workspace){
  abilityNotice.value=undefined;
  exclusionUndo.value=undefined;
  exclusionNotice.value=undefined;
- groupUndo.value=undefined;
  faderPreview.value={};
  selected.value=w.context.profile;
  limits.value=w.personalLimits;
@@ -563,7 +552,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
     <input v-model="draftName" maxlength="100" :aria-label="stageText.name" :placeholder="library?.activeName||stageText.name" @keydown.enter.prevent="saveVersion">
    </div>
   <div class="work-actions">
-   <button v-if="activePanel==='ability' && abilityUndo" data-testid="undo-ability" :aria-label="abilityLabels.undo" :title="abilityLabels.undo" @click="undoAbility">↶</button>
+   <button v-if="activePanel==='ability' && abilityUndo" data-testid="undo-ability" @click="undoAbility">{{abilityLabels.undo}}</button>
    <button v-show="activePanel!=='ability'||!abilityUndo" data-testid="undo" aria-keyshortcuts="Control+z Meta+z" :aria-label="ui.undo" :title="historyHint(false)" :disabled="!canUndo||loadingWorkspace" @click="moveHistory(false)">↶</button>
    <button data-testid="redo" aria-keyshortcuts="Control+y Meta+Shift+z" :aria-label="ui.redo" :title="historyHint(true)" :disabled="!canRedo||loadingWorkspace" @click="moveHistory(true)">↷</button>
    <button v-if="activePanel==='program'" :aria-label="ui.save" data-testid="save-version" :disabled="!ready||loadingWorkspace" @click="saveVersion"><ActionIcon name="save"/>{{ui.save}}</button>
@@ -624,7 +613,6 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
     <div class="batch-actions" v-if="!failure">
      <button :disabled="pending||!availableForms.some(form=>!faderValue(form))" @click="changeGroup(true)">{{mixerText.on}}</button>
      <button :disabled="pending||!availableForms.some(form=>faderValue(form))" @click="changeGroup(false)">{{mixerText.off}}</button>
-     <button v-show="groupUndo" :title="abilityLabels.undo" :aria-label="abilityLabels.undo" @click="undoGroup">{{abilityLabels.undo}}</button>
     </div>
     <section v-for="[group,title] in groups" :key="group" v-show="activeGroup===group" :class="['group',group]" :aria-label="t(title)">
      <div v-for="part in formGroups(group)" :key="part.title" :class="part.title?'form-group':'plain-group'">

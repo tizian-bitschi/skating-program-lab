@@ -481,7 +481,9 @@ button:active{background:#c9e8e2}
 }
 
 .scale{width:100%;min-width:0}
-.work-actions [data-testid=undo-ability]{width:44px;background:transparent;font-size:22px;border:none;padding:0}
+.work-actions [data-testid=undo-ability]{background:transparent;border:none;text-decoration:underline;text-underline-offset:3px}
+.app-frame[data-panel=ability] .workbar:has([data-testid=undo-ability]){float:none;margin:0}
+.work-actions:has([data-testid=undo-ability]){flex-wrap:nowrap;max-width:100%}
 
 @media(min-width:1100px){
  [data-panel=steps] main{padding-block:16px}

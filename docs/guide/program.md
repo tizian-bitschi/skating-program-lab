@@ -217,7 +217,7 @@ Try this example with an empty plan and the default settings.
 Select **Ability**. On a phone, select **More** first.
 Select one group at a time. Use **Disable all** to switch off the available forms in the group.
 Enable the forms that you can use. **Enable all** restores available forms with their stored limits.
-**Undo ability change** reverses the last group change while the control is available.
+Select **Undo ability change** above **Ability** to reverse the last group change.
 You can use the [group controls](images/ability-group.png) with entries in your program.
 The summary gives the number of limits below the category maximum, the rotation preference and the exclusion count when applicable.
 Find the Waltz jump under **Jumps**. The four regular spin groups separate flying entries and changes of foot. **Spins** also contains the choreographic spin.
@@ -252,7 +252,7 @@ Each connection stays in the program with 1.10 BV and a personal conflict.
 To start a search, permit Loop again or clear **Keep for suggestions** for each affected connection.
 In Silver and Gold, **Off** for Axel also prevents selection of the downgraded Waltz jump.
 
-In **Ability**, select **Undo ability change** to restore the previous limit.
+The same **Undo ability change** button restores an individual limit.
 Later edits to the program stay in effect. The next limit change replaces this undo.
 A change to the category, rotation preference or exclusions clears this undo.
 
