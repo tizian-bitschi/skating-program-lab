@@ -1,3 +1,4 @@
+import {renameProgram} from './picker';
 import {selectCategory} from './category';
 import {openPlanner} from './picker';
 import {test,expect,type Page} from '@playwright/test';
@@ -155,7 +156,7 @@ test('Summer opens with the Winter draft and edits stay independent after reload
  await field.fill('Summer');
  await page.screenshot({path:info.outputPath('copy-program.png')});
  await field.press('Enter');
- await expect(page.locator('.work-title input')).toHaveAttribute('placeholder','Summer');
+ await expect(page.getByRole('heading',{level:1})).toHaveText('Summer');
  await expect(page.getByTestId('undo')).toBeDisabled();
  const codes=page.getByTestId('program-entry').locator('code');
  await expect(codes).toHaveText(['1T','1S']);
@@ -200,7 +201,7 @@ test('a named empty draft survives a new program',async({page})=>{
  await page.getByTestId('library-new').click();
  await field.fill('Summer');
  await field.press('Enter');
- await expect(page.locator('.work-title input')).toHaveAttribute('placeholder','Summer');
+ await expect(page.getByRole('heading',{level:1})).toHaveText('Summer');
  const data=await read(page);
  expect(data.programs.map(p=>p.name).sort()).toEqual(['Summer','Winter']);
  expect(data.programs.find(p=>p.id===data.activeId)?.name).toBe('Summer');
@@ -211,7 +212,7 @@ test('toolbar labels follow keyboard focus and hover on a short phone',async({pa
  await start(page);
  await add(page,'1T');
  const tooltip=page.getByRole('tooltip');
- await page.locator('.work-title input').focus();
+ await page.getByRole('heading',{level:1}).focus();
  await page.keyboard.press('Tab');
  await expect(tooltip).toHaveText('Undo');
  await expect(tooltip).toBeInViewport({ratio:1});
@@ -289,7 +290,7 @@ test('editing Winter during validation cancels the switch to Summer',async({page
  await page.getByTestId('library-new').click();
  await name.fill('Summer');
  await name.press('Enter');
- await expect(page.locator('.work-title input')).toHaveAttribute('placeholder','Summer');
+ await expect(page.getByRole('heading',{level:1})).toHaveText('Summer');
  const winter=(await read(page)).programs.find(p=>p.name==='Winter')!;
  expect(winter.versions.map(v=>v.workspace.entries[0].retained)).toEqual([true,false]);
 });
@@ -513,7 +514,7 @@ test('draft storage and version history report different changes',async({page})=
  await expect(page.getByText('Your programs are saved in this browser.',{exact:true})).toHaveCount(1);
  await page.getByTestId('library-draft').click();
  await expect(status).toContainText('No version yet');
- await page.getByRole('textbox',{name:'Program name'}).fill('Winter');
+ await renameProgram(page,'Winter');
  await expect(status).toContainText('Name not saved');
  await page.getByTestId('program-menu').click();
  await page.getByRole('button',{name:'Save version',exact:true}).click();
@@ -561,7 +562,7 @@ test.describe('localized version and copy actions',()=>{
    await start(page);
    await add(page,'1T');
    const name='Winter';
-   await page.getByRole('textbox',{name:'Program name'}).fill(name);
+   await renameProgram(page,name);
    const button=page.getByTestId('save-version');
    for(const [locale,save,copy,rename,draft,saved] of [
     ['de','Version speichern','Als Kopie anlegen','Umbenennen','Entwurf','Entwurf auf diesem Gerät gespeichert'],
@@ -871,7 +872,7 @@ test('removing active Winter keeps both versions in the trash without recreating
  const name=page.getByRole('dialog').getByRole('textbox');
  await name.fill('Summer');
  await name.press('Enter');
- await expect(page.locator('.work-title input')).toHaveAttribute('placeholder','Summer');
+ await expect(page.getByRole('heading',{level:1})).toHaveText('Summer');
  await page.reload();
  await navigate(page,'library');
  await expect(programs).toHaveCount(1);

@@ -25,6 +25,23 @@ A reload keeps the page and saved inputs. It ends access to the live search.
 
 [Desktop workspace](images/start.png) · [Phone controls](images/mobile.png) · [Phone program](images/phone-plan.png)
 
+## Use the program editor
+
+The title shows the name of the open program.
+To change it, select **Program menu**, then [**Rename**](program-library.md#keep-a-version).
+Select **Cancel** to keep the name and all saved versions.
+Use **Undo** and **Redo** beside the title to change the entries.
+
+The green area shows **Credited BV** and the result of the category check.
+Read the findings and personal conflicts below this area.
+Each row shows the position, code, name and credited value.
+The code includes the number of rotations or the spin level.
+
+Select **Add an element** below the list to continue with the next entry.
+Select **Find suggestions** below this button to check the search conditions.
+The app starts the calculation only when you select **Calculate suggestions**.
+To return to the start page, select **Program planner** in the header.
+
 ## Check a Bronze program
 
 Use an empty workspace with the default limits for this example.
@@ -110,12 +127,12 @@ The app checks the program again. Other violations stay in the list.
 To change the order, drag the row to another position or use the arrow buttons.
 After a move, press Enter to move the same row again in the same direction.
 At the first or last position, the focus moves to the opposite arrow.
-Select the arrow beside a row number. The controls for the previous row close.
+Select the arrow at the right end of a row. The controls for the previous row close.
 To see the action, position and code, move the pointer over an arrow or the trash can.
 You can also use Tab.
 Select the same arrow again to close the controls.
-Select **Which elements stay?** below the [program list](images/phone-plan.png) for help.
-Check the required entries below the list.
+Select **Find suggestions** below the [program list](images/phone-plan.png).
+Check the [required entries](suggestions.md#check-the-required-entries) before you start the calculation.
 
 | Control | Effect |
 | --- | --- |
@@ -337,13 +354,13 @@ Neither action adds rows.
 ## Save and recover a workspace
 
 The browser saves the draft automatically after each change. Only a failure gives a message.
-When you select **Save version**, **Version saved.** appears for a short time.
+When you select **Save version**, the [confirmation](images/save-320.png) appears below the title for a short time.
 Use the same browser profile and site to open the draft again.
 
 **No version yet** identifies a draft without a saved version.
 **Changed since the last version** means that the open program differs from its latest version.
 For a new draft, select **Save version** to keep the name after a reload.
-For a saved program, press Enter in **Program name** to [change only the name](program-library.md#keep-a-version).
+For a saved program, select **Rename** in **Program menu** to [change only the name](program-library.md#keep-a-version).
 For named versions, use the [local library](program-library.md). A different browser profile, host or port uses separate storage.
 
 | After reload | What to expect |

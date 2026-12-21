@@ -1,3 +1,4 @@
+import {renameProgram} from './picker';
 import {openPlanner} from './picker';
 import {test, expect, type Page} from '@playwright/test';
 import {openPicker, navigate, editProgram, setEnabled} from './picker';
@@ -141,7 +142,7 @@ test.describe('training sheet',()=>{
     const longSheet=locale==='de'&&width===360;
     if(longSheet)for(let i=0;i<11;i++)await add(page,'1T');
     const name='Winter'.repeat(16);
-    await page.getByLabel('Program name',{exact:true}).filter({visible:true}).fill(name);
+    await renameProgram(page,name);
     await page.getByTestId('program-menu').click();
     await page.getByTestId('save-version').click();
     await page.getByLabel('Language').selectOption(locale);

@@ -20,8 +20,8 @@ After Back, select Forward to open the dialog again with the text you entered.
 This works while the draft and library stay the same. Check the name before you confirm it.
 
 To see the [menu label](images/menu-label.png), move the pointer over the three dots or use Tab.
-You can also enter the name directly above the list.
-If the program has a saved version, press Enter to change only the name.
+The program title shows the new name.
+If the program has a saved version, **Rename** changes only the name.
 The number of versions stays the same, even if you changed the entries.
 To keep a separate copy in **Library**, select **Make a copy** in **Program menu**.
 To start another program, select **New program** in the same menu.

@@ -236,9 +236,6 @@ function requestRename(program=current.value){
   else emit('name',value);
  });
 }
-function renameCurrent(){
- if(current.value)renameProgram(current.value,props.draftName.trim());
-}
 async function confirmRemoval(id:string,event:MouseEvent){
  const row=(event.currentTarget as HTMLElement).closest('details');
  confirmId.value=id;
@@ -268,7 +265,7 @@ function contextName(w:Workspace){
  return profile?props.categoryLabel(profile):w.context.profile;
 }
 function codes(w:Workspace){return w.entries.map(e=>e.code).join(' · ')||labels.value.blank;}
-defineExpose({restoreVersions,activeId,activeName,isDirty,saveCurrent,renameCurrent,newProgram,requestRename,copySuggestion,copyProgram,naming,finishNaming,restoreNaming,error,problem});
+defineExpose({restoreVersions,activeId,activeName,isDirty,saveCurrent,newProgram,requestRename,copySuggestion,copyProgram,naming,finishNaming,restoreNaming,error,problem});
 </script>
 
 <template>

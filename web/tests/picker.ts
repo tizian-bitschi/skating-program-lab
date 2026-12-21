@@ -76,3 +76,12 @@ export async function openAbility(page:Page,id?:string){
 export function entryAction(page:Page,action:'specify-elements'|'complete-program'){
  return page.getByTestId(action==='specify-elements'?'panel-program':action);
 }
+
+export async function renameProgram(page:Page,name:string){
+ await page.getByTestId('program-menu').click();
+ await page.getByRole('button',{name:'Rename',exact:true}).click();
+ const field=page.getByRole('dialog').getByRole('textbox');
+ await field.fill(name);
+ await field.press('Enter');
+ await expect(field).toBeHidden();
+}

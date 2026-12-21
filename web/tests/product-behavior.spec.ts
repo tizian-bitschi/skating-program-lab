@@ -1,3 +1,4 @@
+import {renameProgram} from './picker';
 import {selectCategory} from './category';
 import {openPlanner} from './picker';
 import {readFile} from 'node:fs/promises';
@@ -106,8 +107,8 @@ test('Bronze mixed directions add two compositions at the same maximum', async (
   test.setTimeout(90000);
   await selectCategory(page,'Adult Bronze');
   for (const code of ['CCSp1', 'CLSp1', 'ChSq1']) await add(page, code);
-  await page.locator('.work-title input').fill('Winter');
-  await expect(page.getByTestId('assessment')).toContainText('Credited BV: 8.30');
+  await renameProgram(page,'Winter');
+  await expect(page.getByTestId('assessment')).toContainText('Credited BV 8.30');
   for (const form of ['T', 'S', 'Lz', 'W']) await setEnabled(page, form, false);
 
   const ids = await page.getByTestId('program-entry').evaluateAll(rows => rows.map(row=>row.dataset.entryId));
@@ -178,14 +179,16 @@ test('Silver automatically reports a missing spin without losing credit', async 
   await selectCategory(page,'Adult Silver');
   await add(page, '1Lz');
   const verdict = page.getByTestId('assessment');
-  await expect(verdict).toContainText('Incomplete · Credited BV: 0.60');
+  await expect(verdict).toContainText('Incomplete');
+  await expect(verdict).toContainText('Credited BV 0.60');
   await page.screenshot({path:test.info().outputPath('draft.png')});
   await expect(verdict).toContainText('Add a spin in one position without a flying entry.');
   await expect(page.getByTestId('program-entry').getByRole('button',{name:/Replace/})).toHaveCount(0);
   await add(page, 'SSpB');
-  await expect(verdict).toContainText('Construction complies with category rules · Credited BV: 1.90');
+  await expect(verdict).toContainText('Construction complies with category rules');
+  await expect(verdict).toContainText('Credited BV 1.90');
   await page.getByLabel('Language').selectOption('de');
-  await expect(verdict).toContainText('Basiswert: 1,90');
+  await expect(verdict).toContainText('Basiswert 1,90');
   await expect(page.getByTestId('program-entry').locator('code')).toHaveText(['1Lz', 'SSpB']);
 });
 
@@ -235,7 +238,8 @@ test('assessment errors preserve the plan and retry restores the credited value'
   await expect(assessment).toContainText('Assessment unavailable');
   await expect(page.getByTestId('program-entry').locator('code')).toHaveText('1Lz');
   await retry.click();
-  await expect(assessment).toContainText('Construction complies with category rules · Credited BV: 0.60');
+  await expect(assessment).toContainText('Construction complies with category rules');
+  await expect(assessment).toContainText('Credited BV 0.60');
 });
 
 // The examples in docs/guide/categories.md use the published table values.
@@ -389,11 +393,13 @@ test('a late complete response cannot replace the edited draft',async({page})=>{
   await first;
   await expect(result).toContainText('Assessing');
   await add(page,'1T');
-  await expect(result).toContainText('Construction complies with category rules · Credited BV: 0.80');
+  await expect(result).toContainText('Construction complies with category rules');
+  await expect(result).toContainText('Credited BV 0.80');
   const late=page.waitForResponse(r=>r.url().endsWith('program-assessments')&&r.request().postDataJSON().submission==='complete');
   release();
   await (await late).finished();
-  await expect(result).toContainText('Construction complies with category rules · Credited BV: 0.80');
+  await expect(result).toContainText('Construction complies with category rules');
+  await expect(result).toContainText('Credited BV 0.80');
 });
 
 test('a restored personal conflict preserves Bronze compliance and credit',async({page})=>{
@@ -409,7 +415,8 @@ test('a restored personal conflict preserves Bronze compliance and credit',async
   await navigate(page,'program');
   const result=page.getByTestId('assessment');
   await expect(result).toContainText('Personal conflicts (1)');
-  await expect(result).toContainText('Construction complies with category rules · Credited BV: 5.70');
+  await expect(result).toContainText('Construction complies with category rules');
+  await expect(result).toContainText('Credited BV 5.70');
   await expect(result).not.toContainText('Category findings');
   await navigate(page,'library');
   await expect(page.getByText('Personal conflicts: 1',{exact:true})).toBeVisible();
