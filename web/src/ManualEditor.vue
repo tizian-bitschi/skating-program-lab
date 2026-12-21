@@ -370,7 +370,7 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
 </div>
 <dialog ref="picker" class="element-picker" :aria-label="replacing ? actions.swap : pickerLabels.open" @cancel.prevent="closePicker" @keydown.esc.prevent="closePicker"><div class="picker-heading"><h2>{{replacing ? actions.swap : pickerLabels.open}}</h2><button data-testid="close-element-picker" @click="closePicker">{{multiple ? returnLabel : pickerLabels.close}}</button></div>
 <div v-if="original" class="original-entry">
- <strong>{{entries.indexOf(original)+1}}. {{original.code}}</strong> · {{entryName(original)}} · {{number(checkedPlan?.elements.find(e=>e.entryId===original?.id)?.creditedHundredths)}}
+ <strong>{{entries.indexOf(original)+1}}. {{original.code}}</strong> · {{entryName(original)}} · {{number(assessment?.elements.find(e=>e.entryId===original?.id)?.creditedHundredths)}}
 </div>
 <div v-if="multiple" class="picker-summary">
  <div ref="order" class="picker-order" role="status" tabindex="0">{{receipt}}</div>
