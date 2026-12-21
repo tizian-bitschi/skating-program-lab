@@ -542,6 +542,7 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
 .assessment-summary {display:flex;align-items:center;justify-content:space-between;gap:10px}
 .check-state {font-weight:500}
 .assessment-summary button {flex:none;white-space:nowrap}
+[data-check=failed] .assessment-summary {flex-wrap:wrap}
 .credited {order:-1;display:flex;align-items:center;gap:2px 8px;flex-wrap:wrap;max-width:51%;overflow-wrap:normal;font-size:1rem;font-weight:600}
 .credited strong {font-size:1.875rem;font-weight:700;line-height:1.5}
 .personal {border-left:3px solid var(--border);padding-left:10px}
