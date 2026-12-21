@@ -30,6 +30,11 @@ async function confirmCopy(page:Page,name?:string){
  await field.press('Enter');
  await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
 }
+function requestGate(){
+ let release!:()=>void;
+ const gate=new Promise<void>(resolve=>{release=resolve;});
+ return {gate,release};
+}
 async function read(page:Page){
  return parseLibrary(await page.evaluate(key=>localStorage.getItem(key)!,libraryKey));
 }
@@ -54,8 +59,7 @@ test('library checks limit requests and discard late values after a version chan
   await other.evaluate(({key,data})=>localStorage.setItem(key,JSON.stringify(data)),{key:libraryKey,data:original});
   await page.getByRole('button',{name:'Reload library'}).click();
  };
- let release!:()=>void;
- const gate=new Promise<void>(resolve=>{release=resolve;});
+ const {gate,release}=requestGate();
  const calls:string[]=[];
  let running=0,peak=0;
  await page.route('**/api/v1/program-assessments',async route=>{
@@ -225,8 +229,7 @@ for(const tool of ['steps','planner']){
   const before=await read(page);
   const draft=()=>page.evaluate(key=>localStorage.getItem(key),workspaceKey);
   const winter=await draft();
-  let release!:()=>void;
-  const gate=new Promise<void>(resolve=>{release=resolve;});
+  const {gate,release}=requestGate();
   await page.route('**/api/v1/program-assessments',async route=>{
    const response=await route.fetch();
    await gate;
@@ -260,8 +263,7 @@ test('editing Winter during validation cancels the switch to Summer',async({page
  await add(page,'1T');
  await save(page,'Winter');
  const before=await read(page);
- let release!:()=>void;
- const gate=new Promise<void>(resolve=>{release=resolve;});
+ const {gate,release}=requestGate();
  await page.route('**/api/v1/repertoire',async route=>{
   await gate;
   await route.continue();
