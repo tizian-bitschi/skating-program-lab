@@ -18,8 +18,8 @@ There is no client-side jump grammar or scoring calculation.
 The shared result-element renderer emits the same whole-connection exclusion as
 cards. The workspace keeps every matching program occurrence, offers undo and
 invalidates the old search. Comparison values and entries remain visibly outdated,
-adoption is disabled, and additional exclusions remain available. Only explicit
-Update suggestions starts a replacement optimization.
+adoption is disabled, and additional exclusions remain available. To start a new calculation,
+select **Calculate suggestions**.
 
 ## Acceptance evidence
 

@@ -114,8 +114,8 @@ Changed constraints dispose obsolete search work through the existing generation
 guard. Old cards, totals and credited values remain visible and marked outdated;
 adoption is disabled. Excluded connections remain marked, with a guarded
 aria-disabled action retaining keyboard focus. Further exclusions can be collected
-from these old cards. Update suggestions is the explicit recalculation action;
-neither exclusion, undo nor restoration starts optimization. Pagination still
+from these old cards. Select **Calculate suggestions** to start a new calculation.
+Exclusion, undo and restoration do not start a calculation. Pagination still
 exposes every confirmed result with no new collection cap.
 
 ### Browser acceptance

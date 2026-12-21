@@ -315,7 +315,7 @@ Any program or restriction change ends this option. This includes a change to th
 
 ## Recover from a problem
 
-If the service gives a rule ID, check the positions and codes beside it.
+Check the positions and codes beside each message.
 For example, [three required spins](images/search-diagnostics.png) can exceed the spin limit and repeat a spin type.
 A personal conflict can identify a connection that needs mixed rotation directions.
 If there is no specific cause, check the required entries.

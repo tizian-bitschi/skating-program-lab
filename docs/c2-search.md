@@ -228,10 +228,20 @@ are available in complete cards and comparison. Collecting exclusions, undo and
 central restoration all invalidate search inputs without starting optimization.
 The existing generation, poll sequencing and disposal lifecycle remains in use.
 Old cards, maximum and credited values are marked outdated; adoption is disabled,
-but further direct exclusions remain available. Update suggestions explicitly
-starts a fresh request with every current exclusion. Proof, collection, pause,
+but further direct exclusions remain available. Select **Calculate suggestions**
+to start a new request with all current exclusions. Proof, collection, pause,
 completion, infeasibility, cancellation and failures retain their distinct states.
 The additional real-service browser regression holds an actual cursor response,
 excludes directly, then releases it and verifies unchanged old cards and HTTP
 404 for the disposed obsolete session. All confirmed results remain paginated;
 there is no new result cap.
+
+## Search settings (#221)
+
+**Find suggestions** opens the settings without a search request.
+The program and the settings use the same check box value for each occurrence.
+The assessment identifies each excess occurrence. The list also shows the positions of the other occurrences.
+Select **Calculate suggestions** to send the required occurrences to the service.
+
+This change keeps previous results below the settings.
+Issue [#222](https://github.com/tizian-bitschi/skating-program-lab/issues/222) covers the separate results view and the return to settings with Back.

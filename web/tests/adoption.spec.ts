@@ -363,6 +363,7 @@ test('the required subset counts three toe loops without the optional Lutz',asyn
  await page.getByTestId('program-entry').nth(1).getByRole('checkbox').uncheck();
  await navigate(page,'suggestions');
  await expect(page.getByRole('alert')).toContainText('1, 3, 4');
+ await expect(page.getByRole('listitem').filter({hasText:'Excess repetition'})).toContainText('4 · Toe loop');
  await page.getByRole('checkbox',{name:'Keep for suggestions · 4 · 1T'}).click();
  await expect(page.getByTestId('calculate')).toBeEnabled();
  expect((await program(page)).map(e=>e.required)).toEqual([true,false,true,false]);

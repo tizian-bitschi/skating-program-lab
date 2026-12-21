@@ -71,7 +71,7 @@ test('three required Bronze spins have no solution until the duplicate requireme
   await expect(suggestions(page)).toContainText(impossible, { timeout: 15000 });
   await expect(suggestions(page)).toContainText('Too many required spins');
   await expect(suggestions(page)).toContainText('The spin type repeats');
-  await expect(suggestions(page)).toContainText('spin-distinct-abbreviation');
+  await expect(suggestions(page)).not.toContainText(/spin-count|spin-distinct-abbreviation/);
   await expect(suggestions(page)).toContainText('3 · CCSp1');
   await expect(suggestions(page).getByRole('button',{name:'Review exclusions'})).toBeVisible();
   await expect(suggestions(page).getByRole('alert')).toHaveCount(0);
