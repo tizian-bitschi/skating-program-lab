@@ -68,6 +68,7 @@ test('named limits and exact exclusions preserve required connections and undo',
  await setMaximum(page,'T',1);
  await navigate(page,'exclusions');
  const exclude=page.getByTestId('connection-exclusions');
+ await exclude.getByText('Add exclusion',{exact:true}).click();
  for(const code of ['1Lz','1Lo'])await exclude.getByRole('button',{name:'Next part: '+code,exact:true}).click();
  await exclude.getByRole('button',{name:'Exclude connection 1Lz+1Lo',exact:true}).click();
  await openPicker(page);

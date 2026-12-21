@@ -55,6 +55,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Automatic checks for missing requirements and violations, grouped findings, personal conflicts and original sources | [Read the result](program.md#read-the-assessment) | [Assessment tests](program-tests.md#enter-and-assess-a-program) |
 | Element lookup, duplicates, requirements, order, draft, complete plan, credited values and findings | [Editor](program.md#edit-the-plan) | [Enter and assess a program](program-tests.md#enter-and-assess-a-program) |
 | Table values, part removal, undo and replacement of a connection | [Connect jumps](program.md#connect-jumps) | [Builder tests](program-tests.md#connect-jumps-and-exclude-exact-connections) |
+| Separate lists for combinations and sequences, required conflicts, release and undo | [Exclude or restore](program.md#exclude-or-restore-a-connection) | [Exact exclusions](program-tests.md#connect-jumps-and-exclude-exact-connections) |
 | Rotation direction, combinations, sequences, Euler and exact exclusions | [Connections](program.md#connect-jumps) | [Connect jumps and exclude exact connections](program-tests.md#connect-jumps-and-exclude-exact-connections) |
 | [Correct an extra jump](program.md#edit-the-plan) | [Adult credit](categories.md#repetitions) | [Browser](program-tests.md#enter-and-assess-a-program) and [library](category-tests.md#repetitions-and-waltz) |
 | Eligibility, repetitions, required roles, reduced values and zero credit | [Category tables](categories.md) | [Profiles and base value](category-tests.md#profiles-and-base-value) |
@@ -149,7 +150,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Search settings](images/restrictions.png) | Gold limits, an exclusion and a required connection. |
 | [Gold connection](images/connection.png) | Check 1.10 for the pair. Select a third part or **Undo last part**. |
 | [Sequence replacement](images/replace-connection.png) | Check the original row and the sequence value of 1.70. |
-| [Sequence exclusion](images/phone-exclusion.png) | Restore the sequence or undo the exclusion. |
+| [Gold exclusions](images/phone-exclusion.png) | Check the separate lists and the direct step into the Axel. |
 | [Required Loop](images/required-loop.png) | Only the first of two identical connections blocks the calculation. |
 | [Repeated jump](images/search-conflict.png) | Three required toe loops in Adult Bronze. |
 | [Search diagnostics](images/search-diagnostics.png) | Rule IDs and positions for three required spins. |

@@ -105,8 +105,9 @@ fieldset{min-inline-size:0}
 table{border-collapse:collapse;width:100%}
 th,td{text-align:left;vertical-align:top;padding:8px;overflow-wrap:anywhere}
 td:nth-child(2){white-space:nowrap}
-.excluded-connections{padding-left:22px}
-[data-testid=connection-exclusions]>h2{display:none}
+.excluded-connections{padding:0;list-style:none}
+.excluded-connections li{display:grid;justify-items:start;gap:6px;border-bottom:1px solid var(--border);padding:12px 0;overflow-wrap:anywhere}
+.excluded-connections button{max-width:100%;overflow-wrap:anywhere}
 /* Keep the program and category in view across the planning tools. */
 .app-frame{display:grid;grid-template-columns:224px minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100dvh}
 .navbar{grid-column:1/-1;padding:12px 24px}

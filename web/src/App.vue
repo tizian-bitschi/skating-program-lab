@@ -9,7 +9,6 @@ import CategoryRules from './CategoryRules.vue';
 import CategoryDialog from './CategoryDialog.vue';
 import {appText} from './app-text';
 import {usePlanHistory} from './plan-history';
-import {restoreOccurrences} from './program-entries';
 import {abilityText} from './ability-text';
 import {connectionIdentity,connectionCode,connectionText} from './connection-text';
 import { computed,nextTick,onMounted,onUnmounted,ref,watch } from 'vue';
@@ -23,12 +22,12 @@ import { type Locale,type TextKey,formName,text,keepForSuggestions } from './i18
 import {parseWorkspace,serializeWorkspace,workspaceKey,workspaceText,type Workspace} from './workspace';
 const editor=ref<InstanceType<typeof ManualEditor>>(),entries=ref<ProgramEntry[]>([]),complete=ref(false),excludedConnections=ref<string[]>([]),allowMixedDirections=ref(false);
 const exclusionLabels=computed(()=>connectionText[locale.value]);
-const exclusionNotice=ref<{key:string;removed:number}| 'undone'>();
+const exclusionNotice=ref<{key:string}| 'undone'>();
 const exclusionFeedback=computed(()=>{
  const notice=exclusionNotice.value;if(!notice)return '';if(notice==='undone')return exclusionLabels.value.undone;
- return `${exclusionLabels.value.excluded}: ${connectionCode(notice.key)}. ${exclusionLabels.value.removed}: ${notice.removed}.`;
+ return `${exclusionLabels.value.excluded}: ${connectionCode(notice.key)}.`;
 });
-const exclusionUndo=ref<{key:string;before:ProgramEntry[];removed:ProgramEntry[]}>();
+const exclusionUndo=ref<string>();
 function replaceProgram(next:ProgramEntry[]){entries.value=next;editor.value?.editEntries(next);}
 const releasedIds=ref(new Set<string>());
 watch(entries,(next,previous)=>{
@@ -42,17 +41,10 @@ function setRequired(id:string,required:boolean){
 }
 function changeExclusions(keys:string[]){
  abilityUndo.value=undefined;abilityNotice.value=undefined;
- const added=keys.filter(key=>!excludedConnections.value.includes(key));
- exclusionUndo.value=undefined;
- if(!added.length)exclusionNotice.value=undefined;
+ const added=keys.find(key=>!excludedConnections.value.includes(key));
+ exclusionUndo.value=added;
+ exclusionNotice.value=added?{key:added}:undefined;
  excludedConnections.value=keys;
- for(const key of added){
-  const before=entries.value.map(entry=>({...entry}));
-  const removed=before.filter(entry=>connectionIdentity(entry.elementKey)===connectionIdentity(key));
-  replaceProgram(before.filter(entry=>!removed.some(item=>item.id===entry.id)));
-  exclusionUndo.value={key,before,removed};
-  exclusionNotice.value={key,removed:removed.length};
- }
 }
 function excludeConnection(key:string){
  if(search.value?.stale)return;
@@ -60,9 +52,8 @@ function excludeConnection(key:string){
 }
 async function undoExclusion(){
  const undo=exclusionUndo.value;if(!undo)return;
- const restored=restoreOccurrences(entries.value,undo.before,undo.removed);
- excludedConnections.value=excludedConnections.value.filter(key=>key!==undo.key);
- replaceProgram(restored);exclusionUndo.value=undefined;exclusionNotice.value='undone';
+ excludedConnections.value=excludedConnections.value.filter(key=>key!==undo);
+ exclusionUndo.value=undefined;exclusionNotice.value='undone';
  await nextTick();document.getElementById('exclusion-feedback')?.focus({preventScroll:true});
 }
 const loadingWorkspace=ref(true),ready=ref(false),storageState=ref<'conflict'|'pending'|'saved'|'access'|'save'|'invalid'|'context'>();
@@ -167,10 +158,6 @@ async function showPanel(panel:Panel,source:'menu'|'history'='menu'){
  if(changed&&source!=='history')history.pushState({planningPanel:panel,comparison:panel==='suggestions'&&!!search.value?.comparisonOpen},'');
  activePanel.value=panel;
  await nextTick();
- if(panel==='exclusions'){
-  const builder=document.querySelector<HTMLDetailsElement>('#area-exclusions .connection-builder');
-  if(builder)builder.open=true;
- }
  window.scrollTo(0,changed?readingPositions[panel]??0:0);
  const button=document.getElementById('panel-'+panel);
  const target=button?.getClientRects().length ? button : document.getElementById('panel-more');
@@ -191,7 +178,7 @@ async function reviewSetting(panel:'program'|'ability'|'exclusions'|'sources',ev
   ability:target==='rotation'?'.rotation-preference input':'.group-selector [aria-pressed=true]'
  };
  const control=typeof target==='object'?document.getElementById('fader-'+target.id):
-  typeof target==='number'?document.querySelectorAll<HTMLElement>('#area-exclusions [data-restore]')[target]:
+  typeof target==='number'?exclusionsBuilder.value?.restoreButton(excludedConnections.value[target]!):
   document.querySelector<HTMLElement>(targets[panel]);
  control?.focus();
  control?.scrollIntoView({block:'center'});

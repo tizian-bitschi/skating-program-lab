@@ -5,7 +5,9 @@ and exact exclusions. A two-jump completion and its optional continuation are
 separate choices. Select a part to remove it and all subsequent parts.
 **Undo last part** removes only the last part. A name or individual code filters the available parts.
 Enter a complete code to request the applicable choices from the service.
-After exclusion, the builder clears the parts and moves focus to **Restore connection**.
+In **Ability**, select **Exclusions** and then **Add exclusion**.
+After exclusion, the builder clears the parts and closes.
+Focus moves to **Restore connection** in **Jump combinations** or **Jump sequences**.
 The browser stores and sends the original backend whole key, including a
 sequence's direct-step assumption. It does not implement jump grammar.
 
@@ -18,10 +20,10 @@ A matching whole from another category restores its original saved key.
 The existing App mirror and workspace serializer persist edits. The existing
 search input signature invalidates/cancels work when an exclusion changes;
 filtering, opening a builder and locale changes do not invalidate it. Ordinary
-assessment still identifies imported excluded occurrences independently of
-category findings and credited BV. Interactive exclusions now remove every
-matching occurrence, including required ones, with undo. This supersedes the
-earlier retained-conflict interaction. Search keeps invalid input separate from
+assessment identifies each excluded occurrence independently of
+category findings and credited BV. Each required conflict prevents calculation
+until the skater releases that occurrence or permits the connection.
+Search keeps invalid input separate from
 a proved infeasible request. Restoration does not start calculation automatically.
 
 The service validates `excludedConnections` in assessment, connection options
@@ -93,15 +95,20 @@ whole code and direct-step assumption. Only that whole suffix is compared across
 categories, matching the existing service exclusion semantics. No connection
 grammar, reconstruction from parts or display-text identity is introduced.
 
-An exclusion removes all matching My program occurrences, regardless of required
-status. Localized feedback names the whole and reports the removal count. Undo
-removes that exclusion and restores removed IDs, keys, multiplicity, order and
-required flags. Surviving original neighbours anchor restoration; later added
-entries and edits to surviving entries are kept. The latest exclusion has one
-in-memory undo, replaced by another exclusion and expired by central restoration,
-adoption, category, ability or rotation changes. Reload retains the workspace,
-not undo. Central restoration permits future use without re-inserting program
-content. The optional builder and central list remain available independently.
+### Program preservation (#217)
+
+An exclusion changes only the preference. All entries keep their IDs, order
+and required flags. **Undo exclusion** cancels the last exclusion.
+**Restore connection** cancels the selected exclusion. Neither action inserts
+rows. Reload keeps the exclusions but clears the undo history.
+
+In [the browser tests](../web/tests/exclusions.spec.ts), Adult Bronze has
+CCSp1, CLSp1, ChSq1 and 1F+1Lo. Only Flip and Loop are available.
+Before #217, exclusion left three rows. Decision 4 of #208 requires four.
+The check now identifies position 4. After release, new suggestions omit
+the pair. Restoration permits the original 10.30 maximum again.
+In Gold, the two 1Lz+1Lo entries each keep 1.10 BV (0.60 + 0.50).
+Only the first is required. Both show a personal conflict after reload.
 
 Changed constraints dispose obsolete search work through the existing generation
 guard. Old cards, totals and credited values remain visible and marked outdated;

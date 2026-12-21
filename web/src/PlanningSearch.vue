@@ -196,7 +196,6 @@ const reviewText=computed(()=>({
 }[props.locale]));
 const hasBlockingConflict=computed(()=>conflicts.value.length>0 || personalBlocks.value.length>0);
 const personalBlocks=computed(()=>plan.value?.personalConflicts.flatMap(finding=>{
- if(finding.translationKey==='excluded')return [];
  const index=props.entries.findIndex(entry=>entry.id===finding.entryId && entry.retained);
  if(index<0)return [];
  return [reviewText.value.personal+' · '+(index+1)+' · '+props.entries[index]!.code+' — '+conflictText(finding,props.locale)];

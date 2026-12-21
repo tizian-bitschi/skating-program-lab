@@ -66,7 +66,7 @@ for(const edit of ['remove','reorder','ability','category','exclusion','rotation
   if(edit==='category')await selectCategory(page,'Adult Bronze');
   if(edit==='rotation'){await navigate(page,'ability');await page.getByTestId('ability-jump').click();await page.getByRole('switch',{name:/mixed rotation/}).check();}
   if(edit==='exclusion'){await navigate(page,'exclusions');
-   const manager=page.getByTestId('connection-exclusions');await expect(manager.locator('.connection-builder')).toHaveJSProperty('open',true);
+   const manager=page.getByTestId('connection-exclusions');await manager.getByText('Add exclusion',{exact:true}).click();
    await manager.getByRole('button',{name:'Next part: 1Lz',exact:true}).click();await manager.getByRole('button',{name:'Next part: 1Lo',exact:true}).click();
    await manager.getByRole('button',{name:'Exclude connection 1Lz+1Lo',exact:true}).click();
   }

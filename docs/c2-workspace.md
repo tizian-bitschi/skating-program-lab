@@ -30,7 +30,7 @@ in memory when storage is unavailable; failure feedback remains visible.
 ## Redesigned workspace continuation (#170)
 
 The existing version 1 format also covers the four-area workflows without a
-schema migration. Exclusion removals, adoption, ability reductions and scoped
+schema migration. Exclusion changes, adoption, ability reductions and scoped
 undo feed the same occurrence mirror and allowlisted serializer. Reload keeps
 occurrence identity, order, required status and completeness along with context,
 ability, exclusions, rotation preference and language. Undo history itself is

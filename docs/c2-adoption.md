@@ -40,7 +40,7 @@ search semantics. The service, scoring and occurrence-identity contracts are
 unchanged. [Personal limit changes](c2-ability.md) keep the adopted entries.
 A required personal conflict prevents a new calculation until the user corrects
 the conflict or releases that occurrence. [Exact exclusions](c2-exclusions.md)
-remove matching occurrences.
+keep matching occurrences. Each required conflict prevents a new calculation.
 
 ## Acceptance evidence
 
