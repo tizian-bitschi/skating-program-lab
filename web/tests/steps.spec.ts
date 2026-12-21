@@ -10,7 +10,7 @@ test('phone practice shows the entire pass from the bottom and keeps both action
  await expect(page.getByLabel('Kategorie')).toHaveCount(0);
  const checkFit=async()=>{
   await expect.poll(()=>page.evaluate(()=>{
-   const controls=Array.from(document.querySelectorAll('#area-steps :is(button,article,.step-name)'));
+   const controls=Array.from(document.querySelectorAll('#area-steps :is(button,select,.clip,.step-name)'));
    return document.documentElement.scrollHeight<=innerHeight&&document.documentElement.scrollWidth<=innerWidth&&
     controls.every(el=>{
      const r=el.getBoundingClientRect();
@@ -54,7 +54,9 @@ test('phone practice shows the entire pass from the bottom and keeps both action
  for(const [width,height] of [[320,568],[844,390],[390,844]]){
   await page.setViewportSize({width,height});
   await checkFit();
+  await steps.first().scrollIntoViewIfNeeded();
   await expect(steps.first()).toBeInViewport({ratio:1});
+  await steps.last().scrollIntoViewIfNeeded();
   await expect(steps.last()).toBeInViewport({ratio:1});
  }
  await page.getByTestId('practice-home').click();

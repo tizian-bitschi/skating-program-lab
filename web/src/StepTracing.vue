@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import {computed,ref} from 'vue';
-import {tracing,type Pattern} from './step-tracing';
+import {tracing,type Step,type Pattern} from './step-tracing';
 
-const props=defineProps<{pattern:Pattern,repeat:boolean,title:string,compact:boolean}>();
+const props=defineProps<{pattern:Pattern,repeat:boolean,title:string,compact:boolean,codes:Record<Step,string>,names:Record<Step,string>}>();
 const drawing=computed(()=>tracing(props.pattern,props.repeat));
 const svg=ref<SVGSVGElement>();
 const fullView=computed(()=>'0 0 340 '+drawing.value.height);
@@ -28,7 +28,7 @@ defineExpose({download});
   width="340" :height="drawing.height" :viewBox="view"
   font-family="Arial, sans-serif" font-size="16" font-weight="600" fill="#122c3e">
   <title>{{title}}</title>
-  <desc>{{[...drawing.labels.map(label=>label.code),drawing.exit].join(' → ')}}</desc>
+  <desc>{{[...drawing.labels.map(label=>label.edge+' '+names[label.step]),drawing.exit].join(' → ')}}</desc>
   <rect width="100%" height="100%" fill="#fff"/>
   <path v-if="pattern.placements" :d="'M170 27 V'+drawing.lastY" stroke="#97adb5" stroke-dasharray="4 5"/>
   <g :transform="'rotate(180 170 '+drawing.height/2+')'">
@@ -46,7 +46,7 @@ defineExpose({download});
    <g v-for="(label,i) in drawing.labels" :key="i" :transform="'translate(0 '+(drawing.height-label.y)+')'">
     <circle :cx="label.side<0?323:17" r="11" fill="#d8f4eb"/>
     <text :x="label.side<0?323:17" y="4.5" text-anchor="middle" fill="#005a4c" font-size="13">{{i+1}}</text>
-    <text class="code" font-size="15" :x="label.side<0?307:33" :text-anchor="label.side<0?'end':'start'" y="5">{{label.code}}</text>
+    <text class="code" font-size="15" :x="label.side<0?307:33" :text-anchor="label.side<0?'end':'start'" y="5">{{label.edge}} {{codes[label.step]}}</text>
    </g>
    <text :x="340-drawing.lastX" y="19" text-anchor="middle">{{drawing.exit}}</text>
   </g>

@@ -1,0 +1,163 @@
+import {test,expect,type Page,type Locator} from '@playwright/test';
+import {readFile} from 'node:fs/promises';
+
+test.use({hasTouch:true});
+
+async function start(page:Page){
+ await page.goto('/');
+ await page.getByLabel('Language').selectOption('en');
+ await page.locator('#open-steps').click();
+}
+
+async function download(page:Page){
+ const [file]=await Promise.all([page.waitForEvent('download'),page.locator('.trace-tools button').last().click()]);
+ const preview=await page.context().newPage();
+ await preview.setContent(await readFile(await file.path(),'utf8'));
+ return preview;
+}
+
+test('the selected pass uses local labels and keeps its edge codes in the SVG',async({page},info)=>{
+ await page.setViewportSize({width:320,height:568});
+ await start(page);
+ await page.getByText('Free pattern').click();
+ await page.getByRole('spinbutton').fill('1');
+ await page.getByLabel('Mohawk',{exact:true}).selectOption('required');
+ await page.getByRole('button',{name:/Generate .*pattern/}).click();
+ await page.getByRole('button',{name:'Repeat',exact:true}).tap();
+ const toggle=page.getByRole('button',{name:'Tracing only'});
+ await toggle.press('Enter');
+ await expect(page.getByRole('button',{name:'Tracing and steps'})).toBeFocused();
+ for(const [language,name,code,help] of [['de','Mohawk','Mo','Hilfe'],['ru','Моухок','Мо','Справка'],['en','Mohawk','Mo','Help']]){
+  await page.getByLabel('Language').selectOption(language);
+  const svg=page.locator('article svg');
+  await expect(svg.locator('text.code')).toHaveText('RBO '+code);
+  await expect(svg.locator('desc')).toContainText(name);
+  const preview=await download(page);
+  await expect(preview.locator('text')).toHaveText(['RBO','1','RBO '+code,'LFO']);
+  await expect(preview.locator('desc')).toContainText(name);
+  await preview.close();
+  const button=page.getByRole('button',{name:help,exact:true});
+  await button.press('Enter');
+  await expect(page.getByRole('dialog').getByRole('heading')).toBeInViewport();
+  if(language==='en')await page.screenshot({path:info.outputPath('step-help.png')});
+  await expect(page.getByRole('dialog')).toContainText(code+' = '+name);
+  await page.goBack();
+  await expect(button).toBeFocused();
+ }
+});
+
+// #208, practice. Each S lobe has its centre on the vertical axis at
+// the height of its crown. Compare the cusp with its two joins after rotation.
+async function directions(svg:Locator){
+ return svg.evaluate((root:SVGSVGElement)=>{
+  const axis=root.querySelector('circle')!.getBoundingClientRect();
+  const centre=axis.x+axis.width/2;
+  return Array.from(root.querySelectorAll<SVGPathElement>('.step-mark')).map(path=>{
+   const at=(fraction:number)=>path.getPointAtLength(fraction*path.getTotalLength()).matrixTransform(path.getScreenCTM()!);
+   const chord=(at(0).x+at(1).x)/2;
+   return Math.sign((centre-chord)*(at(.5).x-chord));
+  });
+ });
+}
+
+test('rotated Three Turn and Bracket cusps point in and out on opposite lobes',async({page},info)=>{
+ await page.setViewportSize({width:390,height:844});
+ await start(page);
+ await page.getByText('Same side').click();
+ for(const name of ['Three Turn','Bracket','Rocker'])await page.getByLabel(name,{exact:true}).selectOption('required');
+ for(const name of ['Counter','Choctaw'])await page.getByLabel(name,{exact:true}).selectOption('off');
+ await page.getByRole('button',{name:/Generate .*pattern/}).click();
+ const svg=page.locator('article svg');
+ await expect(svg.locator('.step-mark')).toHaveCount(4);
+ const threeFirst=(await svg.locator('text.code').first().textContent())==='LFO 3';
+ const expected=threeFirst?[1,-1]:[-1,1];
+ await expect(svg.locator('text.code')).toHaveText([threeFirst?'LFO 3':'LFO Br','LBI Rk',threeFirst?'LFI Br':'LFI 3','LBO Rk']);
+ expect((await directions(svg)).filter((_,i)=>i%2===0)).toEqual(expected);
+ await page.screenshot({path:info.outputPath('pattern.png')});
+ await page.getByRole('button',{name:'Tracing only'}).tap();
+ await page.screenshot({path:info.outputPath('steps-full.png')});
+ const preview=await download(page);
+ const exported=preview.locator('svg');
+ expect((await directions(exported)).filter((_,i)=>i%2===0)).toEqual(expected);
+ // Deliberately invert the first cusp, leaving its label unchanged.
+ await exported.locator('.step-mark').first().evaluate(path=>path.setAttribute('transform',path.getAttribute('transform')+' scale(-1 1)'));
+ expect((await directions(exported)).filter((_,i)=>i%2===0)).toEqual([-expected[0],expected[1]]);
+ await preview.close();
+ await page.setViewportSize({width:1366,height:900});
+ await expect(page.locator('.passes-table')).toBeVisible();
+ await page.screenshot({path:info.outputPath('step-tracing.png')});
+});
+
+test('long S patterns keep glides and steps beside their marks in landscape',async({page},info)=>{
+ await page.setViewportSize({width:390,height:844});
+ await start(page);
+ await page.getByRole('spinbutton').fill('16');
+ await page.getByText('Same side').click();
+ for(const name of ['Three Turn','Bracket','Loop','Mohawk','Twizzle','Counter','Choctaw'])await page.getByLabel(name,{exact:true}).selectOption('off');
+ await page.getByRole('button',{name:/Generate .*pattern/}).click();
+ await expect(page.locator('.step-mark')).toHaveCount(16);
+ for(const [width,height] of [[320,568],[844,390],[390,844],[1280,800]]){
+  await page.setViewportSize({width,height});
+  await expect(page.locator('article .glide:visible')).toHaveCount(16);
+  await expect.poll(()=>page.evaluate(()=>{
+   const rows=document.querySelectorAll('article .row:not(.glide,.heading,.finish)');
+   return Math.max(...Array.from(document.querySelectorAll<SVGPathElement>('.step-mark'),(mark,i)=>{
+    const y=new DOMPoint(0,0).matrixTransform(mark.getScreenCTM()!).y;
+    const row=rows[i].getBoundingClientRect();
+    return Math.abs(y-row.top-row.height/2);
+   }));
+  })).toBeLessThan(2);
+  if(width===390)await page.screenshot({path:info.outputPath('steps-long.png')});
+ }
+ const preview=await download(page);
+ await expect(preview.locator('text.code')).toHaveText(Array.from({length:16},(_,i)=>i%2?'LBO Rk':'LFO Rk'));
+ await preview.close();
+});
+
+
+test('both 16-step passes join every exit to the next entry and export the same arcs',async({page})=>{
+ await page.setViewportSize({width:320,height:568});
+ await start(page);
+ await page.getByRole('spinbutton').fill('16');
+ const codes=['3','Br','Rk','Ctr','Loop','Tw','Mo','Cho'];
+ for(const name of ['Three Turn','Bracket','Rocker','Counter','Loop','Twizzle','Mohawk','Choctaw']){
+  await page.getByLabel(name,{exact:true}).selectOption('required');
+ }
+ await page.getByRole('button',{name:/Generate .*pattern/}).click();
+ const svg=page.locator('article svg');
+ await expect(svg.locator('text.code')).toHaveCount(16);
+ const order=(await svg.locator('text.code').allTextContents()).map(label=>label.split(' ')[1]);
+ expect(order).toEqual(expect.arrayContaining(codes));
+ const geometry=(image:Locator)=>image.locator('path').evaluateAll(paths=>paths.map(p=>[p.getAttribute('d'),(p as SVGPathElement).getScreenCTM()!.a>0,p.getAttribute('transform')]));
+ for(const [pass,start,end] of [['First pass','LFO','RBO'],['Repeat','RBO','LFO']]){
+  const button=page.getByRole('button',{name:pass,exact:true});
+  await button.press('Enter');
+  await expect(button).toBeFocused();
+  let edge=start;
+  const labels=[start],exits=[];
+  // Guide transition table. A full Loop or Twizzle leaves all three letters unchanged.
+  for(const [i,code] of order.entries()){
+   labels.push(String(i+1),edge+' '+code);
+   let [foot,direction,side]=edge;
+   if(['Mo','Cho'].includes(code))foot=foot==='L'?'R':'L';
+   if(!['Loop','Tw'].includes(code))direction=direction==='F'?'B':'F';
+   if(['3','Br','Cho'].includes(code))side=side==='I'?'O':'I';
+   edge=foot+direction+side;
+   exits.push(edge);
+  }
+  expect(edge).toBe(end);
+  labels.push(end);
+  await expect(page.locator('.row:not(.glide) .edge-pair')).toHaveText(exits);
+  const preview=await download(page);
+  const exported=preview.locator('svg');
+  await expect(exported.locator('text')).toHaveText(labels);
+  expect(await geometry(exported)).toEqual(await geometry(svg));
+  for(const image of [svg,exported]){
+   const turns=await directions(image);
+   for(const [i,code] of order.entries()){
+    if(code==='3'||code==='Br')expect(turns[i]).toBe(code==='3'?1:-1);
+   }
+  }
+  await preview.close();
+ }
+});

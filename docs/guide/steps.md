@@ -33,9 +33,10 @@ The initial settings are **S pattern**, **LFO**, four steps and **Alternate side
 See the [settings](images/steps.png) and the [practice card](images/pattern.png).
 Start at the bottom. Read up from step 1 to **Finish**.
 The tracing and the table show the same steps in the same order.
-In the example, start at LFO. Do a Three Turn on the first lobe and a Rocker on the axis.
-Do a Loop on the second lobe and a Choctaw on the axis.
-You finish at RBO. Select **Repeat** (on a phone, **2 · RBO**) for the same steps from RBO to LFO.
+In the example, start at LFO. Do a Bracket on the first lobe and a Rocker on the axis.
+Do a Three Turn on the second lobe and a Rocker on the axis.
+You finish at LFO. With **Alternate sides**, a pass from LFO ends at RBO.
+Select **Repeat** (on a phone, **2 · RBO**) to go from RBO to LFO.
 
 ## Change a pattern
 
@@ -64,10 +65,11 @@ The browser keeps these notes unchanged.
    Select the corners again to show the step names.
 5. To save the complete SVG of the selected pass, select the download icon.
 
-The [long pattern](images/steps-long.png) fits on one screen. The drawing gets smaller as the number of rows increases.
+For a [long pattern](images/steps-long.png), scroll up from **Start** to **Finish**.
+With a keyboard, use Tab to select the card. Then use Page Up.
+The tracing and the rows move together. Each glide stays next to its lobe.
 If space is limited, each numbered row shows the step name and exit edge.
-On very small screens, the tracing still shows empty lobes when the list omits the **Glide** rows.
-In a short landscape view, read the numbered steps upwards in the left column, then upwards in the right column.
+The exit edge is the entry edge for the next step.
 
 ## Glide on a lobe
 
@@ -87,6 +89,8 @@ Follow the numbers upwards from the dot to the arrow. The dashed line marks the 
 Each lobe follows a semicircle with its centre on the axis. The circular arcs approach the axis
 at 90°. At the crossing, look for the blade marks of the step.
 
+- A Three Turn (**3**) has a point towards the centre of its lobe.
+- A Bracket (**Br**) has a point away from the centre of its lobe.
 - A Rocker (**Rk**) has a point towards the centre of the entry lobe.
 - A Counter (**Ctr**) has a point away from the centre of the entry lobe.
 - A Choctaw (**Cho**) has two short tracks that cross at the change of foot.
@@ -105,7 +109,10 @@ For example, **LFO 3** means a Three Turn from left forward outside. The exit is
 | Mo | Mohawk | Cho | Choctaw |
 | Tw | Twizzle | Loop | Loop |
 
-The codes follow the [FFSG diagram key, page 4](https://www.ffsg-csndg.org/wp-content/uploads/2024/03/RI_Diagrammes_Danses_Imposees_2014-15_v01.pdf#page=4).
+Select **?** for the step codes in your language. The edge codes stay the same.
+The SVG file has the same step codes and a description with the step names.
+
+The English codes follow the [FFSG diagram key, page 4](https://www.ffsg-csndg.org/wp-content/uploads/2024/03/RI_Diagrammes_Danses_Imposees_2014-15_v01.pdf#page=4).
 For a Loop, the label follows the [SAFSA forward loop diagram](https://safsa.org.za/wp-content/uploads/2025/10/SAFSA_Moves_in_the_Field_Tests_V6_JB_13102025.pdf#page=66).
 
 1. If you selected **Alternate sides**, select **First pass** or **Repeat**.

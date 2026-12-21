@@ -9,6 +9,8 @@ import {glideBefore,kinds,type Step,type Pattern} from './step-tracing';
 const props=defineProps<{locale:Locale,compact:boolean}>();
 const copy={
  de:{
+  codes:{ThreeTurn:'3',Bracket:'Gd',Rocker:'W',Counter:'Gw',Loop:'Schl',Twizzle:'Tw',Mohawk:'Mo',Choctaw:'Cho'},
+  details:'Eine freie Folge hat keine festen Positionen. Auf derselben Seite endest du auf der Startkante. Beim Seitenwechsel ändern sich Fuß und Richtung.',
   help:'Hilfe',close:'Schließen',settings:'Einstellungen',end:'Ende',zoom:'Nur Spurenbild',both:'Spur und Schritte',cancel:'Abbrechen',replace:'Neue Folge erzeugen',minus:'Länge verringern',plus:'Länge erhöhen',read:'Lies von unten nach oben. 1 und 2 wechseln zwischen den Durchgängen.',
   tracing:'Spurenbild',download:'SVG speichern',pass:'Erster Durchgang',note:'Schematische Spur mit Einlaufkante und Schrittkürzel.',
   lobe:'Bogen',axis:'Linie',
@@ -23,6 +25,8 @@ const copy={
   names:{ThreeTurn:'Dreier',Bracket:'Gegendreier',Rocker:'Wende',Counter:'Gegenwende',Loop:'Schlinge',Twizzle:'Twizzle',Mohawk:'Mohawk',Choctaw:'Choctaw'} satisfies Record<Step,string>
  },
  en:{
+  codes:{ThreeTurn:'3',Bracket:'Br',Rocker:'Rk',Counter:'Ctr',Loop:'Loop',Twizzle:'Tw',Mohawk:'Mo',Choctaw:'Cho'},
+  details:'A free pattern has no fixed positions. On the same side, finish on the starting edge. To alternate sides, change foot and direction.',
   help:'Help',close:'Close',settings:'Settings',end:'Finish',zoom:'Tracing only',both:'Tracing and steps',cancel:'Cancel',replace:'Generate new pattern',minus:'Decrease length',plus:'Increase length',read:'Read from bottom to top. Use 1 and 2 to switch passes.',
   tracing:'Step tracing',download:'Download SVG',pass:'First pass',note:'Schematic tracing with entry edges and step codes.',
   lobe:'Lobe',axis:'Axis',
@@ -37,6 +41,8 @@ const copy={
   names:{ThreeTurn:'Three Turn',Bracket:'Bracket',Rocker:'Rocker',Counter:'Counter',Loop:'Loop',Twizzle:'Twizzle',Mohawk:'Mohawk',Choctaw:'Choctaw'} satisfies Record<Step,string>
  },
  ru:{
+  codes:{ThreeTurn:'3',Bracket:'Ск',Rocker:'Кр',Counter:'Вкр',Loop:'Пт',Twizzle:'Тв',Mohawk:'Мо',Choctaw:'Чо'},
+  details:'В свободном рисунке нет заданных позиций. На той же стороне проход заканчивается на начальном ребре. При смене стороны меняются нога и направление.',
   help:'Справка',close:'Закрыть',settings:'Настройки',end:'Финиш',zoom:'Только рисунок',both:'Рисунок и шаги',cancel:'Отмена',replace:'Создать новую связку',minus:'Уменьшить длину',plus:'Увеличить длину',read:'Читайте снизу вверх. Нажмите 1 или 2 для выбора прохода.',
   tracing:'Рисунок следа',download:'Скачать SVG',pass:'Первый проход',note:'Схема следа с указанием входного ребра и обозначения шага.',
   lobe:'Дуга',axis:'Ось',
@@ -147,13 +153,12 @@ const fit=computed(()=>{
  const count=rows.value.length+2;
  // Scale both dimensions by the same factor to keep the arcs circular.
  const maxUnit=props.compact?Math.min(92,Math.max(width*0.44,width-178)*58/152):58;
- const unit=Math.min(maxUnit,(height-4)/count);
- const tiny=unit<22;
- const rowCount=(pattern.value?.steps.length??0)+2;
- const split=tiny&&width>480&&height<rowCount*20;
+ // Keep every glide in the same row as its lobe. Scroll from the start
+ // when the available height cannot accommodate readable labels.
+ const unit=Math.max(props.compact?32:48,Math.min(maxUnit,(height-4)/count));
  return {
-  dense:unit<46,tiny,split,
-  style:{'--track':unit*152/58+'px','--card':unit*count+'px','--column-rows':Math.ceil(rowCount/2)}
+  dense:unit<46,
+  style:{'--track':unit*152/58+'px','--card':unit*count+'px','--full':count*50+'px'}
  };
 });
 async function generate(animation?:Animation){
@@ -219,10 +224,12 @@ function finish(e:PointerEvent){
   <button class="tool" :aria-label="t.help" @click="openHelp">?</button>
  </div>
  <dialog @close="dismissHelp" ref="help" :aria-label="t.help">
-  <h2>{{appText[locale].steps}}</h2>
+  <h2 autofocus tabindex="-1">{{appText[locale].steps}}</h2>
   <p>{{t.read}}</p>
   <p>{{t.key}}</p>
-  <p v-if="serpentine">{{t.guide}}</p>
+  <p>{{kinds.map(step=>t.codes[step]+' = '+t.names[step]).join(' · ')}}</p>
+  <p>{{t.guide}}</p>
+  <p>{{t.details}}</p>
   <p>{{t.hint}}</p>
   <p>{{t.swipe}}</p>
   <button class="main-action" @click="help?.close()"><ActionIcon name="close"/>{{t.close}}</button>
@@ -278,11 +285,11 @@ function finish(e:PointerEvent){
     </button>
    </div>
    <div ref="stage" class="stage">
-   <div class="clip" aria-live="polite"
+   <div class="clip" tabindex="0" aria-live="polite"
      @pointerdown="begin" @pointermove="move" @pointerup="finish" @pointercancel="finish" @lostpointercapture="finish">
-    <article :class="{dense:fit.dense,tiny:fit.tiny,split:compact&&fit.split,expanded:compact&&expanded}"
+    <article :class="{dense:fit.dense,expanded:compact&&expanded}"
      :style="[fit.style,{transform:'translateX('+offset+'px) rotate('+offset/35+'deg)'}]">
-     <StepTracing ref="diagram" :pattern="pattern" :repeat="repeat" :title="t.tracing" :compact="compact&&!expanded"/>
+     <StepTracing ref="diagram" :pattern="pattern" :repeat="repeat" :title="t.tracing" :codes="t.codes" :names="t.names" :compact="compact&&!expanded"/>
      <div v-if="compact&&edges" class="mobile-table">
       <div class="boundary">{{t.first}} <b>{{edges[0]}}</b></div>
       <div v-for="{step,i,glide} in rows" :key="i+'-'+glide" class="row" :class="{glide}">
@@ -355,8 +362,8 @@ article{display:grid;grid-template-columns: minmax(280px,340px) minmax(0,1fr);al
 article svg{width:100%;height:auto;display:block;max-width:340px;margin:auto}
 .passes-table{display:flex;flex-direction:column-reverse;justify-content:flex-start;align-self:stretch;border-left:1px solid var(--line)}
 .passes-table .row{min-height:0;flex:1}
-.clip{overflow:hidden;background:var(--ice);border-radius:12px;touch-action:pan-y pinch-zoom;user-select:none;cursor:grab}
-article{background:white;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.clip{display:flex;flex-direction:column-reverse;overflow-y:auto;overflow-x:hidden;min-height:0;background:var(--ice);border-radius:12px;touch-action:pan-y pinch-zoom;user-select:none;cursor:grab}
+article{flex:none;margin-block:auto;background:white;border:1px solid var(--border);border-radius:12px;overflow:hidden}
 .clip:active{cursor:grabbing}
 .row{display:grid;grid-template-columns:minmax(0,1fr) 21% 30%;align-items:center;min-height:54px;font-size:1.15rem;border-top:1px solid var(--line)}
 .row:not(:has(b+b)){grid-template-columns:1fr 32%}
@@ -380,13 +387,12 @@ small{display:inline-block;width:2em;font-size:.8rem}
  .practice:has(.deck) .main-action{order:-1}
  .practice:has(.deck){height:100%;display:flex;flex-direction:column}
  .deck{display:flex;flex-direction:column;min-height:0;flex:1}
- .stage{flex:1;min-height:0;display:grid;align-items:center}
+ .stage{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr)}
  article{height:calc(var(--card) + 2px)}
  article svg,.passes-table{height:var(--card)}
  .dense .passes-table .row{font-size:.95rem;line-height:1.05}
  .dense .step-name{grid-template-columns:1.3rem 1fr auto;align-items:center}
  .dense .placement{grid-column:3}
- .tiny .glide{display:none}
 }
 @media(min-width:1100px) and (max-height:820px){
  .deck p{display:none}
@@ -412,7 +418,7 @@ small{display:inline-block;width:2em;font-size:.8rem}
  .passes button{flex:1;padding:5px;font-size:1rem;white-space:nowrap}
  .passes button:first-child{border-radius:8px 0 0 8px}
  .passes button:last-child{border-radius:0 8px 8px 0}
- .clip{background:white;flex:1;display:grid;grid-template-rows:minmax(0,1fr);align-items:center;min-height:0}
+ .clip{background:white;flex:1}
  article{grid-template-columns:var(--track) minmax(0,1fr);height:calc(var(--card) + 2px);border-color:var(--line)}
  article svg{height:var(--card);max-width:none}
  article :deep(.annotation){display:none}
@@ -427,7 +433,7 @@ small{display:inline-block;width:2em;font-size:.8rem}
  .row .edge-pair{grid-column:2;grid-row:2;padding:0;font-size:clamp(12px,7cqw,16px);color:var(--muted);white-space:nowrap}
  .step-name .placement{grid-column:3;grid-row:2;font-size:clamp(11px,6.5cqw,14px);color:var(--accent)}
  .mobile-table{display:flex;flex-direction:column-reverse;height:var(--card)}
- article.expanded{display:block;height:100%}
+ article.expanded{display:block;height:100%;min-height:var(--full)}
  article.expanded svg{height:100%;width:100%}
  article.expanded :deep(.annotation){display:inline}
  article.expanded .mobile-table{display:none}
@@ -437,10 +443,6 @@ small{display:inline-block;width:2em;font-size:.8rem}
  .dense .edge-pair{margin-left:auto;font-size:14px}
  .dense .placement{display:none}
  .dense .glide .step-name{font-size:13px;font-weight:400}
- .tiny .glide{display:none}
- .tiny .step-name,.tiny .boundary,.tiny .edge-pair{font-size:13px}
- .split .mobile-table{flex-wrap:wrap}
- .split .mobile-table>*{flex:0 0 calc(100% / var(--column-rows) - .1px);width:50%}
  .actions{flex-wrap:nowrap}
  .actions button{flex:1;min-width:0;padding:6px 2px;font-size:clamp(14px,4vw,16px);line-height:1.15;min-height:48px;overflow-wrap:anywhere}
  .actions .main-action{flex:1.15}

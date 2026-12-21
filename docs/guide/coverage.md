@@ -45,6 +45,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Next pattern, swipe to the left, cancellation and service failure | [Change a pattern](steps.md#change-a-pattern) | [Step patterns](program-tests.md#step-patterns) |
 | Phone practice, full tracing, pass selection and return from settings | [Practise on a phone](steps.md#practise-on-a-phone) | [Step patterns](program-tests.md#step-patterns) |
 | Full semicircles without a step, held edges and step count | [Glide on a lobe](steps.md#glide-on-a-lobe) | [Step patterns](program-tests.md#step-patterns) |
+| Three Turn and Bracket points, step codes in each language and long patterns | [Read the tracing](steps.md#read-and-save-the-step-tracing) | [Step patterns](program-tests.md#step-patterns) |
 | Step tracings, circular arcs, Rocker, Counter and Choctaw marks, entry edges, repeat view and SVG download | [Read and save the tracing](steps.md#read-and-save-the-step-tracing) | [Step patterns](program-tests.md#step-patterns) |
 | Jump, spin, step, Waltz and choreography limits, group changes, personal conflicts and undo | [Ability](program.md#adjust-ability) | [Set personal limits](program-tests.md#set-personal-limits) |
 | Direct replacement of an affected occurrence or whole connection, movement, removal and undo | [Correct a violation](program.md#correct-a-violation) | [Occurrence tests](program-tests.md#enter-and-assess-a-program) |
@@ -106,11 +107,11 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Length buttons](images/step-length.png) | Use Tab to show **Increase length** above **Length (2–16)**. |
 | [Glides](images/glides.png) | Hold the same edge on each semicircle. Only the two Rockers have step numbers. |
 | [Change settings on a phone](images/step-settings.png) | Select **Generate new pattern** or **Cancel**. |
-| [Help](images/step-help.png) | Check the edge codes and the swipe direction. |
-| [Practice card](images/pattern.png) | Read the steps from the bottom and select a pass below the tracing. |
+| [Help](images/step-help.png) | Check the edge codes and the step codes. |
+| [Practice card](images/pattern.png) | Read the steps from the bottom. Compare the Bracket and the Three Turn. |
 | [Tracing only](images/steps-full.png) | Read all the step codes on the selected pass. |
-| [Long pattern](images/steps-long.png) | Check the complete list and the controls for a 16-step pass. |
-| [Step tracing](images/step-tracing.png) | Compare the Rocker point with the crossing tracks of the Choctaw. Swipe left for the next pattern. |
+| [Long pattern](images/steps-long.png) | Scroll from the start of a 16-step pass with glides. |
+| [Step tracing](images/step-tracing.png) | Compare the points on the two lobes. Download the SVG. |
 | [Library](images/library.png) | **Complete check** shows 0.40 BV for the favorite Summer and 0.80 BV for the active program Winter. |
 | [Ability with a program](images/ability-group.png) | Group controls and **Undo ability change** after a change to Loop. |
 | [Personal conflict](images/ability-conflict.png) | The program panel shows the personal conflict and the full 1.10 BV for the connection. |
