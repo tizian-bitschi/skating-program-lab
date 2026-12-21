@@ -92,3 +92,26 @@ test('the planner restores the old workspace language unless a language was sele
  await expect(page.getByLabel('Kategorie')).toBeEnabled();
  await expect(page.getByLabel('Language')).toHaveValue('de');
 });
+
+test('desktop help shows its label on hover and keyboard focus in both views',async({page})=>{
+ await page.setViewportSize({width:1280,height:940});
+ await page.goto('/');
+ await page.getByLabel('Language').selectOption('de');
+ await page.locator('#open-steps').click();
+ const help=page.getByRole('button',{name:'Hilfe'});
+ const label=()=>help.evaluate(button=>getComputedStyle(button,'::after').content);
+ for(const view of ['settings','pattern']){
+  if(view==='pattern'){
+   await page.getByRole('button',{name:'Folge erzeugen'}).click();
+   await expect(page.getByRole('article')).toBeVisible();
+  }
+  await help.hover();
+  await expect.poll(label).toBe('"Hilfe"');
+  await page.mouse.move(0,0);
+  await help.focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  await expect(help).toBeFocused();
+  await expect.poll(label).toBe('"Hilfe"');
+ }
+});

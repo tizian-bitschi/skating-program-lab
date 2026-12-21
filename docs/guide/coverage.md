@@ -97,7 +97,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Desktop workspace](images/start.png) | Enter a program or check the category and search objective. |
 | [Phone workspace](images/mobile.png) | Select **Start** to return to the list of tools. Check the category and four navigation buttons. |
 | [More](images/menu.png) | Current training sheet, ability, exclusions and sources. |
-| [Step generator](images/steps.png) | Select an S pattern and four required steps. |
+| [Step generator](images/steps.png) | Select an S pattern and four required steps. Find **Help** above **?**. |
 | [Glides](images/glides.png) | Hold the same edge on each semicircle. Only the two Rockers have step numbers. |
 | [Phone settings](images/step-settings.png) | Edit the selection or return to the previous pattern. |
 | [Help](images/step-help.png) | Check the edge codes and close the dialog. |
