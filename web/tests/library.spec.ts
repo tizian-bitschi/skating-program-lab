@@ -8,7 +8,7 @@ import {workspaceKey} from '../src/workspace';
 async function start(page:Page){
  await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
- await expect(page.getByTestId('workspace-storage')).toContainText('saved');
+ await expect(page.getByTestId('workspace-storage')).toHaveAttribute('data-state','saved');
 }
 async function add(page:Page,code:string){
  await openPicker(page);
@@ -67,7 +67,7 @@ test('library checks limit requests and discard late values after a version chan
   await route.fulfill({response});
  });
  await update();
- const row=(name:string)=>page.getByTestId('library-program').filter({has:page.getByRole('heading',{name,exact:true})});
+ const row=(name:string)=>page.getByTestId('library-program').filter({has:page.getByText(name,{exact:true})});
  // Communication 2786. ChSq1 earns 3.50. SSp1 adds 1.60 to the revised program.
  await expect(row('SSp1')).toContainText('Credited BV: Unknown');
  await expect(row('SSp1')).toContainText('Category findings: Unknown');
@@ -159,11 +159,11 @@ test('phone favorites, named variants, rename, duplicate and reversible deletion
  await save(page,'Spring');
  const programs=page.getByTestId('library-program');
  await programs.first().locator('.star').click();
+ await page.getByTestId('library-program').locator('summary').click();
  await page.getByTestId('library-variant').click();
  await expect(programs).toHaveCount(2);
  const original=programs.first();
  await expect(original.locator('.star')).toHaveAttribute('aria-pressed','true');
- await original.locator('summary').click();
  await original.getByTestId('library-rename').click();
  await original.getByLabel('Program name').fill('Summer');
  await original.getByRole('button',{name:'Rename',exact:true}).click();
@@ -182,7 +182,7 @@ test('phone favorites, named variants, rename, duplicate and reversible deletion
  await page.locator('.library .trash summary').click();
  await page.getByTestId('library-restore').click();
  await expect(programs).toHaveCount(3);
- await expect(original.locator('h3')).toHaveText('Summer');
+ await expect(original.getByTestId('library-open').locator('strong').first()).toHaveText('Summer');
  await expect(original.locator('.star')).toHaveAttribute('aria-pressed','true');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
@@ -202,6 +202,10 @@ test('an invalid saved version blocks writes and leaves the working program inta
  expect(await page.evaluate(key=>localStorage.getItem(key),libraryKey)).toBe(raw);
  await navigate(page,'program');
  await expect(page.getByTestId('program-entry')).toContainText('1Lz');
+ await page.evaluate(key=>localStorage.removeItem(key),libraryKey);
+ await page.reload();
+ await navigate(page,'library');
+ await expect(page.getByTestId('library-draft')).toContainText('Credited BV: 0.60');
 });
 
 async function blockWrite(page:Page,key:string){
@@ -230,6 +234,9 @@ test('active library row matches the draft after a workspace write fails',async(
  await expect(active).toContainText('Changed since the last version');
  await expect(page.getByTestId('library-save')).toBeDisabled();
  expect(await read(page)).toEqual(original);
+ await page.reload();
+ await expect(active.getByTestId('library-open')).toContainText('Credited BV: 0.40');
+ await expect(active.getByTestId('library-open').locator('code')).toHaveText('1T');
 });
 
 test('failed library writes preserve the last valid version',async({page})=>{
@@ -237,6 +244,7 @@ test('failed library writes preserve the last valid version',async({page})=>{
  await save(page,'A');
  const original=await read(page);
  await blockWrite(page,libraryKey);
+ await page.getByTestId('library-program').locator('summary').click();
  await page.getByTestId('library-variant').click();
  await expect(page.locator('.library [role=alert]')).toContainText('Save failed');
  await expect(page.getByText(/Draft saved on this device|^Saved$/)).not.toBeVisible();
@@ -247,8 +255,10 @@ test('draft storage and version history report different changes',async({page})=
  await start(page);
  await add(page,'1T');
  const status=page.getByTestId('workspace-storage');
- await expect(status).toContainText('Draft saved on this device');
- await expect(status).toContainText('Only in this browser profile on this site');
+ await expect(status).not.toContainText('Draft saved on this device');
+ await navigate(page,'library');
+ await expect(page.getByText('Your programs are saved in this browser.',{exact:true})).toHaveCount(1);
+ await page.getByTestId('library-draft').click();
  await expect(status).toContainText('No version yet');
  await page.getByRole('textbox',{name:'Program name'}).fill('Winter');
  await expect(status).toContainText('Name not saved');
@@ -281,7 +291,7 @@ test('another tab cannot silently replace a saved version',async({page,context})
  await page.getByRole('button',{name:'Reload library'}).click();
  await expect(draft).toContainText('Draft changed in another tab');
  await Promise.all([page.waitForEvent('load'),page.getByRole('button',{name:'Retry local workspace'}).click()]);
- await expect(draft).toContainText('Draft saved on this device');
+ await expect(draft).toHaveAttribute('data-state','saved');
  await expect(page.getByTestId('library-program')).toContainText('1T · 1S');
  const saved=await read(page);
  expect(saved.programs[0].versions.map(v=>v.workspace.entries.map(e=>e.code))).toEqual([['1T'],['1T','1S']]);
@@ -289,7 +299,7 @@ test('another tab cannot silently replace a saved version',async({page,context})
 
 test.describe('localized version and copy actions',()=>{
  test.use({hasTouch:true});
- for(const [width,height] of [[320,800],[360,800],[390,844],[1280,900]]){
+ for(const [width,height] of [[320,568],[844,390],[390,844],[1280,900]]){
   test(`save, copy and rename only the target at ${width}px`,async({page},info)=>{
    await page.setViewportSize({width,height});
    await start(page);
@@ -308,16 +318,20 @@ test.describe('localized version and copy actions',()=>{
     await expect(button).toHaveAccessibleName(save);
     await checkText(button);
     await checkTarget(button);
-    await expect(page.getByTestId('workspace-storage')).toContainText(saved);
+    await expect(page.getByTestId('workspace-storage')).not.toContainText(saved);
     if(locale==='de')await button.press('Enter');else await page.keyboard.press('Escape');
     await navigate(page,'library');
     const original=page.getByTestId('library-program').first();
+    const summary=original.locator('summary');
+    if(!await original.locator('details[open]').count())await summary.tap();
     const make=page.getByTestId('library-variant');
+    await make.evaluate(el=>el.scrollIntoView({block:'center'}));
     await expect(make).toHaveAccessibleName(copy+' · '+draft+' · Winter');
     await checkText(make);
     await checkTarget(make);
     const pencil=original.getByTestId('library-rename');
     await expect(pencil).toHaveAccessibleName(rename+' · Winter');
+    await pencil.evaluate(el=>el.scrollIntoView({block:'center'}));
     await checkTarget(pencil);
     const [favorite,bv,category,personal]={
      de:['Favorit','Basiswert: 0,40','Kategoriehinweise: 0','Persönliche Konflikte: 0'],
@@ -325,17 +339,19 @@ test.describe('localized version and copy actions',()=>{
      en:['Favorite','Credited BV: 0.40','Category findings: 0','Personal conflicts: 0']
     }[locale]!;
     const star=original.getByRole('button',{name:favorite+' · Winter',pressed:false});
+    await star.evaluate(el=>el.scrollIntoView({block:'center'}));
     await checkTarget(star);
-    await pencil.focus();
-    await pencil.press('Shift+Tab');
+    await original.getByTestId('library-open').focus();
+    await page.keyboard.press('Shift+Tab');
     await expect(star).toBeFocused();
     await expect(original.getByRole('tooltip')).toHaveText(favorite);
-    for(const text of [bv,category,personal]){
-     const value=original.getByText(text,{exact:true});
-     await expect(value).toBeVisible();
-     await value.evaluate(el=>el.scrollIntoView({block:'center'}));
-     await checkText(value);
-    }
+    await expect(original).not.toContainText(category);
+    await expect(original).not.toContainText(personal);
+    const value=original.getByTestId('library-open').getByText(bv,{exact:true});
+    await expect(value).toBeVisible();
+    await value.evaluate(el=>el.scrollIntoView({block:'center'}));
+    await checkText(value);
+    if(locale==='de')await expect(page.getByText('Deine Küren werden in diesem Browser gespeichert.',{exact:true})).toHaveCount(1);
     if(locale==='en'){
      await make.tap();
      await expect(page.getByTestId('library-program')).toHaveCount(2);
@@ -348,6 +364,7 @@ test.describe('localized version and copy actions',()=>{
    await button.tap();
    await navigate(page,'library');
    const copy=page.getByTestId('library-program').filter({hasText:'Winter · Copy'});
+   await copy.locator('summary').tap();
    await copy.getByRole('button',{name:'Rename · Winter · Copy'}).tap();
    await copy.getByLabel('Program name').fill('Summer');
    await copy.getByLabel('Program name').press('Enter');
@@ -372,7 +389,9 @@ test.describe('localized version and copy actions',()=>{
     await star.press('Enter');
     await page.setViewportSize({width:1440,height:940});
    }
-   await star.blur();
+   for(const summary of await page.locator('.library details summary').all())await summary.click();
+   await page.getByTestId('library-new').focus();
+   await page.getByTestId('library-new').blur();
    await page.mouse.move(0,0);
    await page.screenshot({path:info.outputPath('library.png'),fullPage:true});
    expect(data.programs.map(p=>[p.name,p.versions.map(v=>v.workspace.entries.map(e=>e.code))])).toEqual([
@@ -388,7 +407,8 @@ for(const blocked of ['workspace','library']){
   await start(page);
   await add(page,'1T');
   await save(page,'Winter');
-  await page.getByTestId('library-variant').click();
+  await page.getByTestId('library-program').locator('summary').click();
+ await page.getByTestId('library-variant').click();
   await add(page,'1S');
   await navigate(page,'library');
   // The original has an unsaved second entry. The independent copy has only 1T.
@@ -472,3 +492,33 @@ for(const failure of ['network','input']){
   }
  });
 }
+
+test('Winter distinguishes the live draft from its last version and retains history',async({page})=>{
+ await start(page);
+ for(const code of ['1Lz','SSpB','ChSq1'])await add(page,code);
+ await save(page,'Winter');
+ const row=page.getByTestId('library-program');
+ // Adult Bronze 2026/27, Communication 2786. Lutz 0.60, sit spin 1.30 or 1.60, ChSq1 3.50.
+ await expect(row).toContainText('Credited BV: 5.40');
+ await navigate(page,'program');
+ const spin=page.getByTestId('program-entry').nth(1);
+ await spin.locator('.entry-line').click();
+ await spin.getByLabel('Level').selectOption({label:'SSp1'});
+ await navigate(page,'library');
+ await expect(row).toHaveCount(1);
+ const live=row.getByTestId('library-open');
+ await expect(live).toHaveAttribute('aria-current','true');
+ for(const text of ['Winter','Adult Bronze','Construction complies','Credited BV: 5.70','1Lz · SSp1 · ChSq1','Changed since the last version'])await expect(live).toContainText(text);
+ await expect(live.locator('time')).toBeVisible();
+ await expect(live).not.toContainText(/Category findings|Personal conflicts/);
+ await row.locator('summary').click();
+ await expect(row.locator('li')).toContainText('1Lz · SSpB · ChSq1');
+ await expect(row.locator('li')).toContainText('Credited BV: 5.40');
+ await live.press('Enter');
+ await expect(page.getByTestId('panel-program')).toBeFocused();
+ await page.getByTestId('undo').click();
+ await expect(spin.locator('code')).toHaveText('SSpB');
+ await page.goBack();
+ await expect(live).toBeVisible();
+ await expect(row.getByTestId('library-version')).toHaveCount(1);
+});

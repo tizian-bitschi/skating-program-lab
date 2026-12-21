@@ -27,7 +27,7 @@ async function verifySaved(page:Page){
  const restored=await page.context().newPage();let searches=0;
  restored.on('request',request=>{if(new URL(request.url()).pathname.startsWith('/api/v1/searches'))searches++;});
  try{
-  await openPlanner(restored,page.url());await expect(restored.getByTestId('workspace-storage')).toContainText('saved');
+  await openPlanner(restored,page.url());await expect(restored.getByTestId('workspace-storage')).toHaveAttribute('data-state','saved');
   expect(await program(restored)).toEqual(expected);
   expect(await restored.evaluate(()=>JSON.parse(localStorage.getItem('skating-c2-workspace')!))).toEqual(saved);
   const complete=restored.getByLabel('Check as a complete program',{exact:true});
@@ -94,7 +94,7 @@ for(const width of [1280,390,320])for(const path of ['discovery','required'] as 
  await page.getByTestId('undo-ability').focus();await page.screenshot({path:test.info().outputPath(`${path}-undo-${width}.png`)});
  await page.keyboard.press('Enter');expect(await program(page)).toEqual(beforeReduction);await verifySaved(page);
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('skating-c2-workspace')!));
- await page.reload();await navigate(page,'program');await expect(page.getByTestId('workspace-storage')).toContainText('saved');
+ await page.reload();await navigate(page,'program');await expect(page.getByTestId('workspace-storage')).toHaveAttribute('data-state','saved');
  await expect(page.getByTestId('assessment')).toContainText('Construction complies');
  expect(await program(page)).toEqual(beforeReduction);expect(creates).toBe(2);
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('skating-c2-workspace')!))).toEqual(saved);
@@ -116,7 +116,7 @@ test('restored workspace offers a fresh search without starting calculation',asy
  let searches=0;
  page.on('request',request=>{if(new URL(request.url()).pathname.startsWith('/api/v1/searches'))searches++;});
  await openPlanner(page);await page.getByLabel('Language').selectOption('en');
- await expect(page.getByTestId('workspace-storage')).toContainText('saved');
+ await expect(page.getByTestId('workspace-storage')).toHaveAttribute('data-state','saved');
  await page.reload();await navigate(page,'suggestions');
  await expect(page.getByTestId('workspace-result-boundary')).toContainText('After reload, calculate suggestions explicitly');
  await expect(page.getByTestId('calculate')).toBeEnabled();

@@ -412,7 +412,7 @@ const draftStatus=computed(()=>{
  if(storageState.value!=='saved'||library.value?.error)return;
  const name=draftName.value.trim();
  const version=library.value?.activeId?(library.value.isDirty?t.changed:''):t.first;
- return [t.saved,version,name&&name!==library.value?.activeName?t.name:''].filter(Boolean).join(' ');
+ return [version,name&&name!==library.value?.activeName?t.name:''].filter(Boolean).join(' ');
 });
 async function saveWorkspace(){
  const current=currentWorkspace.value;
@@ -590,7 +590,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
  <p v-if="failure" role="alert">{{t('failure')}} <button @click="profiles.length?refresh():initialize()">{{t('retry')}}</button></p>
  <p v-if="loadingError" role="alert">{{ui.error}}</p>
  <p v-if="library?.problem && activePanel!=='library'" role="alert">{{library.problem}} <button @click="showPanel('library')">{{ui.library}}</button></p>
- <p v-if="storageState==='saved'||storageState==='pending'" v-show="!library?.error && (hasPlan||library?.activeName||draftName||canUndo||storageState==='pending') && ['program','library','ability'].includes(activePanel)" data-testid="workspace-storage" class="storage-saved" role="status">{{draftStatus||workspaceText[locale].pending}}</p>
+ <p v-if="storageState==='saved'||storageState==='pending'" v-show="draftStatus && (hasPlan||library?.activeName||draftName||canUndo) && ['program','ability'].includes(activePanel)" data-testid="workspace-storage" :data-state="storageState" class="storage-saved">{{draftStatus}}</p>
  <p v-else-if="storageState" data-testid="workspace-storage" role="alert">
   {{workspaceText[locale][storageState]}}
   <button @click="retryWorkspace">{{workspaceText[locale].retry}}</button>
@@ -602,7 +602,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
  <div class="workspace" :aria-busy="loadingWorkspace">
   <section id="area-library" class="planning-panel" tabindex="-1" v-show="activePanel==='library'">
    <fieldset class="editor-guard" :disabled="loadingWorkspace">
-    <ProgramLibrary :visible="activePanel==='library'" :draft-check="editor?.libraryCheck" :draft-name="draftName" @name="draftName=$event" :profiles="profiles" :category-label="profileName" ref="library" :locale="locale" :workspace="currentWorkspace" :writable="ready" @open="openLibraryProgram"/>
+    <ProgramLibrary :visible="activePanel==='library'" :draft-check="editor?.libraryCheck" :draft-name="draftName" @name="draftName=$event" :profiles="profiles" :category-label="profileName" ref="library" :locale="locale" :workspace="currentWorkspace" :writable="ready" @open="openLibraryProgram" @resume="showPanel('program')" @saved="notify(ui.saved)"/>
    </fieldset>
   </section>
   <section id="area-program" class="planning-panel" tabindex="-1" v-show="activePanel==='program'" :aria-label="panelLabels.program">

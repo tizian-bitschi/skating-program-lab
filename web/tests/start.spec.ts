@@ -74,7 +74,7 @@ test.describe('tool selection',()=>{
 test('the planner restores the old workspace language unless a language was selected',async({page})=>{
  await page.goto('/');
  await page.locator('#open-planner').click();
- await expect(page.getByTestId('workspace-storage')).toContainText('saved');
+ await expect(page.getByTestId('workspace-storage')).toHaveAttribute('data-state','saved');
  await page.evaluate(()=>{
   const key='skating-c2-workspace';
   const workspace=JSON.parse(localStorage.getItem(key)!);

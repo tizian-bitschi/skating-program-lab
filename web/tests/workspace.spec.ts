@@ -9,11 +9,11 @@ test('workspace reload preserves entries, retention, limits and locale without a
 
 test('corrupt snapshot stays intact until explicit replacement',async({page})=>{
  await page.addInitScript(()=>localStorage.setItem('skating-c2-workspace','{broken'));
- await openPlanner(page);await page.getByLabel('Language').selectOption('en');await expect(page.getByTestId('workspace-storage')).toContainText('corrupt');expect(await page.evaluate(()=>localStorage.getItem('skating-c2-workspace'))).toBe('{broken');await page.getByRole('button',{name:'Replace saved workspace with a new empty workspace',exact:true}).focus();await page.keyboard.press('Enter');await expect(page.getByTestId('workspace-storage')).toContainText('Draft saved on this device');await expect(page.getByTestId('program-entry')).toHaveCount(0);await expect(page.getByLabel('Category')).toBeFocused();
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');await expect(page.getByTestId('workspace-storage')).toContainText('corrupt');expect(await page.evaluate(()=>localStorage.getItem('skating-c2-workspace'))).toBe('{broken');await page.getByRole('button',{name:'Replace saved workspace with a new empty workspace',exact:true}).focus();await page.keyboard.press('Enter');await expect(page.getByTestId('workspace-storage')).toHaveAttribute('data-state','saved');await expect(page.getByTestId('program-entry')).toHaveCount(0);await expect(page.getByLabel('Category')).toBeFocused();
 });
 
 test('unsupported schema and missing context never fall back or overwrite',async({page})=>{
- await openPlanner(page);await page.getByLabel('Language').selectOption('en');await expect(page.getByTestId('workspace-storage')).toContainText('saved');
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');await expect(page.getByTestId('workspace-storage')).toHaveAttribute('data-state','saved');
  const good=await page.evaluate(()=>localStorage.getItem('skating-c2-workspace')!);
  for(const invalid of [{...JSON.parse(good),version:999},{...JSON.parse(good),context:{profile:'missing',ruleEdition:'missing',scoringTable:'missing'}},{...JSON.parse(good),entries:[{id:'one',elementKey:'missing:key',code:'1Lz',retained:true}]}]){
  const raw=JSON.stringify(invalid);await page.evaluate(raw=>localStorage.setItem('skating-c2-workspace',raw),raw);await page.reload();await expect(page.getByTestId('workspace-storage')).toContainText(/unsupported|unavailable/);await expect(page.getByLabel('Category')).toHaveValue('');expect(await page.evaluate(()=>localStorage.getItem('skating-c2-workspace'))).toBe(raw);
@@ -21,16 +21,16 @@ test('unsupported schema and missing context never fall back or overwrite',async
 });
 
 test('quota failure preserves previous save and explicit retry saves current edits',async({page})=>{
- await openPlanner(page);await page.getByLabel('Language').selectOption('en');await expect(page.getByTestId('workspace-storage')).toContainText('saved');
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');await expect(page.getByTestId('workspace-storage')).toHaveAttribute('data-state','saved');
  const before=await page.evaluate(()=>localStorage.getItem('skating-c2-workspace'));
  await page.evaluate(()=>{const original=Storage.prototype.setItem;Object.assign(window,{restoreStorage:()=>{Storage.prototype.setItem=original;}});Storage.prototype.setItem=function(){
-  sessionStorage.pendingStatus=document.querySelector('[data-testid=workspace-storage]')?.textContent;
+  sessionStorage.pendingStatus=document.querySelector('[data-testid=workspace-storage]')?.getAttribute('data-state');
   throw new DOMException('Quota exceeded','QuotaExceededError');
  };});
  await openPicker(page);await page.getByTestId('element-query').fill('1Lz');await page.getByTestId('add-1Lz').click();await page.getByTestId('close-element-picker').click();await expect(page.getByTestId('workspace-storage')).toContainText('could not be saved');await expect(page.getByText(/Draft saved on this device/)).toHaveCount(0);
- expect(await page.evaluate(()=>sessionStorage.pendingStatus)).toBe('Saving draft…');
+ expect(await page.evaluate(()=>sessionStorage.pendingStatus)).toBe('pending');
  expect(await page.evaluate(()=>localStorage.getItem('skating-c2-workspace'))).toBe(before);
- await page.evaluate(()=>(window as unknown as {restoreStorage:()=>void}).restoreStorage());await page.getByRole('button',{name:'Retry local workspace'}).click();await expect(page.getByTestId('workspace-storage')).toContainText('Draft saved on this device');await page.reload();await expect(page.getByTestId('program-entry')).toContainText('1Lz');
+ await page.evaluate(()=>(window as unknown as {restoreStorage:()=>void}).restoreStorage());await page.getByRole('button',{name:'Retry local workspace'}).click();await expect(page.getByTestId('workspace-storage')).toHaveAttribute('data-state','saved');await page.reload();await expect(page.getByTestId('program-entry')).toContainText('1Lz');
 });
 
 test('inaccessible storage reports failure and retains its snapshot',async({page})=>{
@@ -50,7 +50,7 @@ test('snapshot allowlist contains only bounded workspace inputs',async({page})=>
 
 test('exact connection exclusions and rotation preference survive category changes',async({page})=>{
  let latest:Record<string,unknown>={};page.on('request',r=>{if(r.url().endsWith('/program-assessments')&&r.postDataJSON().revision>0)latest=r.postDataJSON();});
- await openPlanner(page);await page.getByLabel('Language').selectOption('en');await expect(page.getByTestId('workspace-storage')).toContainText('saved');const snapshot=await page.evaluate(()=>JSON.parse(localStorage.getItem('skating-c2-workspace')!));
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');await expect(page.getByTestId('workspace-storage')).toHaveAttribute('data-state','saved');const snapshot=await page.evaluate(()=>JSON.parse(localStorage.getItem('skating-c2-workspace')!));
  const profiles=await(await page.request.get('/api/v1/profiles')).json();const silver=profiles.find((p:{label:string})=>p.label==='silver');
  const response=await page.request.post('/api/v1/connections/options',{data:{requestId:'workspace-test',revision:0,context:silver.context,personalLimits:{jumps:{},spins:{},unlevelledElements:{}},prefix:['1Lz','1Lo']}});expect(response.ok()).toBe(true);const pair=(await response.json()).completions.find((e:{code:string})=>e.code==='1Lz+1Lo');expect(pair).toBeTruthy();
  snapshot.context=silver.context;snapshot.entries=[{id:'adopted-occurrence',elementKey:pair.key,code:pair.code,retained:true}];snapshot.excludedConnections=[pair.key];snapshot.allowMixedDirections=true;snapshot.complete=true;
