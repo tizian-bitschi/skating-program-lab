@@ -1,45 +1,30 @@
 import {openPlanner} from './picker';
 import {navigate} from './picker';
 import { editProgram,entryAction } from './picker';
-import {test,expect} from './search-fixture';
+import {test,expect,cards,findConnection,exclusionAction} from './search-fixture';
 import type {Page} from '@playwright/test';
 import {configureSilver,openPicker} from './picker';
 
 async function workspace(page:Page){return page.evaluate(()=>JSON.parse(localStorage.getItem('skating-c2-workspace')!));}
 async function start(page:Page){await openPlanner(page);await page.getByLabel('Language').selectOption('en');await configureSilver(page);}
-const cards=(page:Page)=>page.locator('.planning-search>.result-browser');
-async function connection(page:Page,code:string){
- const list=cards(page);
- for(let i=0;i<20;i++){
-  const action=list.getByTestId('exclude-result').filter({hasText:new RegExp('^Exclude (?:combination|sequence) '+code.replaceAll('+','[+]')+'$')}).first();
-  if(await action.count()){
-   const detail=action.locator('xpath=ancestor::details');
-   if(await detail.getAttribute('open')===null)await detail.locator('summary').click();
-   return list.getByRole('button',{name:`Exclude ${code.endsWith('SEQ')?'sequence':'combination'} ${code}`,exact:true}).first();
-  }
-  const next=list.getByRole('button',{name:'Next programs',exact:true});
-  await expect(next).toBeEnabled();await next.click();
- }
- throw new Error(`Connection absent: ${code}`);
-}
 
 test('collect pair and sequence exclusions from old cards and explicitly refresh the real Silver search',async({page})=>{
  test.setTimeout(120000);await start(page);
  let creates=0;const inputs:{excludedConnections:string[]}[]=[];
  page.on('request',r=>{if(new URL(r.url()).pathname==='/api/v1/searches'&&r.method()==='POST'){creates++;inputs.push(r.postDataJSON());}});
  await navigate(page,'suggestions');await page.getByTestId('calculate').click();await expect(page.locator('.planning-search')).toContainText('All highest-value variants found.',{timeout:45000});
- await (await connection(page,'1Lz+1A+1A+SEQ')).click();
+ await (await findConnection(page,'1Lz+1A+1A+SEQ')).click();
  await expect(page.getByTestId('search-stale')).toBeVisible();
  await expect(cards(page).getByTestId('adopt-result').first()).toBeDisabled();
- await (await connection(page,'1Lz+1Lo')).focus();await page.keyboard.press('Enter');
+ await (await findConnection(page,'1Lz+1Lo')).focus();await page.keyboard.press('Enter');
  expect(creates).toBe(1);const excluded=(await workspace(page)).excludedConnections;expect(excluded).toHaveLength(2);
  expect(excluded.some((key:string)=>key.endsWith(':1Lz+1A+1A+SEQ:true'))).toBe(true);
  await page.getByRole('button',{name:'Update suggestions',exact:true}).click();
  await expect(page.locator('.planning-search')).toContainText('All highest-value variants found.',{timeout:45000});
  expect(creates).toBe(2);expect(inputs[1].excludedConnections).toEqual(excluded);
  do{
-  await expect(cards(page).getByTestId('exclude-result').filter({hasText:/^Exclude (?:combination|sequence) 1Lz[+]1Lo$/})).toHaveCount(0);
-  await expect(cards(page).getByTestId('exclude-result').filter({hasText:/^Exclude (?:combination|sequence) 1Lz[+]1A[+]1A[+]SEQ$/})).toHaveCount(0);
+  await expect(exclusionAction(page,'1Lz+1Lo')).toHaveCount(0);
+  await expect(exclusionAction(page,'1Lz+1A+1A+SEQ')).toHaveCount(0);
   const next=cards(page).getByRole('button',{name:'Next programs',exact:true});if(!await next.count()||await next.isDisabled())break;await next.click();
  }while(true);
  await openPicker(page);await page.getByTestId('element-query').fill('1Lz');await expect(page.getByTestId('add-1Lz')).toBeVisible();await page.getByTestId('close-element-picker').click();
@@ -63,7 +48,7 @@ test('excluding a connection removes duplicate required occurrences and undo res
  await editProgram(page);await page.getByTestId('program-entry').last().getByRole('checkbox').uncheck();
  const before=await workspace(page);
  await navigate(page,'suggestions');await page.getByTestId('calculate').click();await expect(page.getByTestId('adopt-result').first()).toBeEnabled({timeout:45000});
- const action=await connection(page,'1Lz+1Lo');await action.locator('xpath=ancestor::li[@data-result-id]').getByRole('checkbox').check();
+ const action=await findConnection(page,'1Lz+1Lo');await action.locator('xpath=ancestor::li[@data-result-id]').getByRole('checkbox').check();
  await cards(page).getByRole('checkbox',{checked:false}).first().check();await page.getByTestId('open-comparison').click();const comparison=page.getByTestId('program-comparison');await comparison.locator('summary').first().click();
  await comparison.getByRole('button',{name:'Exclude combination 1Lz+1Lo',exact:true}).first().click();
  await expect(page.getByTestId('program-entry')).toHaveCount(2);await expect(page.getByTestId('exclusion-feedback')).toContainText('2');
@@ -79,7 +64,7 @@ for(const width of [1280,390,320])test(`readable complete cards, comparison and 
  await entryAction(page,'discover-programs').click();await expect(page.locator('.planning-search')).toContainText('All highest-value variants found.',{timeout:45000});
  const first=cards(page).locator('.search-results>li').first();
  await first.scrollIntoViewIfNeeded();await page.screenshot({path:test.info().outputPath(`cards-${width}.png`),fullPage:false});
- const sequence=await connection(page,'1Lz+1A+1A+SEQ');await sequence.scrollIntoViewIfNeeded();
+ const sequence=await findConnection(page,'1Lz+1A+1A+SEQ');await sequence.scrollIntoViewIfNeeded();
  await expect(sequence).toBeInViewport();const box=(await sequence.boundingBox())!;expect(box.height).toBeGreaterThanOrEqual(44);expect(box.width).toBeGreaterThanOrEqual(44);
  if(width<1100)expect(box.y+box.height).toBeLessThan((await page.getByRole('navigation',{name:'Planning areas'}).boundingBox())!.y);
  await sequence.focus();await page.keyboard.press('Tab');await page.keyboard.press('Shift+Tab');await expect(sequence).toHaveCSS('outline-style','solid');await page.screenshot({path:test.info().outputPath(`sequence-${width}.png`)});
@@ -88,8 +73,8 @@ for(const width of [1280,390,320])test(`readable complete cards, comparison and 
  await expect(excluded).toHaveAttribute('aria-disabled','true');
  await page.getByTestId('undo-exclusion').scrollIntoViewIfNeeded();await page.screenshot({path:test.info().outputPath(`undo-${width}.png`)});
  await page.getByTestId('undo-exclusion').click();await expect(page.getByTestId('exclusion-feedback')).toBeFocused();
- await (await connection(page,'1Lz+1A+1A+SEQ')).click();
- await (await connection(page,'1Lz+1Lo')).click();
+ await (await findConnection(page,'1Lz+1A+1A+SEQ')).click();
+ await (await findConnection(page,'1Lz+1Lo')).click();
  await page.getByTestId('undo-exclusion').click();expect((await workspace(page)).excludedConnections).toHaveLength(1);
  const checkbox=cards(page).getByRole('checkbox').first();await checkbox.check();await cards(page).getByRole('checkbox',{checked:false}).first().check();
  await page.getByTestId('open-comparison').click();const comparison=page.getByTestId('program-comparison');await comparison.scrollIntoViewIfNeeded();await page.screenshot({path:test.info().outputPath(`comparison-${width}.png`)});
