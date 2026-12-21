@@ -252,7 +252,7 @@ For repeated elements, compare the first occurrence in each program, then the se
 
 ![Differences and common elements in selected programs](../evidence/237/compare.png)
 
-[Phone comparison](../evidence/237/phone-compare.png) · [Long connection on a narrow screen](images/phone-sequence.png)
+[Phone comparison](../evidence/237/phone-compare.png) · [Long connection on a narrow screen](../evidence/237/phone-sequence.png)
 
 ### Example with eight Bronze programs
 
@@ -309,7 +309,7 @@ Language changes, changes to interchangeable entries and changes to the order le
 ## Use a program and undo the change
 
 To keep a proposal without changing the open program, expand it and select **Make a copy** with the suggestion number.
-Check the suggestion number in the [dialog](images/copy-suggestion.png).
+Check the suggestion number in the [dialog](../evidence/237/copy-suggestion.png).
 Keep the automatic name or enter a **Program name**. Select **Make a copy**.
 The open draft, search, selection and position in the results stay the same.
 Open [**Library**](program-library.md#make-a-copy) to see the copy.
