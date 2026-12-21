@@ -226,10 +226,8 @@ Try this example with an empty plan and the default settings.
 1. Select **Adult Silver**.
 2. Open **Ability**. On a phone, select **More** first.
 3. Set **Axel** to **Off**.
-4. Check that the summary shows **My limits: 1**.
-5. Open the category list.
-6. Select **Adult Bronze**. The summary shows **All permitted elements** because Bronze excludes the Axel.
-7. Select **Adult Silver** again. The Axel stays off after a reload.
+4. Select **Adult Bronze**. The list does not show **Axel** because Bronze excludes the Axel.
+5. Select **Adult Silver** again. The Axel stays off after a reload.
 
 Select **Ability**. On a phone, select **More** first.
 Select one of the four groups.

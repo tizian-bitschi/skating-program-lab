@@ -11,28 +11,24 @@ test('entry shows the selected category and current repertoire without starting 
   await openPlanner(page);
   await page.getByLabel('Language').selectOption('de');
   await navigate(page,'ability');
-  const defaults = page.getByText('Alle erlaubten Elemente · Gleiche Drehrichtung', {exact:true}).filter({visible:true});
-  await expect(defaults).toBeVisible();
+  const axel = page.getByTestId('fader-A');
+  await expect(axel).toHaveCount(0);
   // The 2026/27 Adult jump table permits 1A in Silver but excludes it in Bronze.
   const category = page.getByRole('combobox', {name:'Kategorie'});
   await category.focus();
   await expect(category).toBeFocused();
   await category.selectOption({label:'Adult Silber'});
 
-  await expect(page.getByTestId('fader-A')).toBeEnabled();
-  await page.getByTestId('fader-A').press('Home');
-  const restricted = page.getByText('Meine Grenzen: 1 · Gleiche Drehrichtung', {exact:true}).filter({visible:true});
-  await expect(restricted).toBeVisible();
+  await expect(axel).toBeChecked();
+  await axel.press('Home');
+  await expect(axel).not.toBeChecked();
   await category.selectOption({label:'Adult Bronze'});
-  await expect(page.getByTestId('fader-A')).toHaveCount(0);
-  await expect(defaults).toBeVisible();
+  await expect(axel).toHaveCount(0);
   await category.selectOption({label:'Adult Silber'});
-  await expect(restricted).toBeVisible();
+  await expect(axel).toHaveValue('0');
   await page.reload();
   await expect(category.locator('option:checked')).toHaveText('Adult Silber');
-  await expect(restricted).toBeVisible();
-  await navigate(page,'ability');
-  await expect(page.getByTestId('fader-A')).toHaveValue('0');
+  await expect(axel).toHaveValue('0');
   await navigate(page,'program');
   await page.getByRole('button',{name:'Element hinzufügen'}).press('Enter');
   await expect(page.getByRole('dialog')).toBeVisible();
@@ -136,8 +132,8 @@ test('desktop starts with the plan and one search action, preserving access to l
   await page.setViewportSize({width: 1280, height: 800});
   await openPlanner(page);
   await page.getByLabel('Language').selectOption('en');
-  const summary = page.getByTestId('ability-summary');
-  await expect(summary).toContainText('All permitted elements');
+  const ability = page.locator('#area-ability');
+  const toe = page.getByTestId('fader-T');
   await expect(page.getByTestId('fader-T')).toBeHidden();
   await expect(page.getByTestId('open-element-picker')).toBeInViewport();
   await expect(page.getByTestId('complete-program')).toBeInViewport();
@@ -152,10 +148,13 @@ test('desktop starts with the plan and one search action, preserving access to l
     await expect(groups.nth(i).locator('[data-family=spin]')).toHaveCount(2);
   }
   await openAbility(page,'T');
-  await page.getByTestId('fader-T').press('Home');
-  await expect(summary).toContainText('My limits: 1');
+  await expect(ability).not.toContainText('All permitted elements');
+  await expect(toe).toBeChecked();
+  await toe.press('Home');
+  await expect(toe).not.toBeChecked();
+  await expect(ability).not.toContainText('My limits:');
   await page.reload();
-  await expect(summary).toContainText('My limits: 1');
+  await expect(toe).toHaveValue('0');
   await expect(page.getByTestId('workspace-storage')).toBeVisible();
 });
 

@@ -39,7 +39,7 @@ An empty program shows **No elements yet**.
 On a short screen, scroll down to show **Find suggestions** above the navigation buttons.
 
 The default settings permit all elements in the category and one rotation direction in each connection.
-The [summary](program.md#adjust-ability) changes with the category and your settings.
+The [list in Ability](program.md#adjust-ability) shows the forms that the category permits.
 In **Suggestions**, select **Find highest base value** or **Update suggestions**.
 See the [desktop](images/start.png), [phone](images/mobile.png) and [320 px phone](images/planner-320.png) examples.
 

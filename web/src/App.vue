@@ -378,13 +378,6 @@ const limitSummary=computed(()=>{
  return count?`${t('limits')}: ${count}`:t('none');
 });
 const longLimitSummary=computed(()=>activeLimits.value.length>2?limitSummary.value:undefined);
-const abilitySummary=computed(()=>{
- return [
-  limitSummary.value,
-  allowMixedDirections.value?panelLabels.value.both:panelLabels.value.same,
-  excludedConnections.value.length?`${panelLabels.value.exclusions}: ${excludedConnections.value.length}`:''
- ].filter(Boolean).join(' · ');
-});
 
 function profileName(p:Profile){ const known:Record<string,TextKey>={'bronze':'bronze','silver':'silver','gold':'gold','masters':'masters','women':'women','men':'men'};const key=known[p.label];return key?(['bronze','silver','gold','masters'].includes(p.label)?`${t('adult')} ${t(key)}`:t(key)):p.label; }
 async function refresh(){if(!profile.value)return;const ownRevision=++revision;pending.value=true;failure.value=false;try{const next=await fetchJson<Repertoire>('/api/v1/repertoire',{requestId:crypto.randomUUID(),revision:ownRevision,context:profile.value.context,personalLimits:limits.value});if(ownRevision===revision)repertoire.value=next;}catch{if(ownRevision===revision)failure.value=true;}finally{if(ownRevision===revision)pending.value=false;}}
@@ -624,7 +617,6 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
   </section>
   <section id="area-ability" class="mixer planning-panel" tabindex="-1" v-show="activePanel==='ability'" :aria-label="panelLabels.ability" :aria-busy="pending">
    <h1>{{panelLabels.ability}}</h1>
-   <p v-if="profile && !failure" data-testid="ability-summary">{{abilitySummary}}</p>
    <fieldset id="mixer-controls" :disabled="loadingWorkspace" class="workspace-guard">
     <div class="group-selector" role="group" :aria-label="panelLabels.ability">
      <button v-for="[group,title] in groups" :key="group" :aria-pressed="activeGroup===group"
