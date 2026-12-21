@@ -30,7 +30,14 @@ test('comparison returns to page one after deselecting program 21',async({page})
  const open=page.getByTestId('open-comparison');
  const comparison=page.getByTestId('program-comparison');
  await open.click();
- await comparison.getByRole('button',{name:'Next programs',exact:true}).click();
+ const previous=comparison.getByRole('button',{name:'Previous programs'});
+ const next=comparison.getByRole('button',{name:'Next programs'});
+ await next.press('Enter');
+ await expect(comparison.locator('[data-result-id]')).toHaveCount(1);
+ await expect(previous).toBeFocused();
+ await page.keyboard.press('Space');
+ await expect(next).toBeFocused();
+ await page.keyboard.press('Enter');
  await expect(comparison.locator('[data-result-id]')).toHaveCount(1);
  await page.getByTestId('close-comparison').click();
  await choices.first().uncheck();

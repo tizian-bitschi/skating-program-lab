@@ -156,7 +156,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Required entries on a phone](images/requirements.png) | Only the first two toe loops are required. |
 | [Suggestions](images/results.png) | Check the codes for both spins and choreography at 10.70 BV. |
 | [Code filter](images/overview.png) | Restrict the list to a connection. |
-| [More filters](images/filters.png) | Hide jump combinations in Silver. |
+| [More filters](images/filters.png) | Hide jump combinations in Silver. The first result still has a sequence. |
 | [Empty list](images/empty-filter.png) | The filter hides all eight programs. Program 8 stays selected. |
 | [Phone selection](images/phone-results.png) | Check the count on **Compare (2)** or adopt a program directly. |
 | [Comparison](images/compare.png) | Compare the Flip and the Loop at 0.50 BV each. |
@@ -167,7 +167,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Saved suggestion](images/variant.png) | The draft has 2.20 BV. The saved suggestion has 10.20 BV. |
 | [Adoption](images/adoption.png) | The app checks Winter after adoption. Check the local save and the undo button. |
 | [Adopted program on a phone](images/phone-adoption.png) | Check the credited BV and the two required elements, 1Lz and SSp1. |
-| [Outdated results](images/stale.png) | After you disable the toe loop, one warning applies to all results. The adoption buttons are disabled. |
+| [Outdated results](images/stale.png) | After you disable the toe loop, all codes stay visible. The adoption buttons are disabled. |
 | [Paused collection](images/pause-desktop.png) | Check the partial count and select **Continue collection**. |
 | [Phone navigation](images/paused.png) | A pause stays visible in another area. |
 | [Training](images/training.png) | Program order, print and text export. |

@@ -1,24 +1,11 @@
 import {add,openPlanner} from './picker';
 import {navigate} from './picker';
 import { entryAction,openAbility } from './picker';
-import {test,expect} from './search-fixture';
+import {test,expect,cards,findConnection,exclusionAction} from './search-fixture';
 import type {Page} from '@playwright/test';
 import {configureSilver,openPicker,setEnabled} from './picker';
 
 const program=(page:Page)=>page.getByTestId('program-entry').evaluateAll(nodes=>nodes.map(node=>({id:node.getAttribute('data-entry-id'),code:node.querySelector('code')!.textContent,required:node.querySelector<HTMLInputElement>('input')!.checked})));
-const cards=(page:Page)=>page.locator('.planning-search>.result-browser');
-async function findConnection(page:Page,code:string){
- const list=cards(page);
- const number=list.getByRole('spinbutton');if(await number.count()){await number.fill('1');await number.press('Tab');}
- while(true){
-  const action=list.getByTestId('exclude-result').filter({hasText:new RegExp('^Exclude (?:combination|sequence) '+code.replaceAll('+','[+]')+'$')}).first();if(await action.count()){
-   const detail=action.locator('xpath=ancestor::details');
-   if(await detail.getAttribute('open')===null)await detail.locator('summary').click();
-   return list.getByRole('button',{name:`Exclude ${code.endsWith('SEQ')?'sequence':'combination'} ${code}`,exact:true}).first();
-  }
-  const next=list.getByRole('button',{name:'Next programs',exact:true});await expect(next).toBeEnabled();await next.click();
- }
-}
 // A second page reads the saved workspace while the original page keeps its scoped undo.
 async function verifySaved(page:Page){
  const expected=await program(page),saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('skating-c2-workspace')!));
@@ -82,7 +69,7 @@ for(const width of [1280,390,320])for(const path of ['discovery','required'] as 
  expect(creates).toBe(2);expect(inputs[1]!.excludedConnections).toHaveLength(2);
  console.log(`${path}/${width} after exclusions: ${await page.locator('.planning-search [role=status]').first().textContent()}`);
  do{
-  for(const code of ['1Lz+1Lo','1Lz+1A+1A+SEQ'])await expect(cards(page).getByTestId('exclude-result').filter({hasText:new RegExp('^Exclude (?:combination|sequence) '+code.replaceAll('+','[+]')+'$')})).toHaveCount(0);
+  for(const code of ['1Lz+1Lo','1Lz+1A+1A+SEQ'])await expect(exclusionAction(page,code)).toHaveCount(0);
   const next=cards(page).getByRole('button',{name:'Next programs',exact:true});if(!await next.count()||await next.isDisabled())break;await next.click();
  }while(true);
  await cards(page).locator('summary').first().click();await page.getByTestId('adopt-result').first().click();const adopted=await program(page);
