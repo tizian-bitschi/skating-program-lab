@@ -576,14 +576,17 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
  <main>
  <div class="workbar" v-if="activePanel==='program' || activePanel==='ability'">
   <div v-if="activePanel==='program'" class="work-title">
-    <input ref="nameField" v-model="draftName" maxlength="100" :aria-label="stageText.name" :placeholder="library?.activeName||stageText.name" @keydown.enter.prevent="saveVersion">
+    <input ref="nameField" v-model="draftName" maxlength="100" :aria-label="stageText.name" :placeholder="library?.activeName||stageText.name" @keydown.enter.prevent="library?.renameCurrent()">
    </div>
   <div class="work-actions">
    <button v-if="activePanel==='ability' && abilityUndo" data-testid="undo-ability" @click="undoAbility">{{abilityLabels.undo}}</button>
    <button v-show="activePanel!=='ability'||!abilityUndo" data-testid="undo" aria-keyshortcuts="Control+z Meta+z" :aria-label="ui.undo" :title="historyHint(false)" :disabled="!canUndo||loadingWorkspace" @click="moveHistory(false)">↶</button>
    <button data-testid="redo" aria-keyshortcuts="Control+y Meta+Shift+z" :aria-label="ui.redo" :title="historyHint(true)" :disabled="!canRedo||loadingWorkspace" @click="moveHistory(true)">↷</button>
    <template v-if="activePanel==='program'">
-    <button data-testid="program-menu" :aria-label="menuText.menu" aria-haspopup="dialog" @click="openMenu"><ActionIcon name="more"/></button>
+    <span class="menu-trigger">
+     <button data-testid="program-menu" :aria-label="menuText.menu" aria-haspopup="dialog" @click="openMenu"><ActionIcon name="more"/></button>
+     <span role="tooltip">{{menuText.menu}}</span>
+    </span>
     <dialog ref="programMenu" class="program-menu" :aria-label="menuText.menu" @cancel.prevent="closeMenu()">
      <strong>{{menuText.menu}}</strong>
      <button @click="closeMenu(()=>nameField?.select())">{{menuText.rename}}</button>

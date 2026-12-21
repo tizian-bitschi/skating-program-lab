@@ -13,7 +13,10 @@ A change to the open program does not change a saved version.
 4. Open **Program menu** again.
 5. Select **Save version**.
 
+To see the [menu label](images/menu-label.png), move the pointer over the three dots or use Tab.
 You can also enter the name directly above the list.
+If the program has a saved version, press Enter to change only the name.
+The number of versions stays the same, even if you changed the entries.
 To keep a separate copy in **Library**, select **Make a copy** in **Program menu**.
 To start another program, select **New program** in the same menu.
 
@@ -22,7 +25,7 @@ An unchanged program does not need another version.
 The active row shows the current category, name and entries. It can differ from the last saved version.
 If the browser cannot save the workspace, this row still shows the draft and its assessment.
 To save a version, first [restore workspace storage](program.md#save-and-recover-a-workspace).
-Use **Save version** to keep changes to the name. The draft can show **Changed since the last version** after a successful local save.
+For a new draft, use **Save version** to keep the name. The draft can show **Changed since the last version** after a successful local save.
 
 ## Compare programs in Library
 

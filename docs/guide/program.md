@@ -103,7 +103,7 @@ Select the arrow beside a row number. The controls for the previous row close.
 To see the action, position and code, move the pointer over an arrow or the trash can.
 You can also use Tab.
 Select the same arrow again to close the controls.
-The [program list](images/phone-plan.png) includes **Which elements stay?**.
+Select **Which elements stay?** below the [program list](images/phone-plan.png) for help.
 Check the required entries below the list.
 
 | Control | Effect |
@@ -323,7 +323,8 @@ Use the same browser profile and site to open the draft again.
 
 **No version yet** identifies a draft without a saved version.
 **Changed since the last version** means that the open program differs from its latest version.
-If you enter a name, select **Save version** to keep the name after a reload.
+For a new draft, select **Save version** to keep the name after a reload.
+For a saved program, press Enter in **Program name** to [change only the name](program-library.md#keep-a-version).
 For named versions, use the [local library](program-library.md). A different browser profile, host or port uses separate storage.
 
 | After reload | What to expect |

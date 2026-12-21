@@ -145,11 +145,9 @@ button:has(>.copy-source)>svg{flex:none}
 .app-toast{color:#145c4b;background:#e4f6ed;padding:10px 14px}
 .storage-saved{margin:-12px 0 14px}
 [data-panel=program] main:has([data-testid=adoption-feedback] small)>.storage-saved{display:none}
-#area-program:not(:has([data-testid=edit-program][aria-expanded=true])) .program-help{display:none}
 .program-check{margin:6px 0 12px}
 #area-program .program-list{border-bottom:1px solid var(--line);margin-bottom:14px}
 [data-testid=kept-summary]{font-size:.875rem;color:var(--muted);overflow-wrap:anywhere}
-#area-program:has([data-testid=edit-program][aria-expanded=true]) [data-testid=kept-summary]{display:none}
 .ability-settings>summary{color:var(--accent)}
 .ability-settings>summary span{display:block;margin-left:1rem;font-size:.875rem}
 @media(max-width:1099px){
@@ -478,3 +476,10 @@ button:active{background:#c9e8e2}
 .program-menu button{min-height:44px;justify-content:flex-start;overflow-wrap:anywhere}
 [data-testid=program-menu]{width:44px;padding:4px}
 .empty-program{padding:18px 0;border-block:1px solid var(--line);color:var(--muted)}
+
+.menu-trigger{position:relative}
+.menu-trigger [role=tooltip]{display:none;position:absolute;right:0;top:100%;width:max-content;padding:4px 8px;background:var(--ink);color:white;pointer-events:none;z-index:2}
+.menu-trigger button:is(:hover,:focus-visible)+[role=tooltip]{display:block}
+@media(max-width:480px){
+ .menu-trigger [role=tooltip]{left:100%;right:auto;top:50%;transform:translateY(-50%)}
+}
