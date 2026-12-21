@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bronze comparison · throwaway prototype #242</title>
+<style>
+body{max-width:54rem;margin:2rem auto;padding:0 1rem;font:16px/1.5 system-ui;color:#162739}
+h1,h2,h3{margin:.8rem 0 .4rem}h2{font-size:1.15rem}
+article,button{padding:.5rem .75rem;border:1px solid #bacccc;border-radius:.4rem;background:white}
+button{color:#065f59;cursor:pointer;margin:.2rem;font:inherit}
+button[aria-pressed=true],button:hover:enabled{color:white;background:#065f59}
+button:disabled{opacity:.55;cursor:default}
+strong{color:#065f59}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1rem}
+ol{padding-left:1.7rem}
+</style>
+<main>
+<strong>Throwaway prototype · #242</strong>
+<h1>Compare Bronze programs</h1>
+<p>Can one list of whole elements per program show each difference once in both views, even when a jump occurs twice? Match the first solo Flip with the first solo Flip. A Flip in a combination stays in that combination.</p>
+<section aria-live="polite">
+<p id="status"></p>
+<div id="cards"></div>
+</section>
+<h2>Try any change</h2>
+<div id="actions"></div>
+<h2>Walk through a comparison</h2>
+<nav id="tabs"></nav>
+<p id="hint"></p>
+<div id="steps"></div>
+</main>
+<script>
+const values = {'1F':50,'1Lo':50,'1F+1Lo':100,'1Lo+1Lo':100,'1S':40,'1T':40,CCSp1:240,CLSp1:240,ChSq1:350};
+const programs = [
+  ['1F','1F+1Lo','1Lo','1S'],
+  ['1F','1F+1Lo','1Lo','1T'],
+  ['1F','1F','1Lo+1Lo','1S']
+].map(jumps => [...jumps,'CCSp1','CLSp1','ChSq1'].map(code => ({code,bv:values[code]})));
+
+function initial() {
+  return {second:1, open:[false,false], changed:false};
+}
+function act(state, action) {
+  switch(action) {
+    case 'reset': return initial();
+    case 'left': case 'right':
+      return {...state,open:state.open.map((open,i) => i === (action==='left'?0:1) ? !open : open)};
+    case 'repeat': return {...state,second:2,changed:false};
+    case 'toe': return {...state,second:1,changed:false};
+    case 'credit': return {...state,changed:!state.changed};
+  }
+}
+function compare(state) {
+  const b = programs[state.second].map((row,i) => state.changed && i===0 ? {...row,bv:0} : row);
+  const pair = [programs[0], b];
+  return pair.map((rows,i) => rows.map((row,index) => {
+    const same = entry => entry.code===row.code;
+    const occurrence = rows.slice(0,index).filter(same).length;
+    const match = pair[1-i].filter(same)[occurrence];
+    const label = !match ? 'Difference' : row.bv!==match.bv ? 'Different credit' : '';
+    return {...row,label};
+  }));
+}
+</script>
+<script>
+const labels = {
+  left:'Expand or close A', right:'Expand or close B', repeat:'Use two solo Flips in B',
+  toe:'Use the toe loop program in B', credit:'Toggle zero credit for the first Flip in B', reset:'Reset'
+};
+const tours = [
+  ['Two jumps','Look for one Salchow in A and one toe loop in B. Open both lists and close A again.', ['left','right','left']],
+  ['Repeated Flip','Open B. Only the second solo Flip has the Difference label. Close B to see that Flip once.', ['repeat','right','right']],
+  ['Different credit','Use an example with zero credit. Check that the first Flip stays common and the second stays different.', ['repeat','credit','right','left','credit']],
+  ['Same selection','Select the same program twice. A second selection must not add another copy of its elements.', ['repeat','repeat','right']]
+];
+let state = initial(), tour=0, step=0;
+const byId = id => document.getElementById(id);
+function button(parent,text,click) {
+  const b=document.createElement('button');
+  b.textContent=text;
+  b.onclick=click;
+  byId(parent).append(b);
+  return b;
+}
+function render() {
+  const pair=compare(state);
+  const common=pair[0].filter(row=>row.label!=='Difference');
+  byId('status').textContent='Common elements · '+common.length+' — '+common.map(row=>row.code).join(', ')
+    +' | B uses '+(state.second===1?'the toe loop':'two solo Flips')+(state.changed?' with zero credit for the first Flip (example).':'.');
+  byId('cards').innerHTML=pair.map((rows,i)=>{
+    const shown=rows.filter(row=>state.open[i] || row.label);
+    return '<article><h3>Program '+(i?'B':'A')+' · '+(state.open[i]?'All elements':'Differences')+'</h3><ol>'
+      +shown.map(row=>'<li>'+row.code+' · '+(row.bv/100).toFixed(2)+' BV <strong>'+row.label+'</strong></li>').join('')
+      +'</ol></article>';
+  }).join('');
+  byId('hint').textContent=tours[tour][1];
+  [...byId('tabs').children].forEach((tab,i)=>tab.setAttribute('aria-pressed',i===tour));
+  byId('steps').replaceChildren();
+  tours[tour][2].forEach((key,i)=>{
+    button('steps',(i+1)+'. '+labels[key],()=>{state=act(state,key);step++;render()}).disabled=i!==step;
+  });
+  if(step===tours[tour][2].length) byId('steps').append(' Done. Select a walk-through to start again.');
+  if(step<0) byId('steps').append(' Select a walk-through to restart.');
+}
+Object.entries(labels).forEach(([key,label])=>button('actions',label,()=>{
+  state=act(state,key);step=key==='reset'?0:-1;render();
+}));
+tours.forEach(([title],i)=>button('tabs',title,()=>{tour=i;step=0;state=initial();render()}));
+render();
+</script>
+</html>
