@@ -30,7 +30,7 @@ On a computer, select **Start page**. The focus returns to the tool that you sel
 
 In **Program planner**, open **My program** with an empty plan. The second card shows the category for both tasks.
 For example, a new workspace shows **Suggestions for Adult Bronze**.
-Select **Change category** to move to the category list.
+Select the category name in the header to [read the rules or change the category](categories.md#read-the-rules-for-a-different-category).
 
 - To enter a plan in skating order, select **Add an element**.
 - To prepare a search for the highest credited base value, select **Adjust ability**.

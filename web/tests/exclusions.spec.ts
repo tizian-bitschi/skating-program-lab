@@ -1,10 +1,11 @@
+import {selectCategory} from './category';
 import {openPlanner} from './picker';
 import {navigate} from './picker';
 import {editProgram} from './picker';
 import {openPicker,setEnabled} from './picker';
 import {test,expect} from '@playwright/test';
 test('exact exclusion preserves pair components and longer wholes, survives reload and unavailable limits',async({page})=>{
- await openPlanner(page);await page.getByLabel('Language').selectOption('en');await page.getByLabel('Category').selectOption({label:'Adult Gold'});
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');await selectCategory(page,'Adult Gold');
  await navigate(page,'exclusions');const exclusions=page.getByTestId('connection-exclusions');await expect(exclusions.locator('.connection-builder')).toHaveJSProperty('open',true);
  await exclusions.getByRole('button',{name:'Next part: 1Lz',exact:true}).click();await exclusions.getByRole('button',{name:'Next part: 1Lo',exact:true}).click();
  await exclusions.getByRole('button',{name:'Exclude connection 1Lz+1Lo',exact:true}).focus();await page.keyboard.press('Enter');
@@ -12,7 +13,7 @@ test('exact exclusion preserves pair components and longer wholes, survives relo
  await expect(exclusions.locator('[data-prefix]')).toHaveCount(0);
  await exclusions.getByRole('searchbox').fill('1Lz+1Lo+1Lo');await expect(exclusions.getByRole('button',{name:'Exclude connection 1Lz+1Lo+1Lo',exact:true})).toBeVisible();
  await openPicker(page);await page.getByTestId('element-query').fill('1Lz');await expect(page.getByTestId('add-1Lz')).toBeVisible();await openPicker(page);await page.getByTestId('element-query').fill('1Lo');await expect(page.getByTestId('add-1Lo')).toBeVisible();await page.getByTestId('close-element-picker').click();
- await setEnabled(page,'Lo',false);await page.getByLabel('Category').selectOption({label:'Adult Bronze'});await page.reload();await expect(exclusions.locator('[data-restore]')).toHaveCount(1);
+ await setEnabled(page,'Lo',false);await selectCategory(page,'Adult Bronze');await page.reload();await expect(exclusions.locator('[data-restore]')).toHaveCount(1);
  await navigate(page,'exclusions');await exclusions.locator('[data-restore]').focus();await page.keyboard.press('Enter');await expect(exclusions.locator('[data-restore]')).toHaveCount(0);await expect(exclusions.locator('.connection-builder>summary')).toBeFocused();
  await page.reload();await expect(exclusions.locator('[data-restore]')).toHaveCount(0);
 });
@@ -33,10 +34,10 @@ test('excluding retained connections removes occurrences and restoration permits
 });
 
 test('sequence keys, change-from-position controls and translated touch-sized restore survive categories',async({page})=>{
- await openPlanner(page);await page.getByLabel('Language').selectOption('en');await page.getByLabel('Category').selectOption({label:'Adult Gold'});await navigate(page,'exclusions');const exclusions=page.getByTestId('connection-exclusions');await expect(exclusions.locator('.connection-builder')).toHaveJSProperty('open',true);await exclusions.getByRole('button',{name:'Next part: 1Lz',exact:true}).click();await exclusions.getByRole('button',{name:'Next part: 1A',exact:true}).click();await exclusions.getByRole('button',{name:'Exclude connection 1Lz+1A+SEQ',exact:true}).click();
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');await selectCategory(page,'Adult Gold');await navigate(page,'exclusions');const exclusions=page.getByTestId('connection-exclusions');await expect(exclusions.locator('.connection-builder')).toHaveJSProperty('open',true);await exclusions.getByRole('button',{name:'Next part: 1Lz',exact:true}).click();await exclusions.getByRole('button',{name:'Next part: 1A',exact:true}).click();await exclusions.getByRole('button',{name:'Exclude connection 1Lz+1A+SEQ',exact:true}).click();
  const keys=await page.evaluate(()=>JSON.parse(localStorage.getItem('skating-c2-workspace')!).excludedConnections);expect(keys).toHaveLength(1);expect(keys[0]).toMatch(/:1Lz\+1A\+SEQ:true$/);
  await exclusions.getByRole('button',{name:'Next part: 1Lz',exact:true}).click();await expect(exclusions.getByRole('button',{name:'Next part: 1Lo',exact:true})).toBeVisible();await exclusions.getByRole('button',{name:'Next part: 1Lo',exact:true}).click();await exclusions.getByRole('button',{name:'Exclude connection 1Lz+1Lo',exact:true}).click();await expect(exclusions.locator('[data-restore]')).toHaveCount(2);
- await page.getByLabel('Category').selectOption({label:'Adult Silver'});await exclusions.getByRole('button',{name:'Restore connection 1Lz+1Lo',exact:true}).last().click();await expect(exclusions.locator('[data-restore]')).toHaveCount(1);
+ await selectCategory(page,'Adult Silver');await exclusions.getByRole('button',{name:'Restore connection 1Lz+1Lo',exact:true}).last().click();await expect(exclusions.locator('[data-restore]')).toHaveCount(1);
  for(const locale of ['de','ru','en']){await page.getByLabel('Language').selectOption(locale);for(const width of [1280,390,320]){await page.setViewportSize({width,height:900});await navigate(page,'exclusions');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);const box=await exclusions.locator('[data-restore]').boundingBox();expect(box!.height).toBeGreaterThanOrEqual(44);}}
  await page.reload();await navigate(page,'exclusions');await expect(exclusions.locator('[data-restore]')).toContainText('1Lz+1A+SEQ');await navigate(page,'exclusions');await exclusions.locator('[data-restore]').click();await expect(exclusions.locator('[data-restore]')).toHaveCount(0);
 });

@@ -1,3 +1,4 @@
+import {selectCategory} from './category';
 import type {Page} from '@playwright/test';
 import {expect} from '@playwright/test';
 export async function openPlanner(page:Page,url='/'){
@@ -39,7 +40,7 @@ export async function setMaximum(page:Page,id:string,maximum:number){
  await expect(slider).toHaveAttribute('aria-valuetext',wanted);
 }
 export async function configureSilver(page:Page){
- await page.getByLabel('Category').selectOption({label:'Adult Silver'});
+ await selectCategory(page,'Adult Silver');
  for(const kind of ['T','S','Lo','F','Lz','A'])await setMaximum(page,kind,1);
  for(const form of ['USp','SSp','CSp','LSp','CoSp','CUSp','CSSp','CCSp','CLSp','CCoSp','FUSp','FSSp','FCSp','FLSp','FCoSp','FCUSp','FCSSp','FCCSp','FCLSp','FCCoSp']){
   if(['USp','SSp','CSp','CCoSp'].includes(form))await setMaximum(page,form,['SSp','CCoSp'].includes(form)?1:0);

@@ -1,3 +1,4 @@
+import {selectCategory} from './category';
 import {openPlanner} from './picker';
 import {navigate} from './picker';
 import {editProgram} from './picker';
@@ -6,7 +7,7 @@ import {test,expect,type Page} from '@playwright/test';
 import {openPicker,setEnabled,setMaximum} from './picker';
 
 const workspace=(page:Page)=>page.evaluate(()=>JSON.parse(localStorage.getItem('skating-c2-workspace')!));
-async function start(page:Page){await openPlanner(page);await openAbility(page);await page.getByLabel('Language').selectOption('en');await page.getByLabel('Category').selectOption({label:'Adult Silver'});}
+async function start(page:Page){await openPlanner(page);await openAbility(page);await page.getByLabel('Language').selectOption('en');await selectCategory(page,'Adult Silver');}
 async function add(page:Page,code:string){await openPicker(page);await page.getByTestId('element-query').fill(code);await page.getByTestId(`add-${code}`).click();}
 async function pair(page:Page,first='1Lz',second='1Lo'){
  await openPicker(page);const builder=page.getByTestId('program-connection-builder');
@@ -69,7 +70,7 @@ test('Basic keeps the Bronze SSp1 credit and flags only the personal conflict',a
 });
 
 test('lowering jump and spin ceilings marks only the unavailable occurrences',async({page})=>{
- await start(page);await page.getByLabel('Category').selectOption({label:'Adult Masters'});
+ await start(page);await selectCategory(page,'Adult Masters');
  await setMaximum(page,'T',2);await setMaximum(page,'FSSp',2);
  await add(page,'2T');await pair(page,'2T','1Lo');await add(page,'1T');await add(page,'FSSp2');await add(page,'FSSpB');
  const before=await workspace(page);
@@ -114,7 +115,7 @@ test('rapid changes keep all occurrences and undo only the latest limit',async({
 });
 
 test('step and choreography changes keep whole entries',async({page})=>{
- await start(page);await page.getByLabel('Category').selectOption({label:'Adult Masters'});await setMaximum(page,'StSq',2);
+ await start(page);await selectCategory(page,'Adult Masters');await setMaximum(page,'StSq',2);
  await add(page,'StSq2');await add(page,'ChSp1');await add(page,'1T');const before=await workspace(page);
  await openAbility(page,'StSq');await page.getByTestId('fader-StSq').press('ArrowLeft');await expect(conflicts(page)).toHaveText(['StSq2']);
  await page.getByTestId('undo-ability').click();

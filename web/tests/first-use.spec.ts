@@ -1,3 +1,4 @@
+import {selectCategory} from './category';
 import {openPlanner} from './picker';
 import {test, expect} from './search-fixture';
 import {navigate, openPicker} from './picker';
@@ -25,7 +26,7 @@ test('the picker preserves list position and distinguishes spin levels in all la
 test('connection type and selected program survive language changes',async({page})=>{
  await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
- await page.getByLabel('Category').selectOption({label:'Adult Gold'});
+ await selectCategory(page,'Adult Gold');
  for(const [code,de,en,ru] of [
   ['1Lz+1Lo','Sprungkombination','Jump combination','Каскад прыжков'],
   ['1Lz+1A+SEQ','Sprungsequenz','Jump sequence','Комбинация прыжков']
@@ -60,7 +61,7 @@ test('a coach can keep two named drafts and see the current category before savi
  await page.locator('.toolbar input').fill('Second program');
  await page.getByTestId('library-new').click();
  await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
- await page.getByLabel('Category').selectOption({label:'Adult Silver'});
+ await selectCategory(page,'Adult Silver');
  await page.locator('.work-title input').fill('Lea');
  await openPicker(page);
  await page.getByTestId('add-1A').click();

@@ -24,7 +24,7 @@ A reload keeps the page and saved inputs. It ends access to the live search.
 Use an empty workspace with the default limits for this example.
 To keep an existing plan, [save a version and start a new program](program-library.md).
 
-1. Under **Category**, select **Adult Bronze**.
+1. Open the [category list](categories.md#read-the-rules-for-a-different-category) in the header. Select **Adult Bronze**.
 2. Select **My program**.
 3. Select **Add an element**.
 4. Enter `Lutz` in **Find an element by name or code**.
@@ -210,7 +210,7 @@ Try this example with an empty plan and the default settings.
 2. Under **Suggestions for Adult Silver**, select **Adjust ability**.
 3. Set **Axel** to **Off**.
 4. Return to **My program**. The summary shows **My limits: 1**.
-5. Select **Change category**.
+5. Select **Change category**. Open the list with the button in the header.
 6. Select **Adult Bronze**. The summary shows **All permitted elements** because Bronze excludes the Axel.
 7. Select **Adult Silver** again. The Axel stays off after a reload.
 

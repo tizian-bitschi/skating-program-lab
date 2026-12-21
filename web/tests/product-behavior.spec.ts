@@ -1,3 +1,4 @@
+import {selectCategory} from './category';
 import {openPlanner} from './picker';
 import {readFile} from 'node:fs/promises';
 import {navigate} from './picker';
@@ -22,7 +23,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('Senior credit follows the second solo 4T after a move', async ({ page }) => {
-  await page.getByLabel('Category').selectOption({ label: 'Senior Women' });
+  await selectCategory(page,'Senior Women');
   await add(page, '4T');
   await add(page, '4T');
   const rows = page.getByTestId('program-entry');
@@ -43,7 +44,7 @@ test('Senior credit follows the second solo 4T after a move', async ({ page }) =
 });
 
 test('Bronze explains a duplicate spin and clears the finding after removal', async ({ page }) => {
-  await page.getByLabel('Category').selectOption({ label: 'Adult Bronze' });
+  await selectCategory(page,'Adult Bronze');
   for (const code of ['1Lz', 'SSpB', 'ChSq1']) await add(page, code);
   await expect(page.getByTestId('assessment')).toContainText('5.40');
   await editProgram(page);
@@ -101,7 +102,7 @@ test('Bronze explains a duplicate spin and clears the finding after removal', as
 
 test('Bronze mixed directions add two compositions at the same maximum', async ({ page }) => {
   test.setTimeout(90000);
-  await page.getByLabel('Category').selectOption({ label: 'Adult Bronze' });
+  await selectCategory(page,'Adult Bronze');
   for (const code of ['CCSp1', 'CLSp1', 'ChSq1']) await add(page, code);
   await page.locator('.work-title input').fill('Winter');
   await expect(page.getByTestId('assessment')).toContainText('Credited BV: 8.30');
@@ -148,7 +149,7 @@ test('Bronze mixed directions add two compositions at the same maximum', async (
 });
 
 test('a named spin search respects the level limit and preserves reduced values', async ({ page }) => {
-  await page.getByLabel('Category').selectOption({ label: 'Adult Gold' });
+  await selectCategory(page,'Adult Gold');
   await openAbility(page,'CCoSp');
   const limit = page.getByTestId('fader-CCoSp');
   await expect(limit).toHaveAttribute('aria-valuetext', 'Maximum: 3');
@@ -171,7 +172,7 @@ test('a named spin search respects the level limit and preserves reduced values'
 });
 
 test('Silver automatically reports a missing spin without losing credit', async ({ page }) => {
-  await page.getByLabel('Category').selectOption({ label: 'Adult Silver' });
+  await selectCategory(page,'Adult Silver');
   await add(page, '1Lz');
   const verdict = page.getByTestId('assessment');
   await expect(verdict).toContainText('Incomplete · Credited BV: 0.60');
@@ -186,7 +187,7 @@ test('Silver automatically reports a missing spin without losing credit', async 
 });
 
 test('reset a connection and save an Axel sequence as one required entry', async ({ page }) => {
-  await page.getByLabel('Category').selectOption({ label: 'Adult Gold' });
+  await selectCategory(page,'Adult Gold');
   await openPicker(page);
   const builder = page.getByTestId('program-connection-builder');
   await builder.locator('summary').click();
@@ -255,10 +256,10 @@ const examples = [
 
 for (const { category, codes, credit, total } of examples) {
   test(`${category} shows the guide example with the correct credit for each entry`, async ({ page }) => {
-    await page.getByLabel('Category').selectOption({ label: category });
+    await selectCategory(page,category);
     if(category.startsWith('Senior')){
       const id=category==='Senior Women'?'women':'men';
-      await expect(page.getByLabel('Category')).toHaveValue('isu-senior-2026-27-'+id+'-free');
+      await expect(page.getByTestId('category')).toHaveAttribute('value','isu-senior-2026-27-'+id+'-free');
     }
     for (const code of codes) await add(page, code);
     const verdict = page.getByTestId('assessment');
@@ -449,7 +450,7 @@ test.describe('phone checks',()=>{
 });
 test('Gold counts three jumps of one kind across rotation classes',async({page})=>{
   // Rule 612 p. 71 and SOV 2786 p. 2. Only the fourth toe loop loses credit.
-  await page.getByLabel('Category').selectOption({label:'Adult Gold'});
+  await selectCategory(page,'Adult Gold');
   for(const code of ['1T','1T','2T','2T'])await add(page,code);
   const rows=page.getByTestId('program-entry');
   await expect(rows.locator('strong')).toHaveText(['0.40','0.40','1.30','0.00']);
@@ -467,7 +468,7 @@ test('Gold counts three jumps of one kind across rotation classes',async({page})
 
 test('Senior marks the second execution of the third repeated triple',async({page})=>{
   // Sports Rules 2026 Rule 612 p. 71. A and T already use both repeats.
-  await page.getByLabel('Category').selectOption({label:'Senior Women'});
+  await selectCategory(page,'Senior Women');
   for(const code of ['3A','3A','3T','3T','3S','3S'])await add(page,code);
   const rows=page.getByTestId('program-entry');
   await expect(rows.locator('mark')).toHaveCount(1);
@@ -481,7 +482,7 @@ test('Senior marks the second execution of the third repeated triple',async({pag
 
 test('Senior keeps exact and same-kind repetitions on the same jump distinct',async({page})=>{
   // Rule 612, pp. 70–71. The third 3T and the fourth toe loop are both row 4.
-  await page.getByLabel('Category').selectOption({label:'Senior Women'});
+  await selectCategory(page,'Senior Women');
   const response=page.waitForResponse(r=>r.url().endsWith('program-assessments')&&r.request().postDataJSON().entries.length===4);
   for(const code of ['2T','3T','3T','3T'])await add(page,code);
   const assessment=await (await response).json();
@@ -532,7 +533,7 @@ test('replacing one affected connection keeps the other finding and all occurren
 // The second Senior Axel still satisfies the requirement after the first removal.
 for(const {category,codes,total} of examples){
   test(`${category} checks the jump limit and each missing role`,async({page})=>{
-    await page.getByLabel('Category').selectOption({label:category});
+    await selectCategory(page,category);
     for(const code of codes)await add(page,code);
     const verdict=page.getByTestId('assessment');
     const rows=page.getByTestId('program-entry');
@@ -570,7 +571,7 @@ for(const {category,codes,total} of examples){
 }
 for(const complete of [false,true]){
   test(`legacy complete=${complete} checks the draft and version without writing`,async({page})=>{
-    await page.getByLabel('Category').selectOption({label:'Adult Silver'});
+    await selectCategory(page,'Adult Silver');
     await add(page,'1Lz');
     await expect(page.getByTestId('assessment')).toContainText('0.60');
     await navigate(page,'library');

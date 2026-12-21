@@ -1,3 +1,4 @@
+import {selectCategory} from './category';
 import {openPlanner} from './picker';
 import {navigate} from './picker';
 import { editProgram,entryAction } from './picker';
@@ -97,7 +98,7 @@ for(const width of [1280,390,320])test(`readable complete cards, comparison and 
  await page.screenshot({path:test.info().outputPath(`exclusions-${width}.png`)});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  for(const locale of ['de','ru','en']){await page.getByLabel('Language').selectOption(locale);await expect(page.getByTestId('exclusion-feedback')).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
- await page.getByLabel('Category').selectOption({label:'Adult Bronze'});await expect(page.getByTestId('connection-exclusions').locator('[data-restore]')).toHaveCount(1);
+ await selectCategory(page,'Adult Bronze');await expect(page.getByTestId('connection-exclusions').locator('[data-restore]')).toHaveCount(1);
  await page.getByTestId('connection-exclusions').locator('[data-restore]').click();expect((await workspace(page)).excludedConnections).toHaveLength(0);
 });
 

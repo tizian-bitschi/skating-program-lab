@@ -1,3 +1,4 @@
+import {selectCategory} from './category';
 import {tapUncovered,useWideText} from './control-bounds';
 import {openPlanner} from './picker';
 import { openAbility, openPicker, navigate } from './picker';
@@ -14,21 +15,21 @@ test('entry shows the selected category and current repertoire without starting 
   const defaults = page.getByText('Alle erlaubten Elemente · Gleiche Drehrichtung', {exact:true}).filter({visible:true});
   await expect(defaults).toBeVisible();
   // The 2026/27 Adult jump table permits 1A in Silver but excludes it in Bronze.
-  const category = page.getByRole('combobox', {name:'Kategorie'});
+  const category = page.getByTestId('category');
   const change = page.getByRole('button', {name:'Kategorie ändern'});
   await change.press('Enter');
   await expect(category).toBeFocused();
-  await category.selectOption({label:'Adult Silber'});
+  await selectCategory(page,'Adult Silber');
   await page.getByRole('button', {name:'Können anpassen'}).press('Enter');
   await expect(page.getByTestId('fader-A')).toBeEnabled();
   await page.getByTestId('fader-A').press('Home');
   await navigate(page,'program');
   const restricted = page.getByText('Meine Grenzen: 1 · Gleiche Drehrichtung', {exact:true}).filter({visible:true});
   await expect(restricted).toBeVisible();
-  await category.selectOption({label:'Adult Bronze'});
+  await selectCategory(page,'Adult Bronze');
   await expect(page.getByTestId('fader-A')).toBeDisabled();
   await expect(defaults).toBeVisible();
-  await category.selectOption({label:'Adult Silber'});
+  await selectCategory(page,'Adult Silber');
   await expect(restricted).toBeVisible();
   await page.reload();
   await expect(page.getByRole('heading', {name:'Vorschläge für Adult Silber'})).toBeVisible();
@@ -77,7 +78,7 @@ test.describe('entry controls', () => {
           })).toBe(true);
         }
         await page.getByRole('button',{name:change}).tap();
-        await expect(page.getByRole('combobox').first()).toBeFocused();
+        await expect(page.getByTestId('category')).toBeFocused();
         await page.getByRole('button',{name:adjust}).tap();
         await expect(page.getByTestId('fader-T')).toBeVisible();
         await navigate(page,'program');
@@ -211,7 +212,7 @@ test('both planner actions stay above navigation with wide text at 320px',async(
  await page.setViewportSize({width:320,height:740});
  await openPlanner(page);
  await useWideText(page);
- await expect(page.getByRole('combobox').first()).toBeEnabled();
+ await expect(page.getByTestId('category')).toBeEnabled();
  for(const locale of ['de','ru','en']){
   await page.getByLabel('Language').selectOption(locale);
   const bottom=(await page.getByRole('navigation').boundingBox())!.y;

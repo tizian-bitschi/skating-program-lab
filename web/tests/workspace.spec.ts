@@ -1,3 +1,4 @@
+import {selectCategory} from './category';
 import {openPlanner} from './picker';
 import {editProgram,navigate} from './picker';
 import {openPicker,setMaximum,setEnabled} from './picker';
@@ -16,7 +17,7 @@ test('unsupported schema and missing context never fall back or overwrite',async
  await openPlanner(page);await page.getByLabel('Language').selectOption('en');await expect(page.getByTestId('workspace-storage')).toContainText('saved');
  const good=await page.evaluate(()=>localStorage.getItem('skating-c2-workspace')!);
  for(const invalid of [{...JSON.parse(good),version:999},{...JSON.parse(good),context:{profile:'missing',ruleEdition:'missing',scoringTable:'missing'}},{...JSON.parse(good),entries:[{id:'one',elementKey:'missing:key',code:'1Lz',retained:true}]}]){
- const raw=JSON.stringify(invalid);await page.evaluate(raw=>localStorage.setItem('skating-c2-workspace',raw),raw);await page.reload();await expect(page.getByTestId('workspace-storage')).toContainText(/unsupported|unavailable/);await expect(page.getByLabel('Category')).toHaveValue('');expect(await page.evaluate(()=>localStorage.getItem('skating-c2-workspace'))).toBe(raw);
+ const raw=JSON.stringify(invalid);await page.evaluate(raw=>localStorage.setItem('skating-c2-workspace',raw),raw);await page.reload();await expect(page.getByTestId('workspace-storage')).toContainText(/unsupported|unavailable/);await expect(page.getByTestId('category')).toHaveAttribute('value','');expect(await page.evaluate(()=>localStorage.getItem('skating-c2-workspace'))).toBe(raw);
  }
 });
 
@@ -54,7 +55,7 @@ test('exact connection exclusions and rotation preference survive category chang
  const profiles=await(await page.request.get('/api/v1/profiles')).json();const silver=profiles.find((p:{label:string})=>p.label==='silver');
  const response=await page.request.post('/api/v1/connections/options',{data:{requestId:'workspace-test',revision:0,context:silver.context,personalLimits:{jumps:{},spins:{},unlevelledElements:{}},prefix:['1Lz','1Lo']}});expect(response.ok()).toBe(true);const pair=(await response.json()).completions.find((e:{code:string})=>e.code==='1Lz+1Lo');expect(pair).toBeTruthy();
  snapshot.context=silver.context;snapshot.entries=[{id:'adopted-occurrence',elementKey:pair.key,code:pair.code,retained:true}];snapshot.excludedConnections=[pair.key];snapshot.allowMixedDirections=true;snapshot.complete=true;
- await page.evaluate(w=>localStorage.setItem('skating-c2-workspace',JSON.stringify(w)),snapshot);await page.reload();await expect(page.getByTestId('program-entry')).toHaveAttribute('data-entry-id','adopted-occurrence');await editProgram(page);await expect(page.getByTestId('program-entry').getByRole('checkbox')).toBeChecked();await page.getByLabel('Category').selectOption({label:'Adult Gold'});await page.reload();await expect(page.getByLabel('Category')).toHaveValue(profiles.find((p:{label:string})=>p.label==='gold').context.profile);
+ await page.evaluate(w=>localStorage.setItem('skating-c2-workspace',JSON.stringify(w)),snapshot);await page.reload();await expect(page.getByTestId('program-entry')).toHaveAttribute('data-entry-id','adopted-occurrence');await editProgram(page);await expect(page.getByTestId('program-entry').getByRole('checkbox')).toBeChecked();await selectCategory(page,'Adult Gold');await page.reload();await expect(page.getByTestId('category')).toHaveAttribute('value',profiles.find((p:{label:string})=>p.label==='gold').context.profile);
  const restored=await page.evaluate(()=>JSON.parse(localStorage.getItem('skating-c2-workspace')!));expect(restored.excludedConnections).toEqual([pair.key]);expect(restored.allowMixedDirections).toBe(true);expect(restored.entries).toEqual(snapshot.entries);await expect.poll(()=>latest.allowMixedDirections).toBe(true);expect(latest.excludedConnections).toEqual([pair.key]);
 });
 
