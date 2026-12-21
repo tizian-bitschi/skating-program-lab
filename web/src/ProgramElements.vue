@@ -38,6 +38,7 @@ function exclusion(entry:ResultEntry){
  }[props.locale];
 }
 const changes=computed(()=>[...(props.variable??[]),...(props.creditChanges??[])]);
+const differenceLabel=computed(()=>({en:'Difference',de:'Unterschied',ru:'Различие'}[props.locale]));
 const creditLabel=computed(()=>({en:'Different credit',de:'Abweichender Basiswert',ru:'Разная базовая стоимость'}[props.locale]));
 const name=(index:number)=>props.assessment.elements[index]?.parts.map(part=>partLabel(props.locale,part)).join(' + ');
 const counts=computed(()=>{
@@ -70,6 +71,7 @@ const counts=computed(()=>{
 <ol class="suggestion-elements">
  <li v-for="(_,index) in entries" :key="index" :class="{variable:variable?.includes(index)}">
   <div class="suggestion-element-heading"><span>{{name(index)}}</span><strong>{{number(assessment.elements[index]?.creditedHundredths)}}</strong></div>
+  <small v-if="changes.includes(index)" class="difference">{{creditChanges?.includes(index)?creditLabel:differenceLabel}}</small>
   <code>{{entries[index]!.code}}</code><small v-if="entries[index]!.requiredId || (!isCurrent && added)" class="provenance">{{entries[index]!.requiredId?retained:added}}</small>
   <template v-if="(assessment.elements[index]?.parts.length??0)>1">
    <small v-if="isJumpSequence(entries[index]!.elementKey)">{{labels.sequence}}</small>
@@ -97,6 +99,8 @@ details[open] summary:after{transform:rotate(-90deg)}
 .codes{grid-column:1/3;font:600 15px/1.5 Consolas,monospace;color:var(--ink);white-space:normal}
 .change{grid-column:1/3;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;color:var(--ink);font-size:15px}
 .change>span:first-child{min-width:0;flex:1}
+details[open] .change{display:none}
+.difference{grid-column:1/-1;color:var(--accent);font-weight:600}
 .change small{display:block}
 .change .codes{display:block;color:var(--muted);font-weight:400}
 .counts{display:none;grid-column:1/3}

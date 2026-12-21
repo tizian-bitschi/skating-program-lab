@@ -64,7 +64,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Search settings, results, Back and Forward, suggestion numbers and the eight Bronze compositions | [Start a calculation](suggestions.md#start-a-calculation) | [Proof and collection](suggestion-tests.md#proof-and-collection) |
 | Maximum proof, alternatives, pause, continue, cancel, retry and session loss | [Calculation](suggestions.md) | [Proof and collection](suggestion-tests.md#proof-and-collection) |
 | Compare one or more suggestions with your current program | [Select your program](suggestions.md#compare-the-alternatives) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
-| Names, codes and credit for differences, including repeated elements | [Eight Bronze programs](suggestions.md#example-with-eight-bronze-programs) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
+| Short and full lists with each difference once, including repeated elements and changes in credit | [Eight Bronze programs](suggestions.md#example-with-eight-bronze-programs) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
 | All codes in each summary, selection across pages and filters, removal of hidden selections and keyboard focus | [Comparison](suggestions.md#compare-the-alternatives) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
 | Exclusion from results, outdated values and recalculation | [Calculate suggestions](suggestions.md#exclude-a-connection-and-calculate-again) | [Exclusion and recalculation](suggestion-tests.md#exclusion-and-recalculation) |
 | Adoption from the list or comparison, required occurrences, undo and redo in the program history | [Adoption](suggestions.md#use-a-program-and-undo-the-change) | [Adoption and undo](suggestion-tests.md#adoption-and-undo) |
@@ -187,6 +187,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Comparison](images/compare.png) | Compare the Flip and the Loop at 0.50 BV each. |
 | [Current program](images/current-comparison.png) | Check the change of +7.20 BV and the common `ChSq1`. |
 | [Bronze comparison](images/bronze-comparison.png) | Check the six common elements and the two jumps at 0.40 BV each. |
+| [Full Bronze lists](images/bronze-full.png) | Find the **Difference** label on the Salchow and the toe loop. |
 | [Phone comparison](images/phone-compare.png) | Read the differences. Select the back arrow to return to the suggestions. |
 | [Long sequence](images/phone-sequence.png) | Check the complete code and credited BV on a narrow screen. |
 | [Full program](images/detail.png) | The first match for 1F+1Lo shows element names, values and the exact combination to exclude. |

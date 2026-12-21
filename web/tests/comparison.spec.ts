@@ -380,3 +380,106 @@ test('one Bronze suggestion compares with the selected current program',async({p
  await expect(choice).toBeChecked();
  await expect(page.getByRole('checkbox',{name:'Compare my program'})).toBeChecked();
 });
+
+for(const [width,height] of [[390,844],[320,568],[844,390],[1280,900]] as const){
+ test(`Bronze comparison shows each difference once at ${width}px`,async({page},info)=>{
+  await page.setViewportSize({width,height});
+  await openPlanner(page);
+  const language=page.getByLabel('Language');
+  await language.selectOption('en');
+  await setEnabled(page,'Lz',false);
+  await navigate(page,'suggestions');
+  await page.getByTestId('calculate').click();
+  await page.getByTestId('result-filter').fill('1F+1Lo');
+  const matches=page.locator('.planning-search>.result-browser').getByRole('checkbox');
+  await expect(matches).toHaveCount(2);
+  for(const match of await matches.all())await match.check();
+  const open=page.getByTestId('open-comparison');
+  await open.press('Enter');
+  const comparison=page.getByTestId('program-comparison');
+  const programs=comparison.getByTestId('result-details');
+  await expect(programs).toHaveCount(2);
+  for(const [locale,common,label,value] of [
+   ['en','Common elements','Difference','0.40'],
+   ['de','Gemeinsame Elemente','Unterschied','0,40'],
+   ['ru','Общие элементы','Различие','0,40']
+  ] as const){
+   await language.selectOption(locale);
+   await expect(comparison.getByTestId('comparison-shared').locator('summary')).toHaveText(common+' · 6');
+   const capture=async(state:string)=>{
+    // Keep the fixed navigation below the entire comparison in guide images.
+    if(width!==390||locale!=='en')return;
+    await page.setViewportSize({width,height:2200});
+    await comparison.screenshot({path:info.outputPath(`bronze-${state}.png`)});
+    await page.setViewportSize({width,height});
+   };
+   await capture('short');
+   for(const summary of await programs.locator('summary').all()){
+    await checkComparisonTarget(summary);
+    await summary.press('Enter');
+    await expect(summary).toBeFocused();
+    await expect(summary).toHaveCSS('outline-style','solid');
+   }
+   await capture('full');
+   for(const code of ['1S','1T']){
+    const program=programs.filter({has:page.getByText(code,{exact:true})});
+    const occurrence=program.getByText(code,{exact:true}).filter({visible:true});
+    await expect(occurrence).toHaveCount(1);
+    expect((await program.ariaSnapshot()).split(code)).toHaveLength(2);
+    await expect(program.getByRole('listitem')).toHaveCount(7);
+    const changed=program.getByRole('listitem').filter({hasText:label});
+    await expect(changed.locator('code')).toHaveText(code);
+    await expect(changed.locator('strong')).toHaveText(value);
+    await checkRows(program);
+    const summary=program.locator('summary');
+    await summary.tap();
+    await expect(occurrence).toHaveCount(1);
+    await expect(summary.locator('.codes')).toHaveText([code]);
+    await expect(summary).toContainText(value);
+    expect((await program.ariaSnapshot()).split(code)).toHaveLength(2);
+   }
+  }
+  await page.getByTestId('close-comparison').tap();
+  await expect(open).toBeFocused();
+ });
+}
+
+test('Bronze comparison marks only the extra solo Flip',async({page})=>{
+ await openPlanner(page);
+ await page.getByLabel('Language').selectOption('en');
+ await setEnabled(page,'Lz',false);
+ await navigate(page,'suggestions');
+ await page.getByTestId('calculate').click();
+ await page.getByTestId('result-filter').fill('1S');
+ const cards=page.locator('.planning-search>.result-browser [data-result-id]');
+ for(const pair of ['1Lo+1Lo','1F+1Lo'])await cards.filter({hasText:pair}).getByRole('checkbox').check();
+ await page.getByTestId('open-comparison').click();
+ const duplicate=page.getByTestId('program-comparison').getByTestId('result-details').filter({hasText:'1Lo+1Lo'});
+ const summary=duplicate.locator('summary');
+ await expect(summary.getByText('1F',{exact:true})).toHaveCount(1);
+ await summary.click();
+ const flips=duplicate.getByRole('listitem').filter({has:page.getByText('1F',{exact:true})});
+ await expect(flips.locator('strong')).toHaveText(['0.50','0.50']);
+ await expect(flips.first()).not.toContainText('Difference');
+ await expect(flips.last()).toContainText('Difference');
+});
+
+test('Winter joins a Bronze comparison only on request',async({page})=>{
+ await openPlanner(page);
+ await page.getByLabel('Language').selectOption('en');
+ for(const code of ['1Lz','SSp1','ChSq1'])await add(page,code);
+ await page.getByLabel('Program name',{exact:true}).filter({visible:true}).fill('Winter');
+ await navigate(page,'suggestions');
+ await page.getByTestId('calculate').click();
+ await page.locator('.planning-search>.result-browser').getByRole('checkbox').first().check();
+ const compare=page.getByTestId('open-comparison');
+ await expect(compare).toBeDisabled();
+ await page.getByRole('checkbox',{name:'Compare my program'}).check();
+ await expect(compare).toHaveText('Compare (2)');
+ await compare.click();
+ const current=page.getByTestId('comparison-reference');
+ await expect(current.locator('summary')).toContainText('Winter');
+ await expect(current.locator('summary')).toContainText('5.70');
+ await current.locator('summary').click();
+ await expect(current.getByRole('listitem').locator('code')).toHaveText(['1Lz','SSp1','ChSq1']);
+});

@@ -210,9 +210,11 @@ The calculation, proof and selection stay the same.
 5. Select **Compare** when the count is two or more.
 6. Read **Differences**. Each program shows the name, code and credited BV of each different element.
 7. Expand **Common elements** to see the codes that all selected programs have in common.
-8. Expand a program to see its [full contents](images/detail.png), order and origin of each element.
+8. Expand a program. The [full list](images/detail.png) replaces the short list for this program.
+   **Difference** identifies each different element. **Different credit** identifies a change in the credited BV.
    You can copy or adopt a suggestion.
-9. Select the back arrow (**Back to suggestions**). The app restores the page, the scroll position and keyboard focus on **Compare**.
+9. Select the program heading again to restore the short list.
+10. Select the back arrow (**Back to suggestions**). The app restores the page, the scroll position and keyboard focus on **Compare**.
 
 For example, keep only `ChSq1` in Adult Bronze. Set only **Lutz** to **Off**.
 Calculate the suggestions. Select one suggestion and **Compare my program**.
@@ -263,6 +265,11 @@ For repeated elements, compare the first occurrence in each program, then the se
 ![Bronze comparison with a Salchow or a toe loop](images/bronze-comparison.png)
 
 Six elements are common to both programs. The Salchow (`1S`) and toe loop (`1T`) each give 0.40 BV.
+Expand both suggestions. Each list shows seven elements.
+Only the Salchow or the toe loop has the **Difference** label.
+
+![Full lists with a label for each different jump](images/bronze-full.png)
+
 To use the program with the toe loop, select its numbered adoption button.
 To restore the empty program, select **Undo adoption**.
 
