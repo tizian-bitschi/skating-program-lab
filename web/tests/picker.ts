@@ -16,6 +16,12 @@ export async function openPicker(page:Page){
  await navigate(page,'program');
  if(!await page.locator('.element-picker').evaluate((dialog:HTMLDialogElement)=>dialog.open))await page.getByTestId('open-element-picker').click();
 }
+export async function add(page:Page,code:string){
+ await openPicker(page);
+ await page.getByTestId('element-query').fill(code);
+ await page.getByTestId('add-'+code).click();
+ await page.getByTestId('close-element-picker').click();
+}
 export async function editProgram(page:Page,index=0){
  await navigate(page,'program');
  const toggle=page.getByTestId('program-entry').nth(index).locator('.entry-line');

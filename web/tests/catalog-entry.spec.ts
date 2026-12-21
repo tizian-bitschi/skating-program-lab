@@ -110,3 +110,34 @@ test.describe('catalog layout',()=>{
   }
  });
 });
+
+test('connection search keeps continuations and finds individual elements for addition and replacement',async({page},info)=>{
+ await page.setViewportSize({width:390,height:844});
+ await openPlanner(page);
+ await page.getByTestId('open-element-picker').click();
+ const catalog=page.getByRole('dialog');
+ const query=catalog.getByRole('searchbox');
+ await catalog.getByText('Combinations & sequences').click();
+ await catalog.getByRole('button',{name:'Next part: 1Lz'}).click();
+ await query.fill('SSpB');
+ await expect(page.getByTestId('add-SSpB')).toBeVisible();
+ await query.fill('Loop');
+ await expect(page.getByTestId('add-1Lo')).toBeVisible();
+ await page.screenshot({path:info.outputPath('catalog-search.png')});
+ await catalog.getByRole('button',{name:'Next part: 1Lo'}).click();
+ await catalog.getByRole('button',{name:'Add connection 1Lz+1Lo'}).click();
+ await catalog.getByText('Combinations & sequences').click();
+ await query.fill('Sit spin');
+ await page.getByTestId('add-SSp1').click();
+ await expect(catalog.getByRole('button',{name:'Next part: 1Lz'})).toBeHidden();
+ await page.getByTestId('close-element-picker').click();
+ const rows=page.getByTestId('program-entry');
+ await expect(rows.locator('code')).toHaveText(['1Lz+1Lo','SSp1']);
+ await rows.first().locator('.entry-line').click();
+ await rows.first().getByRole('button',{name:/Replace/}).click();
+ await expect(catalog.getByRole('button',{name:'Next part: 1Lz'})).toBeVisible();
+ await query.fill('SSpB');
+ await catalog.getByRole('button',{name:'Replace SSpB',exact:true}).click();
+ await expect(catalog).toBeHidden();
+ await expect(rows.locator('code')).toHaveText(['SSpB','SSp1']);
+});

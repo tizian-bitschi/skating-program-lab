@@ -51,7 +51,9 @@ function resetFilter(){
   query.value='';
   builder.value?.closeBuilder();
 }
-function chooseGroup(group:string){
+type CatalogGroup='jump'|'spin'|'other';
+const firstGroups=['jump','spin'] as const;
+function chooseGroup(group:CatalogGroup){
   resetFilter();
   typeFilter.value=group;
   picker.value?.querySelector('.element-choices')?.scrollTo(0,0);
@@ -149,7 +151,7 @@ const tools = computed(() => ({
   de: {type:'Elementart', jumps:'Sprünge', spins:'Pirouetten', other:'Choreo & Schritte', empty:'Kein Treffer. Filter oder Suchbegriff prüfen.', edit:'Bearbeiten', undo:'Letztes zurücknehmen'},
   ru: {type:'Тип элемента', jumps:'Прыжки', spins:'Вращения', other:'Шаги и хореография', empty:'Нет совпадений. Проверьте фильтр или запрос.', edit:'Изменить', undo:'Отменить последнее добавление'}
 }[props.locale]));
-const typeFilter = ref('all');
+const typeFilter = ref<CatalogGroup|'all'>('all');
 const visitIds = ref<string[]>([]);
 const order = ref<HTMLElement>();
 const lastAddition = computed(()=>{
@@ -180,7 +182,7 @@ async function undoAddition(){
 }
 watch(connecting,open=>{if(!open && query.value.includes('+'))query.value='';});
 watch(()=>entries.value.length,count=>{if(!count){complete.value=false;selected.value='';}});
-function groupOf(e:Element){
+function groupOf(e:Element):CatalogGroup{
   if(e.form==='W' || e.family==='jump')return 'jump';
   return e.family==='spin' && e.form!=='ChSp'?'spin':'other';
 }
@@ -192,8 +194,10 @@ const matches = computed(() => {
       && `${e.code} ${formName(props.locale,e.form)}`.toLocaleLowerCase().includes(text);
   }) ?? [];
 });
+const showIndividualChoices=computed(()=>!connecting.value ||
+  (!!query.value.trim() && !query.value.includes('+') && matches.value.length>0));
 const sections=computed(()=>{
-  const byGroup=(group:string)=>matches.value.filter(e=>groupOf(e)===group);
+  const byGroup=(group:CatalogGroup)=>matches.value.filter(e=>groupOf(e)===group);
   const spins=byGroup('spin');
   return [
     {form:'',items:byGroup('jump')},
@@ -217,6 +221,7 @@ async function add(e:Pick<Element,'key'|'code'>) {
     }
     return;
   }
+  if(connecting.value)builder.value?.closeBuilder();
   const id=crypto.randomUUID();
   entries.value.push({id,elementKey:e.key,code:e.code,retained:true});
   const hadQuery=!!query.value||e.code.includes('+');
@@ -399,7 +404,7 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
  <button v-if="query || typeFilter!=='all'" class="result-icon" :aria-label="actions.reset" @click="resetFilter(); searchInput?.focus()"><ActionIcon name="resetFilters"/></button>
 </div>
 <div class="modes" role="group" :aria-label="tools.type">
- <button v-for="group in ['jump','spin']" :key="group" :data-testid="'catalog-'+group" :aria-pressed="!connecting && !query && typeFilter===group" @click="chooseGroup(group)">{{group==='jump'?tools.jumps:tools.spins}}</button>
+ <button v-for="group in firstGroups" :key="group" :data-testid="'catalog-'+group" :aria-pressed="!connecting && !query && typeFilter===group" @click="chooseGroup(group)">{{group==='jump'?tools.jumps:tools.spins}}</button>
  <ConnectionBuilder ref="builder" class="catalog-builder" v-model:query="query" :replacement-label="replacing ? actions.swap : undefined" @mode="connecting=$event" :context="context" :limits="limits" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @select="add" />
  <button :aria-pressed="!connecting && !query && typeFilter==='other'" @click="chooseGroup('other')">{{tools.other}}</button>
 </div>
@@ -407,7 +412,7 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
  <span v-if="query.trim() ? matches.some(e=>groupOf(e)==='spin') : typeFilter==='spin'">{{spinHelp}}</span>
 </div>
 <p role="status" v-if="!connecting && repertoire && !matches.length">{{tools.empty}}</p>
-<div v-show="!connecting" class="element-choices" data-testid="repertoire">
+<div v-show="showIndividualChoices" class="element-choices" data-testid="repertoire">
 <template v-for="section in sections" :key="section.form">
 <h3 v-if="section.form && section.form!=='other'">{{formName(locale,section.form)}}</h3>
 <ul><li v-for="e in section.items" :key="e.key"><code>{{e.code}}</code><span>{{formName(locale,e.form)}}<small v-if="e.level!=null && (e.family==='spin'||e.family==='step')">{{levelLabel(e.level)}}</small></span><span>{{number(e.baseHundredths)}}</span>

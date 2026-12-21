@@ -1,10 +1,10 @@
-import {openPlanner} from './picker';
+import {add,openPlanner} from './picker';
 import {checkSearchBounds} from './search-fixture';
 import {navigate} from './picker';
 import {editProgram} from './picker';
 import { entryAction } from './picker';
 import {test,expect,type Page} from '@playwright/test';
-import {openPicker,setEnabled,configureSilver} from './picker';
+import {setEnabled,configureSilver} from './picker';
 
 async function showResult(page:Page,index=0){
  const details=page.getByTestId('result-details').nth(index);
@@ -107,7 +107,6 @@ test.describe('localized phone touch and keyboard adoption',()=>{
   });
  }
 });
-async function add(page:Page,code:string){await openPicker(page);await page.getByTestId('element-query').fill(code);await page.getByTestId(`add-${code}`).click();await page.getByTestId('close-element-picker').click();}
 async function program(page:Page){
  return page.getByTestId('program-entry').evaluateAll(nodes=>nodes.map(node=>({id:node.getAttribute('data-entry-id'),code:node.querySelector('code')!.textContent,required:node.querySelector<HTMLInputElement>('input')!.checked})));
 }
