@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sit spin limits · Prototype #216</title>
+<style>
+ body{font:16px/1.5 "Segoe UI",sans-serif;color:#122c3e;max-width:760px;margin:2rem auto;padding:0 1rem}
+ h1,h2,p{margin:0 0 .6rem}h2{font-size:1.2rem;margin-top:1.3rem}
+ section{background:#e2f5ef;padding:1rem;border-radius:.5rem}section h2{margin-top:0}
+ table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:.35rem;border-bottom:1px solid #00695655}
+ button{background:white;border:1px solid #006956;color:#006956;font:inherit;border-radius:.35rem;min-height:44px;padding:.3rem .6rem;margin:.15rem}
+ button[aria-selected=true],button.current{background:#006956;color:white}
+ button:disabled{border-color:transparent;color:#475c65}button:enabled{cursor:pointer}
+ button:focus-visible{outline:3px solid #122c3e;outline-offset:2px}
+ output{display:block;margin-top:.6rem}small{color:#006956;font-weight:bold}
+ @media(max-width:480px){body{margin:1rem auto}section{padding:.5rem}td,th{padding:.2rem;font-size:.88rem}}
+</style>
+<small>Prototype #216 · Temporary example</small>
+<h1>Two sit spins, two limits</h1>
+<p>Each spin has its own switch and maximum. Can you keep CSSp off and keep SSp at level 2 when you change the category or use a group control?</p>
+<section aria-live="polite">
+ <h2 id="category"></h2>
+ <table><thead><tr><th>Spin</th><th>Switch</th><th>Saved limit</th><th>Available levels</th></tr></thead><tbody id="limits"></tbody></table>
+ <output id="rows"></output><output id="undo"></output><output id="notice"></output>
+</section>
+<h2>Try a change</h2>
+<div id="actions"></div>
+<h2>Follow an example</h2>
+<div id="tabs" role="tablist" aria-label="Examples"></div>
+<div role="tabpanel" id="example"><p id="description"></p><div id="steps"></div></div>
+<script>
+const spins=['SSp','CSSp'];
+const initial=()=>({category:'Silver',settings:{SSp:{on:true,max:2},CSSp:{on:true,max:1}},previous:null});
+const ceiling=s=>s.category==='Bronze'?1:2;
+function available(s,id){
+ const spin=s.settings[id];
+ return spin.on?Math.min(spin.max,ceiling(s)):-1;
+}
+function change(s,action){
+ if(action==='Reset')return initial();
+ if(['Bronze','Silver'].includes(action))return action===s.category?s:{...s,category:action,previous:null};
+ if(action==='Undo')return s.previous?{...s,settings:s.previous,previous:null}:s;
+ const [name,value]=action.split(' ');
+ const settings={...s.settings};
+ for(const id of spins){
+  const spin=s.settings[id];
+  if(value==='all')settings[id]={...spin,on:name==='Enable'};
+  else if(name===id){
+   if(value==='Off')settings[id]={...spin,on:false};
+   else if(+value<=ceiling(s))settings[id]={on:true,max:+value};
+  }
+ }
+ if(spins.every(id=>settings[id].on===s.settings[id].on&&settings[id].max===s.settings[id].max))return s;
+ return {...s,settings,previous:s.settings};
+}
+</script>
+<script>
+const byId=id=>document.getElementById(id);
+const level=n=>['Basic','1','2'][n];
+const examples=[
+ ['Category change','Bronze permits Basic and level 1. Return to Silver to see the saved SSp maximum. CSSp stays off.',['CSSp Off','Bronze','Silver']],
+ ['Group and undo','Disable both spins. Undo restores their different switches. Enable all switches both on with their own limits.',['CSSp Off','Disable all','Undo','Enable all','Undo']],
+ ['Above the limit','Set SSp to Basic. Try level 2 in Bronze. The category blocks the change. Check the saved value in Silver.',['SSp 0','Bronze','SSp 2','Silver']]
+];
+let state=initial(),step=0,selected=0;
+function render(message){
+ byId('category').textContent='Adult '+state.category+' · Maximum level '+ceiling(state);
+ byId('limits').innerHTML=spins.map(id=>{
+  const spin=state.settings[id],max=available(state,id);
+  const levels=max<0?'None':['Basic','1','2'].slice(0,max+1).join(', ');
+  return '<tr><th>'+id+'<br>'+(id==='SSp'?'Same foot':'Change of foot')+'</th><td>'+(spin.on?'On':'Off')+'</td><td>'+level(spin.max)+'</td><td>'+levels+'</td></tr>';
+ }).join('');
+ const rows=spins.map((id,i)=>(i+1)+'. '+id+'1'+(available(state,id)<1?' (personal conflict)':''));
+ byId('rows').textContent='Program · '+rows.join(' · ');
+ byId('undo').textContent=state.previous?'Undo restores '+spins.map(id=>id+' '+(state.previous[id].on?'on':'off')+', maximum '+level(state.previous[id].max)).join(' and ')+'.':'No change to undo.';
+ byId('notice').textContent=message;
+}
+function apply(action){
+ const next=change(state,action);
+ const blocked=action.endsWith(' 2')&&ceiling(state)<2;
+ renderAfter(next,blocked?'Bronze does not permit level 2.':state===next?'No change.':label(action)+' applied.');
+}
+function renderAfter(next,message){state=next;render(message)}
+const label=action=>action.replace(' 0',' Basic');
+function button(container,name,run){
+ const b=document.createElement('button');b.textContent=name;b.onclick=run;byId(container).append(b);return b;
+}
+function start(index){
+ selected=index;step=0;state=initial();
+ const [title,description,actions]=examples[index];
+ Array.from(byId('tabs').children).forEach((tab,i)=>tab.setAttribute('aria-selected',i===index));
+ byId('example').setAttribute('aria-label',title);
+ byId('description').textContent=description;
+ byId('steps').replaceChildren();
+ actions.forEach((action,i)=>button('steps',(i+1)+'. '+label(action),()=>{
+  apply(action);step++;highlight();(byId('steps').children[step]||byId('tabs').children[selected]).focus();
+ }));
+ highlight();render('Select the first step. Select the example again to restart.');
+}
+function highlight(){
+ Array.from(byId('steps').children).forEach((b,i)=>{b.disabled=i!==step;b.classList.toggle('current',i===step)});
+}
+for(const group of [['Bronze','Silver','Disable all','Enable all','Undo','Reset'],...spins.map(id=>['Off','0','1','2'].map(value=>id+' '+value))]){
+ for(const action of group)button('actions',label(action),()=>{
+  apply(action);step=-1;highlight();byId('description').textContent='Select an example to start again.';
+ });
+ byId('actions').append(document.createElement('br'));
+}
+examples.forEach(([title],i)=>button('tabs',title,()=>start(i)).setAttribute('role','tab'));
+start(0);
+</script>
+</html>
