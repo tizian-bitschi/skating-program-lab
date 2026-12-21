@@ -462,3 +462,24 @@ async fn waltz_and_axel_limits_control_silver_and_gold_parts() {
             .any(|part| part.ends_with('A') || part == "W")));
     }
 }
+#[tokio::test]
+async fn a_saved_exclusion_stays_valid_when_the_connection_is_no_longer_offered() {
+    let context = json!({"profile":"isu-adult-2026-27-silver","ruleEdition":"2026-07-16","scoringTable":"isu-2786-2026-06-02"});
+    let key = "isu-adult-2026-27-silver:2026-07-16:isu-2786-2026-06-02:1A+1A+W+SEQ:true";
+    let app = skating_planning_service::app();
+    let body = json!({"requestId":"saved","revision":1,"context":context,"prefix":[],"excludedConnections":[key]});
+    let (status, options) = post(app.clone(), "/api/v1/connections/options", body).await;
+    assert_eq!(status, StatusCode::OK, "{options}");
+    assert_eq!(options["excludedConnections"][0]["key"], key);
+    let body = json!({"requestId":"saved","revision":2,"context":context,"entries":[{"id":"saved","elementKey":key}],"excludedConnections":[key],"submission":"draft"});
+    let (status, assessed) = post(app, "/api/v1/program-assessments", body).await;
+    assert_eq!(status, StatusCode::OK, "{assessed}");
+    assert_eq!(
+        assessed["personalConflicts"][0]["translationKey"],
+        "excluded"
+    );
+    assert_eq!(
+        assessed["categoryFindings"][0]["translationKey"],
+        "jump_exact"
+    );
+}
