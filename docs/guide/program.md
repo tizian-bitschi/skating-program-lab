@@ -208,7 +208,7 @@ See the [ability controls](images/limits.png).
 
 In **Ability**, select a position on the scale or drag to the highest choice you want to permit.
 On jump scales, 1× means single and 2× means double. On spin and step scales, B means Basic.
-Select [**Solo jumps only**](suggestions.md#plan-with-solo-jumps) to avoid jump combinations and jump sequences.
+To hide combinations or sequences after calculation, use the [connection filters](suggestions.md#filter-by-connection-type).
 Lower eligible choices remain available. **Off** disables the form.
 **Unavailable** means that the category does not offer the form.
 The slider shows the highest permitted choice under both limits.

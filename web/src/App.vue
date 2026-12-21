@@ -120,9 +120,9 @@ const hasPlan=computed(()=>Boolean(entries.value.length || excludedConnections.v
  || Object.keys(limits.value.jumps).length || Object.keys(limits.value.spins).length || limits.value.steps
  || Object.keys(limits.value.unlevelledElements).length));
 const stageText=computed(()=>({
- de:{name:'Name der Kür',solo:'Nur Solosprünge',soloName:'Solosprünge',assistedSolo:'Kür mit Solosprüngen suchen'},
- en:{name:'Program name',solo:'Solo jumps only',soloName:'Solo jumps',assistedSolo:'Find a program with solo jumps'},
- ru:{name:'Название',solo:'Только отдельные прыжки',soloName:'Отдельные прыжки',assistedSolo:'Подобрать программу с отдельными прыжками'}
+ de:{name:'Name der Kür'},
+ en:{name:'Program name'},
+ ru:{name:'Название'}
 }[locale.value]));
 const draftName=ref('');
 const pathLabels=computed(()=>({
@@ -466,7 +466,7 @@ function saveVersion(){
 }
 function saveVariant(next:ProgramEntry[],position:number){
  const w=currentWorkspace.value;
- const label=position?ui.value.suggestion+' '+position:stageText.value.soloName;
+ const label=ui.value.suggestion+' '+position;
  const name=[draftName.value.trim()||library.value?.activeName,label].filter(Boolean).join(' · ');
  if(ready.value&&w&&library.value?.saveVariant({...w,entries:next,complete:true},name))notify(label+' · '+ui.value.variant);
  else void showPanel('library');
@@ -673,7 +673,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
   </details>
 
    <div class="ability-submit">
-    <label v-if="search" class="solo-opt"><input type="checkbox" data-testid="ability-solo" v-model="search.noConnections">{{stageText.solo}}</label><button class="main-action" data-testid="discover-programs" :disabled="loadingWorkspace||pending||!profile||search?.busy" @click="calculate">{{search?.noConnections?stageText.assistedSolo:panelLabels.calculate}}</button></div>
+    <button class="main-action" data-testid="discover-programs" :disabled="loadingWorkspace||pending||!profile||search?.busy" @click="calculate">{{panelLabels.calculate}}</button></div>
   </section>
   <section id="area-suggestions" class="planning-panel" tabindex="-1" v-show="activePanel==='suggestions'" :aria-label="panelLabels.suggestions">
    <div class="page-heading"><h1 id="suggestions" tabindex="-1">{{search?.comparisonOpen?ui.compare:panelLabels.suggestions}}</h1>

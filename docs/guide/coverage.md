@@ -71,7 +71,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Undo and redo, keyboard shortcuts, print view and text export | [Undo and training](program-library.md#undo-and-redo) | [Program library and history](program-tests.md#program-library-and-history) |
 | Catalog modes, pasted connections, row replacement, level and drag controls | [Edit a program](program.md#edit-the-plan) | [Program library and history](program-tests.md#program-library-and-history) |
 | Jump and spin filters, distance from the current plan, BV difference and saved proposals | [Compare programs](suggestions.md#compare-the-alternatives) | [Result controls](suggestion-tests.md#result-controls) |
-| Solo preference, checked alternatives and saved programs | [Solo jumps](suggestions.md#plan-with-solo-jumps) | [First use](program-tests.md#first-use) |
+| Independent combination and sequence filters, count and reset | [Connection filters](suggestions.md#filter-by-connection-type) | [Result controls](suggestion-tests.md#result-controls) |
 | Level names, catalog position, language changes, current library data and live checks on the training sheet | [Edit a program](program.md#edit-the-plan) and [Library](program-library.md) | [First use](program-tests.md#first-use) |
 
 ## Other interfaces
@@ -124,15 +124,13 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Search settings](images/restrictions.png) | Gold limits, an exclusion and a required connection. |
 | [Gold connection](images/connection.png) | Select **+** for the pair or select a third part. |
 | [Sequence exclusion](images/phone-exclusion.png) | Restore the sequence or undo the exclusion. |
-| [Solo settings](images/solo-config.png) | Allow only solo jumps in the results. |
-| [Checked alternative](images/solo.png) | The checked layout can have a lower BV. |
-| [Solo program](images/solo-used.png) | Check the Silver program after adoption. Each jump is a solo jump. |
 | [Repeated jump](images/search-conflict.png) | Three required toe loops in Adult Bronze. |
 | [Search diagnostics](images/search-diagnostics.png) | Rule IDs and positions for three required spins. |
 | [Required entries on a phone](images/requirements.png) | Only the first two toe loops are required. |
-| [Suggestions](images/results.png) | Three confirmed programs at 10.30 BV and the difference from Winter. |
+| [Suggestions](images/results.png) | Eight confirmed programs at 10.70 BV. |
 | [Code filter](images/overview.png) | Restrict the list to a connection. |
-| [More filters](images/filters.png) | Jump and spin restrictions and sorting by similarity. |
+| [More filters](images/filters.png) | Hide jump combinations in Silver. |
+| [Empty list](images/empty-filter.png) | No Bronze program at 10.70 BV passes the filter. |
 | [Phone selection](images/phone-results.png) | Select two programs or adopt one directly. |
 | [Comparison](images/compare.png) | Compare the Flip and the Loop at 0.50 BV each. |
 | [Bronze comparison](images/bronze-comparison.png) | Check the six common elements and the two jumps at 0.40 BV each. |

@@ -27,7 +27,7 @@ test('Bronze shortlist shows the different whole jumps before adoption',async({p
  await expect(cards).toHaveCount(0);
  await page.getByTestId('filter-spin').fill(' ccsp1 ');
  await expect(cards).toHaveCount(3);
- await page.getByTestId('filter-no-connections').check();
+ await page.getByLabel('No jump combinations').check();
  await expect(cards).toHaveCount(1);
  await expect(page.getByText('Matches among received programs: 1 / 3')).toBeVisible();
  await expect(rows).toContainText('Jumps: 4 · Connections: 0');
