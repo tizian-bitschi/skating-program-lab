@@ -53,9 +53,9 @@ Browser tests use the local service unless the row describes a simulated respons
 
 | Expected result | Test |
 | --- | --- |
-| Back opens the settings. Forward opens the results without a new calculation. | [Bronze filters](../../web/tests/connection-filters.spec.ts) |
-| With only Lutz disabled, check each of the [eight compositions](suggestions.md#example-with-eight-bronze-programs). Count each jump in the combination. Check 2.40 for jumps, 4.80 for spins and 3.50 for choreography. | [Bronze without Lutz](../../web/tests/comparison.spec.ts) |
-| Cancel before the service starts or during the maximum proof for Senior Men. No maximum appears. A late reply after a limit change cannot restore the old suggestions. | [Cancellation and late Silver updates](../../web/tests/search.spec.ts) |
+| Back opens the settings. Forward opens the results without a new calculation. | [`Bronze filters keep the eight confirmed suggestions at 10.70 without substitution`](../../web/tests/connection-filters.spec.ts) |
+| With only Lutz disabled, check each of the [eight compositions](suggestions.md#example-with-eight-bronze-programs). Count each jump in the combination. Check 2.40 for jumps, 4.80 for spins and 3.50 for choreography. | [`Bronze without Lutz compares eight layouts by name at ${width}px`](../../web/tests/comparison.spec.ts) |
+| Cancel before the service starts or during the maximum proof for Senior Men. No maximum appears. A late reply after a limit change cannot restore the old suggestions. | [`a late Silver collection update cannot restore obsolete suggestions`](../../web/tests/search.spec.ts), [`cancel before proof does not start collection or publish a maximum`](../../web/tests/search.spec.ts), [`cancel a running Senior proof through the service before any result`](../../web/tests/search.spec.ts) |
 | During proof, cancellation ends the calculation. The service rejects pause and continue. | [`collection_controls_reject_proof_and_wrong_receipt_action`](../../service/tests/search.rs) |
 | The confirmed count stops during a pause. It increases after continuation in the same session. | [`pause_continue_and_cancel_reach_the_same_collecting_owner`](../../service/tests/search.rs) |
 | Check the partial count and the pending pause. Compare, adopt and undo while paused. Retry interrupted controls. After cancellation, a confirmed program still passes assessment. | [`real collection pauses, continues, compares and adopts without losing focus`](../../web/tests/search.spec.ts) |
