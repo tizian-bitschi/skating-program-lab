@@ -155,8 +155,11 @@ async function toggleFavorite(program:SavedProgram,event:MouseEvent){
   button.scrollIntoView({block:'nearest'});
  }
 }
-function renameProgram(program:SavedProgram){
- if(change(program,item=>item.name=editName.value.trim()) && program.id===activeId.value)emit('name','');
+function renameProgram(program:SavedProgram,name=editName.value.trim()){
+ if(name && change(program,item=>item.name=name) && program.id===activeId.value)emit('name','');
+}
+function renameCurrent(){
+ if(current.value)renameProgram(current.value,props.draftName.trim());
 }
 function remove(program:SavedProgram){
  change(program,(p,next)=>{
@@ -178,7 +181,7 @@ function contextName(w:Workspace){
  return (profile?props.categoryLabel(profile):w.context.profile)+' · '+labels.value.mode;
 }
 function codes(w:Workspace){return w.entries.map(e=>e.code).join(' · ')||labels.value.blank;}
-defineExpose({activeId,activeName,isDirty,saveCurrent,newProgram,saveVariant,activate,error,problem});
+defineExpose({activeId,activeName,isDirty,saveCurrent,renameCurrent,newProgram,saveVariant,activate,error,problem});
 </script>
 
 <template>

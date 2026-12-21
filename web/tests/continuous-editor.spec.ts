@@ -91,3 +91,59 @@ test('program menu copies the draft and starts a new program without losing the 
  await expect(rows).toHaveCount(3);
  await expect(rows.filter({hasText:'Winter'}).filter({hasText:'1T'})).toHaveCount(2);
 });
+
+test('row help and required summary stay accessible together',async({page})=>{
+ await openPlanner(page);
+ await page.getByTestId('open-element-picker').click();
+ await page.getByTestId('add-1T').click();
+ await page.getByTestId('close-element-picker').click();
+ await page.locator('.entry-line').press('Enter');
+ const help=page.getByText('Which elements stay?',{exact:true});
+ await expect(help).toBeVisible();
+ await help.press('Enter');
+ await expect(page.getByText('Clear a mark',{exact:false})).toBeVisible();
+ await page.getByLabel('Keep for suggestions').uncheck();
+ await expect(page.getByTestId('kept-summary')).toHaveText('All entries can change');
+});
+
+test('program menu label is visible on hover and keyboard focus in all languages',async({page},info)=>{
+ await openPlanner(page);
+ for(const width of [320,390,568,1280]){
+  await page.setViewportSize({width,height:width===568?320:568});
+  for(const [locale,label] of [['de','Kürmenü'],['ru','Меню программы'],['en','Program menu']]){
+   await page.getByLabel('Language').selectOption(locale);
+   const button=page.getByRole('button',{name:label,exact:true});
+   const tip=page.getByRole('tooltip',{name:label,exact:true});
+   await button.hover();
+   await expect(tip).toBeInViewport({ratio:1});
+   if(width===390&&locale==='en')await page.screenshot({path:info.outputPath('menu-label.png')});
+   await page.mouse.move(0,0);
+   await page.getByTestId('open-element-picker').press('Shift+Tab');
+   await expect(button).toBeFocused();
+   await expect(tip).toBeInViewport({ratio:1});
+  }
+ }
+});
+
+test('Enter renames an active program without saving a changed draft as a version',async({page})=>{
+ await openPlanner(page);
+ const name=page.getByRole('textbox',{name:'Program name'});
+ await name.fill('Winter');
+ await page.getByTestId('open-element-picker').click();
+ await page.getByTestId('add-1T').click();
+ await page.getByTestId('close-element-picker').click();
+ await page.getByTestId('program-menu').click();
+ await page.getByTestId('save-version').click();
+ await expect(name).toHaveAttribute('placeholder','Winter');
+ await page.getByTestId('open-element-picker').click();
+ await page.getByTestId('add-1S').click();
+ await page.getByTestId('close-element-picker').click();
+ await name.fill('Summer');
+ await name.press('Enter');
+ await page.reload();
+ await page.getByTestId('panel-library').click();
+ const program=page.getByTestId('library-program');
+ await expect(program).toContainText('Summer');
+ await expect(program.getByTestId('library-version')).toHaveCount(1);
+ await expect(program).toContainText('1T · 1S');
+});
