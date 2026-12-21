@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype | Return from Exclusions</title>
+<style>
+body{max-width:45rem;margin:4vh auto;padding:1rem;font:17px/1.5 system-ui;color:#172734}
+small,dt{color:#14645c;font-weight:650}
+dl{background:#edf6f5;padding:1rem;display:grid;grid-template-columns:auto 1fr;gap:.45rem}
+dd{margin:0;overflow-wrap:anywhere}
+button{font:inherit;margin:.2rem;padding:.45rem .7rem;border:1px solid #14645c;background:white;color:#14645c;border-radius:.4rem}
+button[aria-pressed=true],button:enabled:hover{background:#14645c;color:white}
+button:disabled{opacity:.55}
+</style>
+<small>THROWAWAY PROTOTYPE</small>
+<h1>Return from Exclusions</h1>
+<p>Which Ability group stays selected and which button gets focus after Back and Forward? Try the four groups without changing your limits.</p>
+<dl aria-live="polite"></dl>
+<h2>Try any action</h2>
+<div id="free"></div>
+<h2>Guided examples</h2>
+<nav></nav>
+<p id="hint"></p>
+<div id="steps"></div>
+<script>
+const groups = ['Jumps','Spins','Steps & choreography','Exclusions']
+const initial = {visits:[0], at:0, focus:0}
+function change({visits,at,focus},a) {
+  const current = visits[at]
+  if (a>=4) {
+    const next = at + (a===4 ? -1 : 1)
+    if (visits[next]===undefined) return {visits,at,focus}
+    return {visits,at:next,focus:a===4 ? 3 : visits[next]}
+  }
+  if ((current===3)===(a===3)) {
+    return {visits:visits.map((v,i)=>i===at?a:v),at,focus:a}
+  }
+  return {visits:[...visits.slice(0,at+1),a],at:at+1,focus:a}
+}
+function fields(s) {
+  return {
+    'Selected group':groups[s.visits[s.at]],
+    'Button focus':groups[s.focus],
+    Visits:s.visits.map((v,i)=>i===s.at?'['+groups[v]+']':groups[v]).join(' → '),
+    'Lutz limit':'Off'
+  }
+}
+</script>
+<script>
+const actions = ["Jumps","Spins","Steps & choreography","Exclusions","Back","Forward"]
+const examples = [["Round trip","Compare the selected group with the focus after each move.",[3,1,4,4,5,5]],["Same panel","Changes between ordinary groups share one visit.",[1,2,3,4]],["New route","Try Forward after you replace the visit to Spins.",[3,1,4,2,5]]]
+const find = selector => document.querySelector(selector)
+function button(parent, text, click) {
+  const b = document.createElement('button')
+  b.textContent = text
+  b.onclick = click
+  find(parent).append(b)
+  return b
+}
+let state, step, selected
+function render() {
+  find('dl').innerHTML = Object.entries(fields(state))
+    .map(([label,value]) => '<dt>'+label+'</dt><dd>'+value+'</dd>').join('')
+  document.querySelectorAll('nav button').forEach((b,i) => b.setAttribute('aria-pressed',String(i===selected)))
+  document.querySelectorAll('#steps button').forEach((b,i) => b.disabled = i!==step)
+}
+function start(i) {
+  selected = i
+  state = initial
+  step = 0
+  const [,hint,order] = examples[i]
+  find('#hint').textContent = hint + ' Select the example again to restart.'
+  find('#steps').replaceChildren()
+  order.forEach((action,index) => button('#steps',(index+1)+'. '+actions[action],()=>{
+    state = change(state,action)
+    step++
+    render()
+  }))
+  render()
+}
+actions.forEach((name,i)=>button('#free',name,()=>{
+  state = change(state,i)
+  selected = -1
+  find('#steps').replaceChildren()
+  find('#hint').textContent = 'Select an example to start again.'
+  render()
+}))
+examples.forEach(([title],i)=>button('nav',title,()=>start(i)))
+start(0)
+</script>
+</html>
