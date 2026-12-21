@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Practice and the planner · Throwaway prototype #209</title>
+<style>
+body{max-width:860px;margin:auto;padding:20px;font:16px/1.45 "Segoe UI",sans-serif;color:#122c3e}
+h1,h2,p{margin:0 0 10px}h2{font-size:1.1rem;margin-top:20px}
+dl{display:grid;grid-template-columns:35% 1fr;padding:12px;background:#e2f5ef;border-radius:8px;margin:12px 0}
+dt,dd{margin:0;padding:4px}dt{font-weight:600}dd{overflow-wrap:anywhere}
+button{color:#006956;background:white;border:1px solid;padding:8px 12px;border-radius:6px;min-height:44px;font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #122c3e;outline-offset:2px}
+button:hover,button[aria-selected=true],#steps button:enabled{color:white;background:#006956}
+button:disabled{opacity:.55;cursor:default}nav,section{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+small{font-weight:600;color:#006956}output{display:block;font-weight:600;min-height:24px}
+</style>
+<small>THROWAWAY PROTOTYPE · #209</small>
+<h1>Practice and the planner</h1>
+<p>Does a trip to the step generator keep the draft, search and versions when you use Back? Can you practise without access to an old training note? This model uses sample data in memory.</p>
+<dl id="state"></dl>
+<output id="message" aria-live="polite"></output>
+<h2>Try any action</h2>
+<section id="free"></section>
+<h2>Follow an example</h2>
+<nav id="tabs" role="tablist" aria-label="Examples"></nav>
+<p id="guide"></p>
+<section id="steps"></section>
+<p>Select an example to start again. Back in the demo acts on the pages in the model. The real browser history stays unchanged.</p>
+
+<script>
+const actions=['Program planner','Step generator','Start page','Add 1Lo','Generate pattern','Help','Back','Save version'];
+function initial(saved){
+ return {pages:['Start page'],draft:saved?['1Lz','SSp1']:[],versions:saved?['1Lz']:[],
+  search:saved?'3 suggestions · 10.20 BV':'No search',pattern:'None',focus:'Language',last:'Choose a tool.'};
+}
+function transition(state,action){
+ const {pages,pattern,draft,versions}=state;
+ const current=pages.at(-1), planner=current==='Program planner', practice=current==='Step generator';
+ if(action==='Back'&&pages.length>1){
+  const destination=pages.at(-2);
+  return {...state,pages:pages.slice(0,-1),focus:current==='Help'?'Help':destination==='Start page'?current:'Start page',
+   pattern:practice?'None':pattern,last:'Returned to '+destination+'.'};
+ }
+ if((current==='Start page'&&['Program planner','Step generator'].includes(action))||
+    ((planner||practice)&&action==='Start page')||(practice&&action==='Help')){
+  return {...state,pages:[...pages,action],pattern:action==='Start page'?'None':pattern,
+   focus:action==='Help'?'Close':action==='Start page'?current:'Start page',last:'Opened '+action+'.'};
+ }
+ if(action==='Add 1Lo'&&planner)
+  return {...state,draft:[...draft,'1Lo'],search:'Inputs changed',last:'Added one Loop to the draft.',focus:'Add 1Lo'};
+ if(action==='Generate pattern'&&practice)
+  return {...state,pattern:'LFO → Mohawk → RBO · Repeat to LFO',last:'Generated a free pattern in memory.',focus:'Next pattern'};
+ if(action==='Save version'&&planner&&draft.length&&versions.at(-1)!==draft.join(' · '))
+  return {...state,versions:[...versions,draft.join(' · ')],last:'Saved the current draft.',focus:'Save version'};
+ return {...state,last:action+' is unavailable here. No change.'};
+}
+</script>
+<script>
+const examples=[
+ ['Empty library','Generate a pattern. Check that the library stays empty when you go back.',false,[1,4,6]],
+ ['Winter','Keep the changed draft, the search and the old note. Back closes Help first. Check the focus on return.',true,[0,2,1,4,5,6,6,0]],
+ ['Save during practice','Try to save a version from practice. Then open the planner and save the changed draft there.',true,[1,4,7,2,0,7]]
+];
+const find=id=>document.getElementById(id);
+let selected,model,index;
+function button(parent,label,click){
+ const node=document.createElement('button');
+ node.textContent=label;node.onclick=click;find(parent).append(node);return node;
+}
+function render(){
+ const saved=examples[selected][2];
+ const rows=[
+  ['Page sequence',model.pages.join(' → ')],['Focus in the model',model.focus],
+  ['Draft',model.draft.length?(saved?'Winter':'New program')+' · '+model.draft.join(' · '):'Empty'],
+  ['Settings','Adult Bronze · Same direction'],['Search',model.search],
+  ['Saved versions',model.versions.map((v,i)=>(i+1)+'. '+v).join(' / ')||'None'],
+  ['Practice card',model.pattern],['Old note (sample only)',saved?'Winter · Two Rockers · Outside both tools':'None']
+ ];
+ find('state').replaceChildren();
+ for(const [name,value] of rows){
+  const dt=document.createElement('dt'),dd=document.createElement('dd');
+  dt.textContent=name;dd.textContent=value;find('state').append(dt,dd);
+ }
+ find('message').textContent=model.last;
+ [...find('steps').children].forEach((b,i)=>b.disabled=i!==index);
+}
+function start(i){
+ selected=i;
+ const [,description,saved,sequence]=examples[i];
+ model=initial(saved);index=0;
+ [...find('tabs').children].forEach((b,j)=>b.setAttribute('aria-selected',i===j));
+ find('guide').textContent=description;find('steps').replaceChildren();
+ sequence.forEach((action,n)=>button('steps',(n+1)+'. '+actions[action],()=>{
+  model=transition(model,actions[action]);index++;render();
+  (find('steps').children[index]||find('tabs').children[i]).focus();
+ }));
+ render();
+}
+actions.forEach(action=>button('free',action,()=>{
+ model=transition(model,action);index=-1;render();
+ find('guide').textContent='Free practice. Select an example to restart the guided steps.';
+}));
+examples.forEach(([name],i)=>button('tabs',name,()=>start(i)).setAttribute('role','tab'));
+start(0);
+</script>
+</html>
