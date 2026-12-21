@@ -32,6 +32,6 @@ See [`Winter shows one title, credited points and ordered actions clear of confi
 - At `c77150d`, the [editor](before.png) had a permanent field and a second heading. The two actions shared a row. Search had the green background.
 - At 320 × 568, the [confirmation](before-save.png) covered part of row 3 and **Add an element**.
 - The first change still showed **Lutz 1** and **Sitzpirouette · Level 1**. The Russian planner name did not fit. The tests detected these differences.
-- After correction, the [confirmation](../../guide/images/save-320.png) covers no control. The editor shows 0.60 + 1.60 + 3.50 = 5.70 in Adult Bronze. Cancellation keeps Winter and its one version.
+- After correction, the [confirmation](../../guide/images/save-320.png) covers no control at 320 × 568 or 390 × 844. The editor shows 0.60 + 1.60 + 3.50 = 5.70 in Adult Bronze. Cancellation keeps Winter and its one version.
 - The title and action checks passed in German, English and Russian at 320 × 568, 390 × 844, 844 × 390 and 1280 × 800.
 - The [other editor tests](../../guide/program-tests.md) check menu focus, removal, Undo, the empty program and the required status.
