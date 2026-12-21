@@ -112,6 +112,10 @@ The display language stays the same. The change ends the previous search and sta
 4. Select **Open version** for the applicable version.
    To return without changes, select **← Library** or use the browser Back button.
 
+The version list has no category selector. Each version shows its saved category.
+When you read versions, the open program, its edit history and the search results stay the same.
+Only **Open version** changes the open program.
+
 The editor uses the category and personal settings of the selected version.
 The display language stays the same. All later versions stay in the list.
 For example, open version 1 of *Winter* with 1Lz in Adult Silver.

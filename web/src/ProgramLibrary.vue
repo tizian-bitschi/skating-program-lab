@@ -266,7 +266,9 @@ function contextName(w:Workspace){
  return profile?props.categoryLabel(profile):w.context.profile;
 }
 function codes(w:Workspace){return w.entries.map(e=>e.code).join(' · ')||labels.value.blank;}
-defineExpose({restoreVersions,activeId,activeName,isDirty,saveCurrent,newProgram,requestRename,copySuggestion,copyProgram,naming,finishNaming,restoreNaming,error,problem});
+// A category control above saved versions would change the open draft instead.
+const readingVersions=computed(()=>!!selected.value);
+defineExpose({restoreVersions,readingVersions,activeId,activeName,isDirty,saveCurrent,newProgram,requestRename,copySuggestion,copyProgram,naming,finishNaming,restoreNaming,error,problem});
 </script>
 
 <template>

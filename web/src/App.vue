@@ -591,7 +591,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
  <div class="app-frame" :class="{'planner-header':plannerHeader}" :data-panel="activePanel">
  <header v-if="visible" class="navbar">
   <button class="home" data-testid="home" :aria-label="plannerHeader?ui.planner+' · '+ui.home:ui.home" @click="$emit('home')"><ActionIcon v-if="plannerHeader" name="previous"/><span v-else aria-hidden="true">←</span> <span>{{plannerHeader?ui.planner:narrow?ui.shortHome:ui.home}}</span></button>
-  <label v-if="activePanel!=='training'"><span>{{t('category')}} · 2026/27</span>
+  <label v-if="activePanel!=='training' && !library?.readingVersions"><span>{{t('category')}} · 2026/27</span>
    <button ref="categoryControl" data-testid="category" aria-haspopup="dialog" :aria-label="t('category')" :aria-description="profile && profileName(profile)" :value="selected" :disabled="loadingWorkspace" @click="openCategories">{{profile?profileName(profile):t('category')}} <ActionIcon v-if="plannerHeader" name="next"/><template v-else>▾</template></button>
   </label>
   <LanguageControl v-model="locale" :compact="plannerHeader && narrow"/>

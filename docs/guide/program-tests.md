@@ -235,6 +235,8 @@ Each link names a test in the selected file. Titles with variables cover several
 | After a reload and a switch, Summer stays active. Winter keeps 1A in version 1 and adds 1T in version 2. | [`removing active Winter keeps both versions in the trash without recreating a program`](../../web/tests/library.spec.ts) |
 | The draft keeps 1T and 1S. The saved version keeps only 1T. | [`cancel and failed removal preserve Winter when ${key} is full`](../../web/tests/library.spec.ts) |
 | Back returns focus to Versions in all three languages. | [`version labels and Back at ${width}px`](../../web/tests/library.spec.ts) |
+| Read version 1 of Winter in Adult Bronze. There is no category selector. The draft, 5.70 BV and the version count stay the same. | [`reading Winter versions leaves the Bronze program unchanged after ${leave}`](../../web/tests/library.spec.ts) |
+| Read an Adult Silver and an Adult Bronze version. The changed draft, undo, redo and the search results stay the same. | [`reading versions from two categories keeps the changed draft, its history and the search`](../../web/tests/library.spec.ts) |
 | An earlier version opens without loss of changes. | [`saving, switching and reading older versions preserve edited programs across reloads`](../../web/tests/library.spec.ts) |
 | Favorites, copies and restored programs remain available on a phone. | [`phone favorites, named variants, rename, duplicate and reversible deletion`](../../web/tests/library.spec.ts) |
 | After removal, a change to Adult Silver gives a separate draft with the same settings as Winter. | [`a category change after removal gives a draft even when another program has the same settings`](../../web/tests/library.spec.ts) |

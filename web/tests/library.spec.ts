@@ -34,6 +34,9 @@ function requestGate(){
  const gate=new Promise<void>(resolve=>{release=resolve;});
  return {gate,release};
 }
+async function stored(page:Page){
+ return page.evaluate(keys=>keys.map(key=>localStorage.getItem(key)),[workspaceKey,libraryKey]);
+}
 async function read(page:Page){
  return parseLibrary(await page.evaluate(key=>localStorage.getItem(key)!,libraryKey));
 }
@@ -874,6 +877,81 @@ test('Winter shows numbered versions and keeps later entries after an earlier ed
  await saveVersion(page);
  await inspect.click();
  await expect(items.locator('code')).toHaveText(['1Lz · 1A','1Lz · 1T','1Lz']);
+});
+
+for(const leave of ['Back','visible action'] as const){
+ test(`reading Winter versions leaves the Bronze program unchanged after ${leave}`,async({page},info)=>{
+  await page.setViewportSize({width:390,height:844});
+  await start(page);
+  for(const code of ['1Lz','SSp1','ChSq1'])await add(page,code);
+  await save(page,'Winter');
+  const row=page.getByTestId('library-program');
+  // Communication 2786. 0.60 + 1.60 + 3.50 = 5.70.
+  await expect(row).toContainText('Credited BV: 5.70');
+  const before=await stored(page);
+  await row.locator('summary').click();
+  const versions=page.getByTestId('library-versions');
+  await versions.click();
+  await expect(page.locator('.library li')).toContainText('Adult Bronze');
+  await expect(page.getByTestId('category')).toHaveCount(0);
+  await page.screenshot({path:info.outputPath('versions.png')});
+  if(leave==='Back')await page.goBack();else await page.locator('.library section > button').click();
+  await expect(versions).toBeFocused();
+  await expect(versions).toHaveText('Versions (1)');
+  await expect(page.getByTestId('category')).toContainText('Adult Bronze');
+  await expect(row).not.toContainText('Changed since the last version');
+  expect(await stored(page)).toEqual(before);
+ });
+}
+
+test('reading versions from two categories keeps the changed draft, its history and the search',async({page})=>{
+ await start(page);
+ await add(page,'1Lz');
+ await save(page,'Winter');
+ await navigate(page,'program');
+ await selectCategory(page,'Adult Silver');
+ await saveVersion(page);
+ await add(page,'1T');
+ await navigate(page,'suggestions');
+ await page.getByRole('button',{name:'Calculate suggestions',exact:true}).click();
+ const results=page.locator('.search-results>li');
+ await expect(results.first()).toBeVisible();
+ await page.getByRole('button',{name:'Cancel calculation',exact:true}).click();
+ await expect(page.getByText('Calculation cancelled.',{exact:true})).toBeVisible();
+ const count=await results.count();
+ const before=await stored(page);
+ const searches:string[]=[];
+ page.on('request',request=>{
+  if(request.method()==='POST'&&request.url().endsWith('/api/v1/searches'))searches.push(request.url());
+ });
+ await navigate(page,'library');
+ const row=page.getByTestId('library-program');
+ await row.locator('summary').click();
+ await page.getByTestId('library-versions').click();
+ const items=page.locator('.library li');
+ await expect(items.first()).toContainText('Adult Silver');
+ await expect(items.last()).toContainText('Adult Bronze');
+ await expect(page.getByTestId('category')).toHaveCount(0);
+ await page.goBack();
+ expect(await stored(page)).toEqual(before);
+ await navigate(page,'suggestions');
+ await expect(results).toHaveCount(count);
+ await expect(page.getByText('Calculation cancelled.',{exact:true})).toBeVisible();
+ expect(searches).toEqual([]);
+ await navigate(page,'program');
+ await expect(page.getByTestId('category')).toContainText('Adult Silver');
+ const codes=page.getByTestId('program-entry').locator('code');
+ await expect(codes).toHaveText(['1Lz','1T']);
+ await page.getByTestId('undo').click();
+ await expect(codes).toHaveText(['1Lz']);
+ await page.getByTestId('redo').click();
+ await navigate(page,'library');
+ await page.getByTestId('library-versions').click();
+ await page.getByTestId('library-version').last().click();
+ await expect(page.getByTestId('category')).toContainText('Adult Bronze');
+ await expect(codes).toHaveText(['1Lz']);
+ // An explicit switch still keeps the changed draft as version 3.
+ expect((await read(page)).programs[0].versions.map(v=>v.workspace.entries.map(e=>e.code))).toEqual([['1Lz'],['1Lz'],['1Lz','1T']]);
 });
 
 test('removing active Winter keeps both versions in the trash without recreating a program',async({page},info)=>{
