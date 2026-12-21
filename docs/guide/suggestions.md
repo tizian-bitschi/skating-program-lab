@@ -130,9 +130,10 @@ You can also use `1Lo+1F` with one solo Flip and one solo Loop. The maximum stay
 | **All highest-value variants found.** | The confirmed count now gives the total number of optimal compositions. Different orders of the same whole elements count once. |
 | **Calculation cancelled.** | Collection cannot resume. Any proved maximum and confirmed programs remain available on this page. The list can be incomplete. |
 
+During collection, see the [partial count](images/partial.png).
 **Programs confirmed so far** gives a partial count during collection, during a pause and after cancellation.
 Only **All highest-value variants found.** gives a final total under **Confirmed programs**.
-The suggestion numbers show the sequence in which the browser received the results.
+The list keeps its suggestion numbers when you pause, continue or filter the results.
 
 To stop collection temporarily, select **Pause collection** after proof.
 See the [maximum and partial count during a pause](images/pause-desktop.png).
@@ -155,7 +156,7 @@ Spins and choreography stay in the programs. The number beside **Filters** shows
 
 For example, disable only Lutz in Adult Bronze. Start with an empty program and the default rotation preference.
 The eight programs at 10.70 BV each have a combination.
-Select **No jump combinations**. The [empty list](images/empty-filter.png) shows **0 / 8**.
+Select **No jump combinations**. The [empty list](images/empty-filter.png) shows **0 of 8 suggestions**.
 The app keeps the maximum. It does not calculate a different program.
 Select **Reset filters** to see the eight programs again in the original order.
 The app keeps your selection and moves the focus to **Filter by code**.
@@ -166,6 +167,7 @@ Read the maximum BV above the list. All confirmed programs have this BV.
 Each row shows the suggestion number and all element codes in order.
 A repeated element has one code for each occurrence.
 Select **Show all elements** to see names, credited values, jump counts and connections.
+In the [full list](images/detail.png), look below the applicable code for **Jump combination** or **Jump sequence**.
 You can adopt a program with the details closed.
 The maximum applies to the full search. The difference is the maximum minus the BV of the named current program.
 For example, **+2.00 BV vs. Winter (8.30 BV)** gives a maximum of 10.30 BV.
@@ -192,8 +194,9 @@ After a category change, the same element still counts as a match.
 For a connection, the jump order and the direct step assumption must also agree.
 The count does not measure difficulty.
 These filters apply to received programs. They do not change the maximum.
-**Matches among received programs** gives the number of matches and the number of programs in the browser.
-For example, **1 / 3** means that one of three programs meets the filter conditions.
+When a filter is active, read the number of matches and the number of suggestions in the browser.
+For example, disable only Lutz in Adult Bronze. Calculate suggestions with an empty program.
+Enter `1F+1Lo` in **Filter by code**. The count shows **2 of 8 suggestions**.
 The service can confirm more programs before the browser receives them.
 If no program meets the conditions, the count starts with zero.
 Use the cross in a search field to clear that field.

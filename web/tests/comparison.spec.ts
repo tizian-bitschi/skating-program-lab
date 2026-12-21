@@ -102,6 +102,8 @@ for(const width of [1280,390,360,320])test(`real comparison differences, exclusi
  const sequence=cards.getByTestId('result-details').first();
  if(await sequence.getAttribute('open')===null)await sequence.locator('summary').tap();
  await expect(sequence.getByText('1Lz+1A+1A+SEQ',{exact:true})).toBeVisible();
+ await expect(sequence.locator('summary')).not.toContainText('Jump sequence');
+ await expect(sequence.getByRole('listitem').filter({hasText:'1Lz+1A+1A+SEQ'}).getByText('Jump sequence',{exact:true})).toBeVisible();
  // 2026/27 Scale of Values: single Lutz 0.60 and two single Axels at 1.10.
  await expect(sequence.getByRole('listitem').filter({hasText:'1Lz+1A+1A+SEQ'})).toContainText('2.80');
  await checkRows(sequence);
