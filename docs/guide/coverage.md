@@ -147,7 +147,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [New program](images/new-program.png) | The category for Autumn is Adult Bronze. |
 | [Rename](images/rename-program.png) | The old name is Winter. The new name is Spring. |
 | [Make a copy](images/copy-program.png) | Summer is a copy of the Winter draft. |
-| [Copy a suggestion](images/copy-suggestion.png) | Final is a copy of Suggestion 1. |
+| [Copy a suggestion](../evidence/237/copy-suggestion.png) | Final is a copy of Suggestion 1. |
 | [Versions](images/versions.png) | Winter has two versions. The latest contains 1Lz and 1T. |
 | [Remove a program](images/remove-program.png) | Check the name Winter before you move it to the trash. |
 | [Trash](images/trash.png) | Summer stays active when you restore Winter. |
@@ -200,7 +200,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Bronze comparison](../evidence/237/bronze-comparison.png) | Check the six common elements and the two jumps at 0.40 BV each. |
 | [Full Bronze lists](images/bronze-full.png) | Find the **Difference** label on the Salchow and the toe loop. |
 | [Phone comparison](../evidence/237/phone-compare.png) | Read the differences. Select the back arrow to return to the suggestions. |
-| [Long sequence](images/phone-sequence.png) | Check the complete code and credited BV on a narrow screen. |
+| [Long sequence](../evidence/237/phone-sequence.png) | Check the complete code and credited BV on a narrow screen. |
 | [Full program](../evidence/237/detail.png) | The first match for 1F+1Lo shows element names, values and the exact combination to exclude. |
 | [Saved suggestion](images/variant.png) | The draft has 2.20 BV. The saved suggestion has 10.20 BV. |
 | [Adoption](images/adoption.png) | The app checks Winter after adoption. Check the version status and the undo button. |
