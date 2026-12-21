@@ -2,6 +2,7 @@
 
 On the [start page](README.md#choose-a-task), select **Step generator**.
 You do not need a saved program. Select **Start page** to return to the list of tools.
+On a phone, select the back arrow in the settings header.
 The generator is independent of your category, program and ability settings.
 The category selector is hidden on this page. Your program keeps its category.
 Use the language selector at the top. Select **?** for edge codes and [instructions](images/step-help.png).
@@ -23,7 +24,9 @@ The initial settings are **S pattern**, **LFO**, four steps and **Alternate side
    If you switch to an S pattern with an incompatible length, the length changes to 4.
 4. Under **Repeat on**, select **Same side** to finish in the starting state.
    Select **Alternate sides** to change foot and direction and keep the edge.
-5. Set each step to **Off**, **Allowed** or **Required**.
+5. Under **Step types**, tap **Off**, **Allowed** or **Required** once in each applicable row.
+   The selected button has a green background. To use the keyboard, press Tab to move to a button.
+   Press Space or Enter to select it. **Off** prevents the step in the pattern.
    Permit at least one step. If all steps are **Off**, you cannot generate a pattern.
    A required step occurs at least once. A permitted step can occur more than once.
 6. Select **Generate pattern**. If no pattern fits, change the length, step selection or side.
@@ -62,7 +65,9 @@ The browser keeps these notes unchanged.
 
 ## Practise on a phone
 
-1. Use the [length controls](images/step-length-phone.png) to set the number of steps. Scroll to select the step types. Select **Generate pattern**.
+1. Under **Starting edge and length**, select the edge from the list.
+   Use the [length controls](images/step-length-phone.png) to set the number of steps.
+   Scroll to see all eight step types. Select **Generate pattern** at the bottom.
 2. Read the [practice card](images/pattern.png) from the dot at the bottom to the arrow at the top.
    The step names are beside the tracing. An arrow between two edge codes shows the change from entry to exit.
 3. If you selected **Alternate sides**, use **1** or **2** below the tracing to select the pass.

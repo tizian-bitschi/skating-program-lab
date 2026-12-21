@@ -72,9 +72,10 @@ onUnmounted(()=>{
   v-model="plannerLocale" @update:model-value="locale=$event" @home="home"/>
  <div v-if="tool!=='planner'" :class="tool?'app-frame practice-frame':'start'" :data-panel="tool">
   <header class="tool-bar">
-   <button v-if="tool" class="home" data-testid="practice-home" @click="home"><span aria-hidden="true">←</span> {{ui.home}}</button>
+   <button v-if="tool" class="home" data-testid="practice-home" :aria-label="ui.home" @click="home"><span aria-hidden="true">←</span> {{ui.home}}</button>
    <strong v-else>Skating Program Lab</strong>
-   <LanguageControl v-model="locale"/>
+   <div v-if="tool" id="practice-heading"></div>
+   <LanguageControl v-model="locale" :data-language="locale"/>
   </header>
   <main v-if="tool"><div class="workspace">
    <section id="area-steps" class="planning-panel" :aria-label="ui.steps">
@@ -110,5 +111,18 @@ onUnmounted(()=>{
 .start main [aria-hidden=true]:last-child{font-size:24px;color:#006956}
 @media(max-width:600px){
  .tool-bar label span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+}
+
+#practice-heading:empty{display:none}
+@media(max-width:1099px){
+ .tool-bar:has(#practice-heading:not(:empty)){padding:9px 6px;gap:0}
+ #practice-heading:not(:empty){display:flex;align-items:center;justify-content:space-between;flex:1}
+ .tool-bar:has(#practice-heading:not(:empty)) .home{width:44px;font-size:0;border:0}
+ .tool-bar:has(#practice-heading:not(:empty)) .home span{font-size:20px}
+ #practice-heading:not(:empty)+label{position:relative}
+ #practice-heading:not(:empty)+label span{display:none}
+ #practice-heading:not(:empty)+label::after{content:attr(data-language);text-transform:uppercase;position:absolute;text-align:center;width:44px;font-weight:700;pointer-events:none;border-left:1px solid #759197}
+ #practice-heading:not(:empty)+label select{width:44px;opacity:0}
+ #practice-heading:not(:empty)+label:focus-within{outline:2px solid white}
 }
 </style>
