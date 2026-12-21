@@ -115,7 +115,7 @@ For a Gold step sequence, include a skating movement such as a spiral. Features 
 ## Check a program against a known example
 
 Use the default personal settings. Enter each code as a separate element in the order shown.
-Select **Check as a complete program**. Each example passes the construction check and has no personal conflicts. The examples do not use all available places.
+Each example passes the construction check and has no personal conflicts. The examples do not use all available places.
 
 | Category | Elements in order | Credited BV |
 | --- | --- | ---: |
@@ -128,7 +128,7 @@ Select **Check as a complete program**. Each example passes the construction che
 
 Read the BV and the construction result separately.
 For example, a Silver draft with only `1Lz` has 0.60 BV. It still needs a nonflying spin in one position.
-If you mark this draft as complete, the missing spin is a violation.
+The [automatic check](program.md#read-the-assessment) shows **Incomplete**.
 A personal limit can also conflict with a valid category choice.
 
 An exact total requires a resolved value for every element. A subtotal includes only the resolved values.

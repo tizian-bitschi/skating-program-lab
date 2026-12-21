@@ -178,7 +178,6 @@ test('a compared program preserves element values and requirements through adopt
   expect(await (await assessment).json()).toMatchObject({construction:'compliant', totalHundredths:1030});
   await expect(page.getByTestId('program-entry').locator('code')).toHaveText(order);
   await expect(page.getByTestId('assessment')).toContainText('10.30');
-  await page.getByLabel('Check as a complete program').uncheck();
   await editProgram(page);
   await page.getByRole('button', { name: 'Remove · '+(order.indexOf('1F')+1)+' · 1F', exact: true }).click();
   await expect(page.getByTestId('assessment')).toContainText('9.80');

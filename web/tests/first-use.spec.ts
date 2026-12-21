@@ -33,7 +33,7 @@ test('Silver solo preference yields a checked program when the maximum needs con
  await navigate(page,'library');
  await expect(page.getByTestId('library-program')).toContainText('Solosprünge');
  await page.getByTestId('library-open').click();
- await expect(page.getByTestId('assessment')).toContainText('Kür erfüllt die Kategorieregeln');
+ await expect(page.getByTestId('assessment')).toContainText('Regelkonform');
  await expect(page.getByTestId('program-entry').locator('code')).toHaveText(codes);
 });
 
@@ -109,21 +109,19 @@ test('a coach can keep two named drafts and see the current category before savi
  await expect(page.getByTestId('program-entry')).toContainText('1A');
 });
 
-test('a one-time check follows the unchanged draft to training and is cleared by an edit',async({page})=>{
+test('the training sheet follows the live check after an edit',async({page})=>{
  await page.goto('/');
  await page.getByLabel('Language').selectOption('en');
  for(const code of ['1Lz','SSp1','ChSq1']){
   await openPicker(page);
   await page.getByTestId('add-'+code).click();
  }
- const preview=page.getByTestId('requirements-preview');
- await preview.click();
  await expect(page.getByTestId('assessment')).toContainText('Construction complies');
  await page.getByTestId('open-training').click();
  await expect(page.locator('.sheet')).toContainText('Compliant');
  await openPicker(page);
  await page.getByTestId('add-SSp1').click();
- await expect(page.getByTestId('assessment')).toContainText('Draft');
+ await expect(page.getByTestId('assessment')).toContainText('Construction breaks');
  await page.getByTestId('open-training').click();
- await expect(page.locator('.sheet')).toContainText('Draft');
+ await expect(page.locator('.sheet')).toContainText('Rule violation');
 });

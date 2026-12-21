@@ -5,13 +5,12 @@ import type {Workspace} from './workspace';
 export interface LibraryCheck {
  plan?:Assessment;
  pending:boolean;
- once?:boolean;
 }
 
 export function assessmentInput(w:Workspace):AssessmentInput{
  const {context,personalLimits,excludedConnections,allowMixedDirections}=w;
  const entries=w.entries.map(({id,elementKey})=>({id,elementKey}));
- return {context,personalLimits,entries,submission:w.complete?'complete':'draft',excludedConnections,allowMixedDirections};
+ return {context,personalLimits,entries,submission:'complete',excludedConnections,allowMixedDirections};
 }
 
 export function useLibraryChecks(saved:()=>Map<string,Workspace>){

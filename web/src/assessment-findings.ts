@@ -2,6 +2,40 @@ import {guidance} from './manual-text';
 import {formName,type Locale} from './i18n';
 import type {Assessment,Finding} from './api';
 
+// The service uses one finding for several roles. Only expand reported
+// omissions, never infer credit or a verdict from the selected abbreviations.
+function isMissing(f:Finding){
+ return !f.entryId && (f.translationKey?.startsWith('required_') || f.ruleId==='senior-eligibility');
+}
+
+function missingRoles(plan:Assessment,f:Finding,locale:Locale){
+ const forms=plan.elements.flatMap(e=>e.parts.map(p=>p.form));
+ const senior=plan.context.profile.startsWith('isu-senior-');
+ const gold=plan.context.profile.endsWith('-gold');
+ const labels={
+  en:{choreo:'Add',combo:'Add a combination spin.',flying:'Add a flying spin.',step:'Add the required step sequence (StSq).'},
+  de:{choreo:'Ergänze',combo:'Ergänze eine Kombinationspirouette.',flying:'Ergänze eine eingesprungene Pirouette.',step:'Ergänze die Schrittfolge (StSq).'},
+  ru:{choreo:'Добавьте',combo:'Добавьте комбинированное вращение.',flying:'Добавьте прыжок во вращение.',step:'Добавьте дорожку шагов (StSq).'}
+ }[locale];
+ if(f.ruleId==='program-required-choreographic-spin')return labels.choreo+' ChSp1.';
+ if(f.ruleId==='senior-eligibility'){
+  return [!forms.includes('StSq') && labels.step,!forms.includes('ChSq') && labels.choreo+' ChSq1.'].filter(Boolean).join(' ');
+ }
+ if(f.ruleId==='spin-required-role' && (senior||gold||plan.context.profile.endsWith('-masters'))){
+  const combination=senior?/^F?C?CoSp$/:gold?/^CCoSp$/:/^C?CoSp$/;
+  const flying=senior?/^F[USCL]Sp$/:gold?/^FC?([USCL]|Co)Sp$/:/^F([USCL]|Co)Sp$/;
+  return [!forms.some(form=>combination.test(form)) && labels.combo,
+          !forms.some(form=>flying.test(form)) && labels.flying].filter(Boolean).join(' ');
+ }
+}
+
+export function constructionStatus(plan:Assessment){
+ if(plan.construction==='draft')return 'input_unavailable';
+ if(plan.construction!=='noncompliant')return plan.construction;
+ return plan.categoryFindings.length && plan.categoryFindings.every(isMissing)
+  ? 'incomplete' : 'noncompliant';
+}
+
 export function conflictText(f:Assessment['personalConflicts'][number],locale:Locale){
  if(f.setting==='rotationPreference')return {
   en:'Mixed rotation directions are off.',
@@ -37,9 +71,12 @@ export function groupFindings(plan:Assessment|undefined,locale:Locale,message:(k
  if(!plan)return [];
  for(const finding of plan.categoryFindings){
   const {ruleId,entryId,componentIndex,translationKey}=finding;
+  const missing=isMissing(finding)?missingRoles(plan,finding,locale):undefined;
+  // ChSp1 also has its own program rule and source.
+  if(missing==='')continue;
   const part=findingPart(plan,finding);
   let entryIds=entryId?[entryId]:[];
-  let text=message(translationKey);
+  let text=missing??message(translationKey);
   let subject:string|number|null|undefined=componentIndex;
   // Senior uses the same rule ID and translation for two different Rule 612 citations.
   const location=finding.source?.location;
@@ -79,5 +116,5 @@ export function groupFindings(plan:Assessment|undefined,locale:Locale,message:(k
   }
   groups.set(JSON.stringify([ruleId,translationKey,finding.source,subject,entryIds]),{finding,entryIds,text});
  }
- return [...groups.values()];
+ return [...groups.values()].sort((a,b)=>Number(isMissing(a.finding))-Number(isMissing(b.finding)));
 }

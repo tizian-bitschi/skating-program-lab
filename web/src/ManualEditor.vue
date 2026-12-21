@@ -6,7 +6,7 @@ import {computed,ref,watch,nextTick,onMounted,onUnmounted} from 'vue';
 import ConnectionBuilder from './ConnectionBuilder.vue';
 import {type Context,type Limits,type Repertoire,type Element,type ProgramEntry,assessProgram,type Part,type Assessment} from './api';
 import {keepForSuggestions,type Locale,formName,partLabel} from './i18n';
-import {conflictText,groupFindings} from './assessment-findings';
+import {constructionStatus,conflictText,groupFindings} from './assessment-findings';
 import {guidance,editorText as copy,checkText} from './manual-text';
 const props=defineProps<{savedMessage?:string;context?:Context;limits:Limits;repertoire?:Repertoire;locale:Locale;excludedConnections?:string[];allowMixedDirections?:boolean}>();
 type Entry=ProgramEntry;
@@ -224,10 +224,10 @@ async function edit(index:number,move:number){
   if(!next){pickerButton.value?.focus();return;}
   document.querySelector<HTMLElement>(`[data-entry-id="${next}"] .entry-actions button:not(:disabled)`)?.focus();
 }
-function requestAssessment(context:Context,own:number,submission:'complete'|'draft') {
+function requestAssessment(context:Context,own:number) {
   return assessProgram({
     context, personalLimits:props.limits,
-    entries:entries.value.map(({id,elementKey})=>({id,elementKey})), submission,
+    entries:entries.value.map(({id,elementKey})=>({id,elementKey})), submission:'complete',
     excludedConnections:props.excludedConnections??[], allowMixedDirections:props.allowMixedDirections??false
   },own);
 }
@@ -236,7 +236,7 @@ async function assess(own:number) {
   failed.value=false;
   inputFailure.value=false;
   try {
-    const result = await requestAssessment(props.context,own,complete.value?'complete':'draft');
+    const result = await requestAssessment(props.context,own);
     if (own !== revision) return;
     assessment.value=result;
     emit('assessed',result);
@@ -264,26 +264,8 @@ function fixRequirement(kind:'spin'|'step'|'jump'){
  query.value=kind==='jump'?formName(props.locale,'A'):'';
  void openPicker();
 }
-const preview = ref<Assessment|'pending'|'failed'>();
-const previewTitle = computed(() => ({
-  en:'Check for missing requirements',
-  de:'Einmal prüfen',
-  ru:'Проверить недостающие элементы'
-}[props.locale]));
-async function previewRequirements() {
-  if (!props.context || complete.value || !assessment.value || (preview.value && preview.value !== 'failed')) return;
-  const own = revision;
-  preview.value = 'pending';
-  try {
-    const result = await requestAssessment(props.context,own,'complete');
-    if (own === revision) preview.value=result;
-  } catch {
-    if (own === revision) preview.value = 'failed';
-  }
-}
 function schedule(){
   const own=++revision;
-  preview.value=undefined;
   assessment.value=undefined;
   clearTimeout(timer);
   if (!entries.value.length) editing.value=false;
@@ -310,10 +292,9 @@ async function undoAdoption(){
  replaceEntries(previous.before.entries,previous.before.complete);adoptionState.value='undone';
  await nextTick();pickerButton.value?.focus();
 }
-const checkedPlan=computed(()=>preview.value && typeof preview.value!=='string'?preview.value:assessment.value);
-const categoryGroups=computed(()=>groupFindings(checkedPlan.value,props.locale,message));
+const categoryGroups=computed(()=>groupFindings(assessment.value,props.locale,message));
 const categoryIds=computed(()=>new Set(categoryGroups.value.flatMap(group=>group.entryIds)));
-const conflictIds=computed(()=>new Set(checkedPlan.value?.personalConflicts.map(f=>f.entryId)));
+const conflictIds=computed(()=>new Set(assessment.value?.personalConflicts.map(f=>f.entryId)));
 function expanded(entry:Entry){
  return editing.value || selected.value===entry.id;
 }
@@ -324,26 +305,20 @@ function positions(ids:string[]){
  return entries.value.flatMap((e,i)=>ids.includes(e.id)?[i+1]:[]).join(', ');
 }
 const libraryCheck=computed(()=>({
- plan:preview.value==='failed'?undefined:checkedPlan.value,
- pending:checking.value||preview.value==='pending',once:!!preview.value
+ plan:assessment.value,pending:checking.value
 }));
-defineExpose({libraryCheck,entryName,checkedPlan,assessment,openPicker,closePicker,pickerOpen,replaceEntries,editEntries,adoptEntries});
+defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpen,replaceEntries,editEntries,adoptEntries});
 </script>
 <template>
 <div class="manual-editor"><p data-testid="adoption-feedback" tabindex="-1" role="status" aria-live="polite"><template v-if="adoptionState==='adopted'"><template v-if="adoptedPosition">{{locale==='de'?'Vorschlag':locale==='ru'?'Вариант':'Suggestion'}} {{adoptedPosition}} · </template></template>{{adoptionState?adoptionLabels[adoptionState]:''}}<small v-if="adoptionState==='adopted' && savedMessage">{{savedMessage}}</small></p><button v-if="adoptionUndo" data-testid="undo-adoption" @click="undoAdoption">{{adoptionLabels.undo}}</button>
 <section class="program-check" v-if="entries.length">
 <div data-testid="assessment">
  <div role="status">
-  <p v-if="checking || preview==='pending'">{{labels.checking}}</p>
+  <p v-if="checking">{{labels.checking}}</p>
   <p v-else-if="failed">{{inputFailure?labels.input_unavailable:labels.failed}} <button @click="schedule">{{labels.retry}}</button></p>
-  <template v-else-if="checkedPlan">
-   <p v-if="complete || preview===checkedPlan">{{complete?checkLabels.always:checkLabels.once}}</p>
-   <p>{{labels[checkedPlan.construction]}} · {{labels.total}}: <strong>{{number(checkedPlan.totalHundredths)}}</strong></p>
-   <p v-if="checkedPlan.construction==='draft'">{{checkLabels.draft}}</p>
-   <p v-if="preview==='failed'">{{labels.failed}}</p>
-  </template>
+  <p v-else-if="assessment">{{labels[constructionStatus(assessment)]}} · {{labels.total}}: <strong>{{number(assessment.totalHundredths)}}</strong></p>
  </div>
- <template v-if="checkedPlan">
+ <template v-if="assessment">
   <template v-if="categoryGroups.length">
    <h3>{{labels.category}} ({{categoryGroups.length}})</h3>
    <ul><li v-for="({finding,entryIds,text},i) in categoryGroups" :key="i">
@@ -358,18 +333,13 @@ defineExpose({libraryCheck,entryName,checkedPlan,assessment,openPicker,closePick
     </details>
    </li></ul>
   </template>
-  <template v-if="checkedPlan.personalConflicts.length">
-   <h3>{{labels.personal}} ({{checkedPlan.personalConflicts.length}})</h3>
-   <ul><li v-for="(f,i) in checkedPlan.personalConflicts" :key="i">
+  <template v-if="assessment.personalConflicts.length">
+   <h3>{{labels.personal}} ({{assessment.personalConflicts.length}})</h3>
+   <ul><li v-for="(f,i) in assessment.personalConflicts" :key="i">
     {{positions([f.entryId!])}} · {{entries.find(e=>e.id===f.entryId)?.code}}: {{conflictText(f,locale)}}
    </li></ul>
   </template>
  </template>
-</div>
-<div class="check-options">
-<button v-if="!complete && assessment && !failed && (!preview || typeof preview==='string')" data-testid="requirements-preview"
- :disabled="preview==='pending'" @click="previewRequirements">{{preview==='failed'?labels.retry:previewTitle}}</button>
-<label class="program-complete"><input type="checkbox" v-model="complete">{{labels.complete}}</label>
 </div>
 </section>
 <div class="program-tools">
@@ -417,7 +387,7 @@ defineExpose({libraryCheck,entryName,checkedPlan,assessment,openPicker,closePick
       <span class="entry-number">{{index+1}}</span>
       <code>{{entry.code}}</code>
       <span>{{entryName(entry)}}</span>
-      <strong>{{number(checkedPlan?.elements.find(e=>e.entryId===entry.id)?.creditedHundredths)}}</strong>
+      <strong>{{number(assessment?.elements.find(e=>e.entryId===entry.id)?.creditedHundredths)}}</strong>
     </button>
     <div v-show="expanded(entry)" class="entry-controls">
       <label><input type="checkbox" v-model="entry.retained">{{keepForSuggestions[locale]}}</label>
@@ -487,13 +457,12 @@ defineExpose({libraryCheck,entryName,checkedPlan,assessment,openPicker,closePick
 .program-tools .manual-search {flex:1}
 .program-tools button {min-width:44px;overflow-wrap:anywhere}
 .program-check {margin-bottom:12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
-.check-options {display:flex;align-items:center;flex-wrap:wrap;column-gap:18px;font-size:.925rem}
+.program-check [role=status] {background:#E2F5EF;color:#122C3E;padding:12px;font-size:1rem}
 .program-check h3 {margin:8px 0 4px;font-size:1rem}
 .program-check ul {margin:0}
 .program-check small {display:block}
 .program-check code {white-space:normal;overflow-wrap:anywhere}
 .program-check summary {color:var(--accent)}
-.program-check label {display:flex;gap:8px;align-items:center;min-height:44px}
 .program-tools .manual-search {color:var(--accent);border-color:var(--accent);font-weight:600}
 .manual-editor [data-testid=assessment] p {margin:0;overflow-wrap:anywhere}
 .program-list {margin:12px 0 0;font-variant-numeric:tabular-nums}
@@ -511,7 +480,6 @@ defineExpose({libraryCheck,entryName,checkedPlan,assessment,openPicker,closePick
 .correction {flex-wrap:wrap;margin:6px 0}
 .correction .swap {margin-left:auto}
 .entry-finding {color:#963114;font-size:.925rem;margin-top:6px;overflow-wrap:anywhere}
-.program-complete {padding:8px 0}
 @media(max-width:600px){
   .entry-line {grid-template-columns:1.25em minmax(3.5em,22%) 1fr auto;font-size:.9rem;gap:5px}
   .entry-actions button {padding:6px}

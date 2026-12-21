@@ -264,8 +264,6 @@ button:active{background:#c9e8e2}
 .ability-feedback.quiet{display:flex;justify-content:space-between;align-items:center;gap:10px;background:transparent;padding:0;border:0;font-size:14px;color:var(--muted)}
 .ability-feedback.quiet button{background:none;border:none;font-size:14px}
 .ability-feedback.quiet p{margin:0}
-.program-check{background:#f0f7f6;padding:8px 14px;border-radius:8px}
-.program-check:has([data-testid=assessment] details){background:#fff4e0}
 #area-program .program-check [data-testid=assessment] strong{font-size:1.18em}
 .program-check ul{padding-inline-start:16px}
 #area-program .program-list li{padding:3px 0}
