@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Library decisions · Prototype #227</title>
+<style>
+body{margin:auto;padding:1rem;max-width:48rem;color:#122c3e;font:16px/1.5 "Segoe UI",sans-serif}
+h1,h2,p{margin:.65rem 0}h2{font-size:1.15rem}button{font:inherit;color:inherit;min-height:44px;background:white;border:1px solid #006956;border-radius:4px;padding:.4rem .8rem;margin:0 .4rem .4rem 0;cursor:pointer}
+button[aria-selected=true],button:hover:enabled{background:#006956;color:white}
+button:disabled{opacity:.55;cursor:default}section{padding:1rem;background:#e2f5ef}dt{font-weight:bold}dd{margin:0 0 .4rem}dl{margin:0}
+</style>
+<main>
+<strong>Throwaway prototype · #227 · All changes stay in this page.</strong>
+<h1>Which program do I see?</h1>
+<p>Winter has a draft and a saved version in Adult Bronze. Which value belongs in the library after an edit, a program switch or a storage failure?</p>
+<section aria-live="polite"><dl id="state"></dl><strong id="feedback"></strong></section>
+<h2>Try any action</h2><div id="actions"></div>
+<h2>Walk through a case</h2><div id="tabs" role="tablist"></div>
+<div role="tabpanel"><p id="description"></p><div id="steps"></div></div>
+</main>
+<script>
+const initial=()=>({draft:'SSpB',stored:'SSpB',saved:'SSpB',active:'Winter',error:'',history:0,message:'Winter is open.'})
+function transition(s,a){
+ if(a==='Reset')return initial()
+ if(a==='Recover')return {...s,error:'',stored:s.draft,message:'Storage is available. The draft is safe.'}
+ if(a==='Damage library')return {...s,error:'Library unreadable',message:'Only the open draft is available.'}
+ if(a==='Other tab writes')return {...s,error:'Library changed in another tab',message:'Check the draft before you reload.'}
+ if(a==='Return to editor')return {...s,message:'The active row keeps the program and edit history.'}
+ if(s.error)return {...s,message:'Action blocked. Recover storage first.'}
+ if(a==='Switch program'){
+  const leaving=s.active==='Winter'
+  return {...s,active:leaving?'Summer':'Winter',saved:leaving?s.draft:s.saved,history:0,message:'A switch keeps changes as a version and clears edit history.'}
+ }
+ if(s.active!=='Winter')return {...s,message:'Open Winter to edit or save it.'}
+ if(a==='Save version')return {...s,saved:s.draft,message:s.saved===s.draft?'No changes.':'Winter saved.'}
+ const draft=s.draft==='SSpB'?'SSp1':'SSpB'
+ const failed=a==='Edit with full storage'
+ return {...s,draft,stored:failed?s.stored:draft,history:s.history+1,error:failed?'Draft write failed':'',message:failed?'Keep the page open. The previous stored draft is safe.':'Spin level changed.'}
+}
+function rows(s){
+ const plan=spin=>'1Lz · '+spin+' · ChSq1 · '+(spin==='SSpB'?'5.40':'5.70')+' BV'
+ const winter=s.active==='Winter'
+ const unreadable=s.error && s.error!=='Draft write failed'
+ const summer='1T · 0.40 BV'
+ return {
+ 'Active row':s.active+' · '+(winter?plan(s.draft):summer),
+ 'Other row':unreadable?'Unavailable':winter?'Summer · '+summer:'Winter · '+plan(s.saved),
+ 'Winter · last stored draft':plan(s.stored),
+ 'Winter · latest version':unreadable?'Unavailable':plan(s.saved),
+ 'Undo steps':s.history,
+ 'Storage':s.error||'Available'
+ }
+}
+</script>
+<script>
+const cases=[
+ ['Edit','Compare the draft with the saved version. Return without losing undo.','Change level','Return to editor','Save version'],
+ ['Switch','A switch preserves Winter as a version. Check its inactive row.','Change level','Switch program','Switch program'],
+ ['Full storage','Try to switch after a failed write. Free space and retry.','Edit with full storage','Switch program','Recover','Switch program'],
+ ['Invalid data','Check the live program while the library is unreadable. Recover simulates repair and reload.','Change level','Damage library','Save version','Recover'],
+ ['Second tab','Another tab changes the library. Reload it before a save.','Change level','Other tab writes','Save version','Recover','Save version']
+]
+let model=initial()
+function act(action){
+ model=transition(model,action)
+ const panel=document.querySelector('#state')
+ panel.replaceChildren()
+ for(const [name,value] of Object.entries(rows(model))){
+  const term=document.createElement('dt'),data=document.createElement('dd')
+  term.textContent=name
+  data.textContent=value
+  panel.append(term,data)
+ }
+ document.querySelector('#feedback').textContent=model.message
+}
+function button(parent,label,click){
+ const node=document.createElement('button')
+ node.textContent=label
+ node.onclick=click
+ document.querySelector(parent).append(node)
+ return node
+}
+for(const label of new Set([...cases.flatMap(c=>c.slice(2)),'Reset'])){
+ button('#actions',label,()=>act(label))
+}
+cases.forEach(([name,description,...sequence],index)=>{
+ const tab=button('#tabs',name,()=>{
+  act('Reset')
+  document.querySelectorAll('#tabs button').forEach(t=>t.setAttribute('aria-selected',String(t===tab)))
+  document.querySelector('#description').textContent=description
+  document.querySelector('#steps').replaceChildren()
+  sequence.forEach((action,i)=>{
+   const step=button('#steps',(i+1)+'. '+action,()=>{
+    act(action)
+    step.disabled=true
+    const next=step.nextElementSibling
+    if(next){next.disabled=false;next.focus()}
+   })
+   step.disabled=i!==0
+  })
+ })
+ tab.setAttribute('role','tab')
+})
+document.querySelector('#tabs button').click()
+</script>
+</html>
