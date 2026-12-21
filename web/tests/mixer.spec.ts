@@ -121,6 +121,7 @@ test('Bronze sit spin variants have independent limits in the catalog and search
   const codes=page.locator('[data-result-id]').first().locator('ol code');
   await expect(codes.filter({hasText:new RegExp('^'+on+'1$')})).toHaveCount(1,{timeout:20000});
   await expect(codes.filter({hasText:new RegExp('^'+off+'[B1]$')})).toHaveCount(0);
+  await page.getByTestId('search-settings').click();
   await keep.check();
  }
 });
