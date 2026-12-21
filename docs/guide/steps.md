@@ -5,6 +5,7 @@ You do not need a saved program. Select **Start page** to return to the list of 
 The generator is independent of your category, program and ability settings.
 The category selector is hidden on this page. Your program keeps its category.
 Use the language selector at the top. Select **?** for edge codes and [instructions](images/step-help.png).
+On a computer, move the pointer over **?** or use Tab to see **Help**.
 Select **× Close** to return to **?**.
 
 1. Select **Pattern type**. In the default **S pattern**, each lobe ends with a step on the axis.

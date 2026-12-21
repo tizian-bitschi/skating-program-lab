@@ -331,9 +331,10 @@ small{display:inline-block;width:2em;font-size:.8rem}
 .row.glide{background:#f3f7f8;color:var(--muted);font-size:.92rem}
 .glide span{padding-left:calc(12px + 1.35rem);overflow-wrap:anywhere}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
+.tool{position:relative;width:44px;height:44px}
+.tool:is(:hover,:focus-visible)::after{content:attr(aria-label);position:absolute;right:0;bottom:100%;z-index:2;background:#122c3e;color:white;font-size:14px;padding:5px 8px;border-radius:4px;width:max-content;pointer-events:none}
 @media(min-width:1100px){
  .practice-title{display:flex;align-items:center;justify-content:space-between}
- .tool{width:44px;height:44px}
  dialog{width:min(92vw,480px)}
  .practice:has(.deck) .main-action{order:-1}
  .practice:has(.deck){height:100%;display:flex;flex-direction:column}
@@ -360,8 +361,7 @@ small{display:inline-block;width:2em;font-size:.8rem}
  .practice-title h1{font-size:1.2rem;margin:0}
  .practice,.deck,.stage{display:flex;flex-direction:column;min-height:0;flex:1}
  .deck,.practice{gap:8px}
- .tool{position:relative;flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center;font-size:1.2rem;border-color:var(--line)}
- .tool:is(:hover,:focus-visible)::after{content:attr(aria-label);position:absolute;right:0;bottom:100%;z-index:2;background:#122c3e;color:white;font-size:14px;padding:5px 8px;border-radius:4px;width:max-content;pointer-events:none}
+ .tool{flex:none;padding:0;display:grid;place-items:center;font-size:1.2rem;border-color:var(--line)}
  .practice-title .tool::after{top:100%;bottom:auto}
  .short-help::after{left:0;right:auto}
  .stage{order:-1}

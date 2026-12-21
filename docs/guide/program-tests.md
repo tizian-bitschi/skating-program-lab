@@ -14,6 +14,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | Two Rockers permit a same-side repeat. One additional Mohawk permits a repeat on the opposite side. | [`empty_lobes_keep_the_edge_and_do_not_count_as_steps`](../../service/tests/steps.rs) |
 | With an empty library, only the step request occurs. The first pass ends at RBO. Back selects the generator. | [`practice starts without a planner or library and Back restores focus`](../../web/tests/start.spec.ts) |
 | The planner uses the language of an earlier workspace until you select a language. | [`the planner restores the old workspace language unless a language was selected`](../../web/tests/start.spec.ts) |
+| The desktop help button shows its name when you move the pointer over it or use the keyboard. | [`desktop help shows its label on hover and keyboard focus in both views`](../../web/tests/start.spec.ts) |
 | Back closes the dialog and returns the focus to Help. | [`Back closes help before leaving practice`](../../web/tests/start.spec.ts) |
 | Both tools have readable controls at four screen sizes in German, English and Russian. | [`touch and keyboard access in ${language}`](../../web/tests/start.spec.ts) |
 | For Winter with 1Lz and an old Mohawk pattern, practice leaves the stored data unchanged. No note access occurs. | [`practice leaves the old note, draft, settings and versions untouched`](../../web/tests/library.spec.ts) |
