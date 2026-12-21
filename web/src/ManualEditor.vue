@@ -34,6 +34,7 @@ const builder = ref<InstanceType<typeof ConnectionBuilder>>();
 const connecting = ref(false);
 const selected = ref('');
 const replacing = ref('');
+const original = computed(()=>entries.value.find(entry=>entry.id===replacing.value));
 const dragging = ref('');
 const actions = computed(() => ({
   en:{single:'Single element',clear:'Clear search',reset:'Reset filters',swap:'Replace',level:'Level',edit:'Edit element'},
@@ -77,7 +78,7 @@ function dismiss(){
   pickerOpen.value=false;
   multi.value=true;
   visitIds.value=[];
-  if(replacing.value)resetFilter();
+  if(replacing.value || connecting.value)resetFilter();
   replacing.value='';
 }
 function pickerHistory(event:PopStateEvent){
@@ -172,10 +173,6 @@ async function undoAddition(){
   await nextTick();
   if(!lastAddition.value)searchInput.value?.focus();
 }
-watch(query,text=>{
-  if(text.includes('+')) builder.value?.openCode(text);
-  else if(connecting.value)builder.value?.closeBuilder();
-});
 watch(connecting,open=>{if(!open && query.value.includes('+'))query.value='';});
 watch(()=>entries.value.length,count=>{if(!count){complete.value=false;selected.value='';}});
 const matches = computed(() => {
@@ -377,6 +374,9 @@ defineExpose({libraryCheck,entryName,checkedPlan,assessment,openPicker,closePick
 <button v-if="entries.length" data-testid="edit-program" :class="{'result-icon':!editing}" :aria-label="editing ? pickerLabels.close : tools.edit" :aria-expanded="editing" aria-controls="planned-elements" @click="editing=!editing;selected=''"><template v-if="editing">{{pickerLabels.close}}</template><ActionIcon v-else name="edit"/></button>
 </div>
 <dialog ref="picker" class="element-picker" :aria-label="replacing ? actions.swap : pickerLabels.open" @cancel.prevent="closePicker" @keydown.esc.prevent="closePicker"><div class="picker-heading"><h2>{{replacing ? actions.swap : pickerLabels.open}}</h2><button data-testid="close-element-picker" @click="closePicker">{{multiple ? returnLabel : pickerLabels.close}}</button></div>
+<div v-if="original" class="original-entry">
+ <strong>{{entries.indexOf(original)+1}}. {{original.code}}</strong> · {{entryName(original)}} · {{number(checkedPlan?.elements.find(e=>e.entryId===original?.id)?.creditedHundredths)}}
+</div>
 <div v-if="multiple" class="picker-summary">
  <div ref="order" class="picker-order" role="status" tabindex="0">{{receipt}}</div>
  <button :disabled="!lastAddition" @click="undoAddition">{{tools.undo}}</button>
@@ -388,7 +388,7 @@ defineExpose({libraryCheck,entryName,checkedPlan,assessment,openPicker,closePick
 </div>
 <div class="modes">
 <button type="button" :aria-pressed="!connecting" @click="resetFilter">{{actions.single}}</button>
-<ConnectionBuilder ref="builder" :replacement-label="replacing ? actions.swap : undefined" @mode="connecting=$event" :context="context" :limits="limits" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @select="add" />
+<ConnectionBuilder ref="builder" v-model:query="query" :replacement-label="replacing ? actions.swap : undefined" @mode="connecting=$event" :context="context" :limits="limits" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @select="add" />
 </div>
 <div class="picker-tools">
   <select v-show="!connecting" :aria-label="tools.type" v-model="typeFilter">
@@ -441,6 +441,7 @@ defineExpose({libraryCheck,entryName,checkedPlan,assessment,openPicker,closePick
 </div>
 </template>
 <style scoped>
+.original-entry{overflow-wrap:anywhere;border-bottom:1px solid var(--border);padding-bottom:8px}
 .picker-receipt{color:var(--muted);font-size:14px}
 .picker-receipt:empty{display:none}
 .picker-heading h2{margin:0}

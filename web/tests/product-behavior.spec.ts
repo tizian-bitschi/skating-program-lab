@@ -174,8 +174,8 @@ test('reset a connection and save an Axel sequence as one required entry', async
   await builder.locator('summary').click();
   const next = (code: string) => builder.getByRole('button', { name: 'Next part: ' + code, exact: true });
   await next('1F').click();
-  await builder.getByRole('button', { name: 'Start again' }).click();
-  await builder.getByRole('searchbox').fill('Lutz');
+  await builder.getByRole('button', { name: 'Undo last part' }).click();
+  await page.getByTestId('element-query').fill('Lutz');
   await expect(next('1F')).toHaveCount(0);
   await next('1Lz').click();
   await next('1A').click();

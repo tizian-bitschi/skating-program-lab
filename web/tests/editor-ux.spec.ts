@@ -14,6 +14,7 @@ test('pasting a combination uses the connection service and Back closes only the
   await search.fill('1lz + 1lo');
   await expect(page.getByTestId('repertoire')).toBeHidden();
   const add=page.getByRole('button',{name:'Add connection 1Lz+1Lo',exact:true});
+  await expect(page.getByRole('dialog')).toContainText('Table value 1.10');
   await expect(add).toHaveText('');
   await expect(page.getByRole('dialog').getByText('1Lz+1Lo',{exact:true})).toBeVisible();
   await add.hover();
@@ -155,7 +156,7 @@ test('pasted connection parts accept surrounding spaces and explain no match', a
   await page.getByTestId('open-element-picker').click();
   const builder = page.getByTestId('program-connection-builder');
   await builder.locator('summary').click();
-  const query = builder.getByRole('searchbox');
+  const query = page.getByTestId('element-query');
   await query.fill('xyz');
   await expect(builder.getByText('No match for this part.')).toBeVisible();
   await query.fill('  1lz ');
