@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adoption history · Prototype #226</title>
+<style>
+body{max-width:48rem;margin:auto;padding:1rem;color:#122c3e;font:16px/1.5 "Segoe UI",sans-serif}
+h1,h2{line-height:1.15}h2{font-size:1.2rem;margin-top:1.5rem}
+button{color:#006956;font:inherit;background:white;border:1px solid;border-radius:.4rem;padding:.55rem .8rem;min-height:44px;margin:0 .25rem .25rem 0}
+button:enabled{cursor:pointer}button:enabled:hover,button[aria-selected=true],#steps button:enabled{background:#006956;color:white}
+button:disabled{color:#647580;background:#f4f6f7;border-color:#dbe4e6}
+section{padding:1rem;background:#e2f5ef}section p{margin:0 0 .4rem}
+table{width:100%;text-align:left;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid #cadeda;padding:.25rem}
+summary{cursor:pointer;padding:.5rem 0}
+</style>
+<strong>Throwaway prototype · #226</strong>
+<h1>One history for adoption</h1>
+<p>Do <b>Undo adoption</b> and <b>Undo</b> restore the same program? Check the row IDs after redo and see what happens if you edit the program instead.</p>
+<section>
+<p id="notice" role="status"></p>
+<div id="program"></div>
+<details open><summary>Program history</summary><div id="history"></div></details>
+</section>
+<h2>Try an action</h2>
+<p>This Bronze example uses a fixed suggestion. Release the third toe loop before adoption. Each new entry gets a new ID.</p>
+<div id="actions"></div>
+<h2>Guided examples</h2>
+<div id="tabs" role="tablist"></div>
+<p id="hint"></p>
+<div id="steps"></div>
+<p>Select an example to start it again. Each step changes the same program as the controls above.</p>
+<script>
+const actionNames={adopt:'Adopt suggestion',message:'Undo adoption',undo:'Undo',redo:'Redo',release:'Release third 1T',edit:'Add 1S'}
+const row=(id,code,required=true)=>({id,code,required})
+function start(empty){
+ const rows=empty?[]:[row(1,'1T'),row(2,'1T'),row(3,'1T')]
+ return {past:[],current:{name:'Original program',rows},future:[],next:rows.length+1,message:false,notice:'Ready'}
+}
+function change(state,action){
+ const {past,current,future,next,message}=state
+ const rows=current.rows
+ const blocked=notice=>({...state,notice})
+ if(action==='message'&&!message)return blocked('The adoption message is no longer available.')
+ if(action==='undo'||action==='message'){
+  if(!past.length)return blocked('No earlier program.')
+  return {...state,past:past.slice(0,-1),current:past.at(-1),future:[current,...future],message:false,notice:'Previous program restored.'}
+ }
+ if(action==='redo'){
+  if(!future.length)return blocked('No change to redo.')
+  return {...state,past:[...past,current],current:future[0],future:future.slice(1),message:false,notice:'Change restored.'}
+ }
+ const save=(entries,counter)=>({
+  past:[...past,current],current:{name:actionNames[action],rows:entries},future:[],next:counter,
+  message:action==='adopt',notice:action==='adopt'?'Program adopted.':actionNames[action]+' · Program changed.'
+ })
+ if(action==='edit')return save([...rows,row(next,'1S')],next+1)
+ if(action==='release'){
+  if(rows[2]?.code!=='1T'||!rows[2].required)return blocked('There is no required 1T in row 3.')
+  return save(rows.map((r,i)=>i===2?{...r,required:false}:r),next)
+ }
+ const codes=['1T','1T','1Lz','1Lz+1Lo','CCSp1','CLSp1','ChSq1']
+ const kept=rows.filter(r=>r.required)
+ let counter=next
+ const result=codes.map(code=>{
+  const index=kept.findIndex(r=>r.code===code)
+  return index<0?row(counter++,code,false):kept.splice(index,1)[0]
+ })
+ if(kept.length)return blocked('The example suggestion cannot include all required entries.')
+ return save(result,counter)
+}
+</script>
+<script>
+const scenarios=[
+ ['Empty program','Undo from the message. Redo must restore the same seven IDs.', ['adopt','message','redo']],
+ ['Repeated jumps','Keep IDs 1 and 2. Compare both undo actions. The last undo restores the requirement for ID 3.', ['release','adopt','message','redo','undo','undo']],
+ ['Edit after undo','Add a Salchow after undo. Try to redo adoption. The new entry must stay.', ['release','adopt','undo','edit','redo']],
+ ['Later edit','The old message cannot remove a later edit. Undo each change separately.', ['release','adopt','edit','message','undo','undo']]
+]
+const get=id=>document.getElementById(id)
+let state,example,step
+function button(label,click,disabled=false){
+ const b=document.createElement('button')
+ b.textContent=label;b.onclick=click;b.disabled=disabled
+ return b
+}
+function reset(index){
+ example=index;step=0;state=start(index===0)
+ Array.from(get('tabs').children).forEach((tab,i)=>tab.setAttribute('aria-selected',i===index))
+ render()
+}
+function run(action,guided){
+ state=change(state,action)
+ step=guided?step+1:-1
+ render()
+}
+function render(){
+ const {past,current,future,message,notice}=state
+ get('notice').textContent=notice
+ get('program').innerHTML=current.rows.length?
+ '<table><tr><th>Row</th><th>ID</th><th>Code</th><th>Keep</th></tr>'+
+ current.rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+r.id+'</td><td>'+r.code+'</td><td>'+(r.required?'Required':'Interchangeable')+'</td></tr>').join('')+'</table>':'No elements yet'
+ get('history').innerHTML=[...past,current,...future].map((item,i)=>
+ '<p>'+(i===past.length?'<b>Now</b>':i<past.length?'Earlier':'Redo')+' · '+item.name+' · '+
+ (item.rows.map(r=>r.code+' #'+r.id+(r.required?' ✓':'')).join(', ')||'Empty')+'</p>').join('')+'<small>✓ Required entry</small>'
+ get('actions').replaceChildren(...Object.entries(actionNames).map(([action,name])=>
+ button(name,()=>run(action,false),action==='message'&&!message||action==='redo'&&!future.length||action==='undo'&&!past.length)))
+ const [,hint,steps]=scenarios[example]
+ get('hint').textContent=step<0?'Free play. Select an example to resume guided steps.':hint
+ get('steps').replaceChildren(...steps.map((action,i)=>button((i+1)+'. '+actionNames[action],()=>run(action,true),step!==i)))
+}
+scenarios.forEach(([name],i)=>{
+ const tab=button(name,()=>reset(i))
+ tab.setAttribute('role','tab');get('tabs').append(tab)
+})
+reset(0)
+</script>
+</html>
