@@ -13,7 +13,7 @@ const props=defineProps<{visible:boolean;draftCheck?:LibraryCheck;locale:Locale;
 const emit=defineEmits<{saved:[];resume:[];name:[value:string];open:[workspace:Workspace,commit:()=>boolean]}>();
 const labels=computed(()=>({
  de:{
-  versionOpen:'Version öffnen',storage:'Deine Küren werden in diesem Browser gespeichert.',title:'Bibliothek',name:'Name der Kür',base:'Kür',copy:'Kopie',create:'Neue Kür',
+  version:'Version',latest:'Neueste',versionOpen:'Version öffnen',storage:'Deine Küren werden in diesem Browser gespeichert.',title:'Bibliothek',name:'Name der Kür',base:'Kür',copy:'Kopie',create:'Neue Kür',
   current:'Aktiv',rename:'Umbenennen',
   delete:'In den Papierkorb',confirm:'Diese Kür mit allen Versionen in den Papierkorb verschieben?',yes:'Verschieben',cancel:'Abbrechen',
   trash:'Papierkorb',restore:'Wiederherstellen',versions:'Versionen',favorite:'Favorit',options:'Bearbeiten',empty:'Noch keine Kür gespeichert.',
@@ -22,7 +22,7 @@ const labels=computed(()=>({
   draft:'Entwurf',blank:'Ohne Elemente',updated:'Zuletzt gespeichert'
  },
  en:{
-  versionOpen:'Open version',storage:'Your programs are saved in this browser.',title:'Library',name:'Program name',base:'Program',copy:'Copy',create:'New program',
+  version:'Version',latest:'Latest',versionOpen:'Open version',storage:'Your programs are saved in this browser.',title:'Library',name:'Program name',base:'Program',copy:'Copy',create:'New program',
   current:'Active',rename:'Rename',
   delete:'Move to trash',confirm:'Move this program and all versions to the trash?',yes:'Move',cancel:'Cancel',
   trash:'Trash',restore:'Restore',versions:'Versions',favorite:'Favorite',options:'Edit',empty:'No programs saved.',
@@ -31,7 +31,7 @@ const labels=computed(()=>({
   draft:'Draft',blank:'No elements',updated:'Last saved'
  },
  ru:{
-  versionOpen:'Открыть версию',storage:'Ваши программы сохраняются в этом браузере.',title:'Библиотека',name:'Название программы',base:'Программа',copy:'Копия',create:'Новая программа',
+  version:'Версия',latest:'Последняя',versionOpen:'Открыть версию',storage:'Ваши программы сохраняются в этом браузере.',title:'Библиотека',name:'Название программы',base:'Программа',copy:'Копия',create:'Новая программа',
   current:'Активна',rename:'Переименовать',
   delete:'В корзину',confirm:'Переместить программу со всеми версиями в корзину?',yes:'Переместить',cancel:'Отмена',
   trash:'Корзина',restore:'Восстановить',versions:'Версии',favorite:'Избранное',options:'Изменить',empty:'Нет сохранённых программ.',
@@ -43,14 +43,14 @@ const labels=computed(()=>({
 
 const data=ref(emptyLibrary()),error=ref<'error'|'failed'|'conflict'>();
 const title=ref(''),confirmId=ref('');
-const expanded=ref(new Set<string>());
+const selectedId=ref<string>();
 let source:string|null=null;
 function load(){
  try{
   const raw=localStorage.getItem(libraryKey);
   data.value=raw===null?emptyLibrary():parseLibrary(raw);
   source=raw;
-  expanded.value.clear();
+  selectedId.value=undefined;
   error.value=undefined;
   confirmId.value='';
  }catch{error.value='error';}
@@ -69,19 +69,34 @@ const activeName=computed(()=>current.value?.name??'');
 const draftSource=computed(()=>[labels.value.draft,props.draftName.trim()||activeName.value].filter(Boolean).join(' · '));
 const live=computed(()=>data.value.programs.filter(p=>p.deletedAt===null)
  .sort((a,b)=>Number(b.favorite)-Number(a.favorite)||latest(b).at-latest(a).at));
-function toggleVersions(id:string,event:Event){
- if((event.target as HTMLDetailsElement).open)expanded.value.add(id);
- else expanded.value.delete(id);
+const selected=computed(()=>live.value.find(p=>p.id===selectedId.value));
+const backButton=ref<HTMLButtonElement>();
+let trigger:HTMLButtonElement|undefined;
+function showVersions(id:string,event:MouseEvent){
+ trigger=event.currentTarget as HTMLButtonElement;
+ history.pushState({...history.state,versions:id},'');
+ restoreVersions(id);
 }
+function restoreVersions(id?:string){
+ const returning=selected.value&&!id&&props.visible;
+ selectedId.value=id;
+ if(selected.value){
+  nextTick(()=>{window.scrollTo(0,0);backButton.value?.focus();});
+ }else if(returning)nextTick(()=>trigger?.focus());
+}
+function back(){history.back();}
 const savedCheck=useLibraryChecks(()=>{
  if(!props.visible||!props.workspace||error.value)return new Map();
- return new Map(live.value.filter(p=>p.id!==activeId.value||expanded.value.has(p.id)).map(p=>[p.id,latest(p).workspace]));
+ return new Map(live.value.filter(p=>p.id!==activeId.value||selectedId.value===p.id).map(p=>[p.id,latest(p).workspace]));
 });
 const trash=computed(()=>data.value.programs.filter(p=>p.deletedAt!==null));
 const isDirty=computed(()=>{
  const w=props.workspace;
  if(!w)return false;
  if(current.value)return !!props.draftName.trim()&&props.draftName.trim()!==activeName.value||differs(w,latest(current.value).workspace);
+ // Inherited settings alone do not create a program, even after reload or restoration.
+ if(!w.entries.length&&!props.draftName.trim()&&data.value.programs.some(p=>
+  !differs(w,{...latest(p).workspace,entries:[],complete:false})))return false;
  const l=w.personalLimits;
  if(w.context.profile!==props.profiles[0]?.context.profile)return true;
  return !!(w.entries.length||w.complete||w.excludedConnections.length||w.allowMixedDirections||l.steps||
@@ -148,7 +163,7 @@ function finishNaming(){
  action.value='';
  return true;
 }
-function switchProgram(target:Workspace,select:(next:Library)=>string){
+function switchProgram(target:Workspace,select:(next:Library)=>string|null){
  const draft=props.workspace;
  if(!draft||error.value)return;
  emit('open',target,()=>write(next=>{
@@ -204,13 +219,21 @@ function requestRename(program=current.value){
 function renameCurrent(){
  if(current.value)renameProgram(current.value,props.draftName.trim());
 }
+async function confirmRemoval(id:string,event:MouseEvent){
+ const row=(event.currentTarget as HTMLElement).closest('details');
+ confirmId.value=id;
+ await nextTick();
+ row?.querySelector<HTMLButtonElement>(id?'.cancel':'.danger')?.focus();
+}
 function remove(program:SavedProgram){
- change(program,(p,next)=>{
-  if(next.activeId===p.id){
-   if(props.workspace)keepDraft(next,props.workspace,props.draftName.trim());
-   next.activeId=null;
-  }
-  p.deletedAt=Date.now();
+ if(program.id!==activeId.value){
+  change(program,item=>item.deletedAt=Date.now());
+  return;
+ }
+ if(!props.workspace)return;
+ switchProgram(snapshot({...props.workspace,entries:[],complete:false}),next=>{
+  next.programs.find(p=>p.id===program.id)!.deletedAt=Date.now();
+  return null;
  });
 }
 function formatDate(at:number){
@@ -224,15 +247,29 @@ function contextName(w:Workspace){
  return profile?props.categoryLabel(profile):w.context.profile;
 }
 function codes(w:Workspace){return w.entries.map(e=>e.code).join(' · ')||labels.value.blank;}
-defineExpose({activeId,activeName,isDirty,saveCurrent,renameCurrent,newProgram,requestRename,copySuggestion,copyProgram,naming,finishNaming,error,problem});
+defineExpose({restoreVersions,activeId,activeName,isDirty,saveCurrent,renameCurrent,newProgram,requestRename,copySuggestion,copyProgram,naming,finishNaming,error,problem});
 </script>
 
 <template>
  <div class="library">
-  <h2>{{labels.title}}</h2>
+  <h2>{{selected?labels.versions+' · '+displayName(selected):labels.title}}</h2>
   <p class="meta">{{labels.storage}}</p>
   <div v-if="error" role="alert">{{labels[error]}} <button @click="load">{{labels.retry}}</button></div>
   <fieldset v-else :disabled="!writable||!workspace">
+   <section v-if="selected">
+    <button ref="backButton" @click="back">← {{labels.title}}</button>
+    <ol>
+     <li v-for="(v,i) in [...selected.versions].reverse()" :key="selected.versions.length-i">
+      <strong>{{labels.version}} {{selected.versions.length-i}}{{i?'':' · '+labels.latest}}</strong>
+      <time class="meta" :datetime="new Date(v.at).toISOString()">{{formatDate(v.at)}}</time>
+      <span>{{contextName(v.workspace)}}</span>
+      <code>{{codes(v.workspace)}}</code>
+      <LibraryAssessment v-if="!i" :locale="locale" :check="savedCheck(selected.id)"/>
+      <button data-testid="library-version" :aria-label="labels.versionOpen+' · '+(selected.versions.length-i)" @click="openVersion(selected,v.workspace)">{{labels.versionOpen}}</button>
+     </li>
+    </ol>
+   </section>
+   <div v-show="!selected">
    <div class="toolbar">
     <button class="primary" data-testid="library-new" @click="newProgram">{{labels.create}}</button>
     <input v-if="!current" :value="draftName" @input="emit('name',($event.target as HTMLInputElement).value)" :aria-label="labels.name" :placeholder="labels.name" maxlength="100" @keydown.enter.prevent="saveCurrent() && emit('saved')">
@@ -258,34 +295,29 @@ defineExpose({activeId,activeName,isDirty,saveCurrent,renameCurrent,newProgram,r
       <span class="meta">{{labels.updated}} · <time :datetime="new Date(latest(p).at).toISOString()">{{formatDate(latest(p).at)}}</time></span>
      </button>
     </div>
-    <details @toggle="toggleVersions(p.id,$event)">
-     <summary>{{labels.options}} · {{labels.versions}} ({{p.versions.length}})</summary>
+    <details>
+     <summary>{{labels.options}}</summary>
      <div class="row">
+     <button data-testid="library-versions" @click="showVersions(p.id,$event)">{{labels.versions}} ({{p.versions.length}})</button>
      <span class="icon-action"><button data-testid="library-rename" :aria-label="labels.rename+' · '+displayName(p)" :title="labels.rename+' · '+displayName(p)" @click="requestRename(p)"><ActionIcon name="rename"/></button><span role="tooltip">{{labels.rename}}</span></span>
      </div>
      <div v-if="confirmId===p.id" class="row">
-      <strong>{{labels.confirm}}</strong>
-      <button @click="confirmId=''">{{labels.cancel}}</button>
+      <strong>{{displayName(p)}} · {{labels.confirm}}</strong>
+      <button class="cancel" @click="confirmRemoval('',$event)">{{labels.cancel}}</button>
       <button class="danger" data-testid="library-confirm" @click="remove(p)">{{labels.yes}}</button>
      </div>
      <div v-else class="row">
        <button v-if="p.id===activeId" data-testid="library-variant" @click="copyProgram()"><ActionIcon name="copy"/><span class="copy-source">{{appText[locale].copy}} · {{draftSource}}</span></button>
        <button v-else data-testid="library-duplicate" @click="copyProgram(p)"><ActionIcon name="copy"/><span class="copy-source">{{appText[locale].copy}} · {{p.name}}</span></button>
-      <button class="danger" data-testid="library-delete" @click="confirmId=p.id">{{labels.delete}}</button>
+      <button class="danger" data-testid="library-delete" @click="confirmRemoval(p.id,$event)">{{labels.delete}}</button>
      </div>
-     <ol reversed>
-      <li v-for="(v,i) in [...p.versions].reverse()" :key="p.versions.length-i">
-       <div class="row"><span>{{formatDate(v.at)}}</span><button data-testid="library-version" @click="openVersion(p,v.workspace)">{{labels.versionOpen}}</button></div>
-       <code>{{codes(v.workspace)}}</code>
-       <LibraryAssessment v-if="p.id===activeId && !i && expanded.has(p.id)" :locale="locale" :check="savedCheck(p.id)"/>
-      </li>
-     </ol>
     </details>
    </article>
    <details v-if="trash.length" class="trash">
     <summary>{{labels.trash}} ({{trash.length}})</summary>
     <div class="row" v-for="p in trash" :key="p.id"><strong>{{p.name}}</strong><button data-testid="library-restore" @click="change(p,item=>item.deletedAt=null)">{{labels.restore}}</button></div>
    </details>
+   </div>
   </fieldset>
    <article v-if="workspace && (error || (!current && isDirty))">
     <button class="open" data-testid="library-draft" aria-current="true" @click="emit('resume')">
@@ -335,8 +367,9 @@ article,.trash{border-top:1px solid var(--line);padding:12px 0}
 .star[aria-pressed=true] svg{fill:currentColor}
 .star+[role=tooltip]{left:0;transform:none}
 .star{scroll-margin-block:100px;padding:0;min-width:44px;border:none}
-ol{padding-left:32px}
-li{margin-top:8px}
+ol{list-style:none;padding:0}
+li{display:grid;justify-items:start;gap:6px;border-top:1px solid var(--line);padding:12px 0}
+li strong{color:var(--accent)}
 .program-heading{align-items:flex-start}
 .open{width:100%;flex:1;min-width:0;display:block;text-align:left;border:none;background:white;font-weight:400;padding:8px;overflow-wrap:anywhere}
 .open:hover{background:var(--ice)}

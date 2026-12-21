@@ -204,6 +204,10 @@ Each link names a test in the selected file. Titles with variables cover several
 | A copy uses the current draft. Winter keeps 1T and 1S. Summer also has 1Lo after an edit and a reload. | [`Summer opens with the Winter draft and edits stay independent after reload`](../../web/tests/library.spec.ts) |
 | A full library prevents a switch. Winter keeps 1Lz and SSp1. The selected suggestion stays available. | [`a failed new program keeps the search, selection, history and last saved Winter`](../../web/tests/library.spec.ts) |
 | An empty program keeps Adult Silver, German and mixed directions. The search results and edit history are empty. | [`a new program keeps the category, language and mixed directions but ends the search`](../../web/tests/library.spec.ts) |
+| Adult Silver and mixed directions return with version 1. Version 3 contains 1Lz and 1A. Version 2 keeps 1Lz and 1T. | [`Winter shows numbered versions and keeps later entries after an earlier edit`](../../web/tests/library.spec.ts) |
+| After a reload and a switch, Summer stays active. Winter keeps 1A in version 1 and adds 1T in version 2. | [`removing active Winter keeps both versions in the trash without recreating a program`](../../web/tests/library.spec.ts) |
+| The draft keeps 1T and 1S. The saved version keeps only 1T. | [`cancel and failed removal preserve Winter when ${key} is full`](../../web/tests/library.spec.ts) |
+| Back returns focus to Versions in all three languages. | [`version labels and Back at ${width}px`](../../web/tests/library.spec.ts) |
 | An earlier version opens without loss of changes. | [`saving, switching and reading older versions preserve edited programs across reloads`](../../web/tests/library.spec.ts) |
 | Favorites, copies and restored programs remain available on a phone. | [`phone favorites, named variants, rename, duplicate and reversible deletion`](../../web/tests/library.spec.ts) |
 | Adult Silver alone gives an empty draft a row. Undo removes the row. | [`a category change alone gives the independent draft a row`](../../web/tests/library.spec.ts) |

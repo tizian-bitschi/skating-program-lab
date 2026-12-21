@@ -56,7 +56,7 @@ The app hides each count that is zero.
 For example, save *Winter* in Adult Bronze with 1Lz, SSpB and ChSq1.
 Change SSpB to SSp1. Open **Library**.
 The active row shows 5.70 BV and **Changed since the last version**.
-Expand **Edit** beside **Versions**. The latest version still shows SSpB and 5.40 BV.
+Expand **Edit**. Select **Versions**. The latest version still shows SSpB and 5.40 BV.
 
 The app checks up to two saved programs at a time.
 **Assessing…** means that the result is pending.
@@ -80,14 +80,29 @@ These checks do not open a program or change versions, edit history or search re
 The empty program opens immediately. It keeps the category, limits, rotation preference and exclusions.
 
 Select the row of a different program to open its latest version.
-For an earlier version, expand **Edit** beside **Versions**. Select **Open version** for the applicable date and time.
+For an earlier version, use the [version list](#open-an-earlier-version).
 
 When you change programs, the app saves a changed draft before the switch.
 The app checks the selected version with the service before it opens the program.
 If storage is full during a switch, the original program stays open. The search and edit history stay available.
 After you free space, use the recovery control and select the program again.
 The display language stays the same. The change ends the previous search and starts a new edit history.
-Select **Save version** to keep an earlier version as the latest one after you change it.
+
+## Open an earlier version
+
+1. In **Library**, expand **Edit** for the program.
+2. Select **Versions**. The number in parentheses gives the number of saved versions.
+3. In the [version list](images/versions.png), check the number, date, time, category and codes.
+   The first version in the list has the mark **Latest**.
+4. Select **Open version** for the applicable version.
+   To return without changes, select **← Library** or use the browser Back button.
+
+The editor uses the category and personal settings of the selected version.
+The display language stays the same. All later versions stay in the list.
+For example, open version 1 of *Winter* with 1Lz in Adult Silver.
+Add 1A. Select **Save version**.
+Version 3 now contains 1Lz and 1A. Version 2 still contains 1Lz and 1T in Adult Bronze.
+If you save version 3 again without changes, the list still has three versions.
 
 ## Make a copy
 
@@ -112,9 +127,24 @@ For a [suggestion](suggestions.md#use-a-program-and-undo-the-change), the app sa
 Select the star to put a favorite first. The star becomes solid.
 Select it again to remove the program from your favorites.
 The focus stays on the same program.
-To remove a program and its versions, expand **Edit**. Select **Move to trash**. Check the name and select **Move**.
-The open entries stay in the workspace if you remove the active program.
-To recover a program, expand **Trash** and select **Restore**.
+
+## Remove and restore a program
+
+1. In **Library**, expand **Edit** for the program.
+2. Select **Move to trash**.
+3. Check the name in the [confirmation](images/remove-program.png).
+4. Select **Move**. To keep the program in the list, select **Cancel**.
+
+For the active program, the app saves changes with the other versions in **Trash**.
+The empty editor keeps the category, limits, rotation preference and exclusions.
+A reload or a change to another program does not make a copy of the removed program.
+If the save fails, the draft and the saved versions stay available.
+[Check browser storage](#local-storage) before you try again.
+If you remove a different program, the active draft stays open.
+
+To recover a program, expand [**Trash**](images/trash.png) in **Library**.
+Select **Restore** beside the name. The program and its versions return to the list.
+The active program stays the same. Select the restored row to open it.
 
 ## Undo and redo
 

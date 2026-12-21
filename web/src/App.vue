@@ -154,6 +154,7 @@ async function showPanel(panel:Panel,source:'menu'|'history'='menu'){
  const changed=panel!==activePanel.value;
  if(changed)readingPositions[activePanel.value]=window.scrollY;
  if(changed&&source!=='history')history.pushState({planningPanel:panel,comparison:panel==='suggestions'&&!!search.value?.comparisonOpen},'');
+ if(source==='menu')library.value?.restoreVersions();
  activePanel.value=panel;
  await nextTick();
  window.scrollTo(0,changed?readingPositions[panel]??0:0);
@@ -212,6 +213,7 @@ async function restorePanel(event:PopStateEvent){
  const list=search.value;
  if(panel!==activePanel.value)await showPanel(panel,'history');
  if(panel==='program'&&event.state?.fromProgramAction)findButton.value?.focus({preventScroll:true});
+ library.value?.restoreVersions(event.state?.versions);
  if(panel==='suggestions'&&list){
   if(settingCaller){
    const {button,group}=settingCaller;

@@ -165,7 +165,7 @@ test('Enter renames an active program without saving a changed draft as a versio
  await page.getByTestId('panel-library').click();
  const program=page.getByTestId('library-program');
  await expect(program).toContainText('Summer');
- await expect(program.getByTestId('library-version')).toHaveCount(1);
+ await expect(program.getByTestId('library-versions')).toHaveText('Versions (1)');
  await expect(program).toContainText('1T · 1S');
 });
 

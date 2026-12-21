@@ -114,7 +114,8 @@ test('opening a saved optional entry does not offer undo release',async({page})=
  await navigate(page,'library');
  const saved=page.getByTestId('library-program').filter({hasText:'Optional'});
  await saved.locator('summary').click();
- await saved.getByTestId('library-version').last().click();
+ await saved.getByTestId('library-versions').click();
+ await page.getByTestId('library-version').last().click();
  await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
  await navigate(page,'suggestions');
  await expect(box).not.toBeChecked();
@@ -157,8 +158,8 @@ test('Summer opens with the Winter draft and edits stay independent after reload
  await expect(codes).toHaveText(['1T','1S','1Lo']);
  await navigate(page,'library');
  const summer=page.getByTestId('library-program').filter({hasText:'Summer'});
- await expect(summer.getByTestId('library-version')).toHaveCount(1);
- await expect(winter.getByTestId('library-version')).toHaveCount(2);
+ await expect(summer.getByTestId('library-versions')).toHaveText('Versions (1)');
+ await expect(winter.getByTestId('library-versions')).toHaveText('Versions (2)');
  await winter.getByTestId('library-open').click();
  await expect(codes).toHaveText(['1T','1S']);
 });
@@ -230,8 +231,9 @@ test('saving, switching and reading older versions preserve edited programs acro
  // Communication 2786. 1Lz earns 0.60 and SSp1 adds 1.60.
  await expect(autumn).toContainText('Credited BV: 2.20');
  await autumn.locator('summary').click();
- await expect(autumn.getByTestId('library-version')).toHaveCount(2);
- await autumn.getByTestId('library-version').last().click();
+ await autumn.getByTestId('library-versions').click();
+ await expect(page.getByTestId('library-version')).toHaveCount(2);
+ await page.getByTestId('library-version').last().click();
  await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
  await expect(page.getByTestId('program-entry')).toHaveCount(1);
  await expect(page.getByTestId('program-entry')).toContainText('1Lz');
@@ -279,10 +281,15 @@ test('phone favorites, named variants, rename, duplicate and reversible deletion
  await navigate(page,'library');
  await expect(programs).toHaveCount(3);
  await expect(programs.filter({hasText:'Training'})).toHaveCount(1);
+ await add(page,'1T');
+ await navigate(page,'library');
  await original.getByTestId('library-delete').click();
  await expect(programs).toHaveCount(3);
  await original.getByTestId('library-confirm').click();
  await expect(programs).toHaveCount(2);
+ const training=programs.filter({hasText:'Training'});
+ await expect(training).toContainText('Active');
+ await expect(training.getByTestId('library-open').locator('code')).toHaveText('1Lz · 1T');
  await page.reload();
  await navigate(page,'library');
  await page.locator('.library .trash summary').click();
@@ -641,15 +648,170 @@ test('Winter distinguishes the live draft from its last version and retains hist
  await expect(live.locator('time')).toBeVisible();
  await expect(live).not.toContainText(/Category findings|Personal conflicts/);
  await row.locator('summary').click();
- await expect(row.locator('li')).toContainText('1Lz · SSpB · ChSq1');
- await expect(row.locator('li')).toContainText('Credited BV: 5.40');
+ await row.getByTestId('library-versions').click();
+ await expect(page.locator('.library li')).toContainText('1Lz · SSpB · ChSq1');
+ await expect(page.locator('.library li')).toContainText('Credited BV: 5.40');
+ await page.goBack();
+ await expect(row.getByTestId('library-versions')).toBeFocused();
  await live.press('Enter');
  await expect(page.getByTestId('panel-program')).toBeFocused();
  await page.getByTestId('undo').click();
  await expect(spin.locator('code')).toHaveText('SSpB');
  await page.goBack();
  await expect(live).toBeVisible();
- await expect(row.getByTestId('library-version')).toHaveCount(1);
+ await expect(row.getByTestId('library-versions')).toHaveText('Versions (1)');
+});
+test('Winter shows numbered versions and keeps later entries after an earlier edit',async({page},info)=>{
+ await page.setViewportSize({width:390,height:844});
+ await start(page);
+ await page.getByLabel('Category').selectOption({label:'Adult Silver'});
+ await navigate(page,'ability');
+ await page.locator('.rotation-preference input').check();
+ await add(page,'1Lz');
+ await save(page,'Winter');
+ await navigate(page,'program');
+ await page.getByLabel('Category').selectOption({label:'Adult Bronze'});
+ await navigate(page,'ability');
+ await page.locator('.rotation-preference input').uncheck();
+ await add(page,'1T');
+ await navigate(page,'library');
+ await page.getByTestId('library-save').click();
+ await page.getByTestId('library-save').click();
+ const inspect=page.getByTestId('library-versions');
+ await page.getByTestId('library-program').locator('summary').click();
+ await expect(inspect).toBeVisible();
+ await inspect.press('Enter');
+ await expect(page.getByTestId('library-new')).toBeHidden();
+ const items=page.locator('.library li');
+ await expect(items.locator(':scope > strong')).toHaveText(['Version 2 · Latest','Version 1']);
+ await expect(items.locator('code')).toHaveText(['1Lz · 1T','1Lz']);
+ await expect(items.locator('time')).toHaveText([/202\d.*\d+:\d\d/,/202\d.*\d+:\d\d/]);
+ await expect(items.first()).toContainText('Credited BV: 1.00');
+ await expect(page.getByText('Version saved.',{exact:true})).toBeHidden();
+ await page.screenshot({path:info.outputPath('versions.png')});
+ await page.getByLabel('Language').selectOption('de');
+ await page.getByTestId('library-version').last().click();
+ await expect(page.getByTestId('program-entry').locator('code')).toHaveText(['1Lz']);
+ await expect(page.getByLabel('Language')).toHaveValue('de');
+ await page.getByLabel('Language').selectOption('en');
+ await expect(page.getByLabel('Category').locator('option:checked')).toHaveText('Adult Silver');
+ await navigate(page,'ability');
+ await expect(page.locator('.rotation-preference input')).toBeChecked();
+ await add(page,'1A');
+ await navigate(page,'library');
+ await page.getByTestId('library-save').click();
+ await inspect.click();
+ await expect(items.locator('code')).toHaveText(['1Lz · 1A','1Lz · 1T','1Lz']);
+});
+
+test('removing active Winter keeps both versions in the trash without recreating a program',async({page},info)=>{
+ await page.setViewportSize({width:390,height:844});
+ await start(page);
+ await page.getByLabel('Category').selectOption({label:'Adult Silver'});
+ await navigate(page,'ability');
+ await page.locator('.rotation-preference input').check();
+ await add(page,'1A');
+ await save(page,'Winter');
+ await add(page,'1T');
+ await navigate(page,'library');
+ const programs=page.getByTestId('library-program');
+ await programs.locator('summary').click();
+ await page.getByTestId('library-delete').click();
+ await expect(programs).toContainText('Credited BV: 1.50');
+ await page.screenshot({path:info.outputPath('remove-program.png')});
+ await page.getByTestId('library-confirm').click();
+ await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
+ await expect(page.getByTestId('program-entry')).toHaveCount(0);
+ await expect(page.getByTestId('undo')).toBeDisabled();
+ await expect(page.getByLabel('Category').locator('option:checked')).toHaveText('Adult Silver');
+ await navigate(page,'ability');
+ await expect(page.locator('.rotation-preference input')).toBeChecked();
+ await page.reload();
+ await navigate(page,'library');
+ await expect(page.getByTestId('library-draft')).toHaveCount(0);
+ await page.getByTestId('library-new').click();
+ const name=page.getByRole('dialog').getByRole('textbox');
+ await name.fill('Summer');
+ await name.press('Enter');
+ await expect(page.locator('.work-title input')).toHaveAttribute('placeholder','Summer');
+ await page.reload();
+ await navigate(page,'library');
+ await expect(programs).toHaveCount(1);
+ await page.locator('.trash summary').click();
+ await expect(page.getByTestId('library-restore')).toBeEnabled();
+ await expect(programs).toContainText('Credited BV: 0.00');
+ await page.screenshot({path:info.outputPath('trash.png')});
+ await page.getByTestId('library-restore').click();
+ await expect(programs).toHaveCount(2);
+ await expect(programs.filter({hasText:'Summer'})).toContainText('Active');
+ const winter=programs.filter({hasText:'Winter'});
+ await expect(winter.getByTestId('library-open').locator('code')).toHaveText('1A · 1T');
+ await winter.locator('summary').click();
+ await winter.getByTestId('library-versions').click();
+ await expect(page.locator('.library li code')).toHaveText(['1A · 1T','1A']);
+});
+
+for(const key of [workspaceKey,libraryKey]){
+ test(`cancel and failed removal preserve Winter when ${key} is full`,async({page})=>{
+  await start(page);
+  await add(page,'1T');
+  await save(page,'Winter');
+  await add(page,'1S');
+  await navigate(page,'library');
+  const before=await read(page);
+  await page.getByTestId('library-program').locator('summary').click();
+  const remove=page.getByTestId('library-delete');
+  await remove.click();
+  await page.getByRole('button',{name:'Cancel',exact:true}).click();
+  await expect(remove).toBeFocused();
+  expect(await read(page)).toEqual(before);
+  await blockWrite(page,key);
+  await remove.click();
+  await page.getByTestId('library-confirm').click();
+  await expect(page.getByRole('alert')).toContainText(/could not be saved|Save failed/);
+  await navigate(page,'program');
+  const codes=page.getByTestId('program-entry').locator('code');
+  await expect(codes).toHaveText(['1T','1S']);
+  await page.reload();
+  await expect(codes).toHaveText(['1T','1S']);
+  expect(await read(page)).toEqual(before);
+ });
+}
+
+test.describe('version navigation',()=>{
+ test.use({hasTouch:true});
+ for(const [width,height] of [[320,568],[390,844],[844,390],[1280,900]]){
+  test(`version labels and Back at ${width}px`,async({page})=>{
+   await page.setViewportSize({width,height});
+   await start(page);
+   await add(page,'1T');
+   await save(page,'Winter');
+   await page.getByTestId('library-program').locator('summary').tap();
+   for(const [locale,latest,open] of [
+    ['de','Version 1 · Neueste','Version öffnen'],
+    ['ru','Версия 1 · Последняя','Открыть версию'],
+    ['en','Version 1 · Latest','Open version']
+   ]){
+    await page.getByLabel('Language').selectOption(locale);
+    const trigger=page.getByTestId('library-versions');
+    await trigger.tap();
+    const back=page.locator('.library section > button');
+    await expect(back).toBeFocused();
+    const label=page.locator('.library li > strong');
+    await expect(label).toHaveText(latest);
+    const action=page.getByTestId('library-version');
+    await expect(action).toHaveText(open);
+    for(const control of [back,label,action]){
+     await control.evaluate(el=>el.scrollIntoView({block:'center'}));
+     await checkText(control);
+     if(control!==label)await checkTarget(control);
+    }
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    if(locale==='en')await back.tap();else await page.goBack();
+    await expect(trigger).toBeFocused();
+   }
+  });
+ }
 });
 
 test('a category change alone gives the independent draft a row',async({page})=>{
