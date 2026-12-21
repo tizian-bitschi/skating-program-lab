@@ -46,7 +46,7 @@ Browser tests use the local service unless the row describes a simulated respons
 | With 1F and only Flip and Loop available, **Find suggestions** sends no search request. **Calculate suggestions** starts one search at 10.30 BV. | [`Find suggestions opens conditions without starting a calculation for a populated program`](../../web/tests/suggestion-behavior.spec.ts) |
 | The assessment stays available after release. The localized controls identify the position and code. | [`release keeps the draft assessment at ${width}px in ${locale}`](../../web/tests/adoption.spec.ts) |
 | A row has one check box. A reload keeps the selection. | [`optional suggestions keep one checkbox after release and reload`](../../web/tests/adoption.spec.ts) |
-| When you open a saved version, **Undo release** is not available for optional entries. | [`opening a saved optional entry does not offer undo release`](../../web/tests/library.spec.ts) |
+| When you open a saved version, the entry stays optional. **Undo** and **Redo** are unavailable. | [`opening a saved optional entry clears program history`](../../web/tests/library.spec.ts) |
 | Release applies to the complete `1Lz+1T` connection. Undo after a move restores its requirement at the new position. | [`Suggestions releases a whole connection and follows its ID after a move`](../../web/tests/ability.spec.ts) |
 
 ## [Proof and collection](suggestions.md#read-the-calculation-status)

@@ -193,6 +193,10 @@ const menuText=computed(()=>({
  de:{menu:'Kürmenü',rename:'Umbenennen',close:'Schließen',find:'Vorschläge suchen'},
  ru:{menu:'Меню программы',rename:'Переименовать',close:'Закрыть',find:'Найти варианты'}
 }[locale.value]));
+function libraryHistory(state:{versions:string}|{naming:true}){
+ history.pushState({...history.state,...state},'');
+}
+function libraryBack(){history.back();}
 function openMenu(){
  history.pushState({...history.state,programMenu:true},'');
  programMenu.value?.showModal();
@@ -605,7 +609,8 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
  <div class="workspace" :aria-busy="loadingWorkspace">
   <section id="area-library" class="planning-panel" tabindex="-1" v-show="activePanel==='library'">
    <fieldset class="editor-guard" :disabled="loadingWorkspace">
-    <ProgramLibrary :visible="activePanel==='library'" :draft-check="editor?.libraryCheck" :draft-name="draftName" @name="draftName=$event" :profiles="profiles" :category-label="profileName" ref="library" :locale="locale" :workspace="currentWorkspace" :writable="ready" @open="openLibraryProgram" @resume="showPanel('program')" @saved="notify(ui.saved)"/>
+    <ProgramLibrary @versions="libraryHistory({versions:$event})" @naming="libraryHistory({naming:true})" @back="libraryBack"
+     :visible="activePanel==='library'" :draft-check="editor?.libraryCheck" :draft-name="draftName" @name="draftName=$event" :profiles="profiles" :category-label="profileName" ref="library" :locale="locale" :workspace="currentWorkspace" :writable="ready" @open="openLibraryProgram" @resume="showPanel('program')" @saved="notify(ui.saved)"/>
    </fieldset>
   </section>
   <section id="area-program" class="planning-panel" tabindex="-1" v-show="activePanel==='program'" :aria-label="panelLabels.program">

@@ -146,6 +146,8 @@ The app keeps the active workspace format at version 1. The separate `skating-c2
 key contains named copies of the same input data. This keeps existing workspaces readable.
 `ProgramLibrary.vue` checks the stored library before a write. `App.vue` checks the profile
 and requests a service assessment before it opens a saved program.
+After removal of the active program, the optional `inheritedFrom` field identifies the program that supplied the settings for the empty draft.
+The app removes this field when it saves or opens a program as the active program.
 The library displays the live editor assessment for the open draft.
 `library-assessments.ts` checks up to two other saved plans at a time while the library is visible.
 The page keeps results in memory by assessment input. A late result applies only to the same input.

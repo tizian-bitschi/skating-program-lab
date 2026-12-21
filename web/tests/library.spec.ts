@@ -1,3 +1,4 @@
+import {selectCategory} from './category';
 import {openPlanner} from './picker';
 import {test,expect,type Page} from '@playwright/test';
 import {checkText,checkTarget} from './control-bounds';
@@ -102,7 +103,7 @@ test('library checks limit requests and discard late values after a version chan
  await expect(page.getByTestId('program-entry').locator('code')).toHaveText(['1Lz','SSp1']);
 });
 
-test('opening a saved optional entry does not offer undo release',async({page})=>{
+test('opening a saved optional entry clears program history',async({page})=>{
  await start(page);
  await add(page,'1T');
  await navigate(page,'suggestions');
@@ -117,9 +118,10 @@ test('opening a saved optional entry does not offer undo release',async({page})=
  await saved.getByTestId('library-versions').click();
  await page.getByTestId('library-version').last().click();
  await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
+ await expect(page.getByTestId('undo')).toBeDisabled();
+ await expect(page.getByTestId('redo')).toBeDisabled();
  await navigate(page,'suggestions');
  await expect(box).not.toBeChecked();
- await expect(page.getByRole('button',{name:/^Undo release/})).toHaveCount(0);
 });
 
 test('Summer opens with the Winter draft and edits stay independent after reload',async({page},info)=>{
@@ -170,6 +172,7 @@ test('a failed new program keeps the search, selection, history and last saved W
  await save(page,'Winter');
  await add(page,'SSp1');
  await page.getByTestId('complete-program').click();
+ await page.getByTestId('calculate').click();
  const first=page.locator('.result-browser').getByRole('checkbox').first();
  await first.check();
  await navigate(page,'library');
@@ -191,11 +194,12 @@ test('a failed new program keeps the search, selection, history and last saved W
 test('a new program keeps the category, language and mixed directions but ends the search',async({page})=>{
  test.setTimeout(60000);
  await start(page);
- await page.getByLabel('Category').selectOption({label:'Adult Silver'});
+ await selectCategory(page,'Adult Silver');
  await navigate(page,'ability');
  await page.locator('.rotation-preference input').check();
  await add(page,'1A');
  await page.getByTestId('complete-program').click();
+ await page.getByTestId('calculate').click();
  await expect(page.getByTestId('result-details').first()).toBeVisible({timeout:45000});
  await navigate(page,'library');
  await page.getByLabel('Language').selectOption('de');
@@ -208,7 +212,7 @@ test('a new program keeps the category, language and mixed directions but ends t
  await expect(page.getByTestId('undo')).toBeDisabled();
  await expect(page.getByLabel('Language')).toHaveValue('de');
  await page.getByLabel('Language').selectOption('en');
- await expect(page.getByLabel('Category').locator('option:checked')).toHaveText('Adult Silver');
+ await expect(page.getByTestId('category')).toContainText('Adult Silver');
  await navigate(page,'ability');
  await expect(page.locator('.rotation-preference input')).toBeChecked();
  await navigate(page,'suggestions');
@@ -664,13 +668,13 @@ test('Winter distinguishes the live draft from its last version and retains hist
 test('Winter shows numbered versions and keeps later entries after an earlier edit',async({page},info)=>{
  await page.setViewportSize({width:390,height:844});
  await start(page);
- await page.getByLabel('Category').selectOption({label:'Adult Silver'});
+ await selectCategory(page,'Adult Silver');
  await navigate(page,'ability');
  await page.locator('.rotation-preference input').check();
  await add(page,'1Lz');
  await save(page,'Winter');
  await navigate(page,'program');
- await page.getByLabel('Category').selectOption({label:'Adult Bronze'});
+ await selectCategory(page,'Adult Bronze');
  await navigate(page,'ability');
  await page.locator('.rotation-preference input').uncheck();
  await add(page,'1T');
@@ -694,7 +698,7 @@ test('Winter shows numbered versions and keeps later entries after an earlier ed
  await expect(page.getByTestId('program-entry').locator('code')).toHaveText(['1Lz']);
  await expect(page.getByLabel('Language')).toHaveValue('de');
  await page.getByLabel('Language').selectOption('en');
- await expect(page.getByLabel('Category').locator('option:checked')).toHaveText('Adult Silver');
+ await expect(page.getByTestId('category')).toContainText('Adult Silver');
  await navigate(page,'ability');
  await expect(page.locator('.rotation-preference input')).toBeChecked();
  await add(page,'1A');
@@ -707,7 +711,7 @@ test('Winter shows numbered versions and keeps later entries after an earlier ed
 test('removing active Winter keeps both versions in the trash without recreating a program',async({page},info)=>{
  await page.setViewportSize({width:390,height:844});
  await start(page);
- await page.getByLabel('Category').selectOption({label:'Adult Silver'});
+ await selectCategory(page,'Adult Silver');
  await navigate(page,'ability');
  await page.locator('.rotation-preference input').check();
  await add(page,'1A');
@@ -723,7 +727,7 @@ test('removing active Winter keeps both versions in the trash without recreating
  await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
  await expect(page.getByTestId('program-entry')).toHaveCount(0);
  await expect(page.getByTestId('undo')).toBeDisabled();
- await expect(page.getByLabel('Category').locator('option:checked')).toHaveText('Adult Silver');
+ await expect(page.getByTestId('category')).toContainText('Adult Silver');
  await navigate(page,'ability');
  await expect(page.locator('.rotation-preference input')).toBeChecked();
  await page.reload();
@@ -814,9 +818,36 @@ test.describe('version navigation',()=>{
  }
 });
 
+test('a category change after removal gives a draft even when another program has the same settings',async({page})=>{
+ await start(page);
+ await selectCategory(page,'Adult Silver');
+ await save(page,'Winter');
+ await page.getByTestId('library-new').click();
+ await page.getByRole('dialog').getByRole('textbox').press('Enter');
+ await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
+ await selectCategory(page,'Adult Bronze');
+ await navigate(page,'library');
+ const active=page.getByTestId('library-program').filter({hasText:'Active'});
+ await active.locator('summary').click();
+ await active.getByTestId('library-delete').click();
+ await active.getByTestId('library-confirm').click();
+ await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
+ await selectCategory(page,'Adult Silver');
+ await navigate(page,'library');
+ const draft=page.getByTestId('library-draft');
+ await expect(draft).toContainText('Adult Silver');
+ await page.reload();
+ await expect(draft).toContainText('Adult Silver');
+ await page.getByTestId('library-program').getByTestId('library-open').click();
+ await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
+ const data=await read(page);
+ expect(data.programs.filter(p=>p.deletedAt===null)).toHaveLength(2);
+ expect(data.inheritedFrom).toBeUndefined();
+});
+
 test('a category change alone gives the independent draft a row',async({page})=>{
  await start(page);
- await page.getByLabel('Category').selectOption({label:'Adult Silver'});
+ await selectCategory(page,'Adult Silver');
  await navigate(page,'library');
  const draft=page.getByTestId('library-draft');
  await expect(draft).toContainText('Adult Silver');

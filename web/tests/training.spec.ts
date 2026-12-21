@@ -1,3 +1,4 @@
+import {selectCategory} from './category';
 import {checkText,tapUncovered} from './control-bounds';
 import {readFile} from 'node:fs/promises';
 import {expect,test,type Page} from '@playwright/test';
@@ -86,7 +87,7 @@ test.describe('training on touch screens',()=>{
  test.use({hasTouch:true});
  test('an incomplete Gold sequence stays readable and read-only in each language',async({page})=>{
   await openPlanner(page);
-  await page.getByLabel('Category').selectOption({label:'Adult Gold'});
+  await selectCategory(page,'Adult Gold');
   await openPicker(page);
   const code='1Lz+1A+1A+SEQ';
   await page.getByTestId('element-query').fill(code);

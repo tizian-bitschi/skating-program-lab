@@ -138,6 +138,8 @@ The focus stays on the same program.
 For the active program, the app saves changes with the other versions in **Trash**.
 The empty editor keeps the category, limits, rotation preference and exclusions.
 A reload or a change to another program does not make a copy of the removed program.
+If you then change the category, the empty draft appears in **Library**.
+This also occurs if a different program has the same settings.
 If the save fails, the draft and the saved versions stay available.
 [Check browser storage](#local-storage) before you try again.
 If you remove a different program, the active draft stays open.

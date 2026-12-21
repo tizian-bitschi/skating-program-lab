@@ -10,7 +10,7 @@ import type {Locale} from './i18n';
 import {workspaceText,type Workspace} from './workspace';
 
 const props=defineProps<{visible:boolean;draftCheck?:LibraryCheck;locale:Locale;draftName:string;workspace?:Workspace;writable:boolean;profiles:Profile[];categoryLabel:(profile:Profile)=>string}>();
-const emit=defineEmits<{saved:[];resume:[];name:[value:string];open:[workspace:Workspace,commit:()=>boolean]}>();
+const emit=defineEmits<{versions:[id:string];naming:[];back:[];saved:[];resume:[];name:[value:string];open:[workspace:Workspace,commit:()=>boolean]}>();
 const labels=computed(()=>({
  de:{
   version:'Version',latest:'Neueste',versionOpen:'Version öffnen',storage:'Deine Küren werden in diesem Browser gespeichert.',title:'Bibliothek',name:'Name der Kür',base:'Kür',copy:'Kopie',create:'Neue Kür',
@@ -74,7 +74,7 @@ const backButton=ref<HTMLButtonElement>();
 let trigger:HTMLButtonElement|undefined;
 function showVersions(id:string,event:MouseEvent){
  trigger=event.currentTarget as HTMLButtonElement;
- history.pushState({...history.state,versions:id},'');
+ emit('versions',id);
  restoreVersions(id);
 }
 function restoreVersions(id?:string){
@@ -84,7 +84,6 @@ function restoreVersions(id?:string){
   nextTick(()=>{window.scrollTo(0,0);backButton.value?.focus();});
  }else if(returning)nextTick(()=>trigger?.focus());
 }
-function back(){history.back();}
 const savedCheck=useLibraryChecks(()=>{
  if(!props.visible||!props.workspace||error.value)return new Map();
  return new Map(live.value.filter(p=>p.id!==activeId.value||selectedId.value===p.id).map(p=>[p.id,latest(p).workspace]));
@@ -94,9 +93,8 @@ const isDirty=computed(()=>{
  const w=props.workspace;
  if(!w)return false;
  if(current.value)return !!props.draftName.trim()&&props.draftName.trim()!==activeName.value||differs(w,latest(current.value).workspace);
- // Inherited settings alone do not create a program, even after reload or restoration.
- if(!w.entries.length&&!props.draftName.trim()&&data.value.programs.some(p=>
-  !differs(w,{...latest(p).workspace,entries:[],complete:false})))return false;
+ const inherited=data.value.programs.find(p=>p.id===data.value.inheritedFrom);
+ if(inherited)return !!props.draftName.trim()||differs(w,{...latest(inherited).workspace,entries:[],complete:false});
  const l=w.personalLimits;
  if(w.context.profile!==props.profiles[0]?.context.profile)return true;
  return !!(w.entries.length||w.complete||w.excludedConnections.length||w.allowMixedDirections||l.steps||
@@ -133,34 +131,36 @@ function saveCurrent(name?:string){
  return ok;
 }
 function copySuggestion(w:Workspace,label:string,automatic:string,saved:()=>void){
- requestName(appText[props.locale].copy,label,automatic,name=>{
+ requestName('copy',label,automatic,name=>{
   if(write(next=>createProgram(next,w,name||automatic)))saved();
  });
 }
 const dialog=ref<HTMLDialogElement>();
 const field=ref<HTMLInputElement>();
-const action=ref(''),origin=ref('');
+type NameAction='rename'|'copy'|'create';
+const action=ref<NameAction>(),origin=ref('');
+const actionLabel=computed(()=>action.value==='copy'?appText[props.locale].copy:action.value&&labels.value[action.value]);
 const naming=computed(()=>!!action.value);
 let submitName:((name:string)=>void)|undefined;
 let accepted=false;
-async function requestName(label:string,from:string,initial:string,submit:(name:string)=>void){
- action.value=label;
+async function requestName(kind:NameAction,from:string,initial:string,submit:(name:string)=>void){
+ action.value=kind;
  origin.value=from;
  title.value=initial;
  submitName=submit;
  accepted=false;
- history.pushState({...history.state,naming:true},'');
+ emit('naming');
  await nextTick();
  dialog.value?.showModal();
  field.value?.select();
 }
-function closeNaming(save=false){accepted=save;history.back();}
+function closeNaming(save=false){accepted=save;emit('back');}
 function finishNaming(){
  if(!dialog.value?.open)return false;
  dialog.value.close();
  if(accepted)submitName?.(title.value.trim());
  submitName=undefined;
- action.value='';
+ action.value=undefined;
  return true;
 }
 function switchProgram(target:Workspace,select:(next:Library)=>string|null){
@@ -169,6 +169,7 @@ function switchProgram(target:Workspace,select:(next:Library)=>string|null){
  emit('open',target,()=>write(next=>{
   if(isDirty.value)keepDraft(next,draft,props.draftName.trim());
   next.activeId=select(next);
+  if(next.activeId)delete next.inheritedFrom;
  }));
 }
 function copyProgram(program?:SavedProgram){
@@ -177,7 +178,7 @@ function copyProgram(program?:SavedProgram){
  const target=snapshot({...w,locale:props.locale});
  const sourceName=program?.name||props.draftName.trim()||activeName.value;
  const automatic=[sourceName,labels.value.copy].filter(Boolean).join(' · ');
- requestName(appText[props.locale].copy,program?.name??draftSource.value,automatic,name=>{
+ requestName('copy',program?.name??draftSource.value,automatic,name=>{
   switchProgram(target,next=>createProgram(next,target,name||automatic).id);
  });
 }
@@ -185,7 +186,7 @@ function newProgram(){
  const w=props.workspace;
  if(!w)return;
  const fresh=snapshot({...w,entries:[],complete:false});
- requestName(labels.value.create,contextName(w),labels.value.base,name=>{
+ requestName('create',contextName(w),labels.value.base,name=>{
   switchProgram(fresh,next=>createProgram(next,fresh,name||labels.value.base).id);
  });
 }
@@ -211,7 +212,7 @@ function renameProgram(program:SavedProgram,name:string){
 }
 function requestRename(program=current.value){
  const name=program?displayName(program):props.draftName.trim();
- requestName(labels.value.rename,name||labels.value.draft,name,value=>{
+ requestName('rename',name||labels.value.draft,name,value=>{
   if(program)renameProgram(program,value);
   else emit('name',value);
  });
@@ -233,6 +234,7 @@ function remove(program:SavedProgram){
  if(!props.workspace)return;
  switchProgram(snapshot({...props.workspace,entries:[],complete:false}),next=>{
   next.programs.find(p=>p.id===program.id)!.deletedAt=Date.now();
+  next.inheritedFrom=program.id;
   return null;
  });
 }
@@ -257,7 +259,7 @@ defineExpose({restoreVersions,activeId,activeName,isDirty,saveCurrent,renameCurr
   <div v-if="error" role="alert">{{labels[error]}} <button @click="load">{{labels.retry}}</button></div>
   <fieldset v-else :disabled="!writable||!workspace">
    <section v-if="selected">
-    <button ref="backButton" @click="back">← {{labels.title}}</button>
+    <button ref="backButton" @click="emit('back')">← {{labels.title}}</button>
     <ol>
      <li v-for="(v,i) in [...selected.versions].reverse()" :key="selected.versions.length-i">
       <strong>{{labels.version}} {{selected.versions.length-i}}{{i?'':' · '+labels.latest}}</strong>
@@ -332,11 +334,11 @@ defineExpose({restoreVersions,activeId,activeName,isDirty,saveCurrent,renameCurr
  <Teleport to="body">
   <dialog v-if="naming" ref="dialog" class="naming" aria-labelledby="naming-action" @cancel.prevent="closeNaming()">
    <form @submit.prevent="closeNaming(true)">
-    <h2 id="naming-action">{{action}}</h2>
+    <h2 id="naming-action">{{actionLabel}}</h2>
     <p>{{origin}}</p>
     <label>{{labels.name}}<input ref="field" v-model="title" maxlength="100" autofocus></label>
     <div class="row">
-     <button class="primary" :disabled="action===labels.rename&&!title.trim()">{{action}}</button>
+     <button class="primary" :disabled="action==='rename'&&!title.trim()">{{actionLabel}}</button>
      <button type="button" @click="closeNaming()">{{labels.cancel}}</button>
     </div>
    </form>

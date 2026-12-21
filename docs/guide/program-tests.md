@@ -210,6 +210,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | Back returns focus to Versions in all three languages. | [`version labels and Back at ${width}px`](../../web/tests/library.spec.ts) |
 | An earlier version opens without loss of changes. | [`saving, switching and reading older versions preserve edited programs across reloads`](../../web/tests/library.spec.ts) |
 | Favorites, copies and restored programs remain available on a phone. | [`phone favorites, named variants, rename, duplicate and reversible deletion`](../../web/tests/library.spec.ts) |
+| After removal, a change to Adult Silver gives a separate draft with the same settings as Winter. | [`a category change after removal gives a draft even when another program has the same settings`](../../web/tests/library.spec.ts) |
 | Adult Silver alone gives an empty draft a row. Undo removes the row. | [`a category change alone gives the independent draft a row`](../../web/tests/library.spec.ts) |
 | Invalid data prevents writes to the library. The draft still shows 1Lz and 0.60 BV. | [`an invalid saved version blocks writes and leaves the working program intact`](../../web/tests/library.spec.ts) |
 | A local save keeps both entries after a reload. The first version still contains only 1T. | [`draft storage and version history report different changes`](../../web/tests/library.spec.ts) |
