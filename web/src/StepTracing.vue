@@ -37,6 +37,7 @@ defineExpose({download});
    <path v-for="(label,i) in drawing.labels" :key="i" class="step-mark" :d="label.mark" :transform="label.transform"/>
   </g>
   <circle cx="170" cy="27" r="4" fill="#006956"/>
+  <path class="start-arrow" d="M163 35 L170 45 L177 35" fill="#006956"/>
   <g :transform="'translate('+drawing.lastX+' '+drawing.lastY+')'">
    <path d="M-5 -6 L0 3 L5 -6" :transform="'rotate('+drawing.exitAngle+')'" fill="#006956"/>
   </g>

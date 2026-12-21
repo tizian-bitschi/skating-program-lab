@@ -37,8 +37,8 @@ Keep the other initial settings. Select **Generate pattern**.
 Read the [practice card](images/pattern.png).
 Start at the bottom. Read up from step 1 to **Finish**.
 The tracing and the table show the same steps in the same order.
-In the example, start at LFO. Do a Three Turn on the first lobe and a Rocker on the axis.
-Do a Bracket on the second lobe and a Rocker on the axis.
+In the example, start at LFO. Do a Bracket on the first lobe and a Rocker on the axis.
+Do a Three Turn on the second lobe and a Rocker on the axis.
 You finish at LFO. The Bracket and Three Turn can also occur in the opposite order.
 
 With the initial settings and **Alternate sides**, a pass from LFO ends at RBO.
@@ -71,7 +71,11 @@ The browser keeps these notes unchanged.
    Select the corners again to show the step names.
 5. To save the complete SVG of the selected pass, select the download icon.
 
-For a [long pattern](images/steps-long.png), scroll up from **Start** to **Finish**.
+For a short pattern, the card increases the size of the tracing and keeps the shape of the lobes.
+If the rows have sufficient height, the position of each step is below the edge codes.
+
+For a long pattern, scroll up from [Start](images/steps-long.png) to [Finish](images/steps-long-end.png).
+In landscape, scroll in the same direction from [Start](images/steps-long-landscape.png) to [Finish](images/steps-long-landscape-end.png).
 With a keyboard, use Tab to select the card. Then use Page Up.
 The tracing and the rows move together. Each glide stays next to its lobe.
 If space is limited, each numbered row shows the step name and exit edge.
@@ -91,7 +95,8 @@ You finish on LFO. Both lobes have the same size as lobes with a step.
 
 The [desktop card](images/step-tracing.png) shows the tracing next to the table.
 On a [phone](#practise-on-a-phone), select the four corners to show all the labels.
-Follow the numbers upwards from the dot to the arrow. The dashed line marks the axis of an S pattern.
+The arrow above the start dot points up. Follow the numbers to the arrow at the end of the blade path.
+The dashed line marks the axis of an S pattern.
 Each lobe follows a semicircle with its centre on the axis. The circular arcs approach the axis
 at 90°. At the crossing, look for the blade marks of the step.
 

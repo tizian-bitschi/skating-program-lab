@@ -48,7 +48,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Next pattern, swipe to the left, cancellation and service failure | [Change a pattern](steps.md#change-a-pattern) | [Step patterns](program-tests.md#step-patterns) |
 | Phone practice, full tracing, pass selection and return from settings | [Practise on a phone](steps.md#practise-on-a-phone) | [Step patterns](program-tests.md#step-patterns) |
 | Full semicircles without a step, held edges and step count | [Glide on a lobe](steps.md#glide-on-a-lobe) | [Step patterns](program-tests.md#step-patterns) |
-| Three Turn and Bracket points, step codes in each language and long patterns | [Read the tracing](steps.md#read-and-save-the-step-tracing) | [Step patterns](program-tests.md#step-patterns) |
+| Start arrow, size of short tracings, Three Turn and Bracket points, step codes in each language and long patterns | [Read the tracing](steps.md#read-and-save-the-step-tracing) | [Step patterns](program-tests.md#step-patterns) |
 | Step tracings, circular arcs, Rocker, Counter and Choctaw marks, entry edges, repeat view and SVG download | [Read and save the tracing](steps.md#read-and-save-the-step-tracing) | [Step patterns](program-tests.md#step-patterns) |
 | Category limits, separate spin variants, jump classes, rotation preference, steps, choreography, group changes, personal conflicts and undo | [Ability](program.md#adjust-ability) | [Set personal limits](program-tests.md#set-personal-limits) |
 | Direct replacement of an affected occurrence or whole connection, movement, removal and undo | [Correct a violation](program.md#correct-a-violation) | [Occurrence tests](program-tests.md#enter-and-assess-a-program) |
@@ -128,7 +128,8 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Help](images/step-help.png) | Check the edge codes and the step codes. |
 | [Practice card](images/pattern.png) | Read the steps from the bottom. Compare the Bracket and the Three Turn. |
 | [Tracing only](images/steps-full.png) | Read all the step codes on the selected pass. |
-| [Long pattern](images/steps-long.png) | Scroll from the start of a 16-step pass with glides. |
+| [Long pattern](images/steps-long.png) and [finish](images/steps-long-end.png) | Scroll from the start of a 16-step pass to the last glide and Rocker. |
+| [Landscape start](images/steps-long-landscape.png) and [finish](images/steps-long-landscape-end.png) | Read the same pass with the phone horizontal. |
 | [Step tracing](images/step-tracing.png) | Compare the points on the two lobes. Download the SVG. |
 | [New program](images/new-program.png) | The category for Autumn is Adult Bronze. |
 | [Rename](images/rename-program.png) | The old name is Winter. The new name is Spring. |

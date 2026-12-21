@@ -46,6 +46,20 @@ test('the selected pass uses local labels and keeps its edge codes in the SVG',a
  }
 });
 
+async function upwardStart(svg:Locator){
+ const arrow=svg.locator('.start-arrow');
+ await expect(arrow).toHaveCount(1);
+ const [left,tip,right]=await arrow.evaluate((path:SVGPathElement)=>
+  [0,.5,1].map(f=>{
+   const {x,y}=path.getPointAtLength(f*path.getTotalLength()).matrixTransform(path.getScreenCTM()!);
+   return {x,y};
+  }));
+ const dot=(await svg.locator('circle').first().boundingBox())!;
+ expect(tip.y).toBeLessThan(Math.min(left.y,right.y));
+ expect(tip.x).toBeCloseTo(dot.x+dot.width/2,1);
+ expect(Math.max(left.y,right.y)).toBeLessThan(dot.y);
+}
+
 // #208, practice. Each S lobe has its centre on the vertical axis at
 // the height of its crown. Compare the cusp with its two joins after rotation.
 async function directions(svg:Locator){
@@ -76,7 +90,21 @@ test('rotated Three Turn and Bracket cusps point in and out on opposite lobes',a
  const expected=threeFirst?[1,-1]:[-1,1];
  await expect(svg.locator('text.code')).toHaveText([threeFirst?'LFO 3':'LFO Br','LBI Rk',threeFirst?'LFI Br':'LFI 3','LBO Rk']);
  expect((await directions(svg)).filter((_,i)=>i%2===0)).toEqual(expected);
+ await upwardStart(svg);
+ // At 390 × 844 the original four-step card occupied 432 px.
+ await expect.poll(async()=> (await svg.boundingBox())!.height).toBeGreaterThan(490);
+ const scale=await svg.evaluate((s:SVGSVGElement)=>[s.getScreenCTM()!.a,s.getScreenCTM()!.d]);
+ expect(scale[0]).toBeCloseTo(scale[1],3);
  await page.screenshot({path:info.outputPath('pattern.png')});
+ for(const locale of ['de','ru','en']){
+  await page.getByLabel('Language').selectOption(locale);
+  for(const [width,height] of [[320,780],[390,844]]){
+   await page.setViewportSize({width,height});
+   await expect.poll(()=>page.locator('.mobile-table .row').evaluateAll(rows=>
+    rows.every(row=>row.scrollWidth<=row.clientWidth+1&&row.scrollHeight<=row.clientHeight+1)
+   )).toBe(true);
+  }
+ }
  await page.getByRole('button',{name:'Tracing only'}).tap();
  await page.screenshot({path:info.outputPath('steps-full.png')});
  const preview=await download(page);
@@ -110,7 +138,18 @@ test('long S patterns keep glides and steps beside their marks in landscape',asy
     return Math.abs(y-row.top-row.height/2);
    }));
   })).toBeLessThan(2);
-  if(width===390)await page.screenshot({path:info.outputPath('steps-long.png')});
+  if(width===390||width===844){
+   const suffix=width===390?'':'-landscape';
+   const boundaries=page.locator('article .boundary');
+   await expect(boundaries.first()).toBeInViewport({ratio:1});
+   await page.screenshot({path:info.outputPath('steps-long'+suffix+'.png')});
+   await boundaries.last().scrollIntoViewIfNeeded();
+   await expect(boundaries.last()).toBeInViewport({ratio:1});
+   await expect(page.locator('.step-mark').last()).toBeInViewport({ratio:1});
+   await expect(page.locator('.glide').last()).toBeInViewport({ratio:1});
+   await page.screenshot({path:info.outputPath('steps-long'+suffix+'-end.png')});
+   await boundaries.first().scrollIntoViewIfNeeded();
+  }
  }
  const preview=await download(page);
  await expect(preview.locator('text.code')).toHaveText(Array.from({length:16},(_,i)=>i%2?'LBO Rk':'LFO Rk'));
@@ -156,6 +195,7 @@ test('both 16-step passes join every exit to the next entry and export the same 
   await expect(exported.locator('text')).toHaveText(labels);
   expect(await geometry(exported)).toEqual(await geometry(svg));
   for(const image of [svg,exported]){
+   await upwardStart(image);
    const turns=await directions(image);
    for(const [i,code] of order.entries()){
     if(code==='3'||code==='Br')expect(turns[i]).toBe(code==='3'?1:-1);
@@ -163,6 +203,15 @@ test('both 16-step passes join every exit to the next entry and export the same 
   }
   await preview.close();
  }
+});
+
+test('four steps use the available width on a narrow phone',async({page},info)=>{
+ await page.setViewportSize({width:320,height:780});
+ await start(page);
+ await page.getByRole('button',{name:'Generate pattern'}).click();
+ await expect(page.locator('.step-mark')).toHaveCount(4);
+ await page.screenshot({path:info.outputPath('practice-320.png')});
+ await expect.poll(async()=> (await page.locator('article svg').boundingBox())!.height).toBeGreaterThan(330);
 });
 
 test('only a successful replacement returns the card to the starting edge',async({page})=>{

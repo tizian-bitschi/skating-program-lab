@@ -154,12 +154,17 @@ const fit=computed(()=>{
  const {width,height}=size.value;
  const count=rows.value.length+2;
  // Scale both dimensions by the same factor to keep the arcs circular.
- const maxUnit=props.compact?Math.min(92,Math.max(width*0.44,width-178)*58/152):58;
+ const available=(height-4)/count;
+ // Tall rows can put the placement below the edges to leave more room for the blade.
+ const stacked=props.compact&&available>=57&&width>=296;
+ const maxUnit=props.compact
+  ?Math.max(width*0.44,width-(stacked?146:178))*58/152
+  :(width-2)*0.55*58/340;
  // Keep every glide in the same row as its lobe. Scroll from the start
  // when the available height cannot accommodate readable labels.
- const unit=Math.max(props.compact?32:48,Math.min(maxUnit,(height-4)/count));
+ const unit=Math.max(props.compact?32:48,Math.min(maxUnit,available));
  return {
-  dense:unit<46,
+  stacked,dense:unit<46,
   style:{'--track':unit*152/58+'px','--card':unit*count+'px','--full':count*50+'px'}
  };
 });
@@ -291,7 +296,7 @@ function finish(e:PointerEvent){
    <div ref="stage" class="stage">
    <div ref="clip" class="clip" tabindex="0" aria-live="polite"
      @pointerdown="begin" @pointermove="move" @pointerup="finish" @pointercancel="finish" @lostpointercapture="finish">
-    <article :class="{dense:fit.dense,expanded:compact&&expanded}"
+    <article :class="{stacked:fit.stacked,dense:fit.dense,expanded:compact&&expanded}"
      :style="[fit.style,{transform:'translateX('+offset+'px) rotate('+offset/35+'deg)'}]">
      <StepTracing ref="diagram" :pattern="pattern" :repeat="repeat" :title="t.tracing" :codes="t.codes" :names="t.names" :compact="compact&&!expanded"/>
      <div v-if="compact&&edges" class="mobile-table">
@@ -362,8 +367,8 @@ p{font-size:.92rem;margin:14px 0}
 .trace-tools h2{margin:0 auto 0 0;font-size:1.12rem}
 .passes{margin-right:12px}
 .passes [aria-pressed=true]{background:var(--ink);color:white}
-article{display:grid;grid-template-columns: minmax(280px,340px) minmax(0,1fr);align-items:center}
-article svg{width:100%;height:auto;display:block;max-width:340px;margin:auto}
+article{display:grid;grid-template-columns: 55% minmax(0,1fr);align-items:center}
+article svg{width:100%;height:auto;display:block;margin:auto}
 .passes-table{display:flex;flex-direction:column-reverse;justify-content:flex-start;align-self:stretch;border-left:1px solid var(--line)}
 .passes-table .row{min-height:0;flex:1}
 .clip{display:flex;flex-direction:column-reverse;overflow-y:auto;overflow-x:hidden;scroll-padding-block:1rem;min-height:0;background:var(--ice);border-radius:12px;touch-action:pan-y pinch-zoom;user-select:none;cursor:grab}
@@ -436,6 +441,10 @@ small{display:inline-block;width:2em;font-size:.8rem}
  .glide .step-name{padding-left:1.3rem;display:flex;justify-content:space-between;align-items:center;font-size:.95rem}
  .row .edge-pair{grid-column:2;grid-row:2;padding:0;font-size:clamp(12px,7cqw,16px);color:var(--muted);white-space:nowrap}
  .step-name .placement{grid-column:3;grid-row:2;font-size:clamp(11px,6.5cqw,14px);color:var(--accent)}
+ .stacked .step-name{grid-template-columns:1.3rem 1fr;row-gap:1px}
+ .stacked .glide .step-name{padding-left:0;flex-wrap:wrap}
+ .stacked .step-name .placement{grid-column:2;grid-row:3}
+ .stacked .step-name small{grid-row:1/4}
  .mobile-table{display:flex;flex-direction:column-reverse;height:var(--card)}
  article.expanded{display:block;height:100%;min-height:var(--full)}
  article.expanded svg{height:100%;width:100%}
