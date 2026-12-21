@@ -148,7 +148,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [New program](images/new-program.png) | The category for Autumn is Adult Bronze. |
 | [Rename](images/rename-program.png) | The old name is Winter. The new name is Spring. |
 | [Make a copy](images/copy-program.png) | Summer is a copy of the Winter draft. |
-| [Copy a suggestion](../evidence/240/copy-suggestion.png) | Final is a copy of Suggestion 1. |
+| [Copy a suggestion](../evidence/234/copy-suggestion.png) | Final is a copy of Suggestion 1. |
 | [Versions](images/versions.png) | Winter has two versions. The latest contains 1Lz and 1T. |
 | [Remove a program](images/remove-program.png) | Check the name Winter before you move it to the trash. |
 | [Trash](images/trash.png) | Summer stays active when you restore Winter. |
@@ -180,44 +180,45 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Category list](images/categories.png) | Select a name to change the category or select **Rules** to read the requirements. |
 | [Silver rules](images/silver-rules.png) | Check the jump limits, spin requirements and sequences. |
 | [Senior sources](images/senior-sources.png) | Check Rules 610 and 612 for jump combinations and sequences. |
-| [Bronze Axel](images/bronze-axel.png) | Check the jump restriction after a change from Silver. |
+| [Bronze Axel](../evidence/234/bronze-axel.png) | Check the jump restriction after a change from Silver. |
 | [Original sources](images/sources.png) and [German view](images/bronze-sources-de.png) | Five documents and the separate application assumption for Bronze. |
-| [Bronze repetition](images/bronze-repetition.png) | Page 11 gives the repetition limit. Rule 612 gives the credit rule. |
+| [Bronze repetition](../evidence/234/bronze-repetition.png) | Page 11 gives the repetition limit. Rule 612 gives the credit rule. |
 | [Search settings](../evidence/237/restrictions.png) | Gold excludes 1Lz+1Lo. The required 1F+1Lo stays in the program. |
 | [Gold connection](../evidence/237/connection.png) | Check 1.10 for the pair. Select a third part or **Undo last part**. |
 | [Sequence replacement](../evidence/237/replace-connection.png) | Check the original row and the sequence value of 1.70. |
-| [Gold exclusions](../evidence/237/phone-exclusion.png) | Check the separate lists and the direct step into the Axel. |
+| [Gold exclusions](../evidence/234/phone-exclusion.png) | Check the separate lists and the direct step into the Axel. |
 | [Required Loop](../evidence/237/required-loop.png) | Only the first of two identical connections blocks the calculation. |
 | [Repeated jump](../evidence/237/search-conflict.png) | Three required toe loops in Adult Bronze. The third row shows the excess repetition. |
 | [Search diagnostics](images/search-diagnostics.png) | Reasons and positions for three required spins. |
 | [Required entries on a phone](../evidence/237/requirements.png) | One check box per occurrence. Only the first two toe loops are required. |
-| [Results](images/results.png) | Check the maximum of 10.70 BV and the count of eight suggestions. |
-| [Code filter](images/overview.png) | Restrict the list to a connection. |
-| [Filters](images/filters.png) | Hide jump combinations in Silver. The first result still has a sequence. |
-| [Empty list](images/empty-filter.png) | The filter hides all eight programs. Suggestion 8 stays selected. |
-| [Phone selection](../evidence/241/after/en-390.png) | Check **Compare (2)** above the navigation buttons. You can adopt suggestion 8. |
+| [Results](../evidence/234/results.png) | Check the maximum of 10.70 BV and the count of eight suggestions. |
+| [Code filter](../evidence/234/overview.png) | Restrict the list to a connection. |
+| [Filters](../evidence/234/filters.png) | Hide jump combinations in Silver. The first result still has a sequence. |
+| [Empty list](../evidence/234/empty-filter.png) | The filter hides all eight programs. Suggestion 8 stays selected. |
+| [One selection](../evidence/234/one.png) | **Compare (1)** stays disabled until you select a second program. |
+| [Phone selection](../evidence/234/en-390.png) | Check **Compare (2)** above the navigation buttons. You can adopt suggestion 8. |
 | [Selection states](../evidence/241/README.md) | Check the first selection and the last action in three languages. |
-| [Comparison](../evidence/240/compare.png) | Compare the Flip and the Loop at 0.50 BV each. |
-| [Current program](../evidence/240/current-comparison.png) | Check the change of +7.20 BV and the common `ChSq1`. |
-| [Bronze comparison](../evidence/240/bronze-comparison.png) | Check the six common elements and the two jumps at 0.40 BV each. |
-| [Full Bronze lists](../evidence/240/bronze-full.png) | Find the **Difference** label on the Salchow and the toe loop. |
-| [Phone comparison](../evidence/240/phone-compare.png) | Read the differences. Select the back arrow to return to the suggestions. |
-| [Long sequence](../evidence/240/phone-sequence.png) | Check the complete code and credited BV on a narrow screen. |
-| [Full program](images/detail.png) | The first match for 1F+1Lo shows element names, values and the exact combination to exclude. |
+| [Comparison](../evidence/234/compare.png) | Compare the Flip and the Loop at 0.50 BV each. |
+| [Current program](../evidence/234/current-comparison.png) | Check the change of +7.20 BV and the common `ChSq1`. |
+| [Bronze comparison](../evidence/234/bronze-comparison.png) | Check the six common elements and the two jumps at 0.40 BV each. |
+| [Full Bronze lists](../evidence/234/bronze-full.png) | Find the **Difference** label on the Salchow and the toe loop. |
+| [Phone comparison](../evidence/234/phone-compare.png) | Read the differences. Select the back arrow to return to the suggestions. |
+| [Long sequence](../evidence/234/phone-sequence.png) | Check the complete code and credited BV on a narrow screen. |
+| [Full program](../evidence/234/detail.png) | The first match for 1F+1Lo shows element names, values and the exact combination to exclude. |
 | [Saved suggestion](images/variant.png) | The draft has 2.20 BV. The saved suggestion has 10.20 BV. |
 | [Adoption](images/adoption.png) | The app checks Winter after adoption. Check the version status and the undo button. |
 | [Adopted program on a phone](images/phone-adoption.png) | Check the credited BV and the two required elements, 1Lz and SSp1. |
-| [Empty editor after undo](images/empty-redo.png) | Check the message above the empty list and the available **Redo** button. |
-| [Outdated results](images/stale.png) | After you disable the toe loop, all codes stay visible. You cannot compare, copy or adopt these programs or exclude their connections. |
+| [Empty editor after undo](../evidence/234/empty-redo.png) | Check the message above the empty list and the available **Redo** button. |
+| [Outdated results](../evidence/234/stale.png) | After you disable the toe loop, all codes stay visible. You cannot compare, copy or adopt these programs or exclude their connections. |
 | [Search status and suggestion cards](../240-results.md) | Compare collection, cancellation and all eight Bronze summaries before and after the change. |
-| [Partial filter count](../evidence/240/pending-filter.png) | Two of eight confirmed suggestions are available. Both match the filter. |
-| [Partial count](images/partial.png) | Check the maximum while collection continues. |
-| [Paused collection](images/pause-desktop.png) | Check the partial count and select **Continue collection**. |
-| [Phone navigation](../evidence/240/paused.png) | A pause stays visible in another area. |
+| [Partial filter count](../evidence/234/pending-filter.png) | Two of eight confirmed suggestions are available. Both match the filter. |
+| [Partial count](../evidence/234/partial.png) | Check the maximum while collection continues. |
+| [Paused collection](../evidence/234/pause-desktop.png) | Check the partial count and select **Continue collection**. |
+| [Phone navigation](../evidence/234/paused.png) | A pause stays visible in another area. |
 | [Print view](../evidence/237/training-print.png) | Program data without controls. |
 | [Winter in the editor](../evidence/237/editor.png) and [on the sheet](../evidence/237/sheet.png) | Check the same three codes and the total of 5.70. |
-| [Conditions](../evidence/237/conditions.png), [suggestion](../evidence/237/suggestion.png) and [comparison](../evidence/237/comparison.png) | Read the name and code of each jump. |
-| [German comparison](../evidence/237/current.png) | **Basiswert 5,70** is the current total. The difference is +4.50. |
+| [Conditions](../evidence/237/conditions.png), [suggestion](../evidence/234/suggestion.png) and [comparison](../evidence/234/comparison.png) | Read the name and code of each jump. |
+| [German comparison](../evidence/234/current.png) | **Basiswert 5,70** is the current total. The difference is +4.50. |
 | [Training](../evidence/237/training.png) | Program order, print and text export. |
 | [Phone training sheet](../evidence/237/phone-training.png) | Check the total and select an export format. |
 

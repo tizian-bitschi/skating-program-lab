@@ -356,7 +356,7 @@ The planner assumes a direct step into the Axel. Adding two separate rows does n
 2. Select **Add exclusion**.
 3. Select the jumps in order or enter the complete code.
 4. Select **Exclude connection** for that code.
-5. Check the [list of exclusions](../evidence/237/phone-exclusion.png).
+5. Check the [list of exclusions](../evidence/234/phone-exclusion.png).
    The builder clears the parts and closes. Focus moves to **Restore connection**.
 
 In Adult Gold, exclude `1Lz+1Lo` under **Jump combinations**.
