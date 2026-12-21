@@ -261,7 +261,7 @@ async function restorePanel(event:PopStateEvent){
  }
 }
 function shortcuts(event:KeyboardEvent){
- if(!props.visible||programMenu.value?.open||categories.value?.opened||library.value?.naming)return;
+ if(!props.visible||programMenu.value?.open||categories.value?.opened||library.value?.naming||library.value?.readingVersions)return;
  if(activePanel.value==='training'||event.defaultPrevented||event.altKey||!(event.ctrlKey||event.metaKey)||editor.value?.pickerOpen)return;
  if(event.target instanceof HTMLElement&&event.target.closest('input:not([type=checkbox],[type=range],[type=radio]), textarea, [contenteditable]'))return;
  const key=event.key.toLowerCase();
@@ -575,7 +575,10 @@ async function replaceWorkspace(){
  selected.value=profiles.value[0]?.context.profile??'';limits.value=emptyLimits();excludedConnections.value=[];allowMixedDirections.value=false;editor.value?.replaceEntries([],false);
  await nextTick();ready.value=true;timeline.reset();await saveWorkspace();await focusAfterRecovery();
 }
-async function focusAfterRecovery(){await nextTick();if(storageState.value==='saved')categoryControl.value?.focus();}
+async function focusAfterRecovery(){await nextTick();if(storageState.value!=='saved')return;
+ if(categoryControl.value)categoryControl.value.focus();
+ else library.value?.restoreVersions(history.state?.versions);
+}
 async function retryWorkspace(){
  if(storageState.value==='conflict'){window.location.reload();return;}
  if(storageState.value==='save'){ready.value=true;await saveWorkspace();}else await restoreWorkspace();

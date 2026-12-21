@@ -112,7 +112,7 @@ The display language stays the same. The change ends the previous search and sta
 4. Select **Open version** for the applicable version.
    To return without changes, select **← Library** or use the browser Back button.
 
-The version list has no category selector. Each version shows its saved category.
+The header has no category selector while you read versions. Each version shows its saved category.
 When you read versions, the open program, its edit history and the search results stay the same.
 Only **Open version** changes the open program.
 

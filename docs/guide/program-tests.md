@@ -236,6 +236,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | The draft keeps 1T and 1S. The saved version keeps only 1T. | [`cancel and failed removal preserve Winter when ${key} is full`](../../web/tests/library.spec.ts) |
 | Back returns focus to Versions in all three languages. | [`version labels and Back at ${width}px`](../../web/tests/library.spec.ts) |
 | Read version 1 of Winter in Adult Bronze. There is no category selector. The draft, 5.70 BV and the version count stay the same. | [`reading Winter versions leaves the Bronze program unchanged after ${leave}`](../../web/tests/library.spec.ts) |
+| With versions open, the undo key does not change the draft. After storage recovery, the return action has focus. | [`version history keeps keyboard focus after storage recovery and ignores undo keys`](../../web/tests/library.spec.ts) |
 | Read an Adult Silver and an Adult Bronze version. The changed draft, undo, redo and the search results stay the same. | [`reading versions from two categories keeps the changed draft, its history and the search`](../../web/tests/library.spec.ts) |
 | An earlier version opens without loss of changes. | [`saving, switching and reading older versions preserve edited programs across reloads`](../../web/tests/library.spec.ts) |
 | Favorites, copies and restored programs remain available on a phone. | [`phone favorites, named variants, rename, duplicate and reversible deletion`](../../web/tests/library.spec.ts) |

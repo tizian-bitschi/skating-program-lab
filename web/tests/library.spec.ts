@@ -904,6 +904,33 @@ for(const leave of ['Back','visible action'] as const){
  });
 }
 
+test('version history keeps keyboard focus after storage recovery and ignores undo keys',async({page})=>{
+ await start(page);
+ await add(page,'1T');
+ await save(page,'Winter');
+ await add(page,'1S');
+ await navigate(page,'library');
+ await page.getByTestId('library-program').locator('summary').click();
+ await page.getByTestId('library-versions').click();
+ const back=page.locator('.library section > button');
+ await expect(back).toBeFocused();
+ const before=await stored(page);
+ await page.keyboard.press('Control+z');
+ await expect(page.getByTestId('undo')).toHaveCount(0);
+ await page.evaluate(()=>{
+  const write=Storage.prototype.setItem;
+  Object.assign(window,{freeStorage:()=>{Storage.prototype.setItem=write;}});
+  Storage.prototype.setItem=()=>{throw new DOMException('full','QuotaExceededError');};
+ });
+ await page.getByTestId('library-version').click();
+ const retry=page.getByRole('button',{name:'Retry local workspace'});
+ await expect(retry).toBeVisible();
+ await page.evaluate(()=>(window as unknown as {freeStorage:()=>void}).freeStorage());
+ await retry.press('Enter');
+ await expect(back).toBeFocused();
+ expect(await stored(page)).toEqual(before);
+});
+
 test('reading versions from two categories keeps the changed draft, its history and the search',async({page})=>{
  await start(page);
  await add(page,'1Lz');
@@ -918,7 +945,7 @@ test('reading versions from two categories keeps the changed draft, its history 
  await expect(results.first()).toBeVisible();
  await page.getByRole('button',{name:'Cancel calculation',exact:true}).click();
  await expect(page.getByText('Calculation cancelled.',{exact:true})).toBeVisible();
- const count=await results.count();
+ const programs=await results.allTextContents();
  const before=await stored(page);
  const searches:string[]=[];
  page.on('request',request=>{
@@ -935,7 +962,7 @@ test('reading versions from two categories keeps the changed draft, its history 
  await page.goBack();
  expect(await stored(page)).toEqual(before);
  await navigate(page,'suggestions');
- await expect(results).toHaveCount(count);
+ expect(await results.allTextContents()).toEqual(programs);
  await expect(page.getByText('Calculation cancelled.',{exact:true})).toBeVisible();
  expect(searches).toEqual([]);
  await navigate(page,'program');

@@ -7,10 +7,11 @@
 | ID | Initial state | Test | Result at 7a3a393 |
 | --- | --- | --- | --- |
 | A1 | Winter in Adult Bronze with 1Lz, SSp1 and ChSq1 | [`reading Winter versions leaves the Bronze program unchanged after ${leave}`](../../../web/tests/library.spec.ts) | Failed. The list had a selector that changed the category of the draft. |
+| A1, recovery | Versions open and browser storage full | [`version history keeps keyboard focus after storage recovery and ignores undo keys`](../../../web/tests/library.spec.ts) | Failed. After recovery, the version list had no focus. |
 | A2 | Version 1 in Adult Bronze, version 2 in Adult Silver, a changed draft and a cancelled search | [`reading versions from two categories keeps the changed draft, its history and the search`](../../../web/tests/library.spec.ts) | Failed for the same reason. |
 
 The [Scale of Values](../../rule-sources.md) gives 0.60 for 1Lz, 1.60 for SSp1 and 3.50 for ChSq1. The total is 5.70.
-Both tests compare the stored draft and library before and after the skater reads the versions.
+All tests pass with the correction. The first two tests compare the stored draft and library before and after the skater reads the versions.
 A2 also counts new searches. The expected number is zero. It then opens version 1 and checks that the changed draft becomes version 3.
 
 ## Screenshots
@@ -28,4 +29,5 @@ All images show two versions of Winter in German. The open program is in Adult S
 
 The header does not show the category selector while the skater reads versions. The language selector keeps its width.
 Each row shows the saved category. The list, the return action and **Version öffnen** are the same as before.
+On a desktop, the header is 30 px lower without the selector. #253 gives all planner views the same header.
 No other differences were found.
