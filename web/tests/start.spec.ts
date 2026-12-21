@@ -155,3 +155,31 @@ test.describe('short phone practice',()=>{
   });
  }
 });
+
+test('the practice back arrow shows its local name on hover and keyboard focus',async({page},info)=>{
+ await page.setViewportSize({width:320,height:568});
+ await page.goto('/');
+ await page.locator('#open-steps').click();
+ const home=page.getByTestId('practice-home');
+ for(const [language,name] of [['de','Startseite'],['en','Start page'],['ru','На главную']]){
+  await page.getByLabel('Language').selectOption(language);
+  await expect(home).toHaveAccessibleName(name);
+  const label=home.getByText(name,{exact:true});
+  await home.hover();
+  await expect(label).toBeVisible();
+  await checkText(label);
+  await page.mouse.move(0,0);
+  await expect(label).toBeHidden();
+  await home.focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  await expect(home).toBeFocused();
+  await expect(label).toBeVisible();
+  await checkText(label);
+  const box=(await label.boundingBox())!;
+  expect(box.y+box.height).toBeLessThanOrEqual((await page.locator('#pattern-settings').boundingBox())!.y);
+  if(language==='en')await page.screenshot({path:info.outputPath('practice-back.png')});
+  await page.keyboard.press('Tab');
+  await expect(label).toBeHidden();
+ }
+});

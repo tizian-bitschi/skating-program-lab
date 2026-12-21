@@ -3,6 +3,7 @@
 On the [start page](README.md#choose-a-task), select **Step generator**.
 You do not need a saved program. Select **Start page** to return to the list of tools.
 On a phone, select the back arrow in the settings header.
+To see [**Start page** below the arrow](images/practice-back.png), move the pointer over the arrow or use Tab.
 The generator is independent of your category, program and ability settings.
 The category selector is hidden on this page. Your program keeps its category.
 Use the language selector at the top. Select **?** for edge codes and [instructions](images/step-help.png).

@@ -72,7 +72,7 @@ onUnmounted(()=>{
   v-model="plannerLocale" @update:model-value="locale=$event" @home="home"/>
  <div v-if="tool!=='planner'" :class="tool?'app-frame practice-frame':'start'" :data-panel="tool">
   <header class="tool-bar">
-   <button v-if="tool" class="home" data-testid="practice-home" :aria-label="ui.home" @click="home"><span aria-hidden="true">←</span> {{ui.home}}</button>
+   <button v-if="tool" class="home" data-testid="practice-home" :aria-label="ui.home" @click="home"><span aria-hidden="true">←</span> <span class="home-label">{{ui.home}}</span></button>
    <strong v-else>Skating Program Lab</strong>
    <div v-if="tool" id="practice-heading"></div>
    <LanguageControl v-model="locale" :data-language="locale"/>
@@ -117,8 +117,11 @@ onUnmounted(()=>{
 @media(max-width:1099px){
  .tool-bar:has(#practice-heading:not(:empty)){padding:9px 6px;gap:0}
  #practice-heading:not(:empty){display:flex;align-items:center;justify-content:space-between;flex:1}
- .tool-bar:has(#practice-heading:not(:empty)) .home{width:44px;font-size:0;border:0}
- .tool-bar:has(#practice-heading:not(:empty)) .home span{font-size:20px}
+ .tool-bar:has(#practice-heading:not(:empty)) .home{position:relative;width:44px;font-size:20px;border:0}
+ .tool-bar:has(#practice-heading:not(:empty)) .home:focus-visible{outline:none}
+ .tool-bar:has(#practice-heading:not(:empty)) .home:focus-visible [aria-hidden]{display:block;line-height:20px;outline:2px solid white;border-radius:4px}
+ .tool-bar:has(#practice-heading:not(:empty)) .home-label{display:none}
+ .tool-bar:has(#practice-heading:not(:empty)) .home:is(:hover,:focus-visible) .home-label{display:block;position:absolute;left:0;bottom:-8px;font-size:14px;line-height:18px;pointer-events:none}
  #practice-heading:not(:empty)+label{position:relative}
  #practice-heading:not(:empty)+label span{display:none}
  #practice-heading:not(:empty)+label::after{content:attr(data-language);text-transform:uppercase;position:absolute;text-align:center;width:44px;font-weight:700;pointer-events:none;border-left:1px solid #759197}
