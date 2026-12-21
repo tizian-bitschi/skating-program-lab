@@ -23,24 +23,16 @@ pub struct Catalog {
     pub registry: ProfileRegistry,
     pub profiles: Vec<RuleProfile>,
 }
+const ADULT_CATEGORIES: [AdultCategory; 4] = [
+    AdultCategory::Bronze,
+    AdultCategory::Silver,
+    AdultCategory::Gold,
+    AdultCategory::Masters,
+];
 impl Default for Catalog {
     fn default() -> Self {
         let mut registry = ProfileRegistry::adult();
-        let mut profiles = [
-            AdultCategory::Bronze,
-            AdultCategory::Silver,
-            AdultCategory::Gold,
-            AdultCategory::Masters,
-        ]
-        .map(|category| {
-            let mut profile = adult_profile(category);
-            let policy = adult_program_policy(category);
-            profile
-                .sources
-                .extend([policy.spins.source, policy.choreography_source]);
-            profile
-        })
-        .to_vec();
+        let mut profiles = ADULT_CATEGORIES.map(adult_profile).to_vec();
         for category in [SeniorCategory::Women, SeniorCategory::Men] {
             let profile = senior_profile(category);
             registry.register(profile.clone()).expect("built-in");
@@ -125,7 +117,25 @@ pub fn app_with_catalog_and_search_options(
         )
 }
 async fn profiles(State(catalog): State<Arc<Catalog>>) -> Json<Value> {
-    Json(Value::Array(catalog.profiles.iter().map(|p|json!({"context":Context::for_profile(p),"label":p.category,"translationKey":format!("profiles.{}",p.id.name),"capabilities":{"repertoire":true},"sources":p.sources.iter().map(source).collect::<Vec<_>>() })).collect()))
+    Json(Value::Array(catalog.profiles.iter().map(|p|json!({"context":Context::for_profile(p),"label":p.category,"translationKey":format!("profiles.{}",p.id.name),"capabilities":{"repertoire":true},"sources":profile_sources(p) })).collect()))
+}
+fn profile_sources(profile: &RuleProfile) -> Vec<Value> {
+    let mut sources: Vec<_> = profile.sources.iter().map(source).collect();
+    if let Some(category) = ADULT_CATEGORIES
+        .into_iter()
+        .find(|c| adult_profile(*c) == *profile)
+    {
+        let policy = adult_program_policy(category);
+        sources.extend(
+            [
+                &policy.spins.source,
+                &policy.step_source,
+                &policy.choreography_source,
+            ]
+            .map(source),
+        );
+    }
+    sources
 }
 fn source(s: &SourceReference) -> Value {
     let mut presented = json!({"document":s.document,"version":s.version,"location":s.location});

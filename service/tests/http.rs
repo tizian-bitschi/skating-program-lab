@@ -155,6 +155,20 @@ async fn independently_registered_policy_is_advertised_and_controls_eligibility(
         .any(|f| f["id"] == "T" && f["available"] == false));
 }
 
+#[test]
+fn listed_profiles_match_the_registered_profiles() {
+    let catalog = skating_planning_service::Catalog::default();
+    for profile in &catalog.profiles {
+        assert_eq!(
+            catalog
+                .registry
+                .resolve(&profile.id, profile.scoring_table)
+                .unwrap(),
+            profile
+        );
+    }
+}
+
 #[tokio::test]
 async fn original_source_urls_match_exact_document_editions() {
     let mut catalog = support::catalog();
@@ -194,6 +208,7 @@ async fn original_source_urls_match_exact_document_editions() {
     for citation in [
         "p. 11, Bronze Free Skating, jumps",
         "p. 11, Free Skating, spins and level cap; p. 4, precedence",
+        "p. 11, Free Skating, step sequence eligibility, movement requirements and level cap; p. 4, precedence",
         "p. 11, Free Skating, choreographic spin and sequence eligibility and counts; p. 4, precedence",
     ] {
         assert!(announcement.contains(&citation), "{citation} missing in {announcement:?}");
