@@ -201,6 +201,9 @@ When a filter is active, read the number of matches and the number of suggestion
 For example, disable only Lutz in Adult Bronze. Calculate suggestions with an empty program.
 Enter `1F+1Lo` in **Filter by code**. The count shows **2 of 8 suggestions**.
 The service can confirm more programs before the browser receives them.
+**So far** identifies a partial filter count. It stays until the calculation is complete and all suggestions arrive.
+For example, the service confirms eight suggestions. The browser has only two.
+If both match, the [count](../evidence/240/pending-filter.png) shows **So far: 2 of 2 suggestions**.
 If no program meets the conditions, the count starts with zero.
 Use the cross in a search field to clear that field.
 Select **Reset filters** (filter with a cross) to restore the full list and its original order.

@@ -3,7 +3,7 @@ import ActionIcon from './ActionIcon.vue';
 import {appText} from './app-text';
 import {computed} from 'vue';
 import {type Locale,partLabel} from './i18n';
-import {connectionIdentity,connectionText,isJumpSequence} from './connection-text';
+import {jumpKind,connectionIdentity,connectionText,isJumpSequence} from './connection-text';
 export interface ResultEntry {elementKey:string;code:string;requiredId:string|null}
 export interface ResultAssessment {totalHundredths:number|null;elements:{creditedHundredths:number|null;parts:{form:string;code?:string;family?:string;level:number|null}[]}[]}
 const props=defineProps<{position:number;isCurrent:boolean;currentLabel?:string;comparison?:boolean;adoptLabel:string;replace:string;replaceable:string;same:string;variable?:number[];creditChanges?:number[];entries:ResultEntry[];assessment:ResultAssessment;locale:Locale;excludedConnections:string[];stale:boolean;retained:string;added:string}>();
@@ -11,14 +11,6 @@ const emit=defineEmits<{exclude:[key:string];variant:[];adopt:[]}>();
 const labels=computed(()=>connectionText[props.locale]);
 const excluded=computed(()=>new Set(props.excludedConnections.map(connectionIdentity)));
 const number=(value:number|null|undefined)=>value==null?'—':new Intl.NumberFormat(props.locale,{minimumFractionDigits:2,maximumFractionDigits:2}).format(value/100);
-function connectionType(key:string){
- const sequence=isJumpSequence(key);
- return {
-  en:sequence?'Jump sequence':'Jump combination',
-  de:sequence?'Sprungsequenz':'Sprungkombination',
-  ru:sequence?'Комбинация прыжков':'Каскад прыжков'
- }[props.locale];
-}
 const summaryCodes=computed(()=>props.entries.map(row=>row.code));
 const showAll=computed(()=>({en:'Show all elements',de:'Alle Elemente anzeigen',ru:'Показать все элементы'}[props.locale]));
 function exclusionDisabled(key:string){
@@ -71,7 +63,7 @@ const counts=computed(()=>{
   <small v-if="changes.includes(index)" class="difference">{{creditChanges?.includes(index)?creditLabel:differenceLabel}}</small>
   <code>{{entries[index]!.code}}</code><small v-if="entries[index]!.requiredId || (!isCurrent && added)" class="provenance">{{entries[index]!.requiredId?retained:added}}</small>
   <template v-if="(assessment.elements[index]?.parts.length??0)>1">
-   <small class="kind">{{connectionType(entries[index]!.elementKey)}}</small>
+   <small class="kind">{{jumpKind(locale,isJumpSequence(entries[index]!.elementKey))}}</small>
    <small v-if="isJumpSequence(entries[index]!.elementKey)">{{labels.sequence}}</small>
    <button data-testid="exclude-result" :aria-disabled="exclusionDisabled(entries[index]!.elementKey)" @click="!exclusionDisabled(entries[index]!.elementKey)&&emit('exclude',entries[index]!.elementKey)">{{exclusion(entries[index]!)}}</button>
   </template>
