@@ -185,7 +185,11 @@ test('history stays visible and leaves the last row accessible on long programs'
   const bar=await page.locator('.workbar').boundingBox();
   const line=await last.locator('.entry-line').boundingBox();
   expect(line!.y).toBeGreaterThanOrEqual(bar!.y+bar!.height);
-  if(width===320)await page.screenshot({path:info.outputPath('editor-history.png')});
+  if(width===320){
+   await page.getByTestId('undo').hover();
+   await expect(page.getByRole('tooltip',{name:'Undo'})).toBeInViewport({ratio:1});
+   await page.screenshot({path:info.outputPath('editor-history.png')});
+  }
   await keep.click({trial:true});
   await last.getByRole('button',{name:'Remove'}).click({trial:true});
   await expect(page.getByTestId('undo')).toBeInViewport({ratio:1});

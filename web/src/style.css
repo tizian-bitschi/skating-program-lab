@@ -445,10 +445,15 @@ button:active{background:#c9e8e2}
 [data-testid=program-menu]{width:44px;padding:4px}
 .empty-program{padding:18px 0;border-block:1px solid var(--line);color:var(--muted)}
 
-.menu-trigger{position:relative}
+.history-trigger,.menu-trigger{position:relative}
+.history-trigger [role=tooltip],
 .menu-trigger [role=tooltip]{display:none;position:absolute;right:0;top:100%;width:max-content;padding:4px 8px;background:var(--ink);color:white;pointer-events:none;z-index:2}
+.history-trigger button:is(:hover,:focus-visible)+[role=tooltip],
 .menu-trigger button:is(:hover,:focus-visible)+[role=tooltip]{display:block}
 @media(max-width:480px){
+ [data-panel=program] .work-actions{position:relative}
+ [data-panel=program] .history-trigger{position:static}
+ [data-panel=program] .history-trigger [role=tooltip],
  .menu-trigger [role=tooltip]{left:100%;right:auto;top:50%;transform:translateY(-50%)}
 }
 

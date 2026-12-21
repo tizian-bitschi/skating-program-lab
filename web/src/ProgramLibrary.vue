@@ -93,8 +93,9 @@ const isDirty=computed(()=>{
  const w=props.workspace;
  if(!w)return false;
  if(current.value)return !!props.draftName.trim()&&props.draftName.trim()!==activeName.value||differs(w,latest(current.value).workspace);
+ if(props.draftName.trim())return true;
  const inherited=data.value.programs.find(p=>p.id===data.value.inheritedFrom);
- if(inherited)return !!props.draftName.trim()||differs(w,{...latest(inherited).workspace,entries:[],complete:false});
+ if(inherited)return differs(w,{...latest(inherited).workspace,entries:[],complete:false});
  const l=w.personalLimits;
  if(w.context.profile!==props.profiles[0]?.context.profile)return true;
  return !!(w.entries.length||w.complete||w.excludedConnections.length||w.allowMixedDirections||l.steps||
@@ -143,6 +144,15 @@ const actionLabel=computed(()=>action.value==='copy'?appText[props.locale].copy:
 const naming=computed(()=>!!action.value);
 let submitName:((name:string)=>void)|undefined;
 let accepted=false;
+let suspended:{kind:NameAction;source:string|null;draft:string;submit:(name:string)=>void}|undefined;
+function namingDraft(){return JSON.stringify([props.draftName,props.workspace]);}
+function restoreNaming(){
+ if(!suspended||error.value||source!==suspended.source||namingDraft()!==suspended.draft)return false;
+ action.value=suspended.kind;
+ submitName=suspended.submit;
+ void showNaming();
+ return true;
+}
 async function requestName(kind:NameAction,from:string,initial:string,submit:(name:string)=>void){
  action.value=kind;
  origin.value=from;
@@ -150,6 +160,10 @@ async function requestName(kind:NameAction,from:string,initial:string,submit:(na
  submitName=submit;
  accepted=false;
  emit('naming');
+ await showNaming();
+}
+async function showNaming(){
+ suspended=undefined;
  await nextTick();
  dialog.value?.showModal();
  field.value?.select();
@@ -159,6 +173,9 @@ function finishNaming(){
  if(!dialog.value?.open)return false;
  dialog.value.close();
  if(accepted)submitName?.(title.value.trim());
+ else if(action.value&&submitName){
+  suspended={kind:action.value,source,draft:namingDraft(),submit:submitName};
+ }
  submitName=undefined;
  action.value=undefined;
  return true;
@@ -249,7 +266,7 @@ function contextName(w:Workspace){
  return profile?props.categoryLabel(profile):w.context.profile;
 }
 function codes(w:Workspace){return w.entries.map(e=>e.code).join(' · ')||labels.value.blank;}
-defineExpose({restoreVersions,activeId,activeName,isDirty,saveCurrent,renameCurrent,newProgram,requestRename,copySuggestion,copyProgram,naming,finishNaming,error,problem});
+defineExpose({restoreVersions,activeId,activeName,isDirty,saveCurrent,renameCurrent,newProgram,requestRename,copySuggestion,copyProgram,naming,finishNaming,restoreNaming,error,problem});
 </script>
 
 <template>

@@ -116,11 +116,6 @@ const stageText=computed(()=>({
  ru:{name:'Название'}
 }[locale.value]));
 const draftName=ref('');
-const pathLabels=computed(()=>({
- de:{guide:'Gib deine Elemente in der Reihenfolge ein, in der du sie läufst.',limits:'Welche Elemente kannst du?'},
- en:{guide:'Add your elements in skating order.',limits:'Which elements can you do?'},
- ru:{guide:'Добавьте элементы в порядке исполнения.',limits:'Какие элементы вы выполняете?'}
-}[locale.value]));
 const panelLabels=computed(()=>panelCopy[locale.value]);
 const readingPositions:Partial<Record<Panel,number>>={};
 const ui=computed(()=>appText[locale.value]);
@@ -213,6 +208,10 @@ function closeMenu(action?:()=>void){
 }
 async function restorePanel(event:PopStateEvent){
  if(library.value?.finishNaming())return;
+ if(event.state?.naming){
+  if(!library.value?.restoreNaming())history.back();
+  return;
+ }
  if(event.state?.programMenu){programMenu.value?.showModal();return;}
  if(programMenu.value?.open){
   programMenu.value.close();
@@ -573,8 +572,14 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
    </div>
   <div class="work-actions">
    <button v-if="activePanel==='ability' && abilityUndo" data-testid="undo-ability" @click="undoAbility">{{abilityLabels.undo}}</button>
-   <button v-show="activePanel!=='ability'||!abilityUndo" data-testid="undo" aria-keyshortcuts="Control+z Meta+z" :aria-label="ui.undo" :title="historyHint(false)" :disabled="!canUndo||loadingWorkspace" @click="moveHistory(false)">↶</button>
-   <button data-testid="redo" aria-keyshortcuts="Control+y Meta+Shift+z" :aria-label="ui.redo" :title="historyHint(true)" :disabled="!canRedo||loadingWorkspace" @click="moveHistory(true)">↷</button>
+   <span class="history-trigger" v-show="activePanel!=='ability'||!abilityUndo">
+    <button data-testid="undo" aria-keyshortcuts="Control+z Meta+z" :aria-label="ui.undo" :title="historyHint(false)" :disabled="!canUndo||loadingWorkspace" @click="moveHistory(false)">↶</button>
+    <span role="tooltip">{{ui.undo}}</span>
+   </span>
+   <span class="history-trigger">
+    <button data-testid="redo" aria-keyshortcuts="Control+y Meta+Shift+z" :aria-label="ui.redo" :title="historyHint(true)" :disabled="!canRedo||loadingWorkspace" @click="moveHistory(true)">↷</button>
+    <span role="tooltip">{{ui.redo}}</span>
+   </span>
    <template v-if="activePanel==='program'">
     <span class="menu-trigger">
      <button ref="menuTrigger" data-testid="program-menu" :aria-label="menuText.menu" aria-haspopup="dialog" @click="openMenu"><ActionIcon name="more"/></button>
@@ -681,7 +686,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
    </div>
    <SearchRequirements v-if="activePanel==='suggestions' && entries.length && !search?.resultsOpen && editor"
     :conflicts="search?.conflicts ?? []" :entries="entries" :locale="locale" :entry-name="editor.entryName" :summary="keepSummary" @change="setRequired"/>
-   <PlanningSearch @results="resultsChanged" :assessment="editor?.assessment" @review="reviewSetting" :active="activePanel==='suggestions'" :program-name="programName" :key="session" :repertoire="repertoire" @variant="saveVariant" :current-bv="editor?.assessment?.totalHundredths" @comparison="comparisonChanged" ref="search" :context="loadingWorkspace?undefined:profile?.context" :limits="limits" :entries="entries" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @adopt="adoptProgram" @exclude="excludeConnection" />
+   <PlanningSearch @results="resultsChanged" :assessment="editor?.assessment" @review="reviewSetting" :active="activePanel==='suggestions'" :program-name="programName" :key="session" :repertoire="repertoire" @variant="saveVariant" :current-bv="editor?.assessment?.totalHundredths" @comparison="comparisonChanged" ref="search" :context="profile?.context" :limits="limits" :entries="entries" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @adopt="adoptProgram" @exclude="excludeConnection" />
   </section>
   <section id="area-exclusions" class="planning-panel" tabindex="-1" v-show="activePanel==='exclusions'" :aria-label="panelLabels.exclusions">
    <h1>{{panelLabels.exclusions}}</h1>

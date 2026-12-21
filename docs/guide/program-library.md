@@ -16,6 +16,8 @@ A change to the open program does not change a saved version.
 
 In **Library**, expand **Edit** for a saved program. Select the pencil to change its name.
 To close a name dialog without changes, select **Cancel**, press Escape or use the Back button.
+After Back, select Forward to open the dialog again with the text you entered.
+This works while the draft and library stay the same. Check the name before you confirm it.
 
 To see the [menu label](images/menu-label.png), move the pointer over the three dots or use Tab.
 You can also enter the name directly above the list.
@@ -29,7 +31,10 @@ An unchanged program does not need another version.
 The active row shows the current category, name and entries. It can differ from the last saved version.
 If the browser cannot save the workspace, this row still shows the draft and its assessment.
 To save a version, first [restore workspace storage](program.md#save-and-recover-a-workspace).
-For a new draft, use **Save version** to keep the name. The draft can show **Changed since the last version** after a successful local save.
+A name alone gives an empty draft a separate row in **Library**.
+For example, name the empty draft *Winter*. Start a new program with the name *Summer*.
+The app saves *Winter* before it opens *Summer*.
+To keep the name before a reload, select **Save version**. The draft can show **Changed since the last version** after a successful local save.
 
 ## Compare programs in Library
 
@@ -84,7 +89,7 @@ For an earlier version, use the [version list](#open-an-earlier-version).
 
 When you change programs, the app saves a changed draft before the switch.
 The app checks the selected version with the service before it opens the program.
-If storage is full during a switch, the original program stays open. The search and edit history stay available.
+If storage is full during a switch, the original program stays open. The search and edit history stay available. You can still adopt a selected suggestion.
 After you free space, use the recovery control and select the program again.
 The display language stays the same. The change ends the previous search and starts a new edit history.
 
@@ -151,6 +156,7 @@ The active program stays the same. Select the restored row to open it.
 ## Undo and redo
 
 The [history controls](images/editor-history.png) stay at the top when you scroll to the last element.
+To see the name of each arrow, move the pointer over it or use Tab.
 Select **Undo** (Ctrl+Z) or **Redo** (Ctrl+Y or Ctrl+Shift+Z).
 On macOS, use Command instead of Ctrl.
 The buttons apply to the open workspace. They include changes to the category, limits, exclusions and program.

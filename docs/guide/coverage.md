@@ -75,14 +75,14 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Continuous entry, reading and editing, retention summary, guided corrections and automatic checks | [Editor](program.md#edit-the-plan) | [Editor tests](program-tests.md#workspace-controls) |
 | Partial and final counts, common BV, delivery order and filter reset | [Calculation status](suggestions.md#read-the-calculation-status) and [filters](suggestions.md#compare-the-alternatives) | [Proof and collection](suggestion-tests.md#proof-and-collection) and [result controls](suggestion-tests.md#result-controls) |
 | Differences by row, code filter, selection, comparison history, single warning and restart | [Compare programs](suggestions.md#compare-the-alternatives) | [Result tests](suggestion-tests.md#result-controls) |
-| Names for new programs, copies and suggestions, automatic names and cancellation | [New program](program-library.md#start-or-open-a-program) and [suggestion copy](suggestions.md#use-a-program-and-undo-the-change) | [Program library and history](program-tests.md#program-library-and-history) |
+| Names for new programs, copies and suggestions, automatic names, cancellation and Forward | [New program](program-library.md#start-or-open-a-program) and [suggestion copy](suggestions.md#use-a-program-and-undo-the-change) | [Program library and history](program-tests.md#program-library-and-history) |
 | Draft status, versions, independent copies, rename and changes in another tab | [Make a copy](program-library.md#make-a-copy) | [Program library and history](program-tests.md#program-library-and-history) |
 | Active row, return to the editor, latest versions, credited BV and separate counts | [Compare programs](program-library.md#compare-programs-in-library) | [Program checks](program-tests.md#program-library-and-history) |
 | Numbered versions, earlier settings and later changes | [Open an earlier version](program-library.md#open-an-earlier-version) | [Program library and history](program-tests.md#program-library-and-history) |
 | Removal, storage failure and recovery of all versions | [Remove and restore](program-library.md#remove-and-restore-a-program) | [Program library and history](program-tests.md#program-library-and-history) |
 | Saved programs, favorites, trash and library recovery | [Save programs](program-library.md) | [Program library and history](program-tests.md#program-library-and-history) |
 | Current training sheet, print view, text download and return to the editor | [Training sheet](program-library.md#take-the-plan-to-training) | [Training tests](program-tests.md#first-use) |
-| Undo and redo, keyboard shortcuts | [Undo and redo](program-library.md#undo-and-redo) | [Program library and history](program-tests.md#program-library-and-history) |
+| Undo and redo, arrow labels and keyboard shortcuts | [Undo and redo](program-library.md#undo-and-redo) | [Program library and history](program-tests.md#program-library-and-history) |
 | Catalog groups, spin levels, pasted connections, row replacement, level and drag controls | [Edit a program](program.md#edit-the-plan) | [Workspace controls](program-tests.md#workspace-controls) |
 | Jump and spin filters, similarity after a category change or removal of the last entry, BV difference and saved proposals | [Compare programs](suggestions.md#compare-the-alternatives) | [Result controls](suggestion-tests.md#result-controls) |
 | Independent combination and sequence filters, count and reset | [Connection filters](suggestions.md#filter-by-connection-type) | [Result controls](suggestion-tests.md#result-controls) |
@@ -111,7 +111,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Start page](images/tools.png) | Select the planner or the generator. |
 | [Phone start page](images/tools-phone.png) | Change the language or select a tool. |
 | [Desktop workspace](images/start.png) | Select the category name to read the rules or change the category. |
-| [History controls](images/editor-history.png) | Check the last row of a long program. Undo and Redo stay in view. |
+| [History controls](images/editor-history.png) | Check the last row of a long program. Undo and Redo stay in view. The pointer shows the Undo label. |
 | [Menu label](images/menu-label.png) | Use Tab or move the pointer over the three dots. |
 | [Program menu](images/program-menu.png) | Select an action for the open draft. |
 | [Planner at 320 px](images/planner-320.png) | Both entry actions are above the navigation buttons. |

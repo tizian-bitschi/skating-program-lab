@@ -198,6 +198,9 @@ Each link names a test in the selected file. Titles with variables cover several
 
 | Expected result | Test |
 | --- | --- |
+| After Back, Forward shows Winter in the name field. The library stays empty. | [`Forward restores the name dialog without submitting it`](../../web/tests/library.spec.ts) |
+| The empty draft Winter stays in the library when Summer opens. | [`a named empty draft survives a new program`](../../web/tests/library.spec.ts) |
+| The Undo and Redo labels fit on a 320 × 480 screen. | [`toolbar labels follow keyboard focus and hover on a short phone`](../../web/tests/library.spec.ts) |
 | Each latest version has the [guide total](categories.md) and both counts are zero. | [`${category} shows the guide example with the correct credit for each entry`](../../web/tests/product-behavior.spec.ts) |
 | In Adult Bronze, Winter with 1Lz, SSpB and ChSq1 keeps 5.40 BV. With SSp1 the draft gives 5.70 BV. Undo stays available. | [`Winter distinguishes the live draft from its last version and retains history`](../../web/tests/library.spec.ts) |
 | After a workspace save failure, the active row shows `1T · 1Lz` and 1.00 BV. The saved version still contains only `1T`. | [`active library row matches the draft after a workspace write fails`](../../web/tests/library.spec.ts) |
@@ -205,7 +208,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | Two checks can run together. A failed check shows unknown values. A late result cannot replace 5.10 BV. | [`library checks limit requests and discard late values after a version change`](../../web/tests/library.spec.ts) |
 | A personal conflict does not change 5.70 BV or add a category finding. | [`a restored personal conflict preserves Bronze compliance and credit`](../../web/tests/product-behavior.spec.ts) |
 | A copy uses the current draft. Winter keeps 1T and 1S. Summer also has 1Lo after an edit and a reload. | [`Summer opens with the Winter draft and edits stay independent after reload`](../../web/tests/library.spec.ts) |
-| A full library prevents a switch. Winter keeps 1Lz and SSp1. The selected suggestion stays available. | [`a failed new program keeps the search, selection, history and last saved Winter`](../../web/tests/library.spec.ts) |
+| A full library prevents a switch. Winter keeps 1Lz and SSp1. The search stays open. You can adopt the selected suggestion. | [`a failed new program keeps the search, selection, history and last saved Winter`](../../web/tests/library.spec.ts) |
 | An empty program keeps Adult Silver, German and mixed directions. The search results and edit history are empty. | [`a new program keeps the category, language and mixed directions but ends the search`](../../web/tests/library.spec.ts) |
 | Adult Silver and mixed directions return with version 1. Version 3 contains 1Lz and 1A. Version 2 keeps 1Lz and 1T. | [`Winter shows numbered versions and keeps later entries after an earlier edit`](../../web/tests/library.spec.ts) |
 | After a reload and a switch, Summer stays active. Winter keeps 1A in version 1 and adds 1T in version 2. | [`removing active Winter keeps both versions in the trash without recreating a program`](../../web/tests/library.spec.ts) |

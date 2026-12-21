@@ -166,6 +166,57 @@ test('Summer opens with the Winter draft and edits stay independent after reload
  await expect(codes).toHaveText(['1T','1S']);
 });
 
+test('Forward restores the name dialog without submitting it',async({page})=>{
+ await start(page);
+ await navigate(page,'library');
+ await page.getByTestId('library-new').click();
+ const field=page.getByRole('dialog').getByRole('textbox');
+ await field.fill('Winter');
+ await page.goBack();
+ await expect(field).toHaveCount(0);
+ await page.goForward();
+ await expect(field).toHaveValue('Winter');
+ await expect(field).toBeFocused();
+ await expect(page.getByTestId('library-program')).toHaveCount(0);
+ await page.goBack();
+ await expect(field).toHaveCount(0);
+ await page.goBack();
+ await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
+});
+
+test('a named empty draft survives a new program',async({page})=>{
+ await start(page);
+ await page.getByTestId('program-menu').click();
+ await page.getByRole('button',{name:'Rename'}).click();
+ const field=page.getByRole('dialog').getByRole('textbox');
+ await field.fill(' Winter ');
+ await field.press('Enter');
+ await navigate(page,'library');
+ await expect(page.getByTestId('library-draft')).toContainText('Winter');
+ await page.getByTestId('library-new').click();
+ await field.fill('Summer');
+ await field.press('Enter');
+ await expect(page.locator('.work-title input')).toHaveAttribute('placeholder','Summer');
+ const data=await read(page);
+ expect(data.programs.map(p=>p.name).sort()).toEqual(['Summer','Winter']);
+ expect(data.programs.find(p=>p.id===data.activeId)?.name).toBe('Summer');
+});
+
+test('toolbar labels follow keyboard focus and hover on a short phone',async({page})=>{
+ await page.setViewportSize({width:320,height:480});
+ await start(page);
+ await add(page,'1T');
+ const tooltip=page.getByRole('tooltip');
+ await page.locator('.work-title input').focus();
+ await page.keyboard.press('Tab');
+ await expect(tooltip).toHaveText('Undo');
+ await expect(tooltip).toBeInViewport({ratio:1});
+ await page.getByTestId('undo').click();
+ await page.getByTestId('redo').hover();
+ await expect(tooltip).toHaveText('Redo');
+ await expect(tooltip).toBeInViewport({ratio:1});
+});
+
 test('a failed new program keeps the search, selection, history and last saved Winter',async({page})=>{
  await start(page);
  await add(page,'1Lz');
@@ -175,6 +226,8 @@ test('a failed new program keeps the search, selection, history and last saved W
  await page.getByTestId('calculate').click();
  const first=page.locator('.result-browser').getByRole('checkbox').first();
  await first.check();
+ const deleted:string[]=[];
+ page.on('request',req=>{if(req.method()==='DELETE'&&req.url().includes('/searches/'))deleted.push(req.url());});
  await navigate(page,'library');
  const before=await read(page);
  await blockWrite(page,libraryKey);
@@ -184,6 +237,9 @@ test('a failed new program keeps the search, selection, history and last saved W
  expect(await read(page)).toEqual(before);
  await navigate(page,'suggestions');
  await expect(first).toBeChecked();
+ expect(deleted).toEqual([]);
+ await expect(page.getByTestId('search-stale')).toHaveCount(0);
+ await expect(page.getByTestId('adopt-result').first()).toBeEnabled();
  await expect(page.getByTestId('result-details').first()).toBeVisible();
  await navigate(page,'program');
  await expect(page.getByTestId('undo')).toBeEnabled();
