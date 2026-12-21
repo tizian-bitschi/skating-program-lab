@@ -195,7 +195,6 @@ async function reviewSetting(panel:'program'|'ability'|'exclusions'|'sources',ev
  control?.scrollIntoView({block:'center'});
 }
 const programMenu=ref<HTMLDialogElement>();
-const nameField=ref<HTMLInputElement>();
 const menuText=computed(()=>({
  en:{menu:'Program menu',rename:'Rename',close:'Close',find:'Find suggestions'},
  de:{menu:'Kürmenü',rename:'Umbenennen',close:'Schließen',find:'Vorschläge suchen'},
@@ -210,11 +209,8 @@ function closeMenu(action?:()=>void){
  menuAction=action;
  history.back();
 }
-function copyDraft(){
- if(currentWorkspace.value&&library.value?.saveVariant(currentWorkspace.value))notify(ui.value.variant);
- else void showPanel('library');
-}
 async function restorePanel(event:PopStateEvent){
+ if(library.value?.finishNaming())return;
  if(event.state?.programMenu){programMenu.value?.showModal();return;}
  if(programMenu.value?.open){
   programMenu.value.close();
@@ -240,7 +236,7 @@ async function restorePanel(event:PopStateEvent){
 }
 watch(()=>props.narrow,()=>{more.value=false;});
 function shortcuts(event:KeyboardEvent){
- if(!props.visible||programMenu.value?.open)return;
+ if(!props.visible||programMenu.value?.open||library.value?.naming)return;
  if(event.key==='Escape'&&more.value){more.value=false;document.getElementById('panel-more')?.focus();return;}
  if(event.defaultPrevented||event.altKey||!(event.ctrlKey||event.metaKey)||editor.value?.pickerOpen)return;
  if(event.target instanceof HTMLElement&&event.target.closest('input:not([type=checkbox],[type=range]), textarea, [contenteditable]'))return;
@@ -452,7 +448,7 @@ function saveVariant(next:ProgramEntry[],position:number){
  const w=currentWorkspace.value;
  const label=ui.value.suggestion+' '+position;
  const name=[draftName.value.trim()||library.value?.activeName,label].filter(Boolean).join(' · ');
- if(ready.value&&w&&library.value?.saveVariant({...w,entries:next,complete:true},name))notify(label+' · '+ui.value.variant);
+ if(ready.value&&w)library.value?.copySuggestion({...w,entries:next,complete:true},label,name,()=>notify(label+' · '+ui.value.variant));
  else void showPanel('library');
 }
 async function validateWorkspace(saved:Workspace){
@@ -464,13 +460,13 @@ async function validateWorkspace(saved:Workspace){
  if(saved.entries.some(e=>!e.elementKey.endsWith(`:${e.code}:true`)&&!e.elementKey.endsWith(`:${e.code}:false`)))throw new Error('invalid_workspace');
  await assessProgram(assessmentInput(saved),0);
 }
-function storeProgramSwitch(w:Workspace,id:string){
+function storeProgramSwitch(w:Workspace,commit:()=>boolean){
  // Keep the old draft and its owner together if either storage key rejects the switch.
  try{
   const previous=localStorage.getItem(workspaceKey);
   const target=serializeWorkspace(w);
   localStorage.setItem(workspaceKey,target);
-  if(library.value?.activate(id))return true;
+  if(commit())return true;
   if(localStorage.getItem(workspaceKey)===target){
    if(previous===null)localStorage.removeItem(workspaceKey);
    else localStorage.setItem(workspaceKey,previous);
@@ -481,13 +477,13 @@ function storeProgramSwitch(w:Workspace,id:string){
  }
  return false;
 }
-async function openLibraryProgram(w:Workspace,id:string){
+async function openLibraryProgram(w:Workspace,commit:()=>boolean){
  if(loadingWorkspace.value)return;
  loadingWorkspace.value=true;
  loadingError.value=false;
  try{
   await validateWorkspace(w);
-  if(!ready.value||library.value?.error||!storeProgramSwitch(w,id))return;
+  if(!ready.value||library.value?.error||!storeProgramSwitch(w,commit))return;
   ready.value=false;
   session.value++;draftName.value='';
   timeline.reset();
@@ -563,7 +559,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
  <main>
  <div class="workbar" v-if="activePanel==='program' || activePanel==='ability'">
   <div v-if="activePanel==='program'" class="work-title">
-    <input ref="nameField" v-model="draftName" maxlength="100" :aria-label="stageText.name" :placeholder="library?.activeName||stageText.name" @keydown.enter.prevent="library?.renameCurrent()">
+    <input v-model="draftName" maxlength="100" :aria-label="stageText.name" :placeholder="library?.activeName||stageText.name" @keydown.enter.prevent="library?.renameCurrent()">
    </div>
   <div class="work-actions">
    <button v-if="activePanel==='ability' && abilityUndo" data-testid="undo-ability" @click="undoAbility">{{abilityLabels.undo}}</button>
@@ -576,9 +572,9 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
     </span>
     <dialog ref="programMenu" class="program-menu" :aria-label="menuText.menu" @cancel.prevent="closeMenu()">
      <strong>{{menuText.menu}}</strong>
-     <button @click="closeMenu(()=>nameField?.select())">{{menuText.rename}}</button>
+     <button @click="closeMenu(()=>library?.requestRename())">{{menuText.rename}}</button>
      <button data-testid="save-version" :disabled="!ready||loadingWorkspace" @click="closeMenu(saveVersion)"><ActionIcon name="save"/>{{ui.save}}</button>
-     <button :disabled="!ready||loadingWorkspace" @click="closeMenu(copyDraft)">{{ui.copy}}</button>
+     <button :disabled="!ready||loadingWorkspace" @click="closeMenu(()=>library?.copyProgram())">{{ui.copy}}</button>
      <button data-testid="open-training" :disabled="!entries.length" @click="closeMenu(()=>showPanel('training'))"><ActionIcon name="clipboard"/>{{ui.training}}</button>
      <button :disabled="!ready||loadingWorkspace" @click="closeMenu(()=>library?.newProgram())">{{ui.unnamed}}</button>
      <button @click="closeMenu()">{{menuText.close}}</button>
@@ -675,7 +671,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
    </div>
    <SearchRequirements v-if="activePanel==='suggestions' && entries.length && !search?.comparisonOpen && editor"
     :conflicts="search?.conflicts ?? []" :entries="entries" :locale="locale" :released-ids="releasedIds" :entry-name="editor.entryName" :summary="keepSummary" @change="setRequired"/>
-   <PlanningSearch :assessment="editor?.assessment" @review="reviewSetting" :active="activePanel==='suggestions'" :program-name="programName" :key="session" :repertoire="repertoire" @variant="saveVariant" :current-bv="editor?.assessment?.totalHundredths" @comparison="comparisonChanged" ref="search" :context="loadingWorkspace?undefined:profile?.context" :limits="limits" :entries="entries" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @adopt="adoptProgram" @exclude="excludeConnection" />
+   <PlanningSearch :assessment="editor?.assessment" @review="reviewSetting" :active="activePanel==='suggestions'" :program-name="programName" :key="session" :repertoire="repertoire" @variant="saveVariant" :current-bv="editor?.assessment?.totalHundredths" @comparison="comparisonChanged" ref="search" :context="profile?.context" :limits="limits" :entries="entries" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @adopt="adoptProgram" @exclude="excludeConnection" />
   </section>
   <section id="area-exclusions" class="planning-panel" tabindex="-1" v-show="activePanel==='exclusions'" :aria-label="panelLabels.exclusions">
    <h1>{{panelLabels.exclusions}}</h1>
