@@ -333,7 +333,7 @@ defineExpose({stale,conflicts,invalidate,busy,paused,hasResults,comparedCount,co
  <h3>{{comparisonLabels.differences}}</h3>
  <ResultList :results="participants" :locale="locale" v-slot="{result}">
   <ProgramElements v-bind="detailProps"
-   :current-label="result===current ? [view.current,programName,number(currentBv)+' BV',difference && view.delta+' '+difference].filter(Boolean).join(' · ') : undefined" :entries="result.entries" :assessment="result.assessment"
+   :is-current="result===current" :current-label="[view.current,programName,number(currentBv)+' BV',difference && view.delta+' '+difference].filter(Boolean).join(' · ')" :entries="result.entries" :assessment="result.assessment"
    :position="results.indexOf(result)+1" :variable="comparisonParts.get(result.id)?.different" :credit-changes="comparisonParts.get(result.id)?.creditChanges" comparison
    @variant="adopt(result,true)" @adopt="adopt(result)" @exclude="emit('exclude',$event)" />
  </ResultList>
@@ -372,7 +372,7 @@ defineExpose({stale,conflicts,invalidate,busy,paused,hasResults,comparedCount,co
   <label class="compare-toggle">
    <input v-model="selected" :disabled="stale" type="checkbox" :value="result.id" :aria-label="labels.compare+' '+(results.indexOf(result)+1)">
   </label>
-  <ProgramElements v-bind="detailProps" :entries="result.entries" :assessment="result.assessment"
+  <ProgramElements v-bind="detailProps" :is-current="false" :entries="result.entries" :assessment="result.assessment"
    :position="results.indexOf(result)+1"
    @variant="adopt(result,true)" @adopt="adopt(result)" @exclude="emit('exclude',$event)" />
  </ResultList>
