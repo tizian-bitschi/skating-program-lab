@@ -21,7 +21,7 @@ test('the selected pass uses local labels and keeps its edge codes in the SVG',a
  await start(page);
  await page.getByRole('button',{name:'Free pattern',exact:true}).click();
  await page.getByRole('spinbutton').fill('1');
- await page.getByLabel('Mohawk',{exact:true}).selectOption('required');
+ await page.getByRole('group',{name:'Mohawk',exact:true}).getByRole('button',{name:'Required'}).click();
  await page.getByRole('button',{name:/Generate .*pattern/}).click();
  await page.getByRole('button',{name:'Repeat',exact:true}).tap();
  const toggle=page.getByRole('button',{name:'Tracing only'});
@@ -78,8 +78,8 @@ test('rotated Three Turn and Bracket cusps point in and out on opposite lobes',a
  await page.setViewportSize({width:390,height:844});
  await start(page);
  await page.getByRole('button',{name:'Same side',exact:true}).click();
- for(const name of ['Three Turn','Bracket','Rocker'])await page.getByLabel(name,{exact:true}).selectOption('required');
- for(const name of ['Counter','Choctaw'])await page.getByLabel(name,{exact:true}).selectOption('off');
+ for(const name of ['Three Turn','Bracket','Rocker'])await page.getByRole('group',{name,exact:true}).getByRole('button',{name:'Required'}).click();
+ for(const name of ['Counter','Choctaw'])await page.getByRole('group',{name,exact:true}).getByRole('button',{name:'Off'}).click();
  await page.setViewportSize({width:1280,height:900});
  await page.screenshot({path:info.outputPath('steps.png'),animations:'disabled'});
  await page.setViewportSize({width:390,height:844});
@@ -127,7 +127,7 @@ test('long S patterns keep glides and steps beside their marks in landscape',asy
  await start(page);
  await page.getByRole('spinbutton').fill('16');
  await page.getByRole('button',{name:'Same side',exact:true}).click();
- for(const name of ['Three Turn','Bracket','Loop','Mohawk','Twizzle','Counter','Choctaw'])await page.getByLabel(name,{exact:true}).selectOption('off');
+ for(const name of ['Three Turn','Bracket','Loop','Mohawk','Twizzle','Counter','Choctaw'])await page.getByRole('group',{name,exact:true}).getByRole('button',{name:'Off'}).click();
  await page.getByRole('button',{name:/Generate .*pattern/}).click();
  await expect(page.locator('.step-mark')).toHaveCount(16);
  for(const [width,height] of [[320,568],[844,390],[390,844],[1280,800]]){
@@ -166,7 +166,7 @@ test('both 16-step passes join every exit to the next entry and export the same 
  await page.getByRole('spinbutton').fill('16');
  const codes=['3','Br','Rk','Ctr','Loop','Tw','Mo','Cho'];
  for(const name of ['Three Turn','Bracket','Rocker','Counter','Loop','Twizzle','Mohawk','Choctaw']){
-  await page.getByLabel(name,{exact:true}).selectOption('required');
+  await page.getByRole('group',{name,exact:true}).getByRole('button',{name:'Required'}).click();
  }
  await page.getByRole('button',{name:/Generate .*pattern/}).click();
  const svg=page.locator('article svg');

@@ -8,6 +8,9 @@ Each link names a test in the selected file. Titles with variables cover several
 
 | Expected result | Test |
 | --- | --- |
+| The eight step types each have three buttons. A tap or Space changes the selection directly. | [`each step condition changes with one tap or one key`](../../web/tests/step-conditions.spec.ts) |
+| The German settings show all eight rows at 390 × 844. | [`all eight step rows fit above Generate at the reference size`](../../web/tests/step-conditions.spec.ts) |
+| Help opens after you reload the settings. | [`practice settings and Help return after reload`](../../web/tests/step-conditions.spec.ts) |
 | All eight steps give the specified exits from each of the eight states. | [`original_eight_state_transition_table`](../../service/src/steps.rs) |
 | Only the steps on the axis reverse the curve. | [`only_axis_steps_reverse_the_curve`](../../service/src/steps.rs) |
 | The service supports lengths from 2 to 16 with a Loop and Counter on the same side. It rejects a pattern without axis steps. | [`serpentine_places_each_step_and_closes_both_passes`](../../service/tests/steps.rs) |
