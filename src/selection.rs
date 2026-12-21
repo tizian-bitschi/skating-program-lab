@@ -498,6 +498,15 @@ pub(crate) fn clean_jump(code: &str) -> Option<(JumpKind, u8)> {
     Some((kind, rotations.parse().ok()?))
 }
 
+/// A called Waltz is a downgraded single Axel. It counts as an occurrence of 1A.
+fn repeated_code(code: &str) -> &str {
+    if matches!(code, "W" | "W(1A<<)") {
+        "1A"
+    } else {
+        code
+    }
+}
+
 /// Rule 610 connections are intentions in this domain; no executed direction is inferred.
 /// None means cancellation, never an empty or complete domain.
 pub(crate) fn planned_jump_elements(
@@ -558,9 +567,13 @@ pub(crate) fn planned_jump_elements(
             let word: Vec<_> = digits.iter().map(|&i| components[i]).collect();
             // An atomic choice must itself fit the program's repetition limit.
             if word.iter().all(|code| {
-                ((code.starts_with('1') || matches!(*code, "W" | "W(1A<<)"))
+                (repeated_code(code).starts_with('1')
                     && crate::senior::selected(selected.profile, ProfileRule::Repetition))
-                    || word.iter().filter(|other| *other == code).count() <= policy.max_repetitions
+                    || word
+                        .iter()
+                        .filter(|other| repeated_code(other) == repeated_code(code))
+                        .count()
+                        <= policy.max_repetitions
             }) {
                 for euler_gap in std::iter::once(None)
                     .chain((1..length).filter(|_| policy.max_eulers > 0).map(Some))

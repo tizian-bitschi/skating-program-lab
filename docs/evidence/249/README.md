@@ -8,6 +8,9 @@
 A solo jump can be available although no connection starts with it. The service now uses only complete connections.
 The request and response fields are the same.
 
+The core also permitted 18 single-jump sequences with three occurrences of 1A in Silver, for example `1A+1A+W+SEQ`.
+A Waltz counts as a downgraded 1A, so each of these sequences violates the repetition rule. The core now counts the Waltz as 1A.
+
 ## Checks
 
 | ID | Initial state | Test | Result at 7a3a393 |
@@ -20,8 +23,13 @@ The request and response fields are the same.
 The [Adult announcement, page 9](https://isu-d8g8b4b7ece7aphs.a03.azurefd.net/isudamcontainer/CMS/Fansite/Figure-Skating/2026-2027/Events/Adult-Skating/Documents/IAFSC-Technical-Announcement---2026-27--1--1786956273-6936.pdf#page=9) permits one Bronze pair of single jumps without Axel.
 The landing edge permits only a toe loop or loop in the same direction. This gives ten pairs. With mixed directions, there are 25 pairs.
 The service test makes these sets from the rules and follows each offered part to its end.
-The repetition count and the downgrade of the Waltz stay in the existing
-[category test](../../../web/tests/category-rules.spec.ts) and [assessment tests](../../../service/tests/manual.rs).
+The repetition count and the downgrade of the Waltz stay in
+[`bronze_waltz_is_ignored_and_retains_planned_identity`](../../../tests/waltz_planning.rs) and the
+[Waltz tests for Silver and Gold](../../../tests/category_features.rs).
+For Silver, [`silver_parts_lead_to_every_permitted_connection`](../../../service/tests/manual.rs) makes all 366 permitted
+connections from the rules and compares them with the offered parts.
+
+All tests pass with the correction. B1 covers US-03. B2 covers US-03 and US-05. B3 and B4 cover US-04.
 
 An exact exclusion is a personal preference. It does not remove a part, because the skater can add the connection and see the conflict.
 **Exclusions** also needs the excluded connection for **Restore connection**.
@@ -29,6 +37,9 @@ An exact exclusion is a personal preference. It does not remove a part, because 
 ## Screenshots
 
 The first images show the Bronze builder without a selected part. W is not in the list after the correction.
+The [Gold triple](after/gold-triple-390.png) stays available after the exclusion of its pair (B4).
+[Silver W+1T](after/silver-waltz-390.png) gives 0.40 (B3). The control cases look the same before the correction.
+**Exclusions** shows the same [parts](after/exclusions-390.png) as the program builder. [Before](before/exclusions-390.png), it also showed W.
 The second images show the builder with toe loop and loop off. Before the correction, 1Lz was selectable and led to an error.
 
 | Viewport | First parts before | First parts after | No connection before | No connection after |

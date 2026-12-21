@@ -115,11 +115,14 @@ test.describe('connection parts in Bronze',()=>{
   await navigate(page,'exclusions');
   await exclusions.getByText('Add exclusion',{exact:true}).tap();
   await expect(parts(exclusions)).toHaveCount(all.length);
-  // The exclusion builder stays open while the limits change.
+  await exclusions.getByRole('button',{name:'Next part: 1Lz',exact:true}).tap();
+  await expect(exclusions.locator('[data-prefix]')).toHaveCount(1);
+  // The exclusion builder stays open while the limits change. A stale 1Lz must not hide the reason.
   for(const kind of ['T','Lo'])await setEnabled(page,kind,false);
   await navigate(page,'exclusions');
   await expect(exclusions.getByText(none,{exact:true})).toBeVisible();
   await expect(parts(exclusions)).toHaveCount(0);
+  await expect(exclusions.locator('[data-prefix]')).toHaveCount(0);
   await openPicker(page);
   await entry.getByText('Combinations & sequences',{exact:true}).tap();
   await expect(entry.getByText(none,{exact:true})).toBeVisible();
@@ -155,6 +158,10 @@ test('Silver keeps W+1T until Axel is off and Gold keeps the triple after its pa
  await page.getByTestId('close-element-picker').click();
  await setEnabled(page,'A',true);
  await selectCategory(page,'Adult Gold');
+ await openPicker(page);
+ await page.getByTestId('element-query').fill('1Lz+1Lo');
+ await entry.getByRole('button',{name:'Add connection 1Lz+1Lo',exact:true}).click();
+ await page.getByTestId('close-element-picker').click();
  await navigate(page,'exclusions');
  const exclusions=page.getByTestId('connection-exclusions');
  await exclusions.getByText('Add exclusion',{exact:true}).click();
@@ -164,5 +171,5 @@ test('Silver keeps W+1T until Axel is off and Gold keeps the triple after its pa
  for(const code of ['1Lz','1Lo'])await expect(page.getByTestId('add-'+code)).toBeVisible();
  await page.getByTestId('element-query').fill('1Lz+1Lo+1Lo');
  await entry.getByRole('button',{name:'Add connection 1Lz+1Lo+1Lo',exact:true}).click();
- await expect(page.getByTestId('program-entry').locator('code')).toHaveText(['1Lz+1Lo+1Lo']);
+ await expect(page.getByTestId('program-entry').locator('code')).toHaveText(['1Lz+1Lo','1Lz+1Lo+1Lo']);
 });

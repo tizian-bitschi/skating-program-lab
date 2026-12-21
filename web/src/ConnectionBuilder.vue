@@ -20,7 +20,11 @@ interface Options{requestId:string;revision:number;next:string[];nextParts:Part[
 const options=ref<Options>(),known=ref<Record<string,Whole>>({});let revision=0;
 function name(parts:Part[]){return parts.map(part=>partLabel(props.locale,part)).join(' + ');}
 const matches=computed(()=>options.value?.next.filter(code=>`${code} ${name(options.value?.nextParts.find(parts=>parts[0]?.code===code)??[])}`.toLocaleLowerCase().includes(filter.value))??[]);
-async function load(){const own=++revision;if(!props.context){options.value=undefined;return;}failed.value=false;pending.value=true;const requestId=crypto.randomUUID();try{const next=await fetchJson<Options>('/api/v1/connections/options',{requestId,revision:own,context:props.context,personalLimits:props.limits,prefix:prefix.value,excludedConnections:props.excludedConnections??[],allowMixedDirections:props.allowMixedDirections??false});if(own===revision&&next.requestId===requestId&&next.revision===own){options.value=next;for(const whole of [...next.completions,...next.excludedConnections])known.value[whole.key]=whole;}}catch{if(own===revision){failed.value=true;options.value=undefined;}}finally{if(own===revision)pending.value=false;}}
+// A change in Ability can leave selected parts that no connection contains.
+function dropImpossibleParts(){
+ if(selected.value.length&&!query.value.includes('+')&&!options.value?.next.length&&!options.value?.completions.length)selected.value=[];
+}
+async function load(){const own=++revision;if(!props.context){options.value=undefined;return;}failed.value=false;pending.value=true;const requestId=crypto.randomUUID();try{const next=await fetchJson<Options>('/api/v1/connections/options',{requestId,revision:own,context:props.context,personalLimits:props.limits,prefix:prefix.value,excludedConnections:props.excludedConnections??[],allowMixedDirections:props.allowMixedDirections??false});if(own===revision&&next.requestId===requestId&&next.revision===own){options.value=next;for(const whole of [...next.completions,...next.excludedConnections])known.value[whole.key]=whole;dropImpossibleParts();}}catch{if(own===revision){failed.value=true;options.value=undefined;}}finally{if(own===revision)pending.value=false;}}
 const groups=computed(()=>[false,true].map(sequence=>({
  label:sequence?labels.value.sequences:labels.value.combinations,
  keys:(props.excludedConnections??[]).filter(key=>isJumpSequence(key)===sequence)

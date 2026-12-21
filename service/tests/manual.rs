@@ -385,6 +385,60 @@ async fn bronze_parts_lead_only_to_the_permitted_pairs() {
         assert_eq!(options["next"], first);
     }
 }
+/// Build all single-jump connections in the same direction from the announcement.
+/// Three listed jumps, one Euler, one sequence step into an Axel type and two occurrences of each jump are permitted.
+fn single_jump_connections(first: &[&str]) -> BTreeSet<String> {
+    let kind = |code: &str| {
+        if code == "W" {
+            "1A".to_string()
+        } else {
+            code.to_string()
+        }
+    };
+    let mut found = BTreeSet::new();
+    let mut open: Vec<(Vec<&str>, bool)> = first.iter().map(|code| (vec![*code], false)).collect();
+    while let Some((parts, sequence)) = open.pop() {
+        let listed: Vec<_> = parts
+            .iter()
+            .filter(|part| **part != "Eu")
+            .map(|part| kind(part))
+            .collect();
+        if listed
+            .iter()
+            .any(|code| listed.iter().filter(|other| *other == code).count() > 2)
+        {
+            continue;
+        }
+        if listed.len() > 1 {
+            found.insert(parts.join("+") + if sequence { "+SEQ" } else { "" });
+        }
+        if listed.len() == 3 {
+            continue;
+        }
+        for code in ["1T", "1Lo"] {
+            open.push(([parts.clone(), vec![code]].concat(), sequence));
+        }
+        for code in ["1A", "W"] {
+            open.push(([parts.clone(), vec![code]].concat(), true));
+        }
+        if !parts.contains(&"Eu") {
+            for code in ["1S", "1F", "1A", "W"] {
+                open.push(([parts.clone(), vec!["Eu", code]].concat(), sequence));
+            }
+        }
+    }
+    found
+}
+#[tokio::test]
+async fn silver_parts_lead_to_every_permitted_connection() {
+    // Adult announcement, pp. 9–10. W is a downgraded 1A and uses its two occurrences.
+    let expected = single_jump_connections(&["W", "1T", "1S", "1Lo", "1F", "1Lz", "1A"]);
+    assert!(expected.contains("W+1A+SEQ"));
+    assert!(!expected.contains("1A+1A+W+SEQ"));
+    let app = skating_planning_service::app();
+    let offered = complete_connections(&app, "isu-adult-2026-27-silver", &json!({}), false).await;
+    assert_eq!(offered, expected);
+}
 #[tokio::test]
 async fn waltz_and_axel_limits_control_silver_and_gold_parts() {
     let app = skating_planning_service::app();
@@ -393,7 +447,12 @@ async fn waltz_and_axel_limits_control_silver_and_gold_parts() {
         for code in ["W+1T", "1Lz+1Lo", "1Lz+1Lo+1Lo", "1Lz+1A+SEQ"] {
             assert!(all.contains(code), "{profile} needs {code}");
         }
-        assert!(!all.contains("1Lz+1F"));
+        for code in ["1Lz+1F", "1A+1A+W+SEQ"] {
+            assert!(!all.contains(code), "{profile} must not offer {code}");
+        }
+        let waltz =
+            connection_options(&app, profile, &json!({}), false, &["W".into(), "1T".into()]).await;
+        assert_eq!(waltz["completions"][0]["baseHundredths"], 40);
         // The announcement calls W as a downgraded Axel, so Axel Off also removes W.
         let limits = json!({"jumps":{"A":{"enabled":false}}});
         let without = complete_connections(&app, profile, &limits, false).await;
@@ -402,6 +461,4 @@ async fn waltz_and_axel_limits_control_silver_and_gold_parts() {
             .split('+')
             .any(|part| part.ends_with('A') || part == "W")));
     }
-    let (_, options) = post(app, "/api/v1/connections/options", json!({"requestId":"waltz","revision":1,"context":{"profile":"isu-adult-2026-27-silver","ruleEdition":"2026-07-16","scoringTable":"isu-2786-2026-06-02"},"prefix":["W","1T"]})).await;
-    assert_eq!(options["completions"][0]["baseHundredths"], 40);
 }
