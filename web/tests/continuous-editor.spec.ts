@@ -1,5 +1,11 @@
-import {test, expect} from '@playwright/test';
+import {test, expect, type Page} from '@playwright/test';
 import {openPlanner} from './picker';
+
+async function addElements(page:Page,codes:string[]){
+ await page.getByTestId('open-element-picker').click();
+ for(const code of codes)await page.getByTestId('add-'+code).click();
+ await page.getByTestId('close-element-picker').click();
+}
 
 test('continuous editor keeps the title and returns focus after Back and Rename',async({page},info)=>{
  await openPlanner(page);
@@ -19,9 +25,7 @@ test('Bronze 2026/27 checks the selected spin level only',async({page},info)=>{
  await openPlanner(page);
  await page.setViewportSize({width:390,height:844});
  await page.screenshot({path:info.outputPath('empty.png')});
- await page.getByTestId('open-element-picker').click();
- for(const code of ['1Lz','SSp1','ChSq1'])await page.getByTestId('add-'+code).click();
- await page.getByTestId('close-element-picker').click();
+ await addElements(page,['1Lz','SSp1','ChSq1']);
  const rows=page.getByTestId('program-entry');
  await expect(rows.locator('strong')).toHaveText(['0.60','1.60','3.50']);
  const status=page.getByTestId('assessment');
@@ -76,9 +80,7 @@ test('moving one toe loop preserves its flag and undo restores the last removed 
 test('program menu copies the draft and starts a new program without losing the original',async({page})=>{
  await openPlanner(page);
  await page.getByRole('textbox',{name:'Program name'}).fill('Winter');
- await page.getByTestId('open-element-picker').click();
- await page.getByTestId('add-1T').click();
- await page.getByTestId('close-element-picker').click();
+ await addElements(page,['1T']);
  const menu=page.getByTestId('program-menu');
  await menu.click();
  await page.getByRole('button',{name:'Make a copy'}).click();
@@ -94,9 +96,7 @@ test('program menu copies the draft and starts a new program without losing the 
 
 test('row help and required summary stay accessible together',async({page})=>{
  await openPlanner(page);
- await page.getByTestId('open-element-picker').click();
- await page.getByTestId('add-1T').click();
- await page.getByTestId('close-element-picker').click();
+ await addElements(page,['1T']);
  await page.locator('.entry-line').press('Enter');
  const help=page.getByText('Which elements stay?',{exact:true});
  await expect(help).toBeVisible();
@@ -129,15 +129,11 @@ test('Enter renames an active program without saving a changed draft as a versio
  await openPlanner(page);
  const name=page.getByRole('textbox',{name:'Program name'});
  await name.fill('Winter');
- await page.getByTestId('open-element-picker').click();
- await page.getByTestId('add-1T').click();
- await page.getByTestId('close-element-picker').click();
+ await addElements(page,['1T']);
  await page.getByTestId('program-menu').click();
  await page.getByTestId('save-version').click();
  await expect(name).toHaveAttribute('placeholder','Winter');
- await page.getByTestId('open-element-picker').click();
- await page.getByTestId('add-1S').click();
- await page.getByTestId('close-element-picker').click();
+ await addElements(page,['1S']);
  await name.fill('Summer');
  await name.press('Enter');
  await page.reload();
@@ -146,4 +142,27 @@ test('Enter renames an active program without saving a changed draft as a versio
  await expect(program).toContainText('Summer');
  await expect(program.getByTestId('library-version')).toHaveCount(1);
  await expect(program).toContainText('1T · 1S');
+});
+
+test('history stays visible and leaves the last row accessible on long programs',async({page},info)=>{
+ await openPlanner(page);
+ await addElements(page,Array(16).fill('1T'));
+ const last=page.getByTestId('program-entry').last();
+ await last.locator('.entry-line').click();
+ await expect(page.getByTestId('assessment')).toContainText('Construction breaks');
+ for(const [width,height] of [[1280,720],[320,568],[390,844],[568,320]]){
+  await page.setViewportSize({width,height});
+  const keep=last.getByRole('checkbox');
+  await last.evaluate(el=>el.scrollIntoView({block:'start'}));
+  await keep.press('Space');
+  await expect(page.getByTestId('undo')).toBeInViewport({ratio:1});
+  await expect(page.getByTestId('redo')).toBeInViewport({ratio:1});
+  const bar=await page.locator('.workbar').boundingBox();
+  const line=await last.locator('.entry-line').boundingBox();
+  expect(line!.y).toBeGreaterThanOrEqual(bar!.y+bar!.height);
+  if(width===320)await page.screenshot({path:info.outputPath('editor-history.png')});
+  await keep.click({trial:true});
+  await last.getByRole('button',{name:'Remove'}).click({trial:true});
+  await expect(page.getByTestId('undo')).toBeInViewport({ratio:1});
+ }
 });

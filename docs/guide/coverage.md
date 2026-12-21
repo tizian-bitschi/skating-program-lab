@@ -98,6 +98,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Start page](images/tools.png) | Select the planner or the generator. |
 | [Phone start page](images/tools-phone.png) | Change the language or select a tool. |
 | [Desktop workspace](images/start.png) | Select the category and enter a program or open Suggestions. |
+| [History controls](images/editor-history.png) | Check the last row of a long program. Undo and Redo stay in view. |
 | [Menu label](images/menu-label.png) | Use Tab or move the pointer over the three dots. |
 | [Program menu](images/program-menu.png) | Select an action for the open draft. |
 | [Phone workspace](images/mobile.png) | Select **Start** to return to the list of tools. Check the category and four navigation buttons. |
