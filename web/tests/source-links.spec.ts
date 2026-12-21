@@ -1,5 +1,6 @@
 import {references} from '../src/source-topics';
-import {openPlanner} from './picker';
+import {selectCategory} from './category';
+import {openPicker,openPlanner} from './picker';
 import {navigate} from './picker';
 import {test,expect} from '@playwright/test';
 test('original source edition link preserves exact reference',async({page})=>{
@@ -66,12 +67,13 @@ test('each category cites the applicable editions and locations without deductio
   }
   if(senior){
    await expect(list).not.toContainText('Elements without value');
+   await expect(list).toContainText('Rule 610, p. 65 · Jump combinations · Rule 612, p. 71 · Jump sequences');
    await expect(list).toContainText('pp. 14–25 · Spins, steps and choreography');
   }
   if(!senior)await expect(list.locator('li').filter({hasText:'Rotation count'}).getByRole('link')).toHaveCount(0);
-  if(name==='Adult Bronze'){
+  if(name==='Adult Bronze'||name==='Senior Women'){
    await page.setViewportSize({width:1280,height:1500});
-   await dialog.screenshot({path:info.outputPath('sources.png')});
+   await dialog.screenshot({path:info.outputPath(senior?'senior-sources.png':'sources.png')});
   }
   await page.goBack();
   await expect(button).toBeFocused();
@@ -95,4 +97,18 @@ test('one edition keeps page 1 and page 11 in either order without duplicates',(
   const sources=[first,second,first,second].map(location=>({...edition,location}));
   expect(references(sources,'en')).toEqual([{...edition,location:first+' · '+second}]);
  }
+});
+
+test('the Bronze finding for a Silver Axel cites only jump eligibility',async({page},info)=>{
+ await openPlanner(page);
+ await page.getByLabel('Language').selectOption('en');
+ await selectCategory(page,'Adult Silver');
+ await openPicker(page);
+ await page.getByTestId('add-1A').click();
+ await selectCategory(page,'Adult Bronze');
+ const finding=page.getByTestId('assessment').locator('details');
+ await finding.locator('summary').click();
+ await expect(finding).toContainText('p. 11 · Only single jumps other than Axel are permitted.');
+ await expect(finding).not.toContainText(/spins|choreography/i);
+ await page.getByTestId('assessment').screenshot({path:info.outputPath('bronze-axel.png')});
 });

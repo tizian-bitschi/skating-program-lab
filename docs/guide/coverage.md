@@ -143,6 +143,8 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Category findings](images/findings.png) | Check the spin rule on page 11 of the Adult announcement. |
 | [Category list](images/categories.png) | Select a name to change the category or select **Rules** to read the requirements. |
 | [Silver rules](images/silver-rules.png) | Check the jump limits, spin requirements and sequences. |
+| [Senior sources](images/senior-sources.png) | Check Rules 610 and 612 for jump combinations and sequences. |
+| [Bronze Axel](images/bronze-axel.png) | Check the jump restriction after a change from Silver. |
 | [Original sources](images/sources.png) | Bronze requirements, topics, editions and original links. |
 | [Search settings](images/restrictions.png) | Gold limits, an exclusion and a required connection. |
 | [Gold connection](images/connection.png) | Check 1.10 for the pair. Select a third part or **Undo last part**. |

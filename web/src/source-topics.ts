@@ -29,7 +29,10 @@ export function topic(source:Source,locale:Locale,finding?:string){
     case 'p. 6, time deductions; p. '+n+', required duration':
     case 'p. 11, Bronze fall deductions':return null;
     case 'p. '+n+', '+name+' Free Skating, jumps':
+     if(finding==='eligibility' && name==='Bronze')
+      return page+' · '+tr('Only single jumps other than Axel are permitted.','Nur einfache Sprünge außer Axel sind erlaubt.','Разрешены только одинарные прыжки, кроме акселя.');
      if(finding==='jump_exact')return page+' · '+tr('Each listed jump can occur at most twice.','Jeder gelistete Sprung ist höchstens zweimal erlaubt.','Каждый прыжок из списка разрешён не более двух раз.');
+     if(finding)return page+' · '+tr('Jump requirements','Sprungregeln','Требования к прыжкам');
      return page+' · '+tr('Jumps and repetitions','Sprünge und Wiederholungen','Прыжки и повторы')+' · '+spins;
     case 'p. '+n+', Free Skating, spins and level cap; p. 4, precedence':
      return page+' · '+tr('Spin types and levels','Pirouettenarten und Level','Виды и уровни вращений')+' · '+pages('4')+' '+tr('Rule precedence','Regelvorrang','Приоритет правил');
@@ -48,7 +51,8 @@ export function topic(source:Source,locale:Locale,finding?:string){
    case 'pp. 11–12, Rule 353.1.n; pp. 50–51, Rule 502':
    case 'pp. 11–12, Rule 353.1.n, progressive Senior fall deductions; p. 51, Rule 503':return null;
    case 'p. 65, Rule 610, jump combinations':return combinations+' · '+limits;
-   case 'p. 65, Rule 610, jump combinations; p. 71, Rule 612':return combinations;
+   case 'p. 65, Rule 610, jump combinations; p. 71, Rule 612':
+    return combinations+' · '+rule(612)+', '+pages('71')+' · '+tr('Jump sequences','Sprungsequenzen','Комбинации прыжков');
    case 'p. 70, Rule 612, Senior well-balanced program':return rule(612)+', '+pages('70')+' · '+tr('Required elements','Pflichtelemente','Обязательные элементы');
    case 'pp. 71–72, Rule 612, spins, steps and choreography':
    case 'pp. 70–71, Rule 612, three distinct spins, combination and flying roles, six/ten revolutions':

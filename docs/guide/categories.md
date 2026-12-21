@@ -19,6 +19,7 @@ All six profiles use the Scale of Values in Communication 2786 of 2 June 2026.
 3. Expand **Rules and scoring table** to see the sources for the category you selected.
    The [Bronze example](images/sources.png) shows the topic and page numbers for each published document.
    The input contract gives the topic only.
+   The [Senior example](images/senior-sources.png) gives Rule 610 for combinations and Rule 612 for jump sequences.
    Select **Open original source** to open the document in a separate tab.
    If a reference has no link, use the title and topic.
 4. Select **Back** to return to the same **Rules** button.
@@ -35,6 +36,9 @@ The list excludes the fall deduction on the same page. The library keeps all ref
 To change the category, select its name in the list. The planner keeps the entries and personal settings.
 It checks the program again and stops the previous search. You cannot use the old results.
 Start a new search when you are ready.
+
+For example, enter `1A` in Silver and select Bronze. Expand **Rule and source**.
+The [Axel finding](images/bronze-axel.png) gives the Bronze jump restriction on page 11.
 
 For example, enter `1F` in Bronze. Set Lutz to **Off**. Start a search.
 You can read the Silver rules and return to the eight Bronze suggestions at 10.70 BV.
