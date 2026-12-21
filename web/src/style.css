@@ -124,22 +124,23 @@ main{width:100%;max-width:1170px;min-width:0;margin:0 auto;padding:24px clamp(20
 button:has(>.copy-source),button[data-testid=save-version],button[data-testid=library-save]{display:inline-flex;align-items:center;gap:6px;max-width:100%}
 button:has(>.copy-source)>svg{flex:none}
 .copy-source{overflow-wrap:anywhere}
-.workbar,.work-actions,.search-context{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.workbar,.work-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .workbar{justify-content:space-between}
 .workbar{margin-bottom:20px}
 .work-title{min-width:0}
 .work-title small,.work-title strong{display:block}
-.work-title small,.search-context{color:var(--muted);font-size:14px}
+.work-title small{color:var(--muted);font-size:14px}
 .work-title strong{font-size:1.28rem}
 .work-actions button[aria-keyshortcuts]{font-size:24px;line-height:1;min-width:44px;padding:4px}
 .planning-panel{background:white;border:1px solid var(--line);border-radius:10px;min-width:0;padding:clamp(20px,2.4vw,36px);scroll-margin-top:12px}
 .planning-panel h1{font-size:1.55rem;margin-bottom:20px}
 .main-action{background:var(--accent);color:white;border-color:var(--accent)}
 .main-action:hover{background:#0e3c67}
-.search-context button{min-height:44px;text-align:left;overflow-wrap:anywhere;font-size:14px}
-.search-context>div{display:flex;flex-wrap:wrap;gap:4px;max-width:100%}
+.search-context button{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:8px 4px;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;overflow-wrap:anywhere;font-size:1rem}
+.search-context button::after{content:'';flex:none;width:9px;height:9px;border-top:2px solid var(--accent);border-right:2px solid var(--accent);transform:rotate(45deg);margin:0 6px 0 auto}
+.search-context>div>div,.search-context details{padding-left:16px}
 .search-context summary{padding:10px 6px;min-height:44px;cursor:pointer}
-.search-context{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:14px}
+.search-context{margin-bottom:16px}
 #area-program>.main-action{margin-top:8px}
 .app-toast{color:#145c4b;background:#e4f6ed;padding:10px 14px}
 .storage-saved{margin:-12px 0 14px}

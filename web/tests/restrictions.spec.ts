@@ -9,15 +9,17 @@ test('each search setting opens its control and Back restores the caller',async(
  await openPlanner(page);
  await navigate(page,'suggestions');
  const area=page.locator('#area-suggestions');
+
  for(const [locale,category,ability,rotation,exclusions,required] of [
   ['en','Rules and sources','Ability All permitted elements','Same direction','Exclusions 0','Keep for suggestions 0'],
   ['de','Regeln und Quellen','Können Alle erlaubten Elemente','Gleiche Drehrichtung','Ausschlüsse 0','Für Vorschläge behalten 0'],
   ['ru','Правила и источники','Навыки Максимум категории','Одно направление','Исключения 0','Оставить в вариантах 0']
  ]){
   await page.getByLabel('Language').selectOption(locale);
-  for(const [width,height] of searchScreens){
+  await expect(area.getByRole('button',{name:required})).toHaveCount(0);
+  for(const [width,height] of [[320,568],[844,390],...searchScreens] as const){
    await page.setViewportSize({width,height});
-   for(const [name,target] of [[category,'#area-sources h1'],[ability,'.group-selector [aria-pressed=true]'],[rotation,'.rotation-preference input'],[exclusions,'#area-exclusions summary'],[required,'#program']]){
+   for(const [name,target] of [[category,'#area-sources h1'],[ability,'.group-selector [aria-pressed=true]'],[rotation,'.rotation-preference input'],[exclusions,'#area-exclusions summary']]){
     const button=area.getByRole('button',{name});
     await expect(button).toBeVisible();
     await checkSearchBounds(button,width,height);

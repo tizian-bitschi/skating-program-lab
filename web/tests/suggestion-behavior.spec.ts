@@ -20,7 +20,7 @@ test.beforeEach(async ({ page }) => {
   await page.getByLabel('Language').selectOption('en');
   await page.getByLabel('Category').selectOption({ label: 'Adult Bronze' });
   for (const kind of ['T', 'S', 'Lz', 'W']) await setEnabled(page, kind, false);
-  await navigate(page,'suggestions');await expect(suggestions(page)).toHaveText('Find highest base value');
+  await navigate(page,'suggestions');await expect(suggestions(page)).toHaveText('Calculate suggestions');
 });
 
 // Communication 2786. Two different change-foot spins at 2.40 each,
@@ -47,7 +47,7 @@ test('Suggestions shows the conflict after a comparison and a visit to Ability',
   });
   await setEnabled(page,'T',true);
   for (let i=0;i<3;i++) await add(page,'1T');
-  const release = page.getByRole('button',{name:/Allow replacement of the third toe loop/});
+  const release = page.getByRole('checkbox',{name:'Keep for suggestions · 3 · 1T'});
   for (const panel of ['program','ability'] as const) {
     await navigate(page,panel);
     if(panel==='program')await entryAction(page,'complete-program').click();
@@ -60,13 +60,14 @@ test('Suggestions shows the conflict after a comparison and a visit to Ability',
     await expect(release).toBeVisible();
   }
   await release.click();
-  await expect(page.getByRole('button',{name:/Undo release/})).toBeVisible();
+  await expect(release).not.toBeChecked();
   expect(creates).toBe(0);
 });
 
 test('three required Bronze spins have no solution until the duplicate requirements are released', async ({ page },info) => {
   for (const code of ['CCSp1', 'CCSp1', 'CCSp1']) await add(page, code);
   await entryAction(page,'complete-program').click();
+  await page.getByTestId('calculate').click();
   await expect(suggestions(page)).toContainText(impossible, { timeout: 15000 });
   await expect(suggestions(page)).toContainText('Too many required spins');
   await expect(suggestions(page)).toContainText('The spin type repeats');
@@ -97,6 +98,7 @@ test('infeasibility without diagnostics offers review and keeps the requirements
     await route.fulfill({response,json:{...await response.json(),diagnostics:[]}});
   });
   await entryAction(page,'complete-program').click();
+  await page.getByTestId('calculate').click();
   const area=suggestions(page);
   await expect(area).toContainText(impossible);
   await expect(area).not.toContainText('spin-count');
@@ -240,4 +242,22 @@ test('a rejected command keeps the confirmed program and permits a fresh calcula
   await page.unroute(updates);
   await calculateMaximum(page);
   await expect(area.getByRole('alert')).toHaveCount(0);
+});
+
+test('Find suggestions opens conditions without starting a calculation for a populated program',async({page})=>{
+  await add(page,'1F');
+  const starts:string[]=[];
+  page.on('request',req=>{
+    if(req.url().endsWith('/searches/identity')||req.url().endsWith('/searches'))starts.push(req.method());
+  });
+  await entryAction(page,'complete-program').click();
+  await expect(page.getByTestId('calculate')).toBeEnabled();
+  expect(starts).toEqual([]);
+  await page.goBack();
+  await expect(page.getByTestId('complete-program')).toBeFocused();
+  expect(starts).toEqual([]);
+  await entryAction(page,'complete-program').click();
+  await page.getByTestId('calculate').click();
+  await expect(page.getByTestId('search-maximum')).toContainText('10.30');
+  expect(starts).toEqual(['GET','POST']);
 });

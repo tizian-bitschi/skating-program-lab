@@ -8,7 +8,9 @@ It does not indicate difficulty, execution quality or a preference between progr
 
 ## Check the search settings
 
-Open **Suggestions**. Select **Rules and sources** to check the [category requirements](categories.md).
+In **My program**, select **Find suggestions**. The app opens **Suggestions** without a calculation.
+Previous results stay below the settings. Select a row with an arrow to check a setting.
+Select **Rules and sources** to check the [category requirements](categories.md).
 Select **Change category** to go to the category list.
 Use the browser Back button to return to **Suggestions**.
 
@@ -17,8 +19,7 @@ Use the browser Back button to return to **Suggestions**.
 - Select **Same direction** to change the rotation preference.
 - **Exclusions** shows the number of excluded connections. Select a connection to find **Restore connection**.
 - If a list has more than two limits or exclusions, select the count to see all names.
-- With an empty program, select **Keep for suggestions 0** to open **My program**.
-  With entries, use the [check boxes](#check-the-required-entries) in **Suggestions**.
+- An empty program has no list of required entries. For a program with entries, use the [check boxes](#check-the-required-entries).
 
 For example, select **Adult Gold**. Set **Toe loop** to **Single**.
 Exclude `1Lz+1Lo`. The two solo jumps stay available.
@@ -35,7 +36,7 @@ Changes do not start a calculation.
 1. Select the category. Check your limits in **Ability**.
 2. To keep specific elements, add them in **My program**. Select the applicable row. Check **Keep for suggestions** for each occurrence to keep.
 3. To let the search choose all elements, clear all the **Keep for suggestions** boxes or start with an empty program.
-4. In **Suggestions**, select **Find highest base value**. To repeat a completed search, select **Search again**. For outdated results, select **Update suggestions**.
+4. In **Suggestions**, select **Calculate suggestions**. Use the same button to repeat a search after a change.
 
 After a change in **Ability**, open **Suggestions** to check the settings.
 If required jumps repeat too often, **Suggestions** shows the conflict.
@@ -51,16 +52,16 @@ It can replace all interchangeable entries. Removing an entry from the editor do
 The app checks the required entries with the current category and personal limits.
 If all entries are required, the app uses the current program check.
 Otherwise, the service checks only the required entries.
-The check also applies when you start a calculation from **My program**.
+The check also applies when you open **Suggestions** from **My program**.
 
 The [Adult rules](../rules/isu-adult-2026-27.md) permit each listed jump twice.
 For example, two solo `1T` entries and `1Lz+1T` give three toe loops.
 If all three entries are required, the calculation cannot start.
-Select **Allow replacement of the whole connection** or release one solo jump.
+Clear the check box for the connection or for one solo jump.
 A missing element or a problem with an interchangeable entry does not prevent a calculation.
 
 If the check fails, select **Retry check**.
-You can also select **Find highest base value**. The service checks the request again.
+You can also select **Calculate suggestions**. The service checks the request again.
 If you return to current results, **Retry check** checks the required entries again.
 You can still use the confirmed programs.
 
@@ -68,17 +69,15 @@ You can still use the confirmed programs.
 
 1. In **Adult Bronze**, add three separate `1T` entries to an empty program.
 2. Open **Suggestions**.
-3. At position 3, select **Allow replacement of the third toe loop**. To release a different occurrence, select **Allow replacement** in its row.
+3. Select the third row, marked **Excess repetition**. This clears its check box.
 4. Make sure that only positions 1 and 2 have a check mark.
-5. To keep the first two jumps, select **Find highest base value**.
+5. To keep the first two jumps, select **Calculate suggestions**.
 
 [Three required toe loops before release](images/search-conflict.png)
 
 ![Three toe loops with only the first two required](images/requirements.png)
 
-Before the calculation, you can select **Undo release** to require the third jump again.
-**Undo release** applies only to entries that you released in this session.
-After you reload the page or open a saved version, select **Keep for suggestions** to require an entry again.
+To require the third jump again, select its row again. With the keyboard, focus the check box and press Space.
 The **Keep for suggestions** box shows the same setting in **My program** and **Suggestions**.
 For a connection, this setting applies to all jumps in the connection together.
 If you move an entry, its setting moves with it.
@@ -100,7 +99,7 @@ Start with an empty Adult Bronze program and the default settings.
 3. Add `CLSp1`.
 4. Add `ChSq1`.
 5. Keep all three entries required.
-6. In **Suggestions**, select **Find highest base value**.
+6. In **Suggestions**, select **Calculate suggestions**.
 
 The three required elements give 8.30 BV. Two single Flips and two single Loops add 2.00 BV.
 The [browser example](../../web/tests/search.spec.ts) gives a maximum of **10.30 BV**.
@@ -237,7 +236,7 @@ For repeated elements, compare the first occurrence in each program, then the se
 
 1. Start with an empty Adult Bronze program and the default settings.
 2. In **Ability**, set only **Lutz** to **Off**.
-3. In **Suggestions**, select **Find highest base value**.
+3. In **Suggestions**, select **Calculate suggestions**.
 4. In **Filter by code**, enter `1F+1Lo`.
 5. Select both programs.
 6. Select **Compare (2)**.
@@ -270,7 +269,7 @@ The highest permitted spins with different abbreviations are `CCSp1` and `CLSp1`
 3. Check the personal conflicts. Each required conflict prevents calculation.
 4. To keep the exclusion, clear **Keep for suggestions** for each affected occurrence.
    To cancel the last exclusion, select **Undo exclusion**.
-5. Select **Update suggestions**.
+5. Select **Calculate suggestions**.
 
 For example, excluding `1Lz+1Lo` still permits the solo jumps and `1Lz+1Lo+1Lo` if the other settings permit them.
 To allow a connection again, use **Exclusions**. See [exact connection exclusions](../c2-exclusions.md).
@@ -291,7 +290,7 @@ Expand **Adoption and exclusions** for the effects of these actions.
 To see the codes of interchangeable entries, expand a program and read **Replaces**.
 The arrow opens or closes the details. It does not change your program.
 During a pause, you can still adopt a confirmed program.
-If the results are outdated, select **Update suggestions** first.
+If the results are outdated, select **Calculate suggestions** first.
 See the [adopted program](images/adoption.png).
 
 1. In the list or comparison, find the program number.
