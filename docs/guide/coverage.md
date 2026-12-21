@@ -179,8 +179,8 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Repeated jump](images/search-conflict.png) | Three required toe loops in Adult Bronze. The third row shows the excess repetition. |
 | [Search diagnostics](images/search-diagnostics.png) | Reasons and positions for three required spins. |
 | [Required entries on a phone](images/requirements.png) | One check box per occurrence. Only the first two toe loops are required. |
-| [Results](images/results.png) | Check the maximum of 10.70 BV and the count of eight suggestions. |
-| [Code filter](images/overview.png) | Restrict the list to a connection. |
+| [Results](../evidence/241/after/results.png) | Check the maximum of 10.70 BV and the count of eight suggestions. |
+| [Code filter](../evidence/241/after/overview.png) | Restrict the list to a connection. |
 | [Filters](images/filters.png) | Hide jump combinations in Silver. The first result still has a sequence. |
 | [Empty list](images/empty-filter.png) | The filter hides all eight programs. Suggestion 8 stays selected. |
 | [Phone selection](../evidence/241/after/en-390.png) | Check **Compare (2)** above the navigation buttons. You can adopt suggestion 8. |
