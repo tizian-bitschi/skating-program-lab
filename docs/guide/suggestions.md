@@ -210,7 +210,7 @@ The calculation, proof and selection stay the same.
 5. Select **Compare** when the count is two or more.
 6. Read **Differences**. Each program shows the name, code and credited BV of each different element.
 7. Expand **Common elements** to see the codes that all selected programs have in common.
-8. Expand a program. The [full list](images/detail.png) replaces the short list for this program.
+8. Expand a program. The [full list](images/bronze-full.png) replaces the short list for this program.
    **Difference** identifies each different element. **Different credit** identifies a change in the credited BV.
    You can copy or adopt a suggestion.
 9. Select the program heading again to restore the short list.
