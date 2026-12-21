@@ -50,6 +50,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Automatic checks for missing requirements and violations, grouped findings, personal conflicts and original sources | [Read the result](program.md#read-the-assessment) | [Assessment tests](program-tests.md#enter-and-assess-a-program) |
 | Element lookup, duplicates, requirements, order, draft, complete plan, credited values and findings | [Editor](program.md#edit-the-plan) | [Enter and assess a program](program-tests.md#enter-and-assess-a-program) |
 | Rotation direction, combinations, sequences, Euler and exact exclusions | [Connections](program.md#connect-jumps) | [Connect jumps and exclude exact connections](program-tests.md#connect-jumps-and-exclude-exact-connections) |
+| [Correct an extra jump](program.md#edit-the-plan) | [Adult credit](categories.md#repetitions) | [Browser](program-tests.md#enter-and-assess-a-program) and [library](category-tests.md#repetitions-and-waltz) |
 | Eligibility, repetitions, required roles, reduced values and zero credit | [Category tables](categories.md) | [Profiles and base value](category-tests.md#profiles-and-base-value) |
 | Maximum proof, alternatives, pause, continue, cancel, retry and session loss | [Calculation](suggestions.md) | [Proof and collection](suggestion-tests.md#proof-and-collection) |
 | Names, codes and credit for differences, including repeated elements | [Eight Bronze programs](suggestions.md#example-with-eight-bronze-programs) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
@@ -117,7 +118,8 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Phone program](images/phone-plan.png) | Check the local save and the values in skating order. |
 | [Element controls](images/row.png) | Replace the sit spin or change its level. |
 | [Silver draft](images/draft.png) | **Incomplete** for a missing spin with 0.60 BV. |
-| [Three toe loops](images/toe-repetition.png) | One repetition finding and **Replace** on each of the three rows. |
+| [Three toe loops](images/toe-repetition.png) | One finding. Only row 3 has an excess mark. |
+| [Extra jump in a connection](images/connection-repetition.png) | Row 3 keeps the Lutz value. The expanded finding shows both sources. |
 | [Duplicate spin](images/error.png) | Find **Replace** on rows 2 and 4. |
 | [Category findings](images/findings.png) | Rule and source of a violation. |
 | [Original sources](images/sources.png) | Bronze requirements, edition and source locations. |

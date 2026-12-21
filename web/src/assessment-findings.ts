@@ -44,7 +44,7 @@ export function jumpOccurrences(plan:Assessment,code:string){
 }
 
 export function groupFindings(plan:Assessment|undefined,locale:Locale,message:(key?:string)=>string){
- const groups=new Map<string,{finding:Finding;entryIds:string[];text:string}>();
+ const groups=new Map<string,{finding:Finding;entryIds:string[];text:string;excess:Finding[]}>();
  if(!plan)return [];
  for(const finding of plan.categoryFindings){
   const {ruleId,entryId,componentIndex,translationKey}=finding;
@@ -88,7 +88,10 @@ export function groupFindings(plan:Assessment|undefined,locale:Locale,message:(k
     ru:'Этот вид вращения повторяется. Удалите одно вращение или выберите другой вид.'
    }[locale];
   }
-  groups.set(JSON.stringify([ruleId,translationKey,finding.source,subject,entryIds]),{finding,entryIds,text});
+  const key=JSON.stringify([ruleId,translationKey,finding.source,subject,entryIds]);
+  const excess=groups.get(key)?.excess??[];
+  if(part && (exact||sameKind))excess.push(finding);
+  groups.set(key,{finding,entryIds,text,excess});
  }
  return [...groups.values()].sort((a,b)=>Number(isMissing(a.finding))-Number(isMissing(b.finding)));
 }

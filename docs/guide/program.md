@@ -87,8 +87,13 @@ The replacement keeps its position and its **Keep for suggestions** setting.
 To cancel, press Escape. Focus returns to **Replace**. The program stays the same.
 For a connection, select the complete replacement.
 For example, enter `1T`, `1Lz+1T` and `1T` in Adult Bronze.
-Select **Replace** on row 2. Enter `1Lz+1Lo` and select **Replace 1Lz+1Lo**.
-Only the two solo toe loops remain in the repetition count.
+Row 3 has the excess `1T`. The row values are 0.40, 1.00 and 0.00.
+Move row 2 down one position.
+The [excess mark](images/connection-repetition.png) moves to the second jump in `1Lz+1T`.
+The row values are now 0.40, 0.40 and 0.60. The total stays at 1.40.
+Open **Rule and source** to check the [limit and the credit rule](categories.md#repetitions).
+Select **Replace** on row 3. Enter `1Lz+1Lo` and select **Replace 1Lz+1Lo**.
+Only the two solo toe loops remain in the repetition count. The total increases to 1.90.
 The app checks the program again. Other violations stay in the list.
 To change the order, drag the row to another position or use the arrow buttons.
 Select the pencil (**Edit**) to show the controls for all rows.
@@ -167,12 +172,13 @@ Read the result and **Credited BV** above the list.
 
 For example, enter two `1T` jumps in a new Adult Bronze program.
 There is no repetition finding. Add a third `1T`.
-The [repetition finding](images/toe-repetition.png) identifies all three rows.
+The [repetition finding](images/toe-repetition.png) lists the three rows.
+Only row 3 has an excess mark. Its credit is 0.00. The total stays at 0.80.
 Select **Replace** on row 2. Select **Replace** beside `1S`. The order becomes `1T`, `1S`, `1T`.
 
 In Adult Silver, enter `1A`, `1A`, `W`.
 The repetition check counts the [Waltz jump](../specs/waltz-planning.md) as a single Axel.
-All three rows have the same repetition finding. The third row keeps the code `W`.
+Only row 3 has an excess mark. The third row keeps the code `W`.
 In Adult Masters, `W(1A<<)` counts as a single Axel.
 In Adult Bronze, the check ignores `W`.
 

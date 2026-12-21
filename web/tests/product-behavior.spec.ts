@@ -283,6 +283,43 @@ for (const { category, codes, credit, total } of examples) {
     await expect(saved).toContainText('Personal conflicts: 0');
   });
 }
+test('Bronze excess follows the component in skating order',async({page})=>{
+  // Adult July 16 pp. 4, 11. Rule 612 p. 71 deletes only the extra jump.
+  // Communication 2786 p. 2 gives 1T .40, 1Lz .60 and 1Lo .50.
+  const rows=page.getByTestId('program-entry');
+  const result=page.getByTestId('assessment');
+  for(const code of ['1T','1Lz+1T','1T'])await add(page,code);
+  await expect(result).toContainText('1.40');
+  await expect(rows.locator('strong')).toHaveText(['0.40','1.00','0.00']);
+  await expect(rows.locator('.entry-finding')).toHaveCount(1);
+  await expect(rows.last().locator('mark')).toHaveText('1T');
+  await rows.nth(1).locator('.entry-line').press('Enter');
+  await rows.nth(1).getByRole('button',{name:/Move down/}).press('Enter');
+  await expect(rows.locator('code')).toHaveText(['1T','1T','1Lz+1T']);
+  await expect(rows.locator('strong')).toHaveText(['0.40','0.40','0.60']);
+  await expect(result).toContainText('1.40');
+  await expect(rows.locator('.entry-finding')).toHaveCount(1);
+  await expect(rows.last().locator('mark')).toHaveText('1T');
+  await result.getByText('Rule and source').press('Enter');
+  await expect(result).toContainText('Extra jump · 3 · 1T');
+  await expect(result).toContainText('Rule 612');
+  await expect(result).toContainText('2026-07-16');
+  await expect(result.getByRole('link').last()).toHaveAttribute('href',/2026-FS/);
+  await page.screenshot({path:'test-results/connection-repetition.png',fullPage:true});
+  const replace=rows.last().getByRole('button',{name:/Replace/});
+  await replace.press('Enter');
+  await page.goBack();
+  await expect(replace).toBeFocused();
+  await replace.click();
+  await page.getByTestId('element-query').fill('1Lz+1Lo');
+  await page.getByRole('button',{name:'Replace 1Lz+1Lo',exact:true}).click();
+  await expect(rows.locator('code')).toHaveText(['1T','1T','1Lz+1Lo']);
+  await expect(rows.locator('strong')).toHaveText(['0.40','0.40','1.10']);
+  await expect(result).toContainText('1.90');
+  await expect(result).not.toContainText('Category findings');
+  await expect(rows.locator('mark,.entry-finding')).toHaveCount(0);
+});
+
 test('Bronze reports one repetition for three toe loops after navigation', async ({page})=>{
   // ISU Adult 2026/27 Bronze permits two occurrences of the same listed jump.
   const result=page.getByTestId('assessment');
@@ -294,7 +331,12 @@ test('Bronze reports one repetition for three toe loops after navigation', async
   await expect(result).toContainText('Category findings (1)');
   const explanation=page.getByText('Toe loop (1T) occurs 3 times. Replace a repeated jump.');
   await expect(explanation).toBeVisible();
-  await page.screenshot({path:test.info().outputPath('toe-repetition.png')});
+  const rows=page.getByTestId('program-entry');
+  await expect(rows.locator('mark')).toHaveCount(1);
+  await expect(rows.last().locator('mark')).toHaveText('1T');
+  await expect(rows.locator('strong')).toHaveText(['0.40','0.40','0.00']);
+  await expect(result).toContainText('0.80');
+  await page.screenshot({path:'test-results/toe-repetition.png',fullPage:true});
   await expect(result).toContainText('Construction breaks');
   await expect(result).not.toContainText(/Draft|complies|No additional/);
   await navigate(page,'library');
@@ -304,7 +346,7 @@ test('Bronze reports one repetition for three toe loops after navigation', async
   await expect(page.getByLabel('Check as a complete program')).toHaveCount(0);
   await result.getByText('Rule and source').click();
   await expect(result).toContainText('jump-repetition');
-  await expect(result.getByRole('link',{name:/Open original source/})).toHaveAttribute('href',/^https:/);
+  await expect(result.getByRole('link',{name:/Open original source/}).first()).toHaveAttribute('href',/^https:/);
 });
 
 test('a late complete response cannot replace the edited draft',async({page})=>{
@@ -374,9 +416,9 @@ test.describe('phone checks',()=>{
       await expect(result).toContainText(jump+' (1T)');
       const source=result.getByText(details,{exact:true}).first();
       await source.tap();
-      const link=result.getByRole('link',{name:new RegExp('^'+label+': ')});
+      const link=result.getByRole('link',{name:new RegExp('^'+label+': ')}).first();
       await expect(link).toBeVisible();
-      for(const [width,height] of [[320,568],[390,844],[844,390],[1280,800]] as const){
+      for(const [width,height] of [[320,568],[360,800],[390,844],[844,390],[1280,800]] as const){
         await page.setViewportSize({width,height});
         await link.evaluate(el=>el.scrollIntoView({block:'center'}));
         expect(await result.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
@@ -412,7 +454,7 @@ test('Senior keeps exact and same-kind repetitions on the same jump distinct',as
   await expect(result.getByRole('listitem').first()).toContainText('Toe loop');
   const kind=result.getByRole('listitem').filter({hasText:'same-kind limit'});
   await kind.getByText('Rule and source').click();
-  await expect(kind.getByRole('link')).toHaveCount(0);
+  await expect(kind.getByRole('link')).toHaveAttribute('href',/2026-FS/);
   await expect(result).toContainText('compounds, Euler and repetitions');
 });
 

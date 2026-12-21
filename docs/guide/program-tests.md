@@ -68,6 +68,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | The app checks saved data from both earlier modes without a write. | [`legacy complete=${complete} checks the draft and version without writing`](../../web/tests/product-behavior.spec.ts) |
 | A Bronze Waltz gives 0.00 BV. | [`an ignored Bronze Waltz has known zero credit`](../../web/tests/product-behavior.spec.ts) |
 | Two toe loops in Bronze pass the repetition check. Three give one finding after a page change. | [`Bronze reports one repetition for three toe loops after navigation`](../../web/tests/product-behavior.spec.ts) |
+| [Move the connection](program.md#edit-the-plan). The excess mark moves to its second jump. The total stays at 1.40 until replacement. | [`Bronze excess follows the component in skating order`](../../web/tests/product-behavior.spec.ts) |
 | The current draft keeps its BV when an earlier complete check finishes. | [`a late complete response cannot replace the edited draft`](../../web/tests/product-behavior.spec.ts) |
 | A disabled Lutz in a saved program gives one personal conflict. The compliant program keeps 5.70 BV. | [`a restored personal conflict preserves Bronze compliance and credit`](../../web/tests/product-behavior.spec.ts) |
 | The [called Waltz](../specs/waltz-planning.md) and three Axels with different rotations count as four jumps of one kind. | [`called Waltz shares the Axel kind across rotations`](../../web/tests/adoption.spec.ts) |

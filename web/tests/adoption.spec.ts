@@ -294,7 +294,7 @@ for(const [category,codes] of [
   const result=page.getByTestId('assessment');
   await expect(result).toContainText('Axel (1A) occurs 3 times');
   await expect(result).toContainText('Rows 1, 2, 3');
-  await expect(page.getByTestId('program-entry').getByText('Check this category rule')).toHaveCount(3);
+  await expect(page.getByTestId('program-entry').getByText('Check this category rule')).toHaveCount(1);
   await navigate(page,'suggestions');
   await expect(page.getByRole('alert')).toContainText('1A · 3×');
   await expect(page.getByRole('alert')).toContainText('1, 2, 3');

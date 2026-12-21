@@ -6,7 +6,7 @@ import {computed,ref,watch,nextTick,onMounted,onUnmounted} from 'vue';
 import ConnectionBuilder from './ConnectionBuilder.vue';
 import {type Context,type Limits,type Repertoire,type Element,type ProgramEntry,assessProgram,isAssessmentInputError,type Part,type Assessment} from './api';
 import {keepForSuggestions,type Locale,formName,partLabel} from './i18n';
-import {constructionStatus,conflictText,groupFindings} from './assessment-findings';
+import {constructionStatus,adultRepetition,conflictText,groupFindings} from './assessment-findings';
 import {guidance,editorText as copy,checkText} from './manual-text';
 const props=defineProps<{savedMessage?:string;context?:Context;limits:Limits;repertoire?:Repertoire;locale:Locale;excludedConnections?:string[];allowMixedDirections?:boolean}>();
 type Entry=ProgramEntry;
@@ -293,7 +293,27 @@ async function undoAdoption(){
  await nextTick();pickerButton.value?.focus();
 }
 const categoryGroups=computed(()=>groupFindings(assessment.value,props.locale,message));
-const categoryIds=computed(()=>new Set(categoryGroups.value.flatMap(group=>group.entryIds)));
+const excess=computed(()=>categoryGroups.value.flatMap(group=>group.excess));
+function extra(id:string,index:number){
+ return excess.value.some(f=>f.entryId===id && (f.componentIndex??0)===index);
+}
+const creditSource=computed(()=>({
+ document:'ISU Sports Rules — Figure Skating',version:'2026-06-12',
+ url:'https://isu-d8g8b4b7ece7aphs.a03.azurefd.net/isudamcontainer/CMS/Corporate-Site/Governance/Isu-Regulations/2026-FS---Pair-Sports-Rules-FINAL-20260513-1778685370-9916.pdf',
+ location:{
+  en:'Rule 612, p. 71. Only the extra jump loses its value in skating order.',
+  de:'Regel 612, S. 71. In Laufreihenfolge verliert nur der überzählige Sprung seinen Wert.',
+  ru:'Правило 612, с. 71. Только лишний прыжок в порядке исполнения теряет стоимость.'
+ }[props.locale]
+}));
+const limit=computed(()=>({
+ en:'Maximum 2',de:'Maximal 2',ru:'Максимум 2'
+}[props.locale]));
+const excessLabel=computed(()=>({
+ en:'Extra jump',de:'Überzähliger Sprung',ru:'Лишний прыжок'
+}[props.locale]));
+const categoryIds=computed(()=>new Set(categoryGroups.value.flatMap(group=>group.excess.length?group.excess.map(f=>f.entryId):group.entryIds)));
+const replaceableIds=computed(()=>new Set(categoryGroups.value.flatMap(group=>group.entryIds)));
 const conflictIds=computed(()=>new Set(assessment.value?.personalConflicts.map(f=>f.entryId)));
 function expanded(entry:Entry){
  return editing.value || selected.value===entry.id;
@@ -321,15 +341,20 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
  <template v-if="assessment">
   <template v-if="categoryGroups.length">
    <h3>{{labels.category}} ({{categoryGroups.length}})</h3>
-   <ul><li v-for="({finding,entryIds,text},i) in categoryGroups" :key="i">
+   <ul><li v-for="({finding,entryIds,text,excess:targets},i) in categoryGroups" :key="i">
     <p>{{text}}</p>
     <small v-if="entryIds.length">{{checkLabels.positions}} {{positions(entryIds)}}</small>
+    <small v-if="adultRepetition(finding.ruleId)">{{limit}}</small>
+    <span v-for="target in targets" :key="target.entryId+'-'+target.componentIndex" class="extra">
+     {{excessLabel}} · {{positions([target.entryId!])}} · {{entries.find(e=>e.id===target.entryId)?.code.split('+')[target.componentIndex??0]}}
+    </span>
     <button v-if="correctionType(finding.translationKey)" class="fix-requirement" @click="fixRequirement(correctionType(finding.translationKey)!)">{{correction[correctionType(finding.translationKey)!]}}</button>
     <details>
      <summary>{{checkLabels.source}}</summary>
      <code>{{finding.ruleId}}</code>
      <small v-if="finding.entryId">{{entries.find(e=>e.id===finding.entryId)?.code}}</small>
      <small v-if="finding.source"><SourceReference :source="finding.source" :locale="locale"/></small>
+     <small v-if="adultRepetition(finding.ruleId)"><SourceReference :source="creditSource" :locale="locale"/></small>
     </details>
    </li></ul>
   </template>
@@ -385,7 +410,7 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
     <button class="entry-line" :aria-expanded="expanded(entry)" :title="actions.edit"
       @click="editing=false;selected=selected===entry.id?'':entry.id">
       <span class="entry-number">{{index+1}}</span>
-      <code>{{entry.code}}</code>
+      <code><template v-for="(code,i) in entry.code.split('+')" :key="i">{{i?'+':''}}<mark v-if="extra(entry.id,i)">{{code}}</mark><template v-else>{{code}}</template></template></code>
       <span>{{entryName(entry)}}</span>
       <strong>{{number(assessment?.elements.find(e=>e.entryId===entry.id)?.creditedHundredths)}}</strong>
     </button>
@@ -400,7 +425,7 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
         <button class="result-icon remove" :aria-label="actionLabel(labels.remove,index,entry)" @click="edit(index,0)"><ActionIcon name="trash"/></button>
       </div>
     </div>
-    <div v-if="expanded(entry) || categoryIds.has(entry.id) || conflictIds.has(entry.id)" class="correction">
+    <div v-if="expanded(entry) || replaceableIds.has(entry.id) || conflictIds.has(entry.id)" class="correction">
       <div class="entry-finding" v-if="categoryIds.has(entry.id)">{{labels.violation}}</div>
       <div class="entry-finding" v-if="conflictIds.has(entry.id)">{{labels.conflict}}</div>
       <button class="swap" :aria-label="actionLabel(actions.swap,index,entry)" @click="swap(entry,$event)"><ActionIcon name="replace"/>{{actions.swap}}</button>
@@ -461,6 +486,8 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
 .program-check h3 {margin:8px 0 4px;font-size:1rem}
 .program-check ul {margin:0}
 .program-check small {display:block}
+.extra {font-weight:600;display:block;overflow-wrap:anywhere;color:#882a10;margin:4px 0 10px}
+.program-check details {overflow-wrap:anywhere}
 .program-check code {white-space:normal;overflow-wrap:anywhere}
 .program-check summary {color:var(--accent)}
 .program-tools .manual-search {color:var(--accent);border-color:var(--accent);font-weight:600}
@@ -468,6 +495,7 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
 .program-list {margin:12px 0 0;font-variant-numeric:tabular-nums}
 .program-list li {display:block;border-top:1px solid var(--line);padding:1px 0}
 .entry-line {display:grid;grid-template-columns:1.75em minmax(4em,22%) 1fr auto;gap:8px;align-items:baseline;overflow-wrap:anywhere}
+mark {background:#fee4d7;color:#882a10;text-decoration:underline double;text-underline-offset:3px}
 .entry-line span {margin:0}
 .entry-line code {font-size:1em;font-weight:700;color:var(--accent)}
 .entry-number {color:var(--muted)}

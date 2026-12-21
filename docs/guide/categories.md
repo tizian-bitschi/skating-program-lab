@@ -64,6 +64,12 @@ In every category, use each jump kind at most three times across all rotation cl
 For example, `1T`, `1T`, `2T` and `2T` exceed the limit in Gold.
 
 - **Adult** — Use each exact listed jump at most twice.
+  The Adult Technical Announcement of 16 July 2026 gives the applicable rules on page 4 and category limits on pages 8–11.
+  The Sports Rules of 12 June 2026, Rule 612, page 71, give the credit rule for extra jumps.
+  Count in skating order. Only the extra jump loses its value.
+  For example, Communication 2786 of 2 June 2026, page 2, gives 0.60 for `1Lz` and 0.40 for `1T`.
+  After two solo `1T` jumps, `1Lz+1T` has a table value of 1.00 and a credit of 0.60.
+  See the [source editions](../rule-sources.md) and [program example](program.md#edit-the-plan).
 - **Senior** — Use each exact double, triple, quadruple or quintuple at most twice.
   Singles have only the limit for the jump kind.
   Repeat at most two different triple, quadruple or quintuple codes in total.

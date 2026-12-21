@@ -33,6 +33,7 @@ and [construction rules](../specs/planning-compliance.md).
 
 | Expected result | Test |
 | --- | --- |
+| The third Bronze toe loop loses 0.40. A fourth toe loop across classes in Gold or Masters loses its own value. | [`bronze_excess_jump_loses_only_its_own_credit`](../../tests/manual_bv.rs), [`adult_inherits_all_singles_kind_cap`](../../tests/manual_bv.rs) |
 | Adult counts an exact jump inside a combination towards its two uses. A fourth jump of one kind fails even if each rotation class occurs only twice. | [`bronze_combination_and_repetition_boundaries`](../../tests/validation.rs), [`gold_counts_jump_kinds_across_classes_and_inside_combinations`](../../tests/category_features.rs) |
 | Senior counts singles, doubles, advanced jumps and repeated advanced types separately. Only the second of two identical advanced solos receives 80%. | [`repetition_counts_kinds_doubles_and_advanced_types_separately`](../../tests/senior_profiles.rs), [`second_advanced_solo_receives_eighty_percent_but_compound_occurrence_does_not`](../../tests/senior_profiles.rs) |
 | Bronze ignores the Waltz for counts and BV. Search preserves required occurrences. Ignored optional movements do not create extra results. | [`bronze_waltz_is_ignored_and_retains_planned_identity`](../../tests/waltz_planning.rs), [`ignored_waltz_preserves_exact_required_multiplicity_and_identity`](../../tests/waltz_planning.rs), [`ignored_waltz_has_one_empty_zero_optimum`](../../tests/waltz_planning.rs) |

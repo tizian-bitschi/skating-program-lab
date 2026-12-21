@@ -163,6 +163,7 @@ pub(crate) struct JumpCreditBlocks {
     jumps: bool,
     compounds: bool,
     elements: Vec<usize>,
+    pub(crate) excess: Vec<(usize, Option<usize>)>,
 }
 
 impl JumpCreditBlocks {
@@ -376,6 +377,7 @@ impl<'a> Validator<'a> {
                     .count()
                     > self.policy.max_repetitions
             {
+                self.credit_blocks.excess.push((index, component));
                 self.add(
                     FindingKind::Violation,
                     Rule::Repetition,
@@ -603,15 +605,20 @@ impl<'a> Validator<'a> {
                 JumpKind::Lutz,
                 JumpKind::Axel,
             ] {
-                if crate::senior::kind_occurrences_exceeded(&self.occurrences, &kind) {
-                    let (index, component) = self
-                        .occurrences
-                        .iter()
-                        .enumerate()
-                        .filter(|(_, jump)| jump.0 == kind)
-                        .nth(3)
-                        .map(|(i, _)| self.occurrence_locations[i])
-                        .expect("four occurrences");
+                if !crate::senior::kind_occurrences_exceeded(&self.occurrences, &kind) {
+                    continue;
+                }
+                for (index, component) in self
+                    .occurrences
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, jump)| jump.0 == kind)
+                    .skip(3)
+                    .map(|(i, _)| self.occurrence_locations[i])
+                {
+                    if !self.credit_blocks.excess.contains(&(index, component)) {
+                        self.credit_blocks.excess.push((index, component));
+                    }
                     let binding = self.profile.binding(Rule::Repetition);
                     let source = if self.profile.provenance == crate::ProfileProvenance::Synthetic
                         || self
@@ -622,7 +629,7 @@ impl<'a> Validator<'a> {
                     {
                         binding.source.clone()
                     } else {
-                        SourceReference { document: "ISU Sports Rules - Figure Skating".into(), version: "2026-06-12".into(), location: "Rule 612, General remarks for all singles Free Programs, pp. 70-71; same-kind limit".into() }
+                        SourceReference { document: "ISU Sports Rules — Figure Skating".into(), version: "2026-06-12".into(), location: "Rule 612, General remarks for all singles Free Programs, pp. 70-71; same-kind limit".into() }
                     };
                     let id = if crate::senior::selected(self.profile, Rule::Repetition) {
                         binding.id
