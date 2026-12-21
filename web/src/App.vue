@@ -163,6 +163,7 @@ async function showPanel(panel:Panel,source:'menu'|'history'='menu'){
  if(returning){menuTrigger.value?.focus({preventScroll:true});return;}
  document.getElementById('panel-'+destination(panel))?.focus({preventScroll:true});
 }
+const activeGroupSelector='.group-selector [aria-pressed=true]';
 async function selectGroup(group:typeof activeGroup.value|'exclusions'){
  const target=group==='exclusions'?'exclusions':'ability';
  if(group!=='exclusions')activeGroup.value=group;
@@ -172,7 +173,7 @@ async function selectGroup(group:typeof activeGroup.value|'exclusions'){
  if(activePanel.value!==target){
   readingPositions[target]=0;
   await showPanel(target);
-  document.querySelector<HTMLElement>('.group-selector [aria-pressed=true]')?.focus();
+  document.querySelector<HTMLElement>(activeGroupSelector)?.focus();
  }
 }
 const exclusionsButton=ref<HTMLButtonElement>();
@@ -188,7 +189,7 @@ async function reviewSetting(panel:'program'|'ability'|'exclusions'|'sources',ev
  const targets={
   program:'#program',sources:'#area-sources h1',
   exclusions:'#area-exclusions [data-restore], #area-exclusions .connection-builder>summary',
-  ability:target==='rotation'?'.rotation-preference input':'.group-selector [aria-pressed=true]'
+  ability:target==='rotation'?'.rotation-preference input':activeGroupSelector
  };
  const control=typeof target==='object'?document.getElementById('fader-'+target.id):
   typeof target==='number'?exclusionsBuilder.value?.restoreButton(excludedConnections.value[target]!):
@@ -240,7 +241,7 @@ async function restorePanel(event:PopStateEvent){
  if(panel!==activePanel.value)await showPanel(panel,'history');
  if(panel==='ability'&&previous==='exclusions'){
   if(event.state?.focusExclusions)exclusionsButton.value?.focus();
-  else document.querySelector<HTMLElement>('.group-selector [aria-pressed=true]')?.focus();
+  else document.querySelector<HTMLElement>(activeGroupSelector)?.focus();
  }
  if(panel==='program'&&previous!=='training'&&event.state?.fromProgramAction)findButton.value?.focus({preventScroll:true});
  library.value?.restoreVersions(event.state?.versions);
