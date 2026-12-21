@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice pattern · Prototype #231</title>
+<style>
+body{max-width:760px;margin:2rem auto;padding:0 1rem;color:#122c3e;font:16px/1.45 "Segoe UI",sans-serif}
+h1,h2{line-height:1.15;margin-bottom:.6rem}h2{font-size:1.18rem}
+section{padding:1rem;background:#e2f5ef;border-left:4px solid #006956}
+dl{display:grid;grid-template-columns:1fr 2fr;gap:.45rem;margin:0}dd{font-weight:600;margin:0}
+button{color:#006956;background:white;border:1px solid #006956;padding:.55rem .7rem;min-height:44px;font:inherit;border-radius:6px;cursor:pointer}
+button:is(:hover,[aria-pressed=true]),#walk button:enabled{color:white;background:#006956}
+button:disabled{opacity:.55;cursor:default}
+nav,div{display:flex;flex-wrap:wrap;gap:.4rem}small{color:#006956;font-weight:bold}
+</style>
+<small>STEP GENERATOR · PROTOTYPE #231</small>
+<h1>Which pass do I keep?</h1>
+<p>Start on the second pass of a free pattern. Change the step and control when the service replies.
+Does the last valid pattern survive cancellation, failure and a late reply?</p>
+<section aria-live="polite"><dl id="state"></dl><p id="message"></p></section>
+<h2>Try any action</h2>
+<div id="actions"></div>
+<h2>Follow an example</h2>
+<nav id="tabs" aria-label="Examples"></nav>
+<p id="description"></p><ol id="walk"></ol>
+<p>Select an example to start again. All changes stay on this page.</p>
+<script>
+const initial=()=>({step:'Mohawk',pass:2,edit:null,number:0,pending:null,late:null,message:'Pass 2 starts on RBO.'});
+function change(s,action){
+ const reject=message=>({...s,message});
+ if(action==='reset')return initial();
+ if(action==='late')return s.late?{...s,late:null,message:'Reply '+s.late+' arrived after cancellation. The current pass stays the same.'}:reject('There is no cancelled request.');
+ if(action==='cancel')return s.edit?{...s,edit:null,pending:null,late:s.pending??s.late,message:'Changes discarded.'}:reject('There are no edits.');
+ if(action==='success'||action==='fail'){
+  if(!s.pending)return reject('There is no current request.');
+  if(action==='fail')return {...s,pending:null,message:'Service unavailable. Try again or cancel.'};
+  return {...s,step:s.edit,pass:1,edit:null,pending:null,message:'New pattern ready. Start on pass 1.'};
+ }
+ if(s.pending)return reject('Wait for a reply or cancel.');
+ if(action==='request')return s.edit?{...s,pending:s.number+1,number:s.number+1,message:'Waiting for a new pattern.'}:reject('Change the step first.');
+ if(s.edit)return reject('Generate the new pattern or cancel.');
+ if(action==='edit')return {...s,edit:s.step==='Mohawk'?'Loop → Mohawk':'Mohawk',message:'The new choice is provisional.'};
+ return {...s,pass:3-s.pass,message:'Switched passes.'};
+}
+</script>
+<script>
+const names={pass:'Switch pass',edit:'Change steps',request:'Generate',cancel:'Cancel',fail:'Service fails',success:'Current reply arrives',late:'Cancelled reply arrives',reset:'Reset'};
+const cases=[
+ ['Success','A new pattern starts on pass 1.',['edit','request','success']],
+ ['Cancel','Discard the change. The original Mohawk stays on pass 2.',['edit','cancel']],
+ ['Failure','A failed request keeps the original steps. Cancel to return to pass 2.',['edit','request','fail','cancel']],
+ ['Late reply','Cancel request 1. Start request 2. Only the second reply can replace the pattern.',['edit','request','cancel','edit','request','late','success']]
+];
+const find=id=>document.getElementById(id);
+let current=initial();
+function show(action){
+ current=change(current,action);
+ const s=current;
+ const entries=[
+ ['Valid pattern',s.step],['Selected pass',s.pass+(s.pass===2?' · RBO → LFO':' · LFO → RBO')],
+ ['Proposed steps',s.edit??'None'],['Waiting for',s.pending?'Request '+s.pending:'No reply'],
+ ['Cancelled request',s.late??'None']
+ ];
+ find('state').replaceChildren();
+ for(const [label,value] of entries){
+  const key=document.createElement('dt'),data=document.createElement('dd');
+  key.textContent=label;data.textContent=value;find('state').append(key,data);
+ }
+ find('message').textContent=s.message;
+}
+function button(parent,text,run){
+ const b=document.createElement('button');b.textContent=text;b.onclick=run;parent.append(b);return b;
+}
+for(const [key,name] of Object.entries(names))button(find('actions'),name,()=>{show(key);find('walk').replaceChildren();find('description').textContent='Select an example to restart the guide.';});
+for(const [title,description,steps] of cases){
+ const tab=button(find('tabs'),title,()=>{
+  show('reset');
+  for(const other of find('tabs').children)other.setAttribute('aria-pressed',String(other===tab));
+  find('description').textContent=description;
+  find('walk').replaceChildren();
+  steps.forEach((action,i)=>{
+   const row=document.createElement('li');find('walk').append(row);
+   const b=button(row,names[action],()=>{
+    show(action);b.disabled=true;
+    const next=row.nextElementSibling?.firstChild;
+    if(next){next.disabled=false;next.focus();}
+   });
+   b.disabled=i>0;
+  });
+ });
+}
+find('tabs').firstChild.click();
+</script>
+</html>
