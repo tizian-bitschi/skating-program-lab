@@ -455,6 +455,7 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
 .element-picker .element-choices {max-height:none;overflow:auto;flex-shrink:1;min-height:min(200px,30dvh);margin:0}
 .modes {display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .modes > * {min-width:0}
+.modes > button {transition:none}
 .modes :deep(details[open]) {display:block}
 .modes :deep(summary),.modes > button {display:block;min-height:44px;text-align:center;padding:10px 6px;border-radius:4px;border:1px solid var(--border);overflow-wrap:anywhere}
 .modes :deep(details[open] summary),.modes > button[aria-pressed=true] {color:white;background:var(--accent)}

@@ -62,7 +62,9 @@ test.describe('Connection layout', () => {
     await openPlanner(page);
     await page.getByLabel('Language').selectOption('en');
     await page.getByLabel('Category').selectOption({label:'Adult Gold'});
-    for(const locale of ['de','en','ru']){
+    for(const [locale,undoLabel] of Object.entries({
+      de:'Letzten Teil zurücknehmen', en:'Undo last part', ru:'Отменить последнюю часть'
+    })){
       await page.getByLabel('Language').selectOption(locale);
       for(const [width,height] of [[320,568],[390,844],[844,390],[1280,800]] as const){
         await page.setViewportSize({width,height});
@@ -71,6 +73,9 @@ test.describe('Connection layout', () => {
         await dialog.getByRole('searchbox').fill('1Lz+1A+SEQ');
         const choice=dialog.locator('.completion');
         await expect(choice).toContainText(locale==='en'?'1.70':'1,70');
+        const undo=dialog.getByRole('button',{name:undoLabel,exact:true});
+        await expect(undo).toHaveText(undoLabel);
+        await expect(undo).toBeInViewport({ratio:1});
         const button=choice.getByRole('button');
         await expect(button).toBeInViewport({ratio:1});
         expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);

@@ -127,7 +127,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Category findings](images/findings.png) | Rule and source of a violation. |
 | [Original sources](images/sources.png) | Bronze requirements, edition and source locations. |
 | [Search settings](images/restrictions.png) | Gold limits, an exclusion and a required connection. |
-| [Gold connection](images/connection.png) | Check 1.10 for the pair or select a third part. |
+| [Gold connection](images/connection.png) | Check 1.10 for the pair. Select a third part or **Undo last part**. |
 | [Sequence replacement](images/replace-connection.png) | Check the original row and the sequence value of 1.70. |
 | [Sequence exclusion](images/phone-exclusion.png) | Restore the sequence or undo the exclusion. |
 | [Solo settings](images/solo-config.png) | Allow only solo jumps in the results. |

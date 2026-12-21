@@ -275,7 +275,7 @@ Check the parts and select the available connection. Use **Single element** to r
 
 For a three-jump combination, select another `1Lo` before you add the connection.
 To change a part, select its code in the top row. This removes that part and all later parts.
-To remove only the last part, select the left arrow (**Undo last part**).
+To remove only the last part, select **Undo last part**.
 For example, select `1Lz`, then `Eu`. The Euler requires another jump. No table value appears.
 Select `1F` to complete the combination. The table value is 1.10.
 The category, personal limits and rotation preference control the available parts.
