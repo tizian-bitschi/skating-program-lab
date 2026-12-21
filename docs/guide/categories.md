@@ -119,7 +119,8 @@ For example, `1T`, `1T`, `2T` and `2T` exceed the limit in Gold.
   Of these repeated codes, at most one can be a quadruple or quintuple.
 
 In Senior, if both occurrences of the same triple, quadruple or quintuple are solos, the second earns 80% BV.
-The editor shows this [reason below the second solo](../evidence/252/after/second-solo-390.png), for example **Second solo 3A · 80% of 8.00 = 6.40**.
+The editor shows this [reason below the second solo](../evidence/252/after/second-solo-390.png) (German image).
+For example, the English text is **Second solo 3A · 80% of 8.00 = 6.40**.
 If one of the two jumps is in a connection, both jumps keep the full value and the reason does not appear.
 An extra jump has a category finding instead.
 This credit rule permits a valid program with reduced BV.

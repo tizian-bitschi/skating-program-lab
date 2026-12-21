@@ -176,7 +176,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Four toe loops in Gold](images/gold-repetition.png) | Two singles and two doubles exceed the limit of three toe loops. |
 | [Third repeated triple](images/senior-repetition.png) | The second triple Salchow exceeds the Senior limit on row 6. |
 | [Extra jump in a connection](images/connection-repetition.png) | Row 3 keeps the Lutz value. The expanded finding shows both sources. The focus outline stays clear of the code. |
-| [Second solo Axel](../evidence/252/after/second-solo-390.png) | Row 2 has 6.40 BV and the reason below the code. The total is 32.50. |
+| [Second solo Axel](../evidence/252/after/second-solo-390.png) | German view. Row 2 has 6.40 BV and the reason below the code. The total is 32.50. |
 | [Duplicate spin](images/error.png) | Find **Replace** on rows 2 and 4. |
 | [Category findings](images/findings.png) | Check the spin rule on page 11 of the Adult announcement. |
 | [Category list](images/categories.png) | Select a name to change the category or select **Rules** to read the requirements. |

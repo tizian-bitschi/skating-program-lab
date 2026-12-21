@@ -583,7 +583,7 @@ mark {background:#fee4d7;color:#882a10;text-decoration:underline double;text-und
 .correction,.swap {display:flex;align-items:center;gap:6px}
 .correction {flex-wrap:wrap;margin:6px 0}
 .correction .swap {margin-left:auto}
-.credit-note {margin:0 0 10px;color:var(--muted);font-size:.875rem;overflow-wrap:anywhere}
+.credit-note {margin:0 0 10px;padding-left:calc(1.1rem + 8px);color:var(--muted);font-size:.875rem;overflow-wrap:anywhere}
 .entry-finding {color:#963114;font-size:.925rem;margin-top:6px;overflow-wrap:anywhere}
 @media(max-width:600px){
   .entry-line {font-size:.925rem;gap:8px}
