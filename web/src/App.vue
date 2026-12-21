@@ -691,7 +691,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
     <h1 ref="trainingHeading" tabindex="-1">{{ui.training}}</h1>
     <button @click="showPanel('program')"><span aria-hidden="true">←</span> {{ui.backToProgram}}</button>
    </div>
-   <TrainingSheet v-if="profile&&entries.length" :name="programName" :category="profileName(profile)" :locale="locale" :entries="entries" :check="editor?.libraryCheck"/>
+   <TrainingSheet :repertoire="repertoire" v-if="profile&&entries.length" :name="programName" :category="profileName(profile)" :locale="locale" :entries="entries" :check="editor?.libraryCheck"/>
    <p v-else>{{ui.emptyTraining}}</p>
   </section>
   <section id="area-sources" class="planning-panel" tabindex="-1" v-show="activePanel==='sources'">
