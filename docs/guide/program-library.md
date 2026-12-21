@@ -164,13 +164,14 @@ The text fields and the open element catalog use their own keyboard controls.
 ## Take the plan to training
 
 1. In **My program**, open **Program menu** and select **Training sheet**.
-   On a phone, you can also select **More** and then **Training sheet**.
 2. Check the program name, category, season, status and total base value.
 3. Read the numbered rows in skating order. Each row gives the code, name and credited base value.
 4. To print the program, select **Print / PDF**. To save a PDF, select a PDF destination if available.
    The [print view](images/training-print.png) excludes controls and navigation.
 5. For a plain text copy, select **Download text**.
-6. Select **Back to program** or use browser Back to return to the program menu button.
+6. Select **Back to program** to return to the editor.
+   If you opened the sheet from **Program menu**, browser Back also returns to the editor.
+   The **Program menu** button gets the focus.
 
 You cannot edit the program on the sheet. Neither export saves a version.
 For example, save the [Bronze program](program.md#check-a-bronze-program) at 5.40.
@@ -186,7 +187,8 @@ The sheet shows the current program, including changes since the last version.
 After an edit, the sheet and the text file show the current check status.
 **Assessing…** means that the check is in progress.
 If the service fails, the sheet shows **Assessment unavailable. Try again.**
-In both cases, a dash replaces each unknown value.
+In both cases, the sheet and both exports keep the available element names.
+A dash replaces each unknown value.
 Return to **My program** to try again.
 The text download message identifies the requested file. Check the downloads in your browser.
 It gives the base values for planning. It cannot give an official score.

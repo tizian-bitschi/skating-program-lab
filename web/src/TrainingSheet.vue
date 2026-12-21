@@ -4,20 +4,22 @@ import ActionIcon from './ActionIcon.vue';
 import {constructionStatus} from './assessment-findings';
 import type {LibraryCheck} from './library-assessments';
 import {editorText} from './manual-text';
-import type {ProgramEntry} from './api';
+import type {ProgramEntry,Repertoire} from './api';
 import {partLabel,type Locale} from './i18n';
 import {appText} from './app-text';
 
 const props=defineProps<{
  name:string; category:string; locale:Locale; entries:ProgramEntry[];
- check?:LibraryCheck;
+ check?:LibraryCheck; repertoire?:Repertoire;
 }>();
 const ui=computed(()=>appText[props.locale]);
 const value=(n?:number|null)=>n==null?'—':(n/100).toLocaleString(props.locale,{minimumFractionDigits:2,maximumFractionDigits:2});
 const rows=computed(()=>props.entries.map((entry,i)=>{
  const detail=props.check?.plan?.elements.find(el=>el.entryId===entry.id);
- const label=detail?.parts.map(p=>partLabel(props.locale,p)).join(' + ');
- return {order:i+1,code:entry.code,label:label??'',bv:value(detail?.creditedHundredths)};
+ const parts=detail?.parts.length?detail.parts:entry.code.split('+').filter(code=>code!=='SEQ').map(code=>
+  props.repertoire?.elements.find(element=>element.code===code)??{form:code,level:null});
+ const label=parts.map(part=>partLabel(props.locale,part)).join(' + ');
+ return {order:i+1,code:entry.code,label,bv:value(detail?.creditedHundredths)};
 }));
 const status=computed(()=>{
  const labels=editorText[props.locale];
