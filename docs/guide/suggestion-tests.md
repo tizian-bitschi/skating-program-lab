@@ -65,6 +65,7 @@ Browser tests use the local service unless the row describes a simulated respons
 
 | Expected result | Test |
 | --- | --- |
+| Tap both Bronze suggestions with 1F+1Lo. The last action stays above the comparison button without a scroll by the skater. One more tap opens that suggestion. | [`the second selection keeps the last action clear without a scroll at ${width}px`](../../web/tests/selection.spec.ts) |
 | The first selection shows a disabled button. The second enables it. The last suggestion stays in view above the button. | [`selection leaves the last suggestion accessible above navigation`](../../web/tests/selection.spec.ts) |
 | With only Lutz off, compare one suggestion with the current Bronze program. Only `ChSq1` is common. Check 3.50 BV and a change of +7.20 BV. | [`one Bronze suggestion compares with the selected current program`](../../web/tests/comparison.spec.ts) |
 | Removing a Flip from the editor still permits a suggested solo Flip. The card gives the correct BV and origin for each element. Adoption from a closed comparison summary keeps the chosen order. A new complete check gives 10.30 BV. | [`a compared program preserves element values and requirements through adoption`](../../web/tests/suggestion-behavior.spec.ts) |

@@ -216,6 +216,8 @@ The calculation, proof and selection stay the same.
    On a phone, the button stays above the navigation buttons when you scroll.
 2. Select another program. To include your current program, select **Compare my program**.
    This box is available only if your program has entries.
+   If the comparison button would cover an action, the view moves up. The [selected suggestion](../evidence/250/after/second-tap-390.png) stays complete.
+   You can use its action immediately.
 3. To select more programs, use **Next programs**, **Previous programs** or the **Page** field.
 4. With a filter or more than 20 results, find the selected numbers above the filters.
    Select **×** beside a number to remove that suggestion from the comparison.

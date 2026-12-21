@@ -1,3 +1,4 @@
+import type {Locator,Page} from '@playwright/test';
 import {test,expect} from './search-fixture';
 import {openPlanner,navigate,setEnabled} from './picker';
 
@@ -60,3 +61,68 @@ test('selection leaves the last suggestion accessible above navigation',async({p
  expect(toast.y+toast.height).toBeLessThanOrEqual((await adopt.boundingBox())!.y);
  expect(toast.y+toast.height).toBeLessThanOrEqual((await compare.boundingBox())!.y);
 });
+
+// Return only what the first painted frame after the tap shows. No locator action may scroll the page first.
+async function tapWithoutScrolling(page:Page,target:Locator){
+ const box=(await target.boundingBox())!;
+ await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+}
+async function actionBounds(page:Page,last:Locator){
+ return last.evaluate(button=>{
+  const box=button.getBoundingClientRect();
+  const bar=document.querySelector('.compare-bar')!.getBoundingClientRect();
+  const hit=document.elementFromPoint(box.left+box.width/2,box.top+box.height/2);
+  return {top:box.top,bottom:box.bottom,x:box.left+box.width/2,bar:bar.top,hit:button.contains(hit)};
+ });
+}
+async function bronzeWithoutLutz(page:Page){
+ await openPlanner(page);
+ await page.getByLabel('Language').selectOption('de');
+ await setEnabled(page,'Lz',false);
+ await navigate(page,'suggestions');
+ await page.getByTestId('calculate').click();
+ const list=page.locator('.planning-search>.result-browser');
+ // #208 Test 7 lists the eight compositions with 10.70.
+ await expect(list.getByRole('checkbox')).toHaveCount(8,{timeout:20000});
+ await expect(page.getByTestId('search-maximum')).toContainText('10,70');
+ await page.getByTestId('result-filter').fill('1F+1Lo');
+ await expect(list.getByRole('checkbox')).toHaveCount(2);
+ return list;
+}
+for(const [width,height] of [[390,844],[320,568],[844,390],[1280,900]] as const){
+ test(`the second selection keeps the last action clear without a scroll at ${width}px`,async({page})=>{
+  await page.setViewportSize({width,height});
+  const list=await bronzeWithoutLutz(page);
+  const boxes=list.getByRole('checkbox');
+  const last=list.getByTestId('adopt-result').last();
+  // Put the last action just above the navigation, where the skater can see and select it.
+  await last.evaluate(button=>{
+   const nav=document.querySelector('.panel-navigation')!.getBoundingClientRect();
+   const edge=nav.top>innerHeight/2?nav.top:innerHeight;
+   window.scrollBy(0,button.getBoundingClientRect().bottom-edge+4);
+  });
+  for(const box of [boxes.first(),boxes.last()])await tapWithoutScrolling(page,box);
+  await page.screenshot({path:test.info().outputPath('second-tap.png')});
+  const bounds=await actionBounds(page,last);
+  expect(bounds.bottom).toBeLessThanOrEqual(bounds.bar);
+  expect(bounds.top).toBeGreaterThanOrEqual(0);
+  expect(bounds.hit).toBe(true);
+  // The view moves only as far as necessary. The desktop view has enough space and stays still.
+  if(width<1100)expect(bounds.bar-bounds.bottom).toBeLessThan(10);
+  else expect(await page.evaluate(()=>scrollY)).toBe(0);
+  await expect(boxes.last()).toBeFocused();
+  await expect(page.getByTestId('open-comparison')).toHaveAccessibleName('Vergleichen (2)');
+  await expect(page.getByTestId('result-filter')).toHaveValue('1F+1Lo');
+  await expect(boxes.last()).toBeInViewport({ratio:1});
+  const row=list.locator('[data-result-id]').last();
+  const suggestion=await row.locator('.codes').first().textContent();
+  await page.touchscreen.tap(bounds.x,(bounds.top+bounds.bottom)/2);
+  await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
+  const program=await page.getByTestId('program-entry').locator('code').allTextContents();
+  expect(program.join()).toContain('1F+1Lo');
+  for(const code of program)expect(suggestion).toContain(code);
+  await page.goBack();
+  await expect(boxes).toHaveCount(2);
+  await expect(boxes.last()).toBeChecked();
+ });
+}
