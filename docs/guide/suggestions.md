@@ -38,7 +38,7 @@ Changes do not start a calculation.
 3. To let the search choose all elements, clear all the **Keep for suggestions** boxes or start with an empty program.
 4. In **Suggestions**, select **Calculate suggestions**. Use the same button to repeat a search after a change.
 
-The [Results view](images/results.png) opens when you start the calculation.
+The [Results view](../evidence/241/after/results.png) opens when you start the calculation.
 Select **Search settings** or use the browser Back button to return to the settings.
 Select **Results** or use Forward to return to the same calculation.
 These actions keep your filter and selection. They do not start a calculation.
@@ -203,7 +203,7 @@ Use the cross in a search field to clear that field.
 Select **Reset filters** (filter with a cross) to restore the full list and its original order.
 The calculation, proof and selection stay the same.
 
-[Code filter](images/overview.png) · [Suggestions](images/results.png) · [Phone selection](../evidence/241/after/en-390.png)
+[Code filter](../evidence/241/after/overview.png) · [Suggestions](../evidence/241/after/results.png) · [Phone selection](../evidence/241/after/en-390.png)
 
 1. Select the box beside a suggestion number.
    [**Compare (1)**](../evidence/241/after/one.png) shows the count. The button stays disabled until you select a second program.
