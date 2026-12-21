@@ -199,6 +199,8 @@ test('an invalid saved version blocks writes and leaves the working program inta
  await navigate(page,'library');
  await expect(page.locator('.library [role=alert]')).toContainText('Cannot read');
  await expect(page.getByTestId('library-save')).toHaveCount(0);
+ await expect(page.getByTestId('library-draft')).toContainText('Credited BV: 0.60');
+ await expect(page.getByTestId('library-draft').locator('code')).toHaveText('1Lz');
  expect(await page.evaluate(key=>localStorage.getItem(key),libraryKey)).toBe(raw);
  await navigate(page,'program');
  await expect(page.getByTestId('program-entry')).toContainText('1Lz');
@@ -288,6 +290,9 @@ test('another tab cannot silently replace a saved version',async({page,context})
  await expect(second.getByText('Version saved.',{exact:true})).toBeVisible();
  await expect(page.getByRole('alert').filter({hasText:'library'})).toContainText('another tab');
  await expect(page.getByText('Saved',{exact:true})).not.toBeVisible();
+ await expect(page.getByTestId('library-draft').locator('code')).toHaveText('1T');
+ await expect(page.getByTestId('library-draft')).toContainText('Credited BV: 0.40');
+ await expect(page.getByTestId('library-save')).toHaveCount(0);
  await page.getByRole('button',{name:'Reload library'}).click();
  await expect(draft).toContainText('Draft changed in another tab');
  await Promise.all([page.waitForEvent('load'),page.getByRole('button',{name:'Retry local workspace'}).click()]);
@@ -521,4 +526,17 @@ test('Winter distinguishes the live draft from its last version and retains hist
  await page.goBack();
  await expect(live).toBeVisible();
  await expect(row.getByTestId('library-version')).toHaveCount(1);
+});
+
+test('a category change alone gives the independent draft a row',async({page})=>{
+ await start(page);
+ await page.getByLabel('Category').selectOption({label:'Adult Silver'});
+ await navigate(page,'library');
+ const draft=page.getByTestId('library-draft');
+ await expect(draft).toContainText('Adult Silver');
+ await expect(draft).toContainText('No elements');
+ await draft.click();
+ await page.getByTestId('undo').click();
+ await navigate(page,'library');
+ await expect(draft).toHaveCount(0);
 });

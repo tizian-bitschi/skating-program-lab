@@ -203,7 +203,8 @@ Each link names a test in the selected file. Titles with variables cover several
 | A personal conflict does not change 5.70 BV or add a category finding. | [`a restored personal conflict preserves Bronze compliance and credit`](../../web/tests/product-behavior.spec.ts) |
 | An earlier version opens without loss of changes. | [`saving, switching and reading older versions preserve edited programs across reloads`](../../web/tests/library.spec.ts) |
 | Favorites, copies and restored programs remain available on a phone. | [`phone favorites, named variants, rename, duplicate and reversible deletion`](../../web/tests/library.spec.ts) |
-| Invalid data prevents writes to the library. | [`an invalid saved version blocks writes and leaves the working program intact`](../../web/tests/library.spec.ts) |
+| Adult Silver alone gives an empty draft a row. Undo removes the row. | [`a category change alone gives the independent draft a row`](../../web/tests/library.spec.ts) |
+| Invalid data prevents writes to the library. The draft still shows 1Lz and 0.60 BV. | [`an invalid saved version blocks writes and leaves the working program intact`](../../web/tests/library.spec.ts) |
 | A local save keeps both entries after a reload. The first version still contains only 1T. | [`draft storage and version history report different changes`](../../web/tests/library.spec.ts) |
 | The star keeps focus after a change of order. The copy keeps 1T and 0.40 BV. The original adds 1S for 0.80 BV. | [`save, copy and rename only the target at ${width}px`](../../web/tests/library.spec.ts) |
 | A second tab changes the library. Reload the library before you write again. | [`another tab cannot silently replace a saved version`](../../web/tests/library.spec.ts) |
