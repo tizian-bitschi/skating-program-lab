@@ -120,10 +120,16 @@ test('phone history restores focus and reading position without restarting the s
     await page.getByTestId('calculate').click();
     await expect.poll(() => starts).toBe(1);
     await page.goBack();
+    await expect(page.getByTestId('show-results')).toBeFocused();
+    await expect(page.getByTestId('calculate')).toBeDisabled();
+    await page.goBack();
     await expect(page.getByTestId('complete-program')).toBeFocused();
     await page.goForward();
     await expect(panel('suggestions')).toBeFocused();
     await expect(page.getByTestId('calculate')).toBeDisabled();
+    await page.goForward();
+    await expect(page.getByTestId('search-settings')).toBeVisible();
+    await expect(page.locator('#suggestions')).toBeFocused();
     expect(starts).toBe(1);
   } finally {
     release();
