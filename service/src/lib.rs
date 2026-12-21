@@ -1,3 +1,5 @@
+#[path = "../../src/jump_messages.rs"]
+mod jump_messages;
 #[path = "../../src/required_messages.rs"]
 mod required_messages;
 mod search;
@@ -565,9 +567,9 @@ fn finding_key(f: &Finding) -> &'static str {
     // of the document edition, location and translated browser text.
     if id == "senior-repetition" {
         return match f.explanation {
-            "A jump kind across all rotation counts may occur at most three times." => "jump_kind",
-            "A listed jump may occur at most twice in the program." => "jump_exact",
-            "Only two triple/quad/quint types may repeat, including at most one quad or quint type." => "jump_advanced",
+            crate::jump_messages::KIND => "jump_kind",
+            crate::jump_messages::EXACT => "jump_exact",
+            crate::jump_messages::ADVANCED => "jump_advanced",
             _ => "repetition",
         };
     }

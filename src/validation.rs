@@ -384,7 +384,7 @@ impl<'a> Validator<'a> {
                     Some(index),
                     component,
                     if self.policy.max_repetitions == 2 {
-                        "A listed jump may occur at most twice in the program."
+                        crate::jump_messages::EXACT
                     } else {
                         "A listed jump exceeds the selected profile repetition limit."
                     },
@@ -610,7 +610,7 @@ impl<'a> Validator<'a> {
                     rule_id: binding.id,
                     element_index: Some(index),
                     component_index: component,
-                    explanation: "Only two triple/quad/quint types may repeat, including at most one quad or quint type.",
+                    explanation: crate::jump_messages::ADVANCED,
                     source,
                 });
             }
@@ -661,8 +661,7 @@ impl<'a> Validator<'a> {
                         rule_id: id,
                         element_index: Some(index),
                         component_index: component,
-                        explanation:
-                            "A jump kind across all rotation counts may occur at most three times.",
+                        explanation: crate::jump_messages::KIND,
                         source,
                     });
                 }
