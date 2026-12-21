@@ -43,7 +43,7 @@ test('fader pointer preview stays local and keyboard preserves Off versus Basic'
 test('phone navigation exposes full panels with keyboard focus and bottom clearance',async({page})=>{
  await page.setViewportSize({width:390,height:844});await openPlanner(page);await page.getByLabel('Language').selectOption('en');
  await expect(page.getByTestId('open-element-picker')).toBeInViewport();await expect(page.getByTestId('start-ability')).toBeInViewport();
- await expect(page.locator('[data-family=spin]')).toHaveCount(20);
+ await expect(page.locator('[data-family=spin]')).toHaveCount(8);
  for(const panel of ['program','suggestions','exclusions','ability']){
   const button=page.getByTestId(`panel-${panel}`);if(!await button.isVisible())await page.getByTestId('panel-more').click();await button.focus();await page.keyboard.press('Enter');
   await expect(button).toHaveAttribute('aria-current','page');const focused=await button.isVisible()?button:page.getByTestId('panel-more');await expect(focused).toBeFocused();

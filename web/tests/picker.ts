@@ -31,6 +31,7 @@ export async function setEnabled(page:Page,id:string,enabled:boolean){
 export async function setMaximum(page:Page,id:string,maximum:number){
  await openAbility(page,id);
  const slider=page.getByTestId(`fader-${id}`);await expect(slider).toBeEnabled();
+ if(await slider.getAttribute('role')==='switch'){expect(maximum).toBe(1);await slider.check();return;}
  const rotation=['Single','Double','Triple','Quadruple','Quintuple'];
  const jump=['T','S','Lo','F','Lz','A'].includes(id);
  const wanted=`Maximum: ${jump?rotation[maximum-1]:maximum===0?'Basic':maximum}`;
@@ -50,15 +51,13 @@ export async function configureSilver(page:Page){
 
 export async function openAbility(page:Page,id?:string){
  await navigate(page,'ability');
- const settings=page.locator('details.ability-settings');
- if(await settings.getAttribute('open')===null)await page.getByTestId('ability-summary').click();
  if(id){
-  const group=id.endsWith('Sp')?'spin':['StSq','ChSp','ChSq'].includes(id)?'other':'jump';
+  const group=id.endsWith('Sp')&&id!=='ChSp'?'spin':['StSq','ChSp','ChSq'].includes(id)?'other':'jump';
   const button=page.getByTestId('ability-'+group);
   if(await button.getAttribute('aria-pressed')!=='true')await button.click();
  }
 }
 
-export function entryAction(page:Page,action:'specify-elements'|'complete-program'|'discover-programs'){
+export function entryAction(page:Page,action:'specify-elements'|'complete-program'){
  return page.getByTestId(action==='specify-elements'?'panel-program':action);
 }

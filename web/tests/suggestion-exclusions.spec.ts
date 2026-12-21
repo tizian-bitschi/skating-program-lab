@@ -76,7 +76,7 @@ test('excluding a connection removes duplicate required occurrences and undo res
 
 for(const width of [1280,390,320])test(`readable complete cards, comparison and exclusions at ${width}px`,async({page})=>{
  test.setTimeout(90000);await page.setViewportSize({width,height:width===1280?800:844});await start(page);
- await entryAction(page,'discover-programs').click();await expect(page.locator('.planning-search')).toContainText('All highest-value variants found.',{timeout:45000});
+ await navigate(page,'suggestions');await page.getByTestId('calculate').click();await expect(page.locator('.planning-search')).toContainText('All highest-value variants found.',{timeout:45000});
  const first=cards(page).locator('.search-results>li').first();
  await first.scrollIntoViewIfNeeded();await page.screenshot({path:test.info().outputPath(`cards-${width}.png`),fullPage:false});
  const sequence=await connection(page,'1Lz+1A+1A+SEQ');await sequence.scrollIntoViewIfNeeded();

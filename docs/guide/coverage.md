@@ -45,7 +45,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Phone practice, full tracing, pass selection and return from settings | [Practise on a phone](steps.md#practise-on-a-phone) | [Step patterns](program-tests.md#step-patterns) |
 | Full semicircles without a step, held edges and step count | [Glide on a lobe](steps.md#glide-on-a-lobe) | [Step patterns](program-tests.md#step-patterns) |
 | Step tracings, circular arcs, Rocker, Counter and Choctaw marks, entry edges, repeat view and SVG download | [Read and save the tracing](steps.md#read-and-save-the-step-tracing) | [Step patterns](program-tests.md#step-patterns) |
-| Jump, spin, step, Waltz and choreography limits, group changes, personal conflicts and undo | [Ability](program.md#adjust-ability) | [Set personal limits](program-tests.md#set-personal-limits) |
+| Category limits, separate spin variants, jump classes, rotation preference, steps, choreography, group changes, personal conflicts and undo | [Ability](program.md#adjust-ability) | [Set personal limits](program-tests.md#set-personal-limits) |
 | Direct replacement of an affected occurrence or whole connection, movement, removal and undo | [Correct a violation](program.md#correct-a-violation) | [Occurrence tests](program-tests.md#enter-and-assess-a-program) |
 | Automatic checks for missing requirements and violations, grouped findings, personal conflicts and original sources | [Read the result](program.md#read-the-assessment) | [Assessment tests](program-tests.md#enter-and-assess-a-program) |
 | Element lookup, duplicates, requirements, order, draft, complete plan, credited values and findings | [Editor](program.md#edit-the-plan) | [Enter and assess a program](program-tests.md#enter-and-assess-a-program) |
@@ -111,8 +111,8 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Ability with a program](images/ability-group.png) | Group controls and **Undo ability change** after a change to Loop. |
 | [Personal conflict](images/ability-conflict.png) | The program panel shows the personal conflict and the full 1.10 BV for the connection. |
 | [Jumps](images/jumps.png) | Group settings and jump limits. |
-| [Spin settings](images/spin.png) | Check the permitted levels. Adult Bronze does not permit the choreographic spin. |
-| [Ability](images/limits.png) | Limits and available levels. |
+| [Spin settings](images/spin.png) | Adult Bronze with CSSp off and SSp at level 1. |
+| [Ability](images/limits.png) | The eight eligible Bronze spins with Basic and level 1. |
 | [Element picker](images/picker.png) | Clear the search, reset the filters or select **+** beside the Lutz. |
 | [Replacement](images/replace-element.png) | Select **Replace** with the two arrows beside the toe loop. |
 | [Multiple entries](images/adding.png) | Two toe loops, the return count, the undo button and the next search. |

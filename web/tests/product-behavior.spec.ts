@@ -134,8 +134,8 @@ test('Bronze mixed directions add two compositions at the same maximum', async (
   }
   await checkPrograms(same);
   await openAbility(page);
-  await page.getByText('More options', { exact: true }).click();
-  await page.getByRole('switch').check();
+  await page.getByTestId('ability-jump').click();
+  await page.getByRole('switch',{name:/mixed rotation/}).check();
   await navigate(page,'suggestions');await expect(page.getByTestId('search-stale')).toBeVisible();
   await checkPrograms(mixed);
   const chosen = page.locator('[data-result-id]').filter({has:page.getByText('1F+1F',{exact:true})});

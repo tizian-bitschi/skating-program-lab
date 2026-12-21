@@ -32,13 +32,12 @@ Changes do not start a calculation.
 
 ## Start a calculation
 
-1. Select the category. Check the summary in **Ability**.
+1. Select the category. Check your limits in **Ability**.
 2. To keep specific elements, add them in **My program**. Select **Edit**. Check **Keep for suggestions** for each occurrence to keep.
 3. To let the search choose all elements, clear all the **Keep for suggestions** boxes or start with an empty program.
 4. In **Suggestions**, select **Find highest base value**. To repeat a completed search, select **Search again**. For outdated results, select **Update suggestions**.
 
-**Ability** and a program with entries also give direct access to the same search.
-A calculation from **My program** or **Ability** closes the comparison.
+After a change in **Ability**, open **Suggestions** to check the settings.
 If required jumps repeat too often, **Suggestions** shows the conflict.
 Use the browser Back button to return to the previous panel.
 Each path uses your limits, rotation preference, exclusions and required elements.
@@ -114,7 +113,7 @@ The default setting permits three jump layouts.
 | `1Lo+1Lo`, `1F`, `1F` | 2.00 |
 
 To reproduce the [five compositions in the service test](../../service/tests/search.rs),
-enable mixed rotation directions under **More options**. Calculate again.
+enable mixed rotation directions under **Jumps** in **Ability**. Calculate again.
 You can now combine both Flips and keep the two Loops separate.
 You can also use `1Lo+1F` with one solo Flip and one solo Loop. The maximum stays at 10.30 BV.
 
