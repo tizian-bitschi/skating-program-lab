@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototyp #217 · Ausschlüsse</title>
+<style>
+body{font:1rem/1.45 system-ui;color:#122c3e;max-width:48rem;margin:auto;padding:1rem}
+h1,h2{line-height:1.15;margin:1.2rem 0 .4rem}h2{font-size:1.2rem}
+p{margin:.5rem 0}
+button{font:inherit;min-height:44px;background:white;color:#006956;border:1px solid;border-radius:.4rem;padding:.4rem .65rem;margin:3px}
+button[aria-pressed=true],button:hover:enabled{color:white;background:#006956}
+button:disabled{color:#777}
+.output{padding:1rem;background:#e2f5ef;border-radius:.4rem}
+li{margin:.3rem 0}
+</style>
+<main>
+<strong>PROTOTYP · #217 · Adult Gold</strong>
+<h1>Was sperrt ein Ausschluss?</h1>
+<p>Bleiben beide Einträge samt Pflichtmarkierung erhalten, wenn du 1Lz+1Lo ausschließt? Prüfe, welche Sprünge und Verbindungen weiter zur Auswahl stehen. Die Demo prüft nur Ausschlüsse.</p>
+<section class="output" aria-live="polite">
+<strong id="status"></strong>
+<ol id="rows"></ol>
+<p><b>Ausgeschlossen</b> <span id="excluded"></span></p>
+<p><b>Verfügbar</b> <span id="allowed"></span></p>
+<p id="note"></p>
+</section>
+<h2>Selbst ausprobieren</h2>
+<div id="actions"></div>
+<h2>Geführte Beispiele</h2>
+<nav id="tabs" aria-label="Beispiele"></nav>
+<p id="hint"></p>
+<div id="steps"></div>
+</main>
+<script>
+const pair={code:'1Lz+1Lo',step:false}
+const axel={code:'1Lz+1A+SEQ',step:true}
+const choices=[{code:'1Lz',step:false},{code:'1Lo',step:false},pair,{code:'1Lz+1Lo+1Lo',step:false},axel]
+const initial=()=>({rows:[{...pair,required:true},{...pair,required:false}],excluded:[],last:null})
+const matches=(a,b)=>a.code===b.code && a.step===b.step
+const blocked=(state,item)=>state.excluded.some(other=>matches(item,other))
+function change(state,action){
+ if(action==='reset')return initial()
+ if(action==='flip')return {...state,rows:state.rows.map((row,i)=>i===0?{...row,required:!row.required}:row)}
+ const item=action==='undo'?state.last:action==='sequence'?axel:pair
+ if(!item)return state
+ if(action==='undo'||action==='restore')return {...state,excluded:state.excluded.filter(x=>!matches(item,x)),last:null}
+ if(blocked(state,item))return state
+ return {...state,excluded:[...state.excluded,item],last:item}
+}
+</script>
+<script>
+const labels={pair:'1Lz+1Lo ausschließen',sequence:'Sequenz ausschließen',flip:'Pflicht in Zeile 1 wechseln',restore:'1Lz+1Lo wieder zulassen',undo:'Letzten Ausschluss zurücknehmen',reset:'Zurücksetzen'}
+const examples=[
+ ['Pflicht','Gib Zeile 1 für den Austausch frei. Die Suche ist möglich, beide Konflikte bleiben sichtbar.',['pair','flip','restore']],
+ ['Sequenz','Der direkte Schritt in den Axel gehört zur Sequenz. Nimm nur deren Ausschluss zurück.',['pair','sequence','undo']],
+ ['Doppelter Ausschluss','Versuche denselben Ausschluss zweimal. Einmal zurücknehmen reicht.',['pair','pair','undo']]
+]
+let state=initial(),tab=0,step=0
+const el=id=>document.getElementById(id)
+const show=item=>item.code+(item.step?' (direkter Schritt in den Axel)':'')
+function button(parent,label,click){
+ const node=document.createElement('button')
+ node.textContent=label
+ node.onclick=click
+ el(parent).append(node)
+ return node
+}
+function act(key,guided){
+ const next=change(state,key)
+ el('note').textContent=next===state?'Keine Änderung.':labels[key]
+ state=next
+ if(guided)step++
+ else tab=-1
+ render()
+}
+function render(){
+ el('status').textContent=state.rows.some(row=>row.required&&blocked(state,row))?'Suche gesperrt · Pflichtkonflikt':'Suche möglich'
+ el('rows').replaceChildren()
+ for(const row of state.rows){
+  const li=document.createElement('li')
+  li.textContent=[show(row),row.required?'Pflicht':'austauschbar',blocked(state,row)?'persönlicher Konflikt':'erlaubt'].join(' · ')
+  el('rows').append(li)
+ }
+ el('excluded').textContent=state.excluded.map(show).join(', ')||'Keine'
+ el('allowed').textContent=choices.filter(x=>!blocked(state,x)).map(show).join(', ')
+ Array.from(el('tabs').children).forEach((btn,i)=>btn.setAttribute('aria-pressed',i===tab))
+ el('steps').replaceChildren()
+ el('hint').textContent=tab===-1?'Wähle ein Beispiel für einen Neustart.':examples[tab][1]
+ if(tab<0)return
+ examples[tab][2].forEach((key,i)=>{
+  button('steps',(i+1)+'. '+labels[key],()=>act(key,true)).disabled=i!==step
+ })
+}
+for(const [key,label] of Object.entries(labels))button('actions',label,()=>act(key,false))
+examples.forEach(([title],i)=>button('tabs',title,()=>{state=initial();tab=i;step=0;el('note').textContent='';render()}))
+render()
+</script>
+</html>
