@@ -263,9 +263,16 @@ async function reviewConditions(){
  await showPanel('suggestions');
  document.getElementById('suggestions')?.focus();
 }
+const adoptedPosition=ref<number>();
+const adoptionState=ref<'adopted'|'undone'|'edited'>();
 async function adoptProgram(next:ProgramEntry[],position:number){
  abilityUndo.value=undefined;abilityNotice.value=undefined;exclusionUndo.value=undefined;
- editor.value?.adoptEntries(next,position);readingPositions.program=0;await showPanel('program');
+ const current=currentWorkspace.value;
+ if(!current||!editor.value)return;
+ timeline.record({...current,entries:next,complete:true},'adoption');
+ adoptedPosition.value=position;
+ adoptionState.value='adopted';
+ editor.value.adoptEntries(next);readingPositions.program=0;await showPanel('program');
  document.querySelector<HTMLElement>('[data-testid=adoption-feedback]')?.focus({preventScroll:true});
 }
 const profile=computed(()=>profiles.value.find(p=>p.context.profile===selected.value));
@@ -403,7 +410,7 @@ const draftStatus=computed(()=>{
 async function saveWorkspace(){
  const current=currentWorkspace.value;
  if(!current||loadingWorkspace.value&&!ready.value)return;
- timeline.record(current);
+ if(timeline.record(current))adoptionState.value=adoptionState.value==='adopted'?'edited':undefined;
  if(!ready.value)return;
  storageState.value='pending';
  await nextTick();
@@ -412,6 +419,7 @@ async function saveWorkspace(){
  catch{storageState.value='save';ready.value=false;}
 }
 function applyWorkspace(w:Workspace){
+ adoptionState.value=undefined;
  abilityUndo.value=undefined;
  abilityNotice.value=undefined;
  exclusionUndo.value=undefined;
@@ -428,7 +436,10 @@ function applyWorkspace(w:Workspace){
 function moveHistory(redo:boolean){
  if(loadingWorkspace.value||editor.value?.pickerOpen)return;
  const w=timeline.move(redo);
- if(w)applyWorkspace(w);
+ if(!w)return;
+ const undoAdoption=!redo&&adoptionState.value==='adopted';
+ applyWorkspace(w);
+ if(undoAdoption)adoptionState.value='undone';
 }
 function saveVersion(){
  if(library.value?.saveCurrent(draftName.value.trim())){draftName.value='';notify(ui.value.saved);}
@@ -591,7 +602,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
   </section>
   <section id="area-program" class="planning-panel" tabindex="-1" v-show="activePanel==='program'" :aria-label="panelLabels.program">
    <h1 id="program" tabindex="-1">{{panelLabels.program}}</h1>
-     <fieldset :disabled="loadingWorkspace" class="editor-guard"><ManualEditor :category="profile && profileName(profile)" :sources="profile?.sources" :saved-message="draftStatus" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" ref="editor" @change="onProgramChange" :context="profile?.context" :limits="limits" :repertoire="repertoire" :locale="locale">
+     <fieldset :disabled="loadingWorkspace" class="editor-guard"><ManualEditor :adoption-state="adoptionState" :adopted-position="adoptedPosition" @undo-adoption="moveHistory(false)" :category="profile && profileName(profile)" :sources="profile?.sources" :saved-message="draftStatus" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" ref="editor" @change="onProgramChange" :context="profile?.context" :limits="limits" :repertoire="repertoire" :locale="locale">
       <button class="main-action" ref="findButton" data-testid="complete-program" :disabled="pending||!profile" @click="reviewConditions">{{menuText.find}}</button>
      </ManualEditor></fieldset>
    <template v-if="entries.length">

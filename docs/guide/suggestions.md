@@ -307,20 +307,23 @@ See the [adopted program](images/adoption.png).
 1. In the list or comparison, find the program number.
 2. Select the numbered button below the summary. For example, select **Adopt program 1** for **Program 1**.
 3. In **My program**, check the order and the new assessment.
-4. To restore the previous program, select **Undo adoption** above the entries before the next edit.
+4. Before the next edit, select **Undo adoption** or **Undo** to restore the previous program.
+5. To restore the adopted program, select **Redo**.
 
 The editor shows the selected program number. It replaces all interchangeable entries. Required occurrences keep their identity and required status.
 The new entries are interchangeable. The editor marks the program as fully described and assesses it again.
 The editor also checks the program again if all entries and their order stay the same.
-The usual automatic save applies to adoption and undo.
+The app saves the program after adoption, undo and redo.
 For example, start with three `1T` entries. Clear **Keep for suggestions** for the third entry.
 After adoption, select **Undo adoption**. The first two entries are still required. The third is interchangeable.
 After a successful save, reload the page to see these three entries again.
 
 Undo restores the previous entries, their order and their required status.
-If you adopt A and then B, undo restores A. Only one undo is available.
-There is no time limit. Changing the language, comparing programs or switching planning areas keeps undo available.
-Any program or restriction change ends this option. This includes a change to the order.
+If you started with an empty program, the [empty editor](images/empty-redo.png) shows the message above the list.
+If you adopt A and then B, one **Undo** restores A. A second **Undo** restores the original program.
+The next program or restriction change removes **Undo adoption**. Use **Undo** for each change in reverse order.
+After undo, a new edit clears the redo list.
+Changes to the language and navigation do not change the [program history](program-library.md#undo-and-redo).
 
 [Original draft](../evidence/166/original-390.png) · [Program B](../evidence/166/adopted-390.png) · [Program A after undo](../evidence/166/restored-390.png)
 

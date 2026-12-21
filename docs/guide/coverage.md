@@ -63,7 +63,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Names, codes and credit for differences, including repeated elements | [Eight Bronze programs](suggestions.md#example-with-eight-bronze-programs) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
 | All codes in each summary, selection across pages and filters, removal of hidden selections and keyboard focus | [Comparison](suggestions.md#compare-the-alternatives) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
 | Exclusion from results, outdated values and recalculation | [Calculate suggestions](suggestions.md#exclude-a-connection-and-calculate-again) | [Exclusion and recalculation](suggestion-tests.md#exclusion-and-recalculation) |
-| Adoption from a numbered summary in the list or comparison, required occurrences and undo after replacement | [Adoption](suggestions.md#use-a-program-and-undo-the-change) | [Adoption and undo](suggestion-tests.md#adoption-and-undo) |
+| Adoption from the list or comparison, required occurrences, undo and redo in the program history | [Adoption](suggestions.md#use-a-program-and-undo-the-change) | [Adoption and undo](suggestion-tests.md#adoption-and-undo) |
 | Active limits, exclusions and category rules | [Check the search settings](suggestions.md#check-the-search-settings) | [Search settings](suggestion-tests.md#search-settings) |
 | Check required entries, release a repeated jump and review search diagnostics | [Check the required entries](suggestions.md#check-the-required-entries) and [recovery](suggestions.md#recover-from-a-problem) | [Conflict recovery](suggestion-tests.md#conflict-recovery) |
 | Check settings before calculation and select one occurrence or a whole connection | [Release one occurrence](suggestions.md#release-one-occurrence) | [Release and undo](suggestion-tests.md#release-and-undo) |
@@ -168,6 +168,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Saved suggestion](images/variant.png) | The draft has 2.20 BV. The saved suggestion has 10.20 BV. |
 | [Adoption](images/adoption.png) | The app checks Winter after adoption. Check the local save and the undo button. |
 | [Adopted program on a phone](images/phone-adoption.png) | Check the credited BV and the two required elements, 1Lz and SSp1. |
+| [Empty editor after undo](images/empty-redo.png) | Check the message above the empty list and the available **Redo** button. |
 | [Outdated results](images/stale.png) | After you disable the toe loop, all codes stay visible. You cannot compare, copy or adopt these programs or exclude their connections. |
 | [Paused collection](images/pause-desktop.png) | Check the partial count and select **Continue collection**. |
 | [Phone navigation](images/paused.png) | A pause stays visible in another area. |

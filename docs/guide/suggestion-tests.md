@@ -88,12 +88,12 @@ Browser tests use the local service unless the row describes a simulated respons
 
 | Expected result | Test |
 | --- | --- |
-| The arrow only opens details. The numbered button works with details closed in English, German and Russian. | [`${locale} labels, touch targets and keyboard focus at ${width}px`](../../web/tests/adoption.spec.ts) |
-| The first two required Bronze toe loops keep their IDs. Undo and reload restore all three entries and their flags. | [`undo and reload recover two required toe loops and one optional toe loop`](../../web/tests/adoption.spec.ts) |
+| The arrow only opens details. In English, German and Russian, undo restores the empty editor. Redo restores all entries. Back returns to suggestions. | [`${locale} labels, touch targets and keyboard focus at ${width}px`](../../web/tests/adoption.spec.ts) |
+| The two required Bronze toe loops keep their IDs. Both undo buttons and the keyboard restore 0.40, 0.40 and 0.00. Redo restores 10.80. A new edit clears redo. | [`undo and reload recover two required toe loops and one optional toe loop`](../../web/tests/adoption.spec.ts) |
 | The adopted Bronze program keeps 1Lz and SSp1. The check confirms compliance. | [`adoption keeps the two required Bronze entries and checks the result`](../../web/tests/adoption.spec.ts) |
 | Each adoption starts a new complete assessment, even if the program stays the same. | [`adopting an identical complete program requests a fresh assessment`](../../web/tests/adoption.spec.ts) |
 | Adoption replaces interchangeable entries. Undo restores the previous draft or the previous adopted program, including duplicate requirements. | [`adopt A then B and undo preserves duplicate required occurrences at ${width}px`](../../web/tests/adoption.spec.ts) |
-| An edit to the program or a restriction ends the option to undo adoption. | [`adoption undo cannot overwrite a later ${edit} edit`](../../web/tests/adoption.spec.ts) |
+| An edit to the program or a restriction removes the **Undo adoption** button. | [`adoption undo cannot overwrite a later ${edit} edit`](../../web/tests/adoption.spec.ts) |
 | Storage preserves the edited program after adoption and undo. Reload restores the plan without restarting the search. | [`${path} continuation journey at ${width}px`](../../web/tests/continuation.spec.ts) |
 
 ## [Recovery](suggestions.md#recover-from-a-problem)

@@ -79,7 +79,7 @@ for(const edit of ['remove','reorder','ability','category','exclusion','rotation
 
 test.describe('localized phone touch and keyboard adoption',()=>{
  test.use({hasTouch:true});
- for(const [width,height] of [[360,800],[390,844]] as const)
+ for(const [width,height] of [[320,568],[390,844],[844,390],[1280,800]] as const)
  for(const [locale,adopt,undo,restored,assessed] of [
   ['en','Adopt program 1','Undo adoption','Previous program restored.','Construction complies'],
   ['de','Programm 1 übernehmen','Übernahme rückgängig machen','Vorheriges Programm wiederhergestellt.','Regelkonform'],
@@ -104,8 +104,16 @@ test.describe('localized phone touch and keyboard adoption',()=>{
    // Tab from the focused panel heading reaches the undo action.
    await page.keyboard.press('Tab');await expect(restore).toBeFocused();await expect(restore).toHaveCSS('outline-style','solid');
    await page.screenshot({path:info.outputPath(`undo-${locale}.png`)});
+   const adopted=await program(page);
    await page.keyboard.press('Enter');await expect(page.getByTestId('program-entry')).toHaveCount(0);
    await expect(page.getByTestId('adoption-feedback')).toHaveText(restored!);await expect(page.getByTestId('open-element-picker')).toBeFocused();
+   await expect(page.getByTestId('redo')).toBeEnabled();
+   if(locale==='en'&&width===390)await page.screenshot({path:info.outputPath('empty-redo.png')});
+   await page.getByTestId('redo').tap();
+   await expect(page.getByTestId('assessment')).toContainText(assessed!);
+   expect(await program(page)).toEqual(adopted);
+   await page.goBack();
+   await expect(action).toBeVisible();
   });
  }
 });
@@ -165,6 +173,9 @@ test.describe('Bronze summary adoption',()=>{
   await page.getByTestId('program-entry').last().getByRole('checkbox').uncheck();
   const draft=await program(page);
   expect(draft.map(e=>e.required)).toEqual([true,true,false]);
+  const credits=page.getByTestId('program-entry').locator('.entry-line strong');
+  const draftValues=['0.40','0.40','0.00'];
+  await expect(credits).toHaveText(draftValues);
   const search=page.waitForRequest(r=>r.url().endsWith('/api/v1/searches')&&r.method()==='POST');
   await entryAction(page,'complete-program').click();
   await page.getByTestId('calculate').click();
@@ -177,7 +188,32 @@ test.describe('Bronze summary adoption',()=>{
   expect(adopted.filter(e=>e.required)).toEqual(draft.slice(0,2));
   expect(adopted.some(e=>!e.required)).toBe(true);
   expect(adopted.map(e=>e.id)).not.toContain(draft[2]!.id);
+  // Bronze 2026/27. The two solo toe loops leave two jump slots and one combination.
+  const values:Record<string,string>={'1T':'0.40','1Lz':'0.60','1Lz+1Lo':'1.10','CCSp1':'2.40','CLSp1':'2.40','ChSq1':'3.50'};
+  const adoptedValues=adopted.map(e=>values[e.code!]!);
+  await expect(credits).toHaveText(adoptedValues);
+  await expect(page.getByTestId('assessment').locator('strong').first()).toHaveText('10.80');
   await page.getByRole('button',{name:'Undo adoption',exact:true}).tap();
+  for(const undo of ['button','keyboard']){
+   await expect(credits).toHaveText(draftValues);
+   expect(await program(page)).toEqual(draft);
+   if(undo==='button')await page.getByTestId('redo').tap();
+   else await page.keyboard.press('Control+y');
+   await expect(credits).toHaveText(adoptedValues);
+   expect(await program(page)).toEqual(adopted);
+   if(undo==='button')await page.getByTestId('undo').tap();
+   else await page.keyboard.press('Control+z');
+  }
+  await expect(credits).toHaveText(draftValues);
+  expect(await program(page)).toEqual(draft);
+  await page.getByTestId('undo').tap();
+  expect(await program(page)).toEqual(draft.map(row=>({...row,required:true})));
+  await page.getByTestId('redo').tap();
+  await editProgram(page,-1);
+  const last=page.getByTestId('program-entry').last().getByRole('checkbox');
+  await last.check();
+  await expect(page.getByTestId('redo')).toBeDisabled();
+  await last.uncheck();
   await expect(page.getByTestId('assessment')).toContainText('Construction breaks');
   expect(await program(page)).toEqual(draft);
   await page.reload();
@@ -430,6 +466,9 @@ test('adopting an identical complete program requests a fresh assessment',async(
   &&request.postDataJSON().submission==='complete',{timeout:5000});
  await Promise.all([fresh,adopt()]);
  expect(await program(page)).toEqual(complete);
+ await page.getByTestId('undo-adoption').click();
+ expect(await program(page)).toEqual(complete);
+ await expect(page.getByTestId('redo')).toBeEnabled();
 });
 
 test('optional suggestions keep one checkbox after release and reload',async({page})=>{

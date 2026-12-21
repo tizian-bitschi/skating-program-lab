@@ -7,12 +7,14 @@ export function usePlanHistory() {
   const future = shallowRef<string[]>([]);
   let current = '';
 
-  function record(workspace: Workspace) {
+  function record(workspace: Workspace, action: 'edit'|'adoption' = 'edit') {
     const next = serializeWorkspace({...workspace, locale: 'en'});
-    if (current === next) return;
+    // An identical adoption must still undo independently of the previous edit.
+    if (action === 'edit' && current === next) return false;
     if (current) past.value = [...past.value.slice(-99), current];
     current = next;
     future.value = [];
+    return true;
   }
   function reset() {
     current = '';
