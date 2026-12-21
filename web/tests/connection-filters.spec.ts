@@ -130,4 +130,16 @@ test('similarity counts both solo Loops in either order',async({page})=>{
  // Only 1F+1T leaves two solo Loops and a solo Flip. A Loop pair leaves no solo Loop.
  await expect(codes.first().locator('code')).toContainText([/1F\+1T/]);
  for(const index of [6,7])await expect(codes.nth(index)).toContainText('1Lo+1Lo');
+ await editProgram(page);
+ const rows=page.getByTestId('program-entry');
+ for(let i=3;i>0;i--){
+  await rows.first().getByRole('button',{name:'Remove'}).click();
+  await expect(rows).toHaveCount(i-1);
+ }
+ await navigate(page,'suggestions');
+ await expect(codes).toHaveCount(8);
+ await expect(page.getByTestId('filter-nearest')).toBeDisabled();
+ await expect(page.getByTestId('filter-nearest')).not.toBeChecked();
+ await expect(page.getByTestId('more-filters').locator('summary')).toHaveText('Filters');
+ await expect(page.getByTestId('filter-reset')).toHaveCount(0);
 });

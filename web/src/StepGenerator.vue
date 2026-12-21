@@ -63,8 +63,9 @@ const allowed=computed(()=>kinds.filter((_,i)=>modes.value[i]!=='off'));
 const start=ref('LFO'),length=ref(4),side=ref('alternate');
 const layout=ref<'serpentine'|'free'>('serpentine');
 const serpentine=computed(()=>layout.value==='serpentine');
+const maximum=16;
 const minimum=computed(()=>serpentine.value?2:1);
-const validLength=computed(()=>Number.isInteger(length.value)&&length.value>=minimum.value&&length.value<=16);
+const validLength=computed(()=>Number.isInteger(length.value)&&length.value>=minimum.value&&length.value<=maximum);
 watch(layout,()=>{if(!validLength.value)length.value=4;});
 const diagram=ref<InstanceType<typeof StepTracing>>();
 const repeat=ref(false);
@@ -245,11 +246,11 @@ function finish(e:PointerEvent){
       <div class="pair"><button v-for="mode in (['serpentine','free'] as const)" :key="mode" type="button" :aria-pressed="layout===mode" @click="layout=mode;problem=undefined">{{t[mode]}}</button></div>
      </div>
      <label>{{t.start}}<select v-model="start"><option v-for="s in ['LFO','LFI','LBO','LBI','RFO','RFI','RBO','RBI']" :key="s">{{s}}</option></select></label>
-     <div class="length"><label for="practice-length">{{t.length}} ({{minimum}}–16)</label>
+     <div class="length"><label for="practice-length">{{t.length}} ({{minimum}}–{{maximum}})</label>
       <div class="pair">
        <button type="button" :aria-label="t.minus" :disabled="!validLength||length<=minimum" @click="length--;problem=undefined">−</button><span role="tooltip">{{t.minus}}</span>
-       <input id="practice-length" type="number" inputmode="numeric" required :min="minimum" max="16" v-model="length" :aria-invalid="!validLength">
-       <button type="button" :aria-label="t.plus" :disabled="!validLength||length>=16" @click="length++;problem=undefined">+</button><span role="tooltip">{{t.plus}}</span>
+       <input id="practice-length" type="number" inputmode="numeric" required :min="minimum" :max="maximum" v-model="length" :aria-invalid="!validLength">
+       <button type="button" :aria-label="t.plus" :disabled="!validLength||length>=maximum" @click="length++;problem=undefined">+</button><span role="tooltip">{{t.plus}}</span>
       </div>
      </div>
      <div role="group" :aria-label="t.side">{{t.side}}

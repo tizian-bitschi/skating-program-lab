@@ -48,6 +48,9 @@ const codeInput=ref<HTMLInputElement>();
 const noSequences=ref(false);
 watch(()=>props.context?.profile,()=>{noSequences.value=false;});
 const noCombinations=ref(false),nearest=ref(false),avoid=ref(''),spin=ref('');
+watch(()=>props.entries.length,count=>{
+ if(!count)nearest.value=false;
+});
 const spinCode=computed(()=>spin.value.trim().toLowerCase());
 const avoidCode=computed(()=>tokens(avoid.value));
 const filterValues=computed(()=>[query.value.join(','),noCombinations.value,noSequences.value,
@@ -89,7 +92,7 @@ const matches=computed(()=>{
   (!avoidCode.value.length||!result.assessment.elements.some(e=>e.parts.some(part=>
    (part.family==='jump'||part.form==='W') &&
    (avoidCode.value.includes(part.code?.toLowerCase()??'')||avoidCode.value.includes(part.form.toLowerCase()))))));
- if(!nearest.value||!props.entries.length)return subset;
+ if(!nearest.value)return subset;
  return subset.map(result=>({result,distance:props.entries.length+result.entries.length-2*overlap(result).length}))
   .sort((a,b)=>a.distance-b.distance).map(pair=>pair.result);
 });

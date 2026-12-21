@@ -66,6 +66,9 @@ test('rotated Three Turn and Bracket cusps point in and out on opposite lobes',a
  await page.getByRole('button',{name:'Same side',exact:true}).click();
  for(const name of ['Three Turn','Bracket','Rocker'])await page.getByLabel(name,{exact:true}).selectOption('required');
  for(const name of ['Counter','Choctaw'])await page.getByLabel(name,{exact:true}).selectOption('off');
+ await page.setViewportSize({width:1280,height:900});
+ await page.screenshot({path:info.outputPath('steps.png'),animations:'disabled'});
+ await page.setViewportSize({width:390,height:844});
  await page.getByRole('button',{name:/Generate .*pattern/}).click();
  const svg=page.locator('article svg');
  await expect(svg.locator('.step-mark')).toHaveCount(4);

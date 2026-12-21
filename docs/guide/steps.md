@@ -30,12 +30,18 @@ The initial settings are **S pattern**, **LFO**, four steps and **Alternate side
    For example, four steps in an S pattern give at most two places for steps on a lobe.
    In a free pattern, one Mohawk changes sides. Two consecutive Mohawks return to the starting state.
 
-See the [settings](images/steps.png) and the [practice card](images/pattern.png).
+For the [example settings](images/steps.png), select **Same side**.
+Set Three Turn, Bracket and Rocker to **Required**. Set Counter and Choctaw to **Off**.
+Keep the other initial settings. Select **Generate pattern**.
+
+Read the [practice card](images/pattern.png).
 Start at the bottom. Read up from step 1 to **Finish**.
 The tracing and the table show the same steps in the same order.
-In the example, start at LFO. Do a Bracket on the first lobe and a Rocker on the axis.
-Do a Three Turn on the second lobe and a Rocker on the axis.
-You finish at LFO. With **Alternate sides**, a pass from LFO ends at RBO.
+In the example, start at LFO. Do a Three Turn on the first lobe and a Rocker on the axis.
+Do a Bracket on the second lobe and a Rocker on the axis.
+You finish at LFO. The Bracket and Three Turn can also occur in the opposite order.
+
+With the initial settings and **Alternate sides**, a pass from LFO ends at RBO.
 Select **Repeat** (on a phone, **2 · RBO**) to go from RBO to LFO.
 
 ## Change a pattern

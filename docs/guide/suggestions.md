@@ -180,6 +180,8 @@ Under **Avoid jump**, enter a jump type or code. For example, `Lz, 1A` excludes 
 Use **Spin code** for an exact code, for example `CCSp1`.
 **Closest to my program** sorts the results by the number of additions and removals.
 This count includes duplicates and ignores the order of whole elements.
+If you remove the last entry, the application clears **Closest to my program**.
+You cannot select it with an empty program.
 After a category change, the same element still counts as a match.
 For a connection, the jump order and the direct step assumption must also agree.
 The count does not measure difficulty.
