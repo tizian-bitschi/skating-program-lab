@@ -1,5 +1,8 @@
 //! Immutable, explicitly selected rule policy. Catalog values remain separate.
+#[path = "adult_adapter.rs"]
+mod adult_adapter;
 use crate::*;
+use adult_adapter::{built_in_adult_policy, ADULT_CATEGORIES};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ProfileId {
@@ -400,12 +403,7 @@ impl ProfileRegistry {
     }
     pub fn adult() -> Self {
         let mut registry = Self::default();
-        for category in [
-            AdultCategory::Bronze,
-            AdultCategory::Silver,
-            AdultCategory::Gold,
-            AdultCategory::Masters,
-        ] {
+        for category in ADULT_CATEGORIES {
             registry
                 .register(adult_profile(category))
                 .expect("built-in profile");
@@ -1097,18 +1095,9 @@ pub fn adult_profile(category: AdultCategory) -> RuleProfile {
     }
 }
 
-/// Sole built-in identity-to-policy adapter; consumers do not identify categories.
+/// Select the built-in program policy without exposing category matching to consumers.
 pub(crate) fn built_in_program_policy(profile: &RuleProfile) -> Option<ProgramPolicy> {
-    [
-        AdultCategory::Bronze,
-        AdultCategory::Silver,
-        AdultCategory::Gold,
-        AdultCategory::Masters,
-    ]
-    .into_iter()
-    .find(|c| adult_profile(*c) == *profile)
-    .map(adult_program_policy)
-    .or_else(|| {
+    built_in_adult_policy(profile).or_else(|| {
         [SeniorCategory::Women, SeniorCategory::Men]
             .into_iter()
             .find(|c| senior_profile(*c) == *profile)

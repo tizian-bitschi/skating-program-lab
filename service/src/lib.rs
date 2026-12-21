@@ -1,9 +1,12 @@
+#[path = "../../src/adult_adapter.rs"]
+mod adult_adapter;
 #[path = "../../src/jump_messages.rs"]
 mod jump_messages;
 #[path = "../../src/required_messages.rs"]
 mod required_messages;
 mod search;
 mod steps;
+use adult_adapter::{built_in_adult_policy, ADULT_CATEGORIES};
 use axum::{
     extract::{rejection::JsonRejection, State},
     http::StatusCode,
@@ -23,12 +26,6 @@ pub struct Catalog {
     pub registry: ProfileRegistry,
     pub profiles: Vec<RuleProfile>,
 }
-const ADULT_CATEGORIES: [AdultCategory; 4] = [
-    AdultCategory::Bronze,
-    AdultCategory::Silver,
-    AdultCategory::Gold,
-    AdultCategory::Masters,
-];
 impl Default for Catalog {
     fn default() -> Self {
         let mut registry = ProfileRegistry::adult();
@@ -121,11 +118,7 @@ async fn profiles(State(catalog): State<Arc<Catalog>>) -> Json<Value> {
 }
 fn profile_sources(profile: &RuleProfile) -> Vec<Value> {
     let mut sources: Vec<_> = profile.sources.iter().map(source).collect();
-    if let Some(category) = ADULT_CATEGORIES
-        .into_iter()
-        .find(|c| adult_profile(*c) == *profile)
-    {
-        let policy = adult_program_policy(category);
+    if let Some(policy) = built_in_adult_policy(profile) {
         sources.extend(
             [
                 &policy.spins.source,
