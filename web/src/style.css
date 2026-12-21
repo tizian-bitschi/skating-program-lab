@@ -118,7 +118,7 @@ td:nth-child(2){white-space:nowrap}
 .panel-navigation button:focus-visible{outline-color:#65c7ff}
 .panel-navigation button small{display:block;font-weight:400}
 main{width:100%;max-width:1170px;min-width:0;margin:0 auto;padding:24px clamp(20px,4vw,70px) 48px;overflow-wrap:anywhere}
-button:has(>.copy-source),button[data-testid=save-version],button[data-testid=library-save]{display:inline-flex;align-items:center;gap:6px;max-width:100%}
+button:has(>.copy-source),button[data-testid=save-version]{display:inline-flex;align-items:center;gap:6px;max-width:100%}
 button:has(>.copy-source)>svg{flex:none}
 .copy-source{overflow-wrap:anywhere}
 .workbar,.work-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}

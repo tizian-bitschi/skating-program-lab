@@ -620,7 +620,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
   <section id="area-library" class="planning-panel" tabindex="-1" v-show="activePanel==='library'">
    <fieldset class="editor-guard" :disabled="loadingWorkspace">
     <ProgramLibrary @versions="libraryHistory({versions:$event})" @naming="libraryHistory({naming:true})" @back="libraryBack"
-     :visible="activePanel==='library'" :draft-check="editor?.libraryCheck" :draft-name="draftName" @name="draftName=$event" :profiles="profiles" :category-label="profileName" ref="library" :locale="locale" :workspace="currentWorkspace" :writable="ready" @open="openLibraryProgram" @resume="showPanel('program')" @saved="notify(ui.saved)"/>
+     :visible="activePanel==='library'" :draft-check="editor?.libraryCheck" :draft-name="draftName" @name="draftName=$event" :profiles="profiles" :category-label="profileName" ref="library" :locale="locale" :workspace="currentWorkspace" :writable="ready" @open="openLibraryProgram" @resume="showPanel('program')"/>
    </fieldset>
   </section>
   <section id="area-program" class="planning-panel" tabindex="-1" v-show="activePanel==='program'" :aria-label="panelLabels.program">

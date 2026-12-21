@@ -85,3 +85,11 @@ export async function renameProgram(page:Page,name:string){
  await field.press('Enter');
  await expect(field).toBeHidden();
 }
+
+export async function saveVersion(page:Page,name?:string){
+ await navigate(page,'program');
+ if(name)await renameProgram(page,name);
+ await page.getByTestId('program-menu').click();
+ await page.getByTestId('save-version').click();
+ await navigate(page,'library');
+}

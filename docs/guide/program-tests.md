@@ -212,6 +212,8 @@ Each link names a test in the selected file. Titles with variables cover several
 | The active program and a saved version show different messages for a service failure and an input error. | [`library distinguishes ${failure} errors for active and saved programs`](../../web/tests/library.spec.ts) |
 | Two checks can run together. A failed check shows unknown values. A late result cannot replace 5.10 BV. | [`library checks limit requests and discard late values after a version change`](../../web/tests/library.spec.ts) |
 | A personal conflict does not change 5.70 BV or add a category finding. | [`a restored personal conflict preserves Bronze compliance and credit`](../../web/tests/product-behavior.spec.ts) |
+| An empty library has only the New program button. | [`empty library offers a new program without shared naming or save controls`](../../web/tests/library.spec.ts) |
+| Cancel Rename and Make a copy. After a reload, the draft still has 1T in Adult Silver. | [`independent draft has its own rename and copy actions`](../../web/tests/library.spec.ts) |
 | A copy uses the current draft. Winter keeps 1T and 1S. Summer also has 1Lo after an edit and a reload. | [`Summer opens with the Winter draft and edits stay independent after reload`](../../web/tests/library.spec.ts) |
 | Leave the planner during a switch. Winter stays open. Back returns from either tool to the start page. | [`leaving the planner cancels a late switch after opening ${tool}`](../../web/tests/library.spec.ts) |
 | Clear Keep for suggestions during a switch. Winter stays open. After a reload, the box is still clear. | [`editing Winter during validation cancels the switch to Summer`](../../web/tests/library.spec.ts) |
