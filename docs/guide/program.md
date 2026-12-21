@@ -307,24 +307,24 @@ The planner assumes a direct step into the Axel. Adding two separate rows does n
 
 ## Exclude or restore a connection
 
-1. On a phone, select **More**.
-2. Select **Exclusions**. The builder opens automatically.
-3. Select the parts as in the connection builder.
-4. Select **Exclude connection** for the exact code.
-5. Check the number of removed occurrences. The builder clears the parts and selects **Restore connection**.
+1. In **Ability**, select **Exclusions**.
+2. Select **Add exclusion**.
+3. Select the jumps in order or enter the complete code.
+4. Select **Exclude connection** for that code.
+5. Check the [list of exclusions](images/phone-exclusion.png).
+   The builder clears the parts and closes. Focus moves to **Restore connection**.
 
-You can also exclude a connection from a suggestion or comparison.
-The exclusion removes every matching row, including required rows.
-It keeps the individual jumps and longer connections available.
-The exact identity includes jump order and the direct-step assumption.
+In Adult Gold, exclude `1Lz+1Lo` under **Jump combinations**.
+The solo jumps and `1Lz+1Lo+1Lo` stay available.
+Exclude `1Lz+1A+SEQ` separately. **Jump sequences** shows the direct step into the Axel.
+The exclusion applies only to the same jump order and direct step assumption.
 
-| Goal | Action |
-| --- | --- |
-| Reverse the last exclusion and recover removed rows | Select **Undo exclusion** while it is available. |
-| Permit the connection again without inserting rows | Select **Restore connection** in the list. This works even if the category or limits now hide the choice. |
-| See new results after either change | Select **Update suggestions**. |
-
-[Sequence exclusion](images/phone-exclusion.png) · [Undo exclusion](../evidence/167/undo-390.png)
+Each matching row stays in **My program** with its required status and a personal conflict.
+To calculate [new suggestions](suggestions.md#exclude-a-connection-and-calculate-again), clear **Keep for suggestions** for each affected row.
+To permit the connection again, select **Restore connection**.
+This also works after a change to the category or limits.
+To cancel the last exclusion, select **Undo exclusion**.
+Neither action adds rows.
 
 ## Save and recover a workspace
 

@@ -21,7 +21,7 @@ historical evidence, not current layout or conflict-handling requirements:
 The [four-area workspace and entry-path acceptance](c2-panels.md) supersedes
 the fixed-console layout and collapsed phone mixer recorded below. Earlier
 measurements remain historical evidence. [Exact exclusions](c2-exclusions.md)
-remove matching occurrences. [Personal limits](c2-ability.md) preserve
+keep matching occurrences. [Personal limits](c2-ability.md) preserve
 the entries and their required flags.
 
 Recorded 2026-11-10 against the integrated native service and production Vite
@@ -52,7 +52,7 @@ Adding an element closes it and restores focus. Escape also closes it with a
 filled search field. On phones, limits start collapsed and explicit links reach
 the program and suggestions; expanding controls does not alter the request.
 Desktop headings, completion/assessment and primary actions stay outside the
-scrolling content lists. The exclusion builder is named “Excluded connections”.
+scrolling content lists. Select **Add exclusion** to open the exclusion builder.
 
 The [difference-first comparison](c2-comparison.md) supersedes the earlier
 repeated full-content comparison presentation. Both confirmed results and selected comparisons render twenty records per page.
@@ -175,7 +175,7 @@ assumed, while UI knowledge and memorized codes were not.
 | --- | --- | --- |
 | Category → explicit calculation → proved program; real profile browser tests and the separate Silver production run | Phone initially required traversing every control. Collapsed limits plus named program/suggestions links now expose the task directly; names remain available without memorizing codes. | “Proved maximum” and the explicit unknown-total message distinguish proof from all alternatives being delivered. |
 | Retain exact occurrences, set limits, calculate and adopt; browser required-ID assertions and manual reassessment | “Retain for calculation” is attached to each whole entry. Off and Basic have distinct positions on the same named slider. | Explicit maxima survive category changes; adoption keeps required IDs and labels added content. The later mixer correction removed the duplicate checkbox/dropdown and limits positions to eligible values. |
-| Exclude an exact connection, observe a retained conflict, restore and recalculate; real exclusion tests | The generic second “Build a connection” action was ambiguous. Its summary now says “Excluded connections”. Pair components and longer wholes remain available. | Personal-conflict details localize the whole entry; restore is direct and keyboard focus returns to a surviving action. Expanded-builder overlap was fixed by reserving panel space. |
+| Exclude an exact connection, observe a retained conflict, restore and recalculate; real exclusion tests | The generic second “Build a connection” action was ambiguous. The current summary says **Add exclusion**. Pair components and longer wholes remain available. | Personal-conflict details localize the whole entry; restore is direct and keyboard focus returns to a surviving action. Expanded-builder overlap was fixed by reserving panel space. |
 | Enter 1Lz/SSp1/ChSq1, mark complete, add a conflicting spin and correct it; independent complete fixtures | Search names/codes and visible full names in the picker avoid an abbreviation-only path. The native Done/Escape action returns to the program. | The literal Bronze 5.70 BV and separate category/personal findings remain understandable. Filled-program headings/actions were previously hidden by whole-workspace scrolling; only content now scrolls. |
 | Pause/continue, compare/adopt, reload and inspect restored content; browser lifecycle/storage tests | The requested-state text appears immediately. Escape from a filled search initially cleared text instead of closing; explicit dismissal and a regression now cover it. | Resume uses the same page-held search; reload restores content without silently starting optimization. Bounded comparison pages retain selection. Cancellation now immediately says it was requested and later reports confirmation. |
 

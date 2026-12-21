@@ -142,8 +142,9 @@ Each link names a test in the selected file. Titles with variables cover several
 | After a reset, searching by part name selects a new connection. The direct step into Axel gives one required sequence worth 1.70 BV after reload. | [`reset a connection and save an Axel sequence as one required entry`](../../web/tests/product-behavior.spec.ts) |
 | An excluded pair leaves the solo jumps and a longer connection available. Restoration works even with an unavailable component. | [`exact exclusion preserves pair components and longer wholes, survives reload and unavailable limits`](../../web/tests/exclusions.spec.ts) |
 | Editing a part keeps the prefix. Restoring a pair leaves the separate sequence exclusion in place. | [`sequence keys, change-from-position controls and translated touch-sized restore survive categories`](../../web/tests/exclusions.spec.ts) |
-| Exclusion removes the required pair. Restoration allows the same maximum again. | [`excluding retained connections removes occurrences and restoration permits a genuine calculation`](../../web/tests/exclusions.spec.ts) |
-| Exclusion removes duplicates. Undo restores those occurrences without losing later edits. | [`excluding a connection removes duplicate required occurrences and undo restores exact program without losing later edits`](../../web/tests/suggestion-exclusions.spec.ts) |
+| Both Gold pairs keep 1.10 BV. Only the required pair prevents calculation. | [`an exclusion keeps both pairs and only the required pair blocks search after reload`](../../web/tests/exclusions.spec.ts) |
+| Release permits a new search without the excluded pair. | [`excluding a required pair blocks calculation until release and preserves the program`](../../web/tests/exclusions.spec.ts) |
+| An exclusion from comparison keeps both occurrences. Undo keeps later edits. | [`comparison exclusion preserves both occurrences and undo keeps later edits`](../../web/tests/suggestion-exclusions.spec.ts) |
 | Filtering available choices keeps a calculation current. Committing an exclusion invalidates it. | [`committing an exclusion invalidates in-flight creation while catalog search stays presentation-only`](../../web/tests/exclusions.spec.ts) |
 
 ## [Save and recover the workspace](program.md#save-and-recover-a-workspace)

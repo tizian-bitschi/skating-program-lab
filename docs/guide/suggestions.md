@@ -264,13 +264,13 @@ The highest permitted spins with different abbreviations are `CCSp1` and `CLSp1`
 
 ## Exclude a connection and calculate again
 
-**Exclude connection** also removes all matching entries from **My program**, including required entries.
-
-1. Expand a program in the list or comparison. Select **Exclude connection** next to the exact code.
-2. Check the removed occurrences.
-   If you made a mistake, select **Undo exclusion**.
-3. If necessary, exclude more connections from the old results.
-4. Select **Update suggestions**.
+1. Expand a program in the list or comparison.
+2. Select **Exclude connection** next to the exact code.
+   Each matching occurrence stays in **My program** with its required status.
+3. Check the personal conflicts. Each required conflict prevents calculation.
+4. To keep the exclusion, clear **Keep for suggestions** for each affected occurrence.
+   To cancel the last exclusion, select **Undo exclusion**.
+5. Select **Update suggestions**.
 
 For example, excluding `1Lz+1Lo` still permits the solo jumps and `1Lz+1Lo+1Lo` if the other settings permit them.
 To allow a connection again, use **Exclusions**. See [exact connection exclusions](../c2-exclusions.md).
