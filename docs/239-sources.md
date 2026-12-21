@@ -1,0 +1,19 @@
+# Correction D · Bronze sources
+
+[Task #239](https://github.com/tizian-bitschi/skating-program-lab/issues/239) implements [#234, US-09](https://github.com/tizian-bitschi/skating-program-lab/issues/234).
+See decisions Q65–68 and [#219, US-25](https://github.com/tizian-bitschi/skating-program-lab/issues/219).
+
+## Test results
+
+Use `npm test -- source-links --workers=1` in `web` with the local service.
+See the [Playwright tests](../web/tests/source-links.spec.ts) and the [source editions](rule-sources.md).
+
+1. Before the change, `original source edition link preserves exact reference` failed.
+   The [original list](https://github.com/user-attachments/assets/aabc0e31-d693-4d4a-a3f5-edd7547c778d) included **Skating Program Lab input contract**.
+2. After the change, the same test passed. The [German list](guide/images/bronze-sources-de.png) has five documents.
+   A separate note gives the application assumption.
+3. The first run of `Bronze separates the application assumption, repetition limit and credit in ${locale}` passed in English.
+   The German and Russian tests expected decimal points. The interface correctly showed decimal commas.
+4. After correction of the test values, all nine tests passed.
+   The [finding](guide/images/bronze-repetition.png) gives the Bronze limit and the credit rule separately.
+   The three jumps give 0.40 + 0.40 + 0.00 = 0.80.

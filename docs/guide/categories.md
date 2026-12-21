@@ -18,7 +18,9 @@ All six profiles use the Scale of Values in Communication 2786 of 2 June 2026.
    The [Silver example](images/silver-rules.png) shows the season, jump limits, spin requirements and sequences.
 3. Expand **Rules and scoring table** to see the sources for the category you selected.
    The [Bronze example](images/sources.png) shows the topic and page numbers for each published document.
-   The input contract gives the topic only.
+   For Adult categories, see **Application assumption** below the documents.
+   The application assumes that each listed jump has a positive rotation count.
+   This assumption comes from the application. The ISU documents give the competition rules.
    The [Senior example](images/senior-sources.png) gives Rule 610 for combinations and Rule 612 for jump sequences.
    Select **Open original source** to open the document in a separate tab.
    If a reference has no link, use the title and topic.
@@ -102,6 +104,9 @@ For example, `1T`, `1T`, `2T` and `2T` exceed the limit in Gold.
   The Adult Technical Announcement of 16 July 2026 gives the applicable rules on page 4 and category limits on pages 8–11.
   The Sports Rules of 12 June 2026, Rule 612, page 71, give the credit rule for extra jumps.
   Count in skating order. Only the extra jump loses its value.
+  In Bronze, enter `1T` three times. Expand **Rule and source**.
+  The [two sources](images/bronze-repetition.png) give the limit on page 11 and the credit rule on page 71.
+  The third jump gets 0.00. The total stays at 0.80.
   For example, Communication 2786 of 2 June 2026, page 2, gives 0.60 for `1Lz` and 0.40 for `1T`.
   After two solo `1T` jumps, `1Lz+1T` has a table value of 1.00 and a credit of 0.60.
   See the [source editions](../rule-sources.md) and [program example](program.md#edit-the-plan).

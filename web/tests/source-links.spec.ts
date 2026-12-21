@@ -1,6 +1,6 @@
 import {references,topic} from '../src/source-topics';
 import {selectCategory} from './category';
-import {openPicker,openPlanner} from './picker';
+import {add,openPicker,openPlanner} from './picker';
 import {navigate} from './picker';
 import {test,expect} from '@playwright/test';
 test('original source edition link preserves exact reference',async({page})=>{
@@ -10,7 +10,10 @@ test('original source edition link preserves exact reference',async({page})=>{
  const sources=page.locator('#area-sources .sources');
  await expect(sources).not.toHaveAttribute('open','');
  await sources.locator('summary').press('Enter');
- await expect(sources.locator('li')).toHaveCount(6);
+ await expect(sources).not.toContainText('Skating Program Lab input contract');
+ await expect(sources.locator('li')).toHaveCount(5);
+ await expect(sources.getByRole('heading',{name:'Application assumption'})).toBeVisible();
+ await expect(sources).toContainText('Each listed jump has a positive rotation count.');
  const adult=sources.locator('li').first();
  await expect(adult).toContainText('16 July 2026');
  await expect(adult).toContainText('p. 11');
@@ -27,13 +30,7 @@ test('original source edition link preserves exact reference',async({page})=>{
 });
 
 test.use({hasTouch:true});
-test('each category cites the applicable editions and locations without deductions',async({page},info)=>{
- await openPlanner(page);
- await page.getByLabel('Language').selectOption('en');
- await page.getByTestId('category').tap();
- const dialog=page.getByRole('dialog');
- const list=dialog.locator('.sources');
- const originals=[
+const originals=[
   'https://isu-d8g8b4b7ece7aphs.a03.azurefd.net/isudamcontainer/CMS/Fansite/Figure-Skating/2026-2027/Events/Adult-Skating/Documents/IAFSC-Technical-Announcement---2026-27--1--1786956273-6936.pdf',
   'https://isu-d8g8b4b7ece7aphs.a03.azurefd.net/isudamcontainer/CMS/Corporate-Site/Governance/Transparency/ISU-Communications/2786-SinglesPairs-SOV-Update-260602-1780481099-6311.pdf',
   'https://isu-d8g8b4b7ece7aphs.a03.azurefd.net/isudamcontainer/CMS/Corporate-Site/Sports-Rules/Figure-Skating-Rules/Handbooks-Single-%26-Pair-Skating/TP-HandbookSingles-26-27-15-July-2026-1784641784-3364.pdf',
@@ -41,6 +38,84 @@ test('each category cites the applicable editions and locations without deductio
   'https://isu-d8g8b4b7ece7aphs.a03.azurefd.net/isudamcontainer/CMS/Corporate-Site/Governance/Isu-Regulations/2026-FS---Pair-Sports-Rules-FINAL-20260513-1778685370-9916.pdf',
   'https://isu-d8g8b4b7ece7aphs.a03.azurefd.net/isudamcontainer/CMS/Corporate-Site/Governance/Transparency/ISU-Communications/2788-SP-Levels-and-GOE-2026-Updated-MAY-19-1779351385-9626.pdf'
  ];
+for(const [locale,button,title,assumption,jumps,spins,limit,credit] of [
+ ['en','Rules · Adult Bronze','Application assumption','Each listed jump has a positive rotation count.',
+  'p. 11 · Jumps and repetitions','Spins and choreography','p. 11 · Each listed jump can occur at most twice.','Rule 612, p. 71. Only the extra jump loses its value in skating order.'],
+ ['de','Regeln · Adult Bronze','Annahme der Anwendung','Jeder gelistete Sprung hat mehr als null Umdrehungen.',
+  'S. 11 · Sprünge und Wiederholungen','Pirouetten und Choreografie','S. 11 · Jeder gelistete Sprung ist höchstens zweimal erlaubt.','Regel 612, S. 71. In Laufreihenfolge verliert nur der überzählige Sprung seinen Wert.'],
+ ['ru','Правила · Adult Бронза','Допущение приложения','Число оборотов каждого прыжка из списка больше нуля.',
+  'с. 11 · Прыжки и повторы','Вращения и хореография','с. 11 · Каждый прыжок из списка разрешён не более двух раз.','Правило 612, с. 71. Только лишний прыжок в порядке исполнения теряет стоимость.']
+]){
+ test(`Bronze separates the application assumption, repetition limit and credit in ${locale}`,async({page},info)=>{
+  await openPlanner(page);
+  await page.getByLabel('Language').selectOption(locale);
+  for(let i=0;i<3;i++)await add(page,'1T');
+  await page.getByTestId('category').tap();
+  const dialog=page.getByRole('dialog');
+  const rules=dialog.getByRole('button',{name:button});
+  await rules.tap();
+  const sources=dialog.locator('.sources');
+  const summary=sources.locator('summary');
+  await summary.press('Enter');
+  await expect(summary).toBeFocused();
+  await expect(sources).not.toContainText(/input contract|issue-|ListedJump|isu-adult/i);
+  const note=sources.getByRole('complementary');
+  await expect(note.getByRole('heading',{name:title})).toBeVisible();
+  await expect(note).toContainText(assumption);
+  await expect(note).not.toContainText('ISU');
+  await expect(note.getByRole('link')).toHaveCount(0);
+  const documents=sources.getByRole('list');
+  await expect(documents).not.toContainText(title);
+  await expect(documents.getByRole('listitem')).toHaveCount(5);
+  const announcement=documents.getByRole('listitem').filter({hasText:'International Adult'});
+  await expect(announcement).toContainText(jumps+' · '+spins);
+  for(const [index,name,date] of [
+   [0,'International Adult Figure Skating Competitions Technical Announcement','2026-07-16'],
+   [1,'ISU Communication 2786','2026-06-02'],
+   [2,'Technical Panel Handbook, Single Skating','2026-07-15'],
+   [3,'Technical Committee Q&A 3','2026-10-08'],
+   [4,'ISU Sports Rules — Figure Skating','2026-06-12']
+  ] as const){
+   const edition=new Intl.DateTimeFormat(locale==='en'?'en-GB':locale,{dateStyle:'long',timeZone:'UTC'}).format(new Date(date));
+   await expect(documents.getByRole('link',{name:name+', '+edition})).toHaveAttribute('href',originals[index]);
+  }
+  for(const [width,height] of [[320,568],[390,844],[844,390],[1280,1600]]){
+   await page.setViewportSize({width,height});
+   await note.scrollIntoViewIfNeeded();
+   expect(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+   for(const target of [summary,...await documents.getByRole('link').all()]){
+    const box=(await target.boundingBox())!;
+    expect(Math.min(box.width,box.height)).toBeGreaterThanOrEqual(44);
+   }
+  }
+  if(locale==='de')await dialog.screenshot({path:info.outputPath('bronze-sources-de.png')});
+  await page.goBack();
+  await expect(rules).toBeFocused();
+  await page.goBack();
+  await expect(dialog).toBeHidden();
+  const result=page.getByTestId('assessment');
+  const finding=result.locator('details');
+  await finding.locator('summary').tap();
+  for(const [location,index] of [[limit,0],[credit,4]] as const){
+   const citation=finding.locator('small').filter({hasText:location});
+   await expect(citation.getByRole('link')).toHaveAttribute('href',originals[index]);
+  }
+  await expect(finding).not.toContainText(spins);
+  if(locale==='en')await result.screenshot({path:info.outputPath('bronze-repetition.png')});
+  await finding.locator('summary').press('Enter');
+  const rows=page.getByTestId('program-entry');
+  await expect(rows.locator('strong')).toHaveText(locale==='en'?['0.40','0.40','0.00']:['0,40','0,40','0,00']);
+  await expect(rows.last().locator('mark')).toHaveText('1T');
+  await expect(result.locator('strong').first()).toHaveText(locale==='en'?'0.80':'0,80');
+ });
+}
+
+test('each category cites the applicable editions and locations without deductions',async({page},info)=>{
+ await openPlanner(page);
+ await page.getByLabel('Language').selectOption('en');
+ await page.getByTestId('category').tap();
+ const dialog=page.getByRole('dialog');
+ const list=dialog.locator('.sources');
  for(const [name,location] of [
   ['Adult Bronze','p. 11'],['Adult Silver','p. 10'],['Adult Gold','p. 9'],['Adult Masters','p. 8'],
   ['Senior Women','Rule 612, p. 70'],['Senior Men','Rule 612, p. 70']
@@ -71,7 +146,7 @@ test('each category cites the applicable editions and locations without deductio
    await expect(list).toContainText('Rule 610, p. 65 · Jump combinations · Rule 612, p. 71 · Jump sequences');
    await expect(list).toContainText('pp. 14–25 · Spins, steps and choreography');
   }
-  if(!senior)await expect(list.locator('li').filter({hasText:'Rotation count'}).getByRole('link')).toHaveCount(0);
+  await expect(list.getByRole('complementary')).toHaveCount(senior?0:1);
   if(name==='Adult Bronze'||name==='Senior Women'){
    await page.setViewportSize({width:1280,height:1500});
    await dialog.screenshot({path:info.outputPath(senior?'senior-sources.png':'sources.png')});

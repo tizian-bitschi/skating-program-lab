@@ -8,8 +8,12 @@ export function isSportsRules2026(source:Source){
  return source.document==='ISU Sports Rules — Figure Skating' && source.version==='2026-06-12';
 }
 
+export function isApplicationSource(source:Source){
+ return source.document==='Skating Program Lab input contract';
+}
+
 export function edition(source:Source,locale:Locale){
- if(source.document==='Skating Program Lab input contract' && source.version==='issue-39')return '';
+ if(isApplicationSource(source))return '';
  if(!/^\d{4}-\d{2}-\d{2}$/.test(source.version))return source.version;
  return new Intl.DateTimeFormat(locale==='en'?'en-GB':locale,{dateStyle:'long',timeZone:'UTC'}).format(new Date(source.version));
 }
@@ -93,14 +97,18 @@ export function topic(source:Source,locale:Locale,finding?:string){
   if(location==='p. 1 Q2-4, starred jumps')
    return pages('1')+' · '+tr('Question 2, starred jumps','Frage 2, Sprünge mit Stern','Вопрос 2, прыжки со звёздочкой');
  }
- if(document==='Skating Program Lab input contract' && version==='issue-39' && location==='ListedJump, rotation count')
-  return tr('Rotation count for listed jumps','Drehzahl gelisteter Sprünge','Число оборотов в прыжках из списка');
+ if(isApplicationSource(source)){
+  if(version==='issue-39' && location==='ListedJump, rotation count')
+   return tr('Each listed jump has a positive rotation count.','Jeder gelistete Sprung hat mehr als null Umdrehungen.','Число оборотов каждого прыжка из списка больше нуля.');
+  return null;
+ }
  return location;
 }
 
 export function references(sources:Source[],locale:Locale){
  const groups=new Map<string,{source:Source;locations:Set<string>}>();
  for(const original of sources){
+  if(isApplicationSource(original))continue;
   const document=original.document==='ISU '+handbook?handbook:original.document;
   const source={...original,document};
   const location=topic(source,locale);
