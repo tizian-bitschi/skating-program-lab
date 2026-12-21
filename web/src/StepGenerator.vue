@@ -366,7 +366,7 @@ article{display:grid;grid-template-columns: minmax(280px,340px) minmax(0,1fr);al
 article svg{width:100%;height:auto;display:block;max-width:340px;margin:auto}
 .passes-table{display:flex;flex-direction:column-reverse;justify-content:flex-start;align-self:stretch;border-left:1px solid var(--line)}
 .passes-table .row{min-height:0;flex:1}
-.clip{display:flex;flex-direction:column-reverse;overflow-y:auto;overflow-x:hidden;min-height:0;background:var(--ice);border-radius:12px;touch-action:pan-y pinch-zoom;user-select:none;cursor:grab}
+.clip{display:flex;flex-direction:column-reverse;overflow-y:auto;overflow-x:hidden;scroll-padding-block:1rem;min-height:0;background:var(--ice);border-radius:12px;touch-action:pan-y pinch-zoom;user-select:none;cursor:grab}
 article{flex:none;margin-block:auto;background:white;border:1px solid var(--border);border-radius:12px;overflow:hidden}
 .clip:active{cursor:grabbing}
 .row{display:grid;grid-template-columns:minmax(0,1fr) 21% 30%;align-items:center;min-height:54px;font-size:1.15rem;border-top:1px solid var(--line)}

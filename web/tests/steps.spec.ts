@@ -333,3 +333,21 @@ test('swipe a repeatable step pattern and correct impossible settings',async({pa
  await expect(panel.getByLabel('Mohawk')).toHaveValue('required');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
+
+test('step numbers stay fully visible at fractional line heights',async({page})=>{
+ await page.setViewportSize({width:320,height:568});
+ await page.goto('/');
+ await page.getByLabel('Language').selectOption('en');
+ await page.locator('#open-steps').click();
+ await page.getByRole('spinbutton').fill('16');
+ await page.getByRole('button',{name:/Generate .*pattern/}).click();
+ const numbers=page.locator('article .step-name small');
+ await expect(numbers).toHaveCount(16);
+ for(const size of [12.8,13.1,13.5,14.25]){
+  await page.addStyleTag({content:'article .step-name small {font-size:'+size+'px !important}'});
+  for(const number of [numbers.last(),numbers.first()]){
+   await number.evaluate(el=>el.scrollIntoView({block:'nearest'}));
+   await expect(number).toBeInViewport({ratio:1});
+  }
+ }
+});
