@@ -1,6 +1,6 @@
 import type {Locator,Page} from '@playwright/test';
 import {test,expect,filterBronzeWithoutLutz} from './search-fixture';
-import {openPicker,openPlanner,navigate,setEnabled} from './picker';
+import {add,openPlanner,navigate,setEnabled} from './picker';
 
 test.use({hasTouch:true,viewport:{width:390,height:844}});
 
@@ -135,14 +135,9 @@ for(const [width,height] of [[390,844],[844,390]] as const){
  test(`the current program in the comparison keeps the last action clear at ${width}px`,async({page})=>{
   await page.setViewportSize({width,height});
   await openPlanner(page);
-  await openPicker(page);
-  await page.getByTestId('element-query').fill('ChSq1');
-  await page.getByTestId('add-ChSq1').tap();
-  await page.getByTestId('close-element-picker').tap();
+  await add(page,'ChSq1');
   const list=await bronzeWithoutLutz(page);
   const include=page.getByRole('checkbox',{name:'Meine Kür vergleichen'});
-  // Put the check box at the top, so that it and the first action are in view.
-  await include.evaluate(el=>window.scrollBy(0,el.getBoundingClientRect().top-10));
   const visible=list.getByTestId('adopt-result').first();
   await showLastAction(visible);
   await tapWithoutScrolling(page,include);

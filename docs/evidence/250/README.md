@@ -15,10 +15,10 @@ The selected suggestion and all actions that were visible stay clear of the butt
 | ID | Initial state | Test | Result at 7a3a393 |
 | --- | --- | --- | --- |
 | C1 and C2 | Adult Bronze without Lutz, eight suggestions with 10.70, filter 1F+1Lo | [`the second selection keeps the last action clear at ${width}px`](../../../web/tests/selection.spec.ts) | Failed at 320, 390 and 844 px. The last action ended 42 px below the edge at 390 px. The desktop control case passed. |
-| C2, current program | ChSq1 in the program, no selected suggestion | [`the current program in the comparison keeps the last action clear at ${width}px`](../../../web/tests/selection.spec.ts) | Failed at 844 px. The button covered the visible action. The 390 px case passed. |
 | C3 | The same state, then a tap on the action | The same test | Failed before the tap. |
 | C3, end of the list | All eight suggestions, three languages | [`selection leaves the last suggestion accessible above navigation`](../../../web/tests/selection.spec.ts) | Control case. Passed. |
 | C3, pages 1 and 2 | More than 20 suggestions | [`phone comparison returns to the selected result page and reading position`](../../../web/tests/comparison.spec.ts) | Control case. Passed. |
+| C2, current program | ChSq1 in the program, no selected suggestion | [`the current program in the comparison keeps the last action clear at ${width}px`](../../../web/tests/selection.spec.ts) | Failed at 844 px. The button covered the visible action. The 390 px case passed. |
 
 [#208 Test 7](https://github.com/tizian-bitschi/skating-program-lab/issues/208) lists the eight compositions.
 The test sends the taps at screen coordinates. It reads the position before it uses a control that can scroll the page.
