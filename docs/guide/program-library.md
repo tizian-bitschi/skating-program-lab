@@ -33,6 +33,7 @@ Select **Library**. Favorites come first. The most recent version comes first in
 Each row shows the name, category, **Credited BV**, check result and element codes.
 **Last saved** gives the date and time of the latest version.
 **Active** identifies the open draft. A changed draft without a version has a separate row.
+For example, select Adult Silver in an empty Adult Bronze draft. The row shows Adult Silver.
 Select the active row to return to the editor. Your search and edit history stay available.
 The active row uses the current [assessment](program.md#read-the-assessment).
 For each other program, the app checks the latest saved version.
@@ -144,6 +145,8 @@ Use the same browser profile and application address for access to saved program
 The library stays in that browser. There is no account synchronization.
 A text or PDF export is a copy for reading. You cannot import it as a workspace.
 
+If the library cannot open or another tab changes it, the active draft stays visible.
+You can check the codes and credited BV. You cannot save a version until you restore access.
 If another tab changes the library, use **Reload library** before you save again.
 If another tab changes the draft, automatic saves stop in this tab.
 **Retry local workspace** reloads the page. This replaces your edits with the stored draft and ends the search.

@@ -83,6 +83,7 @@ const isDirty=computed(()=>{
  if(!w)return false;
  if(current.value)return !!props.draftName.trim()&&props.draftName.trim()!==activeName.value||differs(w,latest(current.value).workspace);
  const l=w.personalLimits;
+ if(w.context.profile!==props.profiles[0]?.context.profile)return true;
  return !!(w.entries.length||w.complete||w.excludedConnections.length||w.allowMixedDirections||l.steps||
   Object.keys(l.spins).length||Object.keys(l.jumps).length||Object.keys(l.unlevelledElements).length);
 });
@@ -250,20 +251,20 @@ defineExpose({activeId,activeName,isDirty,saveCurrent,renameCurrent,newProgram,s
      </ol>
     </details>
    </article>
-   <article v-if="workspace&&!current&&isDirty">
-    <button class="open" data-testid="library-draft" aria-current="true" @click="emit('resume')">
-     <strong>{{draftName.trim()||labels.draft}}</strong>
-     <span class="current">{{labels.current}} · {{workspaceText[locale].first}}</span>
-     <span>{{contextName(workspace)}}</span>
-     <LibraryAssessment :locale="locale" :check="draftCheck"/>
-     <code>{{codes(workspace)}}</code>
-    </button>
-   </article>
    <details v-if="trash.length" class="trash">
     <summary>{{labels.trash}} ({{trash.length}})</summary>
     <div class="row" v-for="p in trash" :key="p.id"><strong>{{p.name}}</strong><button data-testid="library-restore" @click="change(p,item=>item.deletedAt=null)">{{labels.restore}}</button></div>
    </details>
   </fieldset>
+   <article v-if="workspace && (error || (!current && isDirty))">
+    <button class="open" data-testid="library-draft" aria-current="true" @click="emit('resume')">
+     <strong>{{draftName.trim()||activeName||labels.draft}}</strong>
+     <span class="current">{{labels.current}}<template v-if="!error"> · {{workspaceText[locale].first}}</template></span>
+     <span>{{contextName(workspace)}}</span>
+     <LibraryAssessment :locale="locale" :check="draftCheck"/>
+     <code>{{codes(workspace)}}</code>
+    </button>
+   </article>
  </div>
 </template>
 
