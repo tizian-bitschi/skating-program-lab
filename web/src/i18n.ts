@@ -10,6 +10,11 @@ const catalog = {
 export type TextKey = keyof typeof catalog.en;
 export const text=(locale:Locale,key:TextKey)=>catalog[locale][key];
 export function browserLocale():Locale { for(const language of navigator.languages){const locale=language.split('-')[0];if(locale==='de'||locale==='en'||locale==='ru')return locale;}return 'en'; }
+export function baseValueFormatter(locale:Locale){
+ const format=new Intl.NumberFormat(locale,{minimumFractionDigits:2,maximumFractionDigits:2});
+ return (hundredths:number|null|undefined)=>hundredths==null?'—':format.format(hundredths/100);
+}
+
 export function formName(locale:Locale,id:string):string {
  if(id in catalog.en)return text(locale,id as TextKey);
  const suffix=['CoSp','USp','SSp','CSp','LSp'].find(s=>id.endsWith(s));
