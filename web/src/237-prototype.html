@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype | Read the element code</title>
+<style>
+body{max-width:45rem;margin:4vh auto;padding:1rem;font:17px/1.5 system-ui;color:#172734}
+small,dt{color:#14645c;font-weight:650}
+dl{background:#edf6f5;padding:1rem;display:grid;grid-template-columns:auto 1fr;gap:.45rem}
+dd{margin:0;overflow-wrap:anywhere}
+button{font:inherit;margin:.2rem;padding:.45rem .7rem;border:1px solid #14645c;background:white;color:#14645c;border-radius:.4rem}
+button[aria-pressed=true],button:enabled:hover{background:#14645c;color:white}
+button:disabled{opacity:.55}
+</style>
+<small>THROWAWAY PROTOTYPE</small>
+<h1>Read the element code</h1>
+<p>Can the same name identify two jump classes? Change the language and check which information the code supplies.</p>
+<dl aria-live="polite"></dl>
+<h2>Try any action</h2>
+<div id="free"></div>
+<h2>Guided examples</h2>
+<nav></nav>
+<p id="hint"></p>
+<div id="steps"></div>
+<script>
+const names = {
+  T:['Toe loop','Toeloop','Тулуп'],
+  Lz:['Lutz','Lutz','Лутц'],
+  Eu:['Euler','Euler','Ойлер'],
+  F:['Flip','Flip','Флип'],
+  SSp1:['Sit spin · Level 1','Sitzpirouette · Level 1','Волчок · уровень 1']
+}
+const initial = {language:0, code:'1T', ambiguous:false}
+function change(s,a) {
+  if (a<3) return {...s,language:a}
+  if (a===7) return {...s,ambiguous:true}
+  return {...s,code:['1T','2T','1Lz+Eu+1F','SSp1'][a-3],ambiguous:false}
+}
+function fields(s) {
+  const name = code => names[code.replace(/^\d/,'')][s.language]
+  return {
+    Language:['English','Deutsch','Русский'][s.language],
+    Code:s.code,
+    Name:s.code.split('+').map(name).join(' + '),
+    'Toe loop choices':'1T · '+name('1T')+' / 2T · '+name('2T'),
+    Selection:s.ambiguous?'Choose 1T or 2T. The code has not changed.':'Code selected'
+  }
+}
+</script>
+<script>
+const actions = ["English","Deutsch","Русский","1T","2T","1Lz+Eu+1F","SSp1","Choose by toe loop name alone"]
+const examples = [["Language","Check the spin level in each language.",[6,1,2,0]],["Connection","Read the parts in order, including Euler.",[5,1,2]],["Same name","Try to select a rotation class by name alone.",[3,4,7]]]
+const find = selector => document.querySelector(selector)
+function button(parent, text, click) {
+  const b = document.createElement('button')
+  b.textContent = text
+  b.onclick = click
+  find(parent).append(b)
+  return b
+}
+let state, step, selected
+function render() {
+  find('dl').innerHTML = Object.entries(fields(state))
+    .map(([label,value]) => '<dt>'+label+'</dt><dd>'+value+'</dd>').join('')
+  document.querySelectorAll('nav button').forEach((b,i) => b.setAttribute('aria-pressed',String(i===selected)))
+  document.querySelectorAll('#steps button').forEach((b,i) => b.disabled = i!==step)
+}
+function start(i) {
+  selected = i
+  state = initial
+  step = 0
+  const [,hint,order] = examples[i]
+  find('#hint').textContent = hint + ' Select the example again to restart.'
+  find('#steps').replaceChildren()
+  order.forEach((action,index) => button('#steps',(index+1)+'. '+actions[action],()=>{
+    state = change(state,action)
+    step++
+    render()
+  }))
+  render()
+}
+actions.forEach((name,i)=>button('#free',name,()=>{
+  state = change(state,i)
+  selected = -1
+  find('#steps').replaceChildren()
+  find('#hint').textContent = 'Select an example to start again.'
+  render()
+}))
+examples.forEach(([title],i)=>button('nav',title,()=>start(i)))
+start(0)
+</script>
+</html>
