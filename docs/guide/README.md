@@ -36,7 +36,7 @@ An empty program shows **No elements yet**.
 - To open **Suggestions** from an empty program, select **Find suggestions**.
   If the program has entries, **Find suggestions** starts the search.
 
-On a short screen, scroll down to show **Adjust ability** above the navigation buttons.
+On a short screen, scroll down to show **Find suggestions** above the navigation buttons.
 
 The default settings permit all elements in the category and one rotation direction in each connection.
 The [summary](program.md#adjust-ability) changes with the category and your settings.

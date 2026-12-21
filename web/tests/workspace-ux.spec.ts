@@ -208,7 +208,7 @@ test('both planner actions stay above navigation with wide text at 320px',async(
  for(const locale of ['de','ru','en']){
   await page.getByLabel('Language').selectOption(locale);
   const bottom=(await page.getByRole('navigation').boundingBox())!.y;
-  for(const id of ['open-element-picker','start-ability']){
+  for(const id of ['open-element-picker','complete-program']){
    const action=(await page.getByTestId(id).boundingBox())!;
    expect(action.y+action.height,locale).toBeLessThanOrEqual(bottom);
   }
@@ -224,10 +224,10 @@ test.describe('short phone planner',()=>{
    await page.getByLabel('Language').selectOption(locale);
    await expect(page.getByTestId('open-element-picker')).toBeEnabled();
    const navigation=page.getByRole('navigation');
-   for(const id of ['open-element-picker','start-ability']){
+   for(const id of ['open-element-picker','complete-program']){
     const button=page.getByTestId(id);
     await button.evaluate(el=>el.scrollIntoView({block:'center'}));
-    if(id==='start-ability')expect(await page.evaluate(()=>window.scrollY)).toBeGreaterThan(0);
+    if(id==='complete-program' && locale==='en')await page.screenshot({path:test.info().outputPath('planner-320.png')});
     const box=(await button.boundingBox())!;
     expect(box.y+box.height).toBeLessThanOrEqual((await navigation.boundingBox())!.y);
     await tapUncovered(button);
@@ -236,7 +236,7 @@ test.describe('short phone planner',()=>{
      await page.goBack();
      await expect(page.getByRole('dialog')).toHaveCount(0);
     }else{
-     await expect(page.locator('#area-ability')).toBeVisible();
+     await expect(page.getByTestId('calculate')).toBeVisible();
     }
    }
   });

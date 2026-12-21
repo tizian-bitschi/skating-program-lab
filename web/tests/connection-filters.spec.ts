@@ -113,12 +113,16 @@ test('similarity counts both solo Loops in either order',async({page})=>{
  await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
  await page.getByLabel('Category').selectOption({label:'Adult Silver'});
+ await openPicker(page);
  for(const code of ['1Lo','1F','1Lo']){
-  await openPicker(page);
   await page.getByTestId('add-'+code).click();
  }
- await editProgram(page);
- for(const box of await page.getByTestId('program-entry').getByRole('checkbox').all())await box.uncheck();
+ await page.getByTestId('close-element-picker').click();
+ const rows=page.getByTestId('program-entry');
+ for(let index=0;index<3;index++){
+  await editProgram(page,index);
+  await rows.nth(index).getByRole('checkbox').uncheck();
+ }
  await page.getByLabel('Category').selectOption({label:'Adult Bronze'});
  await setEnabled(page,'Lz',false);
  await navigate(page,'suggestions');
@@ -131,7 +135,6 @@ test('similarity counts both solo Loops in either order',async({page})=>{
  await expect(codes.first().locator('code')).toContainText([/1F\+1T/]);
  for(const index of [6,7])await expect(codes.nth(index)).toContainText('1Lo+1Lo');
  await editProgram(page);
- const rows=page.getByTestId('program-entry');
  for(let i=3;i>0;i--){
   await rows.first().getByRole('button',{name:'Remove'}).click();
   await expect(rows).toHaveCount(i-1);
