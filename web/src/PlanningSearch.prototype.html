@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototyp · Kürvergleich</title>
+<style>
+body{margin:auto;max-width:52rem;padding:1rem;font:16px/1.5 "Segoe UI",sans-serif;color:#122c3e;font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:.5rem 0}h2{font-size:1.2rem}h3{font-size:1rem}
+section{margin:1rem 0;padding:1rem;border-top:1px solid #c5d4d4}section:first-of-type{background:#e2f5ef;border:none}
+button,summary{font:inherit;min-height:44px;cursor:pointer;color:#006956;font-weight:600}
+button{border:1px solid #006956;border-radius:.4rem;background:white;padding:.4rem .8rem;margin:3px}
+button[aria-pressed=true],button.next{background:#006956;color:white}
+button:disabled{opacity:.55;cursor:default}
+summary{display:flex;align-items:center}summary:before{content:'▸ ';margin-right:.5rem}details[open] summary:before{content:'▾ '}
+strong{color:#006956}ol{margin:0;padding-left:1.5rem}
+</style>
+<main>
+<strong>PROTOTYP · #225</strong>
+<h1>Küren vergleichen</h1>
+<p>Wie verändert die eigene Kür die gemeinsamen Elemente? Wähle Vorschläge und prüfe, welche Wiederholungen und Wertungen sich unterscheiden.</p>
+<section aria-live="polite" id="state"></section>
+<section>
+<h2>Selbst ausprobieren</h2>
+<div id="actions"></div>
+<p id="source"></p>
+</section>
+<section>
+<h2>Geführte Beispiele</h2>
+<div id="tabs"></div>
+<p id="intro"></p>
+<ol id="steps"></ol>
+</section>
+</main>
+<script>
+const bronze=[['1F+1Lo',100],['1F',50],['1Lo',50],['CCSp1',240],['CLSp1',240],['ChSq1',350]];
+const examples=[
+ [[...bronze,['1S',40]],[...bronze,['1T',40]],[['ChSq1',350]]],
+ [[['1T',40],['1T',40],['1F+1Lo',100]],[['1T',40],['1Lo+1F',100]],[['1T',40],['1T',0],['1F+1Lo',100]]],
+ [[...bronze,['1S',40]],[...bronze,['1T',40]],[]]
+];
+function select(state,index){
+ if(!state.programs[index].length)return {...state,message:'Eine leere Kür kann nicht teilnehmen.'};
+ const active=state.selected.includes(index);
+ return {...state,selected:active?state.selected.filter(i=>i!==index):[...state.selected,index].sort(),message:''};
+}
+function compare({programs,selected}){
+ if(selected.length<2)return null;
+ const rows=selected.map(index=>programs[index].map(([code,credit],i,all)=>{
+  const n=all.slice(0,i+1).filter(([item])=>code===item).length;
+  return {code,credit,n,key:code+'#'+n};
+ }));
+ const common=rows[0].filter(entry=>rows.every(group=>group.some(item=>item.key===entry.key)));
+ const changes=rows.map(group=>group.flatMap(entry=>{
+  if(!common.some(item=>item.key===entry.key))return [entry];
+  const changed=rows.some(other=>other.find(item=>item.key===entry.key).credit!==entry.credit);
+  return changed?[{...entry,changed:true}]:[];
+ }));
+ return {common,changes};
+}
+</script>
+<script>
+const names=['Vorschlag 1','Vorschlag 2','Meine Kür'];
+const tours=[
+ ['Bronze','Ohne Lutz ergeben beide Vorschläge 10,70 BV. Nur 1S und 1T unterscheiden sich. Mit der eigenen Kür bleibt nur ChSq1 gemeinsam.',[0,1,2,1]],
+ ['Wiederholungen','Vereinfachte Testwerte. Vergleiche die zweite Wertung für 1T. Mit Vorschlag 2 bleibt nur der erste 1T gemeinsam. Die Sprungreihenfolge zählt.',[0,2,1]],
+ ['Leere Kür','Versuche, die leere Kür hinzuzufügen. Erst der zweite Vorschlag ermöglicht den Vergleich.',[0,2,1]]
+];
+const el=id=>document.getElementById(id);
+const value=n=>(n/100).toFixed(2).replace('.',',')+' BV';
+let state,scenario,step;
+function start(index){
+ scenario=index;step=0;
+ state={programs:examples[index],selected:[],message:''};
+ render();
+}
+function choose(index,guided){
+ state=select(state,index);
+ if(guided)step++;else step=-1;
+ render();
+}
+function render(){
+ const result=compare(state);
+ let output='<h2>Auswahl · '+state.selected.length+'</h2>'+ (state.selected.map(i=>names[i]).join(' · ')||'Noch keine Auswahl');
+ if(state.message)output+='<p><strong>'+state.message+'</strong></p>';
+ if(!result)output+='<p>Wähle mindestens zwei Küren.</p>';
+ else {
+  output+='<h2>Unterschiede</h2>';
+  result.changes.forEach((items,i)=>{
+   output+='<h3>'+names[state.selected[i]]+'</h3>';
+   output+=items.map(e=>e.code+(e.n>1?' (Nr. '+e.n+')':'')+' · '+value(e.credit)+(e.changed?' · Abweichender Basiswert':'')).join('<br>')||'Keine weiteren Elemente';
+  });
+  output+='<details><summary>Gemeinsame Elemente · '+result.common.length+'</summary>'+(result.common.map(e=>e.code).join(' · ')||'Keine')+'</details>';
+ }
+ el('state').innerHTML=output;
+ el('actions').innerHTML=names.map((name,i)=>'<button aria-pressed="'+state.selected.includes(i)+'" onclick="choose('+i+',false)">'+name+'</button>').join('');
+ el('source').innerHTML=state.programs.map((program,i)=>'<b>'+names[i]+'</b> '+(program.map(([code,bv])=>code+' ('+value(bv)+')').join(' · ')||'leer')).join('<br>');
+ el('tabs').innerHTML=tours.map(([title],i)=>'<button aria-pressed="'+(scenario===i)+'" onclick="start('+i+')">'+title+'</button>').join('');
+ const [,intro,order]=tours[scenario];
+ el('intro').textContent=intro+' Wähle das Beispiel erneut, um es zurückzusetzen.';
+ el('steps').innerHTML=step<0?'':order.map((index,i)=>{
+  const action=order.slice(0,i).includes(index)?' abwählen':' auswählen';
+  return '<li><button '+(step===i?'class="next"':'disabled')+' onclick="choose('+index+',true)">'+names[index]+action+'</button></li>';
+ }).join('');
+}
+start(0);
+</script>
+</html>
