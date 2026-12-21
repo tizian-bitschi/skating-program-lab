@@ -511,6 +511,10 @@ test('Senior keeps exact and same-kind repetitions on the same jump distinct',as
   await expect(result.getByText('Rows 1, 2, 3, 4',{exact:true})).toBeVisible();
   await expect(result).toContainText('Construction breaks');
   await expect(result).toContainText('Axel-type jump');
+  await expect(result.getByText('Add ChSp1.',{exact:true})).toHaveCount(1);
+  await expect(result.getByRole('button',{name:'Choose ChSp1'})).toHaveCount(1);
+  await expect(result).toContainText('Add a combination spin.');
+  await expect(result).toContainText('Add a flying spin.');
   await expect(result.getByRole('listitem').first()).toContainText('Toe loop');
   await expect(result.getByRole('listitem').filter({hasText:'Rows 2, 3, 4'})).toContainText('Maximum 2');
   await expect(result).not.toContainText('senior-repetition');

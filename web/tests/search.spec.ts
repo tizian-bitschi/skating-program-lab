@@ -59,7 +59,7 @@ test('real collection pauses, continues, compares and adopts without losing focu
  test.setTimeout(90000);
  await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
- await selectCategory(page,'isu-adult-2026-27-silver');
+ await selectCategory(page,{id:'isu-adult-2026-27-silver'});
  // Use the larger Silver repertoire from collecting_owner_recovery in the HTTP tests.
  // The smaller same-direction search can finish before the cancel request arrives.
  await openAbility(page);
@@ -129,7 +129,7 @@ test('real collection pauses, continues, compares and adopts without losing focu
 
 test('lost accepted creation retries its capability and expired sessions require explicit calculation',async({page})=>{
  await openPlanner(page);await page.getByLabel('Language').selectOption('en');
- await selectCategory(page,'isu-adult-2026-27-silver');for(const kind of ['T','S','Lz'])await setEnabled(page,`${kind}`,false);for(const kind of ['F','Lo','A'])await setMaximum(page,`${kind}`,1);await setEnabled(page,'W',false);
+ await selectCategory(page,{id:'isu-adult-2026-27-silver'});for(const kind of ['T','S','Lz'])await setEnabled(page,`${kind}`,false);for(const kind of ['F','Lo','A'])await setMaximum(page,`${kind}`,1);await setEnabled(page,'W',false);
  const bodies:string[]=[];let owner:{id:string;accessToken:string}|undefined;
  await page.route('**/api/v1/searches',async route=>{bodies.push(route.request().postData()!);const response=await route.fetch();owner=await response.json();if(bodies.length===1)await route.abort('failed');else await route.fulfill({response});});
  await navigate(page,'suggestions');await page.getByTestId('calculate').click();await page.getByRole('button',{name:'Retry connection',exact:true}).click();await expect.poll(()=>bodies.length).toBe(2);expect(bodies[0]).toBe(bodies[1]);await expect(page.getByTestId('search-maximum')).toBeVisible({timeout:30000});await expect(page.getByTestId('adopt-result').first()).toBeEnabled();const maximum=await page.getByTestId('search-maximum').textContent();const first=await page.locator('[data-result-id]').first().getAttribute('data-result-id');
@@ -153,7 +153,7 @@ test('proof disconnection reconnects the page-held identity without another calc
 });
 
 test('called Waltz stays in the program with an Axel Off conflict until undo',async({page})=>{
- await openPlanner(page);await page.getByLabel('Language').selectOption('en');await selectCategory(page,'isu-adult-2026-27-silver');
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');await selectCategory(page,{id:'isu-adult-2026-27-silver'});
  const repertoire=await(await page.request.post('/api/v1/repertoire',{data:{requestId:'waltz-browser',revision:0,context:(await(await page.request.get('/api/v1/profiles')).json())[1].context,personalLimits:{}}})).json();
  const w=repertoire.elements.find((e:{form:string})=>e.form==='W');expect(w).toBeTruthy();
  await openPicker(page);await page.getByTestId('element-query').fill('W');await page.getByTestId(`add-${w.code}`).click();await page.getByTestId('close-element-picker').click();

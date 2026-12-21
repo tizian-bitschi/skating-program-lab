@@ -1,6 +1,6 @@
 import {guidance} from './manual-text';
 import {formName,type Locale} from './i18n';
-import type {Assessment,Finding} from './api';
+import type {Assessment,Finding,Source} from './api';
 
 function isMissing(f:Finding){
  return !f.entryId && !!f.translationKey?.startsWith('required_');
@@ -44,7 +44,7 @@ export function jumpOccurrences(plan:Assessment,code:string){
 }
 
 export function groupFindings(plan:Assessment|undefined,locale:Locale,message:(key?:string)=>string){
- const groups=new Map<string,{finding:Finding;entryIds:string[];text:string;excess:Finding[]}>();
+ const groups=new Map<string,{finding:Finding;sources:Source[];entryIds:string[];text:string;excess:Finding[]}>();
  if(!plan)return [];
  for(const finding of plan.categoryFindings){
   const {ruleId,entryId,componentIndex,translationKey}=finding;
@@ -92,10 +92,14 @@ export function groupFindings(plan:Assessment|undefined,locale:Locale,message:(k
     ru:'Этот вид вращения повторяется. Удалите одно вращение или выберите другой вид.'
    }[locale];
   }
-  const key=JSON.stringify([ruleId,translationKey,finding.source,subject,entryIds]);
-  const excess=groups.get(key)?.excess??[];
+  // Both family eligibility and the program policy can require the same ChSp1.
+  const key=isMissing(finding) && translationKey==='required_choreographic_spin'
+   ? translationKey : JSON.stringify([ruleId,translationKey,finding.source,subject,entryIds]);
+  const {excess=[],sources=[]}=groups.get(key)??{};
+  const source=finding.source;
+  if(source && !sources.some(s=>s.document===source.document && s.version===source.version && s.location===source.location))sources.push(source);
   if(part && (advanced||exact||sameKind))excess.push(finding);
-  groups.set(key,{finding,entryIds,text,excess});
+  groups.set(key,{finding,sources,entryIds,text,excess});
  }
  return [...groups.values()].sort((a,b)=>Number(isMissing(a.finding))-Number(isMissing(b.finding)));
 }

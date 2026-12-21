@@ -368,7 +368,7 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
  <template v-if="assessment">
   <template v-if="categoryGroups.length">
    <h3>{{labels.category}} ({{categoryGroups.length}})</h3>
-   <ul><li v-for="({finding,entryIds,text,excess:targets},i) in categoryGroups" :key="i">
+   <ul><li v-for="({finding,sources,entryIds,text,excess:targets},i) in categoryGroups" :key="i">
     <p>{{text}}</p>
     <small v-if="entryIds.length">{{checkLabels.positions}} {{positions(entryIds)}}</small>
     <small v-if="finding.translationKey==='jump_exact' || finding.translationKey==='jump_kind'">{{limit}} {{finding.translationKey==='jump_kind'?3:2}}</small>
@@ -379,7 +379,7 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
     <details>
      <summary>{{checkLabels.source}}</summary>
      <small v-if="finding.entryId">{{entries.find(e=>e.id===finding.entryId)?.code}}</small>
-     <small v-if="finding.source"><SourceReference :source="{...finding.source,location:topic(finding.source,locale,finding.translationKey)??finding.source.location}" :locale="locale"/></small>
+     <small v-for="(source,index) in sources" :key="index"><SourceReference :source="{...source,location:topic(source,locale,finding.translationKey)??source.location}" :locale="locale"/></small>
      <small v-if="creditSource && adultRepetition(finding.ruleId)"><SourceReference :source="creditSource" :locale="locale"/></small>
     </details>
    </li></ul>

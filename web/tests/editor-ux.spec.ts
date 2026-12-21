@@ -68,7 +68,7 @@ test('row controls change level, replace in place, reorder and reset the empty p
 });
 
 test('Gold opens choreography for the missing ChSp1',async({page})=>{
-  await page.getByLabel('Category').selectOption({label:'Adult Gold'});
+  await selectCategory(page,'Adult Gold');
   await openPicker(page);
   await page.getByTestId('add-1T').click();
   await page.getByTestId('close-element-picker').click();

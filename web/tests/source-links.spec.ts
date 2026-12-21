@@ -105,6 +105,7 @@ test('the Bronze finding for a Silver Axel cites only jump eligibility',async({p
  await selectCategory(page,'Adult Silver');
  await openPicker(page);
  await page.getByTestId('add-1A').click();
+ await page.getByTestId('close-element-picker').click();
  await selectCategory(page,'Adult Bronze');
  const finding=page.getByTestId('assessment').locator('details');
  await finding.locator('summary').click();

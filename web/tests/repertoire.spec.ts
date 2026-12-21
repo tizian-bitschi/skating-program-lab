@@ -53,7 +53,7 @@ test('every service-advertised built-in profile renders through the same UI',asy
  for(const profile of profiles){
   if(await page.getByTestId('category').getAttribute('value')===profile.context.profile){continue;}
   const response=page.waitForResponse(r=>r.url().endsWith('/api/v1/repertoire')&&r.request().postDataJSON().context.profile===profile.context.profile);
-  await selectCategory(page,profile.context.profile);
+  await selectCategory(page,{id:profile.context.profile});
   expect((await response).ok()).toBe(true);
   await expect(page.locator('[data-family="spin"]').first()).toBeVisible();
   await expect(page.locator('[data-family="spin"] input:disabled')).toHaveCount(0);
@@ -70,7 +70,7 @@ test('an independently registered policy uses the unchanged browser and HTTP pat
  expect(profile).toBeDefined();
  await openPlanner(page,origin);
  await page.getByLabel('Language').selectOption('en');
- await selectCategory(page,profile.context.profile);
+ await selectCategory(page,{id:profile.context.profile});
  await expect(page.getByTestId('fader-T')).toHaveCount(0);
  await expect(page.getByTestId('fader-Lz')).toBeEnabled();
  const codes=page.getByTestId('repertoire').locator('code');

@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {openPlanner,openPicker,setEnabled,navigate} from './picker';
+import {openPlanner,add,setEnabled,navigate} from './picker';
 
 test('Silver rules return to the same button without selecting Silver',async({page})=>{
  await openPlanner(page);
@@ -48,8 +48,7 @@ test('reading during a Bronze search preserves the eight optima until Silver is 
  await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
  // #208 case 7: all eight optima contain at least one solo Flip.
- await openPicker(page);
- await page.getByTestId('add-1F').click();
+ await add(page,'1F');
  await setEnabled(page,'Lz',false);
  await navigate(page,'suggestions');
  const starts:string[]=[],stops:string[]=[];

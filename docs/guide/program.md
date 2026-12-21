@@ -178,6 +178,8 @@ Read the result and **Credited BV** above the list.
   Select **Choose a spin**. Add `SSpB`. The plan now complies and has 1.90 BV.
   In Adult Gold, select **Choose ChSp1** for a missing choreographic spin.
   Under **Choreography & steps**, select **+** beside `ChSp1`.
+  In Senior, the app shows one correction for a missing ChSp1.
+  Open **Rule and source** to see all applicable references.
 - **Construction breaks category rules** means the complete plan has a violation.
   If required elements are also missing, the app shows the violation first.
   Read **Category findings** above **Add an element**.
