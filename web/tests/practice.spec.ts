@@ -1,3 +1,4 @@
+import {tapUncovered,useWideText} from './control-bounds';
 import {test,expect} from '@playwright/test';
 
 test('practice boundaries preserve every entry, exit and repeat condition',async({page})=>{
@@ -77,6 +78,21 @@ test('Back and Cancel restore the selected pass after a failed edit',async({page
 
 test.describe('practice controls',()=>{
  test.use({hasTouch:true});
+ test('wide text leaves both length buttons usable at 320 pixels',async({page})=>{
+  await page.setViewportSize({width:320,height:568});
+  await page.goto('/');
+  await useWideText(page);
+  await page.locator('#open-steps').tap();
+  for(const [language,minus,plus] of [['de','Länge verringern','Länge erhöhen'],['ru','Уменьшить длину','Увеличить длину'],['en','Decrease length','Increase length']]){
+   await page.getByLabel('Language').selectOption(language);
+   const length=page.getByRole('spinbutton');
+   await tapUncovered(page.getByRole('button',{name:plus}));
+   await expect(length).toHaveValue('5');
+   await tapUncovered(page.getByRole('button',{name:minus}));
+   await expect(length).toHaveValue('4');
+  }
+ });
+
  for(const locale of ['de','en','ru']){
   test(`readable settings in ${locale}`,async({page},info)=>{
    await page.goto('/');
@@ -95,6 +111,7 @@ test.describe('practice controls',()=>{
       el.getBoundingClientRect().right>innerWidth).map(el=>el.outerHTML);
     });
     expect(clipped).toEqual([]);
+    if(width===320&&locale==='en')await page.screenshot({path:info.outputPath('step-length-phone.png')});
    }
    if(locale==='en'){
     await page.getByRole('button',{name:'Help'}).hover();

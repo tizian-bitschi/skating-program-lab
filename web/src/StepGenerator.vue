@@ -498,7 +498,7 @@ small{display:inline-block;width:2em;font-size:.8rem}
 .pair input::-webkit-inner-spin-button{appearance:none}
 .pair input[aria-invalid=true]{border-color:#a32222}
 .pair button[aria-label]{flex:none;width:44px}
-.length{position:relative;margin-top:26px}
+.length{position:relative;margin-top:26px;grid-template-columns:minmax(0,1fr)}
 .length [role=tooltip]{display:none;position:absolute;bottom:calc(100% + 4px);right:0;width:max-content;background:#122c3e;color:white;font-size:14px;padding:2px 6px;border-radius:4px;pointer-events:none}
 .length button:is(:hover,:focus-visible)+[role=tooltip]{display:block}
 .length:has(button:hover) button:not(:hover)+[role=tooltip]{display:none}

@@ -62,7 +62,7 @@ The browser keeps these notes unchanged.
 
 ## Practise on a phone
 
-1. Set the conditions for the first pass. Select **Generate pattern**.
+1. Use the [length controls](images/step-length-phone.png) to set the number of steps. Scroll to select the step types. Select **Generate pattern**.
 2. Read the [practice card](images/pattern.png) from the dot at the bottom to the arrow at the top.
    The step names are beside the tracing. An arrow between two edge codes shows the change from entry to exit.
 3. If you selected **Alternate sides**, use **1** or **2** below the tracing to select the pass.

@@ -42,6 +42,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | A late reply cannot close Help or take the skater back from the planner. | [`late generation keeps ${destination} open`](../../web/tests/practice.spec.ts) |
 | The length buttons show their names in all three languages. | [`length buttons show their names on hover and keyboard focus`](../../web/tests/practice.spec.ts) |
 | Back and Cancel keep the second pass and its settings after edits or a service failure. | [`Back and Cancel restore the selected pass after a failed edit`](../../web/tests/practice.spec.ts) |
+| At 320 pixels with wide text, tap **+** to change 4 to 5. Tap **−** to return to 4. Both buttons stay in view in all three languages. | [`wide text leaves both length buttons usable at 320 pixels`](../../web/tests/practice.spec.ts) |
 | The controls fit four screen sizes in three languages. | [`readable settings in ${locale}`](../../web/tests/practice.spec.ts) |
 | For one required Mohawk, a left swipe and Next pattern each send one request. A right swipe sends none. | [`swipe a repeatable step pattern and correct impossible settings`](../../web/tests/steps.spec.ts) |
 
