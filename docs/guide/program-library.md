@@ -91,6 +91,8 @@ When you change programs, the app saves a changed draft before the switch.
 The app checks the selected version with the service before it opens the program.
 If you change the draft or library during this check, the app [stops the switch](images/switch-cancelled.png).
 The current program stays open with your changes. Select the other program again.
+If you leave the planner during the check, the app cancels the switch.
+When you return to the planner, select the other program again.
 If storage is full during a switch, the original program stays open. The search and edit history stay available. You can still adopt a selected suggestion.
 After you free space, use the recovery control and select the program again.
 The display language stays the same. The change ends the previous search and starts a new edit history.

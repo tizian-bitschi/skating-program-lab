@@ -217,6 +217,44 @@ test('toolbar labels follow keyboard focus and hover on a short phone',async({pa
  await expect(tooltip).toBeInViewport({ratio:1});
 });
 
+for(const tool of ['steps','planner']){
+ test(`leaving the planner cancels a late switch after opening ${tool}`,async({page})=>{
+  await start(page);
+  await add(page,'1T');
+  await save(page,'Winter');
+  const before=await read(page);
+  const draft=()=>page.evaluate(key=>localStorage.getItem(key),workspaceKey);
+  const winter=await draft();
+  let release!:()=>void;
+  const gate=new Promise<void>(resolve=>{release=resolve;});
+  await page.route('**/api/v1/program-assessments',async route=>{
+   const response=await route.fetch();
+   await gate;
+   await route.fulfill({response});
+  },{times:1});
+  const pending=page.waitForRequest('**/api/v1/program-assessments');
+  await page.getByTestId('library-new').click();
+  await page.getByRole('dialog').getByRole('textbox').press('Enter');
+  const request=await pending;
+  await page.getByTestId('home').click();
+  await page.locator('#open-'+tool).click();
+  if(tool==='steps')await page.getByRole('button',{name:'Generate pattern'}).click();
+  else await expect(page.getByTestId('category')).toBeEnabled();
+  const state=()=>page.evaluate(()=>history.state);
+  const current=await state();
+  release();
+  await (await request.response())!.finished();
+  await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+  expect(await state()).toEqual(current);
+  expect(await read(page)).toEqual(before);
+  expect(await draft()).toBe(winter);
+  if(tool==='steps')await expect(page.getByRole('article')).toContainText('RBO');
+  else await expect(page.getByTestId('panel-library')).toHaveAttribute('aria-current','page');
+  await page.goBack();
+  await expect(page.locator('#open-'+tool)).toBeFocused();
+ });
+}
+
 test('editing Winter during validation cancels the switch to Summer',async({page})=>{
  await start(page);
  await add(page,'1T');

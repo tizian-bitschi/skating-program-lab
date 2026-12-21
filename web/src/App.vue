@@ -496,12 +496,17 @@ function storeProgramSwitch(w:Workspace,commit:()=>boolean){
  return false;
 }
 async function openLibraryProgram(w:Workspace,commit:()=>boolean,unchanged:()=>boolean){
- if(loadingWorkspace.value)return;
+ if(!props.visible||loadingWorkspace.value)return;
  loadingWorkspace.value=true;
  loadingError.value=undefined;
+ let cancelled=false;
+ const stop=watch(()=>props.visible,()=>{
+  cancelled=true;
+  loadingWorkspace.value=false;
+ },{once:true});
  try{
   await validateWorkspace(w);
-  if(!ready.value||library.value?.error)return;
+  if(cancelled||!ready.value||library.value?.error)return;
   if(!unchanged()){loadingError.value='switchCancelled';return;}
   if(!storeProgramSwitch(w,commit))return;
   ready.value=false;
@@ -514,8 +519,8 @@ async function openLibraryProgram(w:Workspace,commit:()=>boolean,unchanged:()=>b
   storageState.value='saved';
   readingPositions.program=0;
   await showPanel('program');
- }catch{loadingError.value='error';}
- finally{loadingWorkspace.value=false;}
+ }catch{if(!cancelled)loadingError.value='error';}
+ finally{stop();if(!cancelled)loadingWorkspace.value=false;}
 }
 async function restoreWorkspace(){
  ready.value=false;storageState.value=undefined;
