@@ -7,7 +7,7 @@ import {test,expect} from '@playwright/test';
 test('desktop gives the program, suggestions and exclusions separate pages with one scroll',async({page})=>{
  await page.setViewportSize({width:1280,height:800});await openPlanner(page);await page.getByLabel('Language').selectOption('en');
  for(const code of ['1Lz','SSp1','ChSq1']){await openPicker(page);await page.getByTestId('element-query').fill(code);await page.getByTestId(`add-${code}`).click();}
- await page.getByText('Check as a complete program',{exact:true}).click();await expect(page.getByTestId('assessment')).toContainText('Construction complies');
+ await expect(page.getByTestId('assessment')).toContainText('Construction complies');
  for(const locale of ['en','de','ru']){
   await page.getByLabel('Language').selectOption(locale);
   await navigate(page,'program');

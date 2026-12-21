@@ -44,7 +44,7 @@ test('saved locale wins over browser locale; unsupported browser falls back to E
 });
 
 test('snapshot allowlist contains only bounded workspace inputs',async({page})=>{
- await openPlanner(page);await page.getByLabel('Language').selectOption('en');await openPicker(page);await page.getByTestId('element-query').fill('1Lz');await page.getByTestId('add-1Lz').click();await page.getByText('Check as a complete program',{exact:true}).click();await setEnabled(page,'T',false);await page.reload();await expect(page.getByTestId('fader-T')).toHaveValue('0');await navigate(page,'program');await expect(page.getByText('Check as a complete program',{exact:true}).getByRole('checkbox')).toBeChecked();
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');await openPicker(page);await page.getByTestId('element-query').fill('1Lz');await page.getByTestId('add-1Lz').click();await setEnabled(page,'T',false);await page.reload();await expect(page.getByTestId('fader-T')).toHaveValue('0');await navigate(page,'program');await expect(page.getByTestId('assessment')).toContainText('Construction complies');
  const snapshot=await page.evaluate(()=>JSON.parse(localStorage.getItem('skating-c2-workspace')!));expect(Object.keys(snapshot).sort()).toEqual(['allowMixedDirections','complete','context','entries','excludedConnections','locale','personalLimits','version']);expect(Object.keys(snapshot.entries[0]).sort()).toEqual(['code','elementKey','id','retained']);expect(snapshot.excludedConnections).toEqual([]);expect(snapshot.allowMixedDirections).toBe(false);expect(snapshot.personalLimits.jumps.T.enabled).toBe(false);
 });
 

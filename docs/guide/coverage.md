@@ -47,7 +47,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Step tracings, circular arcs, Rocker, Counter and Choctaw marks, entry edges, repeat view and SVG download | [Read and save the tracing](steps.md#read-and-save-the-step-tracing) | [Step patterns](program-tests.md#step-patterns) |
 | Jump, spin, step, Waltz and choreography limits, removal and undo | [Ability](program.md#adjust-ability) | [Set personal limits](program-tests.md#set-personal-limits) |
 | Direct replacement of an affected occurrence or whole connection, movement, removal and undo | [Correct a violation](program.md#correct-a-violation) | [Occurrence tests](program-tests.md#enter-and-assess-a-program) |
-| Draft, one-time and continuous checks, grouped findings, personal conflicts and original sources | [Read the result](program.md#edit-the-plan) | [Assessment tests](program-tests.md#enter-and-assess-a-program) |
+| Automatic checks for missing requirements and violations, grouped findings, personal conflicts and original sources | [Read the result](program.md#read-the-assessment) | [Assessment tests](program-tests.md#enter-and-assess-a-program) |
 | Element lookup, duplicates, requirements, order, draft, complete plan, credited values and findings | [Editor](program.md#edit-the-plan) | [Enter and assess a program](program-tests.md#enter-and-assess-a-program) |
 | Rotation direction, combinations, sequences, Euler and exact exclusions | [Connections](program.md#connect-jumps) | [Connect jumps and exclude exact connections](program-tests.md#connect-jumps-and-exclude-exact-connections) |
 | Eligibility, repetitions, required roles, reduced values and zero credit | [Category tables](categories.md) | [Profiles and base value](category-tests.md#profiles-and-base-value) |
@@ -112,11 +112,11 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Element picker](images/picker.png) | Clear the search, reset the filters or select **+** beside the Lutz. |
 | [Replacement](images/replace-element.png) | Select **Replace** with the two arrows beside the toe loop. |
 | [Multiple entries](images/adding.png) | Two toe loops, the return count, the undo button and the next search. |
-| [Bronze program](images/bronze.png) | Three required entries give 5.70 BV. |
+| [Bronze program](images/bronze.png) | A change from SSpB to SSp1 gives 5.70 BV. |
 | [Edit mode](images/edit.png) | Use the arrows to move an entry or the trash can to remove it. |
 | [Phone program](images/phone-plan.png) | Check the local save and the values in skating order. |
 | [Element controls](images/row.png) | Replace an entry or change its level. |
-| [Silver draft](images/draft.png) | One-time complete check for a missing spin. |
+| [Silver draft](images/draft.png) | **Incomplete** for a missing spin with 0.60 BV. |
 | [Three toe loops](images/toe-repetition.png) | One repetition finding and **Replace** on each of the three rows. |
 | [Duplicate spin](images/error.png) | Find **Replace** on rows 2 and 4. |
 | [Category findings](images/findings.png) | Rule and source of a violation. |

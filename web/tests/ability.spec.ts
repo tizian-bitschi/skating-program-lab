@@ -19,7 +19,7 @@ async function pair(page:Page,first='1Lz',second='1Lo'){
 test('disabling a component removes whole duplicate required compounds and undo preserves later edits',async({page})=>{
  await start(page);await add(page,'1T');await pair(page);await add(page,'1F');await pair(page);
  await editProgram(page);await page.getByTestId('program-entry').last().getByRole('checkbox').uncheck();
- await navigate(page,'program');await page.getByText('Check as a complete program',{exact:true}).click();
+ await navigate(page,'program');
  const before=await workspace(page);
  await setEnabled(page,'Lo',false);
  await expect(page.getByTestId('program-entry')).toHaveCount(2);
@@ -30,7 +30,7 @@ test('disabling a component removes whole duplicate required compounds and undo 
  await page.getByTestId('undo-ability').click();
  expect((await workspace(page)).entries).toEqual([...before.entries,added]);
  expect((await workspace(page)).personalLimits).toEqual(before.personalLimits);
- expect((await workspace(page)).complete).toBe(true);
+ expect((await workspace(page)).complete).toBe(before.complete);
  await expect(page.getByTestId('ability-feedback')).toBeFocused();
 });
 
@@ -74,12 +74,12 @@ test('rapid changes remove each affected whole and undo only the latest limit',a
  expect((await workspace(page)).personalLimits.spins.SSp.enabled).toBe(false);
 });
 
-test('step and unlevelled settings retain whole-entry removal and completeness edits',async({page})=>{
+test('undo restores whole entries after step and choreography changes',async({page})=>{
  await start(page);await page.getByLabel('Category').selectOption({label:'Adult Masters'});await setMaximum(page,'StSq',2);
  await add(page,'StSq2');await add(page,'ChSp1');await add(page,'1T');const before=await workspace(page);
  await openAbility(page,'StSq');await page.getByTestId('fader-StSq').press('ArrowLeft');await expect(page.getByTestId('program-entry')).toHaveCount(2);
- await navigate(page,'program');await page.getByText('Check as a complete program',{exact:true}).click();await page.getByTestId('undo-ability').click();
- expect((await workspace(page)).entries).toEqual(before.entries);expect((await workspace(page)).complete).toBe(true);
+ await navigate(page,'program');await page.getByTestId('undo-ability').click();
+ expect((await workspace(page)).entries).toEqual(before.entries);expect((await workspace(page)).complete).toBe(before.complete);
  await setEnabled(page,'ChSp',false);await expect(page.getByTestId('program-entry')).toHaveCount(2);
  await page.getByTestId('undo-ability').click();expect((await workspace(page)).entries).toEqual(before.entries);
 });

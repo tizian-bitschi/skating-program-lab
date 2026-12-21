@@ -14,7 +14,7 @@ test('independent complete fixtures work across six profiles and registered poli
  for(const p of profiles.filter((p:{label:string})=>origin?p.label==='Independent HTTP test policy':true)){
  await openPlanner(page,origin||'/');await page.getByLabel('Language').selectOption('en');await page.getByLabel('Category').selectOption(p.context.profile);
  for(const code of bases[p.label]!){await openPicker(page);await page.getByTestId('element-query').fill(code);await page.getByTestId(`add-${code}`).click();}
- const start=Date.now();await page.getByText('Check as a complete program',{exact:true}).click();await expect(page.getByTestId('assessment')).toContainText('Construction complies');console.log(`manual assessment ${p.label}: ${Date.now()-start}ms`);
+ const start=Date.now();await expect(page.getByTestId('assessment')).toContainText('Construction complies');console.log(`manual assessment ${p.label}: ${Date.now()-start}ms`);
  const spin=bases[p.label]!.find(c=>c.includes('Sp'))!;await openPicker(page);await page.getByTestId('element-query').fill(spin);await page.getByTestId(`add-${spin}`).click();await expect(page.getByTestId('assessment')).toContainText('Construction breaks');await editProgram(page);await page.getByTestId('program-entry').last().getByRole('button',{name:'Remove'}).click();await expect(page.getByTestId('assessment')).toContainText('Construction complies');
  }}
 });

@@ -52,7 +52,7 @@ test('releasing and adding requirements invalidates adoption and submits the new
 
 });
 
-for(const edit of ['remove','reorder','complete','ability','category','exclusion','rotation'] as const){
+for(const edit of ['remove','reorder','ability','category','exclusion','rotation'] as const){
  test(`adoption undo cannot overwrite a later ${edit} edit`,async({page})=>{
   test.setTimeout(60000);await silver(page);await entryAction(page,'discover-programs').click();
   await expect(page.getByTestId('adopt-result').first()).toBeEnabled({timeout:30000});await showResult(page);await page.getByTestId('adopt-result').first().click();
@@ -61,7 +61,6 @@ for(const edit of ['remove','reorder','complete','ability','category','exclusion
   if(edit==='remove'||edit==='reorder')await editProgram(page);
   if(edit==='remove')await first.getByRole('button',{name:'Remove · 1 · '+await first.locator('code').innerText(),exact:true}).click();
   if(edit==='reorder')await first.getByRole('button',{name:'Move down'}).click();
-  if(edit==='complete')await page.getByLabel('Check as a complete program',{exact:true}).uncheck();
   if(edit==='ability')await setEnabled(page,'A',false);
   if(edit==='category')await page.getByLabel('Category').selectOption({label:'Adult Bronze'});
   if(edit==='rotation'){await navigate(page,'ability');await page.getByText('More options',{exact:true}).click();await page.getByRole('switch').check();}
@@ -73,7 +72,6 @@ for(const edit of ['remove','reorder','complete','ability','category','exclusion
   await expect(page.getByTestId('undo-adoption')).toHaveCount(0);await expect(page.getByTestId('adoption-feedback')).toContainText('no longer available');
   if(edit==='remove')await expect(page.locator(`[data-entry-id="${id}"]`)).toHaveCount(0);
   if(edit==='reorder')expect((await program(page))[1]!.id).toBe(id);
-  if(edit==='complete')await expect(page.getByLabel('Check as a complete program',{exact:true})).not.toBeChecked();
  });
 }
 
@@ -82,7 +80,7 @@ test.describe('localized phone touch and keyboard adoption',()=>{
  for(const [width,height] of [[360,800],[390,844]] as const)
  for(const [locale,adopt,undo,restored,assessed] of [
   ['en','Adopt program 1','Undo adoption','Previous program restored.','Construction complies'],
-  ['de','Programm 1 übernehmen','Übernahme rückgängig machen','Vorheriges Programm wiederhergestellt.','Kür erfüllt'],
+  ['de','Programm 1 übernehmen','Übernahme rückgängig machen','Vorheriges Programm wiederhergestellt.','Regelkonform'],
   ['ru','Принять программу 1','Отменить принятие','Предыдущая программа восстановлена.','Построение соответствует']
  ]){
   test(`${locale} labels, touch targets and keyboard focus at ${width}px`,async({page},info)=>{
@@ -121,7 +119,7 @@ for(const width of [1280,390,320]){
   await add(page,'1Lo');await add(page,'1Lo');await add(page,'1T');
   await editProgram(page);await page.getByTestId('program-entry').last().getByRole('checkbox').uncheck();
   const original=await program(page),required=original.slice(0,2);
-  await expect(page.getByTestId('assessment')).toContainText('Draft');
+  await expect(page.getByTestId('assessment')).toContainText('Incomplete');
   await page.screenshot({path:info.outputPath('original.png')});
   await entryAction(page,'complete-program').click();
   await expect(page.getByTestId('adopt-result').nth(1)).toBeEnabled({timeout:30000});
@@ -130,7 +128,7 @@ for(const width of [1280,390,320]){
   expect(a.filter(e=>e.required)).toEqual(required);expect(a).not.toContainEqual(original[2]);
   await expect(page.getByTestId('assessment')).toContainText('Construction complies');
   await page.getByTestId('undo-adoption').click();
-  expect(await program(page)).toEqual(original);await expect(page.getByTestId('assessment')).toContainText('Draft');
+  expect(await program(page)).toEqual(original);await expect(page.getByTestId('assessment')).toContainText('Incomplete');
   await navigate(page,'suggestions');await showResult(page);await page.getByTestId('adopt-result').first().click();
   const restoredA=await program(page);
   await navigate(page,'suggestions');
@@ -177,10 +175,10 @@ test.describe('Bronze summary adoption',()=>{
   expect(adopted.some(e=>!e.required)).toBe(true);
   expect(adopted.map(e=>e.id)).not.toContain(draft[2]!.id);
   await page.getByRole('button',{name:'Undo adoption',exact:true}).tap();
-  await expect(page.getByTestId('assessment')).toContainText('Draft');
+  await expect(page.getByTestId('assessment')).toContainText('Construction breaks');
   expect(await program(page)).toEqual(draft);
   await page.reload();
-  await expect(page.getByTestId('assessment')).toContainText('Draft');
+  await expect(page.getByTestId('assessment')).toContainText('Construction breaks');
   expect(await program(page)).toEqual(draft);
  });
 });

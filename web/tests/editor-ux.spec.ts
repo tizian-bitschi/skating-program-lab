@@ -54,18 +54,17 @@ test('row controls change level, replace in place, reorder and reset the empty p
   await expect(rows.first().getByLabel('Keep for suggestions')).not.toBeChecked();
   await rows.first().dragTo(rows.last());
   await expect(rows.last()).toHaveAttribute('data-entry-id',id!);
-  await page.getByLabel('Check as a complete program').check();
   await rows.last().getByRole('button',{name:'Remove'}).click();
   await rows.first().getByRole('button',{name:'Remove'}).click();
   await expect(rows).toHaveCount(0);
   await openPicker(page);
   await page.getByTestId('add-1Lz').click();
-  await expect(page.getByLabel('Check as a complete program')).not.toBeChecked();
+  await expect(page.getByLabel('Check as a complete program')).toHaveCount(0);
 });
 
-test('checking the required Silver spin leaves the draft unchanged and resets after edits', async ({page}) => {
+test('Silver prompts for its required spin after each edit', async ({page}) => {
   await page.getByLabel('Category').selectOption({label:'Adult Silver'});
-  const preview = page.getByTestId('requirements-preview');
+  await expect(page.getByTestId('requirements-preview')).toHaveCount(0);
   const draft = page.getByTestId('assessment');
   const checks:string[] = [];
   page.on('request', request => {
@@ -75,24 +74,18 @@ test('checking the required Silver spin leaves the draft unchanged and resets af
     await openPicker(page);
     await page.getByTestId('add-'+code).click();
   }
-  await expect(draft).toContainText('Draft');
+  await expect(draft).toContainText('Incomplete');
   const statusBox = await draft.boundingBox();
   const addBox = await page.getByTestId('open-element-picker').boundingBox();
   expect(statusBox!.y + statusBox!.height).toBeLessThanOrEqual(addBox!.y);
-  expect(checks).not.toContain('complete');
-  await preview.click();
   await expect(draft.getByText('Add a spin in one position without a flying entry.',{exact:false})).toBeVisible();
-  await expect(draft).toContainText('One-time complete check');
   await expect(draft).not.toContainText('No additional findings.');
   expect(checks).toContain('complete');
-  await expect(page.getByLabel('Check as a complete program')).not.toBeChecked();
-  await expect(draft).toContainText('Construction breaks');
+  await expect(page.getByLabel('Check as a complete program')).toHaveCount(0);
   await draft.getByRole('button',{name:'Choose a spin'}).click();
   await expect(page.getByLabel('Element type')).toHaveValue('spin');
   await page.getByTestId('add-SSp1').click();
   await page.getByTestId('close-element-picker').click();
-  await expect(draft).toContainText('Draft');
-  await preview.click();
   await expect(draft).toContainText('Construction complies');
   await expect(draft).not.toContainText('Draft');
 });
@@ -115,7 +108,6 @@ test('filter and paste several codes without reopening the picker', async ({page
     await expect(query).toHaveValue('');
   }
   await page.getByTestId('close-element-picker').click();
-  await page.getByLabel('Check as a complete program').check();
   const rows = page.getByTestId('program-entry');
   await expect(rows.locator('code')).toHaveText(['1Lz','SSp1','ChSq1','SSp1']);
   await expect(rows.last()).toContainText('Check this category rule');

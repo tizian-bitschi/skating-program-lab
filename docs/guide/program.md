@@ -32,13 +32,13 @@ To keep an existing plan, [save a version and start a new program](program-libra
 
    ![The name Lutz finds the single jump 1Lz with a table value of 0.60](images/picker.png)
 
-6. Enter `SSp1` in the empty search field.
-7. Select **+** on the `SSp1` row.
+6. Enter `SSpB` in the empty search field.
+7. Select **+** on the `SSpB` row.
 8. Use the same procedure to add `ChSq1`.
 9. Select **Back to program (3)**.
-10. Select **Check as a complete program**.
 
-The assessment shows **Construction complies with category rules**.
+The assessment shows **Construction complies with category rules** and **5.40**.
+Select row 2. Under **Level**, select `SSp1`. The app checks the program again.
 The single Lutz, sit spin and choreographic sequence give 0.60 + 1.60 + 3.50 = **5.70 BV**.
 A compliant program can have unused places.
 
@@ -105,10 +105,9 @@ When you close this view, check which entries the search must keep below the lis
 | Trash can (**Remove**) | Remove this row. The same element can appear in a later calculation. |
 | [**Allow replacement** in **Suggestions**](suggestions.md#release-one-occurrence) | Clear the check mark for this occurrence. **Undo release** selects the box again. |
 | **Keep for suggestions** | Keep this occurrence in suggestions. Clear the box to permit replacement. Both types of rows still count in the manual assessment. |
-| **Check as a complete program** | Check the complete plan, including missing requirements. Clear the box to work on a draft. This control does not start a search. |
 | **Find highest base value** in **Suggestions** | [Start a search](suggestions.md) that can move required elements and replace all other entries. |
 
-Removing the last element returns the program to draft mode.
+If you remove the last element, the assessment disappears.
 Use [Undo and Redo](program-library.md#undo-and-redo) for recent edits.
 
 Wait for **Assessing…** to finish after each edit. The picker shows table values.
@@ -148,15 +147,16 @@ If you close the picker and open it again, you cannot remove earlier entries wit
 The program shows credited values for the current order. A dash means that no value is available.
 A value of 0.00 is a known value.
 
-- **Draft** permits missing elements. Select **Check for missing requirements**.
-  **One-time complete check** shows the result for the full program.
-  The check box stays clear. A change to the program or limits clears this result.
-  A change to **Keep for suggestions** alone has no effect on the check.
-  In the [Silver draft](images/draft.png), select **Choose a spin** to see spins.
-  For example, add `SSp1` and check again.
-- Select **Check as a complete program** for a **Continuous complete check**.
-  The app checks for missing requirements after each change.
+The app checks all entries after a change to the program, category or personal settings.
+The check does not start a search. **Keep for suggestions** has no effect on this check.
+Read the result and **Credited BV** above the list.
+
+- **Construction complies with category rules** means that the plan meets the category requirements.
+- **Incomplete** means that required elements are missing.
+  In [Adult Silver](images/draft.png), `1Lz` alone gives 0.60 BV.
+  Select **Choose a spin**. Add `SSpB`. The plan now complies and has 1.90 BV.
 - **Construction breaks category rules** means the complete plan has a violation.
+  If required elements are also missing, the app shows the violation first.
   Read **Category findings** above **Add an element**.
   Each finding shows the applicable rows if available.
   Expand **Rule and source** for the rule ID and the document reference.
@@ -168,7 +168,6 @@ A value of 0.00 is a known value.
 For example, enter two `1T` jumps in a new Adult Bronze program.
 There is no repetition finding. Add a third `1T`.
 The [repetition finding](images/toe-repetition.png) identifies all three rows.
-Select **Check for missing requirements**. The same finding stays in the list once.
 Select **Replace** on row 2. Select **Replace** beside `1S`. The order becomes `1T`, `1S`, `1T`.
 
 In Adult Silver, enter `1A`, `1A`, `W`.
@@ -299,8 +298,8 @@ For named versions, use the [local library](program-library.md). A different bro
 | After reload | What to expect |
 | --- | --- |
 | Restored inputs | Category, rule and table editions, ability, rotation preference, exact exclusions and language |
-| Restored program | Codes, order, occurrence identities, required flags and draft or complete state, including adopted entries |
-| Calculated again | Ordinary assessment of the restored program |
+| Restored program | Codes, order, occurrence identities, required flags, including adopted entries |
+| Calculated again | Complete assessment of the restored program, including drafts from both earlier check modes |
 | Lost | Search session access, results, comparison and undo history. Start a calculation to get suggestions again. |
 
 If saving fails, the previous saved copy remains. Keep the page open.

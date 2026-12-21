@@ -47,8 +47,7 @@ It can replace all interchangeable entries. Removing an entry from the editor do
 ### Check the required entries
 
 The app checks the required entries with the current category and personal limits.
-It uses the draft assessment if it applies to these entries.
-Otherwise, the service checks only the required entries.
+The service checks only the required entries.
 The check also applies when you start a calculation from **Ability** or **My program**.
 
 The [Adult rules](../rules/isu-adult-2026-27.md) permit each listed jump twice.
@@ -279,7 +278,7 @@ The **Outdated** label beside the maximum applies to all results.
 You cannot use these programs. Even after you undo an exclusion, start the calculation again.
 When the service accepts a new calculation, the browser clears the old results and comparison.
 
-Language changes, changes to interchangeable entries, reordering and the program completeness setting leave suggestions current.
+Language changes, changes to interchangeable entries and changes to the order leave suggestions current.
 
 ## Use a program and undo the change
 
@@ -306,10 +305,10 @@ For example, start with three `1T` entries. Clear **Keep for suggestions** for t
 After adoption, select **Undo adoption**. The first two entries are still required. The third is interchangeable.
 After a successful save, reload the page to see these three entries again.
 
-Undo restores the previous entries, their order, their required status and the previous completeness setting.
+Undo restores the previous entries, their order and their required status.
 If you adopt A and then B, undo restores A. Only one undo is available.
 There is no time limit. Changing the language, comparing programs or switching planning areas keeps undo available.
-Any program or restriction change ends this option. This includes reordering and changes to the completeness setting.
+Any program or restriction change ends this option. This includes a change to the order.
 
 [Original draft](../evidence/166/original-390.png) · [Program B](../evidence/166/adopted-390.png) · [Program A after undo](../evidence/166/restored-390.png)
 

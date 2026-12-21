@@ -21,13 +21,13 @@ Use **Save version** to keep changes to the name. The draft can show **Changed s
 
 ## Compare programs in Library
 
-Select **Library**. Read the check mode and **Credited BV** for each program.
-The active row uses the current [assessment](program.md#read-the-assessment), including a **One-time complete check**.
-For each other program, the app checks the latest saved version in **Draft** or **Complete check** mode.
+Select **Library**. Read the category and **Credited BV** for each program.
+The active row uses the current [assessment](program.md#read-the-assessment).
+For each other program, the app checks the latest saved version.
 
 - **Category findings** gives the number of problems with category rules.
   The same repetition can affect more than one row and count as one finding.
-  A draft can omit required elements.
+  The check includes missing requirements in drafts and versions from both earlier modes.
 - **Personal conflicts** gives the number of conflicts with your settings.
   These conflicts do not change the credited BV.
 
@@ -108,7 +108,7 @@ Practice keeps the program, its assessment, search results and saved versions.
 **Download text** gives the program. **Download SVG** in the generator gives the tracing of the selected pass.
 
 The sheet shows the current program, including changes since the last version.
-If you checked a draft once, the sheet shows that result until you change the input.
+After an edit, the sheet shows the new check result.
 The text download message identifies the requested file. Check the downloads in your browser.
 It gives the base values for planning. It cannot give an official score.
 

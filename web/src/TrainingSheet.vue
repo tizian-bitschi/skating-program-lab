@@ -1,17 +1,14 @@
 <script setup lang="ts">
 import {computed,ref,watch} from 'vue';
 import ActionIcon from './ActionIcon.vue';
-import type {ProgramEntry} from './api';
+import {constructionStatus} from './assessment-findings';
+import type {Assessment,ProgramEntry} from './api';
 import {partLabel,type Locale} from './i18n';
 import {appText} from './app-text';
 
 const props=defineProps<{
  name:string; category:string; locale:Locale; entries:ProgramEntry[];
- assessment?:{
-   construction:'draft'|'compliant'|'noncompliant'|'input_unavailable';
-   totalHundredths:number|null;
-   elements:{entryId:string;creditedHundredths:number|null;parts:{form:string;level:number|null}[]}[];
- };
+ assessment?:Assessment;
 }>();
 const ui=computed(()=>appText[props.locale]);
 const value=(n?:number|null)=>n==null?'—':(n/100).toLocaleString(props.locale,{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -20,7 +17,7 @@ const rows=computed(()=>props.entries.map((entry,i)=>{
  const label=detail?.parts.map(p=>partLabel(props.locale,p)).join(' + ');
  return {order:i+1,code:entry.code,label:label??'',bv:value(detail?.creditedHundredths)};
 }));
-const status=computed(()=>props.assessment?ui.value[props.assessment.construction]:ui.value.input_unavailable);
+const status=computed(()=>props.assessment?ui.value[constructionStatus(props.assessment)]:ui.value.input_unavailable);
 const receipt=ref('');
 watch(()=>[props.name,props.locale,props.entries,props.assessment],()=>{receipt.value='';});
 function download(){

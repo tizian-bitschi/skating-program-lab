@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import LibraryAssessment from './LibraryAssessment.vue';
 import {useLibraryChecks,type LibraryCheck} from './library-assessments';
-import {checkText} from './manual-text';
 import ActionIcon from './ActionIcon.vue';
 import {appText} from './app-text';
 import {computed,nextTick,ref,onUnmounted} from 'vue';
@@ -174,9 +173,9 @@ function formatDate(at:number){
 function displayPlan(program:SavedProgram){
  return program.id===activeId.value&&props.workspace?props.workspace:latest(program).workspace;
 }
-function contextName(w:Workspace,active:boolean){
+function contextName(w:Workspace){
  const profile=props.profiles.find(p=>p.context.profile===w.context.profile);
- return (profile?props.categoryLabel(profile):w.context.profile)+' · '+(active&&props.draftCheck?.once?checkText[props.locale].once:w.complete?labels.value.mode:labels.value.draft);
+ return (profile?props.categoryLabel(profile):w.context.profile)+' · '+labels.value.mode;
 }
 function codes(w:Workspace){return w.entries.map(e=>e.code).join(' · ')||labels.value.blank;}
 defineExpose({activeId,activeName,isDirty,saveCurrent,newProgram,saveVariant,activate,error,problem});
@@ -197,7 +196,7 @@ defineExpose({activeId,activeName,isDirty,saveCurrent,newProgram,saveVariant,act
    </div>
    <p v-if="writable&&workspace" role="status">{{isDirty?labels.hint:notice}}</p>
   <div v-if="workspace&&!current&&isDirty" class="draft-card">
-   <strong>{{draftName.trim()||labels.current}}</strong> · {{contextName(workspace,true)}}
+   <strong>{{draftName.trim()||labels.current}}</strong> · {{contextName(workspace)}}
    <LibraryAssessment :locale="locale" :check="draftCheck"/>
    <p>{{codes(workspace)}}</p>
   </div>
@@ -219,7 +218,7 @@ defineExpose({activeId,activeName,isDirty,saveCurrent,newProgram,saveVariant,act
       <button type="submit" :disabled="!editName.trim()">{{labels.rename}}</button>
       <button type="button" @click="editId=''">{{labels.cancel}}</button>
      </form>
-    <p class="meta">{{contextName(displayPlan(p),p.id===activeId)}}</p>
+    <p class="meta">{{contextName(displayPlan(p))}}</p>
     <LibraryAssessment :locale="locale" :check="p.id===activeId?draftCheck:savedCheck(p.id)"/>
     <code>{{codes(displayPlan(p))}}</code>
     <p v-if="p.id===activeId && isDirty" class="meta">{{workspaceText[locale].changed}}</p><p v-else class="meta">{{labels.updated}} · <time :datetime="new Date(latest(p).at).toISOString()">{{formatDate(latest(p).at)}}</time></p>

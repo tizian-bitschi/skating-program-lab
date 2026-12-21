@@ -33,7 +33,8 @@ async function verifySaved(page:Page){
   expect(await restored.evaluate(()=>JSON.parse(localStorage.getItem('skating-c2-workspace')!))).toEqual(saved);
   const complete=restored.getByLabel('Check as a complete program',{exact:true});
   if(expected.length){
-   await expect(complete).toBeChecked({checked:saved.complete});
+   await expect(complete).toHaveCount(0);
+   await expect(restored.getByTestId('assessment').locator('strong')).toBeVisible();
   }else{
    expect(saved.complete).toBe(false);
    await expect(complete).toHaveCount(0);

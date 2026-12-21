@@ -64,14 +64,17 @@ Each link names a test in the selected file. Titles with variables cover several
 | --- | --- |
 | [Replace a connection](program.md#edit-the-plan) to correct a jump repetition. The spin finding and required settings stay. | [`replacing one affected connection keeps the other finding and all occurrence identities`](../../web/tests/product-behavior.spec.ts) |
 | [Replace, move or remove one repeated jump](program.md#correct-a-violation) in each language. Escape returns focus. Undo restores the removed jump. | [`correct a repeated jump and move the chosen occurrence ${locale}`](../../web/tests/icons.spec.ts) |
-| Two toe loops in Bronze pass the repetition check. Three give one finding in both checks. | [`Bronze reports one repetition for three toe loops through a one-time check`](../../web/tests/product-behavior.spec.ts) |
+| Each category permits the maximum number of jumps. One more jump causes a violation. The check identifies each missing role. | [`${category} checks the jump limit and each missing role`](../../web/tests/product-behavior.spec.ts) |
+| The app checks saved data from both earlier modes without a write. | [`legacy complete=${complete} checks the draft and version without writing`](../../web/tests/product-behavior.spec.ts) |
+| A Bronze Waltz gives 0.00 BV. | [`an ignored Bronze Waltz has known zero credit`](../../web/tests/product-behavior.spec.ts) |
+| Two toe loops in Bronze pass the repetition check. Three give one finding after a page change. | [`Bronze reports one repetition for three toe loops after navigation`](../../web/tests/product-behavior.spec.ts) |
 | The current draft keeps its BV when an earlier complete check finishes. | [`a late complete response cannot replace the edited draft`](../../web/tests/product-behavior.spec.ts) |
 | A disabled Lutz in a saved program gives one personal conflict. The compliant program keeps 5.70 BV. | [`a restored personal conflict preserves Bronze compliance and credit`](../../web/tests/product-behavior.spec.ts) |
 | The [called Waltz](../specs/waltz-planning.md) and three Axels with different rotations count as four jumps of one kind. | [`called Waltz shares the Axel kind across rotations`](../../web/tests/adoption.spec.ts) |
 | In Senior Women, the last of `2T`, `3T`, `3T`, `3T` exceeds two limits. The findings show different rows and sources. | [`Senior keeps exact and same-kind repetitions on the same jump distinct`](../../web/tests/product-behavior.spec.ts) |
-| Four toe loops give two distinct findings. All three languages show the check mode and source. | [`localized check modes and original links stay readable`](../../web/tests/product-behavior.spec.ts) |
-| The Bronze example gives 5.70 BV. A duplicate sit spin gives 7.30 and a rule finding with the code and source. A level change keeps the finding. Removal clears it. Undo restores it. | [`Bronze explains a duplicate spin and clears the finding after removal`](../../web/tests/product-behavior.spec.ts) |
-| A draft can omit a spin. Completion reports the missing role without removing credit. Adding the spin corrects the plan. German changes the number format and keeps both codes. | [`a Silver draft keeps its credit when a missing role becomes a violation`](../../web/tests/product-behavior.spec.ts) |
+| Four toe loops give two distinct findings. All three languages show the result and source. | [`localized check results and original links stay readable`](../../web/tests/product-behavior.spec.ts) |
+| In Bronze, a change from SSpB to SSp1 increases the BV from 5.40 to 5.70. A duplicate sit spin gives 7.30 and a rule finding with the code and source. A level change keeps the finding. Removal clears it. Undo restores it. | [`Bronze explains a duplicate spin and clears the finding after removal`](../../web/tests/product-behavior.spec.ts) |
+| Silver shows **Incomplete** and 0.60 BV for 1Lz. Adding the spin corrects the plan. German changes the number format and keeps both codes. | [`Silver automatically reports a missing spin without losing credit`](../../web/tests/product-behavior.spec.ts) |
 | The second solo 4T earns 7.60 after a change of order. The first earns 9.50. The sum stays at 17.10. | [`Senior credit follows the second solo 4T after a move`](../../web/tests/product-behavior.spec.ts) |
 | Moving or removing a duplicate changes only the selected occurrence. The remaining Lutz keeps 0.60 BV after a category change. | [`manual edits preserve occurrences and assess automatically`](../../web/tests/manual.spec.ts) |
 | All six complete plans and the registered test plan pass. Adding a duplicate spin produces a violation. Removing it restores compliance. | [`independent complete fixtures work across six profiles and registered policy`](../../web/tests/manual.spec.ts) |
@@ -92,7 +95,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | Dragging a slider previews the value. Keyboard changes distinguish Off and Basic. | [`fader pointer preview stays local and keyboard preserves Off versus Basic`](../../web/tests/layout.spec.ts) |
 | Disabling a jump removes whole connections. Undo restores the original occurrences and keeps later edits. | [`disabling a component removes whole duplicate required compounds and undo preserves later edits`](../../web/tests/ability.spec.ts) |
 | A lower limit removes only the jumps and spins above it. | [`lowering jump and spin ceilings removes only the unavailable occurrences`](../../web/tests/ability.spec.ts) |
-| Step and choreography limits remove whole entries. Undo preserves the completeness setting. | [`step and unlevelled settings retain whole-entry removal and completeness edits`](../../web/tests/ability.spec.ts) |
+| Step and choreography limits remove whole entries. Undo restores the entries. | [`undo restores whole entries after step and choreography changes`](../../web/tests/ability.spec.ts) |
 | After several changes, undo reverses only the last limit. | [`rapid changes remove each affected whole and undo only the latest limit`](../../web/tests/ability.spec.ts) |
 | A late assessment cannot remove a restored entry. | [`late ability assessment cannot remove restored entries after undo`](../../web/tests/ability.spec.ts) |
 | Disabling Axel also removes the called Waltz. Undo restores it. | [`called Waltz uses authoritative Axel Off conflict for whole-entry removal and undo`](../../web/tests/search.spec.ts) |
@@ -133,7 +136,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | Both tasks and the category control are available in all three languages. The page shows the default settings and the purpose of the search. | [`both entry paths explain the search at ${width}px`](../../web/tests/workspace-ux.spec.ts) |
 | The desktop has one search action and four spin groups. | [`desktop starts with the plan and one search action, preserving access to limits`](../../web/tests/workspace-ux.spec.ts) |
 | Both phone actions and the limit settings are available. | [`phone offers both paths and a shortcut to edit limits before calculation`](../../web/tests/workspace-ux.spec.ts) |
-| The complete check does not change the Silver draft. | [`checking the required Silver spin leaves the draft unchanged and resets after edits`](../../web/tests/editor-ux.spec.ts) |
+| The Silver check gives direct access to the spin list. | [`Silver prompts for its required spin after each edit`](../../web/tests/editor-ux.spec.ts) |
 | The first toe loop stays after you remove the connection and the second toe loop. A reload keeps the first ID. | [`undo keeps earlier occurrences and removes one whole connection per step`](../../web/tests/editor-ux.spec.ts) |
 | The list shows the last of 20 codes. Home returns to the first code. | [`long picker order scrolls to the latest code and back to the first`](../../web/tests/editor-ux.spec.ts) |
 | Clear search keeps the type. Reset filters shows all types. Both actions keep two entries. A new visit disables undo. | [`clear only the query and keep both toe loops ${locale} ${width}`](../../web/tests/editor-ux.spec.ts) |
@@ -163,7 +166,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | A copy of a suggestion preserves the open draft. The training text contains the ordered entries and BV. | [`a saved suggestion leaves the current draft unchanged and training exports the original order`](../../web/tests/app-workflow.spec.ts) |
 | Back closes the catalog first and then returns to the previous page. | [`phone Back closes the catalog and then returns to the previous tool`](../../web/tests/app-workflow.spec.ts) |
 | The plus button adds the connection once. Replace changes the connection in the same row. | [`pasting a combination uses the connection service and Back closes only the catalogue`](../../web/tests/editor-ux.spec.ts) |
-| A change of level and a replacement preserve the occurrence. An empty program returns to draft mode. | [`row controls change level, replace in place, reorder and reset the empty plan`](../../web/tests/editor-ux.spec.ts) |
+| A change of level and a replacement preserve the occurrence. The app checks a new entry after you remove all rows. | [`row controls change level, replace in place, reorder and reset the empty plan`](../../web/tests/editor-ux.spec.ts) |
 
 ## First use
 
@@ -173,4 +176,4 @@ Each link names a test in the selected file. Titles with variables cover several
 | The list stays in place after an addition. Three languages distinguish Basic from level 1. | [`the picker preserves list position and distinguishes spin levels in all languages`](../../web/tests/first-use.spec.ts) |
 | The jump combination and jump sequence keep their codes and credited values in all languages. | [`connection type and selected program survive language changes`](../../web/tests/first-use.spec.ts) |
 | A coach sees the name and current category of each draft. | [`a coach can keep two named drafts and see the current category before saving a version`](../../web/tests/first-use.spec.ts) |
-| Training uses the last complete check until an edit clears it. | [`a one-time check follows the unchanged draft to training and is cleared by an edit`](../../web/tests/first-use.spec.ts) |
+| Training shows the new violation after an edit. | [`the training sheet follows the live check after an edit`](../../web/tests/first-use.spec.ts) |
