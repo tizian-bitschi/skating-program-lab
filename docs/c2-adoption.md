@@ -1,4 +1,4 @@
-# Alternative adoption and undo (#166)
+# Alternative adoption and undo (#166, #226)
 
 The numbered **Adopt program** button replaces all interchangeable entries in **My program** with the
 selected current suggestion. Required occurrences retain their exact element
@@ -12,18 +12,18 @@ replacement in a localized status region.
 
 Undo adoption restores the immediately preceding entries, order, IDs, required
 flags and fully-described/draft setting together. The editor then uses its
-ordinary assessment and workspace-save path. Undo returns focus to Add an
+ordinary assessment and workspace-save path. The message button returns focus to Add an
 element. Adopting A, then B, then undo restores A, including its calculated IDs.
 Undo of an initial adoption restores the previous draft, including an empty
 program. Language, panel navigation and comparison do not invalidate undo.
 
-This is one in-memory action snapshot, not a history. Any later entry, order,
-required flag, completeness, category, ability, exact exclusion or rotation
-change expires the snapshot and explains why undo is unavailable. A new adoption
-replaces the snapshot. Reload restores only the saved workspace; it does not
-restore undo or search results. No timer limits the action.
+Each adoption adds one step to the [program history](guide/program-library.md#undo-and-redo).
+This includes adoption of an identical program. The message button, **Undo** and Ctrl+Z use the same step.
+A later edit removes the message button. Undo that edit first to undo the adoption.
+**Redo** restores the adopted entries with their IDs. A new edit clears the redo list.
+A reload clears the history and search results.
 
-The actions have different meanings:
+## Actions
 
 | Action | Effect |
 | --- | --- |
@@ -55,11 +55,18 @@ They check occurrence identity, order, required flags, calculated content,
 complete/draft assessment, explanation, keyboard activation, touch target sizes,
 navigation clearance and horizontal overflow. Additional scenarios release and
 add requirements, inspect the real next search request, reject stale adoption,
-and expire undo after removal, reordering, completeness and constraint changes.
+and check that later edits remove the message button.
 English, German and Russian phone scenarios use real touch events and keyboard
 undo, checking localized accessible names, visible focus and focus recovery.
 
-The first test failed on the previous UI at the missing Undo adoption action.
+For #208 test 11, the message button restored an empty Silver program on c1b3226.
+**Redo** stayed disabled. The test now checks the same IDs and order after redo.
+The Bronze test uses three solo toe loops. Only the first two are required.
+The 2026/27 values are 0.40, 0.40 and 0.00. See the [release example](guide/suggestions.md#release-one-occurrence).
+The test checks the message button, the history buttons and keyboard shortcuts.
+One more undo reverses the release of the third toe loop.
+
+The first #166 test failed on the previous UI at the missing Undo adoption action.
 Representative screenshots are stored under `docs/evidence/166/`. Browser
 emulation does not establish physical-device or screen-reader certification.
 

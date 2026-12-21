@@ -9,9 +9,9 @@ import {type Source,type Context,type Limits,type Repertoire,type Element,type P
 import {keepForSuggestions,type Locale,formName,partLabel,baseValueFormatter} from './i18n';
 import {constructionStatus,adultRepetition,conflictText,groupFindings} from './assessment-findings';
 import {guidance,editorText as copy,checkText} from './manual-text';
-const props=defineProps<{category?:string;sources?:Source[];savedMessage?:string;context?:Context;limits:Limits;repertoire?:Repertoire;locale:Locale;excludedConnections?:string[];allowMixedDirections?:boolean}>();
+const props=defineProps<{adoptionState?:'adopted'|'undone'|'edited';adoptedPosition?:number;category?:string;sources?:Source[];savedMessage?:string;context?:Context;limits:Limits;repertoire?:Repertoire;locale:Locale;excludedConnections?:string[];allowMixedDirections?:boolean}>();
 type Entry=ProgramEntry;
-const emit=defineEmits<{change:[entries:Entry[],complete:boolean]}>();
+const emit=defineEmits<{undoAdoption:[];change:[entries:Entry[],complete:boolean]}>();
 
 const labels=computed(()=>copy[props.locale]);const query=ref(''),entries=ref<Entry[]>([]),complete=ref(false);
 const adoptionCopy={
@@ -19,14 +19,7 @@ const adoptionCopy={
  de:{adopted:'Kür übernommen.',undo:'Übernahme rückgängig machen',undone:'Vorheriges Programm wiederhergestellt.',edited:'Weitere Änderungen kannst du oben mit ↶ zurücknehmen.'},
  ru:{adopted:'Программа принята.',undo:'Отменить принятие',undone:'Предыдущая программа восстановлена.',edited:'Используйте ↶ для отмены последних изменений.'}
 };
-const adoptedPosition=ref<number>();
-const adoptionState=ref<'adopted'|'undone'|'edited'>();
 const adoptionLabels=computed(()=>adoptionCopy[props.locale]);
-const programSnapshot=()=>({entries:entries.value.map(entry=>({...entry})),complete:complete.value});
-const adoptionUndo=ref<{before:ReturnType<typeof programSnapshot>;after:string}>();
-function invalidateAdoption(){if(adoptionUndo.value){adoptionUndo.value=undefined;adoptionState.value='edited';}}
-watch([entries,complete],()=>{if(adoptionUndo.value&&JSON.stringify(programSnapshot())!==adoptionUndo.value.after)invalidateAdoption();},{deep:true});
-watch([()=>props.context,()=>props.limits,()=>props.excludedConnections,()=>props.allowMixedDirections],invalidateAdoption,{deep:true});
 const picker=ref<HTMLDialogElement>(),pickerButton=ref<HTMLButtonElement>();
 const pickerLabels=computed(()=>({en:{open:'Add an element',close:'Done'},de:{open:'Element hinzufügen',close:'Fertig'},ru:{open:'Добавить элемент',close:'Готово'}}[props.locale]));
 const pickerOpen = ref(false);
@@ -303,18 +296,14 @@ const assessmentEntries=computed(()=>JSON.stringify(entries.value.map(({id,eleme
 // Even an identical adoption needs a fresh complete check.
 const adoptionRevision=ref(0);
 watch([assessmentEntries,adoptionRevision,complete,()=>props.context,()=>props.limits,()=>props.excludedConnections,()=>props.allowMixedDirections],schedule,{deep:true});
-function replaceEntries(next:ProgramEntry[],fullyDescribed=complete.value){adoptionUndo.value=undefined;adoptionState.value=undefined;entries.value=next.map(entry=>({...entry}));complete.value=next.length>0 && fullyDescribed;selected.value="";}
-function editEntries(next:ProgramEntry[]){invalidateAdoption();entries.value=next.map(entry=>({...entry}));}
-function adoptEntries(next:ProgramEntry[],position:number){
+function replaceEntries(next:ProgramEntry[],fullyDescribed=complete.value){entries.value=next.map(entry=>({...entry}));complete.value=next.length>0 && fullyDescribed;selected.value="";}
+function editEntries(next:ProgramEntry[]){entries.value=next.map(entry=>({...entry}));}
+function adoptEntries(next:ProgramEntry[]){
  adoptionRevision.value++;
- adoptedPosition.value=position;
- const before=programSnapshot();replaceEntries(next,true);
- adoptionUndo.value={before,after:JSON.stringify(programSnapshot())};adoptionState.value='adopted';
+ replaceEntries(next,true);
 }
 async function undoAdoption(){
- const previous=adoptionUndo.value;if(!previous)return;
- if(JSON.stringify(programSnapshot())!==previous.after){invalidateAdoption();return;}
- replaceEntries(previous.before.entries,previous.before.complete);adoptionState.value='undone';
+ emit('undoAdoption');
  await nextTick();pickerButton.value?.focus();
 }
 const categoryGroups=computed(()=>groupFindings(assessment.value,props.locale,message));
@@ -356,7 +345,7 @@ const libraryCheck=computed(()=>({
 defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpen,replaceEntries,editEntries,adoptEntries});
 </script>
 <template>
-<div class="manual-editor"><p data-testid="adoption-feedback" tabindex="-1" role="status" aria-live="polite"><template v-if="adoptionState==='adopted'"><template v-if="adoptedPosition">{{locale==='de'?'Vorschlag':locale==='ru'?'Вариант':'Suggestion'}} {{adoptedPosition}} · </template></template>{{adoptionState?adoptionLabels[adoptionState]:''}}<small v-if="adoptionState==='adopted' && savedMessage">{{savedMessage}}</small></p><button v-if="adoptionUndo" data-testid="undo-adoption" @click="undoAdoption">{{adoptionLabels.undo}}</button>
+<div class="manual-editor"><p data-testid="adoption-feedback" tabindex="-1" role="status" aria-live="polite"><template v-if="adoptionState==='adopted'"><template v-if="adoptedPosition">{{locale==='de'?'Vorschlag':locale==='ru'?'Вариант':'Suggestion'}} {{adoptedPosition}} · </template></template>{{adoptionState?adoptionLabels[adoptionState]:''}}<small v-if="adoptionState==='adopted' && savedMessage">{{savedMessage}}</small></p><button v-if="adoptionState==='adopted'" data-testid="undo-adoption" @click="undoAdoption">{{adoptionLabels.undo}}</button>
 <section class="program-check" v-if="entries.length">
 <div data-testid="assessment">
  <div role="status">

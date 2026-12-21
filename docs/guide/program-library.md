@@ -103,7 +103,8 @@ The history contains up to 100 changes. A new edit clears the redo list.
 A reload or program switch clears the history.
 Use **Restore** for a program in the trash. Use the version list for saved programs.
 
-The separate **Undo adoption** button restores the previous program until the next edit.
+Before the next edit, [**Undo adoption**](suggestions.md#use-a-program-and-undo-the-change) has the same effect as **Undo**.
+Select **Redo** to restore the adopted program.
 The text fields and the open element catalog use their own keyboard controls.
 
 ## Take the plan to training
