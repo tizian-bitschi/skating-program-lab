@@ -255,7 +255,7 @@ const correction = computed(()=>({
  ru:{spin:'Выбрать вращение',step:'Выбрать дорожку',jump:'Выбрать аксель',silver:'Добавьте вращение в одной позиции без входа прыжком.'}
 }[props.locale]));
 function correctionType(key?:string){
- if(key==='required_spin')return 'spin';
+ if(key?.startsWith('required_') && key.endsWith('spin'))return 'spin';
  if(key==='required_step')return 'step';
  if(key==='required_axel')return 'jump';
 }
@@ -305,7 +305,7 @@ function positions(ids:string[]){
  return entries.value.flatMap((e,i)=>ids.includes(e.id)?[i+1]:[]).join(', ');
 }
 const libraryCheck=computed(()=>({
- plan:assessment.value,pending:checking.value
+ plan:assessment.value,pending:checking.value,failed:failed.value&&!inputFailure.value
 }));
 defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpen,replaceEntries,editEntries,adoptEntries});
 </script>

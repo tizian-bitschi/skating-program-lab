@@ -175,4 +175,6 @@ Each link names a test in the selected file. Titles with variables cover several
 | The list stays in place after an addition. Three languages distinguish Basic from level 1. | [`the picker preserves list position and distinguishes spin levels in all languages`](../../web/tests/first-use.spec.ts) |
 | The jump combination and jump sequence keep their codes and credited values in all languages. | [`connection type and selected program survive language changes`](../../web/tests/first-use.spec.ts) |
 | A coach sees the name and current category of each draft. | [`a coach can keep two named drafts and see the current category before saving a version`](../../web/tests/first-use.spec.ts) |
+| The training sheet and text file show different messages for a check in progress and a failed check. | [`training and text export distinguish pending and failed checks`](../../web/tests/product-behavior.spec.ts) |
+| The Senior check identifies missing spin roles and sequences separately. | [`senior_missing_roles_keep_distinct_translation_keys`](../../service/tests/manual.rs) |
 | Training shows the new violation after an edit. | [`the training sheet follows the live check after an edit`](../../web/tests/first-use.spec.ts) |

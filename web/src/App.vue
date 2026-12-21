@@ -712,14 +712,14 @@ watch([selected,limits],refresh,{deep:true});watch(locale,value=>{document.docum
    </div>
    <SearchRequirements v-if="activePanel==='suggestions' && entries.length && !search?.comparisonOpen && editor"
     :conflicts="search?.conflicts ?? []" :entries="entries" :locale="locale" :released-ids="releasedIds" :entry-name="editor.entryName" :summary="keepSummary" @change="setRequired"/>
-   <PlanningSearch @review="reviewSetting" :active="activePanel==='suggestions'" :program-name="programName" :key="session" :repertoire="repertoire" @variant="saveVariant" :current-bv="editor?.assessment?.totalHundredths" @comparison="comparisonChanged" ref="search" :context="loadingWorkspace?undefined:profile?.context" :limits="limits" :entries="entries" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @adopt="adoptProgram" @exclude="excludeConnection" />
+   <PlanningSearch :assessment="editor?.assessment" @review="reviewSetting" :active="activePanel==='suggestions'" :program-name="programName" :key="session" :repertoire="repertoire" @variant="saveVariant" :current-bv="editor?.assessment?.totalHundredths" @comparison="comparisonChanged" ref="search" :context="loadingWorkspace?undefined:profile?.context" :limits="limits" :entries="entries" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @adopt="adoptProgram" @exclude="excludeConnection" />
   </section>
   <section id="area-exclusions" class="planning-panel" tabindex="-1" v-show="activePanel==='exclusions'" :aria-label="panelLabels.exclusions">
    <h1>{{panelLabels.exclusions}}</h1>
    <fieldset :disabled="loadingWorkspace" class="editor-guard"><ConnectionBuilder ref="exclusionsBuilder" purpose="exclude" :context="profile?.context" :limits="limits" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @change="changeExclusions" /></fieldset>
   </section>
   <section id="area-training" class="planning-panel" tabindex="-1" v-show="activePanel==='training'">
-   <TrainingSheet @practice="showPanel('steps','practice')" v-if="profile&&entries.length" :name="programName" :category="profileName(profile)" :locale="locale" :entries="entries" :assessment="editor?.assessment"/>
+   <TrainingSheet @practice="showPanel('steps','practice')" v-if="profile&&entries.length" :name="programName" :category="profileName(profile)" :locale="locale" :entries="entries" :check="editor?.libraryCheck"/>
    <template v-else><h1>{{ui.training}}</h1><p>{{ui.emptyTraining}}</p><button @click="showPanel('program')">{{ui.program}}</button></template>
   </section>
   <section id="area-sources" class="planning-panel" tabindex="-1" v-show="activePanel==='sources'">

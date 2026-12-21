@@ -115,7 +115,11 @@ All versions use the same note. If you restore the program from the trash, you a
 A copy starts without a note. Program exports do not include the note.
 
 The sheet shows the current program, including changes since the last version.
-After an edit, the sheet shows the new check result.
+After an edit, the sheet and the text file show the current check status.
+**Assessing…** means that the check is in progress.
+If the service fails, the sheet shows **Assessment unavailable. Try again.**
+In both cases, a dash replaces each unknown value.
+Return to **My program** to try again.
 The text download message identifies the requested file. Check the downloads in your browser.
 It gives the base values for planning. It cannot give an official score.
 

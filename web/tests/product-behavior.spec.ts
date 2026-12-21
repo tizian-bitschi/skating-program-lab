@@ -1,3 +1,4 @@
+import {readFile} from 'node:fs/promises';
 import {navigate} from './picker';
 import {editProgram} from './picker';
 import { openAbility } from './picker';
@@ -505,4 +506,25 @@ test('an ignored Bronze Waltz has known zero credit',async({page})=>{
   await add(page,'W');
   await expect(page.getByTestId('assessment').locator('strong')).toHaveText('0.00');
   await expect(page.getByTestId('program-entry').locator('strong')).toHaveText('0.00');
+});
+
+test('training and text export distinguish pending and failed checks',async({page})=>{
+  let release!:()=>void;
+  const gate=new Promise<void>(resolve=>release=resolve);
+  await page.route('**/api/v1/program-assessments',async route=>{
+    if(!route.request().postDataJSON().entries.length)return route.continue();
+    await gate;
+    await route.abort();
+  });
+  await add(page,'1Lz');
+  await page.getByTestId('open-training').click();
+  async function check(status:string){
+    await expect(page.locator('.sheet')).toContainText(status);
+    await expect(page.locator('.sheet .total strong')).toHaveText('—');
+    const file=page.waitForEvent('download');
+    await page.getByTestId('download-plan').click();
+    expect(await readFile(await (await file).path(),'utf8')).toContain(status);
+  }
+  try{await check('Assessing…');}finally{release();}
+  await check('Assessment unavailable');
 });

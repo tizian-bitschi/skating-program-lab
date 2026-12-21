@@ -62,17 +62,17 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Local save, reload, invalid data and recovery | [Workspace recovery](program.md#save-and-recover-a-workspace) | [Save and recover the workspace](program-tests.md#save-and-recover-the-workspace) |
 | Category, permitted elements and search objective on an empty plan | [Choose a task](README.md#choose-a-task) | [Workspace tests](program-tests.md#workspace-controls) |
 | Two starting points, group controls, limits and browser history | [Workspace](program.md) | [Workspace tests](program-tests.md#workspace-controls) |
-| Continuous entry, reading and editing, retention summary, guided corrections and draft check | [Editor](program.md#edit-the-plan) | [Editor tests](program-tests.md#workspace-controls) |
+| Continuous entry, reading and editing, retention summary, guided corrections and automatic checks | [Editor](program.md#edit-the-plan) | [Editor tests](program-tests.md#workspace-controls) |
 | Partial and final counts, common BV, delivery order and filter reset | [Calculation status](suggestions.md#read-the-calculation-status) and [filters](suggestions.md#compare-the-alternatives) | [Proof and collection](suggestion-tests.md#proof-and-collection) and [result controls](suggestion-tests.md#result-controls) |
 | Differences by row, code filter, selection, comparison history, single warning and restart | [Compare programs](suggestions.md#compare-the-alternatives) | [Result tests](suggestion-tests.md#result-controls) |
 | Draft status, versions, independent copies, rename and changes in another tab | [Make a copy](program-library.md#make-a-copy) | [Program library and history](program-tests.md#program-library-and-history) |
-| Live draft and latest versions, check mode, credited BV and separate counts | [Compare programs](program-library.md#compare-programs-in-library) | [Program checks](program-tests.md#program-library-and-history) |
+| Live draft and latest versions, complete checks, credited BV and separate counts | [Compare programs](program-library.md#compare-programs-in-library) | [Program checks](program-tests.md#program-library-and-history) |
 | Saved programs, favorites, trash and library recovery | [Save programs](program-library.md) | [Program library and history](program-tests.md#program-library-and-history) |
 | Undo and redo, keyboard shortcuts, print view and text export | [Undo and training](program-library.md#undo-and-redo) | [Program library and history](program-tests.md#program-library-and-history) |
 | Catalog modes, pasted connections, row replacement, level and drag controls | [Edit a program](program.md#edit-the-plan) | [Program library and history](program-tests.md#program-library-and-history) |
 | Jump and spin filters, distance from the current plan, BV difference and saved proposals | [Compare programs](suggestions.md#compare-the-alternatives) | [Result controls](suggestion-tests.md#result-controls) |
 | Solo preference, checked alternatives and saved programs | [Solo jumps](suggestions.md#plan-with-solo-jumps) | [First use](program-tests.md#first-use) |
-| Level names, catalog position, language changes, current library data and draft checks in Training | [Edit a program](program.md#edit-the-plan) and [Library](program-library.md) | [First use](program-tests.md#first-use) |
+| Level names, catalog position, language changes, current library data and live checks on the training sheet | [Edit a program](program.md#edit-the-plan) and [Library](program-library.md) | [First use](program-tests.md#first-use) |
 
 ## Other interfaces
 
@@ -105,7 +105,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Tracing only](images/steps-full.png) | Read all the step codes on the selected pass. |
 | [Long pattern](images/steps-long.png) | Check the complete list and the controls for a 16-step pass. |
 | [Step tracing](images/step-tracing.png) | Compare the Rocker point with the crossing tracks of the Choctaw. Select a pass and download the SVG. |
-| [Library](images/library.png) | The favorite Summer has 0.40 BV. The active program Winter has 0.80 BV. |
+| [Library](images/library.png) | **Complete check** shows 0.40 BV for the favorite Summer and 0.80 BV for the active program Winter. |
 | [Jumps](images/jumps.png) | Group settings and jump limits. |
 | [Spin settings](images/spin.png) | Check the permitted levels. Adult Bronze does not permit the choreographic spin. |
 | [Ability](images/limits.png) | Limits and available levels. |

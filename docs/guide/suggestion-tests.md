@@ -27,7 +27,7 @@ Browser tests use the local service unless the row describes a simulated respons
 
 | Expected result | Browser test |
 | --- | --- |
-| The [Adult rules](../rules/isu-adult-2026-27.md) count two solo toe loops and one in a connection as three. All search paths use the draft check. Release the connection to keep both solo jumps. | [`all search paths count the toe loop inside a required connection`](../../web/tests/ability.spec.ts) |
+| The [Adult rules](../rules/isu-adult-2026-27.md) count two solo toe loops and one in a connection as three. All search paths use the current check when all entries are required. Release the connection to keep both solo jumps. | [`all search paths count the toe loop inside a required connection`](../../web/tests/ability.spec.ts) |
 | With an interchangeable Lutz, the affected positions are 1, 3 and 4. | [`the required subset counts three toe loops without the optional Lutz`](../../web/tests/adoption.spec.ts) |
 | The [Senior rules](../rules/isu-senior-2026-27.md) do not apply the Adult limit to three single toe loops. | [`Senior singles do not trigger the Adult repetition check`](../../web/tests/adoption.spec.ts) |
 | A delayed response for two jumps cannot remove the warning for three jumps. | [`a late subset check cannot clear a restored conflict`](../../web/tests/adoption.spec.ts) |

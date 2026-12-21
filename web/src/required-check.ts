@@ -15,11 +15,12 @@ function repetitions(plan:Assessment){
 }
 
 export function useRequiredCheck(props:{
- active:boolean;entries:ProgramEntry[];context?:Context;limits:Limits;
+ active:boolean;assessment?:Assessment;entries:ProgramEntry[];context?:Context;limits:Limits;
  allowMixedDirections:boolean;excludedConnections:string[]
 }){
  const plan=ref<Assessment>(),checking=ref(false),checkFailed=ref(false);
  const required=computed(()=>props.entries.filter(e=>e.retained).map(({id,elementKey})=>({id,elementKey})));
+ const fullPlan=computed(()=>required.value.length===props.entries.length?props.assessment:undefined);
  const input=computed(()=>({
   entries:required.value,context:props.context,personalLimits:props.limits,
   allowMixedDirections:props.allowMixedDirections,excludedConnections:props.excludedConnections
@@ -30,6 +31,7 @@ export function useRequiredCheck(props:{
   plan.value=undefined;
   checking.value=checkFailed.value=false;
   if(!props.active||!props.context||!required.value.length)return;
+  if(fullPlan.value){plan.value=fullPlan.value;return;}
   checking.value=true;
   try{
    const result=await assessProgram({...input.value,context:props.context,submission:'draft'},own);
@@ -40,7 +42,7 @@ export function useRequiredCheck(props:{
   finally{if(own===revision)checking.value=false;}
  }
  function check(){pending=assess();}
- watch([()=>props.active,()=>JSON.stringify(input.value)],check,{immediate:true});
+ watch([()=>props.active,()=>JSON.stringify(input.value),fullPlan],check,{immediate:true});
  async function ready(){
   await pending;
   return !checking.value;

@@ -546,6 +546,22 @@ fn personal_maximum(kind: &PersonalLimitConflictKind) -> u8 {
 }
 fn finding_key(f: &Finding) -> &'static str {
     let id = f.rule_id;
+    // Only localize the role already identified by the validator. An
+    // unfamiliar description still gets the rule's general finding.
+    match f.explanation {
+        "A required combination spin is missing or unspecified." => {
+            return "required_combination_spin"
+        }
+        "A required flying spin is missing or unspecified." => return "required_flying_spin",
+        "A required choreographic spin is missing or unspecified."
+        | "The profile requires a choreographic spin." => return "required_choreographic_spin",
+        "A required choreographic sequence is missing or unspecified." => return "required_choreo",
+        "A required step sequence is missing or unspecified." => return "required_step",
+        "A required element family or variant is missing or unspecified." => {
+            return "required_element"
+        }
+        _ => {}
+    }
     if id.contains("required") && id.contains("spin") {
         "required_spin"
     } else if id.contains("required") && id.contains("step") {

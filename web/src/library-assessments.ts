@@ -5,6 +5,7 @@ import type {Workspace} from './workspace';
 export interface LibraryCheck {
  plan?:Assessment;
  pending:boolean;
+ failed?:boolean;
 }
 
 export function assessmentInput(w:Workspace):AssessmentInput{

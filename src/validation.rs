@@ -873,7 +873,18 @@ pub(crate) fn validate_elements_traced(
                 Rule::Eligibility,
                 None,
                 None,
-                "A required element family or variant is missing or unspecified.",
+                match required {
+                    crate::ProfileElementFamily::ChoreographicSpin => {
+                        "A required choreographic spin is missing or unspecified."
+                    }
+                    crate::ProfileElementFamily::ChoreographicSequence => {
+                        "A required choreographic sequence is missing or unspecified."
+                    }
+                    crate::ProfileElementFamily::StepSequence => {
+                        "A required step sequence is missing or unspecified."
+                    }
+                    _ => "A required element family or variant is missing or unspecified.",
+                },
             );
         }
     }
