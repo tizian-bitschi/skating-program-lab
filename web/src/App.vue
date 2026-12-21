@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {spinGroups} from './spin-groups';
 import LanguageControl from './LanguageControl.vue';
 import ActionIcon from './ActionIcon.vue';
 import {assessmentInput} from './library-assessments';
@@ -78,7 +79,6 @@ function isPrimary(panel:Panel):panel is typeof primaryPanels[number]{
  return primaryPanels.some(id=>id===panel);
 }
 const activePanel=ref<Panel>('program'),search=ref<InstanceType<typeof PlanningSearch>>();
-const abilitySettings=ref<HTMLDetailsElement>();
 const categoryControl=ref<HTMLSelectElement>();
 const panelCopy={
  en:{
@@ -86,15 +86,13 @@ const panelCopy={
   ability:'Ability',program:'My program',suggestions:'Suggestions',exclusions:'Exclusions',
   calculate:'Find highest base value',paused:'Paused',
   required:'Which elements stay?',help:'New entries are marked. Clear a mark to allow replacement in suggestions.',
-  spins:['No flying entry or change of foot','Change of foot','Flying entry','Flying entry and change of foot'],
   same:'Same direction',both:'Mixed directions allowed'
  },
  de:{
-  more:'Weitere Optionen',mixed:'Verschiedene Drehrichtungen in Sprungkombinationen und Sprungsequenzen zulassen',navigation:'Planungsbereiche',
+  more:'Weitere Optionen',mixed:'Gemischte Drehrichtungen erlauben',navigation:'Planungsbereiche',
   ability:'Können',program:'Meine Kür',suggestions:'Vorschläge',exclusions:'Ausschlüsse',
   calculate:'Höchsten Basiswert suchen',paused:'Pausiert',
   required:'Welche Elemente bleiben?',help:'Neue Einträge sind markiert. Entferne den Haken, damit Vorschläge den Eintrag ersetzen dürfen.',
-  spins:['Ohne Einsprung und Fußwechsel','Mit Fußwechsel','Mit Einsprung','Mit Einsprung und Fußwechsel'],
   same:'Gleiche Drehrichtung',both:'Gemischte Drehrichtungen erlaubt'
  },
  ru:{
@@ -102,7 +100,6 @@ const panelCopy={
   ability:'Навыки',program:'Моя программа',suggestions:'Варианты',exclusions:'Исключения',
   calculate:'Найти максимальную базовую стоимость',paused:'Пауза',
   required:'Какие элементы останутся?',help:'Новые элементы отмечены. Снимите отметку, чтобы разрешить замену в вариантах.',
-  spins:['Без прыжка и смены ноги','Со сменой ноги','С прыжка','С прыжка со сменой ноги'],
   same:'Одно направление',both:'Разные направления разрешены'
  }
 };
@@ -168,7 +165,6 @@ async function showPanel(panel:Panel,source:'menu'|'history'='menu'){
  if(changed&&source!=='history')history.pushState({planningPanel:panel,comparison:panel==='suggestions'&&!!search.value?.comparisonOpen},'');
  activePanel.value=panel;
  await nextTick();
- if(panel==='ability'&&abilitySettings.value)abilitySettings.value.open=true;
  if(panel==='exclusions'){
   const builder=document.querySelector<HTMLDetailsElement>('#area-exclusions .connection-builder');
   if(builder)builder.open=true;
@@ -185,8 +181,8 @@ async function reviewSetting(panel:'program'|'ability'|'exclusions'|'sources',ev
  if(typeof target==='object'){
   activeGroup.value=groups.find(([group])=>formGroups(group).some(part=>part.forms.includes(target)))![0];
  }
+ if(target==='rotation')activeGroup.value='jump';
  await showPanel(panel);
- if(target==='rotation')document.querySelector<HTMLDetailsElement>('.rotation-options')!.open=true;
  const targets={
   program:'#program',sources:'#area-sources h1',
   exclusions:'#area-exclusions [data-restore], #area-exclusions .connection-builder>summary',
@@ -337,6 +333,7 @@ function faderKey(form:Form,event:KeyboardEvent){
  fader(form,event);
 }
 function stopText(form:Form,maximum:number){
+ if(form.family==='jump'&&locale.value==='de')return maximum+'-fach';
  if(form.family==='jump')return [abilityLabels.value.single,abilityLabels.value.double,abilityLabels.value.triple,abilityLabels.value.quadruple,abilityLabels.value.quintuple][maximum-1]??String(maximum);
  return maximum===0?t('basic'):String(maximum);
 }
@@ -346,18 +343,15 @@ function faderText(form:Form){
  if(form.family==='unlevelled')return t('on');
  const maximum=faderStops(form)[value-1]!;return `${t('maximum')}: ${stopText(form,maximum)}`;
 }
-function spinGroup(form:Form){
- const prefix=form.id.replace(/(CoSp|USp|SSp|CSp|LSp)$/,'');
- return (prefix.includes('F')?2:0)+(prefix.includes('C')?1:0);
-}
 function formGroups(group:string){
- const forms=repertoire.value?.forms??[];
- if(group==='spin')return [...panelLabels.value.spins.map((title,index)=>({
-  title,forms:forms.filter(f=>f.family==='spin'&&spinGroup(f)===index)
- })),{title:'',forms:forms.filter(f=>f.id==='ChSp')}];
+ const forms=repertoire.value?.forms.filter(form=>form.available)??[];
+ if(group==='spin')return spinGroups.map(({type,variants})=>({
+  title:formName(locale.value,type),
+  forms:variants.flatMap(id=>forms.filter(form=>form.id===id))
+ })).filter(part=>part.forms.length);
  return [{title:'',forms:forms.filter(f=>group==='jump'
   ?f.family==='jump'||f.id==='W'
-  :f.family==='step'||(f.family==='unlevelled'&&f.id!=='W'&&f.id!=='ChSp'))}];
+  :f.family==='step'||(f.family==='unlevelled'&&f.id!=='W'))}];
 }
 const activeGroup=ref<(typeof groups)[number][0]>('jump');
 const mixerText=computed(()=>({
@@ -630,46 +624,40 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
   </section>
   <section id="area-ability" class="mixer planning-panel" tabindex="-1" v-show="activePanel==='ability'" :aria-label="panelLabels.ability" :aria-busy="pending">
    <h1>{{panelLabels.ability}}</h1>
-   <details ref="abilitySettings" class="ability-settings" open>
-   <summary data-testid="ability-summary"><strong>{{pathLabels.limits}}</strong> <span>{{abilitySummary}}</span></summary>
-  <details class="rotation-options"><summary>{{panelLabels.more}}</summary><label class="rotation-preference"><input type="checkbox" role="switch" v-model="allowMixedDirections" :disabled="loadingWorkspace">{{panelLabels.mixed}}</label></details>
+   <p v-if="profile && !failure" data-testid="ability-summary">{{abilitySummary}}</p>
    <fieldset id="mixer-controls" :disabled="loadingWorkspace" class="workspace-guard">
     <div class="group-selector" role="group" :aria-label="panelLabels.ability">
      <button v-for="[group,title] in groups" :key="group" :aria-pressed="activeGroup===group"
        :data-testid="`ability-${group}`" @click="activeGroup=group">{{t(title)}}</button>
+     <button data-testid="ability-exclusions" @click="showPanel('exclusions')">{{panelLabels.exclusions}}</button>
     </div>
     <div class="batch-actions" v-if="!failure">
      <button :disabled="pending||!availableForms.some(form=>!faderValue(form))" @click="changeGroup(true)">{{mixerText.on}}</button>
      <button :disabled="pending||!availableForms.some(form=>faderValue(form))" @click="changeGroup(false)">{{mixerText.off}}</button>
     </div>
     <section v-for="[group,title] in groups" :key="group" v-show="activeGroup===group" :class="['group',group]" :aria-label="t(title)">
+     <label v-if="group==='jump'" class="rotation-preference"><input type="checkbox" role="switch" class="toggle" v-model="allowMixedDirections" :disabled="loadingWorkspace">{{panelLabels.mixed}}</label>
      <div v-for="part in formGroups(group)" :key="part.title" :class="part.title?'form-group':'plain-group'">
       <h3 v-if="part.title">{{part.title}}</h3>
       <div class="channels">
-       <div v-for="form in part.forms" :key="form.id" :data-testid="`form-${form.id}`" :data-family="form.family" :class="['channel',{'unavailable':!form.available}]">
-        <label class="form-name" :for="`fader-${form.id}`" :title="formName(locale,form.id)">{{formName(locale,form.id).split(',')[0]}}<span>{{form.id}}</span></label>
-        <input v-if="form.family==='unlevelled'" type="checkbox" class="toggle" :id="`fader-${form.id}`"
+       <div v-for="form in part.forms" :key="form.id" :data-testid="`form-${form.id}`" :data-family="form.family" class="channel">
+        <label class="form-name" :for="`fader-${form.id}`" :title="formName(locale,form.id)">{{formName(locale,form.id)}}<span>{{form.id}}</span><span v-if="form.family==='jump'&&faderValue(form)">{{stopText(form,faderStops(form)[faderValue(form)-1]!)}}</span></label>
+        <input v-if="faderStops(form).length===1" type="checkbox" role="switch" class="toggle" :id="`fader-${form.id}`"
           :data-testid="`fader-${form.id}`" :aria-label="formName(locale,form.id)" :value="faderValue(form)" :checked="!!faderValue(form)"
-          :disabled="!form.available||repertoire?.context.profile!==profile?.context.profile"
-          @change="commitAbility(form,{enabled:($event.target as HTMLInputElement).checked})"
-          @keydown.home.prevent="commitAbility(form,{enabled:false})" @keydown.end.prevent="commitAbility(form,{enabled:true})">
-        <div v-else class="scale" :class="{wide:faderStops(form).length>3}" :style="{'--places':faderStops(form).length+1}">
-          <div class="scale-marks" aria-hidden="true" v-if="form.available">
-           <span v-for="(mark,i) in [t('off'),...faderStops(form).map(n=>form.family==='jump' ? n+'×' : n===0?'B':String(n))]" :key="mark" :class="{chosen:faderValue(form)===i}">{{mark}}</span>
+          :disabled="repertoire?.context.profile!==profile?.context.profile"
+          @change="commitAbility(form,{...limit(form),enabled:($event.target as HTMLInputElement).checked})"
+          @keydown.home.prevent="commitAbility(form,{...limit(form),enabled:false})" @keydown.end.prevent="commitAbility(form,{...limit(form),enabled:true})">
+        <div v-else class="scale" :class="{wide:form.family==='jump'||faderStops(form).length>3}" :style="{'--places':faderStops(form).length+1}">
+          <div class="scale-marks" aria-hidden="true">
+           <span v-for="(mark,i) in [t('off'),...faderStops(form).map(n=>form.family==='jump' ? (locale==='de'?stopText(form,n):String(n)) : n===0?'B':String(n))]" :key="mark" :class="{chosen:faderValue(form)===i}">{{mark}}</span>
           </div>
- <input :id="`fader-${form.id}`" class="fader" type="range" min="0" :max="Math.max(1,faderStops(form).length)" step="1" :value="faderValue(form)" :disabled="!form.available||repertoire?.context.profile!==profile?.context.profile" :aria-label="formName(locale,form.id)" :aria-valuetext="faderText(form)" :data-testid="`fader-${form.id}`" @input="previewFader(form,$event)" @change="fader(form,$event)" @keydown="faderKey(form,$event)" :title="faderText(form)">
+ <input :id="`fader-${form.id}`" class="fader" type="range" min="0" :max="Math.max(1,faderStops(form).length)" step="1" :value="faderValue(form)" :disabled="repertoire?.context.profile!==profile?.context.profile" :aria-label="formName(locale,form.id)" :aria-valuetext="faderText(form)" :data-testid="`fader-${form.id}`" @input="previewFader(form,$event)" @change="fader(form,$event)" @keydown="faderKey(form,$event)" :title="faderText(form)">
         </div>
-        <small v-if="!form.available">{{t('unavailable')}}</small>
        </div>
       </div>
      </div>
     </section>
    </fieldset>
-   <p class="status" role="status">{{pending?t('loading'):`${repertoire?.elements.length??0} ${t('permitted')}`}}</p>
-  </details>
-
-   <div class="ability-submit">
-    <button class="main-action" data-testid="discover-programs" :disabled="loadingWorkspace||pending||!profile||search?.busy" @click="calculate">{{panelLabels.calculate}}</button></div>
   </section>
   <section id="area-suggestions" class="planning-panel" tabindex="-1" v-show="activePanel==='suggestions'" :aria-label="panelLabels.suggestions">
    <div class="page-heading"><h1 id="suggestions" tabindex="-1">{{search?.comparisonOpen?ui.compare:panelLabels.suggestions}}</h1>
@@ -729,7 +717,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
 #mixer-controls .channels{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 24px}
 #mixer-controls .channel{align-items:center;padding:0}
 #mixer-controls .form-name{display:flex;align-items:center;flex-wrap:wrap;min-height:44px;cursor:pointer}
-#mixer-controls .toggle{width:44px;height:44px;margin:0;cursor:pointer;appearance:none;display:grid;place-items:center}
+#mixer-controls .toggle{flex-shrink:0;width:44px;height:44px;margin:0;cursor:pointer;appearance:none;display:grid;place-items:center}
 .toggle::before,.toggle::after{content:'';grid-area:1/1}
 .toggle::before{width:42px;height:24px;border-radius:20px;background:var(--muted)}
 .toggle:checked::before{background:var(--accent)}

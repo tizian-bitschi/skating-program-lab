@@ -55,7 +55,6 @@ fieldset{min-inline-size:0}
 .program-help{font-size:14px;color:var(--muted)}
 
 
-.ability-settings>summary span{color:var(--muted);font-weight:400;margin-left:14px}
 .manual-search{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .manual-search input{min-width:0;flex:1;min-height:44px;border:1px solid var(--border);border-radius:5px;padding:8px}
 .manual-editor>.manual-search{width:100%;justify-content:center}
@@ -136,7 +135,6 @@ button:has(>.copy-source)>svg{flex:none}
 .planning-panel h1{font-size:1.55rem;margin-bottom:20px}
 .main-action{background:var(--accent);color:white;border-color:var(--accent)}
 .main-action:hover{background:#0e3c67}
-.ability-submit{position:sticky;bottom:0;background:white;border-top:1px solid var(--line);padding:12px 0}
 .search-context button{min-height:44px;text-align:left;overflow-wrap:anywhere;font-size:14px}
 .search-context>div{display:flex;flex-wrap:wrap;gap:4px;max-width:100%}
 .search-context summary{padding:10px 6px;min-height:44px;cursor:pointer}
@@ -148,8 +146,6 @@ button:has(>.copy-source)>svg{flex:none}
 .program-check{margin:6px 0 12px}
 #area-program .program-list{border-bottom:1px solid var(--line);margin-bottom:14px}
 [data-testid=kept-summary]{font-size:.875rem;color:var(--muted);overflow-wrap:anywhere}
-.ability-settings>summary{color:var(--accent)}
-.ability-settings>summary span{display:block;margin-left:1rem;font-size:.875rem}
 @media(max-width:1099px){
  html{scroll-padding-bottom:var(--nav-clearance)}
  .app-frame{display:block}
@@ -172,7 +168,6 @@ button:has(>.copy-source)>svg{flex:none}
  .work-title strong{font-size:1.1rem}
  .work-actions{gap:4px}
  .work-actions button{font-size:14px;padding:7px}
- .ability-submit{bottom:calc(66px + env(safe-area-inset-bottom,0px))}
  .element-choices li{flex-wrap:wrap}
  .manual-search input{flex-basis:100%}
  .planning-search table,.planning-search tbody,.planning-search tr,.planning-search th,.planning-search td{display:block}
@@ -233,11 +228,11 @@ button:active{background:#c9e8e2}
 .planning-panel{border-radius:12px;border-color:var(--line)}
 .app-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:8;width:max-content;max-width:90vw;padding:12px 18px;font-weight:600;background:#103d37;color:white;border-radius:8px;pointer-events:none;margin:0}
 .storage-saved{font-size:13px;margin:0 0 12px}
-#area-ability .group-selector{background:#e8eff2;padding:4px;gap:2px;border-radius:10px}
+#area-ability h1{min-height:44px}
+#area-ability fieldset{clear:both}
+#area-ability .group-selector{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));background:#e2f5ef;padding:4px;gap:2px;border-radius:10px}
 #area-ability .group-selector button{background:transparent;color:var(--ink);border:0}
 #area-ability .group-selector button[aria-pressed=true]{color:white;background:var(--accent)}
-#area-ability .rotation-options summary{font-size:.875rem}
-#area-ability .ability-submit{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;z-index:2}
 .ability-feedback,.exclusion-feedback{position:static;background:#fff3dc;border:0;border-inline-start:3px solid #c17a21;padding:12px}
 .ability-feedback.quiet{display:flex;justify-content:space-between;align-items:center;gap:10px;background:transparent;padding:0;border:0;font-size:14px;color:var(--muted)}
 .ability-feedback.quiet button{background:none;border:none;font-size:14px}
@@ -299,9 +294,8 @@ button:active{background:#c9e8e2}
  .work-title{min-width:0}
  .work-actions button{padding-inline:6px}
  .storage-saved{font-size:12px;margin:0 0 6px}
- #area-ability .group-selector button{font-size:14px;padding:6px;flex:1 1 0;overflow-wrap:anywhere}
- #area-ability .ability-submit{gap:0;padding:5px 0 10px;bottom:calc(64px + env(safe-area-inset-bottom))}
- .ability-submit .main-action{width:100%}
+ #area-ability .group-selector{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #area-ability .group-selector button{padding:6px;overflow-wrap:anywhere}
  #area-program .entry-controls{gap:3px}
  #area-program .entry-controls .entry-actions{gap:6px}
  .ability-feedback.quiet{margin-bottom:8px}
@@ -391,7 +385,6 @@ button:active{background:#c9e8e2}
 .app-frame[data-panel=ability] .ability-feedback.quiet{clear:right}
 .app-frame[data-panel=ability] .ability-feedback.quiet+.workspace #area-ability h1{margin-top:0}
 .app-frame[data-panel=ability] .storage-saved{position:absolute;width:1px;overflow:hidden;height:1px;clip-path:inset(50%)}
-#area-ability .status{font-size:13px;color:var(--muted)}
 @media(max-width:600px){
  .panel-navigation button{font-size:12px}
  #area-suggestions .search-results .suggestion-elements li{padding:5px 0}
@@ -414,10 +407,6 @@ button:active{background:#c9e8e2}
 #mixer-controls .channel{grid-template-columns:minmax(0,1fr) minmax(100px,48%);gap:4px 8px;min-height:55px}
 #mixer-controls .channel:has(.wide){grid-template-columns:1fr}
 #mixer-controls .channel:has(.toggle){grid-template-columns:1fr 44px}
-#mixer-controls .channel.unavailable small{grid-column:2;grid-row:1;text-align:right}
-#mixer-controls .channel.unavailable:has(.toggle) small{display:none}
-#mixer-controls .channel.unavailable .scale{position:absolute;width:0;height:0;pointer-events:none}
-#mixer-controls .channel.unavailable .scale input{width:0}
 #mixer-controls .form-name{font-weight:550;word-break:normal;overflow-wrap:anywhere}
 .scale{position:relative;container-type:inline-size;min-width:0;padding:0}
 .scale-marks{display:grid;grid-template-columns:repeat(var(--places),minmax(0,1fr));align-items:stretch;background:#eaf1f3;border-radius:8px;overflow:hidden}
@@ -432,7 +421,7 @@ button:active{background:#c9e8e2}
 @media(max-width:480px){
  #mixer-controls .channel{grid-template-columns:minmax(0,1fr) minmax(110px,50%)}
  #mixer-controls .channel:has(.wide){padding-bottom:8px}
- #mixer-controls .form-name span{font-size:12px}
+ #mixer-controls .form-name span{font-size:14px}
  #mixer-controls .scale-marks span{font-size:13px}
 }
 
@@ -453,9 +442,6 @@ button:active{background:#c9e8e2}
  [data-panel=steps] .workspace{min-height:0;flex:1}
  [data-panel=steps] #area-steps{height:100%;display:flex;flex-direction:column;padding:6px 12px 10px}
 }
-
-@media (max-width:370px){html[lang=ru] #area-ability .group-selector button:last-child{flex-basis:100%}}
-
 .program-menu[open]{display:grid;border:1px solid var(--border);border-radius:8px;gap:6px;max-width:min(95vw,24rem);max-height:90dvh;overflow:auto}
 .program-menu button{min-height:44px;justify-content:flex-start;overflow-wrap:anywhere}
 [data-testid=program-menu]{width:44px;padding:4px}

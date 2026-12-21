@@ -20,7 +20,7 @@ test('explicit proof adopts a freshly assessed program and preserves retained id
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('skating-c2-workspace')!));expect(saved.entries.filter((e:{retained:boolean})=>e.retained).map((e:{id:string})=>e.id).sort()).toEqual([...ids].sort());expect(saved.entries.some((e:{retained:boolean})=>!e.retained)).toBe(true);expect(JSON.stringify(saved)).not.toMatch(/accessToken|creationKey|confirmedCount/);
 
  await page.getByLabel('Language').selectOption('de');await page.getByLabel('Language').selectOption('ru');await page.getByLabel('Language').selectOption('en');await editProgram(page,-1);await adopted.last().getByRole('button',{name:'Move up'}).click();expect(creates).toBe(1);await expect(page.getByTestId('search-stale')).toHaveCount(0);
- await setMaximum(page,'F',1);await navigate(page,'suggestions');await expect(page.getByTestId('search-stale')).toBeVisible();await expect(page.getByTestId('adopt-result').first()).toBeDisabled();expect(creates).toBe(1);
+ await setEnabled(page,'F',false);await navigate(page,'suggestions');await expect(page.getByTestId('search-stale')).toBeVisible();await expect(page.getByTestId('adopt-result').first()).toBeDisabled();expect(creates).toBe(1);
  await page.reload();await expect(page.getByTestId('assessment')).toContainText('Construction complies');expect(creates).toBe(1);await expect(page.getByTestId('program-entry')).toHaveCount(saved.entries.length);for(const id of ids)await expect(page.locator(`[data-entry-id="${id}"]`).locator('input')).toBeChecked();await expect(page.getByTestId('adopt-result')).toHaveCount(0);
 });
 
@@ -47,10 +47,10 @@ test('semantic edits during namespace or creation waits cannot start or adopt st
  let creates=0;page.on('request',r=>{if(r.method()==='POST'&&r.url().endsWith('/api/v1/searches'))creates++;});
  let releaseNamespace=()=>{};const namespaceHeld=new Promise<void>(r=>releaseNamespace=r);let namespaceSeen=()=>{};const seenNamespace=new Promise<void>(r=>namespaceSeen=r);
  await page.route('**/api/v1/searches/identity',async route=>{const response=await route.fetch();namespaceSeen();await namespaceHeld;await route.fulfill({response});});
- await navigate(page,'suggestions');await page.getByTestId('calculate').click();await seenNamespace;await setMaximum(page,'F',1);releaseNamespace();await expect(page.getByTestId('calculate')).toBeEnabled();await page.unroute('**/api/v1/searches/identity');expect(creates).toBe(0);
+ await navigate(page,'suggestions');await page.getByTestId('calculate').click();await seenNamespace;await setEnabled(page,'F',false);releaseNamespace();await expect(page.getByTestId('calculate')).toBeEnabled();await page.unroute('**/api/v1/searches/identity');expect(creates).toBe(0);
  let releaseCreation=()=>{};const creationHeld=new Promise<void>(r=>releaseCreation=r);let creationSeen=()=>{};const seenCreation=new Promise<void>(r=>creationSeen=r);let owner:{id:string;accessToken:string}|undefined;
  await page.route('**/api/v1/searches',async route=>{const response=await route.fetch();owner=await response.json();creationSeen();await creationHeld;await route.fulfill({response});});
- await navigate(page,'suggestions');await page.getByTestId('calculate').click();await seenCreation;await setMaximum(page,'Lo',1);releaseCreation();await expect(page.getByTestId('calculate')).toBeEnabled();await expect.poll(async()=>{const response=await page.request.get(`/api/v1/searches/${owner!.id}/updates`,{headers:{Authorization:`Bearer ${owner!.accessToken}`}});return response.status();}).toBe(404);expect(creates).toBe(1);await expect(page.getByTestId('adopt-result')).toHaveCount(0);await expect(page.getByTestId('search-maximum')).toHaveCount(0);
+ await navigate(page,'suggestions');await page.getByTestId('calculate').click();await seenCreation;await setEnabled(page,'Lo',false);releaseCreation();await expect(page.getByTestId('calculate')).toBeEnabled();await expect.poll(async()=>{const response=await page.request.get(`/api/v1/searches/${owner!.id}/updates`,{headers:{Authorization:`Bearer ${owner!.accessToken}`}});return response.status();}).toBe(404);expect(creates).toBe(1);await expect(page.getByTestId('adopt-result')).toHaveCount(0);await expect(page.getByTestId('search-maximum')).toHaveCount(0);
 });
 
 
@@ -62,8 +62,8 @@ test('real collection pauses, continues, compares and adopts without losing focu
  // Use the larger Silver repertoire from collecting_owner_recovery in the HTTP tests.
  // The smaller same-direction search can finish before the cancel request arrives.
  await openAbility(page);
- await page.getByText('More options', { exact: true }).click();
- await page.getByRole('switch').check();
+ await page.getByTestId('ability-jump').click();
+ await page.getByRole('switch',{name:/mixed rotation/}).check();
  for(const kind of ['T','S','Lz'])await setEnabled(page,kind,false);
  for(const kind of ['F','Lo','A'])await setMaximum(page,kind,1);
  await setEnabled(page,'W',false);

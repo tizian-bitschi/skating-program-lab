@@ -127,6 +127,6 @@ test('named limits and exact exclusions preserve required connections and undo',
  await page.getByLabel('Language').selectOption('de');
  await navigate(page,'suggestions');
  await area.getByText('Meine Grenzen: 4',{exact:true}).click();
- for(const name of ['Toeloop Maximum: Einfach','Lutz aus','Salchow aus','Axel aus'])await expect(area.getByRole('button',{name})).toBeVisible();
+ for(const name of ['Toeloop Maximum: 1-fach','Lutz aus','Salchow aus','Axel aus'])await expect(area.getByRole('button',{name})).toBeVisible();
  expect(starts).toEqual([]);
 });

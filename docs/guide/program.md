@@ -232,33 +232,33 @@ Try this example with an empty plan and the default settings.
 7. Select **Adult Silver** again. The Axel stays off after a reload.
 
 Select **Ability**. On a phone, select **More** first.
-Select one group at a time. Use **Disable all** to switch off the available forms in the group.
-Enable the forms that you can use. **Enable all** restores available forms with their stored limits.
-Select **Undo ability change** above **Ability** to reverse the last group change.
-You can use the [group controls](images/ability-group.png) with entries in your program.
-The summary gives the number of limits below the category maximum, the rotation preference and the exclusion count when applicable.
-Find the Waltz jump under **Jumps**. The four regular spin groups separate flying entries and changes of foot. **Spins** also contains the choreographic spin.
-See the [ability controls](images/limits.png).
-
-In **Ability**, select a position on the scale or drag to the highest choice you want to permit.
-On jump scales, 1× means single and 2× means double. On spin and step scales, B means Basic.
-To hide combinations or sequences after calculation, use the [connection filters](suggestions.md#filter-by-connection-type).
-Lower eligible choices remain available. **Off** disables the form.
-**Unavailable** means that the category does not offer the form.
-The slider shows the highest permitted choice under both limits.
-A lower category maximum does not erase a higher saved personal maximum.
+Select one of the four groups.
 
 | Group | Settings |
 | --- | --- |
-| **Jumps** | Set Toe loop, Salchow, Loop, Flip, Lutz and Axel separately. The scale uses jump classes. A single Axel is **Single**. Enable or disable the Waltz jump separately. |
-| **Spins** | Set each of the 20 forms separately. Each of five spin types has variants with or without a flying entry and a change of foot. **Basic** permits a basic spin. The same ceiling applies to eligible reduced-value variants. The group switch also affects the choreographic spin. |
-| **Steps & choreography** | Set the step sequence from Basic through the permitted levels. Enable or disable the choreographic sequence. |
+| **Jumps** | Set the maximum jump class for each jump. Use the switch for the Waltz jump. Select the [rotation preference](#connect-jumps) here. |
+| **Spins** | Set each abbreviation separately. The list groups upright, sit, camel, layback and combination spins by type. |
+| **Steps & choreography** | Set the step sequence level. Use the switches for the choreographic sequence and the choreographic spin. |
+| **Exclusions** | Open the [connection controls](#exclude-or-restore-a-connection). |
 
-For the Waltz jump, choreographic sequence and choreographic spin, use the switch or press Space.
-For sliders, use the arrow keys for one increment. Press Home for **Off** or End for the highest available setting.
-When you drag a slider, the value is a preview until you release it.
+The list shows only forms that the category permits. Forms that you switch off stay in the list.
+If a form has only one choice, use its switch or press Space.
+For other forms, select the maximum on the scale. Lower permitted choices stay available.
+Use the arrow keys to change the value by one position. Press Home for **Off** or End for the highest permitted value.
+When you drag a slider, the change takes effect on release. **B** means Basic.
 
-[Desktop sliders](images/limits.png) · [Phone sliders](images/jumps.png) · [Personal conflict](images/ability-conflict.png)
+For example, select **Adult Bronze**. Under **Spins**, set the sit spin with a change of foot (`CSSp`) to **Off**.
+The [sit spin without a change of foot](images/spin.png) still permits `SSpB` and `SSp1`.
+Bronze permits [Basic and level 1](images/limits.png). It does not permit a flying entry.
+If you set a maximum of 2 in Silver, Bronze shows 1. Select Silver again to see the saved maximum of 2.
+
+Select **Disable all** to switch off the available forms in the group.
+**Enable all** restores available forms with their stored limits.
+Select **Undo ability change** above **Ability** to reverse the last group change.
+You can use the [group controls](images/ability-group.png) with entries in your program.
+To start a calculation, open **Suggestions**.
+
+[Jump settings](images/jumps.png) · [Personal conflict](images/ability-conflict.png)
 
 A change to a limit, a group or the rotation preference keeps each entry in its position.
 The app shows **Conflicts with your limits** on each affected row.
@@ -275,7 +275,7 @@ A change to the category, rotation preference or exclusions clears this undo.
 
 ## Connect jumps
 
-Use **More options** in **Ability** to enable **Allow mixed rotation directions within a connection**.
+In **Ability**, select **Jumps** to enable **Allow mixed rotation directions within a connection**.
 If you open a program with `1Lo+1F` and this option is off, **Personal conflicts** shows **Mixed rotation directions are off.**
 The default uses one direction within each connection. This preference does not link separate solo jumps.
 See [jump rules and Euler examples](categories.md#combinations-and-jump-sequences).

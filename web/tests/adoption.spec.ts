@@ -54,7 +54,7 @@ test('releasing and adding requirements invalidates adoption and submits the new
 
 for(const edit of ['remove','reorder','ability','category','exclusion','rotation'] as const){
  test(`adoption undo cannot overwrite a later ${edit} edit`,async({page})=>{
-  test.setTimeout(60000);await silver(page);await entryAction(page,'discover-programs').click();
+  test.setTimeout(60000);await silver(page);await navigate(page,'suggestions');await page.getByTestId('calculate').click();
   await expect(page.getByTestId('adopt-result').first()).toBeEnabled({timeout:30000});await showResult(page);await page.getByTestId('adopt-result').first().click();
   await expect(page.getByTestId('undo-adoption')).toBeVisible();
   const first=page.getByTestId('program-entry').first(),id=await first.getAttribute('data-entry-id');
@@ -63,7 +63,7 @@ for(const edit of ['remove','reorder','ability','category','exclusion','rotation
   if(edit==='reorder')await first.getByRole('button',{name:'Move down'}).click();
   if(edit==='ability')await setEnabled(page,'A',false);
   if(edit==='category')await page.getByLabel('Category').selectOption({label:'Adult Bronze'});
-  if(edit==='rotation'){await navigate(page,'ability');await page.getByText('More options',{exact:true}).click();await page.getByRole('switch').check();}
+  if(edit==='rotation'){await navigate(page,'ability');await page.getByTestId('ability-jump').click();await page.getByRole('switch',{name:/mixed rotation/}).check();}
   if(edit==='exclusion'){await navigate(page,'exclusions');
    const manager=page.getByTestId('connection-exclusions');await expect(manager.locator('.connection-builder')).toHaveJSProperty('open',true);
    await manager.getByRole('button',{name:'Next part: 1Lz',exact:true}).click();await manager.getByRole('button',{name:'Next part: 1Lo',exact:true}).click();
@@ -85,7 +85,7 @@ test.describe('localized phone touch and keyboard adoption',()=>{
  ]){
   test(`${locale} labels, touch targets and keyboard focus at ${width}px`,async({page},info)=>{
    test.setTimeout(60000);await page.setViewportSize({width,height});await silver(page);await page.getByLabel('Language').selectOption(locale!);
-   await entryAction(page,'discover-programs').tap();const action=page.getByTestId('adopt-result').first();
+   await navigate(page,'suggestions');await page.getByTestId('calculate').tap();const action=page.getByTestId('adopt-result').first();
    await expect(action).toBeEnabled({timeout:30000});await expect(action).toBeVisible();await expect(action).toHaveText(adopt!);await expect(action).toHaveAccessibleName(adopt!);
    const details=page.getByTestId('result-details').first();
    const summary=details.locator('summary');

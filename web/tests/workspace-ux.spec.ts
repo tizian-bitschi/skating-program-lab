@@ -24,7 +24,7 @@ test('entry shows the selected category and current repertoire without starting 
   const restricted = page.getByText('Meine Grenzen: 1 · Gleiche Drehrichtung', {exact:true}).filter({visible:true});
   await expect(restricted).toBeVisible();
   await category.selectOption({label:'Adult Bronze'});
-  await expect(page.getByTestId('fader-A')).toBeDisabled();
+  await expect(page.getByTestId('fader-A')).toHaveCount(0);
   await expect(defaults).toBeVisible();
   await category.selectOption({label:'Adult Silber'});
   await expect(restricted).toBeVisible();
@@ -90,13 +90,14 @@ test('phone history restores focus and reading position without restarting the s
   await openPlanner(page);
   await expect(page.getByTestId('fader-T')).toBeEnabled();
   await openAbility(page, 'SSp');
-  await page.evaluate(() => window.scrollTo(0, 360));
+  const offset=await page.evaluate(() => {window.scrollTo(0, 360);return window.scrollY;});
+  expect(offset).toBeGreaterThan(0);
   const panel = (name:string) => page.getByTestId('panel-' + name);
   await panel('program').click();
   await panel('program').click();
   await page.goBack();
   await expect(panel('more')).toBeFocused();
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(360);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(offset);
   await page.goForward();
   await expect(panel('program')).toBeFocused();
   await page.reload();
@@ -146,14 +147,13 @@ test('desktop starts with the plan and one search action, preserving access to l
   await openAbility(page,'SSp');
   const groups = page.locator('.spin .form-group');
   await expect(groups).toHaveCount(4);
-  for (const [i, id] of ['CSp', 'CCSp', 'FCSp', 'FCCSp'].entries()) {
+  for (const [i, id] of ['USp', 'SSp', 'CSp', 'LSp'].entries()) {
     await expect(groups.nth(i).getByTestId('form-' + id)).toBeVisible();
-    await expect(groups.nth(i).locator('[data-family=spin]')).toHaveCount(5);
+    await expect(groups.nth(i).locator('[data-family=spin]')).toHaveCount(2);
   }
   await openAbility(page,'T');
   await page.getByTestId('fader-T').press('Home');
   await expect(summary).toContainText('My limits: 1');
-  await summary.click();
   await page.reload();
   await expect(summary).toContainText('My limits: 1');
   await expect(page.getByTestId('workspace-storage')).toBeVisible();
@@ -163,15 +163,15 @@ test('phone offers both paths and a shortcut to edit limits before calculation',
   await page.setViewportSize({width: 390, height: 844});
   await openPlanner(page);
   await page.getByLabel('Language').selectOption('de');
-  const summary = page.getByTestId('ability-summary');
-
-  await expect(page.getByTestId('fader-T')).toBeHidden();
   await navigate(page,'ability');
-  await expect(page.getByTestId('discover-programs')).toHaveText('Höchsten Basiswert suchen');
-  await expect(page.getByTestId('fader-T')).toBeVisible();
-  await summary.click();
-  await summary.click();
-  await expect(summary).toBeFocused();
+  const area=page.locator('#area-ability');
+  await expect(area.locator('.group-selector button')).toHaveText(['Sprünge','Pirouetten','Schritte & Choreo','Ausschlüsse']);
+  await expect(area.locator('details')).toHaveCount(0);
+  await expect(page.getByTestId('discover-programs')).toHaveCount(0);
+  await expect(page.getByTestId('form-T')).toContainText('1-fach');
+  await page.getByTestId('ability-exclusions').press('Enter');
+  await expect(page.getByTestId('connection-exclusions')).toBeVisible();
+  await page.goBack();
   await expect(page.getByTestId('fader-T')).toBeVisible();
 });
 
@@ -180,7 +180,7 @@ test('phone Back closes comparison before leaving suggestions and Forward restor
   await openPlanner(page);
   await page.getByLabel('Language').selectOption('en');
   await navigate(page,'ability');
-  await page.getByTestId('discover-programs').click();
+  await navigate(page,'suggestions');await page.getByTestId('calculate').click();
   const list = page.locator('.planning-search>.result-browser');
   const select = list.getByRole('checkbox');
   await select.nth(1).waitFor({timeout:20000});

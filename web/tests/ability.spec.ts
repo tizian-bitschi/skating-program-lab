@@ -199,9 +199,9 @@ test('all search paths count the toe loop inside a required connection',async({p
  const before=await workspace(page);
  const calls:string[]=[];
  page.on('request',r=>{if(/api\/v1\/(searches|program-assessments)/.test(r.url()))calls.push(r.url());});
- for(const path of ['complete-program','discover-programs']){
-  if(path==='discover-programs')await openAbility(page);
-  await page.getByTestId(path).click();
+ for(const path of ['complete-program','ability']){
+  if(path==='ability'){await openAbility(page);await navigate(page,'suggestions');}
+  else await page.getByTestId(path).click();
   await expect(page.getByTestId('calculate')).toBeDisabled();
   await expect(page.getByRole('alert')).toContainText('1, 2, 3');
  }

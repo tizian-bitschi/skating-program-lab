@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {spinGroups} from './spin-groups';
 import AddChoice from './AddChoice.vue';
 import ActionIcon from './ActionIcon.vue';
 import SourceReference from './SourceReference.vue';
@@ -201,8 +202,8 @@ const sections=computed(()=>{
   const spins=byGroup('spin');
   return [
     {form:'',items:byGroup('jump')},
-    ...['USp','SSp','CSp','LSp','CoSp'].map(form=>({
-      form,items:[form,'C'+form,'F'+form,'FC'+form].flatMap(id=>spins.filter(e=>e.form===id))
+    ...spinGroups.map(({type,variants})=>({
+      form:type,items:variants.flatMap(id=>spins.filter(e=>e.form===id))
     })),
     {form:'other',items:byGroup('other')}
   ].filter(section=>section.items.length);

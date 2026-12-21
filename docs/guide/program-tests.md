@@ -113,8 +113,9 @@ Each link names a test in the selected file. Titles with variables cover several
 
 | Expected result | Test |
 | --- | --- |
-| All twenty spin forms are present. Basic permits the basic spin. Off removes it. | [`category changes preserve explicit limits and all twenty spin controls`](../../web/tests/repertoire.spec.ts) |
+| Bronze shows eight eligible spin forms. Basic permits the basic spin. Off removes it. | [`category changes preserve explicit limits and eligible spin controls`](../../web/tests/repertoire.spec.ts) |
 | Category limits determine which jumps and step levels the user can select. | [`one category-bounded slider provides Off, Basic and only eligible maxima`](../../web/tests/mixer.spec.ts) |
+| In Bronze, switch off CSSp and then SSp separately. Check the catalog, conflict and search result each time. | [`Bronze sit spin variants have independent limits in the catalog and search`](../../web/tests/mixer.spec.ts) |
 | The displayed maximum follows the category. A higher personal maximum returns when eligible. | [`category changes clamp the displayed ceiling without erasing saved personal maxima`](../../web/tests/mixer.spec.ts) |
 | Search by name shows the full and reduced spin values. Closing the picker adds nothing. A lower ceiling removes both level 3 choices. | [`a named spin search respects the level limit and preserves reduced values`](../../web/tests/product-behavior.spec.ts) |
 | Dragging a slider previews the value. Keyboard changes distinguish Off and Basic. | [`fader pointer preview stays local and keyboard preserves Off versus Basic`](../../web/tests/layout.spec.ts) |
@@ -127,7 +128,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | After several changes, undo reverses only the last limit. A reload keeps both connections and their required flags. | [`rapid changes keep all occurrences and undo only the latest limit`](../../web/tests/ability.spec.ts) |
 | A late assessment cannot restore a conflict. | [`late ability assessment cannot restore a conflict after undo`](../../web/tests/ability.spec.ts) |
 | Axel Off causes a personal conflict for the called Waltz. | [`called Waltz stays in the program with an Axel Off conflict until undo`](../../web/tests/search.spec.ts) |
-| The mixed direction setting survives reload and reaches the assessment. | [`expandable rotation preference is localized, persisted and reaches assessment`](../../web/tests/mixer.spec.ts) |
+| The mixed direction setting survives reload and reaches the assessment. | [`direct rotation preference is localized, persisted and reaches assessment`](../../web/tests/mixer.spec.ts) |
 | Mixed directions change the actual set of suggested connections. | [`Bronze mixed directions add two compositions at the same maximum`](../../web/tests/product-behavior.spec.ts) |
 
 ## [Connect jumps and exclude exact connections](program.md#connect-jumps)
@@ -168,7 +169,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | At 320 px, wide text in each language keeps both entry actions above the navigation buttons. | [`both planner actions stay above navigation with wide text at 320px`](../../web/tests/workspace-ux.spec.ts) |
 | The empty editor shows both actions in all three languages. | [`both empty editor actions fit at ${width}px`](../../web/tests/workspace-ux.spec.ts) |
 | The desktop has one search action and four spin groups. | [`desktop starts with the plan and one search action, preserving access to limits`](../../web/tests/workspace-ux.spec.ts) |
-| Both phone actions and the limit settings are available. | [`phone offers both paths and a shortcut to edit limits before calculation`](../../web/tests/workspace-ux.spec.ts) |
+| The phone shows four groups. Back returns from exclusions. | [`phone offers both paths and a shortcut to edit limits before calculation`](../../web/tests/workspace-ux.spec.ts) |
 | In Gold, **Choose ChSp1** opens **Choreography & steps**. Add the spin to clear the finding. | [`Gold opens choreography for the missing ChSp1`](../../web/tests/editor-ux.spec.ts) |
 | The Silver check gives direct access to the spin list. | [`Silver prompts for its required spin after each edit`](../../web/tests/editor-ux.spec.ts) |
 | The first toe loop stays after you remove the connection and the second toe loop. A reload keeps the first ID. | [`undo keeps earlier occurrences and removes one whole connection per step`](../../web/tests/editor-ux.spec.ts) |

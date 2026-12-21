@@ -19,7 +19,7 @@ test('comparison returns to page one after deselecting program 21',async({page})
  await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
  await configureSilver(page);
- await entryAction(page,'discover-programs').click();
+ await navigate(page,'suggestions');await page.getByTestId('calculate').click();
  await expect(page.locator('.planning-search')).toContainText('All highest-value variants found.',{timeout:45000});
  const cards=page.locator('.planning-search>.result-browser');
  const choices=cards.getByRole('checkbox');
@@ -41,7 +41,7 @@ test('comparison returns to page one after deselecting program 21',async({page})
 test('phone comparison returns to the selected result page and reading position',async({page})=>{
  test.setTimeout(90000);
  await page.setViewportSize({width:390,height:844});await openPlanner(page);await page.getByLabel('Language').selectOption('en');await configureSilver(page);
- await entryAction(page,'discover-programs').click();await expect(page.locator('.planning-search')).toContainText('All highest-value variants found.',{timeout:45000});
+ await navigate(page,'suggestions');await page.getByTestId('calculate').click();await expect(page.locator('.planning-search')).toContainText('All highest-value variants found.',{timeout:45000});
  const cards=page.locator('.planning-search>.result-browser');
  await cards.getByRole('checkbox').first().check();await cards.getByRole('button',{name:'Next programs',exact:true}).click();await cards.getByRole('checkbox').first().check();
  const open=page.getByTestId('open-comparison');
@@ -64,7 +64,7 @@ for(const width of [1280,390,360,320])test(`real comparison differences, exclusi
  test.setTimeout(120000);await page.setViewportSize({width,height:width===390?844:800});
  await openPlanner(page);await page.getByLabel('Language').selectOption('en');await configureSilver(page);
  let creates=0;page.on('request',r=>{if(new URL(r.url()).pathname==='/api/v1/searches'&&r.method()==='POST')creates++;});
- await entryAction(page,'discover-programs').click();await expect(page.locator('.planning-search')).toContainText('All highest-value variants found.',{timeout:45000});
+ await navigate(page,'suggestions');await page.getByTestId('calculate').click();await expect(page.locator('.planning-search')).toContainText('All highest-value variants found.',{timeout:45000});
  const cards=page.locator('.planning-search>.result-browser');
  const filter=page.getByTestId('result-filter');
  for(const code of ['1Lz+1A+1A+SEQ','1Lz+1Lo']){

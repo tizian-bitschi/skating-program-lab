@@ -32,7 +32,7 @@ async function calculateMaximum(page: Page) {
   await expect(page.getByTestId('adopt-result').first()).toBeEnabled();
 }
 
-test('direct calculation from program and ability reveals a conflict after comparison', async ({page}) => {
+test('Suggestions shows the conflict after a comparison and a visit to Ability', async ({page}) => {
   await page.setViewportSize({width:360,height:800});
   await calculateMaximum(page);
   const cards = suggestions(page).locator('>.result-browser');
@@ -48,16 +48,16 @@ test('direct calculation from program and ability reveals a conflict after compa
   await setEnabled(page,'T',true);
   for (let i=0;i<3;i++) await add(page,'1T');
   const release = page.getByRole('button',{name:/Allow replacement of the third toe loop/});
-  for (const [panel,action] of [['program','complete-program'],['ability','discover-programs']] as const) {
+  for (const panel of ['program','ability'] as const) {
     await navigate(page,panel);
-    await entryAction(page,action).click();
+    if(panel==='program')await entryAction(page,'complete-program').click();
+    else await navigate(page,'suggestions');
     await expect(release).toBeVisible();
     await expect(comparison).toBeHidden();
     await page.goBack();
     await expect(page.getByTestId('panel-'+panel)).toHaveAttribute('aria-current','page');
     await page.goForward();
     await expect(release).toBeVisible();
-    if (panel === 'program') await page.getByTestId('open-comparison').click();
   }
   await release.click();
   await expect(page.getByRole('button',{name:/Undo release/})).toBeVisible();
@@ -106,7 +106,7 @@ test('infeasibility without diagnostics offers review and keeps the requirements
   await expect(area.getByRole('button',{name:'Review exclusions'})).toBeFocused();
   await expect(page.getByRole('region',{name:'Keep for suggestions'}).getByRole('checkbox',{checked:true})).toHaveCount(3);
   await area.getByRole('button',{name:'Review ability'}).click();
-  await expect(page.getByTestId('ability-summary')).toBeVisible();
+  await expect(page.getByTestId('ability-jump')).toBeVisible();
   await page.goBack();
   await expect(area.getByRole('button',{name:'Review ability'})).toBeFocused();
   await expect(area).toContainText(impossible);
@@ -114,8 +114,8 @@ test('infeasibility without diagnostics offers review and keeps the requirements
 
 test('a rotation conflict identifies the required connection and permits correction', async ({ page }) => {
   await openAbility(page);
-  await page.getByText('More options', { exact: true }).click();
-  const mixed = page.getByRole('switch');
+  await page.getByTestId('ability-jump').click();
+  const mixed = page.getByRole('switch',{name:/mixed rotation/});
   await mixed.check();
   await openPicker(page);
   const builder = page.getByTestId('program-connection-builder');
@@ -142,7 +142,7 @@ test('a rotation conflict identifies the required connection and permits correct
   await expect(area).toContainText('Mixed rotation directions are off.');
   await expect(area).not.toContainText(impossible);
   await expect(page.getByTestId('adopt-result')).toHaveCount(0);
-  await openAbility(page);await page.getByText('More options', { exact: true }).click();await mixed.check();
+  await openAbility(page);await page.getByTestId('ability-jump').click();await mixed.check();
   await calculateMaximum(page);
   await expect(area.getByRole('alert')).toHaveCount(0);
   await area.getByTestId('result-details').first().locator('summary').click();

@@ -9,7 +9,7 @@ test('phone panel changes preserve an in-flight real search and editor query',as
  const held=new Promise<void>(resolve=>release=resolve),captured=new Promise<void>(resolve=>seen=resolve);
  await page.route('**/api/v1/searches',async route=>{creates++;const response=await route.fetch();seen();await held;await route.fulfill({response});});
  page.on('request',request=>{if(request.method()==='DELETE'&&request.url().includes('/api/v1/searches/'))deletes++;});
- await navigate(page,'ability');await entryAction(page,'discover-programs').click();await captured;
+ await navigate(page,'ability');await navigate(page,'suggestions');await page.getByTestId('calculate').click();await captured;
  for(const panel of ['program','ability','exclusions','suggestions'])await navigate(page,panel);
  await expect(page.getByTestId('calculate')).toBeDisabled();expect(creates).toBe(1);expect(deletes).toBe(0);
  release();await expect(page.locator('.planning-search>.result-browser summary').first()).toBeVisible({timeout:30000});
@@ -26,10 +26,10 @@ for(const width of [1280,390,320]){
   await configureSilver(page);
   let creates=0,deletes=0;const bodies:Record<string,unknown>[]=[];
   page.on('request',request=>{const path=new URL(request.url()).pathname;if(path==='/api/v1/searches'&&request.method()==='POST'){creates++;bodies.push(request.postDataJSON());}if(path.startsWith('/api/v1/searches/')&&request.method()==='DELETE')deletes++;});
-  await expect(entryAction(page,'discover-programs')).toBeEnabled();
+  await expect(page.getByTestId('ability-spin')).toBeVisible();
   await page.screenshot({path:info.outputPath('ability.png'),fullPage:true});
   await navigate(page,'ability');await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:info.outputPath('ability-viewport.png')});
-  await entryAction(page,'discover-programs').click();
+  await navigate(page,'suggestions');await page.getByTestId('calculate').click();
   await expect(page.locator('.planning-search>.result-browser summary').first()).toBeVisible({timeout:30000});
   expect(bodies[0]!.requiredElements).toEqual([]);
   const resultBrowser=page.locator('.planning-search>.result-browser');
