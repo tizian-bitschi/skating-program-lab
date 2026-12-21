@@ -235,3 +235,40 @@ async fn category_switch_keeps_unavailable_content_and_personal_conflict() {
         .iter()
         .any(|f| f["entryId"] == "occ-0"));
 }
+
+// Rule 612 requires both spin roles, both sequences and a choreographic spin.
+// A flying combination satisfies the combination role only.
+#[tokio::test]
+async fn senior_missing_roles_keep_distinct_translation_keys() {
+    let context = json!({"profile":"isu-senior-2026-27-women-free","ruleEdition":"2026-06-12","scoringTable":"isu-2786-2026-06-02"});
+    for (spin, missing) in [
+        ("FCoSp4", "required_flying_spin"),
+        ("FSSp2", "required_combination_spin"),
+    ] {
+        let body = json!({"requestId":"roles","revision":1,"context":context,"entries":entries(&context,&["1A",spin]),"personalLimits":{},"submission":"complete"});
+        let (status, result) = post(
+            skating_planning_service::app(),
+            "/api/v1/program-assessments",
+            body,
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        let keys = result["categoryFindings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|finding| finding["translationKey"].as_str().unwrap())
+            .collect::<std::collections::BTreeSet<_>>();
+        assert_eq!(
+            keys,
+            [
+                missing,
+                "required_step",
+                "required_choreo",
+                "required_choreographic_spin"
+            ]
+            .into_iter()
+            .collect()
+        );
+    }
+}

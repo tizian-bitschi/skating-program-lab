@@ -2,28 +2,35 @@
 import {computed,ref,watch} from 'vue';
 import ActionIcon from './ActionIcon.vue';
 import {constructionStatus} from './assessment-findings';
-import type {Assessment,ProgramEntry} from './api';
+import type {LibraryCheck} from './library-assessments';
+import {editorText} from './manual-text';
+import type {ProgramEntry} from './api';
 import {partLabel,type Locale} from './i18n';
 import {appText} from './app-text';
 
 const props=defineProps<{
  name:string; category:string; locale:Locale; entries:ProgramEntry[];
- assessment?:Assessment;
+ check?:LibraryCheck;
 }>();
 const ui=computed(()=>appText[props.locale]);
 const value=(n?:number|null)=>n==null?'—':(n/100).toLocaleString(props.locale,{minimumFractionDigits:2,maximumFractionDigits:2});
 const rows=computed(()=>props.entries.map((entry,i)=>{
- const detail=props.assessment?.elements.find(el=>el.entryId===entry.id);
+ const detail=props.check?.plan?.elements.find(el=>el.entryId===entry.id);
  const label=detail?.parts.map(p=>partLabel(props.locale,p)).join(' + ');
  return {order:i+1,code:entry.code,label:label??'',bv:value(detail?.creditedHundredths)};
 }));
-const status=computed(()=>props.assessment?ui.value[constructionStatus(props.assessment)]:ui.value.input_unavailable);
+const status=computed(()=>{
+ const labels=editorText[props.locale];
+ if(props.check?.pending)return labels.checking;
+ if(props.check?.failed)return labels.failed;
+ return props.check?.plan?ui.value[constructionStatus(props.check.plan)]:ui.value.input_unavailable;
+});
 const receipt=ref('');
-watch(()=>[props.name,props.locale,props.entries,props.assessment],()=>{receipt.value='';});
+watch(()=>[props.name,props.locale,props.entries,props.check],()=>{receipt.value='';});
 function download(){
  const data=[props.name,props.category+' · 2026/27',status.value,'',
   ...rows.value.map(row=>[row.order+'.',row.code,row.label,row.bv].join('  ')),
-  '',ui.value.value+' '+value(props.assessment?.totalHundredths)];
+  '',ui.value.value+' '+value(props.check?.plan?.totalHundredths)];
  const url=URL.createObjectURL(new Blob([data.join('\n')],{type:'text/plain;charset=utf-8'}));
  const a=document.createElement('a');
  a.href=url;
@@ -47,7 +54,7 @@ function print(){
     <span>{{row.order}}</span><code>{{row.code}}</code><span>{{row.label}}</span><strong>{{row.bv}}</strong>
    </li>
   </ol>
-  <p class="total">{{ui.value}} <strong>{{value(assessment?.totalHundredths)}}</strong></p>
+  <p class="total">{{ui.value}} <strong>{{value(check?.plan?.totalHundredths)}}</strong></p>
   <div class="sheet-actions">
    <button @click="print"><ActionIcon name="printer"/>{{ui.print}}</button>
    <button data-testid="download-plan" @click="download"><ActionIcon name="download"/>{{ui.download}}</button>

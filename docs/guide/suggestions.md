@@ -47,7 +47,8 @@ It can replace all interchangeable entries. Removing an entry from the editor do
 ### Check the required entries
 
 The app checks the required entries with the current category and personal limits.
-The service checks only the required entries.
+If all entries are required, the app uses the current program check.
+Otherwise, the service checks only the required entries.
 The check also applies when you start a calculation from **Ability** or **My program**.
 
 The [Adult rules](../rules/isu-adult-2026-27.md) permit each listed jump twice.

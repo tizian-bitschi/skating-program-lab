@@ -108,7 +108,11 @@ Practice keeps the program, its assessment, search results and saved versions.
 **Download text** gives the program. **Download SVG** in the generator gives the tracing of the selected pass.
 
 The sheet shows the current program, including changes since the last version.
-After an edit, the sheet shows the new check result.
+After an edit, the sheet and the text file show the current check status.
+**Assessing…** means that the check is in progress.
+If the service fails, the sheet shows **Assessment unavailable. Try again.**
+In both cases, a dash replaces each unknown value.
+Return to **My program** to try again.
 The text download message identifies the requested file. Check the downloads in your browser.
 It gives the base values for planning. It cannot give an official score.
 
