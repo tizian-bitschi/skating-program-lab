@@ -82,7 +82,7 @@ watch([prefix,()=>props.context,()=>props.limits,()=>props.excludedConnections,(
 <label v-if="purpose==='exclude'">{{locale==='de'?'Name oder Code':locale==='ru'?'Название или код':'Name or code'}}<input type="search" v-model="query"></label>
 <div v-if="prefix.length" class="selected-parts">
  <button v-for="(part,index) in prefix" :key="index" data-prefix :aria-label="`${labels.edit}: ${index+1} (${part})`" @click="setPrefix(prefix.slice(0,index))">{{part}}<ActionIcon name="close"/></button>
- <button :aria-label="labels.undo" :title="labels.undo" @click="setPrefix(prefix.slice(0,-1))"><ActionIcon name="back"/></button>
+ <button @click="setPrefix(prefix.slice(0,-1))"><ActionIcon name="back"/>{{labels.undo}}</button>
 </div>
 <div v-for="whole in completions" :key="whole.key" class="completion">
  <strong class="jump-kind">{{jumpKind(whole.directTransitionsAssumed)}}</strong>
