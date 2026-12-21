@@ -1,4 +1,4 @@
-import {openPlanner} from './picker';
+import {add,openPlanner} from './picker';
 import {navigate} from './picker';
 import { entryAction,openAbility } from './picker';
 import {test,expect} from './search-fixture';
@@ -7,7 +7,6 @@ import {configureSilver,openPicker,setEnabled} from './picker';
 
 const program=(page:Page)=>page.getByTestId('program-entry').evaluateAll(nodes=>nodes.map(node=>({id:node.getAttribute('data-entry-id'),code:node.querySelector('code')!.textContent,required:node.querySelector<HTMLInputElement>('input')!.checked})));
 const cards=(page:Page)=>page.locator('.planning-search>.result-browser');
-async function add(page:Page,code:string){await openPicker(page);await page.getByTestId('element-query').fill(code);await page.getByTestId(`add-${code}`).click();await page.getByTestId('close-element-picker').click();}
 async function findConnection(page:Page,code:string){
  const list=cards(page);
  const number=list.getByRole('spinbutton');if(await number.count()){await number.fill('1');await number.press('Tab');}

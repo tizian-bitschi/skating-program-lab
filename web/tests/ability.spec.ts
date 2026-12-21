@@ -1,4 +1,4 @@
-import {openPlanner} from './picker';
+import {add,openPlanner} from './picker';
 import {navigate} from './picker';
 import {editProgram} from './picker';
 import { openAbility } from './picker';
@@ -7,7 +7,6 @@ import {openPicker,setEnabled,setMaximum} from './picker';
 
 const workspace=(page:Page)=>page.evaluate(()=>JSON.parse(localStorage.getItem('skating-c2-workspace')!));
 async function start(page:Page){await openPlanner(page);await openAbility(page);await page.getByLabel('Language').selectOption('en');await page.getByLabel('Category').selectOption({label:'Adult Silver'});}
-async function add(page:Page,code:string){await openPicker(page);await page.getByTestId('element-query').fill(code);await page.getByTestId(`add-${code}`).click();await page.getByTestId('close-element-picker').click();}
 async function pair(page:Page,first='1Lz',second='1Lo'){
  await openPicker(page);const builder=page.getByTestId('program-connection-builder');
  if(!await builder.locator('details').evaluate((el:HTMLDetailsElement)=>el.open))await builder.locator('summary').click();

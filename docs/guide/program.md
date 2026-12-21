@@ -81,7 +81,8 @@ Each row represents one occurrence of a whole element. Two identical rows are se
 Select an element to open [its controls](images/row.png).
 Select **Level** to change the level if other levels are available.
 To change the element, select **Replace**. In the catalog, select **Replace** beside the new element.
-For example, select **Replace** beside [`1T`](images/replace-element.png) to change the selected jump to a toe loop.
+For example, to replace `SSp1`, change from **Spins** to **Jumps**.
+Select **Replace** beside [`1T`](images/replace-element.png) to change the sit spin to a toe loop.
 The number of entries stays the same.
 The replacement keeps its position and its **Keep for suggestions** setting.
 The catalog opens the group of the original entry. You can select a different group.
@@ -127,7 +128,8 @@ Select **+** to add one occurrence. To see the action and code, move the pointer
 The picker stays open after each addition.
 Each addition clears the search text. Escape closes the picker and keeps any unused search text.
 Check the category at the top. Select **Jumps**, **Spins**, **Combinations & sequences** or **Choreography & steps**.
-A name or code finds individual elements in all groups. In **Combinations & sequences**, the field finds the next jump.
+A name or code finds individual elements in all groups. In **Combinations & sequences**, the field also finds the next jump.
+For example, after `1Lz`, [enter `Loop`](images/catalog-search.png). Select `1Lo` as the next part or select **+** beside the individual jump.
 You can also enter a complete connection, for example `1Lz+1A+SEQ`.
 The [spin list](images/catalog-spins.png) groups upright, sit, camel, layback and combination spins by type.
 The category and your limits control which forms and levels you can select.

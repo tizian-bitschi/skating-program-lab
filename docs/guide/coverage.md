@@ -114,6 +114,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Spin settings](images/spin.png) | Check the permitted levels. Adult Bronze does not permit the choreographic spin. |
 | [Ability](images/limits.png) | Limits and available levels. |
 | [Element picker](images/picker.png) | Clear the search, reset the filters or select **+** beside the Lutz. |
+| [Connection search](images/catalog-search.png) | Select the next jump or add an individual jump. |
 | [Spin catalog](images/catalog-spins.png) | Compare Basic and level 1 with and without a change of foot. |
 | [Replacement](images/replace-element.png) | Select **Replace** with the two arrows beside the toe loop. |
 | [Multiple entries](images/adding.png) | Two toe loops, the return count, the undo button and the next search. |
