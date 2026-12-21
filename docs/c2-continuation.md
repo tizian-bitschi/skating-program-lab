@@ -2,16 +2,13 @@
 
 The four-area workspace restores its existing version 1 inputs after reload:
 exact category/rule/table context, ability, ordered program occurrences and IDs,
-required status, draft/completeness, exact exclusions, rotation preference and
-language. The existing validator and non-destructive storage recovery remain
-authoritative; no new persistence format or history mechanism is introduced.
+required status, the legacy `complete` flag, exact exclusions, rotation preference and language.
+The [automatic assessment](c2-manual.md#integration-boundary) checks both earlier modes in full.
 
-Suggestions explains that panel switches retain results/comparison and reload
-requires explicit calculation. Its calculation button uses the restored inputs.
-Search credentials, sessions, comparisons and calculated result history are
-never saved. Undo is available during the current page session only.
+A change of area keeps results and comparison. After a reload, select **Calculate suggestions** to start a new search.
+The browser does not save search credentials, sessions, comparisons, results or undo history.
 
-## Integrated browser evidence
+## Historical browser evidence for #170
 
 `web/tests/continuation.spec.ts` uses the real native service, production Vite
 assets and the existing public browser seam. Both ability-first discovery and

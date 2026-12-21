@@ -151,7 +151,7 @@ The fixed 1 in `ChSp1` and `ChSq1` is part of the code. It does not indicate a l
 The search field ignores spaces at the start and end of the text.
 If you add an element from the list without a query, the list keeps its position.
 After a search, the field clears for the next code.
-Select **Back to program** or press Escape to end this mode.
+Select **Back to program** or press Escape to close the catalog.
 
 ### Correct the last addition
 

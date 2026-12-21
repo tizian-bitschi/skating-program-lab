@@ -1,10 +1,10 @@
 # C2 application acceptance observations (#162)
 
-## Current planning presentation (#164–#170)
+See the [four planning areas](c2-panels.md) and [program history](guide/program-library.md#undo-and-redo) for the current controls.
 
-The [integrated continuation journeys](c2-continuation.md) record the current
-reload boundary and complete planning flows. The dated observations below remain
-historical evidence, not current layout or conflict-handling requirements:
+## Historical planning presentation (#164–#170)
+
+The [integrated continuation journeys](c2-continuation.md) record the earlier workflows.
 
 - Ability stays directly accessible through sliders; phones use four fixed
   navigation actions rather than a collapsed mixer and program links.

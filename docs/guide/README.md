@@ -63,11 +63,12 @@ See the [desktop](images/start.png), [phone](images/mobile.png) and [320 px phon
 ## Read the results
 
 **Credited BV** is the base value of the planned elements after applicable credit adjustments.
-**Construction** tells you if a fully described plan meets the supported category rules.
+The [automatic check](program.md#read-the-assessment) shows if the program meets the category rules.
+It identifies violations and missing requirements after each edit.
 **Personal conflicts** identify choices outside your settings.
 Read all three before you use a plan.
 
-A manual assessment checks the entries in their current order. It runs after an edit.
+The assessment uses the current order of the entries.
 A calculation searches for the highest credited BV. It starts only when you request it.
 The best composition can still be difficult for you to perform.
 

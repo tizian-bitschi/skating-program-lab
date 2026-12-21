@@ -3,7 +3,7 @@
 The browser automatically stores one `skating-c2-workspace` localStorage record.
 Version 1 explicitly allowlists the exact profile/rule/table context, ordered
 program occurrence IDs, backend whole-element keys, canonical codes, retention
-flags, complete/draft selection, personal limits (including Off and omitted
+flags, the stored `complete` flag, personal limits (including Off and omitted
 maxima), exact excluded connection keys, mixed-direction preference and locale.
 It never serializes a search session, access/creation/retry capability, result
 history or the entire reactive application. Adopted entries use the same parent
@@ -27,19 +27,12 @@ empty workspace; unsuccessful writes leave the original record intact. Successfu
 keyboard recovery returns focus to category selection. Users can continue editing
 in memory when storage is unavailable; failure feedback remains visible.
 
-## Redesigned workspace continuation (#170)
+## Reload the planner
 
-The existing version 1 format also covers the four-area workflows without a
-schema migration. Exclusion changes, adoption, ability reductions and scoped
-undo feed the same occurrence mirror and allowlisted serializer. Reload keeps
-occurrence identity, order, required status and completeness along with context,
-ability, exclusions, rotation preference and language. Undo history itself is
-session-local.
-
-Suggestions now explain in German, English and Russian that panel switches keep
-results/comparison and reload requires explicit calculation using restored inputs.
-The calculation action is beside that explanation. No search is started or
-reattached by restoration. See [integrated acceptance](c2-continuation.md).
+The editor [checks the restored program](c2-manual.md#integration-boundary) in full for either value of `complete`.
+The browser keeps the order and required status of each occurrence. A reload clears the undo history.
+To get suggestions again, check the restored inputs and select **Calculate suggestions**.
+See the [continuation tests](c2-continuation.md).
 
 ## Original verification (#160, historical)
 

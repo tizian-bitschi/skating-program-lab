@@ -1,44 +1,24 @@
 # Four planning areas (#165)
 
-The workspace has Ability, My program, Suggestions and Exclusions. On screens
-below 1100px, fixed bottom navigation selects one full panel. The document has
-bottom padding and scroll clearance for the navigation and device safe area.
-Navigation uses named buttons with an active indication and visible keyboard
-focus. Each panel remembers its document reading position during the session.
-On desktop, all four areas use normal page flow; My program and Suggestions
-appear side by side. Program, assessment, comparison and result lists no longer
-compete in small independently scrolling windows. The element-picker dialog
-retains its own bounded list.
+Select **Program planner** on the [start page](guide/README.md#choose-a-task).
+The planner shows one area at a time. Below 1100 CSS pixels, the four buttons are at the bottom.
+On wider screens, the buttons are on the left.
 
-After ability configuration, **Calculate suggestions** and **Specify elements
-first** have equal styling and placement. The first starts the existing real
-search and opens Suggestions. The second opens My program; **Calculate around
-required elements** submits the current required occurrences and opens
-Suggestions. Suggestions also retains its existing explicit calculation and
-search controls. Adopting a suggestion opens My program.
+- In [**My program**](guide/program.md), enter elements in skating order. The editor checks each change automatically.
+- In [**Ability**](guide/program.md#adjust-ability), set personal limits, the rotation preference and exact connection exclusions.
+- In [**Suggestions**](guide/suggestions.md), check the conditions and select **Calculate suggestions** to start a search.
+- In [**Library**](guide/program-library.md), open a program or an earlier version.
 
-Manual additions, including built connections, are required by default. The
-required checkbox releases or requires one occurrence. Duplicate whole elements
-keep distinct IDs; both exact keys and their multiplicity reach the service.
-Adopted calculated additions remain interchangeable. Saved workspace flags are
-restored unchanged. Category/context, sliders, exact exclusions, language and
-the expandable mixed-direction option remain available.
+**Find suggestions** in **My program** opens the search conditions without a calculation.
+Each manual addition is required by default. Clear **Keep for suggestions** to release one occurrence.
+Duplicate occurrences have separate IDs. The service receives each required occurrence.
+[Adoption](c2-adoption.md) opens **My program** and preserves the required occurrences.
+The other entries are interchangeable. One undo operation restores the previous program.
 
-Panels stay mounted. Navigation does not alter calculation inputs, invalidate a
-search, acquire a second owner or dispose an existing owner. Search results,
-comparison selection, result pages, manual queries and program inputs survive
-switches. Search credentials and results remain session-only; reload restores
-the versioned workspace without starting optimization.
+A change of area keeps the reading position, search, filters and comparison selection.
+A reload restores the [saved inputs](c2-workspace.md). The user must start a new search to get results.
 
-This replaces the earlier C2 fixed-console presentation and phone links/collapsed
-mixer described in the historical acceptance evidence. [Direct card exclusions](c2-exclusions.md)
-keep the matching occurrences. [Personal limits](c2-ability.md) keep each
-entry. Undo restores the previous limit. Difference-first comparison remains a later #164 slice.
-Domain, scoring and HTTP contracts are
-unchanged. [Alternative adoption and undo](c2-adoption.md) now supplies the
-scoped adoption snapshot and replacement feedback from #166.
-
-## Acceptance checks
+## Historical acceptance checks for #165
 
 The primary seam is Playwright against both existing native local services.
 `web/tests/panels.spec.ts` exercises the two entry paths at 1280×800, 390×844

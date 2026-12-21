@@ -160,15 +160,15 @@ The [solver comparison](docs/solver-comparison.md) has separate checks. Licensed
 
 The [alternative adoption workflow](docs/c2-adoption.md) replaces interchangeable
 content and keeps required occurrences. Each adoption uses one step in the program history.
-The [four planning areas](docs/c2-panels.md) provide equal discovery and
-required-element entry paths, with fixed phone navigation and readable desktop
-page flow.
+On the [start page](docs/guide/README.md#choose-a-task), select **Program planner** or **Step generator**.
+The [four planning areas](docs/c2-panels.md) are **My program**, **Ability**, **Suggestions** and **Library**.
+Open **Ability** to change limits or exclusions. In **Suggestions**, check the settings before you start a calculation.
 
 The Vue/TypeScript application and native Axum/Tokio service now expose real
 profile/repertoire selection on one local origin. See the
 [run instructions and #155 acceptance evidence](docs/c2-repertoire.md).
-The [ability sliders](docs/c2-ability.md) show full names and category-eligible
-stops. The editor identifies personal conflicts and keeps all entries.
+The [ability controls](docs/c2-ability.md) show switches or sliders for the forms that the category permits.
+The editor identifies personal conflicts and keeps all entries.
 The [manual program editor](docs/c2-manual.md) supports real whole elements,
 stable occurrences and automatic shared-core assessment. The [local workspace](docs/c2-workspace.md) saves current inputs automatically and restores ordinary assessment without starting a search. Search workflows are
 available through explicit calculation. The [integrated continuation journeys](docs/c2-continuation.md)
