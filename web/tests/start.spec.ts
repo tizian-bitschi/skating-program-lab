@@ -115,3 +115,18 @@ test('desktop help shows its label on hover and keyboard focus in both views',as
   await expect.poll(label).toBe('"Hilfe"');
  }
 });
+
+test('both practice passes and tools fit a 320px phone with wide text',async({page})=>{
+ await page.setViewportSize({width:320,height:780});
+ await page.goto('/');
+ await page.addStyleTag({content:'body * {font-family: Verdana, sans-serif !important; letter-spacing: .04em !important}'});
+ await page.getByLabel('Language').selectOption('en');
+ await page.locator('#open-steps').click();
+ await page.getByRole('button',{name:'Generate pattern'}).click();
+ await expect(page.getByRole('article')).toBeVisible();
+ for(const button of await page.locator('.trace-tools button').all()){
+  await checkTarget(button);
+  await checkText(button);
+ }
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});

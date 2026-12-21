@@ -46,7 +46,7 @@ The browser keeps these notes unchanged.
 2. Read the [practice card](images/pattern.png) from the dot at the bottom to the arrow at the top.
    The step names are beside the tracing. An arrow between two edge codes shows the change from entry to exit.
 3. If you selected **Alternate sides**, use **1** or **2** below the tracing to select the pass.
-   Each button shows the starting edge of that pass.
+   Each button shows the starting edge of that pass. See the [controls on a 320 px phone](images/practice-320.png).
 4. Select the four corners to see the [tracing with step codes](images/steps-full.png).
    Select the corners again to show the step names.
 5. To save the complete SVG of the selected pass, select the download icon.

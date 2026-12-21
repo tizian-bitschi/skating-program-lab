@@ -422,6 +422,11 @@ small{display:inline-block;width:2em;font-size:.8rem}
  .settings label,.choices label{font-size:1rem}
  .settings select,.choices select{min-height:50px}
 }
+@media(max-width:360px){
+ .trace-tools{gap:4px}
+ .trace-tools .tool{width:44px}
+ .passes button{padding-inline:2px;font-size:14px}
+}
 @media(max-height:700px) and (max-width:1099px){
  fieldset,.practice,.deck{gap:5px}
  .settings,.choices{row-gap:4px}

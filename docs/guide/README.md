@@ -39,7 +39,7 @@ Select **Change category** to move to the category list.
 The default settings permit all elements in the category and one rotation direction in each connection.
 The [summary](program.md#adjust-ability) changes with the category and your settings.
 The search starts only when you select **Find highest base value** or **Update suggestions**.
-See the [desktop](images/start.png) and [phone](images/mobile.png) examples.
+See the [desktop](images/start.png), [phone](images/mobile.png) and [320 px phone](images/planner-320.png) examples.
 
 | Goal | Start here |
 | --- | --- |

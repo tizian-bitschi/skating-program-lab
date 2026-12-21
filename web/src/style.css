@@ -449,6 +449,12 @@ button:active{background:#c9e8e2}
  #area-program .entry-controls .entry-actions{flex-basis:100%}
 }
 @media(max-width:360px){
+ [data-panel=program] main:has(.plan-start){padding:10px 12px var(--nav-clearance)}
+ #area-program:has(.plan-start) .page-heading h1{font-size:1.25rem}
+ [data-panel=program] .plan-start{gap:10px}
+ .plan-start>div,.plan-start>div:first-child{padding:10px}
+ .plan-start>div p{line-height:1.35;margin:4px 0 8px}
+ .plan-start .text-action{margin-bottom:0}
  #area-suggestions .filters>.solo-filter{flex-basis:100%}
  #area-suggestions .result-pages{grid-template-columns:44px 48px 1fr 44px;gap:3px}
  #area-suggestions .result-pages>span{white-space:normal}

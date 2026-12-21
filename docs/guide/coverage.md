@@ -97,6 +97,8 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Start page](images/tools.png) | Select the planner or the generator. |
 | [Phone start page](images/tools-phone.png) | Change the language or select a tool. |
 | [Desktop workspace](images/start.png) | Enter a program or check the category and search objective. |
+| [Planner at 320 px](images/planner-320.png) | Both entry actions are above the navigation buttons. |
+| [Practice at 320 px](images/practice-320.png) | Both passes, the tracing control, help and the download button fit in one row. |
 | [Phone workspace](images/mobile.png) | Select **Start** to return to the list of tools. Check the category and four navigation buttons. |
 | [More](images/menu.png) | Current training sheet, ability, exclusions and sources. |
 | [Step generator](images/steps.png) | Select an S pattern and four required steps. Find **Help** above **?**. |

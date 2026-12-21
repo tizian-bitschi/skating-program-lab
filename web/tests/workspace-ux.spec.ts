@@ -205,3 +205,18 @@ test('phone Back closes comparison before leaving suggestions and Forward restor
   await expect(open).toBeFocused();
   await expect(list.getByRole('checkbox',{checked:true})).toHaveCount(2);
 });
+
+test('both planner actions stay above navigation with wide text at 320px',async({page})=>{
+ await page.setViewportSize({width:320,height:740});
+ await openPlanner(page);
+ await page.addStyleTag({content:'body * {font-family: Verdana, sans-serif !important; letter-spacing: .04em !important}'});
+ await expect(page.getByRole('combobox').first()).toBeEnabled();
+ for(const locale of ['de','ru','en']){
+  await page.getByLabel('Language').selectOption(locale);
+  const bottom=(await page.getByRole('navigation').boundingBox())!.y;
+  for(const id of ['open-element-picker','start-ability']){
+   const action=(await page.getByTestId(id).boundingBox())!;
+   expect(action.y+action.height,locale).toBeLessThanOrEqual(bottom);
+  }
+ }
+});
