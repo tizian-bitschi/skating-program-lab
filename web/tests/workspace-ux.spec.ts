@@ -1,3 +1,4 @@
+import {openPlanner} from './picker';
 import { openAbility, openPicker, navigate } from './picker';
 import { test, expect } from '@playwright/test';
 
@@ -6,7 +7,7 @@ test('entry shows the selected category and current repertoire without starting 
   page.on('request', request => {
     if (request.url().includes('/api/v1/searches')) searches.push(request.url());
   });
-  await page.goto('/');
+  await openPlanner(page);
   await page.getByLabel('Language').selectOption('de');
   await expect(page.getByRole('heading', {name:'Vorschläge für Adult Bronze'})).toBeVisible();
   const defaults = page.getByText('Alle erlaubten Elemente · Gleiche Drehrichtung', {exact:true}).filter({visible:true});
@@ -44,7 +45,7 @@ test.describe('entry controls', () => {
   for (const [width,height] of [[320,740],[360,800],[390,844],[1280,800]]) {
     test(`both entry paths explain the search at ${width}px`, async ({page},info) => {
       await page.setViewportSize({width,height});
-      await page.goto('/');
+      await openPlanner(page);
       for (const [locale, heading, manual, change, adjust, defaults, objective, disclaimer] of [
         ['de','Vorschläge für Adult Bronze','Element hinzufügen','Kategorie ändern','Können anpassen','Alle erlaubten Elemente','höchsten angerechneten Basiswert','offizielle Wertung'],
         ['ru','Варианты для Adult Бронза','Добавить элемент','Изменить категорию','Настроить навыки','Максимум категории','наибольшую зачтённую базовую стоимость','официальную оценку'],
@@ -91,7 +92,7 @@ test.describe('entry controls', () => {
 test('phone history restores focus and reading position without restarting the search', async ({page}) => {
   const phone = {width: 390, height: 844};
   await page.setViewportSize(phone);
-  await page.goto('/');
+  await openPlanner(page);
   await expect(page.getByTestId('fader-T')).toBeEnabled();
   await openAbility(page, 'SSp');
   await page.evaluate(() => window.scrollTo(0, 360));
@@ -136,7 +137,7 @@ test('phone history restores focus and reading position without restarting the s
 
 test('desktop starts with the plan and one search action, preserving access to limits', async ({page}) => {
   await page.setViewportSize({width: 1280, height: 800});
-  await page.goto('/');
+  await openPlanner(page);
   await page.getByLabel('Language').selectOption('en');
   const summary = page.getByTestId('ability-summary');
   await expect(summary).toContainText('All permitted elements');
@@ -165,7 +166,7 @@ test('desktop starts with the plan and one search action, preserving access to l
 
 test('phone offers both paths and a shortcut to edit limits before calculation', async ({page}) => {
   await page.setViewportSize({width: 390, height: 844});
-  await page.goto('/');
+  await openPlanner(page);
   await page.getByLabel('Language').selectOption('de');
   const summary = page.getByTestId('ability-summary');
 
@@ -181,7 +182,7 @@ test('phone offers both paths and a shortcut to edit limits before calculation',
 
 test('phone Back closes comparison before leaving suggestions and Forward restores it', async ({page}) => {
   await page.setViewportSize({width:390,height:844});
-  await page.goto('/');
+  await openPlanner(page);
   await page.getByLabel('Language').selectOption('en');
   await navigate(page,'ability');
   await page.getByTestId('discover-programs').click();

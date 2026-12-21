@@ -1,7 +1,8 @@
+import {openPlanner} from './picker';
 import {navigate} from './picker';
 import {test,expect} from '@playwright/test';
 test('original source edition link preserves exact reference',async({page})=>{
- await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');
  await navigate(page,'sources');
  const reference=page.locator('.sources li').filter({hasText:'ISU Communication 2786'});
  await expect(reference).toContainText('2026-06-02');

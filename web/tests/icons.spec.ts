@@ -1,3 +1,4 @@
+import {openPlanner} from './picker';
 import {test,expect} from '@playwright/test';
 import {checkTarget,checkText} from './control-bounds';
 
@@ -11,7 +12,7 @@ for(const [locale,labels] of Object.entries(translations)){
  for(const [width,height] of [[360,800],[390,844],[320,800],[1280,800]] as const){
   test(`labelled destinations and current child ${locale} ${width}`,async({page})=>{
    await page.setViewportSize({width,height});
-   await page.goto('/');
+   await openPlanner(page);
    await page.getByLabel('Language').selectOption(locale);
    const more=page.getByTestId('panel-more');
    const phone=width<1100;
@@ -24,7 +25,7 @@ for(const [locale,labels] of Object.entries(translations)){
     await checkText(button);
     if(phone)await expect(button.locator('svg[aria-hidden=true]')).toBeVisible();
    }
-   for(const child of ['training','steps']){
+   for(const child of ['training','ability']){
     if(phone)await more.tap();
     await page.getByTestId('panel-'+child).tap();
     await expect(page.getByTestId('panel-'+child)).toHaveAttribute('aria-current','page');
@@ -44,7 +45,7 @@ for(const [locale,labels] of Object.entries(translations)){
   });
   test(`add once and replace only the selected entry ${locale} ${width}`,async({page})=>{
    await page.setViewportSize({width,height});
-   await page.goto('/');
+   await openPlanner(page);
    await page.getByLabel('Language').selectOption(locale);
    const open=page.getByTestId('open-element-picker');
    const entries=page.getByTestId('program-entry');
@@ -101,7 +102,7 @@ for(const [locale,edit,done,up,down,remove] of [
 ] as const){
  test(`correct a repeated jump and move the chosen occurrence ${locale}`,async({page})=>{
   const {replace}=translations[locale];
-  await page.goto('/');
+  await openPlanner(page);
   await page.getByLabel('Language').selectOption(locale);
   await page.getByTestId('open-element-picker').tap();
   for(let i=0;i<3;i++)await page.getByTestId('add-1T').tap();

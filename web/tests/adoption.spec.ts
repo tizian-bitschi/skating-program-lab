@@ -1,3 +1,4 @@
+import {openPlanner} from './picker';
 import {checkSearchBounds} from './search-fixture';
 import {navigate} from './picker';
 import {editProgram} from './picker';
@@ -11,7 +12,7 @@ async function showResult(page:Page,index=0){
  if(await details.getAttribute('open')===null)await details.locator(':scope > summary').click();
 }
 async function silver(page:Page){
- await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');
  await configureSilver(page);
 }
 
@@ -156,7 +157,7 @@ test.describe('Bronze summary adoption',()=>{
  test.use({hasTouch:true,viewport:{width:360,height:800}});
  test('undo and reload recover two required toe loops and one optional toe loop',async({page})=>{
   test.setTimeout(60000);
-  await page.goto('/');
+  await openPlanner(page);
   await page.getByLabel('Language').selectOption('en');
   await page.getByLabel('Category').selectOption({label:'Adult Bronze'});
   for(let i=0;i<3;i++)await add(page,'1T');
@@ -189,7 +190,7 @@ test.describe('Bronze summary adoption',()=>{
 for(const reorder of [false,true]){
  test(`release one Bronze toe loop in Suggestions (reordered: ${reorder})`,async({page})=>{
   test.setTimeout(90000);
-  await page.goto('/');await page.getByLabel('Language').selectOption('en');
+  await openPlanner(page);await page.getByLabel('Language').selectOption('en');
   const searches:string[][]=[];
   page.on('request',request=>{
    if(new URL(request.url()).pathname==='/api/v1/searches'&&request.method()==='POST')
@@ -241,7 +242,7 @@ test.describe('Suggestion requirements',()=>{
  ] as const){
   test(`release keeps the draft assessment at ${width}px in ${locale}`,async({page},info)=>{
    await page.setViewportSize({width,height});
-   await page.goto('/');await page.getByLabel('Language').selectOption(locale);
+   await openPlanner(page);await page.getByLabel('Language').selectOption(locale);
    for(let i=0;i<3;i++)await add(page,'1T');
    const assessment=page.getByTestId('assessment');
    await expect(assessment.locator('strong')).toBeVisible();
@@ -285,7 +286,7 @@ for(const [category,codes] of [
  ['Adult Masters',['1A','1A','W(1A<<)']]
 ] as const){
  test(`called Waltz shares the Axel repetition in ${category} for ${codes}`,async({page})=>{
-  await page.goto('/');await page.getByLabel('Language').selectOption('en');
+  await openPlanner(page);await page.getByLabel('Language').selectOption('en');
   await page.getByLabel('Category').selectOption({label:category});
   const response=page.waitForResponse(r=>r.url().endsWith('program-assessments')&&r.request().postDataJSON().entries.length===3);
   for(const code of codes)await add(page,code);
@@ -307,7 +308,7 @@ for(const [category,codes] of [
 }
 
 test('Bronze ignores standalone Waltz jumps for repetitions',async({page})=>{
- await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');
  const response=page.waitForResponse(r=>r.url().endsWith('program-assessments')&&r.request().postDataJSON().entries.length===3);
  for(let i=0;i<3;i++)await add(page,'W');
  const assessment=await (await response).json();
@@ -319,7 +320,7 @@ test('Bronze ignores standalone Waltz jumps for repetitions',async({page})=>{
 });
 
 test('called Waltz shares the Axel kind across rotations',async({page})=>{
- await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');
  await page.getByLabel('Category').selectOption({label:'Senior Women'});
  for(const code of ['W(1A<<)','1A','2A','3A'])await add(page,code);
  const result=page.getByTestId('assessment');
@@ -328,7 +329,7 @@ test('called Waltz shares the Axel kind across rotations',async({page})=>{
 });
 
 test('retry a failed subset check with a completed search',async({page})=>{
- await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');
  for(const code of ['1T','1S'])await add(page,code);
  await navigate(page,'suggestions');
  await page.getByRole('button',{name:'Allow replacement · 2 · 1S'}).click();
@@ -346,7 +347,7 @@ test('retry a failed subset check with a completed search',async({page})=>{
 });
 
 test('Senior singles do not trigger the Adult repetition check',async({page})=>{
- await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');
  await page.getByLabel('Category').selectOption({label:'Senior Women'});
  for(let i=0;i<3;i++)await add(page,'1T');
  await expect(page.getByTestId('assessment').locator('strong')).toBeVisible();
@@ -356,7 +357,7 @@ test('Senior singles do not trigger the Adult repetition check',async({page})=>{
 });
 
 test('the required subset counts three toe loops without the optional Lutz',async({page})=>{
- await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');
  for(const code of ['1T','1Lz','1T','1T'])await add(page,code);
  await editProgram(page);
  await page.getByTestId('program-entry').nth(1).getByRole('checkbox').uncheck();
@@ -368,7 +369,7 @@ test('the required subset counts three toe loops without the optional Lutz',asyn
 });
 
 test('a late subset check cannot clear a restored conflict',async({page})=>{
- await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');
  for(let i=0;i<3;i++)await add(page,'1T');
  await expect(page.getByTestId('assessment')).toContainText('occurs 3 times');
  await navigate(page,'suggestions');
@@ -389,7 +390,7 @@ test('a late subset check cannot clear a restored conflict',async({page})=>{
 });
 
 test('retry a failed subset check or start normal service validation',async({page})=>{
- await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');
  for(let i=0;i<3;i++)await add(page,'1T');
  await expect(page.getByTestId('assessment')).toContainText('occurs 3 times');
  await navigate(page,'suggestions');
@@ -403,7 +404,7 @@ test('retry a failed subset check or start normal service validation',async({pag
 });
 
 test('adopting an identical complete program requests a fresh assessment',async({page})=>{
- await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');
  await navigate(page,'suggestions');
  await page.getByTestId('calculate').click();
  const adopt=async()=>{
@@ -428,7 +429,7 @@ test('adopting an identical complete program requests a fresh assessment',async(
 });
 
 test('optional suggestions offer undo only for a release in this session',async({page})=>{
- await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');
  await navigate(page,'suggestions');
  await page.getByTestId('calculate').click();
  await showResult(page);

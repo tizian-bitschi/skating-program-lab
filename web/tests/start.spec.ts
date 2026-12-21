@@ -1,0 +1,71 @@
+import {checkTarget,checkText} from './control-bounds';
+import {test,expect} from '@playwright/test';
+
+test('practice starts without a planner or library and Back restores focus',async({page})=>{
+ const requests:string[]=[];
+ page.on('request',r=>{if(r.url().includes('/api/'))requests.push(new URL(r.url()).pathname);});
+ await page.goto('/');
+ await page.getByLabel('Language').selectOption('en');
+ const practice=page.getByRole('button',{name:/Step generator/});
+ await expect(practice).toBeVisible();
+ await practice.press('Enter');
+ await expect(page.getByLabel('Category')).toHaveCount(0);
+ await page.getByRole('button',{name:'Generate pattern'}).click();
+ await expect(page.getByRole('article')).toContainText('RBO');
+ await expect(page.getByRole('button',{name:/Training note|Save version/})).toHaveCount(0);
+ await page.goBack();
+ await expect(practice).toBeFocused();
+ expect(requests).toEqual(['/api/v1/step-patterns']);
+ expect(await page.evaluate(()=>Object.keys(localStorage).filter(key=>/workspace|library|note/.test(key)))).toEqual([]);
+});
+
+test('Back closes help before leaving practice',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('/');
+ await page.locator('#open-steps').click();
+ const help=page.getByRole('button',{name:'Help'});
+ await help.press('Enter');
+ await expect(page.getByRole('dialog')).toBeVisible();
+ await page.goBack();
+ await expect(help).toBeFocused();
+ await page.goBack();
+ await expect(page.locator('#open-steps')).toBeFocused();
+});
+
+test.describe('tool selection',()=>{
+ test.use({hasTouch:true});
+ for(const [language,planner,steps] of [
+  ['de','Kürplaner','Schrittegenerator'],
+  ['en','Program planner','Step generator'],
+  ['ru','Планировщик программы','Генератор шагов']
+ ]){
+  test(`touch and keyboard access in ${language}`,async({page},info)=>{
+   await page.goto('/');
+   await page.getByLabel('Language').selectOption(language);
+   for(const [width,height] of [[320,568],[390,844],[844,390],[1280,800]]){
+    await page.setViewportSize({width,height});
+    await expect(page.getByText('Skating Program Lab',{exact:true})).toBeVisible();
+    for(const name of [planner,steps]){
+     const entry=page.getByRole('button',{name:new RegExp(name)});
+     await checkTarget(entry);
+     await checkText(entry);
+    }
+    if(language==='en'&&(width===390||width===1280))
+     await page.screenshot({path:info.outputPath('tools-'+width+'.png')});
+    await page.locator('#open-steps').tap();
+    await checkTarget(page.getByTestId('practice-home'));
+    await checkTarget(page.getByLabel('Language'));
+    await expect(page.getByLabel('Language')).toHaveValue(language);
+    await page.getByTestId('practice-home').tap();
+    await expect(page.locator('#open-steps')).toBeFocused();
+    await page.locator('#open-planner').press('Enter');
+    await expect(page.getByTestId('home')).toBeFocused();
+    await checkTarget(page.getByTestId('home'));
+    await checkTarget(page.getByLabel('Language'));
+    await expect(page.getByLabel('Language')).toHaveValue(language);
+    await page.goBack();
+    await expect(page.locator('#open-planner')).toBeFocused();
+   }
+  });
+ }
+});

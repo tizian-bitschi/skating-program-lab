@@ -1,5 +1,9 @@
 import type {Page} from '@playwright/test';
 import {expect} from '@playwright/test';
+export async function openPlanner(page:Page,url='/'){
+ await page.goto(url);
+ if(await page.locator('#open-planner').count())await page.locator('#open-planner').click();
+}
 export async function navigate(page:Page,panel:string){
  const target=page.getByTestId('panel-'+panel);
  await target.waitFor({state:'attached'});

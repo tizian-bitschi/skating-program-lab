@@ -1,3 +1,4 @@
+import {openPlanner} from './picker';
 import {navigate} from './picker';
 import {test,expect} from '@playwright/test';
 import {writeFile} from 'node:fs/promises';
@@ -26,7 +27,7 @@ test('synthetic 10000 HTTP records append without moving focus or losing selecti
  await page.route('**/api/v1/searches/synthetic-presentation',route=>route.fulfill({json:{}}));
  const cdp=await page.context().newCDPSession(page),memory:{count:number;cycle:number;usedSize:number}[]=[];
  async function sample(count:number,cycle=0){await cdp.send('HeapProfiler.collectGarbage');const heap=await cdp.send('Runtime.getHeapUsage');memory.push({count,cycle,usedSize:heap.usedSize});}
- await page.goto('/');await page.getByLabel('Language').selectOption('en');await sample(0);await navigate(page,'suggestions');await page.getByTestId('calculate').click();
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');await sample(0);await navigate(page,'suggestions');await page.getByTestId('calculate').click();
  const list=page.locator('.planning-search>.result-browser');
  await expect(list.locator('.search-results>li')).toHaveCount(20);
  const checkbox=list.getByRole('checkbox').first();await checkbox.check();await checkbox.focus();

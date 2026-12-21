@@ -1,9 +1,10 @@
+import {openPlanner} from './picker';
 import {navigate} from './picker';
 import { openAbility,editProgram } from './picker';
 import {openPicker,setMaximum,setEnabled} from './picker';
 import {test,expect,searchScreens,checkSearchBounds} from './search-fixture';
 test('explicit proof adopts a freshly assessed program and preserves retained identity',async({page})=>{
- await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');
  let creates=0;page.on('request',r=>{if(r.url().endsWith('/api/v1/searches')&&r.method()==='POST')creates++;});
  for(const code of ['CCSp1','CLSp1','ChSq1']){await openPicker(page);await page.getByTestId('element-query').fill(code);await page.getByTestId(`add-${code}`).click();await expect(page.getByTestId('program-entry').last().locator('input')).toBeChecked();}
  const ids=await page.getByTestId('program-entry').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-entry-id')));
@@ -27,7 +28,7 @@ test('explicit proof adopts a freshly assessed program and preserves retained id
 test('proved adoption uses the six real profiles and an independently registered policy',async({page})=>{
  test.setTimeout(90000);
  for(const origin of ['',`http://127.0.0.1:${process.env.C2_FIXTURE_PORT??3158}`]){
- await page.goto(origin||'/');const profiles=await(await page.request.get(`${origin}/api/v1/profiles`)).json();
+ await openPlanner(page,origin||'/');const profiles=await(await page.request.get(`${origin}/api/v1/profiles`)).json();
  const bases:Record<string,string[]>={bronze:['CCSp1','CLSp1','ChSq1'],silver:['1A','CLSp2','ChSp1','ChSq1'],gold:['1A','CCoSp3','FSSp3','ChSp1','StSq2'],masters:['1A','CoSp4','FSSp4','ChSp1','StSq4'],women:['1A','CoSp4','FSSp4','ChSp1','StSq4','ChSq1'],men:['1A','CoSp4','FSSp4','ChSp1','StSq4','ChSq1'],'Independent HTTP test policy':['1Lz','SSp1','ChSq1']};
  for(const p of profiles.filter((p:{label:string})=>origin?p.label==='Independent HTTP test policy':true)){
  const codes=bases[p.label]!;const response=await page.request.post(`${origin}/api/v1/repertoire`,{data:{requestId:'fixture',revision:0,context:p.context,personalLimits:{}}});const repertoire=await response.json();
@@ -42,7 +43,7 @@ test('proved adoption uses the six real profiles and an independently registered
 });
 
 test('semantic edits during namespace or creation waits cannot start or adopt stale work',async({page})=>{
- await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');
  let creates=0;page.on('request',r=>{if(r.method()==='POST'&&r.url().endsWith('/api/v1/searches'))creates++;});
  let releaseNamespace=()=>{};const namespaceHeld=new Promise<void>(r=>releaseNamespace=r);let namespaceSeen=()=>{};const seenNamespace=new Promise<void>(r=>namespaceSeen=r);
  await page.route('**/api/v1/searches/identity',async route=>{const response=await route.fetch();namespaceSeen();await namespaceHeld;await route.fulfill({response});});
@@ -55,7 +56,7 @@ test('semantic edits during namespace or creation waits cannot start or adopt st
 
 test('real collection pauses, continues, compares and adopts without losing focus',async({page})=>{
  test.setTimeout(90000);
- await page.goto('/');
+ await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
  await page.getByLabel('Category').selectOption('isu-adult-2026-27-silver');
  // Use the larger Silver repertoire from collecting_owner_recovery in the HTTP tests.
@@ -125,7 +126,7 @@ test('real collection pauses, continues, compares and adopts without losing focu
 });
 
 test('lost accepted creation retries its capability and expired sessions require explicit calculation',async({page})=>{
- await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');
  await page.getByLabel('Category').selectOption('isu-adult-2026-27-silver');for(const kind of ['T','S','Lz'])await setEnabled(page,`${kind}`,false);for(const kind of ['F','Lo','A'])await setMaximum(page,`${kind}`,1);await setEnabled(page,'W',false);
  const bodies:string[]=[];let owner:{id:string;accessToken:string}|undefined;
  await page.route('**/api/v1/searches',async route=>{bodies.push(route.request().postData()!);const response=await route.fetch();owner=await response.json();if(bodies.length===1)await route.abort('failed');else await route.fulfill({response});});
@@ -138,7 +139,7 @@ test('lost accepted creation retries its capability and expired sessions require
 
 
 test('proof disconnection reconnects the page-held identity without another calculation',async({page})=>{
- await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');
  for(const code of ['CCSp1','CLSp1','ChSq1']){await openPicker(page);await page.getByTestId('element-query').fill(code);await page.getByTestId(`add-${code}`).click();await expect(page.getByTestId('program-entry').last().locator('input')).toBeChecked();}
  for(const kind of ['T','S','Lz'])await setEnabled(page,`${kind}`,false);await setEnabled(page,'W',false);
  let creates=0;page.on('request',r=>{if(r.method()==='POST'&&r.url().endsWith('/api/v1/searches'))creates++;});
@@ -150,7 +151,7 @@ test('proof disconnection reconnects the page-held identity without another calc
 });
 
 test('called Waltz uses authoritative Axel Off conflict for whole-entry removal and undo',async({page})=>{
- await page.goto('/');await page.getByLabel('Language').selectOption('en');await page.getByLabel('Category').selectOption('isu-adult-2026-27-silver');
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');await page.getByLabel('Category').selectOption('isu-adult-2026-27-silver');
  const repertoire=await(await page.request.post('/api/v1/repertoire',{data:{requestId:'waltz-browser',revision:0,context:(await(await page.request.get('/api/v1/profiles')).json())[1].context,personalLimits:{}}})).json();
  const w=repertoire.elements.find((e:{form:string})=>e.form==='W');expect(w).toBeTruthy();
  await openPicker(page);await page.getByTestId('element-query').fill('W');await page.getByTestId(`add-${w.code}`).click();

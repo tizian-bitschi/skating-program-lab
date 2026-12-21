@@ -1,8 +1,9 @@
+import {openPlanner} from './picker';
 import { openAbility } from './picker';
 import {setMaximum,setEnabled} from './picker';
 import { test, expect } from '@playwright/test';
 test('category changes preserve explicit limits and all twenty spin controls', async ({ page }) => {
- await page.goto('/');await openAbility(page,'CSp');
+ await openPlanner(page);await openAbility(page,'CSp');
  await expect(page.getByTestId('form-CSp')).toBeVisible();
  await expect(page.locator('[data-family="spin"]')).toHaveCount(20);
  await page.getByLabel('Language').selectOption('en');
@@ -22,7 +23,7 @@ test('category changes preserve explicit limits and all twenty spin controls', a
 
 
 test('three languages reflow and keyboard controls work against the service', async ({page})=>{
- await page.goto('/');await openAbility(page,'CSp');
+ await openPlanner(page);await openAbility(page,'CSp');
  await expect(page.locator('[data-family="spin"]')).toHaveCount(20);
  for(const viewport of [{width:1280,height:720},{width:1440,height:900},{width:390,height:844},{width:320,height:900}]) {
   await page.setViewportSize(viewport);
@@ -46,7 +47,7 @@ test('three languages reflow and keyboard controls work against the service', as
 
 test('every service-advertised built-in profile renders through the same UI',async({page,request})=>{
  const profiles=await (await request.get('/api/v1/profiles')).json();
- await page.goto('/');await openAbility(page,'CSp');
+ await openPlanner(page);await openAbility(page,'CSp');
  await page.getByLabel('Language').selectOption('en');
  for(const profile of profiles){
   if(await page.getByLabel('Category').inputValue()===profile.context.profile){continue;}
@@ -65,7 +66,7 @@ test('an independently registered policy uses the unchanged browser and HTTP pat
  const profiles=await profilesResponse.json();
  const profile=profiles.find((p:{label:string})=>p.label==='Independent HTTP test policy');
  expect(profile).toBeDefined();
- await page.goto(origin);
+ await openPlanner(page,origin);
  await page.getByLabel('Language').selectOption('en');
  await page.getByLabel('Category').selectOption(profile.context.profile);
  await expect(page.getByTestId('fader-T')).toBeDisabled();

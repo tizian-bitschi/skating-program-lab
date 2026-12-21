@@ -1,9 +1,10 @@
+import {openPlanner} from './picker';
 import {checkTarget,checkText} from './control-bounds';
 import {test, expect} from '@playwright/test';
 import {openPicker} from './picker';
 
 test.beforeEach(async ({page}) => {
-  await page.goto('/');
+  await openPlanner(page);
   await page.getByLabel('Language').selectOption('en');
 });
 

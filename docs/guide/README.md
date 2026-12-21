@@ -23,7 +23,12 @@ See [local service settings](../c2-repertoire.md) for a different port.
 
 ## Choose a task
 
-Open **My program** with an empty plan. The second card shows the category for both tasks.
+On the [start page](images/tools.png), select **Program planner** or [**Step generator**](steps.md).
+You can change the language on this page and in each tool.
+On a [phone](images/tools-phone.png), use the arrow in the top left corner to return to the start page.
+On a computer, select **Start page**. The focus returns to the tool that you selected.
+
+In **Program planner**, open **My program** with an empty plan. The second card shows the category for both tasks.
 For example, a new workspace shows **Suggestions for Adult Bronze**.
 Select **Change category** to move to the category list.
 

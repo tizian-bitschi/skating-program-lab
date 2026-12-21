@@ -1,9 +1,10 @@
+import {openPlanner} from './picker';
 import {navigate} from './picker';
 import {test,expect,searchScreens,checkSearchBounds} from './search-fixture';
 import {openPicker,setEnabled} from './picker';
 
 test('Bronze shortlist shows the different whole jumps before adoption',async({page})=>{
- await page.goto('/');
+ await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
  for(const code of ['CCSp1','CLSp1','ChSq1']){
   await openPicker(page);
@@ -97,7 +98,7 @@ test('filter includes jump parts across pages and preserves program numbers and 
    assessment:{totalHundredths:100,elements:[{creditedHundredths:100,parts:[]}]}
   }))
  }}));
- await page.goto('/');
+ await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
  const calculate=page.getByTestId('calculate'),filter=page.getByTestId('result-filter');
  await navigate(page,'suggestions');await calculate.click();
@@ -117,7 +118,7 @@ test('filter includes jump parts across pages and preserves program numbers and 
 });
 
 test('restart clears an infeasible verdict while the next identity request is pending',async({page})=>{
- await page.goto('/');
+ await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
  for(let i=0;i<2;i++){
   await openPicker(page);
@@ -134,7 +135,7 @@ test('restart clears an infeasible verdict while the next identity request is pe
 });
 
 test('stale suggestions show one warning and acknowledge an update before it returns',async({page})=>{
- await page.goto('/');
+ await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
  const calculate=page.getByTestId('calculate');
  await navigate(page,'suggestions');await calculate.click();
@@ -153,7 +154,7 @@ test.describe('Confirmed programs',()=>{
  test.use({hasTouch:true});
  test('localized totals and filter reset keep the selected program',async({page})=>{
   test.setTimeout(60000);
-  await page.goto('/');
+  await openPlanner(page);
   await page.getByLabel('Language').selectOption('en');
   for(const kind of ['T','S','Lz','W'])await setEnabled(page,kind,false);
   await navigate(page,'suggestions');

@@ -1,3 +1,4 @@
+import {openPlanner} from './picker';
 import {navigate} from './picker';
 import {editProgram} from './picker';
 import { openAbility } from './picker';
@@ -5,7 +6,7 @@ import {test,expect,type Page} from '@playwright/test';
 import {openPicker,setEnabled,setMaximum} from './picker';
 
 const workspace=(page:Page)=>page.evaluate(()=>JSON.parse(localStorage.getItem('skating-c2-workspace')!));
-async function start(page:Page){await page.goto('/');await openAbility(page);await page.getByLabel('Language').selectOption('en');await page.getByLabel('Category').selectOption({label:'Adult Silver'});}
+async function start(page:Page){await openPlanner(page);await openAbility(page);await page.getByLabel('Language').selectOption('en');await page.getByLabel('Category').selectOption({label:'Adult Silver'});}
 async function add(page:Page,code:string){await openPicker(page);await page.getByTestId('element-query').fill(code);await page.getByTestId(`add-${code}`).click();}
 async function pair(page:Page,first='1Lz',second='1Lo'){
  await openPicker(page);const builder=page.getByTestId('program-connection-builder');
@@ -137,7 +138,7 @@ test.describe('touch interaction',()=>{
 
 // Adult Bronze counts the listed 1T in a connection as another occurrence.
 test('all search paths count the toe loop inside a required connection',async({page})=>{
- await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');
  await setEnabled(page,'W',false);
  await add(page,'1T');await add(page,'1T');await pair(page,'1Lz','1T');
  await expect(page.getByTestId('assessment')).toContainText('occurs 3 times');
@@ -159,7 +160,7 @@ test('all search paths count the toe loop inside a required connection',async({p
 });
 
 test('Suggestions releases a whole connection and follows its ID after a move',async({page})=>{
- await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');
  await add(page,'1T');await pair(page,'1Lz','1T');
  const before=await workspace(page);
  await navigate(page,'suggestions');

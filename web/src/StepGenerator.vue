@@ -1,15 +1,12 @@
 <script setup lang="ts">
 import ActionIcon from './ActionIcon.vue';
-import {computed,ref,watch,watchEffect} from 'vue';
+import {computed,onMounted,onUnmounted,ref,watch,watchEffect} from 'vue';
 import type {Locale} from './i18n';
 import {appText} from './app-text';
 import StepTracing from './StepTracing.vue';
-import TrainingNote from './TrainingNote.vue';
-import type {Exercise} from './training-note';
 import {glideBefore,kinds,type Step,type Pattern} from './step-tracing';
 
-const props=defineProps<{locale:Locale,compact:boolean,active:boolean,programId:string|null,programName:string,canSave:boolean}>();
-defineEmits<{firstVersion:[]}>();
+const props=defineProps<{locale:Locale,compact:boolean}>();
 const copy={
  de:{
   help:'Hilfe',close:'Schließen',settings:'Einstellungen',end:'Ende',zoom:'Nur Spurenbild',both:'Spur und Schritte',cancel:'Zur Folge',read:'Lies von unten nach oben. 1 und 2 wechseln zwischen den Durchgängen.',
@@ -68,24 +65,27 @@ const pattern=ref<Pattern>(),busy=ref(false),problem=ref<'none'|'error'>();
 const help=ref<HTMLDialogElement>();
 function openHelp(event:MouseEvent){
  (event.currentTarget as HTMLButtonElement).focus({preventScroll:true});
+ history.pushState({practice:true,help:true},'');
  help.value?.showModal();
 }
+function syncHelp(){
+ if(history.state?.help)help.value?.showModal();
+ else help.value?.close();
+}
+function dismissHelp(){
+ if(history.state?.help)history.back();
+}
+onMounted(()=>{
+ syncHelp();
+ window.addEventListener('popstate',syncHelp);
+});
+onUnmounted(()=>window.removeEventListener('popstate',syncHelp));
 const stage=ref<HTMLElement>();
 const size=ref({width:340,height:440});
 const expanded=ref(false);
 const previous=ref<{
  pattern:Pattern,layout:'serpentine'|'free',start:string,length:number,side:string,modes:string[]
 }>();
-function restore({pattern:saved,modes:selection}:Exercise){
- layout.value=saved.placements?'serpentine':'free';
- start.value=saved.states[0];
- length.value=saved.steps.length;
- side.value=saved.states[0]===saved.repeat[0]?'same':'alternate';
- modes.value=[...selection];
- pattern.value=saved;
- previous.value=problem.value=undefined;
- repeat.value=expanded.value=false;
-}
 function edit(){
  if(!pattern.value)return;
  previous.value={pattern:pattern.value,layout:layout.value,start:start.value,length:length.value,side:side.value,modes:[...modes.value]};
@@ -186,16 +186,15 @@ function finish(e:PointerEvent){
  <div v-if="!pattern" class="practice-title">
   <p v-if="compact&&(problem||!allowed.length)" role="alert">{{problem?t[problem]:t.empty}}</p>
   <h1 v-else>{{appText[locale].steps}}</h1>
-  <button v-if="compact" class="tool" :aria-label="t.help" @click="openHelp">?</button>
+  <button class="tool" :aria-label="t.help" @click="openHelp">?</button>
  </div>
- <dialog v-if="compact" ref="help" :aria-label="t.help">
+ <dialog @close="dismissHelp" ref="help" :aria-label="t.help">
   <h2>{{appText[locale].steps}}</h2>
   <p>{{t.read}}</p>
   <p>{{t.key}}</p>
   <p v-if="serpentine">{{t.guide}}</p>
   <p>{{t.hint}}</p>
   <p>{{t.swipe}}</p>
-  <slot/>
   <button class="main-action" @click="help?.close()"><ActionIcon name="close"/>{{t.close}}</button>
  </dialog>
  <div class="practice" :aria-busy="busy">
@@ -232,7 +231,7 @@ function finish(e:PointerEvent){
       <path :d="expanded?'M9 3v6H3m18 0h-6V3M3 15h6v6m6 0v-6h6':'M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6'"/>
      </svg>
     </button>
-    <button v-if="compact" class="tool" :aria-label="t.help" @click="openHelp">?</button>
+    <button class="tool" :aria-label="t.help" @click="openHelp">?</button>
     <button :class="{tool:compact}" :aria-label="t.download" @click="diagram?.download()">
      <ActionIcon v-if="compact" name="download"/>
      <span v-else>{{t.download}}</span>
@@ -287,9 +286,6 @@ function finish(e:PointerEvent){
     <button v-if="previous" type="button" :disabled="busy" @click="cancel">{{t.cancel}}</button>
     <button form="pattern-settings" class="main-action" :disabled="busy||!allowed.length">{{t.create}}</button>
    </template>
-   <TrainingNote v-if="active" :locale="locale" :program-id="programId" :program-name="programName"
-    :can-save="canSave" :busy="busy" :exercise="pattern?{pattern,modes}:undefined" :close="t.close"
-    @first-version="$emit('firstVersion')" @restore="restore"/>
   </div>
   <p v-if="problem&&(!compact||pattern)" role="alert">{{t[problem]}}</p>
  </div>
@@ -336,6 +332,9 @@ small{display:inline-block;width:2em;font-size:.8rem}
 .glide span{padding-left:calc(12px + 1.35rem);overflow-wrap:anywhere}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 @media(min-width:1100px){
+ .practice-title{display:flex;align-items:center;justify-content:space-between}
+ .tool{width:44px;height:44px}
+ dialog{width:min(92vw,480px)}
  .practice:has(.deck) .main-action{order:-1}
  .practice:has(.deck){height:100%;display:flex;flex-direction:column}
  .deck{display:flex;flex-direction:column;min-height:0;flex:1}
@@ -416,7 +415,6 @@ small{display:inline-block;width:2em;font-size:.8rem}
  dialog{border:0;border-radius:16px;padding:20px;width:min(92vw,400px);color:var(--ink)}
  dialog::backdrop{background:#122c3e99}
  dialog button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:16px}
- dialog :slotted(label){display:flex;align-items:center;justify-content:space-between}
 }
 @media(min-height:740px) and (max-width:1099px){
  .actions button,.tool,.passes button{min-height:52px}

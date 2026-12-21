@@ -1,3 +1,4 @@
+import {openPlanner} from './picker';
 import {checkTarget} from './control-bounds';
 import type {Locator} from '@playwright/test';
 import {configureSilver,entryAction,navigate,setEnabled} from './picker';
@@ -15,7 +16,7 @@ async function checkComparisonTarget(button:Locator){
 test('comparison returns to page one after deselecting program 21',async({page})=>{
  test.setTimeout(90000);
  await page.setViewportSize({width:390,height:844});
- await page.goto('/');
+ await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
  await configureSilver(page);
  await entryAction(page,'discover-programs').click();
@@ -39,7 +40,7 @@ test('comparison returns to page one after deselecting program 21',async({page})
 
 test('phone comparison returns to the selected result page and reading position',async({page})=>{
  test.setTimeout(90000);
- await page.setViewportSize({width:390,height:844});await page.goto('/');await page.getByLabel('Language').selectOption('en');await configureSilver(page);
+ await page.setViewportSize({width:390,height:844});await openPlanner(page);await page.getByLabel('Language').selectOption('en');await configureSilver(page);
  await entryAction(page,'discover-programs').click();await expect(page.locator('.planning-search')).toContainText('All highest-value variants found.',{timeout:45000});
  const cards=page.locator('.planning-search>.result-browser');
  await cards.getByRole('checkbox').first().check();await cards.getByRole('button',{name:'Next programs',exact:true}).click();await cards.getByRole('checkbox').first().check();
@@ -61,7 +62,7 @@ test('phone comparison returns to the selected result page and reading position'
 
 for(const width of [1280,390,360,320])test(`real comparison differences, exclusions and localized focus at ${width}px`,async({page})=>{
  test.setTimeout(120000);await page.setViewportSize({width,height:width===390?844:800});
- await page.goto('/');await page.getByLabel('Language').selectOption('en');await configureSilver(page);
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');await configureSilver(page);
  let creates=0;page.on('request',r=>{if(new URL(r.url()).pathname==='/api/v1/searches'&&r.method()==='POST')creates++;});
  await entryAction(page,'discover-programs').click();await expect(page.locator('.planning-search')).toContainText('All highest-value variants found.',{timeout:45000});
  const cards=page.locator('.planning-search>.result-browser');
@@ -156,7 +157,7 @@ async function checkRows(program:Locator){
 
 test('German Flip fits the first expanded Bronze comparison program',async({page})=>{
  await page.setViewportSize({width:360,height:800});
- await page.goto('/');
+ await openPlanner(page);
  await page.getByLabel('Language').selectOption('de');
  await setEnabled(page,'Lz',false);
  await navigate(page,'suggestions');
@@ -183,7 +184,7 @@ const bronzeLayouts=[
 ];
 for(const width of [360,390])test(`Bronze without Lutz compares eight layouts by name at ${width}px`,async({page})=>{
  await page.setViewportSize({width,height:width===390?844:800});
- await page.goto('/');
+ await openPlanner(page);
  const language=page.getByLabel('Language');
  await language.selectOption('de');
  await setEnabled(page,'Lz',false);

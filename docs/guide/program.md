@@ -2,13 +2,14 @@
 
 [User guide](README.md) · [Category rules](categories.md) · [Suggestions](suggestions.md) · [Feature tests](program-tests.md)
 
+On the [start page](README.md#choose-a-task), select **Program planner**.
 The instructions use the English controls. Choose German, English or Russian under **Language**.
 The app first uses the saved language, then a supported browser language. The fallback is English.
 Element codes stay the same. Names, messages and number formats follow the selected language.
 
 Use the side menu to change pages. Each page keeps its reading position while the app stays open.
 Below 1100 CSS pixels, use **Library**, **My program**, **Suggestions** and **More** at the bottom.
-The [phone menu](images/menu.png) gives access to **Training sheet**, [Step generator](steps.md), **Ability**, **Exclusions** and **Rules and sources**.
+The [phone menu](images/menu.png) gives access to **Training sheet**, **Ability**, **Exclusions** and **Rules and sources**.
 The green background shows the current page. For a page in **More**, the background of **More** is green.
 Open **More** to see which page is current.
 A page change keeps the open program and an active search.

@@ -1,10 +1,11 @@
+import {openPlanner} from './picker';
 import {test, expect} from './search-fixture';
 import {openAbility, openPicker, navigate, setEnabled} from './picker';
 
 test('Silver solo preference yields a checked program when the maximum needs connections',async({page})=>{
  test.setTimeout(90000);
  await page.setViewportSize({width:390,height:844});
- await page.goto('/');
+ await openPlanner(page);
  await page.getByLabel('Language').selectOption('de');
  await page.getByLabel('Kategorie').selectOption({label:'Adult Silber'});
  await openAbility(page,'SSp');
@@ -39,7 +40,7 @@ test('Silver solo preference yields a checked program when the maximum needs con
 
 test('the picker preserves list position and distinguishes spin levels in all languages',async({page})=>{
  await page.setViewportSize({width:375,height:810});
- await page.goto('/');
+ await openPlanner(page);
  for(const [locale,level,base] of [['de','Level 1','Level B'],['en','Level 1','Basic level'],['ru','Уровень 1','Базовый уровень']]){
   await page.getByLabel('Language').selectOption(locale);
   await page.getByTestId('open-element-picker').click();
@@ -58,7 +59,7 @@ test('the picker preserves list position and distinguishes spin levels in all la
 });
 
 test('connection type and selected program survive language changes',async({page})=>{
- await page.goto('/');
+ await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
  await page.getByLabel('Category').selectOption({label:'Adult Gold'});
  for(const [code,de,en,ru] of [
@@ -85,7 +86,7 @@ test('connection type and selected program survive language changes',async({page
 });
 
 test('a coach can keep two named drafts and see the current category before saving a version',async({page})=>{
- await page.goto('/');
+ await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
  await openPicker(page);
  await page.getByTestId('add-1Lz').click();
@@ -110,7 +111,7 @@ test('a coach can keep two named drafts and see the current category before savi
 });
 
 test('a one-time check follows the unchanged draft to training and is cleared by an edit',async({page})=>{
- await page.goto('/');
+ await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
  for(const code of ['1Lz','SSp1','ChSq1']){
   await openPicker(page);
