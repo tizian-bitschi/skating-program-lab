@@ -114,6 +114,7 @@ const ui=computed(()=>appText[locale.value]);
 const library=ref<InstanceType<typeof ProgramLibrary>>();
 const programName=computed(()=>draftName.value.trim()||library.value?.activeName||ui.value.unnamed);
 const toast=ref('');
+const notice=ref<HTMLElement>();
 watch(()=>library.value?.error,()=>{toast.value='';});
 let toastTimer:ReturnType<typeof setTimeout>;
 function notify(text:string){
@@ -450,9 +451,17 @@ function moveHistory(redo:boolean){
  applyWorkspace(w);
  if(undoAdoption)adoptionState.value='undone';
 }
-function saveVersion(){
- if(library.value?.saveCurrent(draftName.value.trim())){draftName.value='';notify(ui.value.saved);}
- else void showPanel('library');
+async function saveVersion(){
+ if(!library.value?.saveCurrent(draftName.value.trim()))return showPanel('library');
+ draftName.value='';
+ notify(ui.value.saved);
+ await nextTick();
+ const message=notice.value;
+ if(!message||!menuTrigger.value)return;
+ // The sticky menu can hide the confirmation when the skater saves farther down the list.
+ if(message.getBoundingClientRect().top<menuTrigger.value.getBoundingClientRect().bottom){
+  message.scrollIntoView({block:'center'});
+ }
 }
 function saveVariant(next:ProgramEntry[],position:number){
  const w=currentWorkspace.value;
@@ -594,7 +603,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
    </template>
   </div>
  </div>
- <p v-if="toast&&!library?.error&&ready" class="app-toast" role="status">{{toast}}</p>
+ <p v-if="toast&&!library?.error&&ready" ref="notice" class="app-toast" role="status">{{toast}}</p>
  <p v-if="failure" role="alert">{{t('failure')}} <button @click="profiles.length?refresh():initialize()">{{t('retry')}}</button></p>
  <p v-if="loadingError" role="alert">{{ui[loadingError]}}</p>
  <p v-if="library?.problem && activePanel!=='library'" role="alert">{{library.problem}} <button @click="showPanel('library')">{{ui.library}}</button></p>
