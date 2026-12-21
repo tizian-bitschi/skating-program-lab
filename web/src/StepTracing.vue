@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {computed,ref} from 'vue';
-import {axis,compactWidth,tracing,tracingWidth,type Step,type Pattern} from './step-tracing';
+import {axis,compactWidth,startY,tracing,tracingWidth,type Step,type Pattern} from './step-tracing';
 
 const props=defineProps<{pattern:Pattern,repeat:boolean,title:string,compact:boolean,codes:Record<Step,string>,names:Record<Step,string>}>();
 const drawing=computed(()=>tracing(props.pattern,props.repeat));
@@ -30,14 +30,14 @@ defineExpose({download});
   <title>{{title}}</title>
   <desc>{{[...drawing.labels.map(label=>label.edge+' '+names[label.step]),drawing.exit].join(' → ')}}</desc>
   <rect width="100%" height="100%" fill="#fff"/>
-  <path v-if="pattern.placements" :d="'M'+axis+' 27 V'+drawing.lastY" stroke="#97adb5" stroke-dasharray="4 5"/>
+  <path v-if="pattern.placements" :d="'M'+axis+' '+startY+' V'+drawing.lastY" stroke="#97adb5" stroke-dasharray="4 5"/>
   <g :transform="'rotate(180 '+axis+' '+drawing.height/2+')'">
   <g stroke="#006956" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round">
    <path class="blade" :d="drawing.curve"/>
    <path v-for="(label,i) in drawing.labels" :key="i" class="step-mark" :d="label.mark" :transform="label.transform"/>
   </g>
-  <circle :cx="axis" cy="27" r="4" fill="#006956"/>
-  <path class="start-arrow" :d="'M'+(axis-7)+' 35 l7 10 7 -10'" fill="#006956"/>
+  <circle :cx="axis" :cy="startY" r="4" fill="#006956"/>
+  <path class="start-arrow" :d="'M'+(axis-7)+' '+(startY+8)+' l7 10 7 -10'" fill="#006956"/>
   <g :transform="'translate('+drawing.lastX+' '+drawing.lastY+')'">
    <path d="M-5 -6 L0 3 L5 -6" :transform="'rotate('+drawing.exitAngle+')'" fill="#006956"/>
   </g>

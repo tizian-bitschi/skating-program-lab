@@ -11,7 +11,7 @@ export const tracingWidth=340;
 export const compactWidth=152;
 export const axis=tracingWidth/2;
 export const pitch=58;
-const startY=27;
+export const startY=27;
 
 function bow(edge:string){
  return ['LFO','LBI','RFI','RBO'].includes(edge)?-1:1;
