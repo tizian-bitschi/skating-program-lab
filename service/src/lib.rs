@@ -785,12 +785,15 @@ pub fn connection_response(catalog: &Catalog, r: &ConnectionRequest) -> Result<V
             .split('+')
             .filter(|p| *p != "SEQ")
             .collect::<Vec<_>>();
-        if !parts.starts_with(&r.prefix.iter().map(String::as_str).collect::<Vec<_>>()) {
+        // A solo jump is not a connection, so it must not make its code a first part.
+        if parts.len() < 2
+            || !parts.starts_with(&r.prefix.iter().map(String::as_str).collect::<Vec<_>>())
+        {
             continue;
         }
         if let Some(part) = parts.get(r.prefix.len()) {
             next.insert(part.to_string());
-        } else if parts.len() >= 2 {
+        } else {
             let assessment = assess_manual_bv(
                 &catalog.registry,
                 &ManualBvRequest {

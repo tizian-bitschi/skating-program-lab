@@ -345,7 +345,13 @@ To change a part, select its code in the top row. This removes that part and all
 To remove only the last part, select **Undo last part**.
 For example, select `1Lz`, then `Eu`. The Euler requires another jump. No table value appears.
 Select `1F` to complete the combination. The table value is 1.10.
-The category, personal limits and rotation preference control the available parts.
+
+The builder and **Exclusions** show only parts that lead to a complete connection.
+They use the category, the jumps in **Ability** and the rotation preference.
+For example, Adult Bronze permits only pairs with **1T** or **1Lo** as the second jump in the same direction.
+Waltz stays in **Jumps** with a value of 0.00, but it is not a connection part in Bronze.
+If you disable toe loop and loop, no pair is possible. The builder then tells you to check **Ability**.
+An exact exclusion does not remove a part. The assessment shows a personal conflict if you add the excluded connection.
 
 For a sequence, select `1Lz` followed by `1A`. Check the code `1Lz+1A+SEQ` and **Table value 1.70**.
 You can also enter the full code in the search field.

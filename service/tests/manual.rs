@@ -4,6 +4,7 @@ use axum::{
 };
 use http_body_util::BodyExt;
 use serde_json::{json, Value};
+use std::collections::BTreeSet;
 use tower::ServiceExt;
 #[tokio::test]
 async fn manual_credit_preserves_occurrences_and_binary_construction() {
@@ -183,7 +184,8 @@ async fn exclusion_identity_survives_context_changes_and_reports_responsible_occ
         );
         assert_eq!(choices["excludedConnections"][0]["parts"][0]["form"], "Lz");
         if context["profile"] == "independent-http-policy" {
-            assert_eq!(choices["next"], json!(["1Lz", "W"]));
+            // Only Lutz is permitted. The next jump must be a toe loop or loop, so no connection exists.
+            assert_eq!(choices["next"], json!([]));
             continue;
         }
         let mut pair = json!({"requestId":"pair","revision":43,"context":context,"personalLimits":{},"prefix":["1F","1Lo"]});
@@ -306,4 +308,100 @@ async fn senior_missing_roles_keep_distinct_translation_keys() {
             .collect()
         );
     }
+}
+
+async fn connection_options(
+    app: &axum::Router,
+    profile: &str,
+    limits: &Value,
+    mixed: bool,
+    prefix: &[String],
+) -> Value {
+    let body = json!({"requestId":"parts","revision":1,"context":{"profile":profile,"ruleEdition":"2026-07-16","scoringTable":"isu-2786-2026-06-02"},"personalLimits":limits,"allowMixedDirections":mixed,"prefix":prefix});
+    let (status, options) = post(app.clone(), "/api/v1/connections/options", body).await;
+    assert_eq!(status, StatusCode::OK, "{options}");
+    options
+}
+/// Follow every offered part. Each prefix must be complete or lead to a complete connection.
+async fn complete_connections(
+    app: &axum::Router,
+    profile: &str,
+    limits: &Value,
+    mixed: bool,
+) -> BTreeSet<String> {
+    let mut found = BTreeSet::new();
+    let mut open = vec![Vec::<String>::new()];
+    while let Some(prefix) = open.pop() {
+        let options = connection_options(app, profile, limits, mixed, &prefix).await;
+        let next = options["next"].as_array().unwrap();
+        let completions = options["completions"].as_array().unwrap();
+        assert!(
+            prefix.is_empty() || !next.is_empty() || !completions.is_empty(),
+            "{profile} offers {prefix:?} without a complete connection"
+        );
+        found.extend(
+            completions
+                .iter()
+                .map(|c| c["code"].as_str().unwrap().to_string()),
+        );
+        for part in next {
+            open.push([prefix.clone(), vec![part.as_str().unwrap().into()]].concat());
+        }
+    }
+    found
+}
+fn pairs(first: &[&str], second: &[&str]) -> BTreeSet<String> {
+    first
+        .iter()
+        .flat_map(|a| second.iter().map(move |b| format!("{a}+{b}")))
+        .collect()
+}
+#[tokio::test]
+async fn bronze_parts_lead_only_to_the_permitted_pairs() {
+    // Adult announcement, p. 9: singles except Axel, one combination of two jumps, no sequence or Euler.
+    // The landing edge permits only a toe loop or loop in the same direction.
+    let app = skating_planning_service::app();
+    let bronze = "isu-adult-2026-27-bronze";
+    let singles = ["1T", "1S", "1Lo", "1F", "1Lz"];
+    let off = |ids: &[&str]| json!({"jumps":ids.iter().map(|id| (id.to_string(), json!({"enabled":false}))).collect::<serde_json::Map<_, _>>()});
+    assert_eq!(
+        complete_connections(&app, bronze, &json!({}), false).await,
+        pairs(&singles, &["1T", "1Lo"])
+    );
+    assert_eq!(
+        complete_connections(&app, bronze, &json!({}), true).await,
+        pairs(&singles, &singles)
+    );
+    assert_eq!(
+        complete_connections(&app, bronze, &off(&["T"]), false).await,
+        pairs(&["1S", "1Lo", "1F", "1Lz"], &["1Lo"])
+    );
+    for (limits, mixed, first) in [
+        (json!({}), false, json!(["1F", "1Lo", "1Lz", "1S", "1T"])),
+        (off(&["T", "Lo"]), false, json!([])),
+        (off(&["T", "Lo"]), true, json!(["1F", "1Lz", "1S"])),
+    ] {
+        let options = connection_options(&app, bronze, &limits, mixed, &[]).await;
+        assert_eq!(options["next"], first);
+    }
+}
+#[tokio::test]
+async fn waltz_and_axel_limits_control_silver_and_gold_parts() {
+    let app = skating_planning_service::app();
+    for profile in ["isu-adult-2026-27-silver", "isu-adult-2026-27-gold"] {
+        let all = complete_connections(&app, profile, &json!({}), false).await;
+        for code in ["W+1T", "1Lz+1Lo", "1Lz+1Lo+1Lo", "1Lz+1A+SEQ"] {
+            assert!(all.contains(code), "{profile} needs {code}");
+        }
+        assert!(!all.contains("1Lz+1F"));
+        // The announcement calls W as a downgraded Axel, so Axel Off also removes W.
+        let limits = json!({"jumps":{"A":{"enabled":false}}});
+        let without = complete_connections(&app, profile, &limits, false).await;
+        assert!(without.contains("1Lz+1Lo"));
+        assert!(without.iter().all(|code| !code
+            .split('+')
+            .any(|part| part.ends_with('A') || part == "W")));
+    }
+    let (_, options) = post(app, "/api/v1/connections/options", json!({"requestId":"waltz","revision":1,"context":{"profile":"isu-adult-2026-27-silver","ruleEdition":"2026-07-16","scoringTable":"isu-2786-2026-06-02"},"prefix":["W","1T"]})).await;
+    assert_eq!(options["completions"][0]["baseHundredths"], 40);
 }
