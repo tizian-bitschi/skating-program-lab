@@ -28,6 +28,7 @@ test('Exclusions keeps all four groups accessible and Back restores focus',async
   await expect(group).toHaveAttribute('aria-pressed','true');
   await page.goBack();
   await expect(exclusions).toHaveAttribute('aria-pressed','true');
+  await expect(group).toBeFocused();
   await page.goBack();
   await expect(exclusions).toBeFocused();
  }
@@ -104,11 +105,13 @@ test('Forward restores Spins and focus after two visits to Ability',async({page}
  await expect(spins).toBeFocused();
  await page.goBack();
  await expect(exclusions).toHaveAttribute('aria-pressed','true');
+ await expect(spins).toBeFocused();
  await page.goBack();
  await expect(jumps).toHaveAttribute('aria-pressed','true');
  await expect(exclusions).toBeFocused();
  await page.goForward();
  await expect(exclusions).toHaveAttribute('aria-pressed','true');
+ await expect(exclusions).toBeFocused();
  await page.goForward();
  await expect(spins).toHaveAttribute('aria-pressed','true');
  await expect(spins).toBeFocused();

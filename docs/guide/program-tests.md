@@ -9,7 +9,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | Expected result | Test |
 | --- | --- |
 | The eight step types each have three buttons. A tap or Space changes the selection directly. | [`each step condition changes with one tap or one key`](../../web/tests/step-conditions.spec.ts) |
-| The back arrow shows its name in three languages. | [`the practice back arrow shows its local name on hover and keyboard focus`](../../web/tests/start.spec.ts) |
+| The back arrow shows its name in three languages. The language selector shows the code and has a full name for each option. | [`the practice back arrow shows its local name on hover and keyboard focus`](../../web/tests/start.spec.ts) |
 | At 320 × 568, scroll to Choctaw. All three buttons and **Generate pattern** are visible together. | [`Choctaw choices and Generate stay in reach together at 320 × 568`](../../web/tests/step-conditions.spec.ts) |
 | The German settings show all eight rows at 390 × 844. | [`all eight step rows fit above Generate at the reference size`](../../web/tests/step-conditions.spec.ts) |
 | Help opens after you reload the settings. | [`practice settings and Help return after reload`](../../web/tests/step-conditions.spec.ts) |
@@ -134,7 +134,7 @@ Each link names a test in the selected file. Titles with variables cover several
 
 | Expected result | Test |
 | --- | --- |
-| After two Back actions, two Forward actions select Spins and restore focus. | [`Forward restores Spins and focus after two visits to Ability`](../../web/tests/ability-groups.spec.ts) |
+| Back restores focus to the button that opened the group. Forward moves focus to the selected group. | [`Forward restores Spins and focus after two visits to Ability`](../../web/tests/ability-groups.spec.ts) |
 | In Exclusions, select any other group directly. Back restores focus. | [`Exclusions keeps all four groups accessible and Back restores focus`](../../web/tests/ability-groups.spec.ts) |
 | The rotation switch follows the jump limits. Select Off or Single for each listed Bronze jump. | [`Bronze jump choices precede rotation and support touch and keyboard in ${locale}`](../../web/tests/ability-groups.spec.ts) |
 | Bronze shows eight eligible spin forms. Basic permits the basic spin. Off removes it. | [`category changes preserve explicit limits and eligible spin controls`](../../web/tests/repertoire.spec.ts) |

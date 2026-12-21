@@ -382,8 +382,8 @@ html:has([data-panel=suggestions] .compare-bar){scroll-padding-bottom:var(--comp
  [data-panel=program] main{padding:10px 18px calc(110px + env(safe-area-inset-bottom))}
  .planner-header .navbar{padding:8.5px 5px 8.5px 12px}
  .planner-header .navbar :is(button,select){border:none;background:transparent;color:white;font-weight:650}
- .planner-header .navbar select{appearance:none;min-width:44px;text-align:center;border-radius:0;background:linear-gradient(#547180,#547180) left center/1px 20px no-repeat}
- .planner-header .navbar option{color:var(--ink);background:white}
+ .planner-header .navbar select.compact-language,.tool-bar select.compact-language{appearance:none;min-width:44px;text-align:center;border-radius:0;background:var(--language-divider,linear-gradient(#547180,#547180) left center/1px 20px no-repeat)}
+ .compact-language option{color:var(--ink);background:white}
  .planner-header .navbar .home{max-width:43%;white-space:normal;overflow-wrap:anywhere;display:flex;align-items:center;gap:10px;text-align:left;font-size:15px;font-weight:600}
  .planner-header .navbar .home svg{flex:none}
  .planner-header .navbar [data-testid=category]{text-align:right}

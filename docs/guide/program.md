@@ -270,7 +270,9 @@ Select one of the four groups.
 The four buttons stay in view when you select [Exclusions](images/ability-exclusions.png).
 To change groups, select another button.
 For example, go from **Jumps** to **Exclusions**, then select **Spins**.
-Select Back twice to return to **Jumps**. Select Forward twice to return to **Spins**.
+Select Back. **Exclusions** opens and the **Spins** button has focus.
+Select Back again. **Jumps** opens and the **Exclusions** button has focus.
+Select Forward twice to return to **Spins**. Each time, the selected group button gets focus.
 If you open a setting from **Suggestions**, use Back to return to that setting in **Suggestions**.
 
 | Group | Settings |

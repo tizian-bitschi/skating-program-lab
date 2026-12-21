@@ -161,8 +161,12 @@ test('the practice back arrow shows its local name on hover and keyboard focus',
  await page.goto('/');
  await page.locator('#open-steps').click();
  const home=page.getByTestId('practice-home');
- for(const [language,name] of [['de','Startseite'],['en','Start page'],['ru','На главную']]){
+ for(const [language,name,option] of [['de','Startseite','Deutsch'],['en','Start page','English'],['ru','На главную','Русский']]){
   await page.getByLabel('Language').selectOption(language);
+  const languageControl=page.getByLabel('Language');
+  await expect(languageControl.locator('option:checked')).toHaveText(language.toUpperCase());
+  await expect(languageControl.locator('option:checked')).toHaveAccessibleName(option);
+  await checkTarget(languageControl);
   await expect(home).toHaveAccessibleName(name);
   const label=home.getByText(name,{exact:true});
   await home.hover();

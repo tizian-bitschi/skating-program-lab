@@ -140,6 +140,7 @@ function comparisonChanged(open:boolean){
   else history.replaceState({planningPanel:'suggestions',results:true},'');
  }
 }
+let panelPosition=history.state?.panelPosition??0;
 const originalRestoration=history.scrollRestoration;
 activePanel.value=savedPanel(history.state)??'program';
 
@@ -150,7 +151,7 @@ async function showPanel(panel:Panel,source:'menu'|'history'='menu'){
  const changed=panel!==activePanel.value;
  if(changed)readingPositions[activePanel.value]=window.scrollY;
  if(changed&&source!=='history')history.pushState({
-  planningPanel:panel,
+  planningPanel:panel,panelPosition:++panelPosition,
   abilityGroup:panel==='ability'?activeGroup.value:undefined,
   results:panel==='suggestions'&&!!search.value?.resultsOpen,
   comparison:panel==='suggestions'&&!!search.value?.comparisonOpen
@@ -167,8 +168,8 @@ const activeGroupSelector='.group-selector [aria-pressed=true]';
 async function selectGroup(group:typeof activeGroup.value|'exclusions'){
  const target=group==='exclusions'?'exclusions':'ability';
  if(group!=='exclusions')activeGroup.value=group;
- if(activePanel.value==='ability')history.replaceState({
-  ...history.state,abilityGroup:activeGroup.value,focusExclusions:group==='exclusions'
+ history.replaceState({
+  ...history.state,abilityGroup:activeGroup.value,groupCaller:group
  },'');
  if(activePanel.value!==target){
   readingPositions[target]=0;
@@ -176,7 +177,6 @@ async function selectGroup(group:typeof activeGroup.value|'exclusions'){
   document.querySelector<HTMLElement>(activeGroupSelector)?.focus();
  }
 }
-const exclusionsButton=ref<HTMLButtonElement>();
 const exclusionsBuilder=ref<InstanceType<typeof ConnectionBuilder>>();
 let settingCaller:{button:HTMLElement;group:string}|undefined;
 async function reviewSetting(panel:'program'|'ability'|'exclusions'|'sources',event:Event,target?:'rotation'|Form|number){
@@ -237,10 +237,13 @@ async function restorePanel(event:PopStateEvent){
  if(!panel)return;
  const list=search.value;
  const previous=activePanel.value;
+ const position=event.state?.panelPosition??0;
+ const back=position<panelPosition;
+ panelPosition=position;
  if(panel==='ability'&&groups.some(([group])=>group===event.state?.abilityGroup))activeGroup.value=event.state.abilityGroup;
  if(panel!==activePanel.value)await showPanel(panel,'history');
- if(panel==='ability'&&previous==='exclusions'){
-  if(event.state?.focusExclusions)exclusionsButton.value?.focus();
+ if(panel!==previous&&destination(panel)==='ability'&&destination(previous)==='ability'){
+  if(back&&event.state?.groupCaller)document.getElementById('group-'+event.state.groupCaller)?.focus();
   else document.querySelector<HTMLElement>(activeGroupSelector)?.focus();
  }
  if(panel==='program'&&previous!=='training'&&event.state?.fromProgramAction)findButton.value?.focus({preventScroll:true});
@@ -276,7 +279,7 @@ function workspaceChanged(event:StorageEvent){
 onMounted(()=>{
  window.addEventListener('storage',workspaceChanged);
  history.scrollRestoration='manual';
- history.replaceState({planningPanel:activePanel.value},'');
+ history.replaceState({planningPanel:activePanel.value,panelPosition},'');
  window.addEventListener('keydown',shortcuts);
  window.addEventListener('popstate',restorePanel);
  if(activePanel.value!=='program')void showPanel(activePanel.value,'history');
@@ -661,8 +664,8 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
    <fieldset id="mixer-controls" :disabled="loadingWorkspace" class="workspace-guard">
     <div class="group-selector" role="group" :aria-label="panelLabels.ability">
      <button v-for="[group,title] in groups" :key="group" :aria-pressed="activePanel==='ability'&&activeGroup===group"
-       :data-testid="`ability-${group}`" @click="selectGroup(group)">{{t(title)}}</button>
-     <button ref="exclusionsButton" data-testid="ability-exclusions" :aria-pressed="activePanel==='exclusions'" @click="selectGroup('exclusions')">{{panelLabels.exclusions}}</button>
+       :id="`group-${group}`" :data-testid="`ability-${group}`" @click="selectGroup(group)">{{t(title)}}</button>
+     <button id="group-exclusions" data-testid="ability-exclusions" :aria-pressed="activePanel==='exclusions'" @click="selectGroup('exclusions')">{{panelLabels.exclusions}}</button>
     </div>
     <div class="batch-actions" v-if="activePanel==='ability'&&!failure">
      <button :disabled="pending||!availableForms.some(form=>!faderValue(form))" @click="changeGroup(true)">{{mixerText.on}}</button>
@@ -743,7 +746,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
   <section id="area-training" class="planning-panel" tabindex="-1" v-show="activePanel==='training'">
    <div class="page-heading">
     <h1 ref="trainingHeading" tabindex="-1">{{ui.training}}</h1>
-    <button @click="showPanel('program')"><ActionIcon v-if="activePanel==='program'" name="previous"/><span v-else aria-hidden="true">←</span> {{ui.backToProgram}}</button>
+    <button @click="showPanel('program')"><span aria-hidden="true">←</span> {{ui.backToProgram}}</button>
    </div>
    <TrainingSheet :repertoire="repertoire" v-if="profile&&entries.length" :name="programName" :category="profileName(profile)" :locale="locale" :entries="entries" :check="editor?.libraryCheck"/>
    <p v-else>{{ui.emptyTraining}}</p>
