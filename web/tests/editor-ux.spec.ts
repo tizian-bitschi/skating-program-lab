@@ -1,9 +1,11 @@
+import {selectCategory} from './category';
+import {openPlanner} from './picker';
 import {checkTarget,checkText} from './control-bounds';
 import {test, expect} from '@playwright/test';
 import {openPicker} from './picker';
 
 test.beforeEach(async ({page}) => {
-  await page.goto('/');
+  await openPlanner(page);
   await page.getByLabel('Language').selectOption('en');
 });
 
@@ -13,17 +15,18 @@ test('pasting a combination uses the connection service and Back closes only the
   await search.fill('1lz + 1lo');
   await expect(page.getByTestId('repertoire')).toBeHidden();
   const add=page.getByRole('button',{name:'Add connection 1Lz+1Lo',exact:true});
+  await expect(page.getByRole('dialog')).toContainText('Table value 1.10');
   await expect(add).toHaveText('');
   await expect(page.getByRole('dialog').getByText('1Lz+1Lo',{exact:true})).toBeVisible();
   await add.hover();
   await expect(page.getByRole('tooltip',{name:'Add connection 1Lz+1Lo'})).toBeVisible();
   await add.locator('svg').click();
   await expect(search).toHaveValue('');
-  await page.getByLabel('Element type').selectOption('spin');
+  await page.getByTestId('catalog-spin').click();
   await search.fill('Lutz');
   await page.getByRole('button',{name:'Reset filters'}).click();
   await expect(search).toHaveValue('');
-  await expect(page.getByLabel('Element type')).toHaveValue('all');
+  await expect(page.getByTestId('catalog-spin')).toHaveAttribute('aria-pressed','false');
   await page.goBack();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByTestId('program-entry').locator('code')).toHaveText('1Lz+1Lo');
@@ -40,6 +43,7 @@ test('row controls change level, replace in place, reorder and reset the empty p
   for(const code of ['SSp1','1Lz']){
     await openPicker(page);
     await page.getByTestId('add-'+code).click();
+    await page.getByTestId('close-element-picker').click();
   }
   const rows=page.getByTestId('program-entry');
   const id=await rows.first().getAttribute('data-entry-id');
@@ -48,23 +52,40 @@ test('row controls change level, replace in place, reorder and reset the empty p
   await rows.first().getByLabel('Level').selectOption({label:'SSpB'});
   await expect(rows.first().locator('code')).toHaveText('SSpB');
   await rows.first().getByRole('button',{name:'Replace'}).click();
+  await page.getByTestId('catalog-jump').click();
   await page.getByTestId('add-1F').click();
   await expect(rows.first().locator('code')).toHaveText('1F');
   await expect(rows.first().getByLabel('Keep for suggestions')).not.toBeChecked();
   await rows.first().dragTo(rows.last());
   await expect(rows.last()).toHaveAttribute('data-entry-id',id!);
-  await page.getByLabel('Check as a complete program').check();
   await rows.last().getByRole('button',{name:'Remove'}).click();
   await rows.first().getByRole('button',{name:'Remove'}).click();
   await expect(rows).toHaveCount(0);
   await openPicker(page);
   await page.getByTestId('add-1Lz').click();
-  await expect(page.getByLabel('Check as a complete program')).not.toBeChecked();
+  await page.getByTestId('close-element-picker').click();
+  await expect(page.getByLabel('Check as a complete program')).toHaveCount(0);
 });
 
-test('checking the required Silver spin leaves the draft unchanged and resets after edits', async ({page}) => {
-  await page.getByLabel('Category').selectOption({label:'Adult Silver'});
-  const preview = page.getByTestId('requirements-preview');
+test('Gold opens choreography for the missing ChSp1',async({page})=>{
+  await selectCategory(page,'Adult Gold');
+  await openPicker(page);
+  await page.getByTestId('add-1T').click();
+  await page.getByTestId('close-element-picker').click();
+  const assessment=page.getByTestId('assessment');
+  await assessment.getByRole('button',{name:'Choose ChSp1'}).click();
+  const dialog=page.getByRole('dialog');
+  await expect(dialog.getByRole('button',{name:'Choreography & steps'})).toHaveAttribute('aria-pressed','true');
+  await dialog.getByTestId('add-ChSp1').click();
+  await page.getByTestId('close-element-picker').click();
+  await expect(page.getByTestId('program-entry').locator('code')).toHaveText(['1T','ChSp1']);
+  await expect(assessment).toContainText('Incomplete');
+  await expect(assessment).not.toContainText('Add ChSp1.');
+});
+
+test('Silver prompts for its required spin after each edit', async ({page}) => {
+  await selectCategory(page,'Adult Silver');
+  await expect(page.getByTestId('requirements-preview')).toHaveCount(0);
   const draft = page.getByTestId('assessment');
   const checks:string[] = [];
   page.on('request', request => {
@@ -73,40 +94,33 @@ test('checking the required Silver spin leaves the draft unchanged and resets af
   for (const code of ['1Lz','ChSq1']) {
     await openPicker(page);
     await page.getByTestId('add-'+code).click();
+    await page.getByTestId('close-element-picker').click();
   }
-  await expect(draft).toContainText('Draft');
+  await expect(draft).toContainText('Incomplete');
   const statusBox = await draft.boundingBox();
   const addBox = await page.getByTestId('open-element-picker').boundingBox();
   expect(statusBox!.y + statusBox!.height).toBeLessThanOrEqual(addBox!.y);
-  expect(checks).not.toContain('complete');
-  await preview.click();
   await expect(draft.getByText('Add a spin in one position without a flying entry.',{exact:false})).toBeVisible();
-  await expect(draft).toContainText('One-time complete check');
   await expect(draft).not.toContainText('No additional findings.');
   expect(checks).toContain('complete');
-  await expect(page.getByLabel('Check as a complete program')).not.toBeChecked();
-  await expect(draft).toContainText('Construction breaks');
+  await expect(page.getByLabel('Check as a complete program')).toHaveCount(0);
   await draft.getByRole('button',{name:'Choose a spin'}).click();
-  await expect(page.getByLabel('Element type')).toHaveValue('spin');
+  await expect(page.getByTestId('catalog-spin')).toHaveAttribute('aria-pressed','true');
   await page.getByTestId('add-SSp1').click();
   await page.getByTestId('close-element-picker').click();
-  await expect(draft).toContainText('Draft');
-  await preview.click();
   await expect(draft).toContainText('Construction complies');
   await expect(draft).not.toContainText('Draft');
 });
 
 test('filter and paste several codes without reopening the picker', async ({page}) => {
   await page.getByTestId('open-element-picker').click();
-  await expect(page.getByTestId('continuous-entry')).toBeChecked();
+  await expect(page.getByTestId('continuous-entry')).toHaveCount(0);
   const query = page.getByTestId('element-query');
-  const filter = page.getByLabel('Element type');
-  await filter.selectOption('spin');
+  await page.getByTestId('catalog-spin').click();
   await query.fill('  1lz  ');
-  await expect(page.getByTestId('add-1Lz')).toHaveCount(0);
+  await expect(page.getByTestId('add-1Lz')).toBeVisible();
+  await query.fill('xyz');
   await expect(page.getByText('No match. Check the filter or search term.')).toBeVisible();
-  await filter.selectOption('all');
-  await expect(page.getByLabel('Keep picker open')).toBeChecked();
   for (const code of ['1Lz','SSp1','ChSq1','SSp1']) {
     await query.fill(' '+code.toLowerCase()+' ');
     await page.getByTestId('add-'+code).click();
@@ -114,7 +128,6 @@ test('filter and paste several codes without reopening the picker', async ({page
     await expect(query).toHaveValue('');
   }
   await page.getByTestId('close-element-picker').click();
-  await page.getByLabel('Check as a complete program').check();
   const rows = page.getByTestId('program-entry');
   await expect(rows.locator('code')).toHaveText(['1Lz','SSp1','ChSq1','SSp1']);
   await expect(rows.last()).toContainText('Check this category rule');
@@ -135,18 +148,19 @@ test('reading the plan hides row actions and single entry clears only a successf
   await expect(add).toHaveAccessibleName('Add 1Lz');
   await expect(add).toHaveText('');
   await add.click();
+  await page.getByTestId('close-element-picker').click();
   await expect(query).toBeHidden();
   await expect(query).toHaveValue('');
   const row = page.getByTestId('program-entry');
   await expect(row.locator('code')).toHaveText('1Lz');
   await expect(row.locator('.entry-controls')).toBeHidden();
-  await page.getByTestId('edit-program').click();
+  await row.locator('.entry-line').click();
   const keep = row.getByLabel('Keep for suggestions');
   await expect(keep).toBeChecked();
   await keep.uncheck();
-  await page.getByTestId('edit-program').click();
+  await row.locator('.entry-line').click();
   await expect(row.locator('.entry-controls')).toBeHidden();
-  await page.getByTestId('edit-program').click();
+  await row.locator('.entry-line').click();
   await expect(keep).not.toBeChecked();
 });
 
@@ -154,7 +168,7 @@ test('pasted connection parts accept surrounding spaces and explain no match', a
   await page.getByTestId('open-element-picker').click();
   const builder = page.getByTestId('program-connection-builder');
   await builder.locator('summary').click();
-  const query = builder.getByRole('searchbox');
+  const query = page.getByTestId('element-query');
   await query.fill('xyz');
   await expect(builder.getByText('No match for this part.')).toBeVisible();
   await query.fill('  1lz ');
@@ -175,18 +189,19 @@ test('editing shows which occurrences the next search keeps', async ({page}) => 
   for (const code of ['1Lz','SSp1']) {
     await openPicker(page);
     await page.getByTestId('add-'+code).click();
+    await page.getByTestId('close-element-picker').click();
   }
   const summary=page.getByTestId('kept-summary');
-  const edit=page.getByTestId('edit-program');
+  const edit=page.locator('.entry-line');
   const boxes=page.getByLabel('Keep for suggestions');
   await expect(summary).toHaveText('All entries stay');
-  await edit.click();
+  await edit.first().click();
   await boxes.first().uncheck();
-  await edit.click();
+  await edit.first().click();
   await expect(summary).toHaveText('Keep · SSp1');
-  await edit.click();
+  await edit.last().click();
   await boxes.last().uncheck();
-  await edit.click();
+  await edit.last().click();
   await expect(summary).toHaveText('All entries can change');
 });
 
@@ -198,6 +213,7 @@ test('undo keeps earlier occurrences and removes one whole connection per step',
   const rows=page.getByTestId('program-entry');
   await openPicker(page);
   await page.getByTestId('add-1T').click();
+  await page.getByTestId('close-element-picker').click();
   await expect(open).toBeFocused();
   const first=await rows.first().getAttribute('data-entry-id');
   await open.press('Enter');
@@ -235,8 +251,8 @@ test.describe('multiple entry',()=>{
         await open.tap();
         const dialog=page.getByRole('dialog');
         const query=page.getByTestId('element-query');
-        const filter=dialog.getByRole('combobox');
-        await filter.selectOption('jump');
+        const filter=dialog.getByTestId('catalog-jump');
+        await filter.tap();
         const add=page.getByTestId('add-1T');
         await add.tap();
         await add.tap();
@@ -255,9 +271,9 @@ test.describe('multiple entry',()=>{
         await clear.tap();
         await expect(query).toBeFocused();
         await expect(query).toHaveValue('');
-        await expect(filter).toHaveValue('jump');
+        await expect(filter).toHaveAttribute('aria-pressed','true');
         await reset.press('Enter');
-        await expect(filter).toHaveValue('all');
+        await expect(filter).toHaveAttribute('aria-pressed','false');
         await expect(order).toHaveText(summary);
         await back.tap();
         await expect(open).toBeFocused();

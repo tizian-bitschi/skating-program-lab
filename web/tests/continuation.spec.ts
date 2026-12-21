@@ -1,24 +1,11 @@
+import {add,editProgram,openPlanner} from './picker';
 import {navigate} from './picker';
 import { entryAction,openAbility } from './picker';
-import {test,expect} from './search-fixture';
+import {test,expect,cards,findConnection,exclusionAction,excludeFromSettings} from './search-fixture';
 import type {Page} from '@playwright/test';
 import {configureSilver,openPicker,setEnabled} from './picker';
 
 const program=(page:Page)=>page.getByTestId('program-entry').evaluateAll(nodes=>nodes.map(node=>({id:node.getAttribute('data-entry-id'),code:node.querySelector('code')!.textContent,required:node.querySelector<HTMLInputElement>('input')!.checked})));
-const cards=(page:Page)=>page.locator('.planning-search>.result-browser');
-async function add(page:Page,code:string){await openPicker(page);await page.getByTestId('element-query').fill(code);await page.getByTestId(`add-${code}`).click();}
-async function findConnection(page:Page,code:string){
- const list=cards(page);
- const number=list.getByRole('spinbutton');if(await number.count()){await number.fill('1');await number.press('Tab');}
- while(true){
-  const action=list.getByTestId('exclude-result').filter({hasText:new RegExp('^Exclude connection '+code.replaceAll('+','[+]')+'$')}).first();if(await action.count()){
-   const detail=action.locator('xpath=ancestor::details');
-   if(await detail.getAttribute('open')===null)await detail.locator('summary').click();
-   return list.getByRole('button',{name:`Exclude connection ${code}`,exact:true}).first();
-  }
-  const next=list.getByRole('button',{name:'Next programs',exact:true});await expect(next).toBeEnabled();await next.click();
- }
-}
 // A second page reads the saved workspace while the original page keeps its scoped undo.
 async function verifySaved(page:Page){
  const expected=await program(page),saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('skating-c2-workspace')!));
@@ -27,12 +14,13 @@ async function verifySaved(page:Page){
  const restored=await page.context().newPage();let searches=0;
  restored.on('request',request=>{if(new URL(request.url()).pathname.startsWith('/api/v1/searches'))searches++;});
  try{
-  await restored.goto(page.url());await expect(restored.getByTestId('workspace-storage')).toContainText('saved');
+  await openPlanner(restored,page.url());await expect(restored.getByTestId('workspace-storage')).toHaveAttribute('data-state','saved');
   expect(await program(restored)).toEqual(expected);
   expect(await restored.evaluate(()=>JSON.parse(localStorage.getItem('skating-c2-workspace')!))).toEqual(saved);
   const complete=restored.getByLabel('Check as a complete program',{exact:true});
   if(expected.length){
-   await expect(complete).toBeChecked({checked:saved.complete});
+   await expect(complete).toHaveCount(0);
+   await expect(restored.getByTestId('assessment').locator('strong')).toBeVisible();
   }else{
    expect(saved.complete).toBe(false);
    await expect(complete).toHaveCount(0);
@@ -43,7 +31,7 @@ async function verifySaved(page:Page){
 
 for(const width of [1280,390,320])for(const path of ['discovery','required'] as const)test(`${path} continuation journey at ${width}px`,async({page})=>{
  test.setTimeout(180000);await page.setViewportSize({width,height:width===1280?800:844});
- await page.goto('/');await page.getByLabel('Language').selectOption('en');await configureSilver(page);
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');await configureSilver(page);
  await expect(page.getByTestId('fader-ChSq')).not.toHaveValue('0');
  await openAbility(page,'Lz');
  await page.getByTestId('fader-Lz').focus();await page.screenshot({path:test.info().outputPath(`${path}-ability-${width}.png`)});
@@ -51,7 +39,9 @@ for(const width of [1280,390,320])for(const path of ['discovery','required'] as 
  page.on('request',request=>{if(new URL(request.url()).pathname==='/api/v1/searches'&&request.method()==='POST'){creates++;inputs.push(request.postDataJSON());}});
  if(path==='required'){await entryAction(page,'specify-elements').click();await add(page,'ChSq1');}
  const required=await program(page);
- await entryAction(page,path==='required'?'complete-program':'discover-programs').click();
+ if(path==='required')await entryAction(page,'complete-program').click();
+ else await navigate(page,'suggestions');
+ await page.getByTestId('calculate').click();
  await expect(page.locator('.planning-search')).toContainText('All highest-value variants found.',{timeout:45000});
  console.log(`${path}/${width}: ${await page.getByTestId('search-maximum').textContent()}; ${await page.locator('.planning-search [role=status]').first().textContent()}`);
  expect(inputs[0]!.requiredElements.map(e=>e.id)).toEqual(required.map(e=>e.id));
@@ -67,31 +57,40 @@ for(const width of [1280,390,320])for(const path of ['discovery','required'] as 
  await openPicker(page);const builder=page.getByTestId('program-connection-builder');await builder.locator('summary').click();
  for(const part of ['1Lz','1Lo'])await builder.getByRole('button',{name:`Next part: ${part}`,exact:true}).click();
  await builder.getByRole('button',{name:'Add connection 1Lz+1Lo',exact:true}).click();
+ await page.getByTestId('close-element-picker').click();
  const before=await program(page);await navigate(page,'suggestions');await expect(comparison).toBeVisible();
- await comparison.getByRole('button',{name:'Exclude connection 1Lz+1Lo',exact:true}).first().click();
- expect(await program(page)).toEqual(before.filter(e=>e.code!=='1Lz+1Lo'));
+ await expect(comparison.getByRole('button',{name:'Exclude combination 1Lz+1Lo',exact:true}).first()).toBeDisabled();
+ await navigate(page,'exclusions');
+ await excludeFromSettings(page,'1Lz+1Lo');
+ expect(await program(page)).toEqual(before);
  await verifySaved(page);await page.getByTestId('undo-exclusion').click();expect(await program(page)).toEqual(before);await verifySaved(page);
- for(const code of ['1Lz+1Lo','1Lz+1A+1A+SEQ'])await comparison.getByRole('button',{name:`Exclude connection ${code}`,exact:true}).first().click();
+ for(const code of ['1Lz+1Lo','1Lz+1A+1A+SEQ'])await excludeFromSettings(page,code);
+ await navigate(page,'suggestions');
  expect(creates).toBe(1);await expect(page.getByTestId('search-stale')).toBeVisible();await expect(comparison.getByTestId('adopt-comparison').first()).toBeDisabled();
  await navigate(page,'exclusions');await page.screenshot({path:test.info().outputPath(`${path}-exclusions-${width}.png`)});
  await navigate(page,'suggestions');await page.getByTestId('close-comparison').click();
+ await expect(page.getByTestId('calculate')).toBeDisabled();
+ await editProgram(page,-1);
+ await page.getByTestId('program-entry').last().getByRole('checkbox').uncheck();
+ const released=await program(page);
+ expect(released).toEqual([...required,{...before.at(-1),required:false}]);
  await navigate(page,'suggestions');await page.getByTestId('calculate').click();await expect(page.locator('.planning-search')).toContainText('All highest-value variants found.',{timeout:45000});
  expect(creates).toBe(2);expect(inputs[1]!.excludedConnections).toHaveLength(2);
  console.log(`${path}/${width} after exclusions: ${await page.locator('.planning-search [role=status]').first().textContent()}`);
  do{
-  for(const code of ['1Lz+1Lo','1Lz+1A+1A+SEQ'])await expect(cards(page).getByTestId('exclude-result').filter({hasText:new RegExp('^Exclude connection '+code.replaceAll('+','[+]')+'$')})).toHaveCount(0);
+  for(const code of ['1Lz+1Lo','1Lz+1A+1A+SEQ'])await expect(exclusionAction(page,code)).toHaveCount(0);
   const next=cards(page).getByRole('button',{name:'Next programs',exact:true});if(!await next.count()||await next.isDisabled())break;await next.click();
  }while(true);
  await cards(page).locator('summary').first().click();await page.getByTestId('adopt-result').first().click();const adopted=await program(page);
  for(const entry of required)expect(adopted).toContainEqual(entry);await verifySaved(page);
- await page.getByTestId('undo-adoption').click();expect(await program(page)).toEqual(required);await verifySaved(page);
+ await page.getByTestId('undo-adoption').click();expect(await program(page)).toEqual(released);await verifySaved(page);
  await navigate(page,'suggestions');await page.getByTestId('adopt-result').first().click();
  const beforeReduction=await program(page);await navigate(page,'ability');await setEnabled(page,'Lo',false);
- await expect.poll(async()=> (await program(page)).filter(e=>e.code!.includes('Lo')).length).toBe(0);await verifySaved(page);
+ await expect(page.getByTestId('program-entry').filter({hasText:'Conflicts with your limits'})).toHaveCount(beforeReduction.filter(e=>e.code!.includes('Lo')).length);expect(await program(page)).toEqual(beforeReduction);await verifySaved(page);
  await page.getByTestId('undo-ability').focus();await page.screenshot({path:test.info().outputPath(`${path}-undo-${width}.png`)});
  await page.keyboard.press('Enter');expect(await program(page)).toEqual(beforeReduction);await verifySaved(page);
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('skating-c2-workspace')!));
- await page.reload();await navigate(page,'program');await expect(page.getByTestId('workspace-storage')).toContainText('saved');
+ await page.reload();await navigate(page,'program');await expect(page.getByTestId('workspace-storage')).toHaveAttribute('data-state','saved');
  await expect(page.getByTestId('assessment')).toContainText('Construction complies');
  expect(await program(page)).toEqual(beforeReduction);expect(creates).toBe(2);
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('skating-c2-workspace')!))).toEqual(saved);
@@ -112,8 +111,8 @@ for(const width of [1280,390,320])for(const path of ['discovery','required'] as 
 test('restored workspace offers a fresh search without starting calculation',async({page})=>{
  let searches=0;
  page.on('request',request=>{if(new URL(request.url()).pathname.startsWith('/api/v1/searches'))searches++;});
- await page.goto('/');await page.getByLabel('Language').selectOption('en');
- await expect(page.getByTestId('workspace-storage')).toContainText('saved');
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');
+ await expect(page.getByTestId('workspace-storage')).toHaveAttribute('data-state','saved');
  await page.reload();await navigate(page,'suggestions');
  await expect(page.getByTestId('workspace-result-boundary')).toContainText('After reload, calculate suggestions explicitly');
  await expect(page.getByTestId('calculate')).toBeEnabled();

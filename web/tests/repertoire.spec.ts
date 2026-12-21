@@ -1,15 +1,17 @@
+import {selectCategory} from './category';
+import {openPlanner} from './picker';
 import { openAbility } from './picker';
 import {setMaximum,setEnabled} from './picker';
 import { test, expect } from '@playwright/test';
-test('category changes preserve explicit limits and all twenty spin controls', async ({ page }) => {
- await page.goto('/');await openAbility(page,'CSp');
+test('category changes preserve explicit limits and eligible spin controls', async ({ page }) => {
+ await openPlanner(page);await openAbility(page,'CSp');
  await expect(page.getByTestId('form-CSp')).toBeVisible();
- await expect(page.locator('[data-family="spin"]')).toHaveCount(20);
+ await expect(page.locator('[data-family="spin"]')).toHaveCount(8);
  await page.getByLabel('Language').selectOption('en');
- await page.getByLabel('Category').selectOption({label:'Adult Silver'});
+ await selectCategory(page,'Adult Silver');
  await setMaximum(page,'CSp',0);
  await expect(page.getByTestId('fader-CSp')).toHaveAttribute('aria-valuetext','Maximum: Basic');
- await page.getByLabel('Category').selectOption({label:'Adult Bronze'});
+ await selectCategory(page,'Adult Bronze');
  await expect(page.getByTestId('fader-CSp')).toHaveAttribute('aria-valuetext','Maximum: Basic');
  await expect(page.getByTestId('repertoire')).toContainText('CSpB');
  await expect(page.getByTestId('repertoire').locator('code').filter({hasText:/^CSp1$/})).toHaveCount(0);
@@ -22,8 +24,8 @@ test('category changes preserve explicit limits and all twenty spin controls', a
 
 
 test('three languages reflow and keyboard controls work against the service', async ({page})=>{
- await page.goto('/');await openAbility(page,'CSp');
- await expect(page.locator('[data-family="spin"]')).toHaveCount(20);
+ await openPlanner(page);await openAbility(page,'CSp');
+ await expect(page.locator('[data-family="spin"]')).toHaveCount(8);
  for(const viewport of [{width:1280,height:720},{width:1440,height:900},{width:390,height:844},{width:320,height:900}]) {
   await page.setViewportSize(viewport);
   for(const locale of ['de','en','ru']) {
@@ -46,14 +48,15 @@ test('three languages reflow and keyboard controls work against the service', as
 
 test('every service-advertised built-in profile renders through the same UI',async({page,request})=>{
  const profiles=await (await request.get('/api/v1/profiles')).json();
- await page.goto('/');await openAbility(page,'CSp');
+ await openPlanner(page);await openAbility(page,'CSp');
  await page.getByLabel('Language').selectOption('en');
  for(const profile of profiles){
-  if(await page.getByLabel('Category').inputValue()===profile.context.profile){continue;}
+  if(await page.getByTestId('category').getAttribute('value')===profile.context.profile){continue;}
   const response=page.waitForResponse(r=>r.url().endsWith('/api/v1/repertoire')&&r.request().postDataJSON().context.profile===profile.context.profile);
-  await page.getByLabel('Category').selectOption(profile.context.profile);
+  await selectCategory(page,{id:profile.context.profile});
   expect((await response).ok()).toBe(true);
-  await expect(page.locator('[data-family="spin"]')).toHaveCount(20);
+  await expect(page.locator('[data-family="spin"]').first()).toBeVisible();
+  await expect(page.locator('[data-family="spin"] input:disabled')).toHaveCount(0);
  }
 });
 
@@ -65,15 +68,15 @@ test('an independently registered policy uses the unchanged browser and HTTP pat
  const profiles=await profilesResponse.json();
  const profile=profiles.find((p:{label:string})=>p.label==='Independent HTTP test policy');
  expect(profile).toBeDefined();
- await page.goto(origin);
+ await openPlanner(page,origin);
  await page.getByLabel('Language').selectOption('en');
- await page.getByLabel('Category').selectOption(profile.context.profile);
- await expect(page.getByTestId('fader-T')).toBeDisabled();
+ await selectCategory(page,{id:profile.context.profile});
+ await expect(page.getByTestId('fader-T')).toHaveCount(0);
  await expect(page.getByTestId('fader-Lz')).toBeEnabled();
  const codes=page.getByTestId('repertoire').locator('code');
  await expect(codes.filter({hasText:/^1Lz$/})).toHaveCount(1);
  await expect(codes.filter({hasText:/^1T$/})).toHaveCount(0);
- await expect(page.locator('[data-family="spin"]')).toHaveCount(20);
+ await expect(page.locator('[data-family="spin"]')).toHaveCount(8);
  await setEnabled(page,'Lz',false);
  await expect(codes.filter({hasText:/^1Lz$/})).toHaveCount(0);
  const response=await request.post(`${origin}/api/v1/repertoire`,{data:{requestId:'independent-browser-check',revision:3,context:profile.context,personalLimits:{}}});

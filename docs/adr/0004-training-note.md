@@ -1,6 +1,6 @@
 # 0004. Keep one local training note per saved program
 
-Accepted for #205 before implementation.
+[ADR 0005](0005-independent-practice.md) replaces this decision for #209.
 
 A skater can repeat the same exercise with different versions of one program.
 A change to the exercise must have no effect on the plan or its exports.

@@ -12,8 +12,8 @@ changing repertoire constraints. The connection builder receives prefix choices
 from Rust, offers a valid two-jump finish independently of further continuation,
 and preserves direct sequence-step assumptions in the backend-issued whole key.
 Program entries retain their codes, IDs and flags across category changes.
-A committed ability reduction removes newly unavailable whole occurrences
-through [authoritative assessment and scoped undo](c2-ability.md).
+A [personal limit change](c2-ability.md) keeps each occurrence in place.
+The assessment identifies each affected row and keeps its credited value.
 
 ## Integration boundary
 
@@ -22,7 +22,9 @@ through [authoritative assessment and scoped undo](c2-ability.md).
 `excludedConnections: string[]`, and optional `allowMixedDirections: boolean`.
 `next` contains permitted next code parts; `nextParts` provides translated-name
 metadata. `completions` provides complete keys, codes, parts, direct-step flags
-and exact exclusion flags. An excluded pair remains visible and does not remove
+and exact exclusion flags. Each completion includes `baseHundredths`, the integer
+table value for the selected context. A partial choice has no completion value.
+Use the separate program assessment for credit. An excluded pair remains visible and does not remove
 longer completions with the same prefix. The shared builder also powers the
 [exact exclusion and restoration controls](c2-exclusions.md).
 
@@ -47,14 +49,14 @@ against the newly selected category. Do not construct keys in TypeScript.
 `replaceEntries(next, fullyDescribed?)` replaces content without replacing IDs or
 flags and triggers ordinary assessment. Search adoption and workspace restoration
 must use this same method and one parent mirror, not another program store.
-Omitting `fullyDescribed` preserves the current completeness selection.
+The editor keeps the stored `complete` flag for compatibility with earlier workspaces.
+This flag has no effect on the check. The editor and library send `submission: "complete"` for both earlier modes.
 
-Assessment runs 120ms after committed content/context/limit edits. Replies must
-match both request ID and ordered revision; a late real reply cannot overwrite a
-newer assessment. Search/name filtering and language changes do not send another
-assessment. The initial empty program is a draft; marking a supported program
-fully described requests the shared binary construction verdict. All credit,
-including Senior repetition adjustment, comes from Rust rather than catalog sums.
+For a nonempty program, the editor waits 120 ms after a change to the entries, category or personal settings.
+It then requests a complete assessment. The request ID and revision must match the current request.
+A change of language or catalog filter does not start a check.
+A violation takes priority over missing requirements. Personal conflicts stay separate.
+The service supplies the credited values, including the Senior repetition adjustment.
 
 ## Verification record
 

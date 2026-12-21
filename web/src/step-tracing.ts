@@ -7,10 +7,6 @@ export function glideBefore(pattern:Pattern,index:number){
  return pattern.placements?.[index]==='axis' && pattern.placements[index-1]!=='lobe';
 }
 
-const codes:Record<Step,string>={
- ThreeTurn:'3',Bracket:'Br',Rocker:'Rk',Counter:'Ctr',Loop:'Loop',Twizzle:'Tw',Mohawk:'Mo',Choctaw:'Cho'
-};
-
 const axis=170;
 const pitch=58;
 const startY=27;
@@ -106,7 +102,7 @@ export function tracing(pattern:Pattern,repeat:boolean){
    const onCircle=(a:number)=>[cx+side*radius*Math.cos(a),(top+bottom)/2+radius*Math.sin(a)] as const;
    curve+=arc(radius,...onCircle(angle-gap))+' M'+onCircle(angle+gap).join(' ');
    const step=pattern.steps[i-1];
-   labels.push({x,y,side,code:edges[i-1]+' '+codes[step],mark:turnMark(step,radius),
+   labels.push({x,y,side,edge:edges[i-1],step,mark:turnMark(step,radius),
     transform:`translate(${x} ${y}) rotate(${side*angle*180/Math.PI}) scale(${-side} 1)`});
   }
   if(to>edges.length){
@@ -120,7 +116,7 @@ export function tracing(pattern:Pattern,repeat:boolean){
    const step=pattern.steps[to-1];
    curve+=arc(entryRadius,axis+side*halfMark,bottom-circleJoin(entryRadius).inset);
    curve+=` M${axis-side*halfMark} ${bottom+circleJoin(exitRadius).inset}`;
-   labels.push({x:axis,y:bottom,side,code:edges[to-1]+' '+codes[step],
+   labels.push({x:axis,y:bottom,side,edge:edges[to-1],step,
     mark:axisMark(step,entryRadius,exitRadius),transform:`translate(${axis} ${bottom}) scale(${-side} 1)`});
   }else curve+=arc(cap||radius,axis,bottom);
  }

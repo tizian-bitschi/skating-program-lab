@@ -23,20 +23,33 @@ pub(crate) const DEFINITION: SeniorDefinition = SeniorDefinition {
     combination_revolutions: 10,
 };
 
-pub(crate) fn advanced_repeat_limit_exceeded<T: Eq>(occurrences: &[(T, u8)]) -> bool {
-    let repeated: Vec<_> = occurrences
+pub(crate) fn excess_advanced_repeats<T: Eq>(
+    occurrences: &[(T, u8)],
+) -> impl Iterator<Item = usize> + '_ {
+    let mut repeated = 0;
+    let mut repeated_quads_or_quints = 0;
+    occurrences
         .iter()
         .enumerate()
-        .filter(|(i, jump)| {
-            jump.1 >= 3
-                && !occurrences[..*i].contains(jump)
-                && occurrences.iter().filter(|other| *other == *jump).count() >= 2
+        .filter_map(move |(index, jump)| {
+            if jump.1 < 3
+                || occurrences[..index]
+                    .iter()
+                    .filter(|other| *other == jump)
+                    .count()
+                    != 1
+            {
+                return None;
+            }
+            repeated += 1;
+            if jump.1 >= 4 {
+                repeated_quads_or_quints += 1;
+            }
+            (repeated > DEFINITION.max_repeated_advanced
+                || (jump.1 >= 4
+                    && repeated_quads_or_quints > DEFINITION.max_repeated_quad_or_quint))
+                .then_some(index)
         })
-        .map(|(_, jump)| jump)
-        .collect();
-    repeated.len() > DEFINITION.max_repeated_advanced
-        || repeated.iter().filter(|jump| jump.1 >= 4).count()
-            > DEFINITION.max_repeated_quad_or_quint
 }
 
 pub(crate) fn kind_occurrences_exceeded<T: Eq>(occurrences: &[(T, u8)], kind: &T) -> bool {
@@ -260,7 +273,7 @@ pub(crate) fn repetition_credit(inputs: &[RepetitionInput<'_>]) -> Vec<Repetitio
             }
         }
     }
-    let invalid_repetition = advanced_repeat_limit_exceeded(&all_jumps)
+    let invalid_repetition = excess_advanced_repeats(&all_jumps).next().is_some()
         || all_jumps.iter().any(|jump| {
             (jump.1 >= 2
                 && all_jumps.iter().filter(|other| *other == jump).count()

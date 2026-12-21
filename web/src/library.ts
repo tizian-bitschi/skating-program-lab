@@ -9,7 +9,7 @@ export interface SavedProgram {
  deletedAt:number|null;
  versions:Revision[];
 }
-export interface Library {version:1;activeId:string|null;programs:SavedProgram[]}
+export interface Library {version:1;activeId:string|null;inheritedFrom?:string;programs:SavedProgram[]}
 export const emptyLibrary=():Library=>({version:1,activeId:null,programs:[]});
 export const latest=(program:SavedProgram)=>program.versions[program.versions.length-1];
 
@@ -25,7 +25,9 @@ export function snapshot(workspace:Workspace):Workspace{
 }
 export function parseLibrary(raw:string):Library{
  const data:Library=JSON.parse(raw);
- if(!exact(data,['version','activeId','programs'])||data.version!==1||!Array.isArray(data.programs))throw Error('library');
+ const keys=['version','activeId','programs'];
+ if(data?.inheritedFrom!==undefined)keys.push('inheritedFrom');
+ if(!exact(data,keys)||data.version!==1||!Array.isArray(data.programs))throw Error('library');
  const ids=new Set<string>();
  for(const p of data.programs){
   if(!exact(p,['id','name','favorite','deletedAt','versions'])||
@@ -39,6 +41,7 @@ export function parseLibrary(raw:string):Library{
    if(typeof w.locale!=='string'||w.entries.some(e=>!['true','false'].some(flag=>e.elementKey.endsWith(`:${e.code}:${flag}`))))throw Error('entry');
   }
  }
+ if(data.inheritedFrom!==undefined&&(data.activeId!==null||!ids.has(data.inheritedFrom)))throw Error('inheritedFrom');
  if(data.activeId!==null&&!data.programs.some(p=>p.id===data.activeId&&p.deletedAt===null))throw Error('active');
  return data;
 }
@@ -59,6 +62,9 @@ export function differs(a:Workspace,b:Workspace){
 }
 export function preserve(data:Library,workspace:Workspace,name:string){
  const current=data.programs.find(p=>p.id===data.activeId);
- if(!current)data.activeId=createProgram(data,workspace,name).id;
+ if(!current){
+  delete data.inheritedFrom;
+  data.activeId=createProgram(data,workspace,name).id;
+ }
  else if(differs(workspace,latest(current).workspace))current.versions.push({at:Date.now(),workspace:snapshot(workspace)});
 }

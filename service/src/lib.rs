@@ -1,3 +1,7 @@
+#[path = "../../src/jump_messages.rs"]
+mod jump_messages;
+#[path = "../../src/required_messages.rs"]
+mod required_messages;
 mod search;
 mod steps;
 use axum::{
@@ -546,13 +550,42 @@ fn personal_maximum(kind: &PersonalLimitConflictKind) -> u8 {
 }
 fn finding_key(f: &Finding) -> &'static str {
     let id = f.rule_id;
+    // Only localize the role already identified by the validator. An
+    // unfamiliar description still gets the rule's general finding.
+    match f.explanation {
+        crate::required_messages::AXEL => return "required_axel",
+        crate::required_messages::COMBINATION_SPIN => return "required_combination_spin",
+        crate::required_messages::FLYING_SPIN => return "required_flying_spin",
+        crate::required_messages::CHOREOGRAPHIC_SPIN
+        | crate::required_messages::SPIN_OBLIGATION => return "required_choreographic_spin",
+        crate::required_messages::CHOREOGRAPHIC_SEQUENCE => return "required_choreo",
+        crate::required_messages::STEP_SEQUENCE => return "required_step",
+        crate::required_messages::ELEMENT => return "required_element",
+        _ => {}
+    }
+    // Senior uses a single rule ID. Keep the three finding keys independent
+    // of the document edition, location and translated browser text.
+    if id == "senior-repetition" {
+        return match f.explanation {
+            crate::jump_messages::KIND => "jump_kind",
+            crate::jump_messages::EXACT => "jump_exact",
+            crate::jump_messages::ADVANCED => "jump_advanced",
+            _ => "repetition",
+        };
+    }
+    if id == "isu-sports-2026-all-singles-kind-repetition" {
+        return "jump_kind";
+    }
+    if id.ends_with("-jump-repetition") && f.element_index.is_some() {
+        return "jump_exact";
+    }
     if id.contains("required") && id.contains("spin") {
         "required_spin"
     } else if id.contains("required") && id.contains("step") {
         "required_step"
     } else if id.contains("required") && id.contains("choreo") {
         "required_choreo"
-    } else if id.contains("required") || f.explanation.contains("requires an Axel") {
+    } else if id.contains("required") {
         "required_axel"
     } else if id.contains("level") {
         "level"
@@ -748,7 +781,23 @@ pub fn connection_response(catalog: &Catalog, r: &ConnectionRequest) -> Result<V
         if let Some(part) = parts.get(r.prefix.len()) {
             next.insert(part.to_string());
         } else if parts.len() >= 2 {
-            completions.push(json!({"key":element_key(&request.context,a),"code":a.code,"directTransitionsAssumed":a.direct_transitions_assumed,"parts":element_parts(catalog,&a.code),"excluded":excluded.contains(a)}));
+            let assessment = assess_manual_bv(
+                &catalog.registry,
+                &ManualBvRequest {
+                    profile: profile.id.clone(),
+                    scoring_table: profile.scoring_table,
+                    personal_limits: limits.clone(),
+                    rotation_preference: rotation(r.allow_mixed_directions),
+                    submission: SubmissionState::Draft,
+                    elements: vec![a.clone()],
+                },
+            )
+            .map_err(|_| envelope_error(request, "context_unavailable"))?;
+            let base = assessment.elements[0]
+                .table_base
+                .as_ref()
+                .ok_or_else(|| envelope_error(request, "context_unavailable"))?;
+            completions.push(json!({"key":element_key(&request.context,a),"code":a.code,"baseHundredths":base.hundredths,"directTransitionsAssumed":a.direct_transitions_assumed,"parts":element_parts(catalog,&a.code),"excluded":excluded.contains(a)}));
         }
     }
     Ok(

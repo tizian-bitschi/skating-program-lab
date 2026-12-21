@@ -58,6 +58,39 @@ fn entries(context: &Value, codes: &[&str]) -> Vec<Value> {
     codes.iter().enumerate().map(|(i,code)|json!({"id":format!("occ-{i}"),"elementKey":format!("{}:{}:{}:{code}:{}",context["profile"].as_str().unwrap(),context["ruleEdition"].as_str().unwrap(),context["scoringTable"].as_str().unwrap(),code.ends_with("+SEQ"))})).collect()
 }
 #[tokio::test]
+async fn senior_repetition_keys_distinguish_the_three_rule_612_limits() {
+    let context = json!({"profile":"isu-senior-2026-27-women-free","ruleEdition":"2026-06-12","scoringTable":"isu-2786-2026-06-02"});
+    for (codes, expected) in [
+        (
+            vec!["2T", "3T", "3T", "3T"],
+            vec!["jump_exact", "jump_kind"],
+        ),
+        (
+            vec!["3A", "3A", "3T", "3T", "3S", "3S"],
+            vec!["jump_advanced"],
+        ),
+    ] {
+        let body = json!({"requestId":"repeat","revision":1,"context":context,"personalLimits":{},"entries":entries(&context,&codes),"submission":"draft"});
+        let (status, result) = post(
+            skating_planning_service::app(),
+            "/api/v1/program-assessments",
+            body,
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{result}");
+        let mut keys: Vec<_> = result["categoryFindings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|f| f["ruleId"] == "senior-repetition")
+            .map(|f| f["translationKey"].as_str().unwrap())
+            .collect();
+        keys.sort();
+        assert_eq!(keys, expected);
+    }
+}
+
+#[tokio::test]
 async fn six_profiles_and_registered_policy_use_source_based_complete_fixtures() {
     let catalog = support::catalog();
     let bases = [
@@ -113,6 +146,7 @@ async fn optional_pair_completion_third_jump_and_exact_exclusion_are_independent
         .find(|c| c["code"] == "1Lz+1Lo")
         .unwrap();
     assert_eq!(pair["directTransitionsAssumed"], false);
+    assert_eq!(pair["baseHundredths"], 110);
     let mut excluded = body;
     excluded["excludedConnections"] = json!([pair["key"]]);
     let (_, options) = post(app.clone(), "/api/v1/connections/options", excluded.clone()).await;
@@ -212,6 +246,7 @@ async fn sequence_assumption_is_preserved_and_malformed_transport_is_typed() {
         .find(|c| c["code"] == "1Lz+1A+SEQ")
         .unwrap();
     assert_eq!(sequence["directTransitionsAssumed"], true);
+    assert_eq!(sequence["baseHundredths"], 170);
     assert!(sequence["key"].as_str().unwrap().ends_with(":true"));
     let body = json!({"requestId":"missing-assumption","revision":10,"context":context,"personalLimits":{},"entries":[{"id":"sequence-id","elementKey":sequence["key"].as_str().unwrap().replace(":true",":false")}],"submission":"complete"});
     let (status, error) = post(app.clone(), "/api/v1/program-assessments", body).await;
@@ -234,4 +269,41 @@ async fn category_switch_keeps_unavailable_content_and_personal_conflict() {
         .unwrap()
         .iter()
         .any(|f| f["entryId"] == "occ-0"));
+}
+
+// Rule 612 requires both spin roles, both sequences and a choreographic spin.
+// A flying combination satisfies the combination role only.
+#[tokio::test]
+async fn senior_missing_roles_keep_distinct_translation_keys() {
+    let context = json!({"profile":"isu-senior-2026-27-women-free","ruleEdition":"2026-06-12","scoringTable":"isu-2786-2026-06-02"});
+    for (spin, missing) in [
+        ("FCoSp4", "required_flying_spin"),
+        ("FSSp2", "required_combination_spin"),
+    ] {
+        let body = json!({"requestId":"roles","revision":1,"context":context,"entries":entries(&context,&["1A",spin]),"personalLimits":{},"submission":"complete"});
+        let (status, result) = post(
+            skating_planning_service::app(),
+            "/api/v1/program-assessments",
+            body,
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        let keys = result["categoryFindings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|finding| finding["translationKey"].as_str().unwrap())
+            .collect::<std::collections::BTreeSet<_>>();
+        assert_eq!(
+            keys,
+            [
+                missing,
+                "required_step",
+                "required_choreo",
+                "required_choreographic_spin"
+            ]
+            .into_iter()
+            .collect()
+        );
+    }
 }

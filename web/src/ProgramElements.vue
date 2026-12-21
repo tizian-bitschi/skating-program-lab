@@ -3,18 +3,18 @@ import ActionIcon from './ActionIcon.vue';
 import {appText} from './app-text';
 import {computed} from 'vue';
 import {type Locale,partLabel} from './i18n';
-import {connectionIdentity,connectionText} from './connection-text';
+import {connectionIdentity,connectionText,isJumpSequence} from './connection-text';
 export interface ResultEntry {elementKey:string;code:string;requiredId:string|null}
-export interface ResultAssessment {totalHundredths:number;elements:{creditedHundredths:number|null;parts:{form:string;code?:string;family?:string;level:number|null}[]}[]}
-const props=defineProps<{position:number;keepLabel?:string;overlap?:string;comparison?:boolean;adoptLabel:string;replace:string;replaceable:string;same:string;variable?:number[];creditChanges?:number[];entries:ResultEntry[];assessment:ResultAssessment;locale:Locale;excludedConnections:string[];stale:boolean;retained:string;added:string}>();
+export interface ResultAssessment {totalHundredths:number|null;elements:{creditedHundredths:number|null;parts:{form:string;code?:string;family?:string;level:number|null}[]}[]}
+const props=defineProps<{position:number;isCurrent:boolean;currentLabel?:string;comparison?:boolean;adoptLabel:string;replace:string;replaceable:string;same:string;variable?:number[];creditChanges?:number[];entries:ResultEntry[];assessment:ResultAssessment;locale:Locale;excludedConnections:string[];stale:boolean;retained:string;added:string}>();
 const emit=defineEmits<{exclude:[key:string];variant:[];adopt:[]}>();
 const labels=computed(()=>connectionText[props.locale]);
 const excluded=computed(()=>new Set(props.excludedConnections.map(connectionIdentity)));
 const number=(value:number|null|undefined)=>value==null?'—':new Intl.NumberFormat(props.locale,{minimumFractionDigits:2,maximumFractionDigits:2}).format(value/100);
 const description=computed(()=>{
  const connected=props.assessment.elements.flatMap((e,i)=>e.parts.length>1?[props.entries[i]!]:[]);
- const sequence=connected.some(e=>e.elementKey.endsWith(':true'));
- const combination=connected.some(e=>!e.elementKey.endsWith(':true'));
+ const sequence=connected.some(e=>isJumpSequence(e.elementKey));
+ const combination=connected.some(e=>!isJumpSequence(e.elementKey));
  const index=sequence?(combination?3:2):(combination?1:0);
  return {
   en:['Solo jumps only','Jump combination','Jump sequence','Jump combination and sequence'],
@@ -22,12 +22,21 @@ const description=computed(()=>{
   ru:['Отдельные прыжки','Каскад прыжков','Комбинация прыжков','Каскад и комбинация']
  }[props.locale][index];
 });
-// Show the complete jump layout. Different spins and sequences follow the jumps.
-const summaryCodes=computed(()=>{
- const rows=props.entries.filter((_,i)=>props.variable?.includes(i)||
-  props.assessment.elements[i]?.parts.some(part=>part.family==='jump'||part.form==='W'));
- return (rows.length?rows:props.entries).map(row=>row.code);
-});
+const summaryCodes=computed(()=>props.entries.map(row=>row.code));
+const showAll=computed(()=>({en:'Show all elements',de:'Alle Elemente anzeigen',ru:'Показать все элементы'}[props.locale]));
+function exclusionDisabled(key:string){
+ return props.stale||excluded.value.has(connectionIdentity(key));
+}
+function exclusion(entry:ResultEntry){
+ const {code,elementKey}=entry;
+ if(excluded.value.has(connectionIdentity(elementKey)))return labels.value.excluded+' '+code;
+ const sequence=isJumpSequence(elementKey);
+ return {
+  en:'Exclude '+(sequence?'sequence ':'combination ')+code,
+  de:(sequence?'Sprungsequenz ':'Sprungkombination ')+code+' ausschließen',
+  ru:'Исключить '+(sequence?'комбинацию ':'каскад ')+code
+ }[props.locale];
+}
 const changes=computed(()=>[...(props.variable??[]),...(props.creditChanges??[])]);
 const creditLabel=computed(()=>({en:'Different credit',de:'Abweichender Basiswert',ru:'Разная базовая стоимость'}[props.locale]));
 const name=(index:number)=>props.assessment.elements[index]?.parts.map(part=>partLabel(props.locale,part)).join(' + ');
@@ -44,9 +53,9 @@ const counts=computed(()=>{
 </script>
 <template>
 <div class="program-choice">
-<details data-testid="result-details">
+<details :data-testid="isCurrent?'comparison-reference':'result-details'">
  <summary>
-  <strong>{{labels.program}} {{position}}</strong> <span class="kind">{{description}}</span>
+  <strong v-if="isCurrent" class="current-label">{{currentLabel}}</strong><strong v-else>{{appText[locale].suggestion}} {{position}}</strong> <span v-if="!isCurrent" class="kind">{{description}}</span>
   <template v-if="comparison">
    <span v-if="!variable?.length" class="codes">{{same}}</span>
    <span v-for="index in changes" :key="index" class="change">
@@ -55,23 +64,23 @@ const counts=computed(()=>{
    </span>
   </template>
   <span v-else class="codes">{{summaryCodes.join(' · ')}}</span>
+  <span v-if="!comparison" class="show-all">{{showAll}}</span>
   <small class="counts">{{counts}}</small>
  </summary>
-<p v-if="comparison && overlap">{{keepLabel}} · {{overlap}}</p>
 <ol class="suggestion-elements">
  <li v-for="(_,index) in entries" :key="index" :class="{variable:variable?.includes(index)}">
   <div class="suggestion-element-heading"><span>{{name(index)}}</span><strong>{{number(assessment.elements[index]?.creditedHundredths)}}</strong></div>
-  <code>{{entries[index]!.code}}</code><small class="provenance">{{entries[index]!.requiredId?retained:added}}</small>
+  <code>{{entries[index]!.code}}</code><small v-if="entries[index]!.requiredId || (!isCurrent && added)" class="provenance">{{entries[index]!.requiredId?retained:added}}</small>
   <template v-if="(assessment.elements[index]?.parts.length??0)>1">
-   <small v-if="entries[index]!.elementKey.endsWith(':true')">{{labels.sequence}}</small>
-   <button data-testid="exclude-result" :aria-label="(excluded.has(connectionIdentity(entries[index]!.elementKey))?labels.excluded:labels.exclude)+' '+entries[index]!.code" :data-short="locale==='de'?'Ausschließen':locale==='ru'?'Исключить':'Exclude'" :data-icon="excluded.has(connectionIdentity(entries[index]!.elementKey))?'✓':'−'" :title="labels.exclude+' '+entries[index]!.code" :aria-disabled="excluded.has(connectionIdentity(entries[index]!.elementKey))" @click="!excluded.has(connectionIdentity(entries[index]!.elementKey))&&emit('exclude',entries[index]!.elementKey)"><span class="visually-hidden">{{excluded.has(connectionIdentity(entries[index]!.elementKey))?labels.excluded:labels.exclude}} {{entries[index]!.code}}</span></button>
+   <small v-if="isJumpSequence(entries[index]!.elementKey)">{{labels.sequence}}</small>
+   <button data-testid="exclude-result" :aria-disabled="exclusionDisabled(entries[index]!.elementKey)" @click="!exclusionDisabled(entries[index]!.elementKey)&&emit('exclude',entries[index]!.elementKey)">{{exclusion(entries[index]!)}}</button>
   </template>
  </li>
 </ol>
-<p v-if="replaceable && !stale">{{replace}} {{replaceable}}</p>
-<button :data-testid="comparison?'save-comparison-variant':'save-result-variant'" :disabled="stale" @click="emit('variant')"><ActionIcon name="copy"/><span class="copy-source">{{appText[locale].copy}} · {{appText[locale].suggestion}} {{position}}</span></button>
+<p v-if="!isCurrent && replaceable && !stale">{{replace}} {{replaceable}}</p>
+<button v-if="!isCurrent" :data-testid="comparison?'save-comparison-variant':'save-result-variant'" :disabled="stale" @click="emit('variant')"><ActionIcon name="copy"/><span class="copy-source">{{appText[locale].copy}} · {{appText[locale].suggestion}} {{position}}</span></button>
 </details>
-<button class="adopt" :data-testid="comparison?'adopt-comparison':'adopt-result'" aria-describedby="adoption-hint" :disabled="stale" @click="emit('adopt')">{{adoptLabel.replace('{number}',String(position))}}</button>
+<button v-if="!isCurrent" class="adopt" :data-testid="comparison?'adopt-comparison':'adopt-result'" aria-describedby="adoption-hint" :disabled="stale" @click="emit('adopt')">{{adoptLabel.replace('{number}',String(position))}}</button>
 </div>
 </template>
 
@@ -83,6 +92,7 @@ summary::-webkit-details-marker{display:none}
 summary:after{content:'›';font-size:22px;grid-area:1/3/3/4;transform:rotate(90deg)}
 .comparison-open summary:after{grid-row:1}
 details[open] summary:after{transform:rotate(-90deg)}
+.current-label{grid-column:1/3}
 .kind,.counts{color:var(--muted);font-size:13px;font-weight:400}
 .codes{grid-column:1/3;font:600 15px/1.5 Consolas,monospace;color:var(--ink);white-space:normal}
 .change{grid-column:1/3;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;color:var(--ink);font-size:15px}
@@ -98,9 +108,8 @@ p{color:var(--muted);font-size:.875rem}
 .suggestion-element-heading span{overflow-wrap:anywhere}
 .suggestion-elements code{font-size:.875rem}
 .suggestion-elements .provenance{margin:0;font-size:12px}
-.suggestion-elements .variable code{text-decoration:underline;text-underline-offset:3px}
 .suggestion-elements button{padding:0 10px;margin:0;min-height:36px;width:fit-content;font-size:13px;color:var(--muted);background:var(--surface)}
-.suggestion-elements button:after{content:attr(data-icon) ' ' attr(data-short)}
+.show-all{grid-column:1/-1;color:var(--accent);font-size:14px}
 .adopt,details>button{margin:3px 0 8px;min-height:44px;max-width:100%;font-size:14px}
 .adopt:not(:disabled){background:var(--accent);color:white;border-color:var(--accent)}
 @media(max-width:600px){

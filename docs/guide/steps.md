@@ -1,11 +1,14 @@
 # Practise a step pattern
 
-On the [training sheet](program-library.md#take-the-plan-to-training), select **Practise steps**.
-For direct access, open **Step generator**. On a phone, select **More** first.
+On the [start page](README.md#choose-a-task), select **Step generator**.
+You do not need a saved program. Select **Start page** to return to the list of tools.
 The generator is independent of your category, program and ability settings.
 The category selector is hidden on this page. Your program keeps its category.
-On a phone, select **?** for the language selector, edge codes and [instructions](images/step-help.png).
+Use the language selector at the top. Select **?** for edge codes and [instructions](images/step-help.png).
+On a computer, move the pointer over **?** or use Tab to see **Help**.
 Select **× Close** to return to **?**.
+
+The initial settings are **S pattern**, **LFO**, four steps and **Alternate sides**. All eight step types are **Allowed**.
 
 1. Select **Pattern type**. In the default **S pattern**, each lobe ends with a step on the axis.
    On the lobe, do one step or glide on the same edge.
@@ -13,67 +16,66 @@ Select **× Close** to return to **?**.
 2. Select the **Starting edge**. The first letter gives the foot (L or R).
    The second gives the direction (F for forward or B for backward).
    The last gives the edge (O for outside or I for inside).
-3. Set **Length** to the number of steps in one pass.
+3. For **Length**, enter the number of steps in one pass or use **−** and **+**.
+   To see [the button name](images/step-length.png), use Tab or move the pointer over the button.
    For an S pattern, select 2 to 16. A glide does not count as a step.
    For a free pattern, select 1 to 16.
    If you switch to an S pattern with an incompatible length, the length changes to 4.
 4. Under **Repeat on**, select **Same side** to finish in the starting state.
    Select **Alternate sides** to change foot and direction and keep the edge.
 5. Set each step to **Off**, **Allowed** or **Required**.
+   Permit at least one step. If all steps are **Off**, you cannot generate a pattern.
    A required step occurs at least once. A permitted step can occur more than once.
 6. Select **Generate pattern**. If no pattern fits, change the length, step selection or side.
    For example, four steps in an S pattern give at most two places for steps on a lobe.
    In a free pattern, one Mohawk changes sides. Two consecutive Mohawks return to the starting state.
 
-See the [settings](images/steps.png) and the [practice card](images/pattern.png).
+For the [example settings](images/steps.png), select **Same side**.
+Set Three Turn, Bracket and Rocker to **Required**. Set Counter and Choctaw to **Off**.
+Keep the other initial settings. Select **Generate pattern**.
+
+Read the [practice card](images/pattern.png).
 Start at the bottom. Read up from step 1 to **Finish**.
 The tracing and the table show the same steps in the same order.
 In the example, start at LFO. Do a Three Turn on the first lobe and a Rocker on the axis.
-Do a Loop on the second lobe and a Choctaw on the axis.
-You finish at RBO. Select **Repeat** (on a phone, **2 · RBO**) for the same steps from RBO to LFO.
+Do a Bracket on the second lobe and a Rocker on the axis.
+You finish at LFO. The Bracket and Three Turn can also occur in the opposite order.
 
-Swipe the card left or right, or select **Next pattern**, for another random draw.
-The same pattern can occur again. Select **Change settings** (**Settings** on a phone) to edit your selection.
-Select **Back to pattern** to discard your edits and return to the same pass.
-A reload clears the current card. You can open a saved training note again.
+With the initial settings and **Alternate sides**, a pass from LFO ends at RBO.
+Select **Repeat** (on a phone, **2 · RBO**) to go from RBO to LFO.
 
-## Keep a training note
+## Change a pattern
 
-1. Generate a pattern. Select [**Training note**](images/training-note.png).
-2. If the draft has no saved version, select **Save version**.
-   The browser gives an unnamed program a name.
-3. Check the name of the saved program. For example, check for *Winter*.
-4. Select **Attach pattern**. Check the [message](images/note-saved.png). Select **Close**.
+Swipe the card left or select **Next pattern** to use the same settings again.
+The same pattern can occur again. A swipe to the right has no effect.
 
-To repeat the exercise, open *Winter* in the same browser profile at the same address.
-On the training sheet, select **Practise steps**. Select **Training note**, then **Open pattern**.
-The card shows the saved steps and edges without a new calculation.
-For **Alternate sides**, select **Repeat** for the second pass.
+1. Select **Change settings** (**Settings** on a phone) to [edit your selection](images/step-settings.png).
+2. Select **Generate new pattern** to replace the pattern and start on the first pass.
+   If no pattern fits, change your settings. If the service is not available, try again.
+   To discard your changes, select **Cancel** or use the browser Back button.
+   You return to the same pattern and pass, also after a failed request.
 
-Each saved program can have one local note. To change it, generate another pattern.
-Select **Training note**, then **Replace pattern**. Check the program name.
-Select **Confirm replacement** or **Cancel**. To delete the note, select **Remove note**.
-Help, pass selection and SVG downloads keep the note unchanged.
-
-If a write fails, the previous note and the current card stay available.
-Check the available storage and the active program. If the note is damaged, you can still open the program.
-Select **Remove note** to delete the damaged data.
+If you open **Help** during generation, the dialog stays open until you close it.
+When you leave the generator or reload the page, the browser clears the card.
+Download the SVG before you leave. You cannot open or change a training note from an earlier release.
+The browser keeps these notes unchanged.
 
 ## Practise on a phone
 
-1. Select the [settings](images/step-settings.png). Select **Generate pattern**.
+1. Use the [length controls](images/step-length-phone.png) to set the number of steps. Scroll to select the step types. Select **Generate pattern**.
 2. Read the [practice card](images/pattern.png) from the dot at the bottom to the arrow at the top.
    The step names are beside the tracing. An arrow between two edge codes shows the change from entry to exit.
 3. If you selected **Alternate sides**, use **1** or **2** below the tracing to select the pass.
-   Each button shows the starting edge of that pass.
+   Each button shows the starting edge of that pass. See the [controls on a 320 px phone](images/practice-320.png).
 4. Select the four corners to see the [tracing with step codes](images/steps-full.png).
    Select the corners again to show the step names.
 5. To save the complete SVG of the selected pass, select the download icon.
 
-The [long pattern](images/steps-long.png) fits on one screen. The drawing gets smaller as the number of rows increases.
+For a [long pattern](images/steps-long.png), scroll up from **Start** to **Finish**.
+With a keyboard, use Tab to select the card. Then use Page Up.
+The tracing and the rows move together. Each glide stays next to its lobe.
 If space is limited, each numbered row shows the step name and exit edge.
-On very small screens, the tracing still shows empty lobes when the list omits the **Glide** rows.
-In a short landscape view, read the numbered steps upwards in the left column, then upwards in the right column.
+The exit edge is the entry edge for the next step.
 
 ## Glide on a lobe
 
@@ -93,6 +95,8 @@ Follow the numbers upwards from the dot to the arrow. The dashed line marks the 
 Each lobe follows a semicircle with its centre on the axis. The circular arcs approach the axis
 at 90°. At the crossing, look for the blade marks of the step.
 
+- A Three Turn (**3**) has a point towards the centre of its lobe.
+- A Bracket (**Br**) has a point away from the centre of its lobe.
 - A Rocker (**Rk**) has a point towards the centre of the entry lobe.
 - A Counter (**Ctr**) has a point away from the centre of the entry lobe.
 - A Choctaw (**Cho**) has two short tracks that cross at the change of foot.
@@ -111,13 +115,17 @@ For example, **LFO 3** means a Three Turn from left forward outside. The exit is
 | Mo | Mohawk | Cho | Choctaw |
 | Tw | Twizzle | Loop | Loop |
 
-The codes follow the [FFSG diagram key, page 4](https://www.ffsg-csndg.org/wp-content/uploads/2024/03/RI_Diagrammes_Danses_Imposees_2014-15_v01.pdf#page=4).
+Select **?** for the step codes in your language. The edge codes stay the same.
+The SVG file has the same step codes and a description with the step names.
+
+The English codes follow the [FFSG diagram key, page 4](https://www.ffsg-csndg.org/wp-content/uploads/2024/03/RI_Diagrammes_Danses_Imposees_2014-15_v01.pdf#page=4).
 For a Loop, the label follows the [SAFSA forward loop diagram](https://safsa.org.za/wp-content/uploads/2025/10/SAFSA_Moves_in_the_Field_Tests_V6_JB_13102025.pdf#page=66).
 
 1. If you selected **Alternate sides**, select **First pass** or **Repeat**.
    The tracing shows the entry edges for that pass. The desktop table keeps both passes.
 2. Select **Download SVG** to save the selected tracing as a vector image.
-   Save it before you swipe. A new pattern starts with the first pass.
+   Save it before you swipe. A new pattern starts at the bottom of the first pass.
+   If the request fails, the card keeps your pass and scroll position.
 
 The tracing is schematic. It does not specify distances, speed or the size of the lobes.
 Free patterns can have several steps on one curve. They have no fixed axis.

@@ -47,6 +47,17 @@ pub(crate) fn record_rule(
     }
 }
 
+fn record_finding(trace: &mut Vec<AppliedRule>, findings: &mut Vec<Finding>, finding: Finding) {
+    record_rule(
+        trace,
+        finding.rule_id,
+        finding.element_index,
+        finding.component_index,
+        &finding.source,
+    );
+    findings.push(finding);
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Coverage {
     Partial,
@@ -163,6 +174,7 @@ pub(crate) struct JumpCreditBlocks {
     jumps: bool,
     compounds: bool,
     elements: Vec<usize>,
+    pub(crate) excess: Vec<(usize, Option<usize>)>,
 }
 
 impl JumpCreditBlocks {
@@ -260,15 +272,19 @@ impl<'a> Validator<'a> {
                 _ => {}
             }
         }
-        self.apply(rule, element_index, component_index);
-        self.findings.push(Finding {
-            kind,
-            rule_id: self.profile.binding(rule).id,
-            element_index,
-            component_index,
-            explanation,
-            source: self.profile.binding(rule).source.clone(),
-        });
+        let binding = self.profile.binding(rule);
+        record_finding(
+            &mut self.applied_rules,
+            &mut self.findings,
+            Finding {
+                kind,
+                rule_id: binding.id,
+                element_index,
+                component_index,
+                explanation,
+                source: binding.source.clone(),
+            },
+        );
     }
     fn jump(&mut self, jump: &ListedJump, index: usize, component: Option<usize>) {
         if jump.kind == Some(JumpKind::Waltz) {
@@ -376,13 +392,14 @@ impl<'a> Validator<'a> {
                     .count()
                     > self.policy.max_repetitions
             {
+                self.credit_blocks.excess.push((index, component));
                 self.add(
                     FindingKind::Violation,
                     Rule::Repetition,
                     Some(index),
                     component,
                     if self.policy.max_repetitions == 2 {
-                        "A listed jump may occur at most twice in the program."
+                        crate::jump_messages::EXACT
                     } else {
                         "A listed jump exceeds the selected profile repetition limit."
                     },
@@ -588,11 +605,27 @@ impl<'a> Validator<'a> {
         }
     }
     fn program_checks(&mut self) {
-        if crate::senior::selected(self.profile, Rule::Repetition)
-            && crate::senior::advanced_repeat_limit_exceeded(&self.occurrences)
-        {
-            self.add(FindingKind::Violation, Rule::Repetition, None, None,
-                "Only two triple/quad/quint types may repeat, including at most one quad or quint type.");
+        if crate::senior::selected(self.profile, Rule::Repetition) {
+            let binding = self.profile.binding(Rule::Repetition);
+            for occurrence in crate::senior::excess_advanced_repeats(&self.occurrences) {
+                let (index, component) = self.occurrence_locations[occurrence];
+                let mut source = binding.source.clone();
+                source
+                    .location
+                    .push_str("; repeated triple, quad and quint types");
+                record_finding(
+                    &mut self.applied_rules,
+                    &mut self.findings,
+                    Finding {
+                        kind: FindingKind::Violation,
+                        rule_id: binding.id,
+                        element_index: Some(index),
+                        component_index: component,
+                        explanation: crate::jump_messages::ADVANCED,
+                        source,
+                    },
+                );
+            }
         }
         {
             for kind in [
@@ -603,15 +636,20 @@ impl<'a> Validator<'a> {
                 JumpKind::Lutz,
                 JumpKind::Axel,
             ] {
-                if crate::senior::kind_occurrences_exceeded(&self.occurrences, &kind) {
-                    let (index, component) = self
-                        .occurrences
-                        .iter()
-                        .enumerate()
-                        .filter(|(_, jump)| jump.0 == kind)
-                        .nth(3)
-                        .map(|(i, _)| self.occurrence_locations[i])
-                        .expect("four occurrences");
+                if !crate::senior::kind_occurrences_exceeded(&self.occurrences, &kind) {
+                    continue;
+                }
+                for (index, component) in self
+                    .occurrences
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, jump)| jump.0 == kind)
+                    .skip(crate::senior::DEFINITION.max_kind_occurrences)
+                    .map(|(i, _)| self.occurrence_locations[i])
+                {
+                    if !self.credit_blocks.excess.contains(&(index, component)) {
+                        self.credit_blocks.excess.push((index, component));
+                    }
                     let binding = self.profile.binding(Rule::Repetition);
                     let source = if self.profile.provenance == crate::ProfileProvenance::Synthetic
                         || self
@@ -622,23 +660,25 @@ impl<'a> Validator<'a> {
                     {
                         binding.source.clone()
                     } else {
-                        SourceReference { document: "ISU Sports Rules - Figure Skating".into(), version: "2026-06-12".into(), location: "Rule 612, General remarks for all singles Free Programs, pp. 70-71; same-kind limit".into() }
+                        SourceReference { document: "ISU Sports Rules — Figure Skating".into(), version: "2026-06-12".into(), location: "Rule 612, General remarks for all singles Free Programs, pp. 70-71; same-kind limit".into() }
                     };
                     let id = if crate::senior::selected(self.profile, Rule::Repetition) {
                         binding.id
                     } else {
                         "isu-sports-2026-all-singles-kind-repetition"
                     };
-                    record_rule(&mut self.applied_rules, id, Some(index), component, &source);
-                    self.findings.push(Finding {
-                        kind: FindingKind::Violation,
-                        rule_id: id,
-                        element_index: Some(index),
-                        component_index: component,
-                        explanation:
-                            "A jump kind across all rotation counts may occur at most three times.",
-                        source,
-                    });
+                    record_finding(
+                        &mut self.applied_rules,
+                        &mut self.findings,
+                        Finding {
+                            kind: FindingKind::Violation,
+                            rule_id: id,
+                            element_index: Some(index),
+                            component_index: component,
+                            explanation: crate::jump_messages::KIND,
+                            source,
+                        },
+                    );
                 }
             }
         }
@@ -763,7 +803,7 @@ impl<'a> Validator<'a> {
                 Rule::Axel,
                 None,
                 None,
-                "The selected profile requires an Axel-type jump.",
+                crate::required_messages::AXEL,
             );
         }
     }
@@ -873,7 +913,18 @@ pub(crate) fn validate_elements_traced(
                 Rule::Eligibility,
                 None,
                 None,
-                "A required element family or variant is missing or unspecified.",
+                match required {
+                    crate::ProfileElementFamily::ChoreographicSpin => {
+                        crate::required_messages::CHOREOGRAPHIC_SPIN
+                    }
+                    crate::ProfileElementFamily::ChoreographicSequence => {
+                        crate::required_messages::CHOREOGRAPHIC_SEQUENCE
+                    }
+                    crate::ProfileElementFamily::StepSequence => {
+                        crate::required_messages::STEP_SEQUENCE
+                    }
+                    _ => crate::required_messages::ELEMENT,
+                },
             );
         }
     }

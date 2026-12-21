@@ -106,7 +106,10 @@ handles/DTOs cross the HTTP boundary, and live-owner capacity is released only
 after actual owner termination. `web/` contains Vue/TypeScript/Vite
 presentation and canonical backend element keys. Built assets and `/api/v1`
 share the service origin. Profile registration and eligibility remain in Rust;
-TypeScript contains translations and presentation state only. The library
+TypeScript contains translations and presentation state only.
+The Rust validators and the service use the same private [diagnostic constants](../src/required_messages.rs).
+The service uses them to select a translation key for each missing role.
+The library
 retains its existing dependencies and callers. See [C2 repertoire](c2-repertoire.md).
 
 The [step generator](guide/steps.md) uses a separate, stateless Rust module in the service.
@@ -121,7 +124,9 @@ The generator distributes the lobe steps among the crossings and returns `placem
 The browser shows a glide before an initial axis step or between consecutive axis steps.
 The glide adds no state transition or numbered step. Free patterns retain the original response fields.
 The service returns the ordered steps and both state paths. The browser keeps the current card in memory.
-An explicit action saves a [training note](adr/0004-training-note.md) under the program ID.
+[Tools.vue](../web/src/Tools.vue) controls tool selection and the display language.
+It starts the planner only on request and keeps it available during practice.
+[ADR 0005](adr/0005-independent-practice.md) explains why practice has no access to program IDs or training notes.
 `StepTracing.vue` draws a schematic SVG for the selected pass. The browser uses the returned
 edges and step positions for the drawing. It rotates the path and keeps the text upright.
 `StepGenerator.vue` measures the available space and scales the tracing and rows together.
@@ -141,6 +146,8 @@ The app keeps the active workspace format at version 1. The separate `skating-c2
 key contains named copies of the same input data. This keeps existing workspaces readable.
 `ProgramLibrary.vue` checks the stored library before a write. `App.vue` checks the profile
 and requests a service assessment before it opens a saved program.
+After removal of the active program, the optional `inheritedFrom` field identifies the program that supplied the settings for the empty draft.
+The app removes this field when it saves or opens a program as the active program.
 The library displays the live editor assessment for the open draft.
 `library-assessments.ts` checks up to two other saved plans at a time while the library is visible.
 The page keeps results in memory by assessment input. A late result applies only to the same input.

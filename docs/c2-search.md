@@ -1,8 +1,8 @@
 # C2 proved program adoption (#157)
 
-The browser starts optimization only through explicit calculation actions in
-[Ability, My program or Suggestions](c2-panels.md). It
-submits one immutable context, personal maxima and enabled settings, retained
+In [**Suggestions**](guide/suggestions.md#start-a-calculation), select **Calculate suggestions** to start optimization.
+**Find suggestions** in **My program** opens the conditions without a calculation.
+The browser submits one immutable context, personal maxima and enabled settings, retained
 occurrences, rotation preference and exact connection exclusions. Changing a
 calculation constraint cancels/disposes the previous search and marks shown
 results stale. Locale, replaceable entries, completeness and free whole-entry
@@ -19,8 +19,8 @@ program receives a fresh complete shared assessment before publication. Indexed
 required provenance maps to stable workspace IDs. Newly adopted occurrences get
 new IDs and remain replaceable. Adoption uses the editor's ordinary replacement
 and change event, so the same workspace autosave and assessment apply.
-[Alternative adoption and undo](c2-adoption.md) adds replacement explanations
-and one scoped undo action without changing search identity or freshness rules.
+[Adoption](c2-adoption.md) adds one step to the program history.
+The adoption message and **Undo** both use this step.
 
 The service exposes creation, cursor updates, cancellation and disposal at
 `/api/v1/searches`. Updates default to 25 results and transfer at most 100;
@@ -227,9 +227,10 @@ library baseline was not rerun for this controller change.
 are available in complete cards and comparison. Collecting exclusions, undo and
 central restoration all invalidate search inputs without starting optimization.
 The existing generation, poll sequencing and disposal lifecycle remains in use.
-Old cards, maximum and credited values are marked outdated; adoption is disabled,
-but further direct exclusions remain available. Update suggestions explicitly
-starts a fresh request with every current exclusion. Proof, collection, pause,
+The planner marks the old cards, maximum and credited values as outdated.
+You can read the cards and an open comparison. You cannot start a comparison,
+copy or adopt a program, or exclude another connection from these results.
+Select **Calculate suggestions** to calculate with all current exclusions. Proof, collection, pause,
 completion, infeasibility, cancellation and failures retain their distinct states.
 The additional real-service browser regression holds an actual cursor response,
 excludes directly, then releases it and verifies unchanged old cards and HTTP

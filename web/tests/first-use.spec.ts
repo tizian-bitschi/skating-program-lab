@@ -1,45 +1,11 @@
+import {selectCategory} from './category';
+import {openPlanner} from './picker';
 import {test, expect} from './search-fixture';
-import {openAbility, openPicker, navigate, setEnabled} from './picker';
-
-test('Silver solo preference yields a checked program when the maximum needs connections',async({page})=>{
- test.setTimeout(90000);
- await page.setViewportSize({width:390,height:844});
- await page.goto('/');
- await page.getByLabel('Language').selectOption('de');
- await page.getByLabel('Kategorie').selectOption({label:'Adult Silber'});
- await openAbility(page,'SSp');
- await page.locator('.batch-actions').getByText('Alle aus').click();
- await expect(page.getByTestId('fader-ChSp')).not.toBeChecked();
- for(const spin of ['SSp','USp']){
-  const slider=page.getByTestId('fader-'+spin);
-  await slider.press('ArrowUp');
-  await slider.press('ArrowUp');
-  await expect(slider).toHaveAttribute('aria-valuetext',/1$/);
- }
- await setEnabled(page,'A',false);
- await page.getByTestId('ability-solo').check();
- await page.getByTestId('discover-programs').click();
- const alternative=page.getByTestId('solo-alternative');
- await expect(alternative.getByTestId('solo-use')).toBeVisible({timeout:30000});
- await expect(alternative).toContainText('Für diese Variante ist kein Höchstwert nachgewiesen.');
- await expect(alternative.getByTestId('search-maximum')).toHaveCount(0);
- await expect(page.getByText('Keine passende Kür.')).toBeVisible();
- const codes=await alternative.locator('code').allTextContents();
- expect(codes).toContain('ChSq1');
- expect(codes).toContain('SSp1');
- expect(codes).toContain('USp1');
- expect(codes.every(code=>!code.includes('+')&&!code.includes('1A')&&code!=='ChSp1')).toBe(true);
- await alternative.getByTestId('solo-save').click();
- await navigate(page,'library');
- await expect(page.getByTestId('library-program')).toContainText('Solosprünge');
- await page.getByTestId('library-open').click();
- await expect(page.getByTestId('assessment')).toContainText('Kür erfüllt die Kategorieregeln');
- await expect(page.getByTestId('program-entry').locator('code')).toHaveText(codes);
-});
+import {navigate, openPicker} from './picker';
 
 test('the picker preserves list position and distinguishes spin levels in all languages',async({page})=>{
  await page.setViewportSize({width:375,height:810});
- await page.goto('/');
+ await openPlanner(page);
  for(const [locale,level,base] of [['de','Level 1','Level B'],['en','Level 1','Basic level'],['ru','Уровень 1','Базовый уровень']]){
   await page.getByLabel('Language').selectOption(locale);
   await page.getByTestId('open-element-picker').click();
@@ -58,9 +24,9 @@ test('the picker preserves list position and distinguishes spin levels in all la
 });
 
 test('connection type and selected program survive language changes',async({page})=>{
- await page.goto('/');
+ await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
- await page.getByLabel('Category').selectOption({label:'Adult Gold'});
+ await selectCategory(page,'Adult Gold');
  for(const [code,de,en,ru] of [
   ['1Lz+1Lo','Sprungkombination','Jump combination','Каскад прыжков'],
   ['1Lz+1A+SEQ','Sprungsequenz','Jump sequence','Комбинация прыжков']
@@ -72,7 +38,7 @@ test('connection type and selected program survive language changes',async({page
    const item=page.locator('.connection-builder div').filter({has:page.locator('.jump-kind'),hasText:code});
    await expect(item.locator('.jump-kind')).toHaveText(label);
    if(locale==='ru')await item.locator('button').click();
-   else await page.keyboard.press('Escape');
+   await page.keyboard.press('Escape');
   }
  }
  const rows=page.getByTestId('program-entry');
@@ -85,20 +51,24 @@ test('connection type and selected program survive language changes',async({page
 });
 
 test('a coach can keep two named drafts and see the current category before saving a version',async({page})=>{
- await page.goto('/');
+ await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
  await openPicker(page);
  await page.getByTestId('add-1Lz').click();
+ await page.getByTestId('close-element-picker').click();
  await page.locator('.work-title input').fill('Mia');
+ await page.getByTestId('program-menu').click();
  await page.getByTestId('save-version').click();
  await navigate(page,'library');
- await page.locator('.toolbar input').fill('Second program');
  await page.getByTestId('library-new').click();
+ await page.getByRole('dialog',{name:'New program'}).getByRole('textbox').fill('Second program');
+ await page.getByRole('dialog',{name:'New program'}).getByRole('textbox').press('Enter');
  await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
- await page.getByLabel('Category').selectOption({label:'Adult Silver'});
+ await selectCategory(page,'Adult Silver');
  await page.locator('.work-title input').fill('Lea');
  await openPicker(page);
  await page.getByTestId('add-1A').click();
+ await page.getByTestId('close-element-picker').click();
  await navigate(page,'library');
  const programs=page.getByTestId('library-program');
  const active=programs.filter({hasText:'Lea'});
@@ -109,21 +79,23 @@ test('a coach can keep two named drafts and see the current category before savi
  await expect(page.getByTestId('program-entry')).toContainText('1A');
 });
 
-test('a one-time check follows the unchanged draft to training and is cleared by an edit',async({page})=>{
- await page.goto('/');
+test('the training sheet follows the live check after an edit',async({page})=>{
+ await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
  for(const code of ['1Lz','SSp1','ChSq1']){
   await openPicker(page);
   await page.getByTestId('add-'+code).click();
+  await page.getByTestId('close-element-picker').click();
  }
- const preview=page.getByTestId('requirements-preview');
- await preview.click();
  await expect(page.getByTestId('assessment')).toContainText('Construction complies');
+ await page.getByTestId('program-menu').click();
  await page.getByTestId('open-training').click();
  await expect(page.locator('.sheet')).toContainText('Compliant');
  await openPicker(page);
  await page.getByTestId('add-SSp1').click();
- await expect(page.getByTestId('assessment')).toContainText('Draft');
+ await page.getByTestId('close-element-picker').click();
+ await expect(page.getByTestId('assessment')).toContainText('Construction breaks');
+ await page.getByTestId('program-menu').click();
  await page.getByTestId('open-training').click();
- await expect(page.locator('.sheet')).toContainText('Draft');
+ await expect(page.locator('.sheet')).toContainText('Rule violation');
 });

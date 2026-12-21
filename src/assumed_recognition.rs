@@ -400,6 +400,41 @@ pub(crate) fn assumed_credit<'a>(
             if blocked[index] || uncertain.as_ref().is_some_and(|indices| indices[index]) {
                 return Err(BaseValueError::Unsupported);
             }
+            // Adult announcement (16 July 2026), pp. 4, 8-11. Rule 612 p. 71:
+            // discard only the extra jump in execution order, preserving the SOV row.
+            if !senior
+                && profile.provenance == ProfileProvenance::Official
+                && profile.overrides.is_empty()
+                && !blocks.excess.is_empty()
+            {
+                let mut credited = base.clone();
+                for &(_, component) in blocks.excess.iter().filter(|(row, _)| *row == index) {
+                    let Some(part) = component else {
+                        credited.hundredths = 0;
+                        break;
+                    };
+                    let PlannedElement::Jump(
+                        JumpElement::Combination(parts) | JumpElement::Sequence(parts),
+                    ) = &elements[index]
+                    else {
+                        return Err(BaseValueError::Unsupported);
+                    };
+                    let JumpPart::Jump(jump) = &parts[part] else {
+                        return Err(BaseValueError::Unsupported);
+                    };
+                    if jump.kind == Some(JumpKind::Waltz) {
+                        continue;
+                    }
+                    let removed = crate::plan_recognition::jump_component(jump)
+                        .and_then(|code| catalog_row(base.table, code.as_str()))
+                        .ok_or(BaseValueError::Unsupported)?;
+                    credited.hundredths = credited
+                        .hundredths
+                        .checked_sub(removed.base_hundredths)
+                        .ok_or(BaseValueError::Unsupported)?;
+                }
+                return Ok(BaseValueOutcome::Value(credited));
+            }
             match repetition.as_ref().map(|credits| credits[index]) {
                 Some(RepetitionCredit::Unresolved) => Err(BaseValueError::Unsupported),
                 Some(RepetitionCredit::Reduced) => crate::scoring::assumed_repetition_value(

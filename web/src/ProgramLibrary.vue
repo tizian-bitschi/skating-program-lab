@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import LibraryAssessment from './LibraryAssessment.vue';
 import {useLibraryChecks,type LibraryCheck} from './library-assessments';
-import {checkText} from './manual-text';
 import ActionIcon from './ActionIcon.vue';
 import {appText} from './app-text';
 import {computed,nextTick,ref,onUnmounted} from 'vue';
@@ -11,47 +10,49 @@ import type {Locale} from './i18n';
 import {workspaceText,type Workspace} from './workspace';
 
 const props=defineProps<{visible:boolean;draftCheck?:LibraryCheck;locale:Locale;draftName:string;workspace?:Workspace;writable:boolean;profiles:Profile[];categoryLabel:(profile:Profile)=>string}>();
-const emit=defineEmits<{name:[value:string];open:[workspace:Workspace,id:string]}>();
+const emit=defineEmits<{versions:[id:string];naming:[];back:[];saved:[];resume:[];name:[value:string];open:[workspace:Workspace,commit:()=>boolean,unchanged:()=>boolean]}>();
 const labels=computed(()=>({
  de:{
-  versionOpen:'Version öffnen',mode:'Vollständige Prüfung',title:'Bibliothek',name:'Name der Kür',base:'Kür',variant:'Name für Kopie oder neue Kür',copy:'Kopie',create:'Neue Kür',
-  current:'Aktiv',open:'Öffnen',rename:'Umbenennen',
+  version:'Version',latest:'Neueste',versionOpen:'Version öffnen',storage:'Deine Küren werden in diesem Browser gespeichert.',title:'Bibliothek',name:'Name der Kür',base:'Kür',copy:'Kopie',create:'Neue Kür',
+  current:'Aktiv',rename:'Umbenennen',
   delete:'In den Papierkorb',confirm:'Diese Kür mit allen Versionen in den Papierkorb verschieben?',yes:'Verschieben',cancel:'Abbrechen',
   trash:'Papierkorb',restore:'Wiederherstellen',versions:'Versionen',favorite:'Favorit',options:'Bearbeiten',empty:'Noch keine Kür gespeichert.',
-  saved:'Gespeichert',error:'Meine Küren lassen sich nicht lesen. Die gespeicherten Daten bleiben erhalten.',
+  error:'Meine Küren lassen sich nicht lesen. Die gespeicherten Daten bleiben erhalten.',
   failed:'Speichern fehlgeschlagen. Prüfe den freien Browserspeicher.',conflict:'Die Sammlung hat sich in einem anderen Tab geändert.',retry:'Sammlung neu laden',
-  hint:'Beim Wechsel bleiben Änderungen als Version erhalten.',draft:'Entwurf',blank:'Ohne Elemente',updated:'Zuletzt gespeichert'
+  draft:'Entwurf',blank:'Ohne Elemente',updated:'Zuletzt gespeichert'
  },
  en:{
-  versionOpen:'Open version',mode:'Complete check',title:'Library',name:'Program name',base:'Program',variant:'Copy or new program name',copy:'Copy',create:'New program',
-  current:'Active',open:'Open',rename:'Rename',
+  version:'Version',latest:'Latest',versionOpen:'Open version',storage:'Your programs are saved in this browser.',title:'Library',name:'Program name',base:'Program',copy:'Copy',create:'New program',
+  current:'Active',rename:'Rename',
   delete:'Move to trash',confirm:'Move this program and all versions to the trash?',yes:'Move',cancel:'Cancel',
   trash:'Trash',restore:'Restore',versions:'Versions',favorite:'Favorite',options:'Edit',empty:'No programs saved.',
-  saved:'Saved',error:'Cannot read the program library. The saved data is unchanged.',
+  error:'Cannot read the program library. The saved data is unchanged.',
   failed:'Save failed. Check the available browser storage.',conflict:'The library changed in another tab.',retry:'Reload library',
-  hint:'When you switch programs, the app saves changes as a version.',draft:'Draft',blank:'No elements',updated:'Last saved'
+  draft:'Draft',blank:'No elements',updated:'Last saved'
  },
  ru:{
-  versionOpen:'Открыть версию',mode:'Полная проверка',title:'Библиотека',name:'Название программы',base:'Программа',variant:'Название копии или новой программы',copy:'Копия',create:'Новая программа',
-  current:'Активна',open:'Открыть',rename:'Переименовать',
+  version:'Версия',latest:'Последняя',versionOpen:'Открыть версию',storage:'Ваши программы сохраняются в этом браузере.',title:'Библиотека',name:'Название программы',base:'Программа',copy:'Копия',create:'Новая программа',
+  current:'Активна',rename:'Переименовать',
   delete:'В корзину',confirm:'Переместить программу со всеми версиями в корзину?',yes:'Переместить',cancel:'Отмена',
   trash:'Корзина',restore:'Восстановить',versions:'Версии',favorite:'Избранное',options:'Изменить',empty:'Нет сохранённых программ.',
-  saved:'Сохранено',error:'Не удалось загрузить программы. Данные не изменены.',
+  error:'Не удалось загрузить программы. Данные не изменены.',
   failed:'Не удалось сохранить. Проверьте свободное место в браузере.',conflict:'Список изменился в другой вкладке.',retry:'Обновить список',
-  hint:'При смене программы изменения сохраняются как новая версия.',draft:'Черновик',blank:'Нет элементов',updated:'Последнее сохранение'
+  draft:'Черновик',blank:'Нет элементов',updated:'Последнее сохранение'
  }
 })[props.locale]);
 
-const data=ref(emptyLibrary()),error=ref<'error'|'failed'|'conflict'>(),notice=ref('');
-const title=ref(''),confirmId=ref(''),editId=ref(''),editName=ref('');
+const data=ref(emptyLibrary()),error=ref<'error'|'failed'|'conflict'>();
+const title=ref(''),confirmId=ref('');
+const selectedId=ref<string>();
 let source:string|null=null;
 function load(){
  try{
   const raw=localStorage.getItem(libraryKey);
   data.value=raw===null?emptyLibrary():parseLibrary(raw);
   source=raw;
+  selectedId.value=undefined;
   error.value=undefined;
-  notice.value=confirmId.value=editId.value='';
+  confirmId.value='';
  }catch{error.value='error';}
 }
 load();
@@ -68,16 +69,35 @@ const activeName=computed(()=>current.value?.name??'');
 const draftSource=computed(()=>[labels.value.draft,props.draftName.trim()||activeName.value].filter(Boolean).join(' · '));
 const live=computed(()=>data.value.programs.filter(p=>p.deletedAt===null)
  .sort((a,b)=>Number(b.favorite)-Number(a.favorite)||latest(b).at-latest(a).at));
+const selected=computed(()=>live.value.find(p=>p.id===selectedId.value));
+const backButton=ref<HTMLButtonElement>();
+let trigger:HTMLButtonElement|undefined;
+function showVersions(id:string,event:MouseEvent){
+ trigger=event.currentTarget as HTMLButtonElement;
+ emit('versions',id);
+ restoreVersions(id);
+}
+function restoreVersions(id?:string){
+ const returning=selected.value&&!id&&props.visible;
+ selectedId.value=id;
+ if(selected.value){
+  nextTick(()=>{window.scrollTo(0,0);backButton.value?.focus();});
+ }else if(returning)nextTick(()=>trigger?.focus());
+}
 const savedCheck=useLibraryChecks(()=>{
  if(!props.visible||!props.workspace||error.value)return new Map();
- return new Map(live.value.filter(p=>p.id!==activeId.value).map(p=>[p.id,latest(p).workspace]));
+ return new Map(live.value.filter(p=>p.id!==activeId.value||selectedId.value===p.id).map(p=>[p.id,latest(p).workspace]));
 });
 const trash=computed(()=>data.value.programs.filter(p=>p.deletedAt!==null));
 const isDirty=computed(()=>{
  const w=props.workspace;
  if(!w)return false;
  if(current.value)return !!props.draftName.trim()&&props.draftName.trim()!==activeName.value||differs(w,latest(current.value).workspace);
+ if(props.draftName.trim())return true;
+ const inherited=data.value.programs.find(p=>p.id===data.value.inheritedFrom);
+ if(inherited)return differs(w,{...latest(inherited).workspace,entries:[],complete:false});
  const l=w.personalLimits;
+ if(w.context.profile!==props.profiles[0]?.context.profile)return true;
  return !!(w.entries.length||w.complete||w.excludedConnections.length||w.allowMixedDirections||l.steps||
   Object.keys(l.spins).length||Object.keys(l.jumps).length||Object.keys(l.unlevelledElements).length);
 });
@@ -92,8 +112,7 @@ function write(mutate:(next:Library)=>void){
   localStorage.setItem(libraryKey,raw);
   source=raw;
   data.value=checked;
-  notice.value=labels.value.saved;
-  confirmId.value=editId.value='';
+  confirmId.value='';
   return true;
  }catch{error.value='failed';return false;}
 }
@@ -109,38 +128,89 @@ function saveCurrent(name?:string){
  const w=props.workspace;
  if(!w)return false;
  const ok=write(next=>keepDraft(next,w,name||props.draftName.trim()));
- if(ok){title.value='';emit('name','');}
+ if(ok)emit('name','');
  return ok;
 }
-function saveVariant(w:Workspace,name?:string){
- const variant=name?.trim()||[props.draftName.trim()||activeName.value,labels.value.copy].filter(Boolean).join(' · ');
- return write(next=>{createProgram(next,w,variant);});
+function copySuggestion(w:Workspace,label:string,automatic:string,saved:()=>void){
+ requestName('copy',label,automatic,name=>{
+  if(write(next=>createProgram(next,w,name||automatic)))saved();
+ });
 }
-function storeVariant(){
- if(props.workspace&&saveVariant(props.workspace,title.value))title.value='';
+const dialog=ref<HTMLDialogElement>();
+const field=ref<HTMLInputElement>();
+type NameAction='rename'|'copy'|'create';
+const action=ref<NameAction>(),origin=ref('');
+const actionLabel=computed(()=>action.value==='copy'?appText[props.locale].copy:action.value&&labels.value[action.value]);
+const naming=computed(()=>!!action.value);
+let submitName:((name:string)=>void)|undefined;
+let accepted=false;
+let suspended:{kind:NameAction;source:string|null;draft:string;submit:(name:string)=>void}|undefined;
+function draftState(){return JSON.stringify([props.draftName,props.workspace]);}
+function restoreNaming(){
+ if(!suspended||error.value||source!==suspended.source||draftState()!==suspended.draft)return false;
+ action.value=suspended.kind;
+ submitName=suspended.submit;
+ void showNaming();
+ return true;
 }
-function activate(id:string){
- title.value='';
- return write(next=>{next.activeId=id;});
+async function requestName(kind:NameAction,from:string,initial:string,submit:(name:string)=>void){
+ action.value=kind;
+ origin.value=from;
+ title.value=initial;
+ submitName=submit;
+ accepted=false;
+ emit('naming');
+ await showNaming();
+}
+async function showNaming(){
+ suspended=undefined;
+ await nextTick();
+ dialog.value?.showModal();
+ field.value?.select();
+}
+function closeNaming(save=false){accepted=save;emit('back');}
+function finishNaming(){
+ if(!dialog.value?.open)return false;
+ dialog.value.close();
+ if(accepted)submitName?.(title.value.trim());
+ else if(action.value&&submitName){
+  suspended={kind:action.value,source,draft:draftState(),submit:submitName};
+ }
+ submitName=undefined;
+ action.value=undefined;
+ return true;
+}
+function switchProgram(target:Workspace,select:(next:Library)=>string|null){
+ const draft=props.workspace;
+ if(!draft||error.value)return;
+ const before=draftState();
+ const library=data.value;
+ emit('open',target,()=>write(next=>{
+  if(isDirty.value)keepDraft(next,draft,props.draftName.trim());
+  next.activeId=select(next);
+  if(next.activeId)delete next.inheritedFrom;
+ }),()=>data.value===library&&draftState()===before);
+}
+function copyProgram(program?:SavedProgram){
+ const w=program?latest(program).workspace:props.workspace;
+ if(!w)return;
+ const target=snapshot({...w,locale:props.locale});
+ const sourceName=program?.name||props.draftName.trim()||activeName.value;
+ const automatic=[sourceName,labels.value.copy].filter(Boolean).join(' · ');
+ requestName('copy',program?.name??draftSource.value,automatic,name=>{
+  switchProgram(target,next=>createProgram(next,target,name||automatic).id);
+ });
 }
 function newProgram(){
  const w=props.workspace;
  if(!w)return;
  const fresh=snapshot({...w,entries:[],complete:false});
- let id='';
- if(write(next=>{
-  if(isDirty.value)keepDraft(next,w,props.draftName.trim());
-  id=createProgram(next,fresh,title.value.trim()||(!isDirty.value&&props.draftName.trim())||labels.value.base).id;
- })){
-  title.value='';
-  emit('open',fresh,id);
- }
+ requestName('create',contextName(w),labels.value.base,name=>{
+  switchProgram(fresh,next=>createProgram(next,fresh,name||labels.value.base).id);
+ });
 }
 function openVersion(program:SavedProgram,w:Workspace){
- if(!props.workspace||error.value)return;
- const target=snapshot({...w,locale:props.locale});
- if(!write(next=>{if(isDirty.value)keepDraft(next,props.workspace!,props.draftName.trim());}))return;
- emit('open',target,program.id);
+ switchProgram(snapshot({...w,locale:props.locale}),()=>program.id);
 }
 function change(program:SavedProgram,mutate:(p:SavedProgram,next:Library)=>void){
  return write(next=>{
@@ -156,16 +226,35 @@ async function toggleFavorite(program:SavedProgram,event:MouseEvent){
   button.scrollIntoView({block:'nearest'});
  }
 }
-function renameProgram(program:SavedProgram){
- if(change(program,item=>item.name=editName.value.trim()) && program.id===activeId.value)emit('name','');
+function renameProgram(program:SavedProgram,name:string){
+ if(name && change(program,item=>item.name=name) && program.id===activeId.value)emit('name','');
+}
+function requestRename(program=current.value){
+ const name=program?displayName(program):props.draftName.trim();
+ requestName('rename',name||labels.value.draft,name,value=>{
+  if(program)renameProgram(program,value);
+  else emit('name',value);
+ });
+}
+function renameCurrent(){
+ if(current.value)renameProgram(current.value,props.draftName.trim());
+}
+async function confirmRemoval(id:string,event:MouseEvent){
+ const row=(event.currentTarget as HTMLElement).closest('details');
+ confirmId.value=id;
+ await nextTick();
+ row?.querySelector<HTMLButtonElement>(id?'.cancel':'.danger')?.focus();
 }
 function remove(program:SavedProgram){
- change(program,(p,next)=>{
-  if(next.activeId===p.id){
-   if(props.workspace)keepDraft(next,props.workspace,props.draftName.trim());
-   next.activeId=null;
-  }
-  p.deletedAt=Date.now();
+ if(program.id!==activeId.value){
+  change(program,item=>item.deletedAt=Date.now());
+  return;
+ }
+ if(!props.workspace)return;
+ switchProgram(snapshot({...props.workspace,entries:[],complete:false}),next=>{
+  next.programs.find(p=>p.id===program.id)!.deletedAt=Date.now();
+  next.inheritedFrom=program.id;
+  return null;
  });
 }
 function formatDate(at:number){
@@ -174,33 +263,40 @@ function formatDate(at:number){
 function displayPlan(program:SavedProgram){
  return program.id===activeId.value&&props.workspace?props.workspace:latest(program).workspace;
 }
-function contextName(w:Workspace,active:boolean){
+function contextName(w:Workspace){
  const profile=props.profiles.find(p=>p.context.profile===w.context.profile);
- return (profile?props.categoryLabel(profile):w.context.profile)+' · '+(active&&props.draftCheck?.once?checkText[props.locale].once:w.complete?labels.value.mode:labels.value.draft);
+ return profile?props.categoryLabel(profile):w.context.profile;
 }
 function codes(w:Workspace){return w.entries.map(e=>e.code).join(' · ')||labels.value.blank;}
-defineExpose({activeId,activeName,isDirty,saveCurrent,newProgram,saveVariant,activate,error,problem});
+defineExpose({restoreVersions,activeId,activeName,isDirty,saveCurrent,renameCurrent,newProgram,requestRename,copySuggestion,copyProgram,naming,finishNaming,restoreNaming,error,problem});
 </script>
 
 <template>
  <div class="library">
-  <h2>{{labels.title}}</h2>
+  <h2>{{selected?labels.versions+' · '+displayName(selected):labels.title}}</h2>
+  <p class="meta">{{labels.storage}}</p>
   <div v-if="error" role="alert">{{labels[error]}} <button @click="load">{{labels.retry}}</button></div>
   <fieldset v-else :disabled="!writable||!workspace">
+   <section v-if="selected">
+    <button ref="backButton" @click="emit('back')">← {{labels.title}}</button>
+    <ol>
+     <li v-for="(v,i) in [...selected.versions].reverse()" :key="selected.versions.length-i">
+      <strong>{{labels.version}} {{selected.versions.length-i}}{{i?'':' · '+labels.latest}}</strong>
+      <time class="meta" :datetime="new Date(v.at).toISOString()">{{formatDate(v.at)}}</time>
+      <span>{{contextName(v.workspace)}}</span>
+      <code>{{codes(v.workspace)}}</code>
+      <LibraryAssessment v-if="!i" :locale="locale" :check="savedCheck(selected.id)"/>
+      <button data-testid="library-version" :aria-label="labels.versionOpen+' · '+(selected.versions.length-i)" @click="openVersion(selected,v.workspace)">{{labels.versionOpen}}</button>
+     </li>
+    </ol>
+   </section>
+   <div v-show="!selected">
    <div class="toolbar">
-    <strong v-if="current">{{draftName.trim()||activeName}}</strong>
-    <input v-else :value="draftName" @input="emit('name',($event.target as HTMLInputElement).value)" :aria-label="labels.name" :placeholder="labels.name" maxlength="100" @keydown.enter.prevent="saveCurrent()">
-    <button class="primary" data-testid="library-save" @click="saveCurrent()"><ActionIcon name="save"/>{{appText[locale].save}}</button>
-    <input v-if="current" v-model="title" :aria-label="labels.variant" :placeholder="labels.name" maxlength="100" @keydown.enter.prevent="storeVariant">
-    <button data-testid="library-variant" @click="storeVariant"><ActionIcon name="copy"/><span class="copy-source">{{appText[locale].copy}} · {{draftSource}}</span></button>
-    <button data-testid="library-new" @click="newProgram">{{labels.create}}</button>
+    <button class="primary" data-testid="library-new" @click="newProgram">{{labels.create}}</button>
+    <input v-if="!current" :value="draftName" @input="emit('name',($event.target as HTMLInputElement).value)" :aria-label="labels.name" :placeholder="labels.name" maxlength="100" @keydown.enter.prevent="saveCurrent() && emit('saved')">
+    <button class="primary" data-testid="library-save" @click="saveCurrent() && emit('saved')"><ActionIcon name="save"/>{{appText[locale].save}}</button>
+    <button v-if="!current" data-testid="library-variant" @click="copyProgram()"><ActionIcon name="copy"/><span class="copy-source">{{appText[locale].copy}} · {{draftSource}}</span></button>
    </div>
-   <p v-if="writable&&workspace" role="status">{{isDirty?labels.hint:notice}}</p>
-  <div v-if="workspace&&!current&&isDirty" class="draft-card">
-   <strong>{{draftName.trim()||labels.current}}</strong> · {{contextName(workspace,true)}}
-   <LibraryAssessment :locale="locale" :check="draftCheck"/>
-   <p>{{codes(workspace)}}</p>
-  </div>
    <p v-if="!live.length&&!isDirty">{{labels.empty}}</p>
    <article v-for="p in live" :key="p.id" data-testid="library-program" :class="{active:p.id===activeId}">
     <div class="row program-heading">
@@ -210,57 +306,79 @@ defineExpose({activeId,activeName,isDirty,saveCurrent,newProgram,saveVariant,act
       </button>
       <span role="tooltip">{{labels.favorite}}</span>
      </span>
-     <h3>{{displayName(p)}} <small v-if="p.id===activeId">{{labels.current}}</small></h3>
-     <span class="icon-action"><button data-testid="library-rename" :aria-label="labels.rename+' · '+displayName(p)" :title="labels.rename+' · '+displayName(p)" @click="editId=p.id;editName=displayName(p)"><ActionIcon name="rename"/></button><span role="tooltip">{{labels.rename}}</span></span>
-     <button data-testid="library-open" @click="openVersion(p,displayPlan(p))">{{labels.open}}</button>
+     <button class="open" data-testid="library-open" :aria-current="p.id===activeId?'true':undefined" @click="p.id===activeId?emit('resume'):openVersion(p,latest(p).workspace)">
+      <strong>{{displayName(p)}}</strong>
+      <span class="current" v-if="p.id===activeId">{{labels.current}} · {{labels.draft}}</span>
+      <span>{{contextName(displayPlan(p))}}</span>
+      <LibraryAssessment :locale="locale" :check="p.id===activeId?draftCheck:savedCheck(p.id)"/>
+      <code>{{codes(displayPlan(p))}}</code>
+      <span v-if="p.id===activeId && isDirty">{{workspaceText[locale].changed}}</span>
+      <span class="meta">{{labels.updated}} · <time :datetime="new Date(latest(p).at).toISOString()">{{formatDate(latest(p).at)}}</time></span>
+     </button>
     </div>
-    <form v-if="editId===p.id" class="row" @submit.prevent="renameProgram(p)">
-      <input v-model="editName" :aria-label="labels.name" maxlength="100" required>
-      <button type="submit" :disabled="!editName.trim()">{{labels.rename}}</button>
-      <button type="button" @click="editId=''">{{labels.cancel}}</button>
-     </form>
-    <p class="meta">{{contextName(displayPlan(p),p.id===activeId)}}</p>
-    <LibraryAssessment :locale="locale" :check="p.id===activeId?draftCheck:savedCheck(p.id)"/>
-    <code>{{codes(displayPlan(p))}}</code>
-    <p v-if="p.id===activeId && isDirty" class="meta">{{workspaceText[locale].changed}}</p><p v-else class="meta">{{labels.updated}} · <time :datetime="new Date(latest(p).at).toISOString()">{{formatDate(latest(p).at)}}</time></p>
     <details>
-     <summary>{{labels.options}} · {{labels.versions}} ({{p.versions.length}})</summary>
+     <summary>{{labels.options}}</summary>
+     <div class="row">
+     <button data-testid="library-versions" @click="showVersions(p.id,$event)">{{labels.versions}} ({{p.versions.length}})</button>
+     <span class="icon-action"><button data-testid="library-rename" :aria-label="labels.rename+' · '+displayName(p)" :title="labels.rename+' · '+displayName(p)" @click="requestRename(p)"><ActionIcon name="rename"/></button><span role="tooltip">{{labels.rename}}</span></span>
+     </div>
      <div v-if="confirmId===p.id" class="row">
-      <strong>{{labels.confirm}}</strong>
-      <button @click="confirmId=''">{{labels.cancel}}</button>
+      <strong>{{displayName(p)}} · {{labels.confirm}}</strong>
+      <button class="cancel" @click="confirmRemoval('',$event)">{{labels.cancel}}</button>
       <button class="danger" data-testid="library-confirm" @click="remove(p)">{{labels.yes}}</button>
      </div>
      <div v-else class="row">
-       <button v-if="p.id!==activeId" data-testid="library-duplicate" @click="saveVariant(displayPlan(p),displayName(p)+' · '+labels.copy)"><ActionIcon name="copy"/><span class="copy-source">{{appText[locale].copy}} · {{p.name}}</span></button>
-      <button class="danger" data-testid="library-delete" @click="confirmId=p.id">{{labels.delete}}</button>
+       <button v-if="p.id===activeId" data-testid="library-variant" @click="copyProgram()"><ActionIcon name="copy"/><span class="copy-source">{{appText[locale].copy}} · {{draftSource}}</span></button>
+       <button v-else data-testid="library-duplicate" @click="copyProgram(p)"><ActionIcon name="copy"/><span class="copy-source">{{appText[locale].copy}} · {{p.name}}</span></button>
+      <button class="danger" data-testid="library-delete" @click="confirmRemoval(p.id,$event)">{{labels.delete}}</button>
      </div>
-     <ol reversed>
-      <li v-for="(v,i) in [...p.versions].reverse()" :key="p.versions.length-i">
-       <div class="row"><span>{{formatDate(v.at)}}</span><button data-testid="library-version" @click="openVersion(p,v.workspace)">{{labels.versionOpen}}</button></div>
-       <code>{{codes(v.workspace)}}</code>
-      </li>
-     </ol>
     </details>
    </article>
    <details v-if="trash.length" class="trash">
     <summary>{{labels.trash}} ({{trash.length}})</summary>
     <div class="row" v-for="p in trash" :key="p.id"><strong>{{p.name}}</strong><button data-testid="library-restore" @click="change(p,item=>item.deletedAt=null)">{{labels.restore}}</button></div>
    </details>
+   </div>
   </fieldset>
+   <article v-if="workspace && (error || (!current && isDirty))">
+    <button class="open" data-testid="library-draft" aria-current="true" @click="emit('resume')">
+     <strong>{{draftName.trim()||activeName||labels.draft}}</strong>
+     <span class="current">{{labels.current}}<template v-if="!error"> · {{workspaceText[locale].first}}</template></span>
+     <span>{{contextName(workspace)}}</span>
+     <LibraryAssessment :locale="locale" :check="draftCheck"/>
+     <code>{{codes(workspace)}}</code>
+    </button>
+   </article>
  </div>
+ <Teleport to="body">
+  <dialog v-if="naming" ref="dialog" class="naming" aria-labelledby="naming-action" @cancel.prevent="closeNaming()">
+   <form @submit.prevent="closeNaming(true)">
+    <h2 id="naming-action">{{actionLabel}}</h2>
+    <p>{{origin}}</p>
+    <label>{{labels.name}}<input ref="field" v-model="title" maxlength="100" autofocus></label>
+    <div class="row">
+     <button class="primary" :disabled="action==='rename'&&!title.trim()">{{actionLabel}}</button>
+     <button type="button" @click="closeNaming()">{{labels.cancel}}</button>
+    </div>
+   </form>
+  </dialog>
+ </Teleport>
 </template>
 
 <style scoped>
-.draft-card{background:var(--ice);padding:12px 16px;margin-block:12px;border-radius:8px}
-.draft-card p{margin:4px 0}
+.naming{width:min(26rem,94vw);padding:16px;border:1px solid var(--line);border-radius:8px;color:var(--ink);overflow-wrap:anywhere}
+.naming::backdrop{background:#122c3e66}
+.naming h2{margin:0}
+.naming p{background:#e2f5ef;padding:8px}
+.naming input{display:block;width:100%;margin:4px 0 16px}
+
 .library{overflow-wrap:anywhere;max-width:900px;margin-inline:auto}
 fieldset{min-width:0;border:0;margin:0;padding:0}
 .toolbar,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.toolbar strong,.row span,.row strong{flex:1 1 10rem}
+.row span,.row strong{flex:1 1 10rem}
 input{max-width:100%;min-height:44px;background:white;border:1px solid var(--border);border-radius:6px;padding:8px}
 article,.trash{border-top:1px solid var(--line);padding:12px 0}
-.active small,.meta,[role=status]{font-size:14px;color:var(--muted)}
-.active small{margin-left:8px;color:var(--accent)}
+.meta{font-size:14px;color:var(--muted);margin:4px 0}
 .primary{color:white;background:var(--accent)}
 .danger{color:#943116}
 .row .icon-action{position:relative;flex:0 0 auto}
@@ -270,9 +388,15 @@ article,.trash{border-top:1px solid var(--line);padding:12px 0}
 .star[aria-pressed=true] svg{fill:currentColor}
 .star+[role=tooltip]{left:0;transform:none}
 .star{scroll-margin-block:100px;padding:0;min-width:44px;border:none}
-.meta,[role=status]{margin:4px 0}
-ol{padding-left:32px}
-li{margin-top:8px}
-.row h3{margin-right:4px;min-width:0}
-.program-heading>[data-testid=library-open]{margin-left:auto}
+ol{list-style:none;padding:0}
+li{display:grid;justify-items:start;gap:6px;border-top:1px solid var(--line);padding:12px 0}
+li strong{color:var(--accent)}
+.program-heading{align-items:flex-start}
+.open{width:100%;flex:1;min-width:0;display:block;text-align:left;border:none;background:white;font-weight:400;padding:8px;overflow-wrap:anywhere}
+.open:hover{background:var(--ice)}
+.open>span,.open>strong,.open>code{display:block}
+.open>strong{font-size:1.15rem}
+.open>.assessment{display:flex;padding:6px;background:#E2F5EF}
+.current{color:#006956;font-weight:600}
+summary{min-height:44px;padding:10px 0;cursor:pointer}
 </style>

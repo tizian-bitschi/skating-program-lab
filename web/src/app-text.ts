@@ -1,8 +1,9 @@
 export const appText = {
  de: {
-  steps:'Schrittegenerator',
-  library:'Bibliothek', program:'Aktuelle Kür', suggestions:'Vorschläge', ability:'Können', exclusions:'Ausschlüsse',
-  training:'Trainingsblatt', practice:'Schritte üben', sources:'Regeln und Quellen', more:'Mehr', undo:'Rückgängig', redo:'Wiederholen', save:'Version speichern',
+  switchCancelled:'Der Entwurf oder die Bibliothek hat sich geändert. Die aktuelle Kür bleibt geöffnet. Versuche es erneut.',
+  steps:'Schrittegenerator',shortHome:'Start',home:'Startseite',tools:'Werkzeuge',planner:'Kürplaner',plan:'Plane deine Kür und prüfe den Basiswert.',practise:'Erzeuge eine Schrittfolge zum Üben.',
+  library:'Bibliothek', program:'Meine Kür', suggestions:'Vorschläge', ability:'Können', exclusions:'Ausschlüsse',
+  backToProgram:'Zur Kür',training:'Trainingsblatt', sources:'Regeln und Quellen', undo:'Rückgängig', redo:'Wiederholen', save:'Version speichern',
   copy:'Als Kopie anlegen',suggestion:'Vorschlag',unnamed:'Neue Kür', saved:'Version gesichert.', variant:'Kopie in der Bibliothek angelegt.', error:'Diese Version lässt sich nicht öffnen. Prüfe die Kategorie und die Verbindung zum Dienst.',
   start:'Wie möchtest du deine Kür planen?', direct:'Ich kenne meine Elemente', assisted:'Vorschläge für',
   changeCategory:'Kategorie ändern',
@@ -10,12 +11,13 @@ export const appText = {
   prediction:'Der Basiswert sagt weder die Ausführung noch die offizielle Wertung voraus.',
   adjust:'Können anpassen', ready:'Mit diesen Vorgaben suchen', change:'Ändern', current:'Aktuelle Kür',
   emptyTraining:'Trage zuerst deine Elemente ein oder übernimm einen Vorschlag.', print:'Drucken / PDF', download:'Text herunterladen',
-  value:'Basiswert', compare:'Vergleich', draft:'Entwurf', loading:'Prüfung läuft …', compliant:'Regelkonform', noncompliant:'Regelverstoß', input_unavailable:'Prüfung nicht möglich'
+  value:'Basiswert', compare:'Vergleich', incomplete:'Unvollständig', loading:'Prüfung läuft …', compliant:'Regelkonform', noncompliant:'Regelverstoß', input_unavailable:'Prüfung nicht möglich'
  },
  en: {
-  steps:'Step generator',
+  switchCancelled:'The draft changed or the library was updated. The current program stays open. Try again.',
+  steps:'Step generator',shortHome:'Start',home:'Start page',tools:'Tools',planner:'Program planner',plan:'Plan your program and check its base value.',practise:'Generate a step pattern for practice.',
   library:'Library', program:'My program', suggestions:'Suggestions', ability:'Ability', exclusions:'Exclusions',
-  training:'Training sheet', practice:'Practise steps', sources:'Rules and sources', more:'More', undo:'Undo', redo:'Redo', save:'Save version',
+  backToProgram:'Back to program',training:'Training sheet', sources:'Rules and sources', undo:'Undo', redo:'Redo', save:'Save version',
   copy:'Make a copy',suggestion:'Suggestion',unnamed:'New program', saved:'Version saved.', variant:'Copy created in the library.', error:'Cannot open this version. Check the category and the connection to the service.',
   start:'How do you want to plan your program?', direct:'I know my elements', assisted:'Suggestions for',
   changeCategory:'Change category',
@@ -23,12 +25,13 @@ export const appText = {
   prediction:'Base value cannot predict your execution or an official score.',
   adjust:'Adjust ability', ready:'Search with these settings', change:'Change', current:'Current program',
   emptyTraining:'Enter your elements or use a suggestion first.', print:'Print / PDF', download:'Download text',
-  value:'Base value', compare:'Comparison', draft:'Draft', loading:'Checking…', compliant:'Compliant', noncompliant:'Rule violation', input_unavailable:'Cannot assess'
+  value:'Base value', compare:'Comparison', incomplete:'Incomplete', loading:'Checking…', compliant:'Compliant', noncompliant:'Rule violation', input_unavailable:'Cannot assess'
  },
  ru: {
-  steps:'Генератор шагов',
+  switchCancelled:'Черновик или библиотека изменились. Текущая программа остаётся открытой. Повторите попытку.',
+  steps:'Генератор шагов',shortHome:'Домой',home:'На главную',tools:'Инструменты',planner:'Планировщик программы',plan:'Составьте программу и проверьте базовую стоимость.',practise:'Создайте связку шагов для тренировки.',
   library:'Библиотека',program:'Моя программа',suggestions:'Варианты',ability:'Навыки',exclusions:'Исключения',
-  training:'Лист тренировки', practice:'Тренировать шаги',sources:'Правила и источники',more:'Ещё',undo:'Отменить',redo:'Повторить',save:'Сохранить версию',
+  backToProgram:'К программе',training:'Лист тренировки',sources:'Правила и источники',undo:'Отменить',redo:'Повторить',save:'Сохранить версию',
   copy:'Создать копию',suggestion:'Вариант',unnamed:'Новая программа',saved:'Версия сохранена.',variant:'Копия сохранена в разделе «Библиотека».',error:'Не удалось открыть версию. Проверьте категорию и подключение к сервису.',
   start:'Как составить программу?',direct:'Я знаю свои элементы',assisted:'Варианты для',
   changeCategory:'Изменить категорию',
@@ -36,6 +39,6 @@ export const appText = {
   prediction:'Базовая стоимость не предсказывает качество исполнения или официальную оценку.',
   adjust:'Настроить навыки',ready:'Искать по этим условиям',change:'Изменить',current:'Текущая программа',
   emptyTraining:'Добавьте элементы или выберите вариант.',print:'Печать / PDF',download:'Скачать текст',
-  value:'Базовая стоимость',compare:'Сравнение',draft:'Черновик',loading:'Проверка…',compliant:'Соответствует правилам',noncompliant:'Нарушение правил',input_unavailable:'Проверка невозможна'
+  value:'Базовая стоимость',compare:'Сравнение',incomplete:'Программа неполная',loading:'Проверка…',compliant:'Соответствует правилам',noncompliant:'Нарушение правил',input_unavailable:'Проверка невозможна'
  }
 };

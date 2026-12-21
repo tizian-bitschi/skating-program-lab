@@ -1,6 +1,17 @@
 import {guidance} from './manual-text';
 import {formName,type Locale} from './i18n';
-import type {Assessment,Finding} from './api';
+import type {Assessment,Finding,Source} from './api';
+
+function isMissing(f:Finding){
+ return !f.entryId && !!f.translationKey?.startsWith('required_');
+}
+
+export function constructionStatus(plan:Assessment){
+ if(plan.construction==='draft')return 'input_unavailable';
+ if(plan.construction!=='noncompliant')return plan.construction;
+ return plan.categoryFindings.length && plan.categoryFindings.every(isMissing)
+  ? 'incomplete' : 'noncompliant';
+}
 
 export function conflictText(f:Assessment['personalConflicts'][number],locale:Locale){
  if(f.setting==='rotationPreference')return {
@@ -33,7 +44,7 @@ export function jumpOccurrences(plan:Assessment,code:string){
 }
 
 export function groupFindings(plan:Assessment|undefined,locale:Locale,message:(key?:string)=>string){
- const groups=new Map<string,{finding:Finding;entryIds:string[];text:string}>();
+ const groups=new Map<string,{finding:Finding;sources:Source[];entryIds:string[];text:string;excess:Finding[]}>();
  if(!plan)return [];
  for(const finding of plan.categoryFindings){
   const {ruleId,entryId,componentIndex,translationKey}=finding;
@@ -41,14 +52,18 @@ export function groupFindings(plan:Assessment|undefined,locale:Locale,message:(k
   let entryIds=entryId?[entryId]:[];
   let text=message(translationKey);
   let subject:string|number|null|undefined=componentIndex;
-  // Senior uses the same rule ID and translation for two different Rule 612 citations.
-  const location=finding.source?.location;
-  const sameKind=ruleId==='isu-sports-2026-all-singles-kind-repetition' ||
-    (ruleId==='senior-repetition' && location?.endsWith('same-kind limit'));
-  const exact=adultRepetition(ruleId) ||
-    (ruleId==='senior-repetition' && location?.includes('compounds, Euler and repetitions'));
+  const sameKind=translationKey==='jump_kind';
+  const advanced=translationKey==='jump_advanced';
+  const exact=translationKey==='jump_exact';
   // The service flags excess occurrences. Include earlier matching jumps, even inside connections.
-  if(part && sameKind){
+  if(part && advanced){
+   subject=part.code;
+   text={
+    en:'Only two different triples, quads or quints can repeat. Only one of these can be a quad or quint.',
+    de:'Du darfst nur zwei verschiedene Drei-, Vier- oder Fünffachsprünge wiederholen. Darunter darf nur ein Vier- oder Fünffachsprung sein.',
+    ru:'Можно повторить только два разных тройных, четверных или пятерных прыжка. Из них только один может быть четверным или пятерным.'
+   }[locale];
+  }else if(part && sameKind){
    subject=part.form;
    entryIds=plan.elements.filter(e=>repetitionParts(plan,e).some(p=>p.form===part.form)).map(e=>e.entryId);
    const name=formName(locale,part.form);
@@ -77,7 +92,14 @@ export function groupFindings(plan:Assessment|undefined,locale:Locale,message:(k
     ru:'Этот вид вращения повторяется. Удалите одно вращение или выберите другой вид.'
    }[locale];
   }
-  groups.set(JSON.stringify([ruleId,translationKey,finding.source,subject,entryIds]),{finding,entryIds,text});
+  // Both family eligibility and the program policy can require the same ChSp1.
+  const key=isMissing(finding) && translationKey==='required_choreographic_spin'
+   ? translationKey : JSON.stringify([ruleId,translationKey,finding.source,subject,entryIds]);
+  const {excess=[],sources=[]}=groups.get(key)??{};
+  const source=finding.source;
+  if(source && !sources.some(s=>s.document===source.document && s.version===source.version && s.location===source.location))sources.push(source);
+  if(part && (advanced||exact||sameKind))excess.push(finding);
+  groups.set(key,{finding,sources,entryIds,text,excess});
  }
- return [...groups.values()];
+ return [...groups.values()].sort((a,b)=>Number(isMissing(a.finding))-Number(isMissing(b.finding)));
 }

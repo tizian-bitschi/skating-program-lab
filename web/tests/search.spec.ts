@@ -1,11 +1,13 @@
+import {selectCategory} from './category';
+import {openPlanner} from './picker';
 import {navigate} from './picker';
 import { openAbility,editProgram } from './picker';
 import {openPicker,setMaximum,setEnabled} from './picker';
 import {test,expect,searchScreens,checkSearchBounds} from './search-fixture';
 test('explicit proof adopts a freshly assessed program and preserves retained identity',async({page})=>{
- await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');
  let creates=0;page.on('request',r=>{if(r.url().endsWith('/api/v1/searches')&&r.method()==='POST')creates++;});
- for(const code of ['CCSp1','CLSp1','ChSq1']){await openPicker(page);await page.getByTestId('element-query').fill(code);await page.getByTestId(`add-${code}`).click();await expect(page.getByTestId('program-entry').last().locator('input')).toBeChecked();}
+ for(const code of ['CCSp1','CLSp1','ChSq1']){await openPicker(page);await page.getByTestId('element-query').fill(code);await page.getByTestId(`add-${code}`).click();await page.getByTestId('close-element-picker').click();await expect(page.getByTestId('program-entry').last().locator('input')).toBeChecked();}
  const ids=await page.getByTestId('program-entry').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-entry-id')));
  for(const kind of ['T','S','Lz'])await setEnabled(page,`${kind}`,false);await setEnabled(page,'W',false);
  expect(creates).toBe(0);await navigate(page,'suggestions');
@@ -18,8 +20,8 @@ test('explicit proof adopts a freshly assessed program and preserves retained id
  expect(await adopted.count()).toBeGreaterThan(3);expect(await adopted.locator('input:checked').count()).toBe(3);
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('skating-c2-workspace')!));expect(saved.entries.filter((e:{retained:boolean})=>e.retained).map((e:{id:string})=>e.id).sort()).toEqual([...ids].sort());expect(saved.entries.some((e:{retained:boolean})=>!e.retained)).toBe(true);expect(JSON.stringify(saved)).not.toMatch(/accessToken|creationKey|confirmedCount/);
 
- await page.getByLabel('Language').selectOption('de');await page.getByLabel('Language').selectOption('ru');await page.getByLabel('Language').selectOption('en');await editProgram(page);await adopted.last().getByRole('button',{name:'Move up'}).click();expect(creates).toBe(1);await expect(page.getByTestId('search-stale')).toHaveCount(0);
- await setMaximum(page,'F',1);await navigate(page,'suggestions');await expect(page.getByTestId('search-stale')).toBeVisible();await expect(page.getByTestId('adopt-result').first()).toBeDisabled();expect(creates).toBe(1);
+ await page.getByLabel('Language').selectOption('de');await page.getByLabel('Language').selectOption('ru');await page.getByLabel('Language').selectOption('en');await editProgram(page,-1);await adopted.last().getByRole('button',{name:'Move up'}).click();expect(creates).toBe(1);await expect(page.getByTestId('search-stale')).toHaveCount(0);
+ await setEnabled(page,'F',false);await navigate(page,'suggestions');await expect(page.getByTestId('search-stale')).toBeVisible();await expect(page.getByTestId('adopt-result').first()).toBeDisabled();expect(creates).toBe(1);
  await page.reload();await expect(page.getByTestId('assessment')).toContainText('Construction complies');expect(creates).toBe(1);await expect(page.getByTestId('program-entry')).toHaveCount(saved.entries.length);for(const id of ids)await expect(page.locator(`[data-entry-id="${id}"]`).locator('input')).toBeChecked();await expect(page.getByTestId('adopt-result')).toHaveCount(0);
 });
 
@@ -27,7 +29,7 @@ test('explicit proof adopts a freshly assessed program and preserves retained id
 test('proved adoption uses the six real profiles and an independently registered policy',async({page})=>{
  test.setTimeout(90000);
  for(const origin of ['',`http://127.0.0.1:${process.env.C2_FIXTURE_PORT??3158}`]){
- await page.goto(origin||'/');const profiles=await(await page.request.get(`${origin}/api/v1/profiles`)).json();
+ await openPlanner(page,origin||'/');const profiles=await(await page.request.get(`${origin}/api/v1/profiles`)).json();
  const bases:Record<string,string[]>={bronze:['CCSp1','CLSp1','ChSq1'],silver:['1A','CLSp2','ChSp1','ChSq1'],gold:['1A','CCoSp3','FSSp3','ChSp1','StSq2'],masters:['1A','CoSp4','FSSp4','ChSp1','StSq4'],women:['1A','CoSp4','FSSp4','ChSp1','StSq4','ChSq1'],men:['1A','CoSp4','FSSp4','ChSp1','StSq4','ChSq1'],'Independent HTTP test policy':['1Lz','SSp1','ChSq1']};
  for(const p of profiles.filter((p:{label:string})=>origin?p.label==='Independent HTTP test policy':true)){
  const codes=bases[p.label]!;const response=await page.request.post(`${origin}/api/v1/repertoire`,{data:{requestId:'fixture',revision:0,context:p.context,personalLimits:{}}});const repertoire=await response.json();
@@ -42,31 +44,20 @@ test('proved adoption uses the six real profiles and an independently registered
 });
 
 test('semantic edits during namespace or creation waits cannot start or adopt stale work',async({page})=>{
- await page.goto('/');await page.getByLabel('Language').selectOption('en');
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');
  let creates=0;page.on('request',r=>{if(r.method()==='POST'&&r.url().endsWith('/api/v1/searches'))creates++;});
  let releaseNamespace=()=>{};const namespaceHeld=new Promise<void>(r=>releaseNamespace=r);let namespaceSeen=()=>{};const seenNamespace=new Promise<void>(r=>namespaceSeen=r);
  await page.route('**/api/v1/searches/identity',async route=>{const response=await route.fetch();namespaceSeen();await namespaceHeld;await route.fulfill({response});});
- await navigate(page,'suggestions');await page.getByTestId('calculate').click();await seenNamespace;await setMaximum(page,'F',1);releaseNamespace();await expect(page.getByTestId('calculate')).toBeEnabled();await page.unroute('**/api/v1/searches/identity');expect(creates).toBe(0);
+ await navigate(page,'suggestions');await page.getByTestId('calculate').click();await seenNamespace;await setEnabled(page,'F',false);releaseNamespace();await expect(page.getByTestId('calculate')).toBeEnabled();await page.unroute('**/api/v1/searches/identity');expect(creates).toBe(0);
  let releaseCreation=()=>{};const creationHeld=new Promise<void>(r=>releaseCreation=r);let creationSeen=()=>{};const seenCreation=new Promise<void>(r=>creationSeen=r);let owner:{id:string;accessToken:string}|undefined;
  await page.route('**/api/v1/searches',async route=>{const response=await route.fetch();owner=await response.json();creationSeen();await creationHeld;await route.fulfill({response});});
- await navigate(page,'suggestions');await page.getByTestId('calculate').click();await seenCreation;await setMaximum(page,'Lo',1);releaseCreation();await expect(page.getByTestId('calculate')).toBeEnabled();await expect.poll(async()=>{const response=await page.request.get(`/api/v1/searches/${owner!.id}/updates`,{headers:{Authorization:`Bearer ${owner!.accessToken}`}});return response.status();}).toBe(404);expect(creates).toBe(1);await expect(page.getByTestId('adopt-result')).toHaveCount(0);await expect(page.getByTestId('search-maximum')).toHaveCount(0);
+ await navigate(page,'suggestions');await page.getByTestId('calculate').click();await seenCreation;await setEnabled(page,'Lo',false);releaseCreation();await expect(page.getByTestId('calculate')).toBeEnabled();await expect.poll(async()=>{const response=await page.request.get(`/api/v1/searches/${owner!.id}/updates`,{headers:{Authorization:`Bearer ${owner!.accessToken}`}});return response.status();}).toBe(404);expect(creates).toBe(1);await expect(page.getByTestId('adopt-result')).toHaveCount(0);await expect(page.getByTestId('search-maximum')).toHaveCount(0);
 });
 
 
 test('real collection pauses, continues, compares and adopts without losing focus',async({page})=>{
  test.setTimeout(90000);
- await page.goto('/');
- await page.getByLabel('Language').selectOption('en');
- await page.getByLabel('Category').selectOption('isu-adult-2026-27-silver');
- // Use the larger Silver repertoire from collecting_owner_recovery in the HTTP tests.
- // The smaller same-direction search can finish before the cancel request arrives.
- await openAbility(page);
- await page.getByText('More options', { exact: true }).click();
- await page.getByRole('switch').check();
- for(const kind of ['T','S','Lz'])await setEnabled(page,kind,false);
- for(const kind of ['F','Lo','A'])await setMaximum(page,kind,1);
- await setEnabled(page,'W',false);
- await navigate(page,'suggestions');await page.getByTestId('calculate').click();
+ await startSilverCollection(page);
  const control=page.getByTestId('collection-control');
  const partial=page.getByText(/^Programs confirmed so far: \d+/);
  await expect(control).toHaveAccessibleName('Pause collection',{timeout:30000});
@@ -88,6 +79,7 @@ test('real collection pauses, continues, compares and adopts without losing focu
  await expect(partial).toBeVisible();
  await expect(page.getByTestId('search-maximum')).not.toContainText('+');
  await expect(control.locator('svg')).toHaveAttribute('aria-hidden','true');
+ await page.screenshot({path:test.info().outputPath('pause-desktop.png')});
  let disconnected=false;const reconnectReads:string[]=[];
  await page.route('**/api/v1/searches/*/updates?*',async route=>{reconnectReads.push(route.request().url());if(!disconnected){disconnected=true;await route.abort('failed');}else await route.continue();});
  await page.getByRole('button',{name:'Retry connection',exact:true}).click();await expect(control).toHaveText('Continue collection');await expect.poll(()=>reconnectReads.length).toBeGreaterThanOrEqual(2);expect(reconnectReads[0]).toBe(reconnectReads[1]);await page.unroute('**/api/v1/searches/*/updates?*');
@@ -107,7 +99,7 @@ test('real collection pauses, continues, compares and adopts without losing focu
   await expect(control).toHaveAccessibleName(label);
   await expect(page.getByText(new RegExp('^'+count+':'))).toBeVisible();
   await expect(page.getByRole('button',{name:cancel,exact:true})).toBeVisible();
-  for(const [width,height] of searchScreens){
+  for(const [width,height] of [[320,568],[844,390],...searchScreens] as const){
    await page.setViewportSize({width,height});
    const box=await checkSearchBounds(control,width,height);
    expect(box.height).toBeGreaterThanOrEqual(44);
@@ -125,8 +117,8 @@ test('real collection pauses, continues, compares and adopts without losing focu
 });
 
 test('lost accepted creation retries its capability and expired sessions require explicit calculation',async({page})=>{
- await page.goto('/');await page.getByLabel('Language').selectOption('en');
- await page.getByLabel('Category').selectOption('isu-adult-2026-27-silver');for(const kind of ['T','S','Lz'])await setEnabled(page,`${kind}`,false);for(const kind of ['F','Lo','A'])await setMaximum(page,`${kind}`,1);await setEnabled(page,'W',false);
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');
+ await selectCategory(page,{id:'isu-adult-2026-27-silver'});for(const kind of ['T','S','Lz'])await setEnabled(page,`${kind}`,false);for(const kind of ['F','Lo','A'])await setMaximum(page,`${kind}`,1);await setEnabled(page,'W',false);
  const bodies:string[]=[];let owner:{id:string;accessToken:string}|undefined;
  await page.route('**/api/v1/searches',async route=>{bodies.push(route.request().postData()!);const response=await route.fetch();owner=await response.json();if(bodies.length===1)await route.abort('failed');else await route.fulfill({response});});
  await navigate(page,'suggestions');await page.getByTestId('calculate').click();await page.getByRole('button',{name:'Retry connection',exact:true}).click();await expect.poll(()=>bodies.length).toBe(2);expect(bodies[0]).toBe(bodies[1]);await expect(page.getByTestId('search-maximum')).toBeVisible({timeout:30000});await expect(page.getByTestId('adopt-result').first()).toBeEnabled();const maximum=await page.getByTestId('search-maximum').textContent();const first=await page.locator('[data-result-id]').first().getAttribute('data-result-id');
@@ -138,8 +130,8 @@ test('lost accepted creation retries its capability and expired sessions require
 
 
 test('proof disconnection reconnects the page-held identity without another calculation',async({page})=>{
- await page.goto('/');await page.getByLabel('Language').selectOption('en');
- for(const code of ['CCSp1','CLSp1','ChSq1']){await openPicker(page);await page.getByTestId('element-query').fill(code);await page.getByTestId(`add-${code}`).click();await expect(page.getByTestId('program-entry').last().locator('input')).toBeChecked();}
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');
+ for(const code of ['CCSp1','CLSp1','ChSq1']){await openPicker(page);await page.getByTestId('element-query').fill(code);await page.getByTestId(`add-${code}`).click();await page.getByTestId('close-element-picker').click();await expect(page.getByTestId('program-entry').last().locator('input')).toBeChecked();}
  for(const kind of ['T','S','Lz'])await setEnabled(page,`${kind}`,false);await setEnabled(page,'W',false);
  let creates=0;page.on('request',r=>{if(r.method()==='POST'&&r.url().endsWith('/api/v1/searches'))creates++;});
  const reads:string[]=[];await page.route('**/api/v1/searches/*/updates?*',async route=>{reads.push(route.request().url());const response=await route.fetch();if(reads.length===1)await route.abort('failed');else await route.fulfill({response});});
@@ -149,18 +141,118 @@ test('proof disconnection reconnects the page-held identity without another calc
  await expect.poll(async()=>{const response=await page.request.get(`/api/v1/searches/${owner.id}/updates`,{headers:{Authorization:`Bearer ${owner.accessToken}`}});return response.status();}).toBe(404);
 });
 
-test('called Waltz uses authoritative Axel Off conflict for whole-entry removal and undo',async({page})=>{
- await page.goto('/');await page.getByLabel('Language').selectOption('en');await page.getByLabel('Category').selectOption('isu-adult-2026-27-silver');
+test('called Waltz stays in the program with an Axel Off conflict until undo',async({page})=>{
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');await selectCategory(page,{id:'isu-adult-2026-27-silver'});
  const repertoire=await(await page.request.post('/api/v1/repertoire',{data:{requestId:'waltz-browser',revision:0,context:(await(await page.request.get('/api/v1/profiles')).json())[1].context,personalLimits:{}}})).json();
  const w=repertoire.elements.find((e:{form:string})=>e.form==='W');expect(w).toBeTruthy();
- await openPicker(page);await page.getByTestId('element-query').fill('W');await page.getByTestId(`add-${w.code}`).click();
+ await openPicker(page);await page.getByTestId('element-query').fill('W');await page.getByTestId(`add-${w.code}`).click();await page.getByTestId('close-element-picker').click();
  const conflict=page.waitForResponse(async r=>r.url().endsWith('/api/v1/program-assessments')&&r.request().method()==='POST'&&(await r.json()).personalConflicts?.some((f:{setting:string[]})=>f.setting?.includes('A')));
  await setEnabled(page,'A',false);const assessed=await(await conflict).json();expect(assessed.personalConflicts[0].setting).toEqual(['A']);
  await openPicker(page);await page.getByTestId('element-query').fill('W');await expect(page.getByTestId(`add-${w.code}`)).toHaveCount(0);await page.keyboard.press('Escape');
  const restored=page.waitForResponse(async r=>r.url().endsWith('/api/v1/program-assessments')&&r.request().method()==='POST'&&(await r.json()).personalConflicts?.length===0);
- await expect(page.getByTestId('program-entry')).toHaveCount(0);
- await expect(page.getByTestId('ability-feedback')).toContainText(w.code);
+ await expect(page.getByTestId('program-entry')).toContainText('Conflicts with your limits');
+ await openAbility(page);
  await page.getByTestId('undo-ability').click();await restored;
  await expect(page.getByTestId('program-entry')).toHaveCount(1);
  await openPicker(page);await page.getByTestId('element-query').fill('W');await expect(page.getByTestId(`add-${w.code}`)).toBeVisible();
+});
+
+async function startSilverCollection(page:import('@playwright/test').Page){
+ await openPlanner(page);
+ await page.getByLabel('Language').selectOption('en');
+ await selectCategory(page,{id:'isu-adult-2026-27-silver'});
+ // Use the larger Silver repertoire from collecting_owner_recovery in the HTTP tests.
+ // The smaller same-direction search can finish before the cancel request arrives.
+ await openAbility(page);
+ await page.getByTestId('ability-jump').click();
+ await page.getByRole('switch',{name:/mixed rotation/}).check();
+ for(const kind of ['T','S','Lz'])await setEnabled(page,kind,false);
+ for(const kind of ['F','Lo','A'])await setMaximum(page,kind,1);
+ await setEnabled(page,'W',false);
+ await navigate(page,'suggestions');await page.getByTestId('calculate').click();
+}
+
+test('a late Silver collection update cannot restore obsolete suggestions',async({page})=>{
+ test.setTimeout(60000);
+ let starts=0;
+ page.on('request',req=>{if(req.method()==='POST'&&req.url().endsWith('/searches'))starts++;});
+ await startSilverCollection(page);
+ const control=page.getByTestId('collection-control');
+ await expect(control).toBeVisible({timeout:30000});
+ const first=page.getByTestId('adopt-result').first();
+ await expect(first).toBeEnabled();
+ let hold!:()=>void;
+ const wait=new Promise<void>(resolve=>hold=resolve);
+ let captured!:()=>void;
+ const delayed=new Promise<void>(resolve=>captured=resolve);
+ await page.route('**/api/v1/searches/*/updates?*',async route=>{
+  const response=await route.fetch();
+  captured();
+  await wait;
+  await route.fulfill({response});
+ },{times:1});
+ await delayed;
+ const count=await page.locator('.confirmed').innerText();
+ await page.getByTestId('result-filter').fill('1');
+ await page.getByLabel('Language').selectOption('de');
+ await expect(first).toHaveText('Vorschlag 1 übernehmen');
+ await page.getByLabel('Language').selectOption('en');
+ await setEnabled(page,'F',false);
+ await navigate(page,'suggestions');
+ await expect(page.getByTestId('search-stale')).toBeVisible();
+ const late=page.waitForResponse('**/api/v1/searches/*/updates?*');
+ hold();
+ await (await late).finished();
+ await expect(control).toHaveCount(0);
+ await expect(first).toBeDisabled();
+ await expect(page.locator('.confirmed')).toHaveText(count.split(' · ')[0]!);
+ await page.getByTestId('result-details').first().locator('summary').click();
+ await expect(page.getByTestId('save-result-variant').first()).toBeDisabled();
+ expect(starts).toBe(1);
+});
+
+test('cancel before proof does not start collection or publish a maximum',async({page})=>{
+ await openPlanner(page);
+ await page.getByLabel('Language').selectOption('en');
+ await navigate(page,'suggestions');
+ let release!:()=>void;
+ const wait=new Promise<void>(resolve=>release=resolve);
+ await page.route('**/api/v1/searches/identity',async route=>{
+  const response=await route.fetch();
+  await wait;
+  await route.fulfill({response});
+ });
+ await page.getByTestId('calculate').press('Enter');
+ await expect(page.getByText('Proving the maximum…')).toBeVisible();
+ await expect(page.getByTestId('collection-control')).toHaveCount(0);
+ const cancel=page.getByRole('button',{name:'Cancel calculation'});
+ await expect(cancel).toBeVisible();
+ await cancel.click();
+ release();
+ await expect(page.getByText('Calculation cancelled.')).toBeVisible();
+ await expect(page.getByTestId('search-maximum')).toHaveCount(0);
+ await expect(page.getByTestId('calculate')).toBeEnabled();
+});
+
+test('cancel a running Senior proof through the service before any result',async({page})=>{
+ await openPlanner(page);
+ await page.getByLabel('Language').selectOption('en');
+ await selectCategory(page,'Senior Men');
+ await navigate(page,'suggestions');
+ const first=page.waitForResponse('**/api/v1/searches/*/updates?*');
+ await page.getByTestId('calculate').click();
+ const snapshot=await (await first).json();
+ expect(snapshot).toMatchObject({phase:'proving',status:'running',maximumBaseHundredths:null,confirmedCount:0});
+ await expect(page.getByText('Proving the maximum…')).toBeVisible();
+ await expect(page.getByTestId('collection-control')).toHaveCount(0);
+ const receipt=page.waitForResponse('**/api/v1/searches/'+snapshot.id+'/cancel');
+ await page.getByRole('button',{name:'Cancel calculation'}).press('Enter');
+ const response=await receipt;
+ expect(response.request().method()).toBe('POST');
+ expect(response.request().postDataJSON().commandId).toBeTruthy();
+ expect(response.status()).toBe(200);
+ await expect(page.getByText('Calculation cancelled.')).toBeVisible({timeout:15000});
+ await expect(page.getByTestId('search-maximum')).toHaveCount(0);
+ await expect(page.getByTestId('adopt-result')).toHaveCount(0);
+ await expect(page.getByTestId('calculate')).toBeEnabled();
 });

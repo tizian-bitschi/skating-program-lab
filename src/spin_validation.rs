@@ -658,7 +658,19 @@ impl SpinValidator {
                     SPIN_REQUIRED_ROLE_RULE,
                     None,
                     None,
-                    "A required planned regular-spin role is missing or unspecified.",
+                    if required
+                        .iter()
+                        .all(|role| role.kind == Some(RegularSpinKind::Combination))
+                    {
+                        crate::required_messages::COMBINATION_SPIN
+                    } else if required
+                        .iter()
+                        .all(|role| role.entry == Some(SpinEntry::Flying))
+                    {
+                        crate::required_messages::FLYING_SPIN
+                    } else {
+                        "A required planned regular-spin role is missing or unspecified."
+                    },
                     &policy.source,
                 );
             }

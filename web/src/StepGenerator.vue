@@ -1,53 +1,56 @@
 <script setup lang="ts">
 import ActionIcon from './ActionIcon.vue';
-import {computed,ref,watch,watchEffect} from 'vue';
+import {computed,nextTick,onMounted,onUnmounted,ref,watch,watchEffect} from 'vue';
 import type {Locale} from './i18n';
 import {appText} from './app-text';
 import StepTracing from './StepTracing.vue';
-import TrainingNote from './TrainingNote.vue';
-import type {Exercise} from './training-note';
 import {glideBefore,kinds,type Step,type Pattern} from './step-tracing';
 
-const props=defineProps<{locale:Locale,compact:boolean,active:boolean,programId:string|null,programName:string,canSave:boolean}>();
-defineEmits<{firstVersion:[]}>();
+const props=defineProps<{locale:Locale,compact:boolean}>();
 const copy={
  de:{
-  help:'Hilfe',close:'Schließen',settings:'Einstellungen',end:'Ende',zoom:'Nur Spurenbild',both:'Spur und Schritte',cancel:'Zur Folge',read:'Lies von unten nach oben. 1 und 2 wechseln zwischen den Durchgängen.',
+  codes:{ThreeTurn:'3',Bracket:'Gd',Rocker:'W',Counter:'Gw',Loop:'Schl',Twizzle:'Tw',Mohawk:'Mo',Choctaw:'Cho'},
+  details:'Eine freie Folge hat keine festen Positionen. Auf derselben Seite endest du auf der Startkante. Beim Seitenwechsel ändern sich Fuß und Richtung.',
+  help:'Hilfe',close:'Schließen',settings:'Einstellungen',end:'Ende',zoom:'Nur Spurenbild',both:'Spur und Schritte',cancel:'Abbrechen',replace:'Neue Folge erzeugen',minus:'Länge verringern',plus:'Länge erhöhen',read:'Lies von unten nach oben. 1 und 2 wechseln zwischen den Durchgängen.',
   tracing:'Spurenbild',download:'SVG speichern',pass:'Erster Durchgang',note:'Schematische Spur mit Einlaufkante und Schrittkürzel.',
   lobe:'Bogen',axis:'Linie',
   type:'Spurmuster',serpentine:'S-Muster',free:'Freie Folge',
   glide:'Gleiten',guide:'Auf jedem Halbkreis machst du einen Schritt oder gleitest auf derselben Kante. Gleiten zählt nicht als Schritt. An der Linie wechselst du mit Wende, Gegenwende oder Choctaw den Bogen.',
   start:'Startkante',length:'Schritte am Stück',side:'Wiederholung',same:'Gleiche Seite',alternate:'Seitenwechsel',
   off:'Aus',allowed:'Erlaubt',required:'Pflicht',hint:'Pflichtschritte kommen mindestens einmal vor. Alle Schritte dürfen sich wiederholen.',
-  create:'Folge erzeugen',edit:'Einstellungen ändern',next:'Nächste Folge',swipe:'Wische nach links oder rechts für die nächste Folge.',
+  create:'Folge erzeugen',edit:'Einstellungen ändern',next:'Nächste Folge',swipe:'Wische nach links für die nächste Folge.',
   first:'Start',again:'Wiederholung',empty:'Wähle mindestens einen Schritt aus.',none:'Keine passende Folge. Ändere die Länge, die Pflichtschritte oder die Seite.',
   error:'Die Verbindung zum Dienst ist fehlgeschlagen. Versuche es erneut.',
   key:'L/R = links/rechts · F/B = vorwärts/rückwärts · O/I = außen/innen',
   names:{ThreeTurn:'Dreier',Bracket:'Gegendreier',Rocker:'Wende',Counter:'Gegenwende',Loop:'Schlinge',Twizzle:'Twizzle',Mohawk:'Mohawk',Choctaw:'Choctaw'} satisfies Record<Step,string>
  },
  en:{
-  help:'Help',close:'Close',settings:'Settings',end:'Finish',zoom:'Tracing only',both:'Tracing and steps',cancel:'Back to pattern',read:'Read from bottom to top. Use 1 and 2 to switch passes.',
+  codes:{ThreeTurn:'3',Bracket:'Br',Rocker:'Rk',Counter:'Ctr',Loop:'Loop',Twizzle:'Tw',Mohawk:'Mo',Choctaw:'Cho'},
+  details:'A free pattern has no fixed positions. On the same side, finish on the starting edge. To alternate sides, change foot and direction.',
+  help:'Help',close:'Close',settings:'Settings',end:'Finish',zoom:'Tracing only',both:'Tracing and steps',cancel:'Cancel',replace:'Generate new pattern',minus:'Decrease length',plus:'Increase length',read:'Read from bottom to top. Use 1 and 2 to switch passes.',
   tracing:'Step tracing',download:'Download SVG',pass:'First pass',note:'Schematic tracing with entry edges and step codes.',
   lobe:'Lobe',axis:'Axis',
   type:'Pattern type',serpentine:'S pattern',free:'Free pattern',
   glide:'Glide',guide:'On each lobe, do one step or glide on the same edge. A glide does not count as a step. At the axis, use a Rocker, Counter or Choctaw.',
   start:'Starting edge',length:'Length',side:'Repeat on',same:'Same side',alternate:'Alternate sides',
   off:'Off',allowed:'Allowed',required:'Required',hint:'Each required step occurs at least once. Any step can occur more than once.',
-  create:'Generate pattern',edit:'Change settings',next:'Next pattern',swipe:'Swipe left or right for the next pattern.',
+  create:'Generate pattern',edit:'Change settings',next:'Next pattern',swipe:'Swipe left for the next pattern.',
   first:'Start',again:'Repeat',empty:'Select at least one step.',none:'No pattern fits. Change the length, required steps or side.',
   error:'Cannot reach the service. Try again.',
   key:'L/R = left/right · F/B = forward/backward · O/I = outside/inside',
   names:{ThreeTurn:'Three Turn',Bracket:'Bracket',Rocker:'Rocker',Counter:'Counter',Loop:'Loop',Twizzle:'Twizzle',Mohawk:'Mohawk',Choctaw:'Choctaw'} satisfies Record<Step,string>
  },
  ru:{
-  help:'Справка',close:'Закрыть',settings:'Настройки',end:'Финиш',zoom:'Только рисунок',both:'Рисунок и шаги',cancel:'К связке',read:'Читайте снизу вверх. Нажмите 1 или 2 для выбора прохода.',
+  codes:{ThreeTurn:'3',Bracket:'Ск',Rocker:'Кр',Counter:'Вкр',Loop:'Пт',Twizzle:'Тв',Mohawk:'Мо',Choctaw:'Чо'},
+  details:'В свободном рисунке нет заданных позиций. На той же стороне проход заканчивается на начальном ребре. При смене стороны меняются нога и направление.',
+  help:'Справка',close:'Закрыть',settings:'Настройки',end:'Финиш',zoom:'Только рисунок',both:'Рисунок и шаги',cancel:'Отмена',replace:'Создать новую связку',minus:'Уменьшить длину',plus:'Увеличить длину',read:'Читайте снизу вверх. Нажмите 1 или 2 для выбора прохода.',
   tracing:'Рисунок следа',download:'Скачать SVG',pass:'Первый проход',note:'Схема следа с указанием входного ребра и обозначения шага.',
   lobe:'Дуга',axis:'Ось',
   type:'Рисунок',serpentine:'По змейке',free:'Свободный',
   glide:'Скольжение',guide:'На каждой дуге выполните один шаг или скользите на том же ребре. Скольжение не считается шагом. На оси выполните крюк, выкрюк или чоктау.',
   start:'Начальное ребро',length:'Число шагов',side:'Повтор',same:'Та же сторона',alternate:'Смена стороны',
   off:'Выкл.',allowed:'Можно',required:'Обязательно',hint:'Каждый обязательный шаг встречается хотя бы один раз. Шаги могут повторяться.',
-  create:'Составить связку',edit:'Изменить настройки',next:'Следующая связка',swipe:'Смахните влево или вправо для следующей связки.',
+  create:'Составить связку',edit:'Изменить настройки',next:'Следующая связка',swipe:'Смахните влево для следующей связки.',
   first:'Старт',again:'Повтор',empty:'Выберите хотя бы один шаг.',none:'Нет подходящей связки. Измените длину, обязательные шаги или сторону.',
   error:'Нет связи с сервером. Повторите попытку.',
   key:'L/R = левая/правая · F/B = вперёд/назад · O/I = наружу/внутрь',
@@ -60,39 +63,63 @@ const allowed=computed(()=>kinds.filter((_,i)=>modes.value[i]!=='off'));
 const start=ref('LFO'),length=ref(4),side=ref('alternate');
 const layout=ref<'serpentine'|'free'>('serpentine');
 const serpentine=computed(()=>layout.value==='serpentine');
-const lengths=computed(()=>Array.from({length:16},(_,i)=>i+1).slice(serpentine.value?1:0));
-watch(layout,()=>{if(!lengths.value.includes(length.value))length.value=4;});
+const maximum=16;
+const minimum=computed(()=>serpentine.value?2:1);
+const validLength=computed(()=>Number.isInteger(length.value)&&length.value>=minimum.value&&length.value<=maximum);
+watch(layout,()=>{if(!validLength.value)length.value=4;});
 const diagram=ref<InstanceType<typeof StepTracing>>();
 const repeat=ref(false);
 const pattern=ref<Pattern>(),busy=ref(false),problem=ref<'none'|'error'>();
 const help=ref<HTMLDialogElement>();
 function openHelp(event:MouseEvent){
  (event.currentTarget as HTMLButtonElement).focus({preventScroll:true});
+ history.pushState({...history.state,help:true},'');
  help.value?.showModal();
 }
+let finishAfterHelp=false;
+function syncView(){
+ if(history.state?.help)help.value?.showModal();
+ else help.value?.close();
+ if(previous.value&&!history.state?.editing)restore();
+ if(finishAfterHelp&&!history.state?.help){
+  finishAfterHelp=false;
+  if(history.state?.practice&&history.state.editing){
+   history.back();
+   mainAction.value?.focus();
+  }
+ }
+}
+function dismissHelp(){
+ if(history.state?.help)history.back();
+}
+onMounted(()=>{
+ syncView();
+ window.addEventListener('popstate',syncView);
+});
+onUnmounted(()=>{
+ request?.abort();
+ window.removeEventListener('popstate',syncView);
+});
 const stage=ref<HTMLElement>();
+const clip=ref<HTMLElement>();
 const size=ref({width:340,height:440});
 const expanded=ref(false);
 const previous=ref<{
  pattern:Pattern,layout:'serpentine'|'free',start:string,length:number,side:string,modes:string[]
 }>();
-function restore({pattern:saved,modes:selection}:Exercise){
- layout.value=saved.placements?'serpentine':'free';
- start.value=saved.states[0];
- length.value=saved.steps.length;
- side.value=saved.states[0]===saved.repeat[0]?'same':'alternate';
- modes.value=[...selection];
- pattern.value=saved;
- previous.value=problem.value=undefined;
- repeat.value=expanded.value=false;
-}
+const editButton=ref<HTMLButtonElement>(),mainAction=ref<HTMLButtonElement>(),settings=ref<HTMLFormElement>();
+let request:AbortController|undefined;
 function edit(){
  if(!pattern.value)return;
+ history.pushState({practice:true,editing:true},'');
  previous.value={pattern:pattern.value,layout:layout.value,start:start.value,length:length.value,side:side.value,modes:[...modes.value]};
  pattern.value=undefined;
  problem.value=undefined;
+ void nextTick(()=>settings.value?.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus());
 }
-function cancel(){
+function cancel(){history.back();}
+function restore(){
+ request?.abort();
  const saved=previous.value;
  if(!saved)return;
  layout.value=saved.layout;
@@ -103,6 +130,7 @@ function cancel(){
  pattern.value=saved.pattern;
  previous.value=undefined;
  problem.value=undefined;
+ void nextTick(()=>editButton.value?.focus());
 }
 watchEffect(onCleanup=>{
  if(!stage.value)return;
@@ -127,35 +155,46 @@ const fit=computed(()=>{
  const count=rows.value.length+2;
  // Scale both dimensions by the same factor to keep the arcs circular.
  const maxUnit=props.compact?Math.min(92,Math.max(width*0.44,width-178)*58/152):58;
- const unit=Math.min(maxUnit,(height-4)/count);
- const tiny=unit<22;
- const rowCount=(pattern.value?.steps.length??0)+2;
- const split=tiny&&width>480&&height<rowCount*20;
+ // Keep every glide in the same row as its lobe. Scroll from the start
+ // when the available height cannot accommodate readable labels.
+ const unit=Math.max(props.compact?32:48,Math.min(maxUnit,(height-4)/count));
  return {
-  dense:unit<46,tiny,split,
-  style:{'--track':unit*152/58+'px','--card':unit*count+'px','--column-rows':Math.ceil(rowCount/2)}
+  dense:unit<46,
+  style:{'--track':unit*152/58+'px','--card':unit*count+'px','--full':count*50+'px'}
  };
 });
 async function generate(animation?:Animation){
- if(busy.value)return;
+ if(busy.value||!validLength.value||!allowed.value.length)return;
+ const controller=new AbortController();
+ request=controller;
  busy.value=true;
  problem.value=undefined;
  try{
   await animation?.finished;
   const response=await fetch('/api/v1/step-patterns',{
-   method:'POST',headers:{'Content-Type':'application/json'},
+   signal:controller.signal,method:'POST',headers:{'Content-Type':'application/json'},
    body:JSON.stringify({start:start.value,length:length.value,alternate:side.value==='alternate',serpentine:serpentine.value,
     allowed:allowed.value,required:kinds.filter((_,i)=>modes.value[i]==='required')})
   });
   const result=await response.json();
+  if(controller.signal.aborted)return;
   if(response.ok){
+   if(previous.value&&history.state?.practice&&history.state.editing){
+    if(history.state.help)finishAfterHelp=true;
+    else history.back();
+   }
    repeat.value=false;
    previous.value=undefined;
    pattern.value=result;
+   clip.value?.scrollTo(0,0);
    if(document.querySelector('#panel-steps[aria-current]'))window.scrollTo(0,0);
   }else problem.value=result.code==='noPattern'?'none':'error';
- }catch{problem.value='error';}
- finally{busy.value=false;}
+ }catch{if(!controller.signal.aborted)problem.value='error';}
+ finally{
+  request=undefined;
+  busy.value=false;
+  if(!controller.signal.aborted)void nextTick(()=>mainAction.value?.focus());
+ }
 }
 
 const offset=ref(0);
@@ -166,15 +205,15 @@ function begin(e:PointerEvent){
  drag={id:e.pointerId,x:e.clientX,y:e.clientY};
 }
 function move(e:PointerEvent){
- if(drag?.id===e.pointerId)offset.value=e.clientX-drag.x;
+ if(drag?.id===e.pointerId)offset.value=Math.min(0,e.clientX-drag.x);
 }
 function finish(e:PointerEvent){
  if(drag?.id!==e.pointerId)return;
  const distance=e.clientX-drag.x;
- if(e.type==='pointerup'&&Math.abs(distance)>Math.max(58,Math.abs(e.clientY-drag.y))){
+ if(e.type==='pointerup'&&-distance>Math.max(58,Math.abs(e.clientY-drag.y))){
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
   const card=(e.currentTarget as HTMLElement).querySelector('article')!;
-   void generate(card.animate([{transform:card.style.transform},{transform:'translateX('+Math.sign(distance)*110+'%)'}],140));
+   void generate(card.animate([{transform:card.style.transform},{transform:'translateX(-110%)'}],140));
   }else void generate();
  }
  drag=undefined;
@@ -186,26 +225,37 @@ function finish(e:PointerEvent){
  <div v-if="!pattern" class="practice-title">
   <p v-if="compact&&(problem||!allowed.length)" role="alert">{{problem?t[problem]:t.empty}}</p>
   <h1 v-else>{{appText[locale].steps}}</h1>
-  <button v-if="compact" class="tool" :aria-label="t.help" @click="openHelp">?</button>
+  <button class="tool" :aria-label="t.help" @click="openHelp">?</button>
  </div>
- <dialog v-if="compact" ref="help" :aria-label="t.help">
-  <h2>{{appText[locale].steps}}</h2>
+ <dialog @close="dismissHelp" ref="help" :aria-label="t.help">
+  <h2 autofocus tabindex="-1">{{appText[locale].steps}}</h2>
   <p>{{t.read}}</p>
   <p>{{t.key}}</p>
-  <p v-if="serpentine">{{t.guide}}</p>
+  <p>{{kinds.map(step=>t.codes[step]+' = '+t.names[step]).join(' · ')}}</p>
+  <p>{{t.guide}}</p>
+  <p>{{t.details}}</p>
   <p>{{t.hint}}</p>
   <p>{{t.swipe}}</p>
-  <slot/>
   <button class="main-action" @click="help?.close()"><ActionIcon name="close"/>{{t.close}}</button>
  </dialog>
  <div class="practice" :aria-busy="busy">
-  <form v-if="!pattern" id="pattern-settings" @submit.prevent="generate()" @change="problem=undefined">
+  <form ref="settings" v-if="!pattern" id="pattern-settings" @submit.prevent="generate()" @change="problem=undefined">
    <fieldset :disabled="busy">
     <div class="settings">
-     <label>{{t.type}}<select v-model="layout"><option value="serpentine">{{t.serpentine}}</option><option value="free">{{t.free}}</option></select></label>
+     <div role="group" :aria-label="t.type">{{t.type}}
+      <div class="pair"><button v-for="mode in (['serpentine','free'] as const)" :key="mode" type="button" :aria-pressed="layout===mode" @click="layout=mode;problem=undefined">{{t[mode]}}</button></div>
+     </div>
      <label>{{t.start}}<select v-model="start"><option v-for="s in ['LFO','LFI','LBO','LBI','RFO','RFI','RBO','RBI']" :key="s">{{s}}</option></select></label>
-     <label>{{t.length}}<select v-model="length"><option v-for="n in lengths" :key="n" :value="n">{{n}}</option></select></label>
-     <label>{{t.side}}<select v-model="side"><option value="same">{{t.same}}</option><option value="alternate">{{t.alternate}}</option></select></label>
+     <div class="length"><label for="practice-length">{{t.length}} ({{minimum}}–{{maximum}})</label>
+      <div class="pair">
+       <button type="button" :aria-label="t.minus" :disabled="!validLength||length<=minimum" @click="length--;problem=undefined">−</button><span role="tooltip">{{t.minus}}</span>
+       <input id="practice-length" type="number" inputmode="numeric" required :min="minimum" :max="maximum" v-model="length" :aria-invalid="!validLength">
+       <button type="button" :aria-label="t.plus" :disabled="!validLength||length>=maximum" @click="length++;problem=undefined">+</button><span role="tooltip">{{t.plus}}</span>
+      </div>
+     </div>
+     <div role="group" :aria-label="t.side">{{t.side}}
+      <div class="pair"><button v-for="option in (['same','alternate'] as const)" :key="option" type="button" :aria-pressed="side===option" @click="side=option;problem=undefined">{{t[option]}}</button></div>
+     </div>
     </div>
     <p v-if="!compact">{{t.key}}</p>
     <p v-if="serpentine&&!compact" class="guide">{{t.guide}}</p>
@@ -232,18 +282,18 @@ function finish(e:PointerEvent){
       <path :d="expanded?'M9 3v6H3m18 0h-6V3M3 15h6v6m6 0v-6h6':'M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6'"/>
      </svg>
     </button>
-    <button v-if="compact" class="tool" :aria-label="t.help" @click="openHelp">?</button>
+    <button class="tool" :aria-label="t.help" @click="openHelp">?</button>
     <button :class="{tool:compact}" :aria-label="t.download" @click="diagram?.download()">
      <ActionIcon v-if="compact" name="download"/>
      <span v-else>{{t.download}}</span>
     </button>
    </div>
    <div ref="stage" class="stage">
-   <div class="clip" aria-live="polite"
+   <div ref="clip" class="clip" tabindex="0" aria-live="polite"
      @pointerdown="begin" @pointermove="move" @pointerup="finish" @pointercancel="finish" @lostpointercapture="finish">
-    <article :class="{dense:fit.dense,tiny:fit.tiny,split:compact&&fit.split,expanded:compact&&expanded}"
+    <article :class="{dense:fit.dense,expanded:compact&&expanded}"
      :style="[fit.style,{transform:'translateX('+offset+'px) rotate('+offset/35+'deg)'}]">
-     <StepTracing ref="diagram" :pattern="pattern" :repeat="repeat" :title="t.tracing" :compact="compact&&!expanded"/>
+     <StepTracing ref="diagram" :pattern="pattern" :repeat="repeat" :title="t.tracing" :codes="t.codes" :names="t.names" :compact="compact&&!expanded"/>
      <div v-if="compact&&edges" class="mobile-table">
       <div class="boundary">{{t.first}} <b>{{edges[0]}}</b></div>
       <div v-for="{step,i,glide} in rows" :key="i+'-'+glide" class="row" :class="{glide}">
@@ -279,17 +329,14 @@ function finish(e:PointerEvent){
   </div>
   <div class="actions">
    <template v-if="pattern">
-    <button :disabled="busy" :aria-label="t.edit" @click="edit">{{compact?t.settings:t.edit}}</button>
-    <button class="main-action" :disabled="busy" @click="generate()">{{t.next}}</button>
+    <button ref="editButton" :disabled="busy" :aria-label="t.edit" @click="edit">{{compact?t.settings:t.edit}}</button>
+    <button ref="mainAction" class="main-action" :disabled="busy" @click="generate()">{{t.next}}</button>
    </template>
    <template v-else>
     <button v-if="compact" type="button" class="short-help tool" :aria-label="t.help" @click="openHelp">?</button>
-    <button v-if="previous" type="button" :disabled="busy" @click="cancel">{{t.cancel}}</button>
-    <button form="pattern-settings" class="main-action" :disabled="busy||!allowed.length">{{t.create}}</button>
+    <button v-if="previous" type="button" @click="cancel">{{t.cancel}}</button>
+    <button ref="mainAction" form="pattern-settings" class="main-action" :disabled="busy||!allowed.length||!validLength">{{previous?t.replace:t.create}}</button>
    </template>
-   <TrainingNote v-if="active" :locale="locale" :program-id="programId" :program-name="programName"
-    :can-save="canSave" :busy="busy" :exercise="pattern?{pattern,modes}:undefined" :close="t.close"
-    @first-version="$emit('firstVersion')" @restore="restore"/>
   </div>
   <p v-if="problem&&(!compact||pattern)" role="alert">{{t[problem]}}</p>
  </div>
@@ -297,9 +344,10 @@ function finish(e:PointerEvent){
 
 <style scoped>
 .practice{max-width:760px}
+.practice:has(form){max-width:100%}
 fieldset{border:0;padding:0;margin:0;min-width:0}
 .settings,.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 24px}
-.settings{grid-template-columns:1.2fr 1fr 1fr 1.35fr;gap:12px}
+.settings{grid-template-columns:1.5fr 1fr 1fr 1.6fr;gap:12px}
 .settings label{align-content:end}
 .guide{background:var(--ice);color:var(--ink);border-left:3px solid var(--accent);padding:10px 12px}
 label{font-weight:600;display:grid;gap:6px;align-items:center}
@@ -318,8 +366,8 @@ article{display:grid;grid-template-columns: minmax(280px,340px) minmax(0,1fr);al
 article svg{width:100%;height:auto;display:block;max-width:340px;margin:auto}
 .passes-table{display:flex;flex-direction:column-reverse;justify-content:flex-start;align-self:stretch;border-left:1px solid var(--line)}
 .passes-table .row{min-height:0;flex:1}
-.clip{overflow:hidden;background:var(--ice);border-radius:12px;touch-action:pan-y pinch-zoom;user-select:none;cursor:grab}
-article{background:white;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.clip{display:flex;flex-direction:column-reverse;overflow-y:auto;overflow-x:hidden;scroll-padding-block:1rem;min-height:0;background:var(--ice);border-radius:12px;touch-action:pan-y pinch-zoom;user-select:none;cursor:grab}
+article{flex:none;margin-block:auto;background:white;border:1px solid var(--border);border-radius:12px;overflow:hidden}
 .clip:active{cursor:grabbing}
 .row{display:grid;grid-template-columns:minmax(0,1fr) 21% 30%;align-items:center;min-height:54px;font-size:1.15rem;border-top:1px solid var(--line)}
 .row:not(:has(b+b)){grid-template-columns:1fr 32%}
@@ -335,17 +383,20 @@ small{display:inline-block;width:2em;font-size:.8rem}
 .row.glide{background:#f3f7f8;color:var(--muted);font-size:.92rem}
 .glide span{padding-left:calc(12px + 1.35rem);overflow-wrap:anywhere}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
+.tool{position:relative;width:44px;height:44px}
+.tool:is(:hover,:focus-visible)::after{content:attr(aria-label);position:absolute;right:0;bottom:100%;z-index:2;background:#122c3e;color:white;font-size:14px;padding:5px 8px;border-radius:4px;width:max-content;pointer-events:none}
 @media(min-width:1100px){
+ .practice-title{display:flex;align-items:center;justify-content:space-between}
+ dialog{width:min(92vw,480px)}
  .practice:has(.deck) .main-action{order:-1}
  .practice:has(.deck){height:100%;display:flex;flex-direction:column}
  .deck{display:flex;flex-direction:column;min-height:0;flex:1}
- .stage{flex:1;min-height:0;display:grid;align-items:center}
+ .stage{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr)}
  article{height:calc(var(--card) + 2px)}
  article svg,.passes-table{height:var(--card)}
  .dense .passes-table .row{font-size:.95rem;line-height:1.05}
  .dense .step-name{grid-template-columns:1.3rem 1fr auto;align-items:center}
  .dense .placement{grid-column:3}
- .tiny .glide{display:none}
 }
 @media(min-width:1100px) and (max-height:820px){
  .deck p{display:none}
@@ -361,8 +412,7 @@ small{display:inline-block;width:2em;font-size:.8rem}
  .practice-title h1{font-size:1.2rem;margin:0}
  .practice,.deck,.stage{display:flex;flex-direction:column;min-height:0;flex:1}
  .deck,.practice{gap:8px}
- .tool{position:relative;flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center;font-size:1.2rem;border-color:var(--line)}
- .tool:is(:hover,:focus-visible)::after{content:attr(aria-label);position:absolute;right:0;bottom:100%;z-index:2;background:#122c3e;color:white;font-size:14px;padding:5px 8px;border-radius:4px;width:max-content;pointer-events:none}
+ .tool{flex:none;padding:0;display:grid;place-items:center;font-size:1.2rem;border-color:var(--line)}
  .practice-title .tool::after{top:100%;bottom:auto}
  .short-help::after{left:0;right:auto}
  .stage{order:-1}
@@ -372,7 +422,7 @@ small{display:inline-block;width:2em;font-size:.8rem}
  .passes button{flex:1;padding:5px;font-size:1rem;white-space:nowrap}
  .passes button:first-child{border-radius:8px 0 0 8px}
  .passes button:last-child{border-radius:0 8px 8px 0}
- .clip{background:white;flex:1;display:grid;grid-template-rows:minmax(0,1fr);align-items:center;min-height:0}
+ .clip{background:white;flex:1}
  article{grid-template-columns:var(--track) minmax(0,1fr);height:calc(var(--card) + 2px);border-color:var(--line)}
  article svg{height:var(--card);max-width:none}
  article :deep(.annotation){display:none}
@@ -387,7 +437,7 @@ small{display:inline-block;width:2em;font-size:.8rem}
  .row .edge-pair{grid-column:2;grid-row:2;padding:0;font-size:clamp(12px,7cqw,16px);color:var(--muted);white-space:nowrap}
  .step-name .placement{grid-column:3;grid-row:2;font-size:clamp(11px,6.5cqw,14px);color:var(--accent)}
  .mobile-table{display:flex;flex-direction:column-reverse;height:var(--card)}
- article.expanded{display:block;height:100%}
+ article.expanded{display:block;height:100%;min-height:var(--full)}
  article.expanded svg{height:100%;width:100%}
  article.expanded :deep(.annotation){display:inline}
  article.expanded .mobile-table{display:none}
@@ -397,10 +447,6 @@ small{display:inline-block;width:2em;font-size:.8rem}
  .dense .edge-pair{margin-left:auto;font-size:14px}
  .dense .placement{display:none}
  .dense .glide .step-name{font-size:13px;font-weight:400}
- .tiny .glide{display:none}
- .tiny .step-name,.tiny .boundary,.tiny .edge-pair{font-size:13px}
- .split .mobile-table{flex-wrap:wrap}
- .split .mobile-table>*{flex:0 0 calc(100% / var(--column-rows) - .1px);width:50%}
  .actions{flex-wrap:nowrap}
  .actions button{flex:1;min-width:0;padding:6px 2px;font-size:clamp(14px,4vw,16px);line-height:1.15;min-height:48px;overflow-wrap:anywhere}
  .actions .main-action{flex:1.15}
@@ -416,13 +462,17 @@ small{display:inline-block;width:2em;font-size:.8rem}
  dialog{border:0;border-radius:16px;padding:20px;width:min(92vw,400px);color:var(--ink)}
  dialog::backdrop{background:#122c3e99}
  dialog button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:16px}
- dialog :slotted(label){display:flex;align-items:center;justify-content:space-between}
 }
 @media(min-height:740px) and (max-width:1099px){
  .actions button,.tool,.passes button{min-height:52px}
  .tool{width:48px}
  .settings label,.choices label{font-size:1rem}
  .settings select,.choices select{min-height:50px}
+}
+@media(max-width:360px){
+ .trace-tools{gap:4px}
+ .trace-tools .tool{width:44px}
+ .passes button{padding-inline:2px;font-size:14px}
 }
 @media(max-height:700px) and (max-width:1099px){
  fieldset,.practice,.deck{gap:5px}
@@ -437,7 +487,31 @@ small{display:inline-block;width:2em;font-size:.8rem}
 @media(max-height:380px) and (max-width:1099px){
  .practice-title :is(h1,button){display:none}
  .actions .short-help{display:block}
- .settings select,.choices select{font-size:14px;min-height:36px}
+ .settings select,.choices select{font-size:14px}
  .practice-title [role=alert]{padding:2px 6px;font-size:13px;line-height:1.1}
+}
+.settings>div{display:grid;align-content:end;gap:4px;font-weight:600}
+.pair{display:flex;gap:3px}
+.pair button,.pair input{flex:1;min-width:0;min-height:44px;padding:3px;text-align:center;white-space:normal;font-size:1rem}
+.pair button[aria-pressed=true]{background:#e2f5ef;color:#006956;border-color:#006956}
+.pair input{appearance:textfield}
+.pair input::-webkit-inner-spin-button{appearance:none}
+.pair input[aria-invalid=true]{border-color:#a32222}
+.pair button[aria-label]{flex:none;width:44px}
+.length{position:relative;margin-top:26px;grid-template-columns:minmax(0,1fr)}
+.length [role=tooltip]{display:none;position:absolute;bottom:calc(100% + 4px);right:0;width:max-content;background:#122c3e;color:white;font-size:14px;padding:2px 6px;border-radius:4px;pointer-events:none}
+.length button:is(:hover,:focus-visible)+[role=tooltip]{display:block}
+.length:has(button:hover) button:not(:hover)+[role=tooltip]{display:none}
+
+.actions{position:sticky;bottom:0;background:white;padding-block:4px}
+@media(max-width:1099px){
+ form{display:block;overflow:auto}
+ .settings>div{font-size:.9rem}
+ .settings [role=group]{grid-column:1/-1}
+ .choices{margin-top:8px}
+}
+@media(min-width:560px) and (max-width:1099px){
+ .settings{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .settings [role=group]{grid-column:auto}
 }
 </style>

@@ -3,13 +3,15 @@
 [User guide](README.md) · [Manual entry](program.md) · [Category rules](categories.md) · [Feature tests](suggestion-tests.md)
 
 The calculation finds the highest credited base value (BV) for the selected category and your restrictions.
-All confirmed programs have this BV. The program number gives the order of delivery.
+All confirmed suggestions have this BV. The suggestion number gives the order of delivery.
 It does not indicate difficulty, execution quality or a preference between programs.
 
 ## Check the search settings
 
-Open **Suggestions**. Select **Rules and sources** to check the [category requirements](categories.md).
-Select **Change category** to go to the category list.
+In **My program**, select **Find suggestions**. The app opens **Suggestions** without a calculation.
+Select **Results** to open the last calculation again. Select a row with an arrow to check a setting.
+Select **Rules and sources** to check the [category requirements](categories.md).
+Select **Change category** to open the [category list](categories.md#read-the-rules-for-a-different-category).
 Use the browser Back button to return to **Suggestions**.
 
 - **Ability** shows **All permitted elements** until you set a lower limit.
@@ -17,25 +19,30 @@ Use the browser Back button to return to **Suggestions**.
 - Select **Same direction** to change the rotation preference.
 - **Exclusions** shows the number of excluded connections. Select a connection to find **Restore connection**.
 - If a list has more than two limits or exclusions, select the count to see all names.
-- With an empty program, select **Keep for suggestions 0** to open **My program**.
-  With entries, use the [check boxes](#check-the-required-entries) in **Suggestions**.
+- An empty program has no list of required entries. For a program with entries, use the [check boxes](#check-the-required-entries).
 
 For example, select **Adult Gold**. Set **Toe loop** to **Single**.
 Exclude `1Lz+1Lo`. The two solo jumps stay available.
 Add `1F+1Lo` to **My program**. Keep the connection for suggestions.
 Check the [settings and required connection](images/restrictions.png).
-A lower limit can remove a whole connection. Use **Undo ability change** to restore it.
+A lower limit keeps the whole connection in your program.
+If a required entry exceeds a limit, the [warning](images/required-loop.png) shows its position, code and reason.
+The calculation stays disabled until you correct the limit or clear **Keep for suggestions** for that entry.
+The same procedure applies to a conflict with the rotation preference.
 Changes do not start a calculation.
 
 ## Start a calculation
 
-1. Select the category. Check the summary in **Ability**.
-2. To keep specific elements, add them in **My program**. Select **Edit**. Check **Keep for suggestions** for each occurrence to keep.
+1. Select the category. Check your limits in **Ability**.
+2. To keep specific elements, add them in **My program**. Select the applicable row. Check **Keep for suggestions** for each occurrence to keep.
 3. To let the search choose all elements, clear all the **Keep for suggestions** boxes or start with an empty program.
-4. In **Suggestions**, select **Find highest base value**. To repeat a completed search, select **Search again**. For outdated results, select **Update suggestions**.
+4. In **Suggestions**, select **Calculate suggestions**. Use the same button to repeat a search after a change.
 
-**Ability** and a program with entries also give direct access to the same search.
-A calculation from **My program** or **Ability** closes the comparison.
+The [Results view](images/results.png) opens when you start the calculation.
+Select **Search settings** or use the browser Back button to return to the settings.
+Select **Results** or use Forward to return to the same calculation.
+These actions keep your filter and selection. They do not start a calculation.
+After a change in **Ability**, open **Suggestions**. If you see results, select **Search settings**.
 If required jumps repeat too often, **Suggestions** shows the conflict.
 Use the browser Back button to return to the previous panel.
 Each path uses your limits, rotation preference, exclusions and required elements.
@@ -47,18 +54,18 @@ It can replace all interchangeable entries. Removing an entry from the editor do
 ### Check the required entries
 
 The app checks the required entries with the current category and personal limits.
-It uses the draft assessment if it applies to these entries.
+If all entries are required, the app uses the current program check.
 Otherwise, the service checks only the required entries.
-The check also applies when you start a calculation from **Ability** or **My program**.
+The check also applies when you open **Suggestions** from **My program**.
 
 The [Adult rules](../rules/isu-adult-2026-27.md) permit each listed jump twice.
 For example, two solo `1T` entries and `1Lz+1T` give three toe loops.
 If all three entries are required, the calculation cannot start.
-Select **Allow replacement of the whole connection** or release one solo jump.
+Clear the check box for the connection or for one solo jump.
 A missing element or a problem with an interchangeable entry does not prevent a calculation.
 
 If the check fails, select **Retry check**.
-You can also select **Find highest base value**. The service checks the request again.
+You can also select **Calculate suggestions**. The service checks the request again.
 If you return to current results, **Retry check** checks the required entries again.
 You can still use the confirmed programs.
 
@@ -66,17 +73,15 @@ You can still use the confirmed programs.
 
 1. In **Adult Bronze**, add three separate `1T` entries to an empty program.
 2. Open **Suggestions**.
-3. At position 3, select **Allow replacement of the third toe loop**. To release a different occurrence, select **Allow replacement** in its row.
+3. Select the third row, marked **Excess repetition**. This clears its check box.
 4. Make sure that only positions 1 and 2 have a check mark.
-5. To keep the first two jumps, select **Find highest base value**.
+5. To keep the first two jumps, select **Calculate suggestions**.
 
 [Three required toe loops before release](images/search-conflict.png)
 
 ![Three toe loops with only the first two required](images/requirements.png)
 
-Before the calculation, you can select **Undo release** to require the third jump again.
-**Undo release** applies only to entries that you released in this session.
-After you reload the page or open a saved version, select **Keep for suggestions** to require an entry again.
+To require the third jump again, select its row again. With the keyboard, focus the check box and press Space.
 The **Keep for suggestions** box shows the same setting in **My program** and **Suggestions**.
 For a connection, this setting applies to all jumps in the connection together.
 If you move an entry, its setting moves with it.
@@ -98,7 +103,7 @@ Start with an empty Adult Bronze program and the default settings.
 3. Add `CLSp1`.
 4. Add `ChSq1`.
 5. Keep all three entries required.
-6. In **Suggestions**, select **Find highest base value**.
+6. In **Suggestions**, select **Calculate suggestions**.
 
 The three required elements give 8.30 BV. Two single Flips and two single Loops add 2.00 BV.
 The [browser example](../../web/tests/search.spec.ts) gives a maximum of **10.30 BV**.
@@ -111,7 +116,7 @@ The default setting permits three jump layouts.
 | `1Lo+1Lo`, `1F`, `1F` | 2.00 |
 
 To reproduce the [five compositions in the service test](../../service/tests/search.rs),
-enable mixed rotation directions under **More options**. Calculate again.
+enable mixed rotation directions under **Jumps** in **Ability**. Calculate again.
 You can now combine both Flips and keep the two Loops separate.
 You can also use `1Lo+1F` with one solo Flip and one solo Loop. The maximum stays at 10.30 BV.
 
@@ -127,9 +132,10 @@ You can also use `1Lo+1F` with one solo Flip and one solo Loop. The maximum stay
 
 **Programs confirmed so far** gives a partial count during collection, during a pause and after cancellation.
 Only **All highest-value variants found.** gives a final total under **Confirmed programs**.
-The program numbers show the sequence in which the browser received the results.
+The suggestion numbers show the sequence in which the browser received the results.
 
 To stop collection temporarily, select **Pause collection** after proof.
+See the [maximum and partial count during a pause](images/pause-desktop.png).
 To end the calculation, select **Cancel calculation**. This action also works during a pause.
 On a phone, the **Suggestions** button shows **Paused** during a pause. See the [paused search](images/paused.png).
 The pause symbol identifies **Pause collection**. The play symbol identifies **Continue collection**.
@@ -138,53 +144,53 @@ Wait for confirmation. A request message means that the service has yet to confi
 The calculation has no fixed end time or limit on the total number of programs.
 The browser keeps all received programs in memory. If the list grows too large, pause or cancel collection.
 
-## Plan with solo jumps
+## Filter by connection type
 
-1. In **Ability**, set the jump and spin limits. For example, select Adult Silver and disable the Axel.
-2. Select **Solo jumps only**. You can also use this control in the results.
-3. Select **Find a program with solo jumps**.
-4. Check the program and the credited value before you save or use it.
+1. After the calculation gives results, open [**Filters**](images/filters.png).
+2. Select **No jump combinations** to remove programs with a combination from the list.
+3. To hide programs with a sequence, select **No jump sequences**. Adult Bronze does not permit sequences and omits this control.
 
-The calculation first finds the maximum with the current limits.
-The list shows results at this maximum that have no jump combination or jump sequence.
-If none are available, the app can show a separate [checked alternative](images/solo.png).
-It keeps one listed jump from each optional connection of the first confirmed program.
-It tries the parts with higher table values first. It keeps all other entries.
-The service must confirm the complete program and find no personal conflict.
-This alternative has its own BV. It can have a lower value. It has no proof of a maximum.
+Each filter operates independently. With both filters active, the list permits only solo jumps as jump elements.
+Spins and choreography stay in the programs. The number beside **Filters** shows how many controls are active.
 
-If a required connection prevents this change, clear **Keep for suggestions** on that row.
-Clear other code filters to see the alternative. If this procedure fails, other programs can still exist.
-The solo preference stays active for a new calculation in the same open program.
-A program switch or a reload resets the preference. The saved copy keeps its actual elements.
-
-[Silver settings](images/solo-config.png) · [Program after use](images/solo-used.png)
+For example, disable only Lutz in Adult Bronze. Start with an empty program and the default rotation preference.
+The eight programs at 10.70 BV each have a combination.
+Select **No jump combinations**. The [empty list](images/empty-filter.png) shows **0 / 8**.
+The app keeps the maximum. It does not calculate a different program.
+Select **Reset filters** to see the eight programs again in the original order.
+The app keeps your selection and moves the focus to **Filter by code**.
 
 ## Compare the alternatives
 
 Read the maximum BV above the list. All confirmed programs have this BV.
-Each row shows the program number, jump layout and codes of other elements that differ on this page.
-Expand the row to see the full program, jump count and number of connections.
+Each row shows the suggestion number and all element codes in order.
+A repeated element has one code for each occurrence.
+Select **Show all elements** to see names, credited values, jump counts and connections.
+You can adopt a program with the details closed.
 The maximum applies to the full search. The difference is the maximum minus the BV of the named current program.
 For example, **+2.00 BV vs. Winter (8.30 BV)** gives a maximum of 10.30 BV.
 If the program is empty or its BV is unknown, the list and the comparison omit the difference.
-The expanded row shows the order, credited values and actions.
-An underline marks the codes that differ. **Retained** identifies a required occurrence.
-**Added** identifies a choice that the calculation made.
+**Retained** identifies a required occurrence.
+If your program has entries, **Added** identifies each element that the calculation added.
 For a sequence, check **Direct step into Axel assumed**.
 
 Use **Filter by code** to find a code or part of a code.
 Separate alternatives with commas. A program can match any one of these codes.
 For example, `1Lo` also finds connections with this jump.
-The filter checks all received programs. It keeps program numbers and the selection.
+The filter checks all received programs. It keeps suggestion numbers and the selection.
 Clear the field to see all programs. A new accepted calculation clears the code filter.
 
 Expand [**Filters**](images/filters.png) for more criteria.
-Use **Solo jumps only** beside the code filter for [a plan without connections](#plan-with-solo-jumps).
+To hide combinations or sequences, [filter by connection type](#filter-by-connection-type).
 Under **Avoid jump**, enter a jump type or code. For example, `Lz, 1A` excludes all Lutz jumps and the single Axel.
 Use **Spin code** for an exact code, for example `CCSp1`.
 **Closest to my program** sorts the results by the number of additions and removals.
-This count includes duplicates and ignores order. It does not measure difficulty.
+This count includes duplicates and ignores the order of whole elements.
+If you remove the last entry, the application clears **Closest to my program**.
+You cannot select it with an empty program.
+After a category change, the same element still counts as a match.
+For a connection, the jump order and the direct step assumption must also agree.
+The count does not measure difficulty.
 These filters apply to received programs. They do not change the maximum.
 **Matches among received programs** gives the number of matches and the number of programs in the browser.
 For example, **1 / 3** means that one of three programs meets the filter conditions.
@@ -196,19 +202,30 @@ The calculation, proof and selection stay the same.
 
 [Code filter](images/overview.png) · [Suggestions](images/results.png) · [Phone selection](images/phone-results.png)
 
-1. Select the boxes beside at least two program numbers.
-2. To select more programs, use **Next programs**, **Previous programs** or the **Page** field.
-3. With a filter or more than 20 results, select **×** beside a selected number to remove it.
-4. Select **Compare**. The number beside the two columns shows how many programs you selected.
-5. Read **Differences**. Each program shows the name, code and credited BV of each different element.
-6. Expand a program to see its [full contents](images/detail.png), order and origin of each element.
-   Below the programs, compare your current program with the maximum.
-   **Change in BV** requires a current assessment and maximum.
-7. Expand **Required** or **Shared by all selected programs** for the applicable codes.
-8. Select the back arrow (**Back to suggestions**). The app restores the page, the scroll position and keyboard focus on **Compare**.
+1. Select the box beside a suggestion number. **Compare (1)** shows the count.
+2. Select another program. To include your current program, select **Compare my program**.
+   This box is available only if your program has entries.
+3. To select more programs, use **Next programs**, **Previous programs** or the **Page** field.
+4. With a filter or more than 20 results, select **×** beside a selected number to remove it.
+5. Select **Compare** when the count is two or more.
+6. Read **Differences**. Each program shows the name, code and credited BV of each different element.
+7. Expand **Common elements** to see the codes that all selected programs have in common.
+8. Expand a program to see its [full contents](images/detail.png), order and origin of each element.
+   You can copy or adopt a suggestion.
+9. Select the back arrow (**Back to suggestions**). The app restores the page, the scroll position and keyboard focus on **Compare**.
 
-For example, select program 1 on page 1 and program 21 on page 2.
-Select **Compare (2)**. Expand the first program.
+For example, keep only `ChSq1` in Adult Bronze. Set only **Lutz** to **Off**.
+Calculate the suggestions. Select one suggestion and **Compare my program**.
+Select **Compare (2)**. In [this comparison](images/current-comparison.png), only `ChSq1` is common to both programs.
+**Change in BV** gives the difference between the maximum and your current BV (10.70 − 3.50 = 7.20).
+
+For example, select suggestion 1 on page 1 and suggestion 21 on page 2.
+To hide both programs in Adult Silver, enter `3A` in **Filter by code**.
+You can still select **Compare (2)**.
+To remove suggestion 21 from the selection, select **21 ×** above the filter.
+Focus moves to **1 ×**. Select **Reset filters**.
+Suggestion 1 stays selected. On page 2, the box for suggestion 21 is clear.
+There is no fixed limit on the number of programs that you can select.
 On a phone, long names and codes can use more than one line.
 Read the credited BV on the right. For example, the Silver sequence `1Lz+1A+1A+SEQ` has a BV of 2.80.
 
@@ -216,6 +233,8 @@ The browser Back button also closes the comparison when you open it from the lis
 Use Forward to open it again while the selection is available.
 
 Each view shows up to 20 programs per page. You can select programs across pages.
+If you use an arrow to go to the first or last page, focus moves to the opposite arrow.
+Press **Enter** or the space bar to return to the previous page.
 If you remove the only program on the last comparison page, the comparison shows the previous page.
 New results do not move you to a different page. You can switch planning areas without losing the comparison.
 
@@ -236,7 +255,7 @@ For repeated elements, compare the first occurrence in each program, then the se
 
 1. Start with an empty Adult Bronze program and the default settings.
 2. In **Ability**, set only **Lutz** to **Off**.
-3. In **Suggestions**, select **Find highest base value**.
+3. In **Suggestions**, select **Calculate suggestions**.
 4. In **Filter by code**, enter `1F+1Lo`.
 5. Select both programs.
 6. Select **Compare (2)**.
@@ -263,59 +282,68 @@ The highest permitted spins with different abbreviations are `CCSp1` and `CLSp1`
 
 ## Exclude a connection and calculate again
 
-**Exclude connection** also removes all matching entries from **My program**, including required entries.
-
-1. Expand a program in the list or comparison. Select **Exclude connection** next to the exact code.
-2. Check the removed occurrences.
-   If you made a mistake, select **Undo exclusion**.
-3. If necessary, exclude more connections from the old results.
-4. Select **Update suggestions**.
+1. Expand a program in the list or comparison.
+2. Select **Exclude combination** or **Exclude sequence** with the correct code.
+   Each matching occurrence stays in **My program** with its required status.
+3. Check the personal conflicts. Each required conflict prevents calculation.
+4. To keep the exclusion, clear **Keep for suggestions** for each affected occurrence.
+   To cancel the last exclusion, select **Undo exclusion**.
+5. To exclude more connections, open **Exclusions**.
+6. In **Suggestions**, select **Calculate suggestions**.
 
 For example, excluding `1Lz+1Lo` still permits the solo jumps and `1Lz+1Lo+1Lo` if the other settings permit them.
 To allow a connection again, use **Exclusions**. See [exact connection exclusions](../c2-exclusions.md).
 
 A change to the category, ability, required occurrences, rotation preference or exclusions stops the old search.
 The **Outdated** label beside the maximum applies to all results.
-You cannot use these programs. Even after you undo an exclusion, start the calculation again.
+You can read the programs and an open comparison.
+You cannot select, compare, copy or adopt these programs or exclude a connection from them.
+Even after you undo an exclusion, start the calculation again.
 When the service accepts a new calculation, the browser clears the old results and comparison.
 
-Language changes, changes to interchangeable entries, reordering and the program completeness setting leave suggestions current.
+Language changes, changes to interchangeable entries and changes to the order leave suggestions current.
 
 ## Use a program and undo the change
 
-To keep a proposal without changing the open program, expand it and select **Make a copy** with the suggestion number or the name of the solo program.
-The saved name includes the suggestion number or the solo jump label. Open [**Library**](program-library.md#make-a-copy) to see the copy.
+To keep a proposal without changing the open program, expand it and select **Make a copy** with the suggestion number.
+Check the suggestion number in the [dialog](images/copy-suggestion.png).
+Keep the automatic name or enter a **Program name**. Select **Make a copy**.
+The open draft, search, selection and position in the results stay the same.
+Open [**Library**](program-library.md#make-a-copy) to see the copy.
 
 Expand **Adoption and exclusions** for the effects of these actions.
 To see the codes of interchangeable entries, expand a program and read **Replaces**.
 The arrow opens or closes the details. It does not change your program.
 During a pause, you can still adopt a confirmed program.
-If the results are outdated, select **Update suggestions** first.
+If the results are outdated, select **Calculate suggestions** first.
 See the [adopted program](images/adoption.png).
 
-1. In the list or comparison, find the program number.
-2. Select the numbered button below the summary. For example, select **Adopt program 1** for **Program 1**.
+1. In the list or comparison, find the suggestion number.
+2. Select the numbered button below the summary. For example, select **Adopt suggestion 1** for **Suggestion 1**.
 3. In **My program**, check the order and the new assessment.
-4. To restore the previous program, select **Undo adoption** above the entries before the next edit.
+4. Before the next edit, select **Undo adoption** or **Undo** to restore the previous program.
+5. To restore the adopted program, select **Redo**.
 
-The editor shows the selected program number. It replaces all interchangeable entries. Required occurrences keep their identity and required status.
+The editor shows the selected suggestion number. It replaces all interchangeable entries. Required occurrences keep their identity and required status.
 The new entries are interchangeable. The editor marks the program as fully described and assesses it again.
 The editor also checks the program again if all entries and their order stay the same.
-The usual automatic save applies to adoption and undo.
+The app saves the program after adoption, undo and redo.
 For example, start with three `1T` entries. Clear **Keep for suggestions** for the third entry.
 After adoption, select **Undo adoption**. The first two entries are still required. The third is interchangeable.
 After a successful save, reload the page to see these three entries again.
 
-Undo restores the previous entries, their order, their required status and the previous completeness setting.
-If you adopt A and then B, undo restores A. Only one undo is available.
-There is no time limit. Changing the language, comparing programs or switching planning areas keeps undo available.
-Any program or restriction change ends this option. This includes reordering and changes to the completeness setting.
+Undo restores the previous entries, their order and their required status.
+If you started with an empty program, the [empty editor](images/empty-redo.png) shows the message above the list.
+If you adopt A and then B, one **Undo** restores A. A second **Undo** restores the original program.
+The next program or restriction change removes **Undo adoption**. Use **Undo** for each change in reverse order.
+After undo, a new edit clears the redo list.
+Changes to the language and navigation do not change the [program history](program-library.md#undo-and-redo).
 
 [Original draft](../evidence/166/original-390.png) · [Program B](../evidence/166/adopted-390.png) · [Program A after undo](../evidence/166/restored-390.png)
 
 ## Recover from a problem
 
-If the service gives a rule ID, check the positions and codes beside it.
+Check the positions and codes beside each message.
 For example, [three required spins](images/search-diagnostics.png) can exceed the spin limit and repeat a spin type.
 A personal conflict can identify a connection that needs mixed rotation directions.
 If there is no specific cause, check the required entries.

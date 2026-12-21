@@ -1,4 +1,4 @@
-import {expect, type Locator, test as base} from '@playwright/test';
+import {expect, type Locator,type Page, test as base} from '@playwright/test';
 export {expect} from '@playwright/test';
 
 // Also release sessions whose creation response arrived after input invalidation.
@@ -24,4 +24,36 @@ export async function checkSearchBounds(element:Locator,width:number,height:numb
  expect(box.y+box.height).toBeLessThanOrEqual(height-64);
  expect(await element.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
  return box;
+}
+
+export async function excludeFromSettings(page:Page,code:string){
+ const manager=page.getByTestId('connection-exclusions');
+ await manager.getByText('Add exclusion',{exact:true}).click();
+ for(const part of code.split('+').filter(part=>part!=='SEQ')){
+  await manager.getByRole('button',{name:'Next part: '+part,exact:true}).click();
+ }
+ await manager.getByRole('button',{name:'Exclude connection '+code,exact:true}).click();
+}
+
+export const cards=(page:Page)=>page.locator('.planning-search>.result-browser');
+export function exclusionAction(page:Page,code:string){
+ const type=code.endsWith('SEQ')?'sequence':'combination';
+ return cards(page).getByText('Exclude '+type+' '+code,{exact:true});
+}
+export async function findConnection(page:Page,code:string){
+ const list=cards(page);
+ const number=list.getByRole('spinbutton');
+ if(await number.count()){
+  await number.fill('1');
+  await number.press('Enter');
+ }
+ const action=exclusionAction(page,code).first();
+ while(!await action.count()){
+  const next=list.getByRole('button',{name:'Next programs',exact:true});
+  await expect(next).toBeEnabled();
+  await next.click();
+ }
+ const detail=action.locator('xpath=ancestor::details');
+ if(await detail.getAttribute('open')===null)await detail.locator('summary').click();
+ return action;
 }

@@ -2,17 +2,25 @@
 
 [User guide](README.md) · [Category rules](categories.md) · [Suggestions](suggestions.md) · [Feature tests](program-tests.md)
 
+On the [start page](README.md#choose-a-task), select **Program planner**.
 The instructions use the English controls. Choose German, English or Russian under **Language**.
-The app first uses the saved language, then a supported browser language. The fallback is English.
+The start page first uses the saved language, then a supported browser language. The default is English.
+If you have no separate language setting, the planner uses the language of your saved workspace.
 Element codes stay the same. Names, messages and number formats follow the selected language.
 
-Use the side menu to change pages. Each page keeps its reading position while the app stays open.
-Below 1100 CSS pixels, use **Library**, **My program**, **Suggestions** and **More** at the bottom.
-The [phone menu](images/menu.png) gives access to **Training sheet**, [Step generator](steps.md), **Ability**, **Exclusions** and **Rules and sources**.
-The green background shows the current page. For a page in **More**, the background of **More** is green.
-Open **More** to see which page is current.
-A page change keeps the open program and an active search.
+Select **My program**, **Ability**, **Suggestions** or **Library**.
+Below 1100 CSS pixels, these buttons are at the bottom of the screen.
+On wider screens, the buttons are on the left. The green background identifies the current area.
+
+- To read the [rules](categories.md), select the category name in the header.
+- To change [exclusions](#exclude-or-restore-a-connection), select **Ability**, then **Exclusions**.
+- To open the [training sheet](program-library.md#take-the-plan-to-training), select **Program menu** in **My program**.
+- To practise steps, return to the start page and select [**Step generator**](steps.md).
+
+Each area keeps its reading position, the open program and the active search.
+The planner keeps your filters and selections. A change of area does not start a search.
 Use the browser Back and Forward buttons to return to a page.
+If a dialog is open, Back closes it first. Focus returns to the button that opened it.
 A reload keeps the page and saved inputs. It ends access to the live search.
 
 [Desktop workspace](images/start.png) · [Phone controls](images/mobile.png) · [Phone program](images/phone-plan.png)
@@ -22,7 +30,7 @@ A reload keeps the page and saved inputs. It ends access to the live search.
 Use an empty workspace with the default limits for this example.
 To keep an existing plan, [save a version and start a new program](program-library.md).
 
-1. Under **Category**, select **Adult Bronze**.
+1. Open the [category list](categories.md#read-the-rules-for-a-different-category) in the header. Select **Adult Bronze**.
 2. Select **My program**.
 3. Select **Add an element**.
 4. Enter `Lutz` in **Find an element by name or code**.
@@ -30,13 +38,13 @@ To keep an existing plan, [save a version and start a new program](program-libra
 
    ![The name Lutz finds the single jump 1Lz with a table value of 0.60](images/picker.png)
 
-6. Enter `SSp1` in the empty search field.
-7. Select **+** on the `SSp1` row.
+6. Enter `SSpB` in the empty search field.
+7. Select **+** on the `SSpB` row.
 8. Use the same procedure to add `ChSq1`.
 9. Select **Back to program (3)**.
-10. Select **Check as a complete program**.
 
-The assessment shows **Construction complies with category rules**.
+The assessment shows **Construction complies with category rules** and **5.40**.
+Select row 2. Under **Level**, select `SSp1`. The app checks the program again.
 The single Lutz, sit spin and choreographic sequence give 0.60 + 1.60 + 3.50 = **5.70 BV**.
 A compliant program can have unused places.
 
@@ -46,7 +54,7 @@ A compliant program can have unused places.
 
 1. Add a second `SSp1` and close the picker.
 2. Under **Category findings**, check rows 2 and 4.
-3. Expand **Rule and source**. Find `spin-distinct-abbreviation`.
+3. Expand **Rule and source**. Check **Spin types and levels** on page 11 of the Adult announcement.
 
 The total increases to **7.30 BV**, but the two spins have the same abbreviation.
 A change of level alone cannot correct this violation.
@@ -61,15 +69,15 @@ A finding for the program as a whole does not mark a row.
 1. On row 4, select **Replace** (two opposite arrows).
 2. In the picker, select **Replace** beside `SSpB`.
 3. Check that the finding stays in the list. Both codes still specify a sit spin.
-4. Select the pencil (**Edit**).
+4. Select row 4.
 5. On row 4, select the trash can (**Remove**).
 
 Check that the total returns to **5.70** and the construction complies.
 
-To check the selected profile, select **Rules and sources**. On a phone, open **More** first.
-Check the season, category, jumps, spins and sequences.
+Select the category name in the header. Select **Rules** for the applicable category.
+Check the season, category, jumps, spins and sequences. Expand **Rules and scoring table**.
 Select **Open original source** to open the document in a separate tab.
-Compare the rule edition, table identifier and source locations with the event requirements.
+Compare the rule edition, table date and source locations with the event requirements.
 
 ![Bronze profile, technical announcement, scoring table and links to the original documents](images/sources.png)
 
@@ -77,36 +85,50 @@ Compare the rule edition, table identifier and source locations with the event r
 
 Each row represents one occurrence of a whole element. Two identical rows are separate occurrences.
 Select an element to open [its controls](images/row.png).
-Select **Level** to change the level if other levels are available.
+If other levels are available, use [**Level**](images/edit.png) to change the level.
+For example, change `SSp1` to `SSpB`. The Bronze total decreases from 5.70 to 5.40.
+`ChSq1` has no level control.
 To change the element, select **Replace**. In the catalog, select **Replace** beside the new element.
-For example, select **Replace** beside [`1T`](images/replace-element.png) to change the selected jump to a toe loop.
+For example, to replace `SSp1`, change from **Spins** to **Jumps**.
+Select **Replace** beside [`1T`](images/replace-element.png) to change the sit spin to a toe loop.
 The number of entries stays the same.
 The replacement keeps its position and its **Keep for suggestions** setting.
-To cancel, press Escape. Focus returns to **Replace**. The program stays the same.
-For a connection, select the complete replacement.
+The catalog opens the group of the original entry. You can select a different group.
+After one replacement, the catalog closes and the app checks the program again.
+To cancel, select **Cancel** or press Escape. Focus returns to **Replace**. The program stays the same.
+Check the position, code, name and credited value of the original entry.
+For a connection, select the complete replacement. See [a sequence replacement](images/replace-connection.png).
 For example, enter `1T`, `1Lz+1T` and `1T` in Adult Bronze.
-Select **Replace** on row 2. Enter `1Lz+1Lo` and select **Replace 1Lz+1Lo**.
-Only the two solo toe loops remain in the repetition count.
+Row 3 has the excess `1T`. The row values are 0.40, 1.00 and 0.00.
+Move row 2 down one position.
+The [excess mark](images/connection-repetition.png) moves to the second jump in `1Lz+1T`.
+The row values are now 0.40, 0.40 and 0.60. The total stays at 1.40.
+Open **Rule and source** to check the [limit and the credit rule](categories.md#repetitions).
+Select **Replace** on row 3. Enter `1Lz+1Lo` and select **Replace 1Lz+1Lo**.
+Only the two solo toe loops remain in the repetition count. The total increases to 1.90.
 The app checks the program again. Other violations stay in the list.
 To change the order, drag the row to another position or use the arrow buttons.
-Select the pencil (**Edit**) to show the controls for all rows.
+After a move, press Enter to move the same row again in the same direction.
+At the first or last position, the focus moves to the opposite arrow.
+Select the arrow beside a row number. The controls for the previous row close.
 To see the action, position and code, move the pointer over an arrow or the trash can.
 You can also use Tab.
-Select **Done** to return to the [program list](images/phone-plan.png).
-The [edit view](images/edit.png) includes **Which elements stay?**.
-When you close this view, check which entries the search must keep below the list.
+Select the same arrow again to close the controls.
+Select **Which elements stay?** below the [program list](images/phone-plan.png) for help.
+Check the required entries below the list.
 
 | Control | Effect |
 | --- | --- |
 | **Add an element** | Search by part of a translated name or code. Select **Reset filters** to see all available individual choices. Press Escape to close without a new entry. |
 | **↑** or **↓** | Move one occurrence by one place. Its required status moves with it. Check the credited values again after a move. |
 | Trash can (**Remove**) | Remove this row. The same element can appear in a later calculation. |
-| [**Allow replacement** in **Suggestions**](suggestions.md#release-one-occurrence) | Clear the check mark for this occurrence. **Undo release** selects the box again. |
+| [Select a row in **Suggestions**](suggestions.md#release-one-occurrence) | Clear the check mark for this occurrence. Select the row again to keep it. |
 | **Keep for suggestions** | Keep this occurrence in suggestions. Clear the box to permit replacement. Both types of rows still count in the manual assessment. |
-| **Check as a complete program** | Check the complete plan, including missing requirements. Clear the box to work on a draft. This control does not start a search. |
-| **Find highest base value** in **Suggestions** | [Start a search](suggestions.md) that can move required elements and replace all other entries. |
+| **Calculate suggestions** in **Suggestions** | [Start a search](suggestions.md) that can move required elements and replace all other entries. |
 
-Removing the last element returns the program to draft mode.
+If you remove the last element, the assessment disappears.
+The name and edit history stay. The focus moves to **Add an element**.
+Select **Undo** to restore the last row with its required status.
 Use [Undo and Redo](program-library.md#undo-and-redo) for recent edits.
 
 Wait for **Assessing…** to finish after each edit. The picker shows table values.
@@ -115,19 +137,25 @@ Back closes the catalog before it changes the page.
 Use **×** (**Clear search**) to clear only the search field. The selected type and the program stay the same.
 Use the filter symbol with a cross (**Reset filters**) to clear the search and show all types.
 Select **+** to add one occurrence. To see the action and code, move the pointer over **+** or use Tab.
-The picker stays open after each addition. Clear **Keep picker open** for a single addition.
+The picker stays open after each addition.
 Each addition clears the search text. Escape closes the picker and keeps any unused search text.
-Select an **Element type** to limit the list. Select **All types** to remove the filter.
+Check the category at the top. Select **Jumps**, **Spins**, **Combinations & sequences** or **Choreography & steps**.
+A name or code finds individual elements in all groups. In **Combinations & sequences**, the field also finds the next jump.
+For example, after `1Lz`, [enter `Loop`](images/catalog-search.png). Select `1Lo` as the next part or select **+** beside the individual jump.
+You can also enter a complete connection, for example `1Lz+1A+SEQ`.
+The [spin list](images/catalog-spins.png) groups upright, sit, camel, layback and combination spins by type.
+The category and your limits control which forms and levels you can select.
+In Adult Bronze, `SSpB` has a table value of 1.30. With a change of foot, `CSSpB` has a value of 1.90.
 For spins, read the level beside the name. For example, `SSpB` and `SSp1` are different levels of the sit spin.
 The fixed 1 in `ChSp1` and `ChSq1` is part of the code. It does not indicate a level.
-The two search fields ignore spaces at the start and end of the text.
+The search field ignores spaces at the start and end of the text.
 If you add an element from the list without a query, the list keeps its position.
 After a search, the field clears for the next code.
-Select **Back to program** or press Escape to end this mode.
+Select **Back to program** or press Escape to close the catalog.
 
 ### Correct the last addition
 
-With **Keep picker open** selected, read the count and codes in program order.
+Read the count and codes in program order.
 The count includes entries from earlier visits. The last code stays in view.
 To see earlier codes in a long list, scroll up in the list or select the list and press Home.
 
@@ -146,18 +174,23 @@ If you close the picker and open it again, you cannot remove earlier entries wit
 The program shows credited values for the current order. A dash means that no value is available.
 A value of 0.00 is a known value.
 
-- **Draft** permits missing elements. Select **Check for missing requirements**.
-  **One-time complete check** shows the result for the full program.
-  The check box stays clear. A change to the program or limits clears this result.
-  A change to **Keep for suggestions** alone has no effect on the check.
-  In the [Silver draft](images/draft.png), select **Choose a spin** to see spins.
-  For example, add `SSp1` and check again.
-- Select **Check as a complete program** for a **Continuous complete check**.
-  The app checks for missing requirements after each change.
+The app checks all entries after a change to the program, category or personal settings.
+The check does not start a search. **Keep for suggestions** has no effect on this check.
+Read the result and **Credited BV** above the list.
+
+- **Construction complies with category rules** means that the plan meets the category requirements.
+- **Incomplete** means that required elements are missing.
+  In [Adult Silver](images/draft.png), `1Lz` alone gives 0.60 BV.
+  Select **Choose a spin**. Add `SSpB`. The plan now complies and has 1.90 BV.
+  In Adult Gold, select **Choose ChSp1** for a missing choreographic spin.
+  Under **Choreography & steps**, select **+** beside `ChSp1`.
+  In Senior, the app shows one correction for a missing ChSp1.
+  Open **Rule and source** to see all applicable references.
 - **Construction breaks category rules** means the complete plan has a violation.
+  If required elements are also missing, the app shows the violation first.
   Read **Category findings** above **Add an element**.
   Each finding shows the applicable rows if available.
-  Expand **Rule and source** for the rule ID and the document reference.
+  Expand **Rule and source** for the document edition and the location of the rule.
   **Open original source** appears only if the app has a link for that edition.
 - **Personal conflicts** identify a limit or preference. They do not change the category result or the BV.
 - **Input cannot be assessed** gives no verdict. Check the category and the selected codes.
@@ -165,21 +198,31 @@ A value of 0.00 is a known value.
 
 For example, enter two `1T` jumps in a new Adult Bronze program.
 There is no repetition finding. Add a third `1T`.
-The [repetition finding](images/toe-repetition.png) identifies all three rows.
-Select **Check for missing requirements**. The same finding stays in the list once.
+The [repetition finding](images/toe-repetition.png) lists the three rows.
+Only row 3 has an excess mark. Its credit is 0.00. The total stays at 0.80.
 Select **Replace** on row 2. Select **Replace** beside `1S`. The order becomes `1T`, `1S`, `1T`.
 
 In Adult Silver, enter `1A`, `1A`, `W`.
 The repetition check counts the [Waltz jump](../specs/waltz-planning.md) as a single Axel.
-All three rows have the same repetition finding. The third row keeps the code `W`.
+Only row 3 has an excess mark. The third row keeps the code `W`.
 In Adult Masters, `W(1A<<)` counts as a single Axel.
 In Adult Bronze, the check ignores `W`.
 
+In Adult Gold, enter `1T`, `1T`, `2T`, `2T`.
+The [finding for the toe loop](images/gold-repetition.png) shows **Maximum 3**.
+Count all four toe loops together. Only the second double toe loop loses its value.
+The total is 0.40 + 0.40 + 1.30 + 0.00 = 2.10.
+
 In Senior Women, enter `2T`, `3T`, `3T`, `3T` in a new program.
 Two repetition findings apply to the last jump.
-Rows 2, 3 and 4 have the same code.
-Rows 1 to 4 have the same jump kind.
+Rows 2, 3 and 4 have the same code (**Maximum 2**).
+Rows 1 to 4 have the same jump kind (**Maximum 3**).
 Expand **Rule and source** for each finding to compare the references.
+
+In Senior Women, enter `3A`, `3A`, `3T`, `3T`, `3S`, `3S`.
+The Axel and toe loop use the two permitted repeats.
+The [excess mark on row 6](images/senior-repetition.png) identifies the second Salchow.
+For this invalid Senior program, the dash means that the service cannot give an exact total.
 
 ## Adjust ability
 
@@ -189,53 +232,56 @@ The app checks the plan again. A choice from the previous category can now be in
 Try this example with an empty plan and the default settings.
 
 1. Select **Adult Silver**.
-2. Under **Suggestions for Adult Silver**, select **Adjust ability**.
+2. Open **Ability**.
 3. Set **Axel** to **Off**.
-4. Return to **My program**. The summary shows **My limits: 1**.
-5. Select **Change category**.
-6. Select **Adult Bronze**. The summary shows **All permitted elements** because Bronze excludes the Axel.
-7. Select **Adult Silver** again. The Axel stays off after a reload.
+4. Select **Adult Bronze**. The list does not show **Axel** because Bronze excludes the Axel.
+5. Select **Adult Silver** again. The Axel stays off after a reload.
 
-Select **Ability**. On a phone, select **More** first.
-Select one group at a time. For an empty plan, use **Disable all** to start with an empty group.
-Enable the forms that you can use. **Enable all** restores available forms with their stored limits.
-**Undo ability change** reverses the last group change while the control is available.
-The group controls are unavailable with program entries or a pending option to restore removed entries.
-The summary gives the number of limits below the category maximum, the rotation preference and the exclusion count when applicable.
-Find the Waltz jump under **Jumps**. The four regular spin groups separate flying entries and changes of foot. **Spins** also contains the choreographic spin.
-See the [ability controls](images/limits.png).
-
-In **Ability**, select a position on the scale or drag to the highest choice you want to permit.
-On jump scales, 1× means single and 2× means double. On spin and step scales, B means Basic.
-Select [**Solo jumps only**](suggestions.md#plan-with-solo-jumps) to avoid jump combinations and jump sequences.
-Lower eligible choices remain available. **Off** disables the form.
-**Unavailable** means that the category does not offer the form.
-The slider shows the highest permitted choice under both limits.
-A lower category maximum does not erase a higher saved personal maximum.
+Select **Ability**.
+Select one of the four groups.
 
 | Group | Settings |
 | --- | --- |
-| **Jumps** | Set Toe loop, Salchow, Loop, Flip, Lutz and Axel separately. The scale uses jump classes. A single Axel is **Single**. Enable or disable the Waltz jump separately. |
-| **Spins** | Set each of the 20 forms separately. Each of five spin types has variants with or without a flying entry and a change of foot. **Basic** permits a basic spin. The same ceiling applies to eligible reduced-value variants. The group switch also affects the choreographic spin. |
-| **Steps & choreography** | Set the step sequence from Basic through the permitted levels. Enable or disable the choreographic sequence. |
+| **Jumps** | Set the maximum jump class for each jump. Use the switch for the Waltz jump. Select the [rotation preference](#connect-jumps) here. |
+| **Spins** | Set each abbreviation separately. The list groups upright, sit, camel, layback and combination spins by type. |
+| **Steps & choreography** | Set the step sequence level. Use the switches for the choreographic sequence and the choreographic spin. |
+| **Exclusions** | Open the [connection controls](#exclude-or-restore-a-connection). |
 
-For the Waltz jump, choreographic sequence and choreographic spin, use the switch or press Space.
-For sliders, use the arrow keys for one increment. Press Home for **Off** or End for the highest available setting.
-When you drag a slider, the value is a preview until you release it.
+The list shows only forms that the category permits. Forms that you switch off stay in the list.
+If a form has only one choice, use its switch or press Space.
+For other forms, select the maximum on the scale. Lower permitted choices stay available.
+Use the arrow keys to change the value by one position. Press Home for **Off** or End for the highest permitted value.
+When you drag a slider, the change takes effect on release. **B** means Basic.
 
-[Desktop sliders](images/limits.png) · [Phone sliders](images/jumps.png) · [Removal message](../evidence/168/removal-390.png)
+For example, select **Adult Bronze**. Under **Spins**, set the sit spin with a change of foot (`CSSp`) to **Off**.
+The [sit spin without a change of foot](images/spin.png) still permits `SSpB` and `SSp1`.
+Bronze permits [Basic and level 1](images/limits.png). It does not permit a flying entry.
+If you set a maximum of 2 in Silver, Bronze shows 1. Select Silver again to see the saved maximum of 2.
 
-**A reduction can remove required entries.** After assessment, the app removes each affected whole row.
-For example, disabling Loop removes both copies of `1Lz+1Lo` if you entered it twice.
-It does not convert them to solo Lutz jumps. In Silver and Gold, disabling Axel also disables the downgraded Waltz choice.
+Select **Disable all** to switch off the available forms in the group.
+**Enable all** restores available forms with their stored limits.
+Select **Undo ability change** above **Ability** to reverse the last group change.
+You can use the [group controls](images/ability-group.png) with entries in your program.
+To start a calculation, open **Suggestions**.
 
-Check the list of removed codes. Select **Undo ability change** to restore the last setting and the rows removed by that setting.
-Later manual edits remain. A second slider change replaces this undo.
-A category change, exclusion edit or adoption clears it.
+[Jump settings](images/jumps.png) · [Personal conflict](images/ability-conflict.png)
+
+A change to a limit, a group or the rotation preference keeps each entry in its position.
+The app shows **Conflicts with your limits** on each affected row.
+The credited BV, category result and **Keep for suggestions** settings stay the same.
+
+For example, enter `1Lz+1Lo` twice in Adult Silver. Set **Loop** to **Off**.
+Each connection stays in the program with 1.10 BV and a personal conflict.
+To start a search, permit Loop again or clear **Keep for suggestions** for each affected connection.
+In Silver and Gold, **Off** for Axel also prevents selection of the downgraded Waltz jump.
+
+The same **Undo ability change** button restores an individual limit.
+Later edits to the program stay in effect. The next limit change replaces this undo.
+A change to the category, rotation preference or exclusions clears this undo.
 
 ## Connect jumps
 
-Use **More options** in **Ability** to enable **Allow mixed rotation directions within a connection**.
+In **Ability**, select **Jumps** to enable **Allow mixed rotation directions within a connection**.
 If you open a program with `1Lo+1F` and this option is off, **Personal conflicts** shows **Mixed rotation directions are off.**
 The default uses one direction within each connection. This preference does not link separate solo jumps.
 See [jump rules and Euler examples](categories.md#combinations-and-jump-sequences).
@@ -243,62 +289,68 @@ See [jump rules and Euler examples](categories.md#combinations-and-jump-sequence
 For this example, select **Adult Gold** with Lutz and Loop enabled.
 
 1. In **My program**, select **Add an element**.
-2. Select **Build a connection**. The parts replace the list of individual elements.
-3. Under **Find a part by name or code**, select `1Lz`.
-4. Select `1Lo`.
+2. Select **Combinations & sequences**. The parts replace the list of individual elements.
+3. In the search field, enter `Lutz`. Select `1Lz`.
+4. Select `1Lo`. Check **Table value 1.10**.
 5. To finish the pair, select **+** beside `1Lz+1Lo`.
    To replace an entry, select **Replace 1Lz+1Lo**.
-6. If the picker stays open, select **Back to program**. To add another connection, open the builder again and select the parts.
+6. After an addition, select **Back to program**. To add another connection, open the builder again and select the parts.
 
 ![The builder offers the pair and also shows possible next parts](images/connection.png)
 
 You can also paste `1Lz+1Lo` in the element search field.
-Check the parts and select the available connection. Use **Single element** to return to individual choices.
+Check the parts and select the available connection. Select **Jumps** to return to individual jumps.
 
 For a three-jump combination, select another `1Lo` before you add the connection.
 To change a part, select its code in the top row. This removes that part and all later parts.
-Select **Start again** to clear the entire connection.
+To remove only the last part, select **Undo last part**.
+For example, select `1Lz`, then `Eu`. The Euler requires another jump. No table value appears.
+Select `1F` to complete the combination. The table value is 1.10.
+The category, personal limits and rotation preference control the available parts.
 
-For a sequence, select `1Lz` followed by `1A`. Check the code `1Lz+1A+SEQ`.
+For a sequence, select `1Lz` followed by `1A`. Check the code `1Lz+1A+SEQ` and **Table value 1.70**.
+You can also enter the full code in the search field.
+The table value applies to the connection alone. Check the credited value in the program after insertion.
 The planner assumes a direct step into the Axel. Adding two separate rows does not create a sequence.
 
 ## Exclude or restore a connection
 
-1. On a phone, select **More**.
-2. Select **Exclusions**. The builder opens automatically.
-3. Select the parts as in the connection builder.
-4. Select **Exclude connection** for the exact code.
-5. Check the number of removed occurrences.
+1. In **Ability**, select **Exclusions**.
+2. Select **Add exclusion**.
+3. Select the jumps in order or enter the complete code.
+4. Select **Exclude connection** for that code.
+5. Check the [list of exclusions](images/phone-exclusion.png).
+   The builder clears the parts and closes. Focus moves to **Restore connection**.
 
-You can also exclude a connection from a suggestion or comparison.
-The exclusion removes every matching row, including required rows.
-It keeps the individual jumps and longer connections available.
-The exact identity includes jump order and the direct-step assumption.
+In Adult Gold, exclude `1Lz+1Lo` under **Jump combinations**.
+The solo jumps and `1Lz+1Lo+1Lo` stay available.
+Exclude `1Lz+1A+SEQ` separately. **Jump sequences** shows the direct step into the Axel.
+The exclusion applies only to the same jump order and direct step assumption.
 
-| Goal | Action |
-| --- | --- |
-| Reverse the last exclusion and recover removed rows | Select **Undo exclusion** while it is available. |
-| Permit the connection again without inserting rows | Select **Restore connection** in the list. This works even if the category or limits now hide the choice. |
-| See new results after either change | Select **Update suggestions**. |
-
-[Sequence exclusion](images/phone-exclusion.png) · [Undo exclusion](../evidence/167/undo-390.png)
+Each matching row stays in **My program** with its required status and a personal conflict.
+To calculate [new suggestions](suggestions.md#exclude-a-connection-and-calculate-again), clear **Keep for suggestions** for each affected row.
+To permit the connection again, select **Restore connection**.
+This also works after a change to the category or limits.
+To cancel the last exclusion, select **Undo exclusion**.
+Neither action adds rows.
 
 ## Save and recover a workspace
 
-After an edit, wait for **Draft saved on this device** before you close the page.
-**Saving draft…** means that the write is still in progress.
+The browser saves the draft automatically after each change. Only a failure gives a message.
+When you select **Save version**, **Version saved.** appears for a short time.
 Use the same browser profile and site to open the draft again.
 
 **No version yet** identifies a draft without a saved version.
 **Changed since the last version** means that the open program differs from its latest version.
-If you enter a name, select **Save version** to keep the name after a reload.
+For a new draft, select **Save version** to keep the name after a reload.
+For a saved program, press Enter in **Program name** to [change only the name](program-library.md#keep-a-version).
 For named versions, use the [local library](program-library.md). A different browser profile, host or port uses separate storage.
 
 | After reload | What to expect |
 | --- | --- |
 | Restored inputs | Category, rule and table editions, ability, rotation preference, exact exclusions and language |
-| Restored program | Codes, order, occurrence identities, required flags and draft or complete state, including adopted entries |
-| Calculated again | Ordinary assessment of the restored program |
+| Restored program | Codes, order, occurrence identities, required flags, including adopted entries |
+| Calculated again | Complete assessment of the restored program, including drafts from both earlier check modes |
 | Lost | Search session access, results, comparison and undo history. Start a calculation to get suggestions again. |
 
 If saving fails, the previous saved copy remains. Keep the page open.

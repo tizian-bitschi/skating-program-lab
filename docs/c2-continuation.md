@@ -2,16 +2,13 @@
 
 The four-area workspace restores its existing version 1 inputs after reload:
 exact category/rule/table context, ability, ordered program occurrences and IDs,
-required status, draft/completeness, exact exclusions, rotation preference and
-language. The existing validator and non-destructive storage recovery remain
-authoritative; no new persistence format or history mechanism is introduced.
+required status, the legacy `complete` flag, exact exclusions, rotation preference and language.
+The [automatic assessment](c2-manual.md#integration-boundary) checks both earlier modes in full.
 
-Suggestions explains that panel switches retain results/comparison and reload
-requires explicit calculation. Its calculation button uses the restored inputs.
-Search credentials, sessions, comparisons and calculated result history are
-never saved. Undo is available during the current page session only.
+A change of area keeps results and comparison. After a reload, select **Calculate suggestions** to start a new search.
+The browser does not save search credentials, sessions, comparisons, results or undo history.
 
-## Integrated browser evidence
+## Historical browser evidence for #170
 
 `web/tests/continuation.spec.ts` uses the real native service, production Vite
 assets and the existing public browser seam. Both ability-first discovery and
@@ -21,19 +18,21 @@ required-occurrence-first planning run at 1280×800, 390×844 and 320×844:
   Basic, SSp1, CSp Basic, CCoSp1; other spins off; ChSq on; ChSp/W off; same
   rotation directions only. The required-first path starts with required ChSq1.
 - Calculate, select cards, compare full connections and switch panels without
-  losing comparison. Add a required pair, exclude it from comparison, verify
-  removal and restore its exact identity with undo.
+  losing comparison. Add a required pair. Check that the old comparison cannot change exclusions.
+  Exclude the pair in **Exclusions**. Check that the program stays the same.
+  Undo the exclusion and check the program again.
 - Collect the exact pair `1Lz+1Lo` and sequence `1Lz+1A+1A+SEQ` exclusions
-  without automatic search, then explicitly refresh and inspect every result page.
-- Adopt, undo adoption, adopt again, disable Loop and remove whole affected
-  occurrences, then undo. Each checkpoint opens a separate page to verify the
+  in **Exclusions**. Check that the required pair prevents a new calculation.
+  Release the pair. Update the suggestions and inspect every result page.
+- Adopt, undo adoption, adopt again, disable Loop and check personal conflicts.
+  Keep each occurrence. Undo the limit change. Each checkpoint opens a separate page to verify the
   coherent saved inputs without discarding the original page's undo action.
 - Reload the original page, verify the exact saved workspace, empty results and
   comparison, no search requests, and the localized explanation beside a reachable
   keyboard-focused calculate action in English, German and Russian.
 
 The existing adoption suite covers duplicate required occurrences and later-edit
-undo protection; exclusion and ability suites cover duplicate whole removals,
+undo protection; exclusion and ability suites cover duplicate occurrences,
 negative controls and preservation of later unrelated edits. Existing workspace
 tests cover context compatibility, completeness, rotation, language, corrupt and
 unsupported snapshots, unavailable storage and atomic quota recovery. Existing

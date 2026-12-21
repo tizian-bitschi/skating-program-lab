@@ -1,33 +1,30 @@
 # Suggestion comparison (#169)
 
-Comparison is a subordinate view of Suggestions. Select any number of confirmed
-programs across result pages, then open comparison. Both lists render twenty
-programs per page without limiting selection or collected results. Returning
-restores the result page, selection, reading position and comparison trigger
-focus. Switching planning panels retains the open view and search session.
-Desktop comparison uses the full workspace width and the document scroll.
+In [**Suggestions**](guide/suggestions.md#compare-the-alternatives), select at least two participants.
+To compare one suggestion with a nonempty program, select **Compare my program**.
+The app shows up to 20 programs per page. Selections stay active across pages and filters.
+When you return to the results, the app restores the page, selection, reading position and focus.
 
-Differences are whole-element multiset differences. Each element's opaque service
-key includes compound order and sequence assumptions. The minimum occurrence
-count across selected programs is identical content; remaining occurrences are
-differences. Reordering whole elements changes neither grouping nor composition.
-Identical content expands separately for each program, preserving every localized
-name, credited value, required/added provenance and direct exclusion action.
+The comparison shows **Differences** first. Expand **Common elements** to see the shared codes once.
+For each whole element, the lowest count across the participants gives the common count.
+The comparison ignores whole-element order. It keeps jump order and direct-step assumptions inside connections.
+For repeated elements, it compares the first occurrence in each program, then the second.
+**Different credit** identifies a change in credited value for a common occurrence.
 There is no client-side jump grammar or scoring calculation.
 
 The shared result-element renderer emits the same whole-connection exclusion as
-cards. The workspace removes every matching program occurrence, offers undo and
-invalidates the old search. Comparison values and entries remain visibly outdated,
-adoption is disabled, and additional exclusions remain available. Only explicit
-Update suggestions starts a replacement optimization.
+cards. The workspace keeps every matching program occurrence, offers undo and
+invalidates the old search. You can read an open comparison.
+You cannot adopt or copy a program or exclude another connection from outdated results.
+Select **Calculate suggestions** to start a new calculation.
 
 ## Acceptance evidence
 
 `web/tests/comparison.spec.ts` exercises the real Adult Silver service: selection
-across pages, differences and expanded identical content, pair and sequence
-exclusion, undo, stale adoption, explicit update, panel switches and phone return.
+across pages, differences and expanded identical content, sequence exclusion,
+undo, disabled actions for outdated suggestions, explicit update, panel switches and phone return.
 The existing duplicate-occurrence exclusion test now invokes the action from
-comparison and verifies exact restoration while preserving later program edits.
+comparison and checks both entries before undo and after later edits.
 The large-result regression retains live-append focus and selection checks.
 
 `comparison-identity.spec.ts` is explicitly synthetic presentation evidence. It

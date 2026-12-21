@@ -102,6 +102,49 @@ fn request(profile: ProfileId, submission: SubmissionState, codes: &[&str]) -> M
 }
 
 #[test]
+fn bronze_excess_jump_loses_only_its_own_credit() {
+    // Adult 16 July pp. 4, 11. Rule 612 p. 71. SOV 2786 p. 2.
+    for (codes, table, credit, total, component) in [
+        (["1T", "1T", "1T"], 40, 0, 80, None),
+        (["1T", "1Lz+1T", "1T"], 40, 0, 140, None),
+        (["1T", "1T", "1Lz+1T"], 100, 60, 140, Some(1)),
+    ] {
+        let input = request(
+            adult_profile(AdultCategory::Bronze).id,
+            SubmissionState::Draft,
+            &codes,
+        );
+        let result = assess_manual_bv(&ProfileRegistry::adult(), &input).unwrap();
+        let row = &result.elements[2];
+        assert_eq!(row.table_base.as_ref().unwrap().hundredths, table);
+        assert_eq!(result.total.exact_hundredths, Some(total));
+        match row.credited_base.as_ref().unwrap() {
+            BaseValueOutcome::NoValue => assert_eq!(credit, 0),
+            BaseValueOutcome::Value(value) => assert_eq!(value.hundredths, credit),
+            BaseValueOutcome::Ignored => panic!("a listed jump still uses its place"),
+        }
+        let targets: Vec<_> = result
+            .legality
+            .validation
+            .validation
+            .findings
+            .iter()
+            .filter(|f| f.rule_id.ends_with("jump-repetition"))
+            .map(|f| (f.element_index, f.component_index))
+            .collect();
+        assert_eq!(targets, [(Some(2), component)]);
+    }
+    // Both repetition limits apply to the last toe loop. Keep the Lutz.
+    let input = request(
+        adult_profile(AdultCategory::Bronze).id,
+        SubmissionState::Draft,
+        &["1T", "1T", "1T", "1Lz+1T"],
+    );
+    let result = assess_manual_bv(&ProfileRegistry::adult(), &input).unwrap();
+    assert_eq!(result.total.exact_hundredths, Some(140));
+}
+
+#[test]
 fn gold_spin_draft_has_base_value_before_a_goe_request() {
     let draft = request(
         adult_profile(AdultCategory::Gold).id,
@@ -201,7 +244,8 @@ fn unavailable_selections_keep_indices_values_and_known_violations() {
     let base = result.elements[1].table_base.as_ref().unwrap();
     assert_eq!((base.notation.as_str(), base.hundredths), ("CCoSp3", 360));
     assert_eq!(result.total.unresolved_indices, [0, 1]);
-    assert_eq!(result.total.resolved_hundredths, 530);
+    // Adult Silver p. 10 and Rule 612 p. 71. Two Lutz jumps plus ChSq1.
+    assert_eq!(result.total.resolved_hundredths, 470);
     assert_eq!(result.total.exact_hundredths, None);
     assert!(
         result
@@ -505,6 +549,8 @@ fn adult_inherits_all_singles_kind_cap() {
         assert_eq!(finding.element_index, Some(3));
         assert_eq!(finding.source.version, "2026-06-12");
         assert!(finding.source.location.contains("70-71"));
+        // Rule 612 p. 71. Two singles (.40 each) and one double (1.30).
+        assert_eq!(assessment.total.exact_hundredths, Some(210));
     }
 }
 

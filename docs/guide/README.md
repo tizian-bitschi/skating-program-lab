@@ -23,18 +23,24 @@ See [local service settings](../c2-repertoire.md) for a different port.
 
 ## Choose a task
 
-Open **My program** with an empty plan. The second card shows the category for both tasks.
-For example, a new workspace shows **Suggestions for Adult Bronze**.
-Select **Change category** to move to the category list.
+On the [start page](images/tools.png), select **Program planner** or [**Step generator**](steps.md).
+You can change the language on this page and in each tool.
+On a [phone](images/tools-phone.png), select **Start** in the planner or **Start page** in the generator.
+On a computer, select **Start page**. The focus returns to the tool that you selected.
+
+Select the category name in the header to [read the rules or change the category](categories.md#read-the-rules-for-a-different-category).
+An empty program shows **No elements yet**.
 
 - To enter a plan in skating order, select **Add an element**.
-- To prepare a search for the highest credited base value, select **Adjust ability**.
-  Set limits for the elements that you can do.
+- To set your limits, open **Ability**.
+- Select **Find suggestions** to check the search settings for an empty program or a program with entries.
+
+On a short screen, scroll down to show **Find suggestions** above the navigation buttons.
 
 The default settings permit all elements in the category and one rotation direction in each connection.
-The [summary](program.md#adjust-ability) changes with the category and your settings.
-The search starts only when you select **Find highest base value** or **Update suggestions**.
-See the [desktop](images/start.png) and [phone](images/mobile.png) examples.
+The [list in Ability](program.md#adjust-ability) shows the forms that the category permits.
+In **Suggestions**, select **Calculate suggestions**.
+See the [desktop](images/start.png), [phone](images/mobile.png) and [320 px phone](images/planner-320.png) examples.
 
 | Goal | Start here |
 | --- | --- |
@@ -57,11 +63,12 @@ See the [desktop](images/start.png) and [phone](images/mobile.png) examples.
 ## Read the results
 
 **Credited BV** is the base value of the planned elements after applicable credit adjustments.
-**Construction** tells you if a fully described plan meets the supported category rules.
+The [automatic check](program.md#read-the-assessment) shows if the program meets the category rules.
+It identifies violations and missing requirements after each edit.
 **Personal conflicts** identify choices outside your settings.
 Read all three before you use a plan.
 
-A manual assessment checks the entries in their current order. It runs after an edit.
+The assessment uses the current order of the entries.
 A calculation searches for the highest credited BV. It starts only when you request it.
 The best composition can still be difficult for you to perform.
 

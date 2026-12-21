@@ -1,17 +1,17 @@
 import {computed,shallowReactive,watch} from 'vue';
-import {assessProgram,type AssessmentInput,type Assessment} from './api';
+import {assessProgram,isAssessmentInputError,type AssessmentInput,type Assessment} from './api';
 import type {Workspace} from './workspace';
 
 export interface LibraryCheck {
  plan?:Assessment;
  pending:boolean;
- once?:boolean;
+ failed?:boolean;
 }
 
 export function assessmentInput(w:Workspace):AssessmentInput{
  const {context,personalLimits,excludedConnections,allowMixedDirections}=w;
  const entries=w.entries.map(({id,elementKey})=>({id,elementKey}));
- return {context,personalLimits,entries,submission:w.complete?'complete':'draft',excludedConnections,allowMixedDirections};
+ return {context,personalLimits,entries,submission:'complete',excludedConnections,allowMixedDirections};
 }
 
 export function useLibraryChecks(saved:()=>Map<string,Workspace>){
@@ -29,7 +29,7 @@ export function useLibraryChecks(saved:()=>Map<string,Workspace>){
    checks.set(key,{pending:true});
    running++;
    assessProgram(input,0).then(plan=>checks.set(key,{plan,pending:false}))
-    .catch(()=>checks.set(key,{pending:false}))
+    .catch(error=>checks.set(key,{pending:false,failed:!isAssessmentInputError(error)}))
     .finally(()=>{running--;pump();});
   }
  }

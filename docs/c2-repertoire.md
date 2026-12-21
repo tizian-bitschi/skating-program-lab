@@ -30,9 +30,8 @@ The service supplies versioned element keys. Settings persist across category
 changes. The [local workspace](guide/program.md#save-and-recover-a-workspace)
 also keeps these settings after a reload.
 
-The navbar, repertoire controls, empty program and empty suggestion regions
-follow the selected C2 workspace structure. German, English and Russian are
-available; the browser language selects the initial locale with English fallback.
+The [start page](guide/README.md#choose-a-task) and both tools offer German, English and Russian.
+The start page uses the saved language, then a supported browser language. The default is English.
 Canonical codes and values are unchanged by locale. Full spin labels distinguish
 Camel/Change Camel and Layback/Change Layback. Full translated names remain visible beside the canonical form IDs on every
 viewport. The [ability controls](c2-ability.md) document the current layout. No assessment,
@@ -83,9 +82,7 @@ so a different running application cannot silently satisfy the readiness check.
 The new test initially failed with ECONNREFUSED before the fixture existed;
 all four Chrome tests and all three HTTP tests pass with the fixture running.
 
-The current C2 presentation uses one horizontal slider per form. Its first
-position is Off; remaining positions are the service's category-eligible classes
-or levels. Unlevelled forms have only Off/On. There is no additional enabled
-checkbox or maximum dropdown. A saved personal ceiling survives category
-changes; the displayed slider position reflects its intersection with the current
-category. Pointer preview remains local until the change is committed.
+In [**Ability**](guide/program.md#adjust-ability), a form with one permitted choice has a switch.
+For other forms, a slider shows **Off** and the classes or levels that the category permits.
+The app keeps the personal maximum when the category changes.
+The slider shows the highest value that both limits permit. A drag changes the setting on release.

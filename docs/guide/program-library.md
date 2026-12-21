@@ -7,115 +7,201 @@
 The browser saves the open draft automatically. A version keeps one state of a program in **Library**.
 A change to the open program does not change a saved version.
 
-1. In **My program**, add an element. Enter a name above the list or select **Library**.
-2. For the first program, enter a **Program name**. For example, enter *Evening skate*.
-3. Select **Save version**.
-4. To save later changes, select **Save version** above the program.
+1. In **My program**, open the [**Program menu**](images/program-menu.png) beside **Redo**.
+2. Select **Rename**.
+3. Enter a **Program name**, for example *Evening skate*.
+4. Select **Rename** in the [dialog](images/rename-program.png).
+5. Open **Program menu** again.
+6. Select **Save version**.
+
+In **Library**, expand **Edit** for a saved program. Select the pencil to change its name.
+To close a name dialog without changes, select **Cancel**, press Escape or use the Back button.
+After Back, select Forward to open the dialog again with the text you entered.
+This works while the draft and library stay the same. Check the name before you confirm it.
+
+To see the [menu label](images/menu-label.png), move the pointer over the three dots or use Tab.
+You can also enter the name directly above the list.
+If the program has a saved version, press Enter to change only the name.
+The number of versions stays the same, even if you changed the entries.
+To keep a separate copy in **Library**, select **Make a copy** in **Program menu**.
+To start another program, select **New program** in the same menu.
 
 If you save without a name, the app supplies a name.
 An unchanged program does not need another version.
 The active row shows the current category, name and entries. It can differ from the last saved version.
 If the browser cannot save the workspace, this row still shows the draft and its assessment.
 To save a version, first [restore workspace storage](program.md#save-and-recover-a-workspace).
-Use **Save version** to keep changes to the name. The draft can show **Changed since the last version** after a successful local save.
+A name alone gives an empty draft a separate row in **Library**.
+For example, name the empty draft *Winter*. Start a new program with the name *Summer*.
+The app saves *Winter* before it opens *Summer*.
+To keep the name before a reload, select **Save version**. The draft can show **Changed since the last version** after a successful local save.
 
 ## Compare programs in Library
 
-Select **Library**. Read the check mode and **Credited BV** for each program.
-The active row uses the current [assessment](program.md#read-the-assessment), including a **One-time complete check**.
-For each other program, the app checks the latest saved version in **Draft** or **Complete check** mode.
+Select **Library**. Favorites come first. The most recent version comes first in each group.
+Each row shows the name, category, **Credited BV**, check result and element codes.
+**Last saved** gives the date and time of the latest version.
+**Active** identifies the open draft. A changed draft without a version has a separate row.
+For example, select Adult Silver in an empty Adult Bronze draft. The row shows Adult Silver.
+Select the active row to return to the editor. Your search and edit history stay available.
+The active row uses the current [assessment](program.md#read-the-assessment).
+For each other program, the app checks the latest saved version.
 
 - **Category findings** gives the number of problems with category rules.
   The same repetition can affect more than one row and count as one finding.
-  A draft can omit required elements.
+  The check includes missing requirements in drafts and versions from both earlier modes.
 - **Personal conflicts** gives the number of conflicts with your settings.
   These conflicts do not change the credited BV.
 
 For example, save the [six complete programs](categories.md) with the default limits.
 Bronze has 5.40 BV, Silver 8.90, Gold 14.30 and Masters 15.70.
 Senior Women and Senior Men each have 32.50 BV.
-Each program has zero category findings and zero personal conflicts.
+The app hides each count that is zero.
+
+For example, save *Winter* in Adult Bronze with 1Lz, SSpB and ChSq1.
+Change SSpB to SSp1. Open **Library**.
+The active row shows 5.70 BV and **Changed since the last version**.
+Expand **Edit**. Select **Versions**. The latest version still shows SSpB and 5.40 BV.
 
 The app checks up to two saved programs at a time.
 **Assessing…** means that the result is pending.
-If the check fails, the values show **Unknown**. Check the service.
+For the active draft and saved versions, **Unknown** means that a value is not available.
+If you see **Input cannot be assessed**, check the category and element codes.
+If you see **Assessment unavailable. Try again.**, check the service.
 For the active draft, select **Try again** in **My program**.
 For other programs, leave **Library** and return to it.
 Until you reload the page, the app uses previous results for unchanged inputs.
 These checks do not open a program or change versions, edit history or search results.
 
-![A program, a copy and the controls for earlier versions](images/library.png)
+![A favorite and the active draft](images/library.png)
 
 ## Start or open a program
 
-To name the next program, enter its name in the toolbar. Select **New program** for an empty draft with the current category, limits, rotation preference and exclusions.
-Select **Open** for the last version of a program.
-For an earlier version, expand **Edit** beside **Versions**. Select **Open version** for the applicable date and time.
+1. In **Library** or **Program menu**, select **New program**.
+2. Check the category in the [dialog](images/new-program.png).
+3. Keep the automatic name or enter a **Program name**.
+4. Select **New program**.
+
+The empty program opens immediately. It keeps the category, limits, rotation preference and exclusions.
+
+Select the row of a different program to open its latest version.
+For an earlier version, use the [version list](#open-an-earlier-version).
 
 When you change programs, the app saves a changed draft before the switch.
 The app checks the selected version with the service before it opens the program.
-If storage is full during a switch, the original program stays open.
+If you change the draft or library during this check, the app [stops the switch](images/switch-cancelled.png).
+The current program stays open with your changes. Select the other program again.
+If you leave the planner during the check, the app cancels the switch.
+When you return to the planner, select the other program again.
+If storage is full during a switch, the original program stays open. The search and edit history stay available. You can still adopt a selected suggestion.
 After you free space, use the recovery control and select the program again.
 The display language stays the same. The change ends the previous search and starts a new edit history.
-Select **Save version** to keep an earlier version as the latest one after you change it.
+
+## Open an earlier version
+
+1. In **Library**, expand **Edit** for the program.
+2. Select **Versions**. The number in parentheses gives the number of saved versions.
+3. In the [version list](images/versions.png), check the number, date, time, category and codes.
+   The first version in the list has the mark **Latest**.
+4. Select **Open version** for the applicable version.
+   To return without changes, select **← Library** or use the browser Back button.
+
+The editor uses the category and personal settings of the selected version.
+The display language stays the same. All later versions stay in the list.
+For example, open version 1 of *Winter* with 1Lz in Adult Silver.
+Add 1A. Select **Save version**.
+Version 3 now contains 1Lz and 1A. Version 2 still contains 1Lz and 1T in Adult Bronze.
+If you save version 3 again without changes, the list still has three versions.
 
 ## Make a copy
 
-Check the source after **Make a copy**. Each copy starts a separate program with one version.
-The original program stays open.
+1. In **Program menu**, select **Make a copy**.
+   In **Library**, expand **Edit** for a saved program and select **Make a copy**.
+2. Check the source in the [dialog](images/copy-program.png).
+   **Draft** identifies the open program with its current entries and settings.
+   For a different program, the app uses the latest version.
+3. Keep the automatic name or enter a **Program name**.
+4. Select **Make a copy**.
 
-- In **Library**, select **Make a copy** with **Draft** to copy the open entries and settings.
-  For a named program, you can enter a name for the copy first.
-- For a different program, expand **Edit**. Select **Make a copy** with its name to copy its latest version.
-- For a suggestion, expand the program. Select **Make a copy** with the correct suggestion number.
+The copy opens immediately with one version. A change to the copy does not change the original.
 
-For example, save *Winter* with 1T. Make a copy.
-Select the pencil beside *Winter · Copy*. Enter *Summer* and select **Rename**.
-Add 1S to *Winter* and select **Save version**. *Summer* still contains only 1T.
+For example, save *Winter* with 1T. Add 1S without a manual save.
+Make a copy with the name *Summer*. Add 1Lo to *Summer*.
+After a reload, *Summer* has 1T, 1S and 1Lo. *Winter* has 1T and 1S.
+
+For a [suggestion](suggestions.md#use-a-program-and-undo-the-change), the app saves the copy and keeps the results open.
 
 [Saved suggestion](images/variant.png) · [Compare the alternatives](suggestions.md#compare-the-alternatives)
 
 Select the star to put a favorite first. The star becomes solid.
 Select it again to remove the program from your favorites.
 The focus stays on the same program.
-To remove a program and its versions, select **Move to trash**. Check the name and select **Move**.
-The open entries stay in the workspace if you remove the active program.
-To recover a program, expand **Trash** and select **Restore**.
+
+## Remove and restore a program
+
+1. In **Library**, expand **Edit** for the program.
+2. Select **Move to trash**.
+3. Check the name in the [confirmation](images/remove-program.png).
+4. Select **Move**. To keep the program in the list, select **Cancel**.
+
+For the active program, the app saves changes with the other versions in **Trash**.
+The empty editor keeps the category, limits, rotation preference and exclusions.
+A reload or a change to another program does not make a copy of the removed program.
+If you then change the category, the empty draft appears in **Library**.
+This also occurs if a different program has the same settings.
+If the save fails, the draft and the saved versions stay available.
+[Check browser storage](#local-storage) before you try again.
+If you remove a different program, the active draft stays open.
+
+To recover a program, expand [**Trash**](images/trash.png) in **Library**.
+Select **Restore** beside the name. The program and its versions return to the list.
+The active program stays the same. Select the restored row to open it.
 
 ## Undo and redo
 
+The [history controls](images/editor-history.png) stay at the top when you scroll to the last element.
+To see the name of each arrow, move the pointer over it or use Tab.
 Select **Undo** (Ctrl+Z) or **Redo** (Ctrl+Y or Ctrl+Shift+Z).
 On macOS, use Command instead of Ctrl.
 The buttons apply to the open workspace. They include changes to the category, limits, exclusions and program.
-An automatic removal after a limit change belongs to that change.
+A limit change keeps all entries. Undo restores the previous limit.
 The history contains up to 100 changes. A new edit clears the redo list.
 A reload or program switch clears the history.
 Use **Restore** for a program in the trash. Use the version list for saved programs.
 
-The separate **Undo adoption** button restores the previous program until the next edit.
+Before the next edit, [**Undo adoption**](suggestions.md#use-a-program-and-undo-the-change) has the same effect as **Undo**.
+Select **Redo** to restore the adopted program.
 The text fields and the open element catalog use their own keyboard controls.
 
 ## Take the plan to training
 
-1. In **My program**, select **Training sheet** beside the clipboard.
-   On a phone, you can also select **More** and then **Training sheet**.
-2. Check the name, category, program status and order.
-3. Select **Print / PDF** for the browser print dialog. Select a PDF destination if available.
-4. For a plain text copy, select **Download text**.
+1. In **My program**, open **Program menu** and select **Training sheet**.
+2. Check the program name, category, season, status and total base value.
+3. Read the numbered rows in skating order. Each row gives the code, name and credited base value.
+4. To print the program, select **Print / PDF**. To save a PDF, select a PDF destination if available.
+   The [print view](images/training-print.png) excludes controls and navigation.
+5. For a plain text copy, select **Download text**.
+6. Select **Back to program** to return to the editor.
+   If you opened the sheet from **Program menu**, browser Back also returns to the editor.
+   The **Program menu** button gets the focus.
 
-To practise steps, select **Practise steps** below the total.
-For example, select **Generate pattern** and read the [step tracing](steps.md#read-and-save-the-step-tracing).
-Use the browser Back button to return to the same position on the sheet.
-The focus returns to **Practise steps**.
-The exercise does not change your program, its assessment, your search results or your saved versions.
-**Download text** gives the program. **Download SVG** gives the tracing of the selected pass.
+You cannot edit the program on the sheet. Neither export saves a version.
+For example, save the [Bronze program](program.md#check-a-bronze-program) at 5.40.
+Change `SSpB` to `SSp1` without a new version.
+The sheet, print view and text file show 5.70.
+If you move the spin to the first row, all three show `SSp1`, `1Lz`, `ChSq1` in that order.
 
-You can [keep one training note](steps.md#keep-a-training-note) with a saved program.
-All versions use the same note. If you restore the program from the trash, you also recover the note.
-A copy starts without a note. Program exports do not include the note.
+To practise steps, return to the start page. Select [**Step generator**](steps.md).
+Practice keeps the program, its assessment, search results and saved versions.
+**Download text** gives the program. **Download SVG** in the generator gives the tracing of the selected pass.
 
 The sheet shows the current program, including changes since the last version.
-If you checked a draft once, the sheet shows that result until you change the input.
+After an edit, the sheet and the text file show the current check status.
+**Assessing…** means that the check is in progress.
+If the service fails, the sheet shows **Assessment unavailable. Try again.**
+In both cases, the sheet and both exports keep the available element names.
+A dash replaces each unknown value.
+Return to **My program** to try again.
 The text download message identifies the requested file. Check the downloads in your browser.
 It gives the base values for planning. It cannot give an official score.
 
@@ -127,6 +213,8 @@ Use the same browser profile and application address for access to saved program
 The library stays in that browser. There is no account synchronization.
 A text or PDF export is a copy for reading. You cannot import it as a workspace.
 
+If the library cannot open or another tab changes it, the active draft stays visible.
+You can check the codes and credited BV. You cannot save a version until you restore access.
 If another tab changes the library, use **Reload library** before you save again.
 If another tab changes the draft, automatic saves stop in this tab.
 **Retry local workspace** reloads the page. This replaces your edits with the stored draft and ends the search.
