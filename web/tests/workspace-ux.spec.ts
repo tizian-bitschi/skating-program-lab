@@ -53,6 +53,7 @@ test.describe('entry controls', () => {
         await page.getByLabel('Language').selectOption(locale);
         await expect(page.getByText(empty)).toBeVisible();
         await page.evaluate(()=>window.scrollTo(0,0));
+        if (locale==='en' && width===320) await page.screenshot({path:info.outputPath('planner-320.png')});
         if (locale==='en' && (width===390 || width===1280)) await page.screenshot({path:info.outputPath('entry.png')});
         const bottom=width<1280 ? (await page.getByRole('navigation').boundingBox())!.y : height;
         for (const name of [manual,find]) {
@@ -227,7 +228,6 @@ test.describe('short phone planner',()=>{
    for(const id of ['open-element-picker','complete-program']){
     const button=page.getByTestId(id);
     await button.evaluate(el=>el.scrollIntoView({block:'center'}));
-    if(id==='complete-program' && locale==='en')await page.screenshot({path:test.info().outputPath('planner-320.png')});
     const box=(await button.boundingBox())!;
     expect(box.y+box.height).toBeLessThanOrEqual((await navigation.boundingBox())!.y);
     await tapUncovered(button);
