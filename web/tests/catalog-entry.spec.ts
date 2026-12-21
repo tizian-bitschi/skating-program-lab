@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {checkText,checkTarget} from './control-bounds';
+import {checkSitSpinChoices,checkText,checkTarget} from './control-bounds';
 import {add,openPlanner,renameProgram} from './picker';
 
 test('Bronze catalog searches all groups and undoes only additions from this visit',async({page})=>{
@@ -98,13 +98,10 @@ test.describe('catalog layout',()=>{
      await checkTarget(control);
     }
     await dialog.getByRole('searchbox').fill('SSp');
-    for(const code of ['SSpB','SSp1','CSSpB','CSSp1']){
-     const level=dialog.getByTestId('add-'+code);
-     await expect(level).toHaveAccessibleName(new RegExp(' '+code+'$'));
-     await level.evaluate(el=>el.scrollIntoView({block:'center'}));
-     await checkTarget(level);
-     await checkText(level);
-    }
+    await checkSitSpinChoices(
+     code=>dialog.getByTestId('add-'+code),
+     (level,code)=>expect(level).toHaveAccessibleName(new RegExp(' '+code+'$'))
+    );
     await dialog.getByTestId('add-CSSpB').press('Tab');
     const focused=dialog.getByTestId('add-CSSp1');
     await expect(focused).toBeFocused();
