@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Correct a jump connection · Prototype #214</title>
+<style>
+*{box-sizing:border-box}
+body{max-width:48rem;margin:2rem auto;padding:0 1rem;font:1rem/1.5 "Segoe UI",sans-serif;color:#122c3e}
+h1,h2,p{margin:.5rem 0}h1{font-size:1.55rem}h2{font-size:1.1rem;margin-top:1.25rem}
+section{padding:1rem;background:#e2f5ef;border-left:4px solid #006956;margin-top:1rem}
+dl{margin:0;display:grid;grid-template-columns:6.5rem 1fr;gap:.45rem}
+dt{font-weight:bold}dd{margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+div{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0}
+button{border:1px solid #006956;color:#006956;background:white;border-radius:5px;font:inherit;padding:.45rem .7rem;min-height:44px;cursor:pointer}
+button[aria-pressed=true],button:hover:enabled{color:white;background:#006956}
+button:disabled{color:#53636b;border-color:#bbc9cb;cursor:default}
+button:focus-visible{outline:3px solid #122c3e;outline-offset:2px}
+</style>
+<main>
+<strong>Throwaway prototype · #214 · Adult Gold</strong>
+<h1>Correct a jump connection</h1>
+<p>What stays when you remove a middle jump or undo the last part? Can you insert a complete pair and still have the option to add a third jump?</p>
+<p>Try a few Gold examples from the 2026–27 table. This demo shows a limited set of choices. It does not check program credit.</p>
+<section aria-live="polite">
+<dl>
+<dt>Selection</dt><dd id="selection"></dd>
+<dt>Type</dt><dd id="kind"></dd>
+<dt>Table value</dt><dd id="value"></dd>
+<dt>Next parts</dt><dd id="next"></dd>
+<dt>Program</dt><dd id="program"></dd>
+</dl>
+<p id="message"></p>
+</section>
+<h2>Try a change</h2>
+<div id="controls"></div>
+<div id="remove"></div>
+<h2>Walk through an example</h2>
+<div id="scenarios"></div>
+<p id="description"></p>
+<div id="steps"></div>
+</main>
+<script>
+const choices = {
+  '': {next:['1Lz']},
+  '1Lz': {next:['1Lo','1A','Eu']},
+  '1Lz+1Lo': {next:['1Lo'], value:'1.10'},
+  '1Lz+1Lo+1Lo': {next:[], value:'1.60'},
+  '1Lz+1A': {next:[], value:'1.70', sequence:true},
+  '1Lz+Eu': {next:['1F']},
+  '1Lz+Eu+1F': {next:[], value:'1.10'}
+};
+function view(parts) {
+  const key=parts.join('+');
+  const choice=choices[key];
+  return {...choice, code:choice.sequence ? key+'+SEQ' : key};
+}
+function change(state,action) {
+  if(action==='Clear demo')return {parts:[],program:[],message:'Select the first jump.'};
+  const {parts,program}=state;
+  const choice=view(parts);
+  if(action==='Insert'){
+    if(!choice.value)return {...state,message:'Complete the connection before insertion.'};
+    return {parts:[],program:[...program,choice.code],message:'Added one element.'};
+  }
+  if(action==='Undo last part'||typeof action==='number'){
+    const index=typeof action==='number'?action:parts.length-1;
+    if(index<0)return {...state,message:'No part to remove.'};
+    return {parts:parts.slice(0,index),program,message:'Removed '+parts.slice(index).join(' + ')+'.'};
+  }
+  if(!choice.next.includes(action))return {...state,message:action+' is unavailable here. The selection stays the same.'};
+  return {parts:[...parts,action],program,message:'Selected '+action+'.'};
+}
+</script>
+<script>
+const examples=[
+  ['Extend a pair','At 1.10 you can insert the pair. Add a third Loop, then undo it to recover the pair.', ['1Lz','1Lo','1Lo','Undo last part','Insert']],
+  ['Remove the middle','Remove part 2. Both Loops disappear. Select an Axel to make a sequence.', ['1Lz','1Lo','1Lo',1,'1A','Insert']],
+  ['Incomplete Euler','Try to insert after the Euler. Add a Flip to complete the combination.', ['1Lz','Eu','Insert','1F','Insert']]
+];
+const field=id=>document.getElementById(id);
+function button(group,label,run){
+  const element=document.createElement('button');
+  element.textContent=label;
+  element.onclick=run;
+  field(group).append(element);
+  return element;
+}
+let state, steps=[];
+function play(action,guided=false){
+  state=change(state,action);
+  const choice=view(state.parts);
+  field('selection').textContent=choice.code||'None';
+  field('kind').textContent=!choice.value?'Incomplete':choice.sequence?'Jump sequence · Direct step into Axel assumed':'Jump combination';
+  field('value').textContent=choice.value||'—';
+  field('next').textContent=choice.next.join(', ')||'None in this demo';
+  field('program').textContent=state.program.join(' · ')||'Empty';
+  field('message').textContent=state.message;
+  field('remove').replaceChildren();
+  state.parts.forEach((part,i)=>button('remove','Remove '+(i+1)+' · '+part,()=>play(i)));
+  if(!guided){
+    field('description').textContent='Select an example to start with an empty program.';
+    field('steps').replaceChildren();
+    field('scenarios').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));
+  }
+}
+for(const action of ['1Lz','1Lo','1A','Eu','1F','Undo last part','Insert','Clear demo']){
+  button('controls',action,()=>play(action));
+}
+for(const [title,description,actions] of examples){
+  const tab=button('scenarios',title,()=>{
+    play('Clear demo');
+    tab.setAttribute('aria-pressed','true');
+    field('description').textContent=description;
+    steps=actions.map((action,i)=>{
+      const step=button('steps',(i+1)+'. '+(action===1?'Remove part 2':action),()=>{
+        play(action,true);
+        step.disabled=true;
+        const next=steps[i+1];
+        if(next){next.disabled=false;next.focus()}
+        else tab.focus();
+      });
+      step.disabled=i!==0;
+      return step;
+    });
+  });
+}
+play('Clear demo');
+</script>
+</html>
