@@ -187,24 +187,22 @@ const tools=computed(()=>({
 }[props.locale]));
 
 const selection=ref<HTMLElement>();
-const compareBar=ref<HTMLElement>();
 const list=ref<{$el:HTMLElement}>();
-const focusOutline=8;
-// The first selection adds the bar and can add a row above the list.
+// The first program in the comparison adds the bar and can add a row above the list.
 // Keep the selected suggestion and all actions that were visible clear of the bar.
-watch(selected,async(ids,before)=>{
+watch([selected,includeCurrent],async([ids],[before])=>{
+ if(!list.value)return;
  const added=ids.find(id=>!before.includes(id));
- const row=added&&list.value?.$el.querySelector(`[data-result-id="${CSS.escape(added)}"]`);
- if(!row)return;
- const actions=Array.from(list.value!.$el.querySelectorAll('button')).filter(button=>{
+ const row=added&&list.value.$el.querySelector(`[data-result-id="${CSS.escape(added)}"]`);
+ const actions=Array.from(list.value.$el.querySelectorAll('button')).filter(button=>{
   const {left,width,bottom}=button.getBoundingClientRect();
-  return row.contains(button)?button.checkVisibility():button.contains(document.elementFromPoint(left+width/2,bottom-1));
+  return row&&row.contains(button)?button.checkVisibility():button.contains(document.elementFromPoint(left+width/2,bottom-1));
  });
  await nextTick();
- if(!compareBar.value)return;
- const edge=compareBar.value.getBoundingClientRect().top-focusOutline;
- const overlap=Math.max(0,...actions.map(button=>button.getBoundingClientRect().bottom-edge));
- window.scrollBy(0,Math.min(overlap,Math.max(0,row.getBoundingClientRect().top)));
+ // The scroll padding includes the bar.
+ actions.at(-1)?.scrollIntoView({block:'nearest'});
+ // A row with open details can be higher than the view. Its box must stay visible.
+ if(row)row.querySelector('.compare-toggle')?.scrollIntoView({block:'nearest'});
 });
 async function deselect(id:string,index:number){
  selected.value=selected.value.filter(item=>item!==id);
@@ -428,7 +426,7 @@ defineExpose({resultsOpen,resultsTitle,showResults,stale,conflicts,invalidate,bu
    <button v-if="filtered" data-testid="filter-reset" @click="resetFilters(); codeInput?.focus()" class="labelled"><ActionIcon name="resetFilters"/>{{view.reset}}</button>
  </div>
  <label class="labelled" v-if="showingList && entries.length && results.length"><input type="checkbox" :disabled="stale" v-model="includeCurrent">{{compareCurrent}}</label>
- <div ref="compareBar" class="compare-bar" v-if="showingList && comparedCount">
+ <div class="compare-bar" v-if="showingList && comparedCount">
  <button :disabled="stale||comparedCount<2" ref="openButton" :class="{primary:!stale}" data-testid="open-comparison" @click="openComparison();emit('comparison',true)"><ActionIcon name="compare"/> {{labels.compare}} ({{comparedCount}})</button>
  </div>
  <ResultList ref="list" :key="filterKey" v-show="showingList" :results="matches" :locale="locale" v-slot="{result}">

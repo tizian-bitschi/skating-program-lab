@@ -1,5 +1,6 @@
 import {expect, type Locator,type Page, test as base} from '@playwright/test';
 export {expect} from '@playwright/test';
+import {navigate,setEnabled} from './picker';
 
 // Also release sessions whose creation response arrived after input invalidation.
 export const test=base.extend<{searchCleanup:void}>({
@@ -56,4 +57,11 @@ export async function findConnection(page:Page,code:string){
  const detail=action.locator('xpath=ancestor::details');
  if(await detail.getAttribute('open')===null)await detail.locator('summary').click();
  return action;
+}
+
+export async function filterBronzeWithoutLutz(page:Page,code:string){
+ await setEnabled(page,'Lz',false);
+ await navigate(page,'suggestions');
+ await page.getByTestId('calculate').click();
+ await page.getByTestId('result-filter').fill(code);
 }

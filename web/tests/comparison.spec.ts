@@ -2,7 +2,7 @@ import {openPlanner,add,renameProgram} from './picker';
 import {checkTarget} from './control-bounds';
 import type {Locator,Page} from '@playwright/test';
 import {configureSilver,entryAction,navigate,setEnabled} from './picker';
-import {test,expect} from './search-fixture';
+import {test,expect,filterBronzeWithoutLutz} from './search-fixture';
 test.use({hasTouch:true});
 
 async function checkComparisonTarget(button:Locator){
@@ -325,13 +325,6 @@ test('Silver keeps selections 1 and 21 when a filter hides both',async({page})=>
  await expect(choice).toHaveAccessibleName('Compare 21');
  await expect(choice).not.toBeChecked();
 });
-
-async function filterBronzeWithoutLutz(page:Page,code:string){
- await setEnabled(page,'Lz',false);
- await navigate(page,'suggestions');
- await page.getByTestId('calculate').click();
- await page.getByTestId('result-filter').fill(code);
-}
 
 test('one Bronze suggestion compares with the selected current program',async({page})=>{
  await openPlanner(page);

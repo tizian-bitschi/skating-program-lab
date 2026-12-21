@@ -214,10 +214,10 @@ The calculation, proof and selection stay the same.
 1. Select the box beside a suggestion number.
    [**Compare (1)**](../evidence/234/one.png) shows the count. The button stays disabled until you select a second program.
    On a phone, the button stays above the navigation buttons when you scroll.
+   If the comparison button covers an action that was visible, the view moves up. You can then use the [last action](../evidence/250/after/second-tap-390.png) immediately.
+   If the details of a suggestion are higher than the screen, scroll to its action.
 2. Select another program. To include your current program, select **Compare my program**.
    This box is available only if your program has entries.
-   If the comparison button would cover an action, the view moves up. The [selected suggestion](../evidence/250/after/second-tap-390.png) stays complete.
-   You can use its action immediately.
 3. To select more programs, use **Next programs**, **Previous programs** or the **Page** field.
 4. With a filter or more than 20 results, find the selected numbers above the filters.
    Select **×** beside a number to remove that suggestion from the comparison.
