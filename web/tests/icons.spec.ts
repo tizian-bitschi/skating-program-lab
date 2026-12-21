@@ -77,7 +77,7 @@ for(const [locale,labels] of Object.entries(translations)){
    await expect(page.getByRole('dialog')).toHaveAccessibleName(labels.replace);
    await query.fill('SSp1');
    const replace=page.getByRole('button',{name:labels.replace+' SSp1',exact:true});
-   await expect(replace).toHaveText(labels.replace);
+   await expect(replace).toContainText('SSp1');
    if(height<400)await replace.evaluate(el=>el.scrollIntoView({block:'center'}));
    await checkTarget(replace);
    await checkText(page.getByRole('dialog').getByRole('listitem').filter({has:replace}));

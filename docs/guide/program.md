@@ -59,8 +59,8 @@ To keep an existing plan, [save a version and start a new program](program-libra
    ![The name Lutz finds the single jump 1Lz with a table value of 0.60](images/picker.png)
 
 6. Enter `SSpB` in the empty search field.
-7. Select **+** on the `SSpB` row.
-8. Use the same procedure to add `ChSq1`.
+7. Under `SSp`, select **SSpB** (1.30).
+8. Enter `ChSq1`. Select **+** beside the code.
 9. Select **Back to program (3)**.
 
 The assessment shows **Construction complies with category rules** and **5.40**.
@@ -87,7 +87,7 @@ A personal conflict shows **Conflicts with your limits** on the applicable row.
 A finding for the program as a whole does not mark a row.
 
 1. On row 4, select **Replace** (two opposite arrows).
-2. In the picker, select **Replace** beside `SSpB`.
+2. In the picker, select **SSpB** under `SSp`.
 3. Check that the finding stays in the list. Both codes still specify a sit spin.
 4. Select row 4.
 5. On row 4, select the trash can (**Remove**).
@@ -108,7 +108,8 @@ Select an element to open [its controls](images/row.png).
 If other levels are available, use [**Level**](images/edit.png) to change the level.
 For example, change `SSp1` to `SSpB`. The Bronze total decreases from 5.70 to 5.40.
 `ChSq1` has no level control.
-To change the element, select **Replace**. In the catalog, select **Replace** beside the new element.
+To change the element, select **Replace**. For a spin with levels, select the new level in the catalog.
+For other elements, select **Replace** beside the new element.
 For example, to replace `SSp1`, change from **Spins** to **Jumps**.
 Select **Replace** beside [`1T`](images/replace-element.png) to change the sit spin to a toe loop.
 The number of entries stays the same.
@@ -156,7 +157,7 @@ The catalog opens at the right on a wide screen. On a phone it fills the screen.
 Back closes the catalog before it changes the page.
 Use **×** (**Clear search**) to clear only the search field. The selected type and the program stay the same.
 Use the filter symbol with a cross (**Reset filters**) to clear the search and show all types.
-Select **+** to add one occurrence. To see the action and code, move the pointer over **+** or use Tab.
+For a spin with levels, select the level to add one occurrence. For other elements, select **+**. To see the action and code, move the pointer over **+** or use Tab.
 The picker stays open after each addition.
 Each addition clears the search text. Escape closes the picker and keeps any unused search text.
 Check the category at the top. Select **Jumps**, **Spins**, **Combinations & sequences** or **Choreography & steps**.
@@ -165,8 +166,12 @@ For example, after `1Lz`, [enter `Loop`](images/catalog-search.png). Select `1Lo
 You can also enter a complete connection, for example `1Lz+1A+SEQ`.
 The [spin list](images/catalog-spins.png) groups upright, sit, camel, layback and combination spins by type.
 The category and your limits control which forms and levels you can select.
-In Adult Bronze, `SSpB` has a table value of 1.30. With a change of foot, `CSSpB` has a value of 1.90.
-For spins, read the level beside the name. For example, `SSpB` and `SSp1` are different levels of the sit spin.
+Each variant has a separate group of buttons. Each button shows the code, table value and level.
+In Adult Bronze, [enter `SSp`](images/sit-spins.png) to compare the two sit spins.
+Under `SSp`, select **SSpB** (1.30) for the basic level or **SSp1** (1.60) for level 1.
+For a change of foot, select **CSSpB** (1.90) or **CSSp1** (2.30).
+For example, replace `SSp1` with `SSpB` between `1Lz` and `ChSq1`.
+The total changes from 5.70 to 5.40 BV. The required setting stays the same.
 The fixed 1 in `ChSp1` and `ChSq1` is part of the code. It does not indicate a level.
 The search field ignores spaces at the start and end of the text.
 If you add an element from the list without a query, the list keeps its position.

@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {checkText,checkTarget} from './control-bounds';
-import {openPlanner} from './picker';
+import {add,openPlanner,renameProgram} from './picker';
 
 test('Bronze catalog searches all groups and undoes only additions from this visit',async({page})=>{
  await openPlanner(page);
@@ -97,6 +97,19 @@ test.describe('catalog layout',()=>{
      await checkText(control);
      await checkTarget(control);
     }
+    await dialog.getByRole('searchbox').fill('SSp');
+    for(const code of ['SSpB','SSp1','CSSpB','CSSp1']){
+     const level=dialog.getByTestId('add-'+code);
+     await expect(level).toHaveAccessibleName(new RegExp(' '+code+'$'));
+     await level.evaluate(el=>el.scrollIntoView({block:'center'}));
+     await checkTarget(level);
+     await checkText(level);
+    }
+    await dialog.getByTestId('add-CSSpB').press('Tab');
+    const focused=dialog.getByTestId('add-CSSp1');
+    await expect(focused).toBeFocused();
+    expect(await focused.evaluate(el=>getComputedStyle(el).outlineStyle)).not.toBe('none');
+    await page.screenshot({path:info.outputPath('spin-'+locale+'-'+width+'.png')});
     await dialog.getByTestId('catalog-jump').tap();
     await dialog.getByTestId('add-1T').tap();
     await dialog.getByTestId('add-1T').tap();
@@ -140,4 +153,55 @@ test('connection search keeps continuations and finds individual elements for ad
  await catalog.getByRole('button',{name:'Replace SSpB',exact:true}).click();
  await expect(catalog).toBeHidden();
  await expect(rows.locator('code')).toHaveText(['SSpB','SSp1']);
+});
+test.describe('spin choices',()=>{
+ test.use({hasTouch:true,viewport:{width:390,height:844}});
+ test('Winter offers each Bronze sit spin level directly and replaces only the selected spin',async({page},info)=>{
+  await openPlanner(page);
+  await add(page,'1Lz');
+  await renameProgram(page,'Winter');
+  await page.getByTestId('open-element-picker').click();
+  const catalog=page.getByRole('dialog');
+  const query=catalog.getByRole('searchbox');
+  await query.fill('SSp');
+  await page.screenshot({path:info.outputPath('sit-spins.png')});
+  const variants=catalog.getByRole('listitem');
+  await expect(variants).toHaveCount(2);
+  for(const [index,form,basic,one] of [[0,'SSp','1.30','1.60'],[1,'CSSp','1.90','2.30']] as const){
+   const choices=variants.nth(index).getByRole('button');
+   await expect(choices).toHaveCount(2);
+   await expect(choices.first()).toContainText(form+'B');
+   await expect(choices.first()).toContainText('Basic level');
+   await expect(choices.first()).toContainText(basic);
+   await expect(choices.first()).toHaveAccessibleDescription('Basic level · '+basic);
+   await expect(choices.last()).toContainText(form+'1');
+   await expect(choices.last()).toContainText('Level 1');
+   await expect(choices.last()).toContainText(one);
+  }
+  await variants.first().getByRole('button').first().tap();
+  await expect(catalog.getByRole('status')).toContainText('1Lz → SSpB');
+  await catalog.getByRole('button',{name:'Undo last addition'}).tap();
+  await query.fill('SSp');
+  await variants.first().getByRole('button').last().tap();
+  await page.getByTestId('close-element-picker').tap();
+  await add(page,'ChSq1');
+  await expect(page.getByTestId('assessment')).toContainText('5.70');
+  const rows=page.getByTestId('program-entry');
+  const spin=rows.nth(1);
+  await spin.locator('.entry-line').tap();
+  const id=await spin.getAttribute('data-entry-id');
+  const replace=spin.getByRole('button',{name:/Replace/});
+  await expect(spin.getByRole('checkbox')).toBeChecked();
+  await replace.tap();
+  await query.fill('SSpB');
+  await catalog.getByTestId('add-SSpB').tap();
+  await expect(replace).toBeFocused();
+  await expect(page.getByTestId('assessment')).toContainText('5.40');
+  await replace.press('Enter');
+  await catalog.getByRole('button',{name:'Cancel'}).press('Enter');
+  await expect(replace).toBeFocused();
+  await expect(rows.locator('code')).toHaveText(['1Lz','SSpB','ChSq1']);
+  await expect(spin).toHaveAttribute('data-entry-id',id!);
+  await expect(spin.getByRole('checkbox')).toBeChecked();
+ });
 });
