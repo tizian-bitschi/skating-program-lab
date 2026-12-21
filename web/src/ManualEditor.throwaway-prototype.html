@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Throwaway prototype · Winter</title>
+<style>
+ body{font:1rem/1.5 "Segoe UI",sans-serif;color:#122c3e;max-width:48rem;margin:2rem auto;padding:0 1rem}
+ h1,h2{line-height:1.2}
+ article{border-block:1px solid #006956;padding:.75rem 0}
+ h2{font-size:1.2rem}
+ button{font:inherit;background:white;color:#006956;border:1px solid;border-radius:.3rem;min-height:44px;padding:.4rem .8rem;margin:.2rem}
+ button[aria-selected=true],button:hover{background:#006956;color:white}
+ button:focus-visible,button:focus{outline:3px solid #006956;outline-offset:2px}
+ button:disabled{opacity:.5}
+ #notice{background:#e2f5ef;padding:.75rem}
+</style>
+<h1>Winter · Throwaway prototype</h1>
+<p>Two toe loops have the same code. Each has a separate number and a choice for suggestions.
+When you move a row, remove both rows and undo the last removal, which jump returns? Where does the keyboard focus go?</p>
+<article>
+ <h2>Winter · Adult Bronze</h2>
+ <div id="rows"></div>
+ <p id="history"></p>
+ <p id="notice" role="status"></p>
+</article>
+<h2>Try a change</h2>
+<div id="actions"></div>
+<h2>Try a sequence</h2>
+<p>Select a tab to restart its example. Use the numbered buttons in order.</p>
+<div id="tabs" role="tablist"></div>
+<div role="tabpanel">
+ <p id="description"></p>
+ <div id="steps"></div>
+</div>
+<script>
+const start=()=>({
+ rows:[{id:1,keep:true},{id:2,keep:false}],next:3,past:[],future:[],focus:'Add 1T',
+ note:'Jump 1 is required. Jump 2 can change.'
+})
+const labels=['Add 1T','Move first down','Change first choice','Remove first','Undo','Redo']
+function change(state,action){
+ const {rows,past,future,next}=state
+ const first=rows[0]
+ if(action==='Undo'||action==='Redo'){
+  const undo=action==='Undo'
+  const source=undo?past:future
+  if(!source.length)return {...state,note:'No change to '+action.toLowerCase()+'.',focus:action}
+  return {...state,rows:source.at(-1),past:undo?past.slice(0,-1):[...past,rows],
+   future:undo?[...future,rows]:future.slice(0,-1),focus:action,note:action+' restored the previous order and choices.'}
+ }
+ let updated
+ if(action==='Add 1T')updated=[...rows,{id:next,keep:true}]
+ if(action==='Move first down'&&rows.length>1)updated=[rows[1],first,...rows.slice(2)]
+ if(action==='Change first choice'&&first)updated=[{...first,keep:!first.keep},...rows.slice(1)]
+ if(action==='Remove first'&&first)updated=rows.slice(1)
+ if(!updated)return {...state,note:'There are too few jumps for this action.',focus:action}
+ return {rows:updated,past:[...past,rows],future:[],next:next+Number(action==='Add 1T'),
+  focus:updated.length?action:'Add 1T',note:action+' · Jump '+(action==='Add 1T'?next:first.id)}
+}
+</script>
+<script>
+const examples=[
+ ['Last removal','Remove both jumps. Undo must return jump 2 with its original choice.',['Remove first','Remove first','Undo','Redo']],
+ ['Equal codes','Move jump 1 below jump 2. Undo must now return jump 1 as required.',['Move first down','Remove first','Remove first','Undo']],
+ ['Unavailable redo','Undo a removal. Add a new jump. Try to redo the old removal.',['Remove first','Undo','Add 1T','Redo']]
+]
+const get=id=>document.getElementById(id)
+const button=(text,click)=>{
+ const element=document.createElement('button')
+ element.textContent=text
+ element.onclick=click
+ return element
+}
+let state,example,step
+const controls=new Map()
+for(const action of labels){
+ const control=button(action,()=>play(action,false))
+ controls.set(action,control)
+ get('actions').append(control)
+}
+examples.forEach(([title],index)=>{
+ const tab=button(title,()=>reset(index))
+ tab.setAttribute('role','tab')
+ get('tabs').append(tab)
+})
+function reset(index){
+ example=index
+ step=0
+ state=start()
+ Array.from(get('tabs').children).forEach((tab,i)=>tab.setAttribute('aria-selected',i===index))
+ draw()
+}
+function play(action,guided){
+ state=change(state,action)
+ step=guided?step+1:-1
+ draw()
+ controls.get(state.focus).focus()
+}
+function draw(){
+ const list=get('rows')
+ list.replaceChildren()
+ if(!state.rows.length)list.textContent='No elements yet'
+ state.rows.forEach(({id,keep},i)=>{
+  const line=document.createElement('div')
+  line.textContent=(i+1)+'. 1T · Toe loop · Jump '+id+' · '+(keep?'Keep for suggestions':'Can change')
+  list.append(line)
+ })
+ get('history').textContent='Undo steps '+state.past.length+' · Redo steps '+state.future.length
+ get('notice').textContent=state.note+' · Focus after action — '+state.focus
+ const [,description,actions]=examples[example]
+ get('description').textContent=description
+ const steps=get('steps')
+ steps.replaceChildren()
+ if(step<0){steps.textContent='Select a tab to restart.';return}
+ actions.forEach((action,i)=>{
+  const next=button((i+1)+'. '+action,()=>play(action,true))
+  next.disabled=i!==step
+  steps.append(next)
+ })
+}
+reset(0)
+</script>
+</html>
