@@ -215,10 +215,10 @@ Try this example with an empty plan and the default settings.
 7. Select **Adult Silver** again. The Axel stays off after a reload.
 
 Select **Ability**. On a phone, select **More** first.
-Select one group at a time. For an empty plan, use **Disable all** to start with an empty group.
+Select one group at a time. Use **Disable all** to switch off the available forms in the group.
 Enable the forms that you can use. **Enable all** restores available forms with their stored limits.
 **Undo ability change** reverses the last group change while the control is available.
-The group controls are unavailable with program entries or a pending option to restore removed entries.
+You can use the [group controls](images/ability-group.png) with entries in your program.
 The summary gives the number of limits below the category maximum, the rotation preference and the exclusion count when applicable.
 Find the Waltz jump under **Jumps**. The four regular spin groups separate flying entries and changes of foot. **Spins** also contains the choreographic spin.
 See the [ability controls](images/limits.png).
@@ -241,15 +241,20 @@ For the Waltz jump, choreographic sequence and choreographic spin, use the switc
 For sliders, use the arrow keys for one increment. Press Home for **Off** or End for the highest available setting.
 When you drag a slider, the value is a preview until you release it.
 
-[Desktop sliders](images/limits.png) · [Phone sliders](images/jumps.png) · [Removal message](../evidence/168/removal-390.png)
+[Desktop sliders](images/limits.png) · [Phone sliders](images/jumps.png) · [Personal conflict](images/ability-conflict.png)
 
-**A reduction can remove required entries.** After assessment, the app removes each affected whole row.
-For example, disabling Loop removes both copies of `1Lz+1Lo` if you entered it twice.
-It does not convert them to solo Lutz jumps. In Silver and Gold, disabling Axel also disables the downgraded Waltz choice.
+A change to a limit, a group or the rotation preference keeps each entry in its position.
+The app shows **Conflicts with your limits** on each affected row.
+The credited BV, category result and **Keep for suggestions** settings stay the same.
 
-Check the list of removed codes. Select **Undo ability change** to restore the last setting and the rows removed by that setting.
-Later manual edits remain. A second slider change replaces this undo.
-A category change, exclusion edit or adoption clears it.
+For example, enter `1Lz+1Lo` twice in Adult Silver. Set **Loop** to **Off**.
+Each connection stays in the program with 1.10 BV and a personal conflict.
+To start a search, permit Loop again or clear **Keep for suggestions** for each affected connection.
+In Silver and Gold, **Off** for Axel also prevents selection of the downgraded Waltz jump.
+
+In **Ability**, select **Undo ability change** to restore the previous limit.
+Later edits to the program stay in effect. The next limit change replaces this undo.
+A change to the category, rotation preference or exclusions clears this undo.
 
 ## Connect jumps
 

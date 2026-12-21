@@ -96,12 +96,14 @@ Each link names a test in the selected file. Titles with variables cover several
 | The displayed maximum follows the category. A higher personal maximum returns when eligible. | [`category changes clamp the displayed ceiling without erasing saved personal maxima`](../../web/tests/mixer.spec.ts) |
 | Search by name shows the full and reduced spin values. Closing the picker adds nothing. A lower ceiling removes both level 3 choices. | [`a named spin search respects the level limit and preserves reduced values`](../../web/tests/product-behavior.spec.ts) |
 | Dragging a slider previews the value. Keyboard changes distinguish Off and Basic. | [`fader pointer preview stays local and keyboard preserves Off versus Basic`](../../web/tests/layout.spec.ts) |
-| Disabling a jump removes whole connections. Undo restores the original occurrences and keeps later edits. | [`disabling a component removes whole duplicate required compounds and undo preserves later edits`](../../web/tests/ability.spec.ts) |
-| A lower limit removes only the jumps and spins above it. | [`lowering jump and spin ceilings removes only the unavailable occurrences`](../../web/tests/ability.spec.ts) |
-| Step and choreography limits remove whole entries. Undo restores the entries. | [`undo restores whole entries after step and choreography changes`](../../web/tests/ability.spec.ts) |
-| After several changes, undo reverses only the last limit. | [`rapid changes remove each affected whole and undo only the latest limit`](../../web/tests/ability.spec.ts) |
-| A late assessment cannot remove a restored entry. | [`late ability assessment cannot remove restored entries after undo`](../../web/tests/ability.spec.ts) |
-| Disabling Axel also removes the called Waltz. Undo restores it. | [`called Waltz uses authoritative Axel Off conflict for whole-entry removal and undo`](../../web/tests/search.spec.ts) |
+| A change to the jump group keeps both connections after a reload. Undo restores the settings. | [`group changes keep duplicate connections and undo restores only the preference`](../../web/tests/ability.spec.ts) |
+| The Basic limit keeps SSp1 and the Bronze total of 5.70. | [`Basic keeps the Bronze SSp1 credit and flags only the personal conflict`](../../web/tests/ability.spec.ts) |
+| Loop Off keeps both connections. Release the required connection to permit calculation. | [`Loop Off keeps both connections and blocks only the required occurrence`](../../web/tests/ability.spec.ts) |
+| A lower limit identifies only the jumps and spins above it. | [`lowering jump and spin ceilings marks only the unavailable occurrences`](../../web/tests/ability.spec.ts) |
+| Step and choreography limits keep all entries. | [`step and choreography changes keep whole entries`](../../web/tests/ability.spec.ts) |
+| After several changes, undo reverses only the last limit. | [`rapid changes keep all occurrences and undo only the latest limit`](../../web/tests/ability.spec.ts) |
+| A late assessment cannot restore a conflict. | [`late ability assessment cannot restore a conflict after undo`](../../web/tests/ability.spec.ts) |
+| Axel Off causes a personal conflict for the called Waltz. | [`called Waltz stays in the program with an Axel Off conflict until undo`](../../web/tests/search.spec.ts) |
 | The mixed direction setting survives reload and reaches the assessment. | [`expandable rotation preference is localized, persisted and reaches assessment`](../../web/tests/mixer.spec.ts) |
 | Mixed directions change the actual set of suggested connections. | [`Bronze mixed directions add two compositions at the same maximum`](../../web/tests/product-behavior.spec.ts) |
 
@@ -148,7 +150,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | Clear search keeps the type. Reset filters shows all types. Both actions keep two entries. A new visit disables undo. | [`clear only the query and keep both toe loops ${locale} ${width}`](../../web/tests/editor-ux.spec.ts) |
 | The picker accepts spaces and stays open for more entries. | [`filter and paste several codes without reopening the picker`](../../web/tests/editor-ux.spec.ts) |
 | The search for a connection part accepts spaces and reports an empty result. | [`pasted connection parts accept surrounding spaces and explain no match`](../../web/tests/editor-ux.spec.ts) |
-| Group changes preserve stored maxima. Entries prevent bulk changes. | [`group controls preserve maxima, undo restores individual settings and an entered plan blocks bulk changes`](../../web/tests/mixer.spec.ts) |
+| Group changes preserve stored maxima. Group controls stay available with entries. | [`group controls preserve maxima, undo restores individual settings with existing entries`](../../web/tests/mixer.spec.ts) |
 | Edit shows row controls. An addition clears the query. Escape keeps unused text. | [`reading the plan hides row actions and single entry clears only a successful query`](../../web/tests/editor-ux.spec.ts) |
 | The summary identifies the entries to keep. | [`editing shows which occurrences the next search keeps`](../../web/tests/editor-ux.spec.ts) |
 
@@ -169,7 +171,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | A second tab changes the library. Reload the library before you write again. | [`another tab cannot silently replace a saved version`](../../web/tests/library.spec.ts) |
 | If the switch fails, the original keeps 1T and 1S after a reload. Its copy keeps only 1T. | [`failed switch keeps the original draft and copy separate when ${blocked} storage is full`](../../web/tests/library.spec.ts) |
 | A failed write leaves the previous version intact. | [`failed library writes preserve the last valid version`](../../web/tests/library.spec.ts) |
-| Undo restores order and the entries removed by a limit change. Redo applies the change again. | [`undo and redo restore order, removed entries, and the previous limit as one edit`](../../web/tests/app-workflow.spec.ts) |
+| Undo restores order and deleted entries. A limit change keeps both entries after undo and redo. | [`undo and redo restore order, deleted entries and limits independently`](../../web/tests/app-workflow.spec.ts) |
 | A copy of a suggestion preserves the open draft. The training text contains the ordered entries and BV. | [`a saved suggestion leaves the current draft unchanged and training exports the original order`](../../web/tests/app-workflow.spec.ts) |
 | Back closes the catalog first and then returns to the previous page. | [`phone Back closes the catalog and then returns to the previous tool`](../../web/tests/app-workflow.spec.ts) |
 | The plus button adds the connection once. Replace changes the connection in the same row. | [`pasting a combination uses the connection service and Back closes only the catalogue`](../../web/tests/editor-ux.spec.ts) |

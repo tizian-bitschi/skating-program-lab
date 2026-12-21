@@ -89,7 +89,7 @@ for(const width of [1280,390,320])for(const path of ['discovery','required'] as 
  await page.getByTestId('undo-adoption').click();expect(await program(page)).toEqual(required);await verifySaved(page);
  await navigate(page,'suggestions');await page.getByTestId('adopt-result').first().click();
  const beforeReduction=await program(page);await navigate(page,'ability');await setEnabled(page,'Lo',false);
- await expect.poll(async()=> (await program(page)).filter(e=>e.code!.includes('Lo')).length).toBe(0);await verifySaved(page);
+ await expect(page.getByTestId('program-entry').filter({hasText:'Conflicts with your limits'})).toHaveCount(beforeReduction.filter(e=>e.code!.includes('Lo')).length);expect(await program(page)).toEqual(beforeReduction);await verifySaved(page);
  await page.getByTestId('undo-ability').focus();await page.screenshot({path:test.info().outputPath(`${path}-undo-${width}.png`)});
  await page.keyboard.press('Enter');expect(await program(page)).toEqual(beforeReduction);await verifySaved(page);
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('skating-c2-workspace')!));

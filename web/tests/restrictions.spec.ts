@@ -105,7 +105,7 @@ test('named limits and exact exclusions preserve required connections and undo',
  await ceiling.press('Enter');
  await expect(page.getByTestId('fader-T')).toBeFocused();
  await page.getByTestId('fader-F').press('Home');
- await expect(page.getByTestId('ability-feedback')).toContainText('1F+1Lo');
+ await expect(page.getByTestId('program-entry').filter({hasText:'1F+1Lo'})).toContainText('Conflicts with your limits');
  await page.getByTestId('undo-ability').click();
  await page.goBack();
  await expect(ceiling).toBeFocused();

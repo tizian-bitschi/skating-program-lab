@@ -13,7 +13,7 @@ test.beforeEach(async({page})=>{
  await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
 });
-test('undo and redo restore order, removed entries, and the previous limit as one edit',async({page})=>{
+test('undo and redo restore order, deleted entries and limits independently',async({page})=>{
  const rows=page.getByTestId('program-entry');
  const codes=rows.locator('code');
  await add(page,'1Lz');
@@ -31,13 +31,13 @@ test('undo and redo restore order, removed entries, and the previous limit as on
  await page.getByTestId('undo').click();
  await expect(codes).toHaveText(['SSp1','1Lz']);
  await setEnabled(page,'Lz',false);
- await expect(codes).toHaveText(['SSp1']);
- await page.getByTestId('undo').click();
+ await expect(codes).toHaveText(['SSp1','1Lz']);await expect(rows.last()).toContainText('Conflicts with your limits');
+ await page.keyboard.press('Control+z');
  await expect(page.getByTestId('fader-Lz')).not.toHaveValue('0');
  await expect(codes).toHaveText(['SSp1','1Lz']);
  await page.getByTestId('redo').click();
  await expect(page.getByTestId('fader-Lz')).toHaveValue('0');
- await expect(codes).toHaveText(['SSp1']);
+ await expect(codes).toHaveText(['SSp1','1Lz']);await expect(rows.last()).toContainText('Conflicts with your limits');
  await expect(page.getByTestId('redo')).toBeDisabled();
 });
 test('a saved suggestion leaves the current draft unchanged and training exports the original order',async({page},info)=>{
