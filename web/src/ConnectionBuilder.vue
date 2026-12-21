@@ -7,7 +7,7 @@ import {connectionText} from './connection-text';
 import {type Locale,partLabel,baseValueFormatter} from './i18n';
 const props=defineProps<{context?:Context;limits:Limits;locale:Locale;excludedConnections?:string[];allowMixedDirections?:boolean;replacementLabel?:string;purpose?:'add'|'exclude'}>();
 const emit=defineEmits<{mode:[open:boolean];select:[whole:{key:string;code:string}];change:[keys:string[]]}>();
-const copy={en:{title:'Excluded connections',build:'Build a connection',next:'Next part',add:'Add connection',exclude:'Exclude connection',restore:'Restore connection',edit:'Change from this part',undo:'Undo last part',sequence:'Direct step into Axel assumed',failed:'Connection choices unavailable. Try again.',retry:'Try again',empty:'No connections excluded.'},de:{title:'Ausgeschlossene Sprungkombinationen und Sprungsequenzen',build:'Sprungkombi oder Sprungsequenz',next:'Nächster Teil',add:'Hinzufügen',exclude:'Ausschließen',restore:'Wieder zulassen',edit:'Ab diesem Teil ändern',undo:'Letzten Teil zurücknehmen',sequence:'Direkter Schritt in den Axel angenommen',failed:'Sprungauswahl nicht verfügbar. Erneut versuchen.',retry:'Erneut versuchen',empty:'Keine Sprungkombinationen oder Sprungsequenzen ausgeschlossen.'},ru:{title:'Исключённые каскады и комбинации',build:'Каскад или комбинация',next:'Следующая часть',add:'Добавить',exclude:'Исключить',restore:'Восстановить',edit:'Изменить с этой части',undo:'Отменить последнюю часть',sequence:'Предполагается прямой шаг в аксель',failed:'Варианты прыжков недоступны. Повторите попытку.',retry:'Повторить',empty:'Нет исключённых каскадов и комбинаций.'}};
+const copy={en:{title:'Excluded connections',build:'Combinations & sequences',next:'Next part',add:'Add connection',exclude:'Exclude connection',restore:'Restore connection',edit:'Change from this part',undo:'Undo last part',sequence:'Direct step into Axel assumed',failed:'Connection choices unavailable. Try again.',retry:'Try again',empty:'No connections excluded.'},de:{title:'Ausgeschlossene Sprungkombinationen und Sprungsequenzen',build:'Kombis & Sequenzen',next:'Nächster Teil',add:'Hinzufügen',exclude:'Ausschließen',restore:'Wieder zulassen',edit:'Ab diesem Teil ändern',undo:'Letzten Teil zurücknehmen',sequence:'Direkter Schritt in den Axel angenommen',failed:'Sprungauswahl nicht verfügbar. Erneut versuchen.',retry:'Erneut versuchen',empty:'Keine Sprungkombinationen oder Sprungsequenzen ausgeschlossen.'},ru:{title:'Исключённые каскады и комбинации',build:'Каскад или комбинация',next:'Следующая часть',add:'Добавить',exclude:'Исключить',restore:'Восстановить',edit:'Изменить с этой части',undo:'Отменить последнюю часть',sequence:'Предполагается прямой шаг в аксель',failed:'Варианты прыжков недоступны. Повторите попытку.',retry:'Повторить',empty:'Нет исключённых каскадов и комбинаций.'}};
 const labels=computed(()=>copy[props.locale]),selected=ref<string[]>([]),failed=ref(false),pending=ref(false),root=ref<HTMLElement>();
 const query=defineModel<string>('query',{default:''});
 const filter=computed(()=>query.value.includes('+')?'':query.value.trim().toLocaleLowerCase());
@@ -71,7 +71,8 @@ function connectionName(key:string){
  const whole=known.value[key];
  return whole?name(whole.parts):'';
 }
-defineExpose({closeBuilder,connectionName});
+function openBuilder(){if(builder.value)builder.value.open=true;}
+defineExpose({openBuilder,closeBuilder,connectionName});
 watch([prefix,()=>props.context,()=>props.limits,()=>props.excludedConnections,()=>props.allowMixedDirections],load,{deep:true,immediate:true});
 </script>
 <template>

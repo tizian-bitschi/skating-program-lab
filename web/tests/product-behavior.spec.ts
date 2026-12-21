@@ -12,6 +12,7 @@ async function add(page: Page, code: string) {
   await page.getByTestId('element-query').fill(code);
   if(code.includes('+'))await page.getByRole('button',{name:'Add connection '+code,exact:true}).click();
   else await page.getByTestId('add-' + code).click();
+  await page.getByTestId('close-element-picker').click();
   // The dialog close handler restores focus before the next keyboard action.
   await expect(page.getByTestId('open-element-picker')).toBeFocused();
 }
@@ -167,6 +168,7 @@ test('a named spin search respects the level limit and preserves reduced values'
   await expect(page.getByTestId('add-CCoSp3')).toHaveCount(0);
   await expect(page.getByTestId('add-CCoSp3V')).toHaveCount(0);
   await page.getByTestId('add-CCoSp2V').click();
+  await page.getByTestId('close-element-picker').click();
   await expect(page.getByTestId('assessment')).toContainText('2.25');
 });
 
@@ -199,6 +201,7 @@ test('reset a connection and save an Axel sequence as one required entry', async
   await next('1A').click();
   await expect(builder.getByText('Direct step into Axel assumed').first()).toBeVisible();
   await builder.getByRole('button', { name: 'Add connection 1Lz+1A+SEQ', exact: true }).click();
+  await page.getByTestId('close-element-picker').click();
   const row = page.getByTestId('program-entry');
   await expect(row).toHaveCount(1);
   await editProgram(page);

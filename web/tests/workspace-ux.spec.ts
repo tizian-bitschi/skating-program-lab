@@ -113,6 +113,7 @@ test('phone history restores focus and reading position without restarting the s
 
   await openPicker(page);
   await page.getByTestId('add-1Lz').click();
+  await page.getByTestId('close-element-picker').click();
   let starts = 0;
   let release!: () => void;
   const held = new Promise<void>(resolve => { release = resolve; });

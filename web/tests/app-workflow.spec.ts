@@ -7,6 +7,7 @@ import {readFile} from 'node:fs/promises';
 async function add(page:Page,code:string){
  await openPicker(page);
  await page.getByTestId('add-'+code).click();
+ await page.getByTestId('close-element-picker').click();
  await expect(page.getByRole('dialog')).toHaveCount(0);
 }
 test.beforeEach(async({page})=>{

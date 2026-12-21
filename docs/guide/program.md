@@ -84,7 +84,9 @@ To change the element, select **Replace**. In the catalog, select **Replace** be
 For example, select **Replace** beside [`1T`](images/replace-element.png) to change the selected jump to a toe loop.
 The number of entries stays the same.
 The replacement keeps its position and its **Keep for suggestions** setting.
-To cancel, press Escape. Focus returns to **Replace**. The program stays the same.
+The catalog opens the group of the original entry. You can select a different group.
+After one replacement, the catalog closes and the app checks the program again.
+To cancel, select **Cancel** or press Escape. Focus returns to **Replace**. The program stays the same.
 Check the position, code, name and credited value of the original entry.
 For a connection, select the complete replacement. See [a sequence replacement](images/replace-connection.png).
 For example, enter `1T`, `1Lz+1T` and `1T` in Adult Bronze.
@@ -122,19 +124,24 @@ Back closes the catalog before it changes the page.
 Use **×** (**Clear search**) to clear only the search field. The selected type and the program stay the same.
 Use the filter symbol with a cross (**Reset filters**) to clear the search and show all types.
 Select **+** to add one occurrence. To see the action and code, move the pointer over **+** or use Tab.
-The picker stays open after each addition. Clear **Keep picker open** for a single addition.
+The picker stays open after each addition.
 Each addition clears the search text. Escape closes the picker and keeps any unused search text.
-Select an **Element type** to limit the list. Select **All types** to remove the filter.
+Check the category at the top. Select **Jumps**, **Spins**, **Combinations & sequences** or **Choreography & steps**.
+A name or code finds individual elements in all groups. In **Combinations & sequences**, the field finds the next jump.
+You can also enter a complete connection, for example `1Lz+1A+SEQ`.
+The [spin list](images/catalog-spins.png) groups upright, sit, camel, layback and combination spins by type.
+The category and your limits control which forms and levels you can select.
+In Adult Bronze, `SSpB` has a table value of 1.30. With a change of foot, `CSSpB` has a value of 1.90.
 For spins, read the level beside the name. For example, `SSpB` and `SSp1` are different levels of the sit spin.
 The fixed 1 in `ChSp1` and `ChSq1` is part of the code. It does not indicate a level.
-The two search fields ignore spaces at the start and end of the text.
+The search field ignores spaces at the start and end of the text.
 If you add an element from the list without a query, the list keeps its position.
 After a search, the field clears for the next code.
 Select **Back to program** or press Escape to end this mode.
 
 ### Correct the last addition
 
-With **Keep picker open** selected, read the count and codes in program order.
+Read the count and codes in program order.
 The count includes entries from earlier visits. The last code stays in view.
 To see earlier codes in a long list, scroll up in the list or select the list and press Home.
 
@@ -266,17 +273,17 @@ See [jump rules and Euler examples](categories.md#combinations-and-jump-sequence
 For this example, select **Adult Gold** with Lutz and Loop enabled.
 
 1. In **My program**, select **Add an element**.
-2. Select **Build a connection**. The parts replace the list of individual elements.
+2. Select **Combinations & sequences**. The parts replace the list of individual elements.
 3. In the search field, enter `Lutz`. Select `1Lz`.
 4. Select `1Lo`. Check **Table value 1.10**.
 5. To finish the pair, select **+** beside `1Lz+1Lo`.
    To replace an entry, select **Replace 1Lz+1Lo**.
-6. If the picker stays open, select **Back to program**. To add another connection, open the builder again and select the parts.
+6. After an addition, select **Back to program**. To add another connection, open the builder again and select the parts.
 
 ![The builder offers the pair and also shows possible next parts](images/connection.png)
 
 You can also paste `1Lz+1Lo` in the element search field.
-Check the parts and select the available connection. Use **Single element** to return to individual choices.
+Check the parts and select the available connection. Select **Jumps** to return to individual jumps.
 
 For a three-jump combination, select another `1Lo` before you add the connection.
 To change a part, select its code in the top row. This removes that part and all later parts.

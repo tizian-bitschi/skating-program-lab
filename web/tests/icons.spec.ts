@@ -4,7 +4,7 @@ import {checkTarget,checkText} from './control-bounds';
 
 const translations={
  en:{nav:['Library','My program','Suggestions','More'],add:'Add',replace:'Replace'},
- de:{nav:['Bibliothek','Aktuelle Kür','Vorschläge','Mehr'],add:'Hinzufügen',replace:'Austauschen'},
+ de:{nav:['Bibliothek','Aktuelle Kür','Vorschläge','Mehr'],add:'Hinzufügen',replace:'Ersetzen'},
  ru:{nav:['Библиотека','Моя программа','Варианты','Ещё'],add:'Добавить',replace:'Заменить'}
 };
 test.use({hasTouch:true});
@@ -59,11 +59,11 @@ for(const [locale,labels] of Object.entries(translations)){
     expect(box!.y+box!.height).toBeLessThan(nav!.y);
    }
    await open.locator('svg').tap();
-   await page.getByTestId('continuous-entry').uncheck();
    await query.fill('1T');
    await checkTarget(add);
    await checkText(page.getByRole('dialog').getByRole('listitem').filter({has:add}));
    await add.tap({position:{x:6,y:6}});
+   await page.getByTestId('close-element-picker').click();
    await expect(entries).toHaveCount(1);
    await expect(open).toBeFocused();
    await open.press('Enter');

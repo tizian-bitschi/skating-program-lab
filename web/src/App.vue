@@ -583,7 +583,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
    <div :class="{'plan-start':!entries.length}">
     <div>
      <template v-if="!entries.length"><h2>{{ui.direct}}</h2><p>{{pathLabels.guide}}</p></template>
-     <fieldset :disabled="loadingWorkspace" class="editor-guard"><ManualEditor :sources="profile?.sources" :saved-message="draftStatus" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" ref="editor" @change="onProgramChange" :context="profile?.context" :limits="limits" :repertoire="repertoire" :locale="locale" /></fieldset>
+     <fieldset :disabled="loadingWorkspace" class="editor-guard"><ManualEditor :category="profile && profileName(profile)" :sources="profile?.sources" :saved-message="draftStatus" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" ref="editor" @change="onProgramChange" :context="profile?.context" :limits="limits" :repertoire="repertoire" :locale="locale" /></fieldset>
     </div>
     <div v-if="!entries.length">
      <h2>{{profile ? ui.assisted + ' ' + profileName(profile) : ui.suggestions}}</h2>

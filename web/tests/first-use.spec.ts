@@ -83,7 +83,7 @@ test('connection type and selected program survive language changes',async({page
    const item=page.locator('.connection-builder div').filter({has:page.locator('.jump-kind'),hasText:code});
    await expect(item.locator('.jump-kind')).toHaveText(label);
    if(locale==='ru')await item.locator('button').click();
-   else await page.keyboard.press('Escape');
+   await page.keyboard.press('Escape');
   }
  }
  const rows=page.getByTestId('program-entry');
@@ -100,6 +100,7 @@ test('a coach can keep two named drafts and see the current category before savi
  await page.getByLabel('Language').selectOption('en');
  await openPicker(page);
  await page.getByTestId('add-1Lz').click();
+ await page.getByTestId('close-element-picker').click();
  await page.locator('.work-title input').fill('Mia');
  await page.getByTestId('save-version').click();
  await navigate(page,'library');
@@ -110,6 +111,7 @@ test('a coach can keep two named drafts and see the current category before savi
  await page.locator('.work-title input').fill('Lea');
  await openPicker(page);
  await page.getByTestId('add-1A').click();
+ await page.getByTestId('close-element-picker').click();
  await navigate(page,'library');
  const programs=page.getByTestId('library-program');
  const active=programs.filter({hasText:'Lea'});
@@ -126,12 +128,14 @@ test('the training sheet follows the live check after an edit',async({page})=>{
  for(const code of ['1Lz','SSp1','ChSq1']){
   await openPicker(page);
   await page.getByTestId('add-'+code).click();
+  await page.getByTestId('close-element-picker').click();
  }
  await expect(page.getByTestId('assessment')).toContainText('Construction complies');
  await page.getByTestId('open-training').click();
  await expect(page.locator('.sheet')).toContainText('Compliant');
  await openPicker(page);
  await page.getByTestId('add-SSp1').click();
+ await page.getByTestId('close-element-picker').click();
  await expect(page.getByTestId('assessment')).toContainText('Construction breaks');
  await page.getByTestId('open-training').click();
  await expect(page.locator('.sheet')).toContainText('Rule violation');
