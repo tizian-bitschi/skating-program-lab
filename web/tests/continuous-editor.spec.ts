@@ -218,6 +218,50 @@ test('history stays visible and leaves the last row accessible on long programs'
  }
 });
 
+async function checkConfirmation(page:Page){
+ const message=page.getByText('Version saved.',{exact:true});
+ await expect(message).toBeInViewport({ratio:1});
+ expect(await message.evaluate(el=>{
+  const m=el.getBoundingClientRect();
+  return [...document.querySelectorAll('button,input,select,summary')].filter(control=>{
+   const b=control.getBoundingClientRect();
+   return b.width && b.height && m.left<b.right && m.right>b.left && m.top<b.bottom && m.bottom>b.top;
+  }).map(c=>c.textContent);
+ })).toEqual([]);
+}
+
+test('saving from the sticky menu keeps the confirmation clear of controls',async({page},info)=>{
+ await page.setViewportSize({width:320,height:568});
+ await openPlanner(page);
+ await renameProgram(page,'Winter');
+ await addElements(page,Array(16).fill('1T'));
+ await expect(page.getByTestId('assessment')).toContainText('Construction breaks');
+ const last=page.getByTestId('program-entry').last();
+ await last.evaluate(el=>el.scrollIntoView({block:'center'}));
+ await expect(last).toBeInViewport({ratio:1});
+
+ const menu=page.getByTestId('program-menu');
+ await expect(menu).toBeInViewport({ratio:1});
+ const button=(await menu.boundingBox())!;
+ await page.mouse.click(button.x+button.width/2,button.y+button.height/2);
+ await page.getByTestId('save-version').click();
+ await expect(menu).toBeFocused();
+ await expect(page.getByText('Version saved.',{exact:true})).toBeVisible();
+ await page.screenshot({path:info.outputPath('save-scrolled.png')});
+ await checkConfirmation(page);
+ await expect(page.getByText('Version saved.',{exact:true})).toBeHidden();
+ await expect(menu).toBeFocused();
+ // With only findings in view, the confirmation can scroll into view above them.
+ await page.getByTestId('undo').click();
+ await expect(page.getByTestId('program-entry')).toHaveCount(15);
+ await expect(page.getByTestId('assessment')).toContainText('Construction breaks');
+ await page.getByTestId('assessment').evaluate(el=>el.scrollIntoView({block:'center'}));
+ await menu.click();
+ await page.getByTestId('save-version').click();
+ await expect(menu).toBeFocused();
+ await checkConfirmation(page);
+});
+
 test('Winter shows one title, credited points and ordered actions clear of confirmation',async({page},info)=>{
  await page.setViewportSize({width:320,height:568});
  await openPlanner(page);
@@ -236,13 +280,7 @@ test('Winter shows one title, credited points and ordered actions clear of confi
   await page.setViewportSize({width,height});
   await expect(message).toBeInViewport({ratio:1});
   await page.screenshot({path:info.outputPath(`save-${width}.png`)});
-  expect(await message.evaluate(el=>{
-   const m=el.getBoundingClientRect();
-   return [...document.querySelectorAll('button,input,select,summary')].filter(control=>{
-    const b=control.getBoundingClientRect();
-    return b.width && b.height && m.left<b.right && m.right>b.left && m.top<b.bottom && m.bottom>b.top;
-   }).map(c=>c.textContent);
-  })).toEqual([]);
+  await checkConfirmation(page);
  }
  await expect(message).toBeHidden();
  // Return to the saved plan with both history actions available.

@@ -357,7 +357,8 @@ Neither action adds rows.
 ## Save and recover a workspace
 
 The browser saves the draft automatically after each change. Only a failure gives a message.
-When you select **Save version**, the [confirmation](images/save-320.png) appears below the title for a short time.
+When you select **Save version**, the [confirmation](images/save-320.png) appears for a short time.
+If the menu hides the message, the page scrolls to the [confirmation](images/save-scrolled.png).
 Use the same browser profile and site to open the draft again.
 
 **No version yet** identifies a draft without a saved version.

@@ -117,6 +117,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [History controls](images/editor-history.png) | Check the last row of a long program. Undo and Redo stay in view. The pointer shows the Undo label. |
 | [Menu label](images/menu-label.png) | Use Tab or move the pointer over the three dots. |
 | [Long program title](images/long-title.png) | At 390 px, the title uses two lines beside the history controls. |
+| [Save after a scroll](images/save-scrolled.png) | After you save at row 16, check the message below the title. |
 | [Save confirmation](images/save-320.png) | Check the message below Winter on a 320 px screen. |
 | [Program menu](images/program-menu.png) | Select an action for the open draft. |
 | [Planner at 320 px](images/planner-320.png) | Both entry actions are above the navigation buttons. |
