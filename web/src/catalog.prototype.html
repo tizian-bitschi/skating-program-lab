@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Katalog · Versuchsmodell #213</title>
+<style>
+body{font:1rem/1.5 system-ui;color:#122c3e;margin:2rem auto;max-width:48rem;padding:0 1rem}
+section{background:#e2f5ef;padding:1rem}h1,h2,p{margin:0 0 .6rem}h2{font-size:1.15rem;margin-top:1rem}
+button{color:#006956;border:1px solid currentColor;border-radius:.3rem;min-height:44px;background:white;font:inherit;margin:2px;padding:4px 10px}
+button:enabled{cursor:pointer}button[aria-selected=true],button:hover:enabled{background:#006956;color:white}
+button:disabled{color:#65717a;background:#eee}strong{color:#006956}
+</style>
+<main>
+<h1>Katalog · Prototyp #213</h1>
+<p>Welche Einträge einer Kür darf ich beim aktuellen Katalogbesuch zurücknehmen? Bleibt beim Wechsel von einem Sprung zu einer Pirouette dieselbe Zeile mit ihrer Einstellung für Vorschläge erhalten?</p>
+<section aria-live="polite" id="state"></section>
+<h2>Selbst ausprobieren</h2>
+<div id="play"></div>
+<h2>Geführte Beispiele</h2>
+<div id="tabs" role="tablist"></div>
+<div role="tabpanel"><p id="hint"></p><div id="steps"></div></div>
+</main>
+<script>
+function initial(){
+ return {rows:[{id:1,code:'1T',keep:false}],next:2,visit:[],mode:'Kür'};
+}
+function change(s,action){
+ if(action==='Neu starten')return initial();
+ if(s.mode==='Kür'){
+  if(action==='Hinzufügen')return {...s,mode:'Hinzufügen'};
+  if(action==='Erste Zeile ersetzen')return {...s,mode:'Ersetzen'};
+  return s;
+ }
+ if(action==='Zur Kür'||action==='Abbrechen')return {...s,mode:'Kür',visit:[]};
+ if(action==='Letztes zurücknehmen'){
+  if(!s.visit.length)return s;
+  return {...s,rows:s.rows.filter(row=>row.id!==s.visit.at(-1)),visit:s.visit.slice(0,-1)};
+ }
+ if(!['1T','SSpB','1Lz+1Lo'].includes(action))return s;
+ if(s.mode==='Ersetzen'){
+  return {...s,mode:'Kür',rows:s.rows.map((row,i)=>i===0?{...row,code:action}:row)};
+ }
+ return {...s,next:s.next+1,rows:[...s.rows,{id:s.next,code:action,keep:true}],visit:[...s.visit,s.next]};
+}
+</script>
+<script>
+const scenarios=[
+ ['Mehrere Einträge','Die Verbindung zählt einmal. Nach zwei Korrekturen bleibt der ursprüngliche Toeloop stehen. Versuche ein drittes Mal, den letzten Eintrag zurückzunehmen.','Hinzufügen','SSpB','1Lz+1Lo','Letztes zurücknehmen','Letztes zurücknehmen','Letztes zurücknehmen'],
+ ['Zweiter Besuch','Nach der Rückkehr zur Kür gehört die Pirouette zum Bestand. Prüfe, ob sie beim nächsten Besuch geschützt ist.','Hinzufügen','SSpB','Zur Kür','Hinzufügen','Letztes zurücknehmen'],
+ ['Zwei gleiche Sprünge','Ersetze nur den ersten Toeloop. Prüfe die Nummern und die Einstellung für Vorschläge. Brich den zweiten Versuch ab.','Hinzufügen','1T','Zur Kür','Erste Zeile ersetzen','SSpB','Erste Zeile ersetzen','Abbrechen']
+];
+const el=id=>document.getElementById(id);
+let current,scenario,index;
+function button(parent,label,run){
+ const b=document.createElement('button');
+ b.textContent=label;b.onclick=run;el(parent).append(b);return b;
+}
+function choose(n){
+ scenario=n;index=2;current=initial();
+ [...el('tabs').children].forEach((tab,i)=>tab.setAttribute('aria-selected',i===n));
+ el('hint').textContent=scenarios[n][1];
+ render('Ausgangslage');
+}
+function act(action,guided){
+ const next=change(current,action);
+ const note=next===current?'Keine Änderung möglich.':action;
+ current=next;
+ index=guided?index+1:-1;
+ render(note);
+}
+function render(note){
+ const {mode,rows,visit}=current;
+ el('state').innerHTML='<strong>'+mode+' · '+rows.length+' '+(rows.length===1?'Element':'Elemente')+'</strong><ol>'+
+ rows.map(row=>'<li>'+row.code+' · Eintrag '+row.id+' · '+(row.keep?'Für Vorschläge behalten':'Austauschbar')+'</li>').join('')+
+ '</ol>Bei diesem Besuch hinzugefügt · '+(visit.map(id=>rows.find(r=>r.id===id).code).join(' → ')||'keine')+'<br>Letzte Aktion · '+note;
+ el('steps').replaceChildren();
+ const actions=scenarios[scenario].slice(2);
+ actions.forEach((action,i)=>button('steps',(i+1)+'. '+action,()=>act(action,true)).disabled=i+2!==index);
+ button('steps','Beispiel neu starten',()=>choose(scenario));
+}
+for(const action of ['Hinzufügen','Erste Zeile ersetzen','1T','SSpB','1Lz+1Lo','Letztes zurücknehmen','Zur Kür','Abbrechen','Neu starten']){
+ button('play',action,()=>act(action,false));
+}
+scenarios.forEach(([title],i)=>button('tabs',title,()=>choose(i)).setAttribute('role','tab'));
+choose(0);
+</script>
+</html>
