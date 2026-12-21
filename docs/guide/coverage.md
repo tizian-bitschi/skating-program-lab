@@ -139,7 +139,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [New program](images/new-program.png) | The category for Autumn is Adult Bronze. |
 | [Rename](images/rename-program.png) | The old name is Winter. The new name is Spring. |
 | [Make a copy](images/copy-program.png) | Summer is a copy of the Winter draft. |
-| [Copy a suggestion](images/copy-suggestion.png) | Final is a copy of Suggestion 1. |
+| [Copy a suggestion](../evidence/241/after/copy-suggestion.png) | Final is a copy of Suggestion 1. |
 | [Versions](images/versions.png) | Winter has two versions. The latest contains 1Lz and 1T. |
 | [Remove a program](images/remove-program.png) | Check the name Winter before you move it to the trash. |
 | [Trash](images/trash.png) | Summer stays active when you restore Winter. |
@@ -181,8 +181,8 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Required entries on a phone](images/requirements.png) | One check box per occurrence. Only the first two toe loops are required. |
 | [Results](../evidence/241/after/results.png) | Check the maximum of 10.70 BV and the count of eight suggestions. |
 | [Code filter](../evidence/241/after/overview.png) | Restrict the list to a connection. |
-| [Filters](images/filters.png) | Hide jump combinations in Silver. The first result still has a sequence. |
-| [Empty list](images/empty-filter.png) | The filter hides all eight programs. Suggestion 8 stays selected. |
+| [Filters](../evidence/241/after/filters.png) | Hide jump combinations in Silver. The first result still has a sequence. |
+| [Empty list](../evidence/241/after/empty-filter.png) | The filter hides all eight programs. Suggestion 8 stays selected. |
 | [Phone selection](../evidence/241/after/en-390.png) | Check **Compare (2)** above the navigation buttons. You can adopt suggestion 8. |
 | [Selection states](../evidence/241/README.md) | Check the first selection and the last action in three languages. |
 | [Comparison](images/compare.png) | Compare the Flip and the Loop at 0.50 BV each. |
@@ -191,13 +191,13 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Full Bronze lists](images/bronze-full.png) | Find the **Difference** label on the Salchow and the toe loop. |
 | [Phone comparison](images/phone-compare.png) | Read the differences. Select the back arrow to return to the suggestions. |
 | [Long sequence](images/phone-sequence.png) | Check the complete code and credited BV on a narrow screen. |
-| [Full program](images/detail.png) | The first match for 1F+1Lo shows element names, values and the exact combination to exclude. |
+| [Full program](../evidence/241/after/detail.png) | The first match for 1F+1Lo shows element names, values and the exact combination to exclude. |
 | [Saved suggestion](images/variant.png) | The draft has 2.20 BV. The saved suggestion has 10.20 BV. |
 | [Adoption](images/adoption.png) | The app checks Winter after adoption. Check the version status and the undo button. |
 | [Adopted program on a phone](images/phone-adoption.png) | Check the credited BV and the two required elements, 1Lz and SSp1. |
 | [Empty editor after undo](images/empty-redo.png) | Check the message above the empty list and the available **Redo** button. |
-| [Outdated results](images/stale.png) | After you disable the toe loop, all codes stay visible. You cannot compare, copy or adopt these programs or exclude their connections. |
-| [Paused collection](images/pause-desktop.png) | Check the partial count and select **Continue collection**. |
+| [Outdated results](../evidence/241/after/stale.png) | After you disable the toe loop, all codes stay visible. You cannot compare, copy or adopt these programs or exclude their connections. |
+| [Paused collection](../evidence/241/after/pause-desktop.png) | Check the partial count and select **Continue collection**. |
 | [Phone navigation](images/paused.png) | A pause stays visible in another area. |
 | [Print view](images/training-print.png) | Program data without controls. |
 | [Training](images/training.png) | Program order, print and text export. |

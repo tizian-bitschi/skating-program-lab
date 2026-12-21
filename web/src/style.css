@@ -8,6 +8,7 @@
  --line:#d5e1eb;
  --surface:#fff;
  --muted:#465e74;
+ --compare-clearance:72px;
  --nav-clearance:calc(94px + env(safe-area-inset-bottom,0px));
 }
 *{box-sizing:border-box}
@@ -311,12 +312,12 @@ button:active{background:#c9e8e2}
 #area-suggestions .selection{max-height:108px;overflow:auto}
 #area-suggestions .compare-bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,480px);background:white;z-index:5;padding:8px 16px;box-shadow:0 -6px 12px -10px #0f304c88}
 [data-panel=suggestions]:has(.compare-bar) .app-toast{top:8px;bottom:auto}
-html:has([data-panel=suggestions] .compare-bar){scroll-padding-bottom:72px}
-#area-suggestions:has(.compare-bar){padding-bottom:72px}
+html:has([data-panel=suggestions] .compare-bar){scroll-padding-bottom:var(--compare-clearance)}
+#area-suggestions:has(.compare-bar){padding-bottom:var(--compare-clearance)}
 @media(max-width:1099px){
  .panel-navigation{anchor-name:--panels}
  #area-suggestions .compare-bar{bottom:var(--nav-clearance);bottom:anchor(--panels top)}
- html:has([data-panel=suggestions] .compare-bar){scroll-padding-bottom:calc(var(--nav-clearance) + 72px)}
+ html:has([data-panel=suggestions] .compare-bar){scroll-padding-bottom:calc(var(--nav-clearance) + var(--compare-clearance))}
 }
 #area-suggestions .compare-bar button{width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
 #area-suggestions .search-results{border-top:1px solid var(--line);margin:8px 0}

@@ -135,7 +135,7 @@ Only **All highest-value variants found.** gives a final total under **Confirmed
 The suggestion numbers show the sequence in which the browser received the results.
 
 To stop collection temporarily, select **Pause collection** after proof.
-See the [maximum and partial count during a pause](images/pause-desktop.png).
+See the [maximum and partial count during a pause](../evidence/241/after/pause-desktop.png).
 To end the calculation, select **Cancel calculation**. This action also works during a pause.
 On a phone, the **Suggestions** button shows **Paused** during a pause. See the [paused search](images/paused.png).
 The pause symbol identifies **Pause collection**. The play symbol identifies **Continue collection**.
@@ -146,7 +146,7 @@ The browser keeps all received programs in memory. If the list grows too large, 
 
 ## Filter by connection type
 
-1. After the calculation gives results, open [**Filters**](images/filters.png).
+1. After the calculation gives results, open [**Filters**](../evidence/241/after/filters.png).
 2. Select **No jump combinations** to remove programs with a combination from the list.
 3. To hide programs with a sequence, select **No jump sequences**. Adult Bronze does not permit sequences and omits this control.
 
@@ -155,7 +155,7 @@ Spins and choreography stay in the programs. The number beside **Filters** shows
 
 For example, disable only Lutz in Adult Bronze. Start with an empty program and the default rotation preference.
 The eight programs at 10.70 BV each have a combination.
-Select **No jump combinations**. The [empty list](images/empty-filter.png) shows **0 / 8**.
+Select **No jump combinations**. The [empty list](../evidence/241/after/empty-filter.png) shows **0 / 8**.
 The app keeps the maximum. It does not calculate a different program.
 Select **Reset filters** to see the eight programs again in the original order.
 The app keeps your selection and moves the focus to **Filter by code**.
@@ -180,7 +180,7 @@ For example, `1Lo` also finds connections with this jump.
 The filter checks all received programs. It keeps suggestion numbers and the selection.
 Clear the field to see all programs. A new accepted calculation clears the code filter.
 
-Expand [**Filters**](images/filters.png) for more criteria.
+Expand [**Filters**](../evidence/241/after/filters.png) for more criteria.
 To hide combinations or sequences, [filter by connection type](#filter-by-connection-type).
 Under **Avoid jump**, enter a jump type or code. For example, `Lz, 1A` excludes all Lutz jumps and the single Axel.
 Use **Spin code** for an exact code, for example `CCSp1`.
@@ -317,7 +317,7 @@ Language changes, changes to interchangeable entries and changes to the order le
 ## Use a program and undo the change
 
 To keep a proposal without changing the open program, expand it and select **Make a copy** with the suggestion number.
-Check the suggestion number in the [dialog](images/copy-suggestion.png).
+Check the suggestion number in the [dialog](../evidence/241/after/copy-suggestion.png).
 Keep the automatic name or enter a **Program name**. Select **Make a copy**.
 The open draft, search, selection and position in the results stay the same.
 Open [**Library**](program-library.md#make-a-copy) to see the copy.

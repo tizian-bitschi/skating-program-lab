@@ -141,6 +141,7 @@ test('Silver separates combinations and sequences in the received list',async({p
    expect((await page.getByTestId('result-filter').boundingBox())!.width).toBeGreaterThanOrEqual(160);
   }
  }
+ await page.evaluate(()=>window.scrollTo(0,0));
  await page.screenshot({path:test.info().outputPath('filters.png')});
 });
 
