@@ -53,7 +53,7 @@ test('each category cites the applicable editions and locations without deductio
   expect(await links.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')).sort())).toEqual(originals.slice(senior?1:0,senior?6:5).sort());
   for(const [title,date,topic] of [
    ['ISU Communication 2786','2 June 2026','pp. 2–9, 14 · Base values'],
-   ['Technical Panel Handbook, Single Skating','15 July 2026','pp. 2, 6, 30–33 · Jump calls'],
+   ['Technical Panel Handbook, Single Skating','15 July 2026','p. 2 · Elements without value · pp. 6, 30–33 · Jump calls'],
    ['Technical Committee Q&A 3','8 October 2026','p. 1 · Question 2, starred jumps'],
    ['ISU Sports Rules','12 June 2026','Rule 610, p. 65'],
    senior?['ISU Communication 2788','19 May 2026','pp. 2–5 · Spin and step levels']:

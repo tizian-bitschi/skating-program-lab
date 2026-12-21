@@ -68,7 +68,8 @@ export function topic(source:Source,locale:Locale,finding?:string){
  if(document==='ISU Handbook for Referees and Judges' && version==='2026-05-19' && location==='pp. 2-6, GOE and calls')return null;
  if(document===handbook && version==='2026-07-15')
   return pages('14–25')+' · '+tr('Spin and sequence recognition','Anerkennung von Pirouetten und Folgen','Зачёт вращений и дорожек')+
-   ' · '+pages('2, 6, 30–33')+' · '+tr('Jump calls','Sprungentscheidungen','Определение прыжков');
+   ' · '+pages('2')+' · '+tr('Elements without value','Elemente ohne Wert','Элементы без стоимости')+
+   ' · '+pages('6, 30–33')+' · '+tr('Jump calls','Sprungentscheidungen','Определение прыжков');
  if(document==='Technical Committee Q&A 3' && version==='2026-10-08')
   return pages('1')+' · '+tr('Question 2, starred jumps','Frage 2, Sprünge mit Stern','Вопрос 2, прыжки со звёздочкой');
  if(document==='Skating Program Lab input contract' && version==='issue-39')
