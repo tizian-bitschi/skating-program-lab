@@ -99,14 +99,16 @@ test('named limits and exact exclusions preserve required connections and undo',
  await page.screenshot({path:info.outputPath('restrictions.png')});
  // docs/rule-sources.md gives the original Adult announcement. Keep this check offline.
  const announcement='https://isu-d8g8b4b7ece7aphs.a03.azurefd.net/isudamcontainer/CMS/Fansite/Figure-Skating/2026-2027/Events/Adult-Skating/Documents/IAFSC-Technical-Announcement---2026-27--1--1786956273-6936.pdf';
- await page.context().route('https://**',route=>route.fulfill({body:'Offline reference'}));
+ await page.context().route('https://**',route=>route.fulfill({contentType:'text/html',body:'Offline reference'}));
  await area.getByRole('button',{name:/Rules and sources/}).tap();
  await page.locator('#area-sources .sources summary').tap();
  const original=page.getByRole('link',{name:/Open original source: International Adult/}).first();
  await expect(original).toHaveAttribute('href',announcement);
+ const requested=page.context().waitForEvent('request',request=>request.isNavigationRequest()&&request.url()===announcement);
  const opened=page.waitForEvent('popup');
  await original.click();
  const documentPage=await opened;
+ expect((await requested).url()).toBe(announcement);
  await expect(documentPage).toHaveURL(announcement);
  await documentPage.close();
  await page.goBack();
