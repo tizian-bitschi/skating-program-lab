@@ -16,10 +16,11 @@ All six profiles use the Scale of Values in Communication 2786 of 2 June 2026.
    A check mark identifies the current category in the [category list](images/categories.png).
 2. Select **Rules** next to a category name.
    The [Silver example](images/silver-rules.png) shows the season, jump limits, spin requirements and sequences.
-3. Expand **Rules and scoring table** to see the [sources for this category](images/sources.png).
-   Each document has a list of topics and page numbers for that edition.
+3. Expand **Rules and scoring table** to see the sources for the category you selected.
+   The [Bronze example](images/sources.png) shows the topic and page numbers for each published document.
+   The input contract gives the topic only.
    Select **Open original source** to open the document in a separate tab.
-   If a reference has no link, use the title and location.
+   If a reference has no link, use the title and topic.
 4. Select **Back** to return to the same **Rules** button.
 5. Select **Close** to return to the planner.
 
