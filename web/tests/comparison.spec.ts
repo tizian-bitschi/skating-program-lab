@@ -1,4 +1,4 @@
-import {openPlanner,add} from './picker';
+import {openPlanner,add,renameProgram} from './picker';
 import {checkTarget} from './control-bounds';
 import type {Locator} from '@playwright/test';
 import {configureSilver,entryAction,navigate,setEnabled} from './picker';
@@ -468,7 +468,7 @@ test('Winter joins a Bronze comparison only on request',async({page})=>{
  await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
  for(const code of ['1Lz','SSp1','ChSq1'])await add(page,code);
- await page.getByLabel('Program name',{exact:true}).filter({visible:true}).fill('Winter');
+ await renameProgram(page,'Winter');
  await navigate(page,'suggestions');
  await page.getByTestId('calculate').click();
  await page.locator('.planning-search>.result-browser').getByRole('checkbox').first().check();
