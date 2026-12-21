@@ -201,10 +201,12 @@ const sections=computed(()=>{
   return [
     {form:'',items:byGroup('jump')},
     ...spinGroups.map(({type,variants})=>({
-      form:type,items:variants.flatMap(id=>spins.filter(e=>e.form===id))
+      form:type,variants:variants.map(form=>({
+        form,levels:spins.filter(e=>e.form===form)
+      })).filter(variant=>variant.levels.length)
     })),
     {form:'other',items:byGroup('other')}
-  ].filter(section=>section.items.length);
+  ].filter(section=>'variants' in section ? section.variants.length : section.items.length);
 });
 const cancel=computed(()=>({en:'Cancel',de:'Abbrechen',ru:'Отмена'}[props.locale]));
 const number=computed(()=>baseValueFormatter(props.locale));
@@ -414,8 +416,23 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
 <p role="status" v-if="!connecting && repertoire && !matches.length">{{tools.empty}}</p>
 <div v-show="showIndividualChoices" class="element-choices" data-testid="repertoire">
 <template v-for="section in sections" :key="section.form">
-<h3 v-if="section.form && section.form!=='other'">{{formName(locale,section.form)}}</h3>
-<ul><li v-for="e in section.items" :key="e.key"><code>{{e.code}}</code><span>{{formName(locale,e.form)}}<small v-if="e.level!=null && (e.family==='spin'||e.family==='step')">{{levelLabel(e.level)}}</small></span><span>{{number(e.baseHundredths)}}</span>
+<template v-if="'variants' in section">
+<h3>{{formName(locale,section.form)}}</h3>
+<ul>
+ <li v-for="variant in section.variants" :key="variant.form" class="spin-variant">
+  <div><code>{{variant.form}}</code> <template v-if="variant.form!==section.form">{{formName(locale,variant.form)}}</template></div>
+  <div class="spin-levels">
+   <button v-for="e in variant.levels" :key="e.key" :data-testid="`add-${e.code}`"
+     :aria-description="e.level!=null ? levelLabel(e.level)+' · '+number(e.baseHundredths) : undefined"
+     :aria-label="(replacing ? actions.swap : labels.add)+' '+e.code" @click="add(e)">
+    <code>{{e.code}}</code><strong>{{number(e.baseHundredths)}}</strong>
+    <small v-if="e.level!=null">{{levelLabel(e.level)}}</small>
+   </button>
+  </div>
+ </li>
+</ul>
+</template>
+<ul v-else><li v-for="e in section.items" :key="e.key"><code>{{e.code}}</code><span>{{formName(locale,e.form)}}<small v-if="e.level!=null && (e.family==='spin'||e.family==='step')">{{levelLabel(e.level)}}</small></span><span>{{number(e.baseHundredths)}}</span>
  <button v-if="replacing" :data-testid="`add-${e.code}`" :aria-label="actions.swap+' '+e.code" @click="add(e)" class="swap"><ActionIcon name="replace"/>{{actions.swap}}</button>
  <AddChoice v-else :data-testid="`add-${e.code}`" :label="labels.add+' '+e.code" @click="add(e)"/>
 </li></ul>
@@ -505,6 +522,11 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
 .element-picker .manual-search input{flex:1}
 .manual-search input::-webkit-search-cancel-button{display:none}
 .element-picker .result-icon::after{left:auto;right:0}
+.element-choices li.spin-variant {display:grid;grid-template-columns:100%;padding:10px 0}
+.spin-levels {display:grid;grid-template-columns:repeat(auto-fit,minmax(126px,1fr));gap:8px}
+.spin-levels button {display:grid;grid-template-columns:1fr auto;align-content:center;min-height:56px;padding:6px 8px;text-align:left;font-variant-numeric:tabular-nums}
+.spin-levels small {grid-column:1/-1;color:inherit}
+.spin-levels button:focus-visible {outline-offset:-3px}
 .element-choices li {border-top:1px solid var(--line);overflow-wrap:anywhere}
 .element-choices li code {flex:0 0 5.5em}
 .program-tools .manual-search span {min-width:0;flex:0 1 auto}

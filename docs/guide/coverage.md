@@ -89,7 +89,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Saved programs, favorites, trash and library recovery | [Save programs](program-library.md) | [Program library and history](program-tests.md#program-library-and-history) |
 | Current training sheet, print view, text download and return to the editor | [Training sheet](program-library.md#take-the-plan-to-training) | [Training tests](program-tests.md#first-use) |
 | Undo and redo, arrow labels and keyboard shortcuts | [Undo and redo](program-library.md#undo-and-redo) | [Program library and history](program-tests.md#program-library-and-history) |
-| Catalog groups, spin levels, pasted connections, row replacement, level and drag controls | [Edit a program](program.md#edit-the-plan) | [Workspace controls](program-tests.md#workspace-controls) |
+| Catalog groups, direct selection of a level for each spin variant, pasted connections, row replacement, level and drag controls | [Edit a program](program.md#edit-the-plan) | [Workspace controls](program-tests.md#workspace-controls) |
 | Jump and spin filters, similarity after a category change or removal of the last entry, BV difference and saved proposals | [Compare programs](suggestions.md#compare-the-alternatives) | [Result controls](suggestion-tests.md#result-controls) |
 | Independent combination and sequence filters, count and reset | [Connection filters](suggestions.md#filter-by-connection-type) | [Result controls](suggestion-tests.md#result-controls) |
 | Level names, catalog position, language changes, current library data and live checks on the training sheet | [Edit a program](program.md#edit-the-plan) and [Library](program-library.md) | [First use](program-tests.md#first-use) |
@@ -157,6 +157,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Ability](images/limits.png) | The eight eligible Bronze spins with Basic and level 1. |
 | [Element picker](images/picker.png) | Clear the search, reset the filters or select **+** beside the Lutz. |
 | [Connection search](images/catalog-search.png) | Select the next jump or add an individual jump. |
+| [Sit spin search](images/sit-spins.png) | Select one of the four Bronze sit spin codes. |
 | [Spin catalog](images/catalog-spins.png) | Compare Basic and level 1 with and without a change of foot. |
 | [Replacement](images/replace-element.png) | Select **Replace** with the two arrows beside the toe loop. |
 | [Multiple entries](images/adding.png) | Two toe loops, the return count, the undo button and the next search. |
