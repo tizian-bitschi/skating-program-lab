@@ -43,6 +43,11 @@ test('six category summaries give the season and the jump, spin and sequence req
  await page.getByLabel('Language').selectOption('en');
  await navigate(page,'sources');
  const rules=page.locator('#area-sources');
+ const change=rules.getByRole('button',{name:'Change category'});
+ await change.click();
+ await expect(page.getByRole('dialog',{name:'Category'})).toBeVisible();
+ await page.keyboard.press('Escape');
+ await expect(change).toBeFocused();
  const senior=['6 jump elements','Required: Axel','separate flying spin','Required: StSq and ChSq1'];
  for(const [category,...facts] of [
   ['Adult Bronze','4 jump elements','except Axel','2 one-position spins','Optional: ChSq1'],

@@ -24,6 +24,9 @@ const description=computed(()=>{
 });
 const summaryCodes=computed(()=>props.entries.map(row=>row.code));
 const showAll=computed(()=>({en:'Show all elements',de:'Alle Elemente anzeigen',ru:'Показать все элементы'}[props.locale]));
+function exclusionDisabled(key:string){
+ return props.stale||excluded.value.has(connectionIdentity(key));
+}
 function exclusion(entry:ResultEntry){
  const {code,elementKey}=entry;
  if(excluded.value.has(connectionIdentity(elementKey)))return labels.value.excluded+' '+code;
@@ -70,7 +73,7 @@ const counts=computed(()=>{
   <code>{{entries[index]!.code}}</code><small v-if="entries[index]!.requiredId || (!isCurrent && added)" class="provenance">{{entries[index]!.requiredId?retained:added}}</small>
   <template v-if="(assessment.elements[index]?.parts.length??0)>1">
    <small v-if="isJumpSequence(entries[index]!.elementKey)">{{labels.sequence}}</small>
-   <button data-testid="exclude-result" :aria-disabled="stale||excluded.has(connectionIdentity(entries[index]!.elementKey))" @click="!stale&&!excluded.has(connectionIdentity(entries[index]!.elementKey))&&emit('exclude',entries[index]!.elementKey)">{{exclusion(entries[index]!)}}</button>
+   <button data-testid="exclude-result" :aria-disabled="exclusionDisabled(entries[index]!.elementKey)" @click="!exclusionDisabled(entries[index]!.elementKey)&&emit('exclude',entries[index]!.elementKey)">{{exclusion(entries[index]!)}}</button>
   </template>
  </li>
 </ol>

@@ -32,6 +32,7 @@ test('releasing and adding requirements invalidates adoption and submits the new
  await expect(page.getByTestId('adoption-feedback')).toContainText('no longer available');
  await add(page,'1T');const changed=await program(page),required=changed.filter(e=>e.required);
  await navigate(page,'suggestions');await expect(page.getByTestId('search-stale')).toBeVisible();
+ await expect(page.getByRole('checkbox',{name:'Compare my program'})).toBeDisabled();
  for(const button of await page.getByTestId('adopt-result').all())await expect(button).toBeDisabled();
  const stale=page.getByTestId('adopt-result').first();
  await stale.evaluate(el=>el.scrollIntoView({block:'center'}));

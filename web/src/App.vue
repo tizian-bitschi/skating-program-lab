@@ -64,6 +64,11 @@ function isPrimary(panel:Panel):panel is typeof primaryPanels[number]{
  return primaryPanels.some(id=>id===panel);
 }
 const activePanel=ref<Panel>('program'),search=ref<InstanceType<typeof PlanningSearch>>();
+let categoryCaller:HTMLElement|undefined;
+function openCategories(event:Event){
+ categoryCaller=event.currentTarget as HTMLElement;
+ categories.value?.open();
+}
 const categoryControl=ref<HTMLButtonElement>();
 const categories=ref<InstanceType<typeof CategoryDialog>>();
 const panelCopy={
@@ -536,11 +541,11 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
  <header v-if="visible" class="navbar">
   <button class="home" data-testid="home" :aria-label="ui.home" @click="$emit('home')"><span aria-hidden="true">←</span> <span>{{narrow?ui.shortHome:ui.home}}</span></button>
   <label><span>{{t('category')}} · 2026/27</span>
-   <button ref="categoryControl" data-testid="category" aria-haspopup="dialog" :aria-label="t('category')" :aria-description="profile && profileName(profile)" :value="selected" :disabled="loadingWorkspace" @click="categories?.open()">{{profile?profileName(profile):t('category')}} ▾</button>
+   <button ref="categoryControl" data-testid="category" aria-haspopup="dialog" :aria-label="t('category')" :aria-description="profile && profileName(profile)" :value="selected" :disabled="loadingWorkspace" @click="openCategories">{{profile?profileName(profile):t('category')}} ▾</button>
   </label>
   <LanguageControl v-model="locale"/>
  </header>
- <CategoryDialog ref="categories" v-model="selected" :profiles="profiles" :locale="locale" :name="profileName" @closed="categoryControl?.focus()"/>
+ <CategoryDialog ref="categories" v-model="selected" :profiles="profiles" :locale="locale" :name="profileName" @closed="(categoryCaller ?? categoryControl)?.focus()"/>
  <div v-if="more" class="menu-shade" @click="more=false"></div>
  <nav class="panel-navigation" :aria-label="panelLabels.navigation">
   <button v-for="panel in panels" :key="panel" :class="{'secondary-page':!isPrimary(panel)}"
@@ -681,7 +686,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
   </section>
   <section id="area-sources" class="planning-panel" tabindex="-1" v-show="activePanel==='sources'">
    <h1 tabindex="-1">{{profile ? profileName(profile)+' · 2026/27' : ui.sources}}</h1>
-   <button class="text-action" @click="categoryControl?.focus()">{{ui.changeCategory}}</button>
+   <button class="text-action" aria-haspopup="dialog" @click="openCategories">{{ui.changeCategory}}</button>
    <CategoryRules v-if="profile" :label="profile.label" :sources="profile.sources" :locale="locale"/>
   </section>
  </div>
