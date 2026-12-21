@@ -192,6 +192,12 @@ const reviewText=computed(()=>({
  de:{help:'Prüfe deine Vorgaben und Einschränkungen.',limits:'Können prüfen',excluded:'Ausschlüsse prüfen',personal:'Persönlicher Konflikt',spinCount:'Zu viele Pirouetten festgelegt',spinType:'Die Pirouettenart wiederholt sich'},
  ru:{help:'Проверьте обязательные элементы и ограничения.',limits:'Проверить навыки',excluded:'Проверить исключения',personal:'Личное ограничение',spinCount:'Слишком много обязательных вращений',spinType:'Тип вращения повторяется'}
 }[props.locale]));
+const personalBlocks=computed(()=>plan.value?.personalConflicts.flatMap(finding=>{
+ if(finding.translationKey==='excluded')return [];
+ const index=props.entries.findIndex(entry=>entry.id===finding.entryId && entry.retained);
+ if(index<0)return [];
+ return [reviewText.value.personal+' · '+(index+1)+' · '+props.entries[index]!.code+' — '+conflictText(finding,props.locale)];
+})??[]);
 const diagnostics=computed(()=>{
  const report=update.value;
  if(!report||stale.value)return [];
@@ -226,7 +232,7 @@ async function poll(own:number){if(!identity||own!==generation)return;stopPollin
 async function submit(){if(!creation)return;const current=creation;busy.value=true;connection.value=false;problem.value='';try{const owner=await request<Identity>('/api/v1/searches','POST',current.body);if(current.generation!==generation){void release(owner);return;}if(creation!==current)return;identity=owner;creation=undefined;results.value=[];selected.value=[];resetFilters();comparisonOpen.value=false;update.value=undefined;stale.value=false;cursor=0;void poll(generation);}catch(error){if(current.generation===generation){busy.value=false;failed(error);}}}
 async function calculate(){
  const before=generation;
- if(!await ready()||before!==generation||!props.active||busy.value||conflicts.value.length)return;
+ if(!await ready()||before!==generation||!props.active||busy.value||conflicts.value.length||personalBlocks.value.length)return;
  invalidate();if(!props.context)return;if(!stale.value)update.value=undefined;const own=generation;const input=JSON.parse(JSON.stringify({context:props.context,personalLimits:props.limits,requiredElements:required.value,allowMixedDirections:props.allowMixedDirections,excludedConnections:props.excludedConnections}));busy.value=true;problem.value='';try{const namespace=await request<{creationNamespace:string}>('/api/v1/searches/identity');if(own!==generation)return;const bytes=crypto.getRandomValues(new Uint8Array(32));const retryKey=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');creation={generation:own,body:JSON.parse(JSON.stringify({creationKey:`${namespace.creationNamespace}:${retryKey}`,requestId:crypto.randomUUID(),revision:own,...input}))};await submit();}catch(error){if(own===generation){busy.value=false;failed(error);}}}
 async function retry(){if(pendingControl.value)await sendControl();else if(creation)await submit();else if(identity)await poll(generation);else await calculate();}
 async function control(action:'pause'|'continue'|'cancel'){if(action!=='cancel'&&(pendingControl.value||update.value?.controlRequested))return;pendingControl.value={action,commandId:crypto.randomUUID()};await sendControl();}
@@ -262,8 +268,12 @@ defineExpose({conflicts,invalidate,calculate,busy,paused,hasResults,comparedCoun
 
  <p v-if="checking" role="status">{{checkText.checking}}</p>
  <p v-else-if="checkFailed && !busy" role="alert">{{checkText.failed}} <button @click="check">{{checkText.retry}}</button></p>
+ <div v-if="personalBlocks.length" role="alert">
+  {{labels.request_invalid}}
+  <ul><li v-for="(reason,index) in personalBlocks" :key="index">{{reason}}</li></ul>
+ </div>
  <div class="search-actions">
- <button v-show="!busy || !identity" ref="calculateButton" :class="{primary:!hasResults||stale}" data-testid="calculate" :disabled="!context||busy||checking||!!conflicts.length" @click="calculate">{{stale?connectionLabels.update:hasResults?actionText.again:labels.calculate}}</button>
+ <button v-show="!busy || !identity" ref="calculateButton" :class="{primary:!hasResults||stale}" data-testid="calculate" :disabled="!context||busy||checking||!!conflicts.length||!!personalBlocks.length" @click="calculate">{{stale?connectionLabels.update:hasResults?actionText.again:labels.calculate}}</button>
  <button v-if="busy&&identity" :disabled="cancelRequested||pendingControl?.action==='cancel'" @click="control('cancel')">{{labels.cancel}}</button>
  <button v-if="update?.phase==='collecting'&&busy&&!stale" data-testid="collection-control" :aria-disabled="!!pendingControl||!!update.controlRequested"
   class="labelled" @click="control(paused?'continue':'pause')">

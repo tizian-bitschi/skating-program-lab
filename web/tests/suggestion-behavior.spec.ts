@@ -134,7 +134,8 @@ test('a rotation conflict identifies the required connection and permits correct
     await expect(page.getByTestId('assessment')).toContainText('1Lo+1F: '+reason);
     await expect(page.getByTestId('assessment')).not.toContainText('rotationPreference');
   }
-  await navigate(page,'suggestions');await page.getByTestId('calculate').click();
+  await navigate(page,'suggestions');
+  await expect(page.getByTestId('calculate')).toBeDisabled();
   const area = suggestions(page);
   await expect(area.getByRole('alert')).toContainText('Check the retained elements and planning restrictions.');
   await expect(area).toContainText('1 · 1Lo+1F');

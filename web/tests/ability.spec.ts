@@ -32,7 +32,11 @@ test('Loop Off keeps both connections and blocks only the required occurrence',a
   expect((await workspace(page)).entries).toEqual(before.entries);
  }
  await navigate(page,'suggestions');
+ const warning=page.locator('.planning-search').getByRole('alert');
+ await expect(warning).toContainText('Personal conflict · 1 · 1Lz+1Lo');
+ await expect(warning).not.toContainText('3 · 1Lz+1Lo');
  await expect(page.getByTestId('calculate')).toBeDisabled();
+ await page.locator('#area-suggestions').screenshot({path:test.info().outputPath('required-loop.png')});
  await page.getByRole('checkbox',{name:'Keep for suggestions · 1 · 1Lz+1Lo'}).uncheck();
  await expect(page.getByTestId('calculate')).toBeEnabled();
  expect((await workspace(page)).entries).toEqual([{...before.entries[0],retained:false},...before.entries.slice(1)]);
