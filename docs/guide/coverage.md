@@ -100,8 +100,10 @@ The [solver comparison](../solver-comparison.md) and [benchmarks](../senior-gran
 
 ## Screenshots
 
-These images show the English application in Chrome.
-The phone images are 320 or 390 pixels wide. The desktop images are 1280 or 1440 pixels wide.
+These 84 images show the English application in Chrome.
+The phone images show screens 320 or 390 pixels wide.
+The desktop images show screens 1280, 1366 or 1440 pixels wide.
+Two images show the change in navigation between 1099 and 1100 pixels.
 Some images show the full page. On a smaller screen, scroll to see the remaining controls.
 
 | Screen | What to check |
@@ -170,7 +172,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Required entries on a phone](images/requirements.png) | One check box per occurrence. Only the first two toe loops are required. |
 | [Results](images/results.png) | Check the maximum of 10.70 BV and the count of eight suggestions. |
 | [Code filter](images/overview.png) | Restrict the list to a connection. |
-| [More filters](images/filters.png) | Hide jump combinations in Silver. The first result still has a sequence. |
+| [Filters](images/filters.png) | Hide jump combinations in Silver. The first result still has a sequence. |
 | [Empty list](images/empty-filter.png) | The filter hides all eight programs. Suggestion 8 stays selected. |
 | [Phone selection](images/phone-results.png) | Check the count on **Compare (2)** or adopt a program directly. |
 | [Comparison](images/compare.png) | Compare the Flip and the Loop at 0.50 BV each. |
