@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype | Replace a sit spin</title>
+<style>
+body{max-width:45rem;margin:4vh auto;padding:1rem;font:17px/1.5 system-ui;color:#172734}
+small,dt{color:#14645c;font-weight:650}
+dl{background:#edf6f5;padding:1rem;display:grid;grid-template-columns:auto 1fr;gap:.45rem}
+dd{margin:0;overflow-wrap:anywhere}
+button{font:inherit;margin:.2rem;padding:.45rem .7rem;border:1px solid #14645c;background:white;color:#14645c;border-radius:.4rem}
+button[aria-pressed=true],button:enabled:hover{background:#14645c;color:white}
+button:disabled{opacity:.55}
+</style>
+<small>THROWAWAY PROTOTYPE</small>
+<h1>Replace a sit spin</h1>
+<p>Can one level choice change just the selected occurrence and keep its place and Keep for suggestions setting?</p>
+<dl aria-live="polite"></dl>
+<h2>Try any action</h2>
+<div id="free"></div>
+<h2>Guided examples</h2>
+<nav></nav>
+<p id="hint"></p>
+<div id="steps"></div>
+<script>
+const values = {SSpB:130, SSp1:160, CSSpB:190, CSSp1:230}
+const initial = {code:'SSp1', keep:true, open:false}
+function change(s,a) {
+  if (!s.open) {
+    if (a===0) return {...s,open:true}
+    if (a===6) return {...s,keep:!s.keep}
+    return s
+  }
+  if (a===5) return {...s,open:false}
+  const choice = Object.keys(values)[a-1]
+  return choice ? {...s,code:choice,open:false} : s
+}
+function fields(s) {
+  return {
+    Catalog:s.open?'Spins · Replace row 2':'Closed',
+    'Row 1':'1Lz · 0.60',
+    'Row 2':s.code+' · '+(values[s.code]/100).toFixed(2),
+    'Keep for suggestions (2)':s.keep?'Yes':'No',
+    'Row 3':'ChSq1 · 3.50',
+    'Base value':((410+values[s.code])/100).toFixed(2)
+  }
+}
+</script>
+<script>
+const actions = ["Replace row 2","SSpB","SSp1","CSSpB","CSSp1","Cancel","Toggle Keep on row 2"]
+const examples = [["Basic level","Watch the total and row 2 after one choice.",[0,1]],["Change foot","Clear Keep and check it after a change of spin.",[6,0,4]],["Cancel","A level choice after Cancel must have no effect.",[0,5,1]]]
+const find = selector => document.querySelector(selector)
+function button(parent, text, click) {
+  const b = document.createElement('button')
+  b.textContent = text
+  b.onclick = click
+  find(parent).append(b)
+  return b
+}
+let state, step, selected
+function render() {
+  find('dl').innerHTML = Object.entries(fields(state))
+    .map(([label,value]) => '<dt>'+label+'</dt><dd>'+value+'</dd>').join('')
+  document.querySelectorAll('nav button').forEach((b,i) => b.setAttribute('aria-pressed',String(i===selected)))
+  document.querySelectorAll('#steps button').forEach((b,i) => b.disabled = i!==step)
+}
+function start(i) {
+  selected = i
+  state = initial
+  step = 0
+  const [,hint,order] = examples[i]
+  find('#hint').textContent = hint + ' Select the example again to restart.'
+  find('#steps').replaceChildren()
+  order.forEach((action,index) => button('#steps',(index+1)+'. '+actions[action],()=>{
+    state = change(state,action)
+    step++
+    render()
+  }))
+  render()
+}
+actions.forEach((name,i)=>button('#free',name,()=>{
+  state = change(state,i)
+  selected = -1
+  find('#steps').replaceChildren()
+  find('#hint').textContent = 'Select an example to start again.'
+  render()
+}))
+examples.forEach(([title],i)=>button('nav',title,()=>start(i)))
+start(0)
+</script>
+</html>
