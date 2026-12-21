@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Küren kopieren · Prototyp #228</title>
+<style>
+*{box-sizing:border-box}
+body{margin:24px auto;padding:0 16px;max-width:850px;font:16px/1.45 "Segoe UI",sans-serif;color:#122c3e}
+h1,h2,p{margin:0 0 8px}h1{font-size:1.75rem}h2{font-size:1.1rem;margin-top:18px}
+small{color:#006956;font-weight:bold}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:20px}
+article{border-top:2px solid #006956;margin-top:12px}
+ul{padding:0;list-style:none}li{padding:4px 0;border-bottom:1px solid #ddd}
+button{color:#006956;min-height:44px;font:inherit;font-weight:600;background:white;border:1px solid #006956;border-radius:6px;padding:7px 12px;margin:2px 4px 2px 0;cursor:pointer}
+button[aria-pressed=true],button:hover:enabled{background:#006956;color:white}
+button:disabled{opacity:.55;cursor:default}
+output{display:block;background:#e2f5ef;padding:12px;margin:10px 0}
+#prompt{margin-top:8px}#state{white-space:pre-line}
+</style>
+<small>WEGWERFPROTOTYP · #228 · NUR IM ARBEITSSPEICHER</small>
+<h1>Welche Kür öffnet sich nach dem Kopieren?</h1>
+<p>Vergleiche den Entwurf, eine gespeicherte Kür und einen Vorschlag. Was bleibt bei einem Speicherfehler von der offenen Kür, ihren Versionen und der Suche erhalten?</p>
+<section>
+<article><h2>Offene Kür</h2><p id="state"></p></article>
+<article><h2>Bibliothek · Versionen in zeitlicher Reihenfolge</h2><ul id="versions"></ul></article>
+</section>
+<output id="message"></output>
+<h2>Frei ausprobieren</h2>
+<div id="actions"></div>
+<h2>Schritt für Schritt</h2>
+<nav aria-label="Beispiel wählen und neu beginnen"></nav>
+<p id="prompt"></p>
+<div id="steps"></div>
+<script>
+const suggestion='1Lz · SSpB · ChSq1';
+function initial(){
+ return {open:'Winter',draft:'1T · 1S',undo:1,search:true,full:false,
+  programs:{Winter:['1T'],Herbst:['1F','1F · 1Lo']}};
+}
+function transition(state,action){
+ if(action==='reset')return [initial(),'Winter enthält zusätzlich 1S. Die letzte Version enthält nur 1T.'];
+ if(action==='edit')return [{...state,draft:state.draft+' · 1Lo',undo:state.undo+1,search:false},'1Lo ergänzt. Die gespeicherten Versionen bleiben unverändert.'];
+ if(action==='space')return [{...state,full:!state.full},state.full?'Es ist wieder Platz.':'Der nächste Schreibversuch scheitert.'];
+ if(action==='search')return [{...state,search:true},'Du liest Vorschlag 7 und hast 2 und 7 markiert.'];
+ if(action==='result'&&!state.search)return [state,'Starte zuerst die Suche.'];
+ if(state.full)return [state,'Speichern fehlgeschlagen. Keine neue Version, keine Kopie und kein Wechsel.'];
+ const programs={...state.programs};
+ const source=action==='result'?suggestion:action==='saved'?programs.Herbst.at(-1):state.draft;
+ const base={live:'Summer',saved:'Herbst · Kopie',result:'Vorschlag 7'}[action];
+ let name=base;
+ for(let i=2;programs[name];i++)name=base+' '+i;
+ if(action==='result'){
+  programs[name]=[source];
+  return [{...state,programs},'Vorschlag gespeichert. Die offene Kür und die Suche bleiben erhalten.'];
+ }
+ const previous=programs[state.open];
+ if(previous.at(-1)!==state.draft)programs[state.open]=[...previous,state.draft];
+ programs[name]=[source];
+ return [{...state,programs,open:name,draft:source,undo:0,search:false},name+' ist mit einer eigenen Version geöffnet.'];
+}
+</script>
+<script>
+const labels={live:'Entwurf kopieren',saved:'Herbst kopieren',result:'Vorschlag 7 kopieren',edit:'1Lo ergänzen',search:'Suche öffnen',space:'Speicher füllen',reset:'Zurücksetzen'};
+const examples=[
+ ['Entwurf','Kopiere Winter nach Summer. Ergänze 1Lo. Prüfe, welche Einträge Winter behält.',['live','edit']],
+ ['Inaktive Kür','Kopiere Herbst. Die zweite Version enthält zusätzlich 1Lo. Prüfe auch die neue Version von Winter.',['saved']],
+ ['Vorschlag','Speichere Vorschlag 7. Prüfe die Auswahl, die Leseposition und den Entwurf.',['result']],
+ ['Speicher voll','Versuche den Wechsel mit vollem Speicher. Vergleiche die Versionen vor und nach dem zweiten Versuch.',['space','live','space','live']]
+];
+const el=id=>document.getElementById(id);
+let state,example,step;
+function button(label,click){
+ const node=document.createElement('button');
+ node.textContent=label;
+ node.onclick=click;
+ return node;
+}
+function show(action){
+ let message;
+ [state,message]=transition(state,action);
+ el('message').textContent=message;
+ el('state').textContent=[
+  state.open+' · '+state.draft,
+  'Rückgängig · '+state.undo+(state.undo===1?' Schritt':' Schritte'),
+  state.search?'Suche offen · Auswahl 2 und 7\nLeseposition · Vorschlag 7\n'+suggestion:'Suche geschlossen',
+  state.full?'Speicher voll':'Speicher verfügbar'
+ ].join('\n');
+ el('versions').replaceChildren(...Object.entries(state.programs).map(([name,list])=>{
+  const row=document.createElement('li');
+  row.textContent=name+' ('+list.length+') — '+list.join(' → ');
+  return row;
+ }));
+ labels.space=state.full?'Platz schaffen':'Speicher füllen';
+ el('actions').replaceChildren(...Object.keys(labels).map(id=>button(labels[id],()=>{
+  example=-1;
+  show(id);
+ })));
+ document.querySelectorAll('nav button').forEach((tab,i)=>tab.setAttribute('aria-pressed',i===example));
+ const scenario=examples[example];
+ el('prompt').textContent=scenario?.[1]??'Wähle ein Beispiel. Es beginnt wieder mit Winter.';
+ el('steps').replaceChildren(...(scenario?.[2]??[]).map((id,i)=>{
+  const label=id==='space'?(i===0?'Speicher füllen':'Platz schaffen'):labels[id];
+  const control=button((i<step?'✓ ':i+1+'. ')+label,()=>{step++;show(id)});
+  control.disabled=i!==step;
+  return control;
+ }));
+}
+examples.forEach(([label],i)=>document.querySelector('nav').append(button(label,()=>{
+ example=i;
+ step=0;
+ show('reset');
+})));
+document.querySelector('nav button').click();
+</script>
+</html>
