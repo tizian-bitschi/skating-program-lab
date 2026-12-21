@@ -62,6 +62,10 @@ test('real collection pauses, continues, compares and adopts without losing focu
  const partial=page.getByText(/^Programs confirmed so far: \d+/);
  await expect(control).toHaveAccessibleName('Pause collection',{timeout:30000});
  await expect(partial).toBeVisible();
+ await expect(page.getByTestId('adopt-result').first()).toBeEnabled();
+ await page.screenshot({path:test.info().outputPath('partial.png')});
+ expect.soft(await partial.innerText()).toMatch(/^Programs confirmed so far: \d+$/);
+ expect.soft(await page.locator('.search-status').innerText()).not.toContain('order of arrival');
  let releasePause!:()=>void;
  const waitForPause=new Promise<void>(resolve=>releasePause=resolve);
  await page.route('**/api/v1/searches/*/pause',async route=>{
@@ -106,6 +110,7 @@ test('real collection pauses, continues, compares and adopts without losing focu
   }
  }
  await control.focus();await page.keyboard.press('Enter');await expect(control).toHaveText('Pause collection',{timeout:10000});await expect(partial).toBeVisible();await expect(control).toBeFocused();await expect(page.locator('.planning-search>.result-browser .search-results > li').first()).toHaveAttribute('data-result-id',before!);
+ await page.screenshot({path:test.info().outputPath('continued.png')});
  let releaseOld=()=>{},seenOld=()=>{};const oldHeld=new Promise<void>(r=>releaseOld=r),oldSeen=new Promise<void>(r=>seenOld=r);let holdOld=true;
  await page.route('**/api/v1/searches/*/updates?*',async route=>{const response=await route.fetch();if(holdOld){holdOld=false;seenOld();await oldHeld;}await route.fulfill({response});});await oldSeen;
  let lost=true;const commands:string[]=[];await page.route('**/api/v1/searches/*/pause',async route=>{commands.push(route.request().postData()!);const response=await route.fetch();if(lost){lost=false;await route.abort('failed');}else await route.fulfill({response});});
@@ -113,7 +118,9 @@ test('real collection pauses, continues, compares and adopts without losing focu
  const continueCommands:string[]=[];await page.route('**/api/v1/searches/*/continue',async route=>{continueCommands.push(route.request().postData()!);const response=await route.fetch();if(continueCommands.length===1)await route.abort('failed');else await route.fulfill({response});});
  await control.click();await page.getByRole('button',{name:'Retry connection',exact:true}).click();await expect(control).toHaveText('Pause collection');expect(continueCommands).toHaveLength(2);expect(continueCommands[0]).toBe(continueCommands[1]);
  const cancelCommands:string[]=[];await page.route('**/api/v1/searches/*/cancel',async route=>{cancelCommands.push(route.request().postData()!);const response=await route.fetch();if(cancelCommands.length===1)await route.abort('failed');else await route.fulfill({response});});
- await page.getByRole('button',{name:'Cancel calculation',exact:true}).click();await page.getByRole('button',{name:'Retry connection',exact:true}).click();expect(cancelCommands).toHaveLength(2);expect(cancelCommands[0]).toBe(cancelCommands[1]);await expect(page.getByText('Calculation cancelled.',{exact:true})).toBeVisible({timeout:10000});await expect(partial).toBeVisible();await expect(partial).not.toContainText('until collection finishes');await expect(control).toHaveCount(0);await page.locator('.planning-search>.result-browser').getByTestId('result-details').first().locator('summary').click();await page.getByTestId('adopt-result').first().focus();await page.keyboard.press('Enter');await expect(page.getByTestId('assessment')).toContainText('Construction complies');
+ await page.getByRole('button',{name:'Cancel calculation',exact:true}).click();await page.getByRole('button',{name:'Retry connection',exact:true}).click();expect(cancelCommands).toHaveLength(2);expect(cancelCommands[0]).toBe(cancelCommands[1]);await expect(page.getByText('Calculation cancelled.',{exact:true})).toBeVisible({timeout:10000});await expect(partial).toBeVisible();await expect(partial).not.toContainText('until collection finishes');
+ await page.screenshot({path:test.info().outputPath('cancelled.png')});
+ await expect(control).toHaveCount(0);await page.locator('.planning-search>.result-browser').getByTestId('result-details').first().locator('summary').click();await page.getByTestId('adopt-result').first().focus();await page.keyboard.press('Enter');await expect(page.getByTestId('assessment')).toContainText('Construction complies');
 });
 
 test('lost accepted creation retries its capability and expired sessions require explicit calculation',async({page})=>{
@@ -245,6 +252,7 @@ test('cancel a running Senior proof through the service before any result',async
  expect(snapshot).toMatchObject({phase:'proving',status:'running',maximumBaseHundredths:null,confirmedCount:0});
  await expect(page.getByText('Proving the maximum…')).toBeVisible();
  await expect(page.getByTestId('collection-control')).toHaveCount(0);
+ await page.screenshot({path:test.info().outputPath('proof.png')});
  const receipt=page.waitForResponse('**/api/v1/searches/'+snapshot.id+'/cancel');
  await page.getByRole('button',{name:'Cancel calculation'}).press('Enter');
  const response=await receipt;

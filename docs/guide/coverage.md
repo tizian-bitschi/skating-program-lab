@@ -66,6 +66,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | [Correct an extra jump](program.md#edit-the-plan) | [Adult credit](categories.md#repetitions) | [Browser](program-tests.md#enter-and-assess-a-program) and [library](category-tests.md#repetitions-and-waltz) |
 | Eligibility, repetitions, required roles, reduced values and zero credit | [Category tables](categories.md) | [Profiles and base value](category-tests.md#profiles-and-base-value) |
 | Search settings, results, Back and Forward, suggestion numbers and the eight Bronze compositions | [Start a calculation](suggestions.md#start-a-calculation) | [Proof and collection](suggestion-tests.md#proof-and-collection) |
+| Partial and final counts, filter counts and the connection type below each applicable code | [Read the list](suggestions.md#compare-the-alternatives) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
 | Maximum proof, alternatives, pause, continue, cancel, retry and session loss | [Calculation](suggestions.md) | [Proof and collection](suggestion-tests.md#proof-and-collection) |
 | Compare one or more suggestions with your current program | [Select your program](suggestions.md#compare-the-alternatives) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
 | Short and full lists with each difference once, including repeated elements and changes in credit | [Eight Bronze programs](suggestions.md#example-with-eight-bronze-programs) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
@@ -207,8 +208,10 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Adoption](images/adoption.png) | The app checks Winter after adoption. Check the version status and the undo button. |
 | [Adopted program on a phone](images/phone-adoption.png) | Check the credited BV and the two required elements, 1Lz and SSp1. |
 | [Empty editor after undo](images/empty-redo.png) | Check the message above the empty list and the available **Redo** button. |
-| [Outdated results](../evidence/241/after/stale.png) | After you disable the toe loop, all codes stay visible. You cannot compare, copy or adopt these programs or exclude their connections. |
-| [Paused collection](../evidence/241/after/pause-desktop.png) | Check the partial count and select **Continue collection**. |
+| [Outdated results](images/stale.png) | After you disable the toe loop, all codes stay visible. You cannot compare, copy or adopt these programs or exclude their connections. |
+| [Search status and suggestion cards](../240-results.md) | Compare collection, cancellation and all eight Bronze summaries before and after the change. |
+| [Partial count](images/partial.png) | Check the maximum while collection continues. |
+| [Paused collection](images/pause-desktop.png) | Check the partial count and select **Continue collection**. |
 | [Phone navigation](images/paused.png) | A pause stays visible in another area. |
 | [Print view](../evidence/237/training-print.png) | Program data without controls. |
 | [Winter in the editor](../evidence/237/editor.png) and [on the sheet](../evidence/237/sheet.png) | Check the same three codes and the total of 5.70. |

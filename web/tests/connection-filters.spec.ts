@@ -46,7 +46,7 @@ test('Bronze filters keep the eight confirmed suggestions at 10.70 without subst
  await expect(filters.locator('summary')).toContainText('Filters (1)');
  await expect(cards).toHaveCount(0);
  await expect(page.getByTestId('solo-alternative')).toHaveCount(0);
- await expect(page.locator('.filters output')).toContainText('0 / 8');
+ await expect(page.locator('.filters output')).toContainText('0 of 8 suggestions');
  await expect(page.getByTestId('search-maximum')).toContainText('10.70');
  await page.setViewportSize({width:390,height:844});
  await page.getByTestId('filter-reset').evaluate(el=>el.scrollIntoView({block:'center'}));

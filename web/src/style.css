@@ -362,7 +362,6 @@ html:has([data-panel=suggestions] .compare-bar){scroll-padding-bottom:var(--comp
 #area-suggestions .search-results .suggestion-elements .provenance{color:var(--muted)}
 #area-suggestions .search-results .suggestion-elements button{grid-column:1/-1}
 #area-suggestions .populated .search-actions button{font-size:14px}
-#area-suggestions .search-results details>summary .kind{line-height:1.2}
 #area-suggestions .search-results>li .suggestion-elements button:after{font-weight:500}
 #area-suggestions .search-results>li details .counts{color:var(--muted);font-size:13px}
 #area-suggestions .result-pages{border:0;margin:0}
