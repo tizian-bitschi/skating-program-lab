@@ -94,6 +94,7 @@ To recover a program, expand **Trash** and select **Restore**.
 
 ## Undo and redo
 
+The [history controls](images/editor-history.png) stay at the top when you scroll to the last element.
 Select **Undo** (Ctrl+Z) or **Redo** (Ctrl+Y or Ctrl+Shift+Z).
 On macOS, use Command instead of Ctrl.
 The buttons apply to the open workspace. They include changes to the category, limits, exclusions and program.

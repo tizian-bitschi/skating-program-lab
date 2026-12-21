@@ -105,6 +105,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Practice at 320 px](images/practice-320.png) | Both passes, the tracing control, help and the download button fit in one row. |
 =======
 | [Desktop workspace](images/start.png) | Select the category and enter a program or open Suggestions. |
+| [History controls](images/editor-history.png) | Check the last row of a long program. Undo and Redo stay in view. |
 | [Menu label](images/menu-label.png) | Use Tab or move the pointer over the three dots. |
 | [Program menu](images/program-menu.png) | Select an action for the open draft. |
 >>>>>>> 6760c0d (feat(editor): keep one program list and edit individual occurrences (#212))
