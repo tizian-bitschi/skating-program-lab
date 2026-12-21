@@ -6,7 +6,7 @@ import {isSportsRules2026,topic} from './source-topics';
 import SourceReference from './SourceReference.vue';
 import {computed,ref,watch,nextTick,onMounted,onUnmounted} from 'vue';
 import ConnectionBuilder from './ConnectionBuilder.vue';
-import {type Source,type Context,type Limits,type Repertoire,type Element,type ProgramEntry,assessProgram,isAssessmentInputError,type Part,type Assessment} from './api';
+import {type Source,type Context,type Limits,type Repertoire,type Element,type ProgramEntry,assessProgram,isAssessmentInputError,type Assessment} from './api';
 import {keepForSuggestions,type Locale,formName,partLabel,baseValueFormatter} from './i18n';
 import {constructionStatus,adultRepetition,conflictText,groupFindings} from './assessment-findings';
 import {guidance,editorText as copy,checkText} from './manual-text';
@@ -138,12 +138,12 @@ const spinHelp=computed(()=>({
 function message(key?:string){
  if(key==='required_spin' && props.context?.profile.endsWith('-silver'))return correction.value.silver;
  return guidance[props.locale][key as keyof typeof guidance.en]??labels.value.violation;}
-function partName(part:Part){return partLabel(props.locale,part);}
-function rowName(entry:Entry){
+function entryName(entry:Entry,compact=false){
  const parts=assessment.value?.elements.find(e=>e.entryId===entry.id)?.parts;
- return parts?.map(part=>partLabel(props.locale,{...part,level:null})).join(' + ')??entryName(entry);
+ if(parts)return parts.map(part=>partLabel(props.locale,compact?{...part,level:null}:part)).join(' + ');
+ const solo=props.repertoire?.elements.find(e=>e.code===entry.code);
+ return solo?formName(props.locale,solo.form):entry.code;
 }
-function entryName(entry:Entry){const parts=assessment.value?.elements.find(e=>e.entryId===entry.id)?.parts;const solo=props.repertoire?.elements.find(e=>e.code===entry.code);return parts?.map(partName).join(' + ')??(solo?formName(props.locale,solo.form):entry.code);}
 const assessment=ref<Assessment>(),checking=ref(false),failed=ref(false),inputFailure=ref(false);let revision=0,timer:ReturnType<typeof setTimeout>;
 const tools = computed(() => ({
   en: {type:'Element type', jumps:'Jumps', spins:'Spins', other:'Choreography & steps', empty:'No match. Check the filter or search term.', edit:'Edit', undo:'Undo last addition'},
@@ -427,8 +427,8 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
     <button class="entry-line" :aria-expanded="expanded(entry)" :title="actions.edit"
       @click="selected=selected===entry.id?'':entry.id">
       <span class="entry-number">{{index+1}}</span>
-      <code><template v-for="(code,i) in entry.code.split('+')" :key="i">{{i?'+':''}}<mark v-if="extra(entry.id,i)">{{code}}</mark><template v-else>{{code}}</template></template></code>
-      <span>{{rowName(entry)}}</span>
+      <code><template v-for="(code,i) in entry.code.split('+')" :key="i"><template v-if="i">+<wbr></template><mark v-if="extra(entry.id,i)">{{code}}</mark><template v-else>{{code}}</template></template></code>
+      <span>{{entryName(entry,true)}}</span>
       <strong>{{number(assessment?.elements.find(e=>e.entryId===entry.id)?.creditedHundredths)}}</strong>
       <span class="expand-arrow" aria-hidden="true"></span>
     </button>

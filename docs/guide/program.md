@@ -28,6 +28,8 @@ A reload keeps the page and saved inputs. It ends access to the live search.
 ## Use the program editor
 
 The title shows the name of the open program.
+On a narrow screen, a long name can use more than one line.
+For names with more than 16 characters, the buttons move below the title on screens up to 600 px wide.
 To change it, select **Program menu**, then [**Rename**](program-library.md#keep-a-version).
 Select **Cancel** to keep the name and all saved versions.
 Use **Undo** and **Redo** beside the title to change the entries.

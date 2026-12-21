@@ -517,5 +517,24 @@ test('adoption keeps the two required Bronze entries and checks the result',asyn
  for(const [width,height,file] of [[1440,1000,'adoption.png'],[390,1080,'phone-adoption.png']] as const){
   await page.setViewportSize({width,height});
   await page.screenshot({path:info.outputPath(file),fullPage:true});
+  const connections=page.getByTestId('program-entry').locator('code').filter({hasText:'+'});
+  expect(await connections.count()).toBeGreaterThan(0);
+  for(const code of await connections.all()){
+   const split=await code.evaluate(el=>{
+    const range=document.createRange();
+    const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+    const broken:string[]=[];
+    while(walker.nextNode()){
+     const text=walker.currentNode;
+     for(const part of text.textContent!.matchAll(/[^+]+/g)){
+      range.setStart(text,part.index!);
+      range.setEnd(text,part.index!+part[0].length);
+      if(range.getClientRects().length>1)broken.push(part[0]);
+     }
+    }
+    return broken;
+   });
+   expect(split).toEqual([]);
+  }
  }
 });

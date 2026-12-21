@@ -21,7 +21,8 @@ This returns the program to the saved state with both history actions available.
 | Actions | Both buttons have the same size and position as the reference. The plus sign and letter weights differ slightly. |
 | Navigation | The bar starts at 766 px. The icons use the application SVG paths. The slider and list marks differ slightly. |
 
-The geometry and text checks passed. The remaining visual differences need acceptance before closure.
+The [visual check](https://github.com/tizian-bitschi/skating-program-lab/issues/235#issuecomment-7918861707) passed.
+The reviewer accepted the small differences in glyph strokes and horizontal spacing for 44 px controls.
 
 ## Regression check
 
