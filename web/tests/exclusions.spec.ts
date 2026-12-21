@@ -33,6 +33,7 @@ test('excluding a required pair blocks calculation until release and preserves t
  await navigate(page,'exclusions');await exclusions.getByRole('searchbox').fill('Loop');await page.getByLabel('Language').selectOption('de');await page.getByLabel('Language').selectOption('en');await expect(page.getByTestId('search-stale')).toHaveCount(0);expect(mutations).toBe(0);
  await exclusions.getByRole('button',{name:'Exclude connection 1F+1Lo',exact:true}).click();await navigate(page,'suggestions');await expect(page.getByTestId('search-stale')).toBeVisible();
  await expect(page.getByTestId('program-entry')).toHaveCount(4);
+ await page.getByTestId('search-settings').click();
  await expect(page.locator('.planning-search [role=alert]')).toContainText('Personal conflict · 4 · 1F+1Lo');
  await expect(page.getByTestId('calculate')).toBeDisabled();
  await editProgram(page,-1);
