@@ -28,7 +28,7 @@ You can change the language on this page and in each tool.
 On a [phone](images/tools-phone.png), select **Start** in the planner or **Start page** in the generator.
 On a computer, select **Start page**. The focus returns to the tool that you selected.
 
-In **Program planner**, select the category at the top of the page.
+Select the category name in the header to [read the rules or change the category](categories.md#read-the-rules-for-a-different-category).
 An empty program shows **No elements yet**.
 
 - To enter a plan in skating order, select **Add an element**.

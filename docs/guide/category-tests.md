@@ -6,6 +6,15 @@ Each link gives the test function and its file. The expected results use the
 [Adult announcement](../rules/isu-adult-2026-27.md), [Senior rules](../rules/isu-senior-2026-27.md)
 and [construction rules](../specs/planning-compliance.md).
 
+## Read and select a category
+
+| Expected result | Test |
+| --- | --- |
+| Back returns to the Silver rules button. Escape returns to the Bronze header. | [`Silver rules return to the same button without selecting Silver`](../../web/tests/category-rules.spec.ts) |
+| The six summaries show the applicable limits and roles. Bronze permits a change of foot and prohibits a flying entry. | [`six rule summaries distinguish required roles and category exceptions`](../../web/tests/category-rules.spec.ts) |
+| With a required `1F` and Lutz off, all eight suggestions at 10.70 BV stay available. Selection of Silver ends the same search. The Flip keeps 0.50 BV. | [`reading during a Bronze search preserves the eight optima until Silver is selected`](../../web/tests/category-rules.spec.ts) |
+| The list and the Bronze rules fit four screen sizes in German, English and Russian. | [`rule actions fit and return on touch screens in all languages`](../../web/tests/category-rules.spec.ts) |
+
 ## Profiles and base value
 
 | Expected result | Test |

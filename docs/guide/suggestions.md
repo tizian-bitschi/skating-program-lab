@@ -9,7 +9,7 @@ It does not indicate difficulty, execution quality or a preference between progr
 ## Check the search settings
 
 Open **Suggestions**. Select **Rules and sources** to check the [category requirements](categories.md).
-Select **Change category** to go to the category list.
+Select the name in the header to [read other rules or change the category](categories.md#read-the-rules-for-a-different-category).
 Use the browser Back button to return to **Suggestions**.
 
 - **Ability** shows **All permitted elements** until you set a lower limit.

@@ -1,3 +1,4 @@
+import {selectCategory} from './category';
 import {openPlanner} from './picker';
 import { openAbility } from './picker';
 import {setMaximum,setEnabled} from './picker';
@@ -7,10 +8,10 @@ test('category changes preserve explicit limits and eligible spin controls', asy
  await expect(page.getByTestId('form-CSp')).toBeVisible();
  await expect(page.locator('[data-family="spin"]')).toHaveCount(8);
  await page.getByLabel('Language').selectOption('en');
- await page.getByLabel('Category').selectOption({label:'Adult Silver'});
+ await selectCategory(page,'Adult Silver');
  await setMaximum(page,'CSp',0);
  await expect(page.getByTestId('fader-CSp')).toHaveAttribute('aria-valuetext','Maximum: Basic');
- await page.getByLabel('Category').selectOption({label:'Adult Bronze'});
+ await selectCategory(page,'Adult Bronze');
  await expect(page.getByTestId('fader-CSp')).toHaveAttribute('aria-valuetext','Maximum: Basic');
  await expect(page.getByTestId('repertoire')).toContainText('CSpB');
  await expect(page.getByTestId('repertoire').locator('code').filter({hasText:/^CSp1$/})).toHaveCount(0);
@@ -50,9 +51,9 @@ test('every service-advertised built-in profile renders through the same UI',asy
  await openPlanner(page);await openAbility(page,'CSp');
  await page.getByLabel('Language').selectOption('en');
  for(const profile of profiles){
-  if(await page.getByLabel('Category').inputValue()===profile.context.profile){continue;}
+  if(await page.getByTestId('category').getAttribute('value')===profile.context.profile){continue;}
   const response=page.waitForResponse(r=>r.url().endsWith('/api/v1/repertoire')&&r.request().postDataJSON().context.profile===profile.context.profile);
-  await page.getByLabel('Category').selectOption(profile.context.profile);
+  await selectCategory(page,profile.context.profile);
   expect((await response).ok()).toBe(true);
   await expect(page.locator('[data-family="spin"]').first()).toBeVisible();
   await expect(page.locator('[data-family="spin"] input:disabled')).toHaveCount(0);
@@ -69,7 +70,7 @@ test('an independently registered policy uses the unchanged browser and HTTP pat
  expect(profile).toBeDefined();
  await openPlanner(page,origin);
  await page.getByLabel('Language').selectOption('en');
- await page.getByLabel('Category').selectOption(profile.context.profile);
+ await selectCategory(page,profile.context.profile);
  await expect(page.getByTestId('fader-T')).toHaveCount(0);
  await expect(page.getByTestId('fader-Lz')).toBeEnabled();
  const codes=page.getByTestId('repertoire').locator('code');

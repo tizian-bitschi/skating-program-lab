@@ -1,3 +1,4 @@
+import {selectCategory} from './category';
 import {tapUncovered,useWideText} from './control-bounds';
 import {openPlanner} from './picker';
 import { openAbility, openPicker, navigate } from './picker';
@@ -14,20 +15,20 @@ test('entry shows the selected category and current repertoire without starting 
   const axel = page.getByTestId('fader-A');
   await expect(axel).toHaveCount(0);
   // The 2026/27 Adult jump table permits 1A in Silver but excludes it in Bronze.
-  const category = page.getByRole('combobox', {name:'Kategorie'});
+  const category = page.getByTestId('category');
   await category.focus();
   await expect(category).toBeFocused();
-  await category.selectOption({label:'Adult Silber'});
+  await selectCategory(page,'Adult Silber');
 
   await expect(axel).toBeChecked();
   await axel.press('Home');
   await expect(axel).not.toBeChecked();
-  await category.selectOption({label:'Adult Bronze'});
+  await selectCategory(page,'Adult Bronze');
   await expect(axel).toHaveCount(0);
-  await category.selectOption({label:'Adult Silber'});
+  await selectCategory(page,'Adult Silber');
   await expect(axel).toHaveValue('0');
   await page.reload();
-  await expect(category.locator('option:checked')).toHaveText('Adult Silber');
+  await expect(category).toContainText('Adult Silber');
   await expect(axel).toHaveValue('0');
   await navigate(page,'program');
   await page.getByRole('button',{name:'Element hinzufügen'}).press('Enter');
@@ -204,7 +205,7 @@ test('both planner actions stay above navigation with wide text at 320px',async(
  await page.setViewportSize({width:320,height:740});
  await openPlanner(page);
  await useWideText(page);
- await expect(page.getByRole('combobox').first()).toBeEnabled();
+ await expect(page.getByTestId('category')).toBeEnabled();
  for(const locale of ['de','ru','en']){
   await page.getByLabel('Language').selectOption(locale);
   const bottom=(await page.getByRole('navigation').boundingBox())!.y;

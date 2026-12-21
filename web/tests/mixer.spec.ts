@@ -1,3 +1,4 @@
+import {selectCategory} from './category';
 import {openPlanner} from './picker';
 import { navigate, openAbility, openPicker } from './picker';
 import {test,expect} from '@playwright/test';
@@ -24,7 +25,7 @@ test('one category-bounded slider provides Off, Basic and only eligible maxima',
  await sit.press('ArrowUp');await expect(sit).toHaveAttribute('aria-valuetext','Maximum: Basic');
  await sit.press('End');await expect(sit).toHaveAttribute('aria-valuetext','Maximum: 1');
  await sit.press('ArrowUp');await expect(sit).toHaveAttribute('aria-valuetext','Maximum: 1');
- await page.getByLabel('Category').selectOption({label:'Adult Gold'});
+ await selectCategory(page,'Adult Gold');
  await expect(page.getByTestId('fader-T')).toHaveAttribute('max','2');
  await expect(page.getByTestId('fader-F')).toHaveRole('switch');
  await expect(page.getByTestId('fader-StSq')).toHaveAttribute('max','3'); // Off, Basic, 1, 2.
@@ -35,23 +36,23 @@ test('one category-bounded slider provides Off, Basic and only eligible maxima',
 
 test('category changes clamp the displayed ceiling without erasing saved personal maxima',async({page})=>{
  await openPlanner(page);await page.getByLabel('Language').selectOption('en');
- await page.getByLabel('Category').selectOption({label:'Adult Silver'});
+ await selectCategory(page,'Adult Silver');
  await openAbility(page,'CLSp');
  await expect(page.locator('.spin').getByRole('heading')).toHaveText(['Upright spin','Sit spin','Camel spin','Layback spin','Combination spin']);
  const spin=page.getByTestId('fader-CLSp');await expect(spin).toHaveAttribute('max','3');await spin.press('Home');await spin.press('End');
  await expect(spin).toHaveAttribute('aria-valuetext','Maximum: 2');
- await page.getByLabel('Category').selectOption({label:'Adult Bronze'});
+ await selectCategory(page,'Adult Bronze');
  await expect(spin).toHaveAttribute('max','2');await expect(spin).toHaveAttribute('aria-valuetext','Maximum: 1');
  await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('skating-c2-workspace')!).personalLimits.spins.CLSp?.maximum)).toBe(2);
  await page.reload();await expect(spin).toHaveAttribute('aria-valuetext','Maximum: 1');
- await page.getByLabel('Category').selectOption({label:'Adult Silver'});
+ await selectCategory(page,'Adult Silver');
  await expect(spin).toHaveAttribute('aria-valuetext','Maximum: 2');
 });
 
 test('group controls preserve maxima, undo restores individual settings with existing entries',async({page})=>{
  await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
- await page.getByLabel('Category').selectOption({label:'Adult Silver'});
+ await selectCategory(page,'Adult Silver');
  await openAbility(page,'SSp');
  const sit=page.getByTestId('fader-SSp');
  await expect(sit).toBeEnabled();

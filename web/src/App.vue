@@ -5,7 +5,8 @@ import ActionIcon from './ActionIcon.vue';
 import {assessmentInput} from './library-assessments';
 import ProgramLibrary from './ProgramLibrary.vue';
 import TrainingSheet from './TrainingSheet.vue';
-import {categorySummary} from './category-summary';
+import CategoryRules from './CategoryRules.vue';
+import CategoryDialog from './CategoryDialog.vue';
 import {appText} from './app-text';
 import {usePlanHistory} from './plan-history';
 import {restoreOccurrences} from './program-entries';
@@ -79,7 +80,8 @@ function isPrimary(panel:Panel):panel is typeof primaryPanels[number]{
  return primaryPanels.some(id=>id===panel);
 }
 const activePanel=ref<Panel>('program'),search=ref<InstanceType<typeof PlanningSearch>>();
-const categoryControl=ref<HTMLSelectElement>();
+const categoryControl=ref<HTMLButtonElement>();
+const categories=ref<InstanceType<typeof CategoryDialog>>();
 const panelCopy={
  en:{
   more:'More options',mixed:'Allow mixed rotation directions within a connection',navigation:'Planning areas',
@@ -222,6 +224,7 @@ async function restorePanel(event:PopStateEvent){
   menuAction=undefined;
   return;
  }
+ if(categories.value?.restore())return;
  if(event.state?.picker||editor.value?.pickerOpen)return;
  const panel=savedPanel(event.state);
  if(!panel)return;
@@ -240,7 +243,7 @@ async function restorePanel(event:PopStateEvent){
 }
 watch(()=>props.narrow,()=>{more.value=false;});
 function shortcuts(event:KeyboardEvent){
- if(!props.visible||programMenu.value?.open)return;
+ if(!props.visible||programMenu.value?.open||categories.value?.opened)return;
  if(event.key==='Escape'&&more.value){more.value=false;document.getElementById('panel-more')?.focus();return;}
  if(event.defaultPrevented||event.altKey||!(event.ctrlKey||event.metaKey)||editor.value?.pickerOpen)return;
  if(event.target instanceof HTMLElement&&event.target.closest('input:not([type=checkbox],[type=range]), textarea, [contenteditable]'))return;
@@ -283,7 +286,7 @@ async function adoptProgram(next:ProgramEntry[],position:number){
  document.querySelector<HTMLElement>('[data-testid=adoption-feedback]')?.focus({preventScroll:true});
 }
 const profile=computed(()=>profiles.value.find(p=>p.context.profile===selected.value));
-const rules=computed(()=>profile.value&&categorySummary(locale.value,profile.value.label));
+
 const groups=[['jump','jumps'],['spin','spins'],['other','other']] as const;
 function limit(form:Form):Limit|undefined {if(form.family==='jump')return limits.value.jumps[form.id];if(form.family==='spin')return limits.value.spins[form.id];if(form.family==='step')return limits.value.steps;const enabled=limits.value.unlevelledElements[form.id];return enabled===undefined?undefined:{enabled};}
 function setLimit(form:Form,value?:Limit){
@@ -540,12 +543,11 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
  <header v-if="visible" class="navbar">
   <button class="home" data-testid="home" :aria-label="ui.home" @click="$emit('home')"><span aria-hidden="true">←</span> <span>{{narrow?ui.shortHome:ui.home}}</span></button>
   <label><span>{{t('category')}} · 2026/27</span>
-   <select ref="categoryControl" v-model="selected" :disabled="loadingWorkspace" :aria-label="t('category')">
-    <option v-for="p in profiles" :key="p.context.profile" :value="p.context.profile">{{profileName(p)}}</option>
-   </select>
+   <button ref="categoryControl" data-testid="category" aria-haspopup="dialog" :aria-label="t('category')" :aria-description="profile && profileName(profile)" :value="selected" :disabled="loadingWorkspace" @click="categories?.open()">{{profile?profileName(profile):t('category')}} ▾</button>
   </label>
   <LanguageControl v-model="locale"/>
  </header>
+ <CategoryDialog ref="categories" v-model="selected" :profiles="profiles" :locale="locale" :name="profileName" @closed="categoryControl?.focus()"/>
  <div v-if="more" class="menu-shade" @click="more=false"></div>
  <nav class="panel-navigation" :aria-label="panelLabels.navigation">
   <button v-for="panel in panels" :key="panel" :class="{'secondary-page':!isPrimary(panel)}"
@@ -688,11 +690,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
   <section id="area-sources" class="planning-panel" tabindex="-1" v-show="activePanel==='sources'">
    <h1 tabindex="-1">{{profile ? profileName(profile)+' · 2026/27' : ui.sources}}</h1>
    <button class="text-action" @click="categoryControl?.focus()">{{ui.changeCategory}}</button>
-   <template v-if="rules">
-    <h2>{{t('jumps')}}</h2><p>{{rules[0]}}</p>
-    <h2>{{t('spins')}}</h2><p>{{rules[1]}}</p>
-    <h2>{{t('other')}}</h2><p>{{rules[2]}}</p>
-   </template>
+   <CategoryRules v-if="profile" :label="profile.label" :locale="locale"/>
    <details class="sources" open><summary>{{t('source')}}</summary><p v-if="profile">{{profile.context.profile}} · {{profile.context.ruleEdition}} · {{profile.context.scoringTable}}</p><ul><li v-for="source in profile?.sources" :key="source.document+source.location"><SourceReference :source="source" :locale="locale" /></li></ul></details>
   </section>
  </div>

@@ -460,3 +460,6 @@ html:has([data-panel=program]){scroll-padding-top:68px}
 @media(max-width:480px){
  html:has([data-panel=program]){scroll-padding-top:118px}
 }
+@media (max-width:370px){html[lang=ru] #area-ability .group-selector button:last-child{flex-basis:100%}}
+.navbar [aria-haspopup="dialog"]{background:#1d4052;color:white;border:1px solid #547180;min-height:44px;font-size:16px;width:100%;padding:5px 6px}
+@media(max-width:600px){.navbar [aria-haspopup="dialog"]{font-size:15px;line-height:1.2;padding:2px 4px;overflow-wrap:anywhere}}

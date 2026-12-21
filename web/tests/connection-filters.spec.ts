@@ -1,3 +1,4 @@
+import {selectCategory} from './category';
 import {openPlanner,editProgram,openPicker,navigate,setEnabled,configureSilver} from './picker';
 import {test,expect} from './search-fixture';
 
@@ -112,7 +113,7 @@ test('Silver separates combinations and sequences in the received list',async({p
 test('similarity counts both solo Loops in either order',async({page})=>{
  await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
- await page.getByLabel('Category').selectOption({label:'Adult Silver'});
+ await selectCategory(page,'Adult Silver');
  await openPicker(page);
  for(const code of ['1Lo','1F','1Lo']){
   await page.getByTestId('add-'+code).click();
@@ -123,7 +124,7 @@ test('similarity counts both solo Loops in either order',async({page})=>{
   await editProgram(page,index);
   await rows.nth(index).getByRole('checkbox').uncheck();
  }
- await page.getByLabel('Category').selectOption({label:'Adult Bronze'});
+ await selectCategory(page,'Adult Bronze');
  await setEnabled(page,'Lz',false);
  await navigate(page,'suggestions');
  await page.getByTestId('calculate').click();

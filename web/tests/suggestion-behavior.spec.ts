@@ -1,3 +1,4 @@
+import {selectCategory} from './category';
 import {openPlanner} from './picker';
 import {navigate} from './picker';
 import { openAbility, entryAction, editProgram } from './picker';
@@ -18,7 +19,7 @@ async function add(page: Page, code: string) {
 test.beforeEach(async ({ page }) => {
   await openPlanner(page);
   await page.getByLabel('Language').selectOption('en');
-  await page.getByLabel('Category').selectOption({ label: 'Adult Bronze' });
+  await selectCategory(page,'Adult Bronze');
   for (const kind of ['T', 'S', 'Lz', 'W']) await setEnabled(page, kind, false);
   await navigate(page,'suggestions');await expect(suggestions(page)).toHaveText('Find highest base value');
 });
@@ -185,7 +186,7 @@ test('a compared program preserves element values and requirements through adopt
   await page.getByRole('button', { name: 'Remove · '+(order.indexOf('1F')+1)+' · 1F', exact: true }).click();
   await expect(page.getByTestId('assessment')).toContainText('9.80');
   await expect(comparison.getByTestId('adopt-comparison')).toBeEnabled();
-  await page.getByLabel('Category').selectOption({ label: 'Adult Silver' });
+  await selectCategory(page,'Adult Silver');
   await expect(comparison.getByTestId('adopt-comparison')).toBeDisabled();
   await navigate(page,'suggestions');await expect(page.getByTestId('search-maximum')).toContainText('Outdated');
 });

@@ -1,3 +1,4 @@
+import {selectCategory} from './category';
 import {openPlanner} from './picker';
 import {test,expect} from '@playwright/test';
 import {navigate,openPicker,setEnabled,setMaximum} from './picker';
@@ -40,15 +41,15 @@ test('six category summaries give the season and the jump, spin and sequence req
  await page.getByLabel('Language').selectOption('en');
  await navigate(page,'sources');
  const rules=page.locator('#area-sources');
- const senior=['6 jump elements','Axel required','separate flying spin','StSq and ChSq1 required'];
+ const senior=['6 jump elements','Required: Axel','separate flying spin','Required: StSq and ChSq1'];
  for(const [category,...facts] of [
-  ['Adult Bronze','4 jump elements','except Axel','2 one-position spins','ChSq1 optional'],
-  ['Adult Silver','4 jump elements','including Axel','one-position spin','ChSq1 optional'],
-  ['Adult Gold','5 jump elements','2T, 2S, 2Lo','combination with change of foot','StSq optional through level 2'],
-  ['Adult Masters','5 jump elements','Axel required','flying spin without change of foot','StSq optional through level 4'],
+  ['Adult Bronze','4 jump elements','except Axel','2 one-position spins','Optional: ChSq1'],
+  ['Adult Silver','4 jump elements','including Axel','one-position spin','Optional: ChSq1'],
+  ['Adult Gold','5 jump elements','2T, 2S, 2Lo','combination with change of foot','Optional: StSq through level 2'],
+  ['Adult Masters','5 jump elements','Required: Axel','flying spin without change of foot','Optional: StSq through level 4'],
   ['Senior Women',...senior],['Senior Men',...senior]
  ]){
-  await page.getByLabel('Category').selectOption({label:category});
+  await selectCategory(page,category);
   await expect(rules.getByRole('heading',{level:1})).toContainText(category+' · 2026/27');
   for(const fact of facts)await expect(rules).toContainText(fact);
   if(category==='Adult Bronze')await page.screenshot({path:info.outputPath('sources.png'),fullPage:true});
@@ -63,7 +64,7 @@ test('named limits and exact exclusions preserve required connections and undo',
  page.on('request',r=>{if(r.method()==='POST'&&r.url().endsWith('/searches'))starts.push(r.url())});
  await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
- await page.getByLabel('Category').selectOption({label:'Adult Gold'});
+ await selectCategory(page,'Adult Gold');
  await setMaximum(page,'T',1);
  await navigate(page,'exclusions');
  const exclude=page.getByTestId('connection-exclusions');

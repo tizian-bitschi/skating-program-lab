@@ -1,3 +1,4 @@
+import {selectCategory} from './category';
 import {openPlanner} from './picker';
 import {checkTarget,checkText} from './control-bounds';
 import {test, expect} from '@playwright/test';
@@ -83,7 +84,7 @@ test('Gold opens choreography for the missing ChSp1',async({page})=>{
 });
 
 test('Silver prompts for its required spin after each edit', async ({page}) => {
-  await page.getByLabel('Category').selectOption({label:'Adult Silver'});
+  await selectCategory(page,'Adult Silver');
   await expect(page.getByTestId('requirements-preview')).toHaveCount(0);
   const draft = page.getByTestId('assessment');
   const checks:string[] = [];

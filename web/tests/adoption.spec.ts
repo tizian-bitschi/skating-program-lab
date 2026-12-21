@@ -1,3 +1,4 @@
+import {selectCategory} from './category';
 import {add,openPlanner} from './picker';
 import {checkSearchBounds} from './search-fixture';
 import {navigate} from './picker';
@@ -62,7 +63,7 @@ for(const edit of ['remove','reorder','ability','category','exclusion','rotation
   if(edit==='remove')await first.getByRole('button',{name:'Remove · 1 · '+await first.locator('code').innerText(),exact:true}).click();
   if(edit==='reorder')await first.getByRole('button',{name:'Move down'}).click();
   if(edit==='ability')await setEnabled(page,'A',false);
-  if(edit==='category')await page.getByLabel('Category').selectOption({label:'Adult Bronze'});
+  if(edit==='category')await selectCategory(page,'Adult Bronze');
   if(edit==='rotation'){await navigate(page,'ability');await page.getByTestId('ability-jump').click();await page.getByRole('switch',{name:/mixed rotation/}).check();}
   if(edit==='exclusion'){await navigate(page,'exclusions');
    const manager=page.getByTestId('connection-exclusions');await expect(manager.locator('.connection-builder')).toHaveJSProperty('open',true);
@@ -156,7 +157,7 @@ test.describe('Bronze summary adoption',()=>{
   test.setTimeout(60000);
   await openPlanner(page);
   await page.getByLabel('Language').selectOption('en');
-  await page.getByLabel('Category').selectOption({label:'Adult Bronze'});
+  await selectCategory(page,'Adult Bronze');
   for(let i=0;i<3;i++)await add(page,'1T');
   await editProgram(page,-1);
   await page.getByTestId('program-entry').last().getByRole('checkbox').uncheck();
@@ -284,7 +285,7 @@ for(const [category,codes] of [
 ] as const){
  test(`called Waltz shares the Axel repetition in ${category} for ${codes}`,async({page})=>{
   await openPlanner(page);await page.getByLabel('Language').selectOption('en');
-  await page.getByLabel('Category').selectOption({label:category});
+  await selectCategory(page,category);
   const response=page.waitForResponse(r=>r.url().endsWith('program-assessments')&&r.request().postDataJSON().entries.length===3);
   for(const code of codes)await add(page,code);
   const assessment=await (await response).json();
@@ -318,7 +319,7 @@ test('Bronze ignores standalone Waltz jumps for repetitions',async({page})=>{
 
 test('called Waltz shares the Axel kind across rotations',async({page})=>{
  await openPlanner(page);await page.getByLabel('Language').selectOption('en');
- await page.getByLabel('Category').selectOption({label:'Senior Women'});
+ await selectCategory(page,'Senior Women');
  for(const code of ['W(1A<<)','1A','2A','3A'])await add(page,code);
  const result=page.getByTestId('assessment');
  await expect(result).toContainText('Replace one jump of this kind (Axel)');
@@ -345,7 +346,7 @@ test('retry a failed subset check with a completed search',async({page})=>{
 
 test('Senior singles do not trigger the Adult repetition check',async({page})=>{
  await openPlanner(page);await page.getByLabel('Language').selectOption('en');
- await page.getByLabel('Category').selectOption({label:'Senior Women'});
+ await selectCategory(page,'Senior Women');
  for(let i=0;i<3;i++)await add(page,'1T');
  await expect(page.getByTestId('assessment').locator('strong')).toBeVisible();
  await navigate(page,'suggestions');

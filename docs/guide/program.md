@@ -24,7 +24,7 @@ A reload keeps the page and saved inputs. It ends access to the live search.
 Use an empty workspace with the default limits for this example.
 To keep an existing plan, [save a version and start a new program](program-library.md).
 
-1. Under **Category**, select **Adult Bronze**.
+1. Open the [category list](categories.md#read-the-rules-for-a-different-category) in the header. Select **Adult Bronze**.
 2. Select **My program**.
 3. Select **Add an element**.
 4. Enter `Lutz` in **Find an element by name or code**.

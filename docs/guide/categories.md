@@ -10,6 +10,27 @@ The four Adult profiles use the announcement of 16 July 2026.
 Senior Women and Senior Men use the same technical rules, effective 12 June 2026.
 All six profiles use the Scale of Values in Communication 2786 of 2 June 2026.
 
+## Read the rules for a different category
+
+1. Select the category name in the planner header.
+   A check mark identifies the current category in the [category list](images/categories.png).
+2. Select **Rules** next to a category name.
+   The [Silver example](images/silver-rules.png) shows the season, jump limits, spin requirements and sequences.
+3. Select **Back** to return to the same **Rules** button.
+4. Select **Close** to return to the planner.
+
+You can also use the browser Back button or press Escape for each step back.
+The open program, personal settings, search and results stay available.
+
+To change the category, select its name in the list. The planner keeps the entries and personal settings.
+It checks the program again and stops the previous search. You cannot use the old results.
+Start a new search when you are ready.
+
+For example, enter `1F` in Bronze. Set Lutz to **Off**. Start a search.
+You can read the Silver rules and return to the eight Bronze suggestions at 10.70 BV.
+Select **Adult Silver** in the list. The Flip keeps its 0.50 BV.
+The program is incomplete because it needs a spin in one position without a flying entry.
+
 ## Jump elements
 
 Count a solo jump, a combination or a jump sequence as one jump element.
@@ -103,7 +124,7 @@ Neither uses a jump element.
 
 | Category | Spin requirements and limits | Highest regular spin level | Other sequences |
 | --- | --- | ---: | --- |
-| Bronze | Up to two spins in one position, without flying entry | 1 | Optional `ChSq1` |
+| Bronze | Up to two spins in one position, with or without a change of foot. No flying entry | 1 | Optional `ChSq1` |
 | Silver | One spin in one position without flying entry. The optional second spin can be any eligible spin, including `ChSp1`. | 2 | Optional `ChSq1` |
 | Gold | One nonflying combination with a change of foot, one flying spin with or without a change of foot, and `ChSp1` | 3 | Optional `StSq` through level 2 |
 | Masters | One nonflying combination with or without a change of foot, one flying spin without a change of foot, and `ChSp1` | 4 | Optional `StSq` through level 4 |

@@ -1,3 +1,4 @@
+import {selectCategory} from './category';
 import {expect, test} from '@playwright/test';
 import {openPlanner} from './picker';
 
@@ -5,7 +6,7 @@ test('Gold corrections preserve the prefix and leave the program intact until re
   await page.setViewportSize({width:390,height:844});
   await openPlanner(page);
   await page.getByLabel('Language').selectOption('en');
-  await page.getByLabel('Category').selectOption({label:'Adult Gold'});
+  await selectCategory(page,'Adult Gold');
   await page.getByTestId('open-element-picker').click();
   const dialog = page.getByRole('dialog');
   const search = dialog.getByRole('searchbox');
@@ -64,7 +65,7 @@ test.describe('Connection layout', () => {
   test('Gold sequence action stays accessible in all three languages',async ({page})=>{
     await openPlanner(page);
     await page.getByLabel('Language').selectOption('en');
-    await page.getByLabel('Category').selectOption({label:'Adult Gold'});
+    await selectCategory(page,'Adult Gold');
     for(const [locale,undoLabel] of Object.entries({
       de:'Letzten Teil zurücknehmen', en:'Undo last part', ru:'Отменить последнюю часть'
     })){
