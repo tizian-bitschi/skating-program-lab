@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step tracing · Prototype #232</title>
+<style>
+ body{max-width:860px;margin:2rem auto;padding:0 1rem;color:#122c3e;font:16px/1.5 system-ui}
+ h1,h2,p{margin:0 0 .75rem}h2{font-size:1.2rem}
+ main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:1rem}
+ button,a{display:inline-block;font:inherit;color:#006956;padding:.55rem;border:1px solid;border-radius:6px;background:white;margin:2px;cursor:pointer}
+ [aria-pressed=true],a{color:white;background:#006956}
+ section{margin-bottom:1.2rem}#drawing{background:#f5faf9}svg{display:block;width:100%;max-height:580px}
+ #state{padding:1rem;background:#e2f5ef}small{font-weight:bold;letter-spacing:.08em}
+</style>
+<small>THROWAWAY PROTOTYPE · #232</small>
+<h1>Follow the turn</h1>
+<p>When you rotate the tracing, does the Three Turn still point towards its circle centre and the Bracket away from it? Select a pass and compare the SVG with the displayed edges.</p>
+<main>
+<div id="drawing"></div>
+<div>
+<section id="state" aria-live="polite"></section>
+<section>
+<h2>Explore the tracing</h2>
+<div id="tools"></div>
+<a id="save">Download selected SVG</a>
+</section>
+<section>
+<h2>Guided examples</h2>
+<div id="examples"></div>
+<p id="guide"></p>
+<div id="actions"></div>
+</section>
+</div>
+</main>
+<script>
+const initial={repeat:false,rotated:false,inverted:false};
+function change(state,action){
+ if(action==='Reset')return initial;
+ const field={'Switch pass':'repeat','Rotate 180°':'rotated','Reverse first cusp':'inverted'}[action];
+ return {...state,[field]:!state[field]};
+}
+function tracing({repeat,rotated,inverted}){
+ const edges=repeat?'RBO RFI RBI RFO RBO LFO LBO LFO':'LFO LBI LFI LBO LFO RBO RFO RBO';
+ const route=edges.split(' ');
+ const names=['Three Turn','Rocker','Bracket','Rocker','Mohawk','Rocker','Glide','Rocker'];
+ const y=i=>rotated?480-i:i;
+ let curve='',labels='',results=[];
+ for(let i=0;i<4;i++){
+  const side=i%2?1:-1, centre=90+100*i, x=180+50*side;
+  const tip=x+side*(i===0&&!inverted?-12:12);
+  const a=180+side*48;
+  const arc=' A50 50 0 0 '+(side>0?1:0)+' ';
+  curve+='M180 '+(centre-50)+arc;
+  if(i<2){
+   curve+=a+' '+(centre-14)+' Q'+x+' '+centre+' '+tip+' '+centre+' Q'+x+' '+centre+' '+a+' '+(centre+14)+arc;
+   const inward=Math.abs(tip-180)<Math.abs(a-180);
+   results.push(names[i*2]+' points '+(inward?'inwards':'outwards')+(inward===(i===0)?' ✓':' · incorrect'));
+  }
+  curve+='180 '+(centre+50);
+  labels+='<circle cx="180" cy="'+y(centre)+'" r="3" fill="#006956"/>';
+ }
+ names.forEach((name,i)=>{
+  const n=i===7?7:i+1;
+  labels+='<text x="5" y="'+(y(90+50*i)+4)+'">'+(i===6?'':n+' · ')+name+'</text>';
+  labels+='<text x="250" y="'+(y(90+50*i)+4)+'">'+route[Math.min(i,6)]+' → '+route[i===6?6:n]+'</text>';
+ });
+ const start=route[0],end=route[7];
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 480" font-family="Arial" font-size="13" fill="#122c3e">'+
+ '<g transform="rotate('+(rotated?180:0)+' 180 240)"><path d="M180 40 V440" stroke="#90a5a1" stroke-dasharray="3 4"/>'+
+ '<path d="'+curve+'" fill="none" stroke="#006956" stroke-width="2.5"/><circle cx="180" cy="40" r="4"/><path d="M186 436 L177 440 L186 444Z"/></g>'+
+ labels+'<text x="180" text-anchor="middle" y="'+(y(20)+4)+'">Start · '+start+'</text>'+
+ '<text x="180" text-anchor="middle" y="'+(y(460)+4)+'">Finish · '+end+'</text></svg>';
+ return {svg,start,end,results};
+}
+</script>
+<script>
+const scenarios=[
+ ['Rotation','The dots on the axis mark the circle centres. Rotate the path. Both cusps keep their direction relative to these dots.','Rotate 180°','Switch pass'],
+ ['Repeat','Start on the exit edge of pass 1. Check that the repeat ends on LFO. Save this pass.','Switch pass','Rotate 180°','Download'],
+ ['Wrong turn','Reverse the first cusp. Look for an error after rotation. Reverse it again to correct the turn.','Reverse first cusp','Rotate 180°','Reverse first cusp']
+];
+const get=id=>document.getElementById(id);
+let model=initial,example=0,index=0;
+function buttons(id,items,run,selected){
+ get(id).replaceChildren(...items.map((name,i)=>{
+  const b=document.createElement('button');
+  b.textContent=name;
+  if(selected!==undefined)b.setAttribute('aria-pressed',String(i===selected));
+  b.onclick=()=>run(i);
+  return b;
+ }));
+}
+function render(){
+ const {svg,start,end,results}=tracing(model);
+ get('drawing').innerHTML=svg;
+ get('state').innerHTML='<b>Pass '+(model.repeat?2:1)+' · '+start+' → '+end+'</b><br>Read '+(model.rotated?'upwards · 180°':'downwards · 0°')+'<br>'+results.join('<br>');
+ get('save').href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+ get('save').download='steps-'+start+'-'+end+'.svg';
+ buttons('examples',scenarios.map(s=>s[0]),i=>{example=i;index=0;model=initial;render()},example);
+ const [,description,...steps]=scenarios[example];
+ get('guide').textContent=description;
+ buttons('actions',steps.map((s,i)=>(i+1)+' · '+s),i=>{
+  model=steps.slice(0,i+1).reduce((state,a)=>a==='Download'?state:change(state,a),initial);
+  index=i+1;render();
+  if(steps[i]==='Download')get('save').click();
+ },index);
+}
+const tools=['Switch pass','Rotate 180°','Reverse first cusp','Reset'];
+buttons('tools',tools,i=>{model=change(model,tools[i]);index=0;render()});
+render();
+</script>
+</html>
