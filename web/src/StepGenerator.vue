@@ -554,6 +554,8 @@ small{display:inline-block;width:2em;font-size:.8rem}
  .practice:has(.deck)>[role=alert]{align-self:start}
  .practice:has(.deck) .actions{grid-row:4}
  .practice:has(.deck) .actions button{padding-inline:4px;font-size:14px;overflow-wrap:normal}
+ /* The settings label is one word. The main label can wrap. */
+ .practice:has(.deck) .actions button:first-child{min-width:max-content}
  .passes button{padding-inline:2px;font-size:14px}
 }
 @media(min-height:740px) and (max-width:1099px){
