@@ -20,7 +20,7 @@ A later change to the program does not change it.
 
 **Step pattern**:
 An ordered list of practice steps. The exit foot, direction and edge of each step give the entry state of the next step.
-The final state permits a repeat on the same side or on the opposite foot in the opposite direction.
+The final state permits a repeat on the same side or, as a mirror image, on the opposite foot in the same direction and on the same edge.
 
 **Training note** (retired):
 A step pattern that an earlier release saved for all versions of one program.
@@ -37,6 +37,7 @@ A curve on one side of the axis. At the end of a lobe the pattern crosses the ax
 
 **Glide**:
 In an S pattern, a full lobe on the same foot, direction and edge without a numbered step.
+At the start of a mirrored repeat, the glide can continue the last lobe of the previous pass.
 
 **Jump element**:
 A solo jump, jump combination or jump sequence occupying one jump-element place in a program.

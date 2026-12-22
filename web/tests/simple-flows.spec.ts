@@ -116,6 +116,20 @@ test('the generator keeps its settings and pattern and returns to the previous p
  expect(await table.innerText()).toBe(first);
 });
 
+test('a pattern from an earlier release with a changed direction does not return',async({page})=>{
+ await page.goto('/');
+ await page.evaluate(()=>localStorage.setItem('skating-steps',JSON.stringify({
+  layout:'free',start:'LFO',length:1,side:'alternate',modes:Array(8).fill('allowed'),
+  pattern:{steps:['Mohawk'],states:['LFO','RBO'],repeat:['RBO','LFO']}
+ })));
+ await page.reload();
+ await page.getByLabel('Language').selectOption('en');
+ await page.locator('#open-steps').click();
+ await expect(page.getByRole('button',{name:'Generate pattern'})).toBeVisible();
+ await expect(page.getByRole('spinbutton',{name:'Length'})).toHaveValue('1');
+ await expect(page.getByRole('button',{name:'Free pattern',pressed:true})).toBeVisible();
+});
+
 test('the generator ignores damaged stored data',async({page})=>{
  await page.goto('/');
  await page.getByLabel('Language').selectOption('en');

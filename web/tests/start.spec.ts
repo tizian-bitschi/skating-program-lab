@@ -12,7 +12,7 @@ test('practice starts without a planner or library and Back restores focus',asyn
  await practice.press('Enter');
  await expect(page.getByLabel('Category')).toHaveCount(0);
  await page.getByRole('button',{name:'Generate pattern'}).click();
- await expect(page.getByRole('article')).toContainText('RBO');
+ await expect(page.getByRole('article')).toContainText('RFO');
  await expect(page.getByRole('button',{name:/Training note|Save version/})).toHaveCount(0);
  await page.goBack();
  await expect(practice).toBeFocused();
@@ -148,7 +148,7 @@ test.describe('short phone practice',()=>{
    await page.getByLabel('Language').selectOption(locale);
    await page.locator('#open-steps').tap();
    await tapUncovered(page.getByRole('button',{name:create,exact:true}));
-   await expect(page.getByRole('article')).toContainText('RBO');
+   await expect(page.getByRole('article')).toContainText('RFO');
    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
    const [file]=await Promise.all([
     page.waitForEvent('download'),

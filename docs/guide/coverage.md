@@ -51,6 +51,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Practice without a program, help and preservation of old notes | [Step generator](steps.md) | [Step patterns](program-tests.md#step-patterns) |
 | One tap or one key to select a step condition | [Step types](steps.md) | [Step patterns](program-tests.md#step-patterns) |
 | S patterns, free patterns, required steps, repeat sides and length controls with button names | [Step generator](steps.md) | [Step patterns](program-tests.md#step-patterns) |
+| Mirrored repeat on the other foot | [Repeat on the other side](steps.md#repeat-on-the-other-side) | [Step patterns](program-tests.md#step-patterns) |
 | Entry and exit edge labels and the edge legend | [Read the tracing](steps.md#read-and-save-the-step-tracing) | [Step patterns](program-tests.md#step-patterns) |
 | Step count, start edge and end edge of the selected pass | [Practise on a phone](steps.md#practise-on-a-phone) | [Step patterns](program-tests.md#step-patterns) |
 | Previous pattern, stored settings and pattern | [Change a pattern](steps.md#change-a-pattern) | [Step patterns](program-tests.md#step-patterns) |
@@ -154,6 +155,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Back arrow on a phone](images/practice-back.png) | Use Tab to show **Start page** below the arrow. |
 | [Length on a phone](images/step-length-phone.png) | Under **Starting edge and length**, use **−** and **+** on each side of the number. |
 | [Length buttons](images/step-length.png) | Use Tab to show **Increase length** above **Length (2–16)**. |
+| [Mirrored pattern](images/mirrored.png) and [repeat](images/mirrored-repeat.png) | Compare the lobes of LFO, Choctaw, Three Turn with the repeat from RFO. |
 | [Glides](images/glides.png) | Hold the same edge on each semicircle. Only the two Rockers have step numbers. |
 | [Change settings on a phone](images/step-settings.png) | Select **Generate new pattern** or **Cancel**. |
 | [Help](images/step-help.png) | Check the edge codes and the step codes. |

@@ -23,7 +23,10 @@ function isPractice(p:Practice){
 export function loadPractice():Practice|undefined{
  try{
   const saved=JSON.parse(localStorage.getItem(practiceKey)??'null');
-  return saved&&isPractice(saved)?saved:undefined;
+  if(!saved||!isPractice(saved))return undefined;
+  // Earlier releases also changed the direction for the repeat. Keep only the settings.
+  if(saved.side==='alternate'&&saved.pattern&&saved.pattern.repeat[0].slice(1)!==saved.pattern.states[0].slice(1))delete saved.pattern;
+  return saved;
  }catch{return undefined;}
 }
 export function savePractice(practice:Practice){

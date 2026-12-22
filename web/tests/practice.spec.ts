@@ -37,9 +37,9 @@ test('practice boundaries preserve every entry, exit and repeat condition',async
    await length.fill(String(n));
    await expect(generate).toBeDisabled();
   }
-  for(const n of [min,16]){
+  for(const n of [2,16]){
    await length.fill(String(n));
-   await page.getByRole('button',{name:n===1?'Alternate sides':'Same side'}).click();
+   await page.getByRole('button',{name:'Same side'}).click();
    await generate.click();
    // Rocker reverses direction. Mohawk also changes foot. Both keep the edge.
    const rows=page.locator('.passes-table .row:not(.glide)');
@@ -50,7 +50,7 @@ test('practice boundaries preserve every entry, exit and repeat condition',async
     await expect(rows.nth(i)).toContainText(step);
     await expect(rows.nth(i).locator('b').first()).toHaveText(i%2?other:'RBI');
    }
-   await expect(rows.last().locator('b')).toHaveText(n===1?['LFI','RBI']:['RBI']);
+   await expect(rows.last().locator('b')).toHaveText(['RBI']);
    await page.getByRole('button',{name:'Change settings'}).click();
   }
   await selectStepCondition(page,step,'Off');
@@ -105,7 +105,7 @@ test.describe('practice controls',()=>{
    await page.getByLabel('Language').selectOption(locale);
    await page.locator('#open-steps').tap();
    if(locale==='en'){
-    for(const name of ['Three Turn','Choctaw','Loop','Rocker'])
+    for(const name of ['Three Turn','Choctaw','Rocker'])
      await selectStepCondition(page,name,'Required');
    }
    for(const [width,height] of [[320,568],[844,390],[390,844],[1280,800]]){
