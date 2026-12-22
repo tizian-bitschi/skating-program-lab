@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {spinGroups} from './spin-groups';
+import {connectionIdentity} from './connection-text';
 import AddChoice from './AddChoice.vue';
 import ActionIcon from './ActionIcon.vue';
 import {isSportsRules2026,topic} from './source-topics';
@@ -8,8 +9,10 @@ import {computed,ref,watch,nextTick,onMounted,onUnmounted} from 'vue';
 import ConnectionBuilder from './ConnectionBuilder.vue';
 import {type Source,type Context,type Limits,type Repertoire,type Element,type ProgramEntry,assessProgram,isAssessmentInputError,type Assessment} from './api';
 import {keepForSuggestions,type Locale,formName,partLabel,baseValueFormatter} from './i18n';
-import {constructionStatus,adultRepetition,conflictText,groupFindings} from './assessment-findings';
-import {guidance,editorText as copy,checkText} from './manual-text';
+import CheckResult from './CheckResult.vue';
+import {checkState} from './library-assessments';
+import {findingPart,adultRepetition,conflictText,groupFindings} from './assessment-findings';
+import {excessJump,guidance,editorText as copy,checkText} from './manual-text';
 const props=defineProps<{adoptionState?:'adopted'|'undone'|'edited';adoptedPosition?:number;category?:string;sources?:Source[];savedMessage?:string;context?:Context;limits:Limits;repertoire?:Repertoire;locale:Locale;excludedConnections?:string[];allowMixedDirections?:boolean}>();
 type Entry=ProgramEntry;
 const emit=defineEmits<{undoAdoption:[];change:[entries:Entry[],complete:boolean]}>();
@@ -17,7 +20,7 @@ const emit=defineEmits<{undoAdoption:[];change:[entries:Entry[],complete:boolean
 const labels=computed(()=>copy[props.locale]);const query=ref(''),entries=ref<Entry[]>([]),complete=ref(false);
 const adoptionCopy={
  en:{adopted:'Program adopted.',undo:'Undo adoption',undone:'Previous program restored.',edited:'Undo adoption is no longer available. Use ↶ for recent edits.'},
- de:{adopted:'Kür übernommen.',undo:'Übernahme rückgängig machen',undone:'Vorheriges Programm wiederhergestellt.',edited:'Weitere Änderungen kannst du oben mit ↶ zurücknehmen.'},
+ de:{adopted:'Kür übernommen.',undo:'Übernahme rückgängig machen',undone:'Vorherige Kür wiederhergestellt.',edited:'Weitere Änderungen kannst du oben mit ↶ zurücknehmen.'},
  ru:{adopted:'Программа принята.',undo:'Отменить принятие',undone:'Предыдущая программа восстановлена.',edited:'Используйте ↶ для отмены последних изменений.'}
 };
 const adoptionLabels=computed(()=>adoptionCopy[props.locale]);
@@ -32,9 +35,9 @@ const replacing = ref('');
 const original = computed(()=>entries.value.find(entry=>entry.id===replacing.value));
 const dragging = ref('');
 const actions = computed(() => ({
-  en:{clear:'Clear search',reset:'Reset filters',swap:'Replace',level:'Level',edit:'Edit element'},
-  de:{clear:'Suchfeld leeren',reset:'Filter löschen',swap:'Ersetzen',level:'Level',edit:'Element bearbeiten'},
-  ru:{clear:'Очистить поиск',reset:'Сбросить фильтры',swap:'Заменить',level:'Уровень',edit:'Изменить элемент'}
+  en:{clear:'Clear search',reset:'Reset filters',swap:'Replace',current:'Current',level:'Level',jumpClass:'Jump class',edit:'Edit element'},
+  de:{clear:'Suchfeld leeren',reset:'Filter löschen',swap:'Ersetzen',current:'Aktuell',level:'Level',jumpClass:'Sprungklasse',edit:'Element bearbeiten'},
+  ru:{clear:'Очистить поиск',reset:'Сбросить фильтры',swap:'Заменить',current:'Сейчас выбрано',level:'Уровень',jumpClass:'Класс прыжка',edit:'Изменить элемент'}
 }[props.locale]));
 const searchInput=ref<HTMLInputElement>();
 function clearQuery(){
@@ -101,6 +104,16 @@ function swap(entry:Entry,event:MouseEvent) {
   chooseGroup(item ? groupOf(item) : /^(Ch|StSq)/.test(entry.code) ? 'other' : entry.code.includes('Sp') ? 'spin' : 'jump');
   if(entry.code.includes('+'))builder.value?.openBuilder();
   openPicker();
+}
+// The identity contains the level, the jump order and the direct step. A row can have a key from an earlier category.
+const isCurrent=(key:string)=>!!original.value&&connectionIdentity(original.value.elementKey)===connectionIdentity(key);
+function choiceLabel(key:string){
+  return !replacing.value?labels.value.add:isCurrent(key)?actions.value.current:actions.value.swap;
+}
+// A jump has a listed rotation class. Only spins and step sequences have a level.
+function variantLabel(entry:Entry){
+  const item=props.repertoire?.elements.find(e=>e.code===entry.code);
+  return item?.family==='jump'?actions.value.jumpClass:actions.value.level;
 }
 function variants(entry:Entry) {
   const elements=props.repertoire?.elements??[];
@@ -332,12 +345,11 @@ const creditSource=computed(()=>{
 const limit=computed(()=>({
  en:'Maximum',de:'Maximal',ru:'Максимум'
 }[props.locale]));
-const excessLabel=computed(()=>({
- en:'Extra jump',de:'Überzähliger Sprung',ru:'Лишний прыжок'
-}[props.locale]));
 const categoryIds=computed(()=>new Set(categoryGroups.value.flatMap(group=>group.excess.length?group.excess.map(f=>f.entryId):group.entryIds)));
 const replaceableIds=computed(()=>new Set(categoryGroups.value.flatMap(group=>group.entryIds)));
-const conflictIds=computed(()=>new Set(assessment.value?.personalConflicts.map(f=>f.entryId)));
+function personalConflicts(entry:Entry){
+ return assessment.value?.personalConflicts.filter(f=>f.entryId===entry.id)??[];
+}
 function expanded(entry:Entry){
  return selected.value===entry.id;
 }
@@ -347,21 +359,33 @@ function actionLabel(action:string,index:number,entry:Entry){
 function positions(ids:string[]){
  return entries.value.flatMap((e,i)=>ids.includes(e.id)?[i+1]:[]).join(', ');
 }
+function creditNote(entry:Entry){
+ const row=assessment.value?.elements.find(e=>e.entryId===entry.id);
+ const reduction=row?.creditReduction;
+ if(!reduction)return '';
+ const {percentage}=reduction;
+ const table=number.value(reduction.tableHundredths);
+ return {
+  en:`Second solo ${entry.code} · ${percentage}% of ${table}`,
+  de:`Zweiter Solo-${entry.code} · ${percentage} % von ${table}`,
+  ru:`Второй сольный ${entry.code} · ${percentage} % от ${table}`
+ }[props.locale]+' = '+number.value(row.creditedHundredths);
+}
 const libraryCheck=computed(()=>({
  plan:assessment.value,pending:checking.value,failed:failed.value&&!inputFailure.value
 }));
+const state=computed(()=>checkState(libraryCheck.value));
 defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpen,replaceEntries,editEntries,adoptEntries});
 </script>
 <template>
 <div class="manual-editor"><p data-testid="adoption-feedback" tabindex="-1" role="status" aria-live="polite"><template v-if="adoptionState==='adopted'"><template v-if="adoptedPosition">{{locale==='de'?'Vorschlag':locale==='ru'?'Вариант':'Suggestion'}} {{adoptedPosition}} · </template></template>{{adoptionState?adoptionLabels[adoptionState]:''}}<small v-if="adoptionState==='adopted' && savedMessage">{{savedMessage}}</small></p><button v-if="adoptionState==='adopted'" data-testid="undo-adoption" @click="undoAdoption">{{adoptionLabels.undo}}</button>
 <section class="program-check" v-if="entries.length">
 <div data-testid="assessment">
- <div role="status">
-  <p v-if="checking">{{labels.checking}}</p>
-  <p v-else-if="failed">{{inputFailure?labels.input_unavailable:labels.failed}} <button @click="schedule">{{labels.retry}}</button></p>
-  <p v-else-if="assessment" class="assessment-summary">
-   <span :class="{compliant:constructionStatus(assessment)==='compliant'}">{{labels[constructionStatus(assessment)]}}</span>
-   <span class="credited"><span>{{labels.total}}</span> <strong>{{number(assessment.totalHundredths)}}</strong></span>
+ <div role="status" :data-check="state">
+  <p class="assessment-summary">
+   <CheckResult :state="state">{{labels[state]}}</CheckResult>
+   <button v-if="failed" @click="schedule">{{labels.retry}}</button>
+   <span v-if="assessment" class="credited"><span>{{labels.total}}</span> <strong>{{number(assessment.totalHundredths)}}</strong></span>
   </p>
  </div>
  <template v-if="assessment">
@@ -372,7 +396,7 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
     <small v-if="entryIds.length">{{checkLabels.positions}} {{positions(entryIds)}}</small>
     <small v-if="finding.translationKey==='jump_exact' || finding.translationKey==='jump_kind'">{{limit}} {{finding.translationKey==='jump_kind'?3:2}}</small>
     <span v-for="target in targets" :key="target.entryId+'-'+target.componentIndex" class="extra">
-     {{excessLabel}} · {{positions([target.entryId!])}} · {{entries.find(e=>e.id===target.entryId)?.code.split('+')[target.componentIndex??0]}}
+     {{excessJump[locale]}} · {{positions([target.entryId!])}} · {{assessment && findingPart(assessment,target)?.code}}
     </span>
     <button v-if="correctionType(finding.translationKey)" class="fix-requirement" @click="fixRequirement(correctionType(finding.translationKey)!)">{{correction[correctionType(finding.translationKey)!]}}</button>
     <details>
@@ -383,12 +407,12 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
     </details>
    </li></ul>
   </template>
-  <template v-if="assessment.personalConflicts.length">
+  <section v-if="assessment.personalConflicts.length" class="personal">
    <h3>{{labels.personal}} ({{assessment.personalConflicts.length}})</h3>
    <ul><li v-for="(f,i) in assessment.personalConflicts" :key="i">
     {{positions([f.entryId!])}} · {{entries.find(e=>e.id===f.entryId)?.code}}: {{conflictText(f,locale)}}
    </li></ul>
-  </template>
+  </section>
  </template>
 </div>
 </section>
@@ -408,7 +432,7 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
 </div>
 <div class="modes" role="group" :aria-label="tools.type">
  <button v-for="group in firstGroups" :key="group" :data-testid="'catalog-'+group" :aria-pressed="!connecting && !query && typeFilter===group" @click="chooseGroup(group)">{{group==='jump'?tools.jumps:tools.spins}}</button>
- <ConnectionBuilder ref="builder" class="catalog-builder" v-model:query="query" :replacement-label="replacing ? actions.swap : undefined" @mode="connecting=$event" :context="context" :limits="limits" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @select="add" />
+ <ConnectionBuilder ref="builder" class="catalog-builder" v-model:query="query" :replacement-label="replacing ? actions.swap : undefined" :current-key="original?.elementKey" :current-label="actions.current" @mode="connecting=$event" :context="context" :limits="limits" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @select="add" />
  <button :aria-pressed="!connecting && !query && typeFilter==='other'" @click="chooseGroup('other')">{{tools.other}}</button>
 </div>
 <div v-if="!connecting" class="picker-receipt">
@@ -425,8 +449,8 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
   <div class="spin-levels">
    <button v-for="e in variant.levels" :key="e.key" :data-testid="`add-${e.code}`"
      :aria-description="e.level!=null ? levelLabel(e.level)+' · '+number(e.baseHundredths) : undefined"
-     :aria-label="(replacing ? actions.swap : labels.add)+' '+e.code" @click="add(e)">
-    <small v-if="replacing">{{actions.swap}}</small>
+     :aria-label="choiceLabel(e.key)+' '+e.code" :disabled="isCurrent(e.key)" :class="{'current-choice':isCurrent(e.key)}" @click="add(e)">
+    <small v-if="replacing">{{choiceLabel(e.key)}}</small>
     <code>{{e.code}}</code><strong>{{number(e.baseHundredths)}}</strong>
     <small v-if="e.level!=null">{{levelLabel(e.level)}}</small>
    </button>
@@ -435,7 +459,7 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
 </ul>
 </template>
 <ul v-else><li v-for="e in section.items" :key="e.key"><code>{{e.code}}</code><span>{{formName(locale,e.form)}}<small v-if="e.level!=null && (e.family==='spin'||e.family==='step')">{{levelLabel(e.level)}}</small></span><span>{{number(e.baseHundredths)}}</span>
- <button v-if="replacing" :data-testid="`add-${e.code}`" :aria-label="actions.swap+' '+e.code" @click="add(e)" class="swap"><ActionIcon name="replace"/>{{actions.swap}}</button>
+ <button v-if="replacing" :data-testid="`add-${e.code}`" :aria-label="choiceLabel(e.key)+' '+e.code" :disabled="isCurrent(e.key)" @click="add(e)" class="swap" :class="{'current-choice':isCurrent(e.key)}"><ActionIcon v-if="!isCurrent(e.key)" name="replace"/>{{choiceLabel(e.key)}}</button>
  <AddChoice v-else :data-testid="`add-${e.code}`" :label="labels.add+' '+e.code" @click="add(e)"/>
 </li></ul>
 </template></div>
@@ -451,9 +475,10 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
       <strong>{{number(assessment?.elements.find(e=>e.entryId===entry.id)?.creditedHundredths)}}</strong>
       <span class="expand-arrow" aria-hidden="true"></span>
     </button>
+    <p v-if="creditNote(entry)" class="credit-note">{{creditNote(entry)}}</p>
     <div v-show="expanded(entry)" class="entry-controls">
       <label><input type="checkbox" v-model="entry.retained">{{keepForSuggestions[locale]}}</label>
-      <label v-if="variants(entry).length>1"><span>{{actions.level}}</span><select :aria-label="actions.level" :value="entry.elementKey" @change="changeLevel(entry,$event)">
+      <label v-if="variants(entry).length>1"><span>{{variantLabel(entry)}}</span><select :aria-label="variantLabel(entry)" :value="entry.elementKey" @change="changeLevel(entry,$event)">
         <option v-for="item in variants(entry)" :value="item.key" :key="item.key">{{item.code}}</option>
       </select></label>
       <div class="entry-actions">
@@ -462,9 +487,9 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
         <button class="result-icon remove" :aria-label="actionLabel(labels.remove,index,entry)" @click="edit(index,0,$event)"><ActionIcon name="trash"/></button>
       </div>
     </div>
-    <div v-if="expanded(entry) || replaceableIds.has(entry.id) || conflictIds.has(entry.id)" class="correction">
+    <div v-if="expanded(entry) || replaceableIds.has(entry.id) || personalConflicts(entry).length" class="correction">
       <div class="entry-finding" v-if="categoryIds.has(entry.id)">{{labels.violation}}</div>
-      <div class="entry-finding" v-if="conflictIds.has(entry.id)">{{labels.conflict}}</div>
+      <div class="entry-finding personal" v-for="(conflict,i) in personalConflicts(entry)" :key="i">{{labels.conflict}} · {{conflictText(conflict,locale)}}</div>
       <button class="swap" :aria-label="actionLabel(actions.swap,index,entry)" @click="swap(entry,$event)"><ActionIcon name="replace"/>{{actions.swap}}</button>
     </div>
   </li>
@@ -537,12 +562,15 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
 
 .program-tools button {min-width:44px;overflow-wrap:anywhere}
 .program-check {margin-bottom:18px;font-variant-numeric:tabular-nums}
-.program-check [role=status] {background:var(--ice);color:var(--accent);padding:14px 16px;border-radius:12px;font-size:.9rem}
+.program-check [role=status] {padding:14px 16px;border-radius:12px;font-size:.9rem}
 .assessment-summary {display:flex;align-items:center;justify-content:space-between;gap:10px}
-.assessment-summary > span:first-child {text-align:right;font-weight:500}
-.credited {order:-1;display:flex;align-items:center;gap:2px 8px;flex-wrap:wrap;flex-shrink:0;max-width:51%;overflow-wrap:normal;font-size:1rem;font-weight:600}
+.check-state {font-weight:500}
+.assessment-summary button {flex:none;white-space:nowrap}
+[data-check=failed] .assessment-summary {flex-wrap:wrap}
+.credited {order:-1;display:flex;align-items:center;gap:2px 8px;flex-wrap:wrap;max-width:51%;overflow-wrap:normal;font-size:1rem;font-weight:600}
 .credited strong {font-size:1.875rem;font-weight:700;line-height:1.5}
-.compliant::before {content:"✓";display:inline-grid;place-content:center;border:1px solid;border-radius:50%;width:14px;height:14px;margin-right:6px;font-size:11px}
+.personal {border-left:3px solid var(--border);padding-left:10px}
+.entry-finding.personal {color:var(--ink)}
 .program-check h3 {margin:8px 0 4px;font-size:1rem}
 .program-check ul {margin:0}
 .program-check small {display:block}
@@ -570,6 +598,7 @@ mark {background:#fee4d7;color:#882a10;text-decoration:underline double;text-und
 .correction,.swap {display:flex;align-items:center;gap:6px}
 .correction {flex-wrap:wrap;margin:6px 0}
 .correction .swap {margin-left:auto}
+.credit-note {margin:0 0 10px;padding-left:calc(1.1rem + 8px);color:var(--muted);font-size:.875rem;overflow-wrap:anywhere}
 .entry-finding {color:#963114;font-size:.925rem;margin-top:6px;overflow-wrap:anywhere}
 @media(max-width:600px){
   .entry-line {font-size:.925rem;gap:8px}

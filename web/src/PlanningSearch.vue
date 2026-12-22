@@ -2,7 +2,9 @@
 import {computed,nextTick,onBeforeUnmount,onMounted,ref,watch} from 'vue';
 import {useRequiredCheck} from './required-check';
 import {conflictText} from './assessment-findings';
+import {excessJump} from './manual-text';
 import ActionIcon from './ActionIcon.vue';
+import {appText} from './app-text';
 import ResultList,{pageSize} from './ResultList.vue';
 import ProgramElements, {type ResultEntry,type ResultAssessment} from './ProgramElements.vue';
 import {connectionIdentity,connectionText,isJumpSequence} from './connection-text';
@@ -11,9 +13,9 @@ import {type Locale} from './i18n';
 const props=defineProps<{active:boolean;profileLabel?:string;assessment?:Assessment;programName:string;currentBv?:number|null;repertoire?:Repertoire;context?:Context;limits:Limits;entries:ProgramEntry[];locale:Locale;excludedConnections:string[];allowMixedDirections:boolean}>();
 const emit=defineEmits<{review:[panel:'ability'|'exclusions',event:Event];adopt:[entries:ProgramEntry[],position:number];variant:[entries:ProgramEntry[],position:number];exclude:[key:string];results:[open:boolean];comparison:[open:boolean]}>();
 const copy={
- en:{service_unavailable:'The service is unavailable. Your confirmed programs remain available. Start a new calculation when the service returns.',control_invalid:'This action is unavailable for the current calculation state.',pause:'Pause collection',continue:'Continue collection',paused:'Collection paused.',pauseRequested:'Pause requested…',continueRequested:'Continue requested…',compare:'Compare',comparison:'Selected programs',calculate:'Calculate suggestions',cancel:'Cancel calculation',retry:'Retry connection',proving:'Proving the maximum…',collecting:'Maximum proved. Collecting alternatives…',completed:'All highest-value variants found.',cancelled:'Calculation cancelled.',infeasible:'No compliant program exists for these constraints.',failed:'Calculation failed.',maximum:'Proved maximum BV',adopt:'Adopt suggestion {number}',retained:'Retained',added:'Added',stale:'These results refer to earlier constraints. Calculate again to use a current program.',count:'Confirmed programs',requested:'Cancellation requested…',connection:'Connection interrupted. The current search identity is retained.',request_invalid:'Check the retained elements and planning restrictions.',unsupported_search:'This planning context does not support calculation.',internal_failure:'The program could not be verified. Start a new calculation.',search_capacity:'The service is busy. This calculation has not started.',session_unavailable:'This session is unavailable. Start a new calculation.',newCalculation:'Start a new calculation'},
- de:{service_unavailable:'Der Dienst ist nicht verfügbar. Vorschläge bleiben erhalten. Nach der Wiederherstellung eine neue Berechnung starten.',control_invalid:'Diese Aktion ist im aktuellen Berechnungszustand nicht verfügbar.',pause:'Sammlung pausieren',continue:'Sammlung fortsetzen',paused:'Sammlung pausiert.',pauseRequested:'Pause angefordert…',continueRequested:'Fortsetzung angefordert…',compare:'Vergleichen',comparison:'Ausgewählte Vorschläge',calculate:'Vorschläge berechnen',cancel:'Berechnung abbrechen',retry:'Verbindung erneut versuchen',proving:'Suche nach dem höchsten Basiswert…',collecting:'Höchster Basiswert gefunden. Suche nach weiteren Vorschlägen…',completed:'Alle Vorschläge mit höchstem Basiswert gefunden.',cancelled:'Berechnung abgebrochen.',infeasible:'Für diese Vorgaben existiert kein regelkonformes Programm.',failed:'Berechnung fehlgeschlagen.',maximum:'Höchster Basiswert',adopt:'Vorschlag {number} übernehmen',retained:'Beibehalten',added:'Ergänzt',stale:'Vorgaben geändert. Aktualisiere die Vorschläge vor der Übernahme.',count:'Bestätigte Vorschläge',requested:'Abbruch angefordert…',connection:'Verbindung unterbrochen. Die Identität der laufenden Suche bleibt erhalten.',request_invalid:'Beibehaltene Elemente und persönliche Vorgaben prüfen.',unsupported_search:'Dieser Planungskontext unterstützt keine Berechnung.',internal_failure:'Das Programm ließ sich nicht verifizieren. Neue Berechnung starten.',search_capacity:'Der Dienst ist ausgelastet. Diese Berechnung wurde nicht gestartet.',session_unavailable:'Diese Sitzung ist nicht verfügbar. Neue Berechnung starten.',newCalculation:'Neue Berechnung starten'},
- ru:{service_unavailable:'Сервис недоступен. Подтверждённые программы сохранены. Когда сервис станет доступен, запустите новый расчёт.',control_invalid:'Это действие недоступно в текущем состоянии расчёта.',pause:'Приостановить сбор',continue:'Продолжить сбор',paused:'Сбор приостановлен.',pauseRequested:'Запрошена пауза…',continueRequested:'Запрошено продолжение…',compare:'Сравнить',comparison:'Выбранные программы',calculate:'Рассчитать варианты',cancel:'Отменить расчёт',retry:'Повторить подключение',proving:'Доказательство максимума…',collecting:'Максимум доказан. Поиск альтернатив…',completed:'Найдены все варианты с максимальной базовой стоимостью.',cancelled:'Расчёт отменён.',infeasible:'Для этих ограничений нет программы, соответствующей правилам.',failed:'Расчёт завершился с ошибкой.',maximum:'Доказанная максимальная базовая стоимость',adopt:'Принять вариант {number}',retained:'Сохранено',added:'Добавлено',stale:'Эти результаты относятся к прежним ограничениям. Запустите новый расчёт.',count:'Подтверждённые программы',requested:'Запрошена отмена…',connection:'Соединение прервано. Идентификатор текущего поиска сохранён.',request_invalid:'Проверьте обязательные элементы и личные ограничения.',unsupported_search:'Расчёт недоступен для выбранных правил.',internal_failure:'Не удалось проверить программу. Запустите новый расчёт.',search_capacity:'Сервис занят. Этот расчёт не запущен.',session_unavailable:'Сессия недоступна. Запустите новый расчёт.',newCalculation:'Начать новый расчёт'}
+ en:{service_unavailable:'The service is unavailable. Your confirmed programs remain available. Start a new calculation when the service returns.',control_invalid:'This action is unavailable for the current calculation state.',pause:'Pause collection',continue:'Continue collection',paused:'Collection paused.',pauseRequested:'Pause requested…',continueRequested:'Continue requested…',compare:'Compare',comparison:'Selected programs',calculate:'Calculate suggestions',cancel:'Cancel calculation',retry:'Retry connection',proving:'Proving the maximum…',collecting:'Maximum proved. Collecting alternatives…',completed:'All highest-value variants found.',cancelled:'Calculation cancelled.',infeasible:'No compliant program exists for these constraints.',failed:'Calculation failed.',maximum:'Proved maximum BV',adopt:'Adopt suggestion {number}',retained:'Retained',added:'Added',stale:'These results refer to earlier constraints. Calculate again to use a current program.',count:'Suggestions found',requested:'Cancellation requested…',connection:'Connection interrupted. The current search identity is retained.',request_invalid:'Check the retained elements and planning restrictions.',unsupported_search:'This planning context does not support calculation.',internal_failure:'The program could not be verified. Start a new calculation.',search_capacity:'The service is busy. This calculation has not started.',session_unavailable:'This session is unavailable. Start a new calculation.',newCalculation:'Start a new calculation'},
+ de:{service_unavailable:'Der Dienst ist nicht verfügbar. Vorschläge bleiben erhalten. Nach der Wiederherstellung eine neue Berechnung starten.',control_invalid:'Diese Aktion ist im aktuellen Berechnungszustand nicht verfügbar.',pause:'Sammlung pausieren',continue:'Sammlung fortsetzen',paused:'Sammlung pausiert.',pauseRequested:'Pause angefordert…',continueRequested:'Fortsetzung angefordert…',compare:'Vergleichen',comparison:'Ausgewählte Vorschläge',calculate:'Vorschläge berechnen',cancel:'Berechnung abbrechen',retry:'Verbindung erneut versuchen',proving:'Suche nach dem höchsten Basiswert…',collecting:'Höchster Basiswert gefunden. Suche nach weiteren Vorschlägen…',completed:'Alle Vorschläge mit höchstem Basiswert gefunden.',cancelled:'Berechnung abgebrochen.',infeasible:'Für diese Vorgaben existiert kein regelkonformes Programm.',failed:'Berechnung fehlgeschlagen.',maximum:'Höchster Basiswert',adopt:'Vorschlag {number} übernehmen',retained:'Beibehalten',added:'Ergänzt',stale:'Vorgaben geändert. Aktualisiere die Vorschläge vor der Übernahme.',count:'Gefundene Vorschläge',requested:'Abbruch angefordert…',connection:'Verbindung unterbrochen. Die Identität der laufenden Suche bleibt erhalten.',request_invalid:'Beibehaltene Elemente und persönliche Vorgaben prüfen.',unsupported_search:'Dieser Planungskontext unterstützt keine Berechnung.',internal_failure:'Das Programm ließ sich nicht verifizieren. Neue Berechnung starten.',search_capacity:'Der Dienst ist ausgelastet. Diese Berechnung wurde nicht gestartet.',session_unavailable:'Diese Sitzung ist nicht verfügbar. Neue Berechnung starten.',newCalculation:'Neue Berechnung starten'},
+ ru:{service_unavailable:'Сервис недоступен. Подтверждённые программы сохранены. Когда сервис станет доступен, запустите новый расчёт.',control_invalid:'Это действие недоступно в текущем состоянии расчёта.',pause:'Приостановить сбор',continue:'Продолжить сбор',paused:'Сбор приостановлен.',pauseRequested:'Запрошена пауза…',continueRequested:'Запрошено продолжение…',compare:'Сравнить',comparison:'Выбранные программы',calculate:'Рассчитать варианты',cancel:'Отменить расчёт',retry:'Повторить подключение',proving:'Доказательство максимума…',collecting:'Максимум доказан. Поиск альтернатив…',completed:'Найдены все варианты с максимальной базовой стоимостью.',cancelled:'Расчёт отменён.',infeasible:'Для этих ограничений нет программы, соответствующей правилам.',failed:'Расчёт завершился с ошибкой.',maximum:'Доказанная максимальная базовая стоимость',adopt:'Принять вариант {number}',retained:'Сохранено',added:'Добавлено',stale:'Эти результаты относятся к прежним ограничениям. Запустите новый расчёт.',count:'Найденные варианты',requested:'Запрошена отмена…',connection:'Соединение прервано. Идентификатор текущего поиска сохранён.',request_invalid:'Проверьте обязательные элементы и личные ограничения.',unsupported_search:'Расчёт недоступен для выбранных правил.',internal_failure:'Не удалось проверить программу. Запустите новый расчёт.',search_capacity:'Сервис занят. Этот расчёт не запущен.',session_unavailable:'Сессия недоступна. Запустите новый расчёт.',newCalculation:'Начать новый расчёт'}
 };
 const {required,plan,checking,checkFailed,conflicts,check,ready}=useRequiredCheck(props);
 const checkText=computed(()=>({
@@ -42,11 +44,13 @@ function tokens(text:string){
 const query=computed(()=>tokens(codeFilter.value));
 const codeInput=ref<HTMLInputElement>();
 const noSequences=ref(false);
+// Sorting does not remove results. Each result keeps its number and its selection.
+const sortOrder=ref<'found'|'nearest'>('found');
 watch(()=>props.context?.profile,()=>{noSequences.value=false;});
-const noCombinations=ref(false),nearest=ref(false),avoid=ref(''),spin=ref('');
+const noCombinations=ref(false),avoid=ref(''),spin=ref('');
 watch(()=>props.entries.length,count=>{
  if(!count){
-  nearest.value=false;
+  sortOrder.value='found';
   includeCurrent.value=false;
   if(comparisonOpen.value && compared.value.length<2)void closeComparison();
  }
@@ -54,8 +58,8 @@ watch(()=>props.entries.length,count=>{
 const spinCode=computed(()=>spin.value.trim().toLowerCase());
 const avoidCode=computed(()=>tokens(avoid.value));
 const filterValues=computed(()=>[query.value.join(','),noCombinations.value,noSequences.value,
- avoidCode.value.join(','),spinCode.value,nearest.value]);
-const filterKey=computed(()=>JSON.stringify(filterValues.value));
+ avoidCode.value.join(','),spinCode.value]);
+const listKey=computed(()=>JSON.stringify([...filterValues.value,sortOrder.value]));
 const activeFilters=computed(()=>filterValues.value.filter(Boolean).length);
 const matchCount=computed(()=>{
  const total=results.value.length;
@@ -70,17 +74,17 @@ const matchCount=computed(()=>{
  }[props.locale];
 });
 const filtered=computed(()=>activeFilters.value>0);
-function resetFilters(){codeFilter.value='';avoid.value='';spin.value='';nearest.value=false;noCombinations.value=false;noSequences.value=false;}
+function resetFilters(){codeFilter.value='';avoid.value='';spin.value='';noCombinations.value=false;noSequences.value=false;}
 
 const summary=computed(()=>({
- en:{partial:'Programs confirmed so far',against:'vs.'},
- de:{partial:'Bisher bestätigt',against:'gegenüber'},
- ru:{partial:'Подтверждено на данный момент',against:'по сравнению с'}
+ en:{partial:'Found so far',against:'vs.'},
+ de:{partial:'Bisher gefunden',against:'gegenüber'},
+ ru:{partial:'Найдено на данный момент',against:'по сравнению с'}
 }[props.locale]));
 const view=computed(()=>({
- en:{filters:'Filters',combinations:'No jump combinations',sequences:'No jump sequences',spin:'Spin code',avoid:'Avoid jump',nearest:'Closest to my program',reset:'Reset filters',none:'No matching programs.',current:'My program',delta:'Change in BV'},
- de:{filters:'Filter',combinations:'Keine Sprungkombis',sequences:'Keine Sprungsequenzen',spin:'Pirouettencode',avoid:'Sprung vermeiden',nearest:'Meiner Kür am ähnlichsten',reset:'Filter zurücksetzen',none:'Kein passender Vorschlag.',current:'Meine Kür',delta:'Differenz'},
- ru:{filters:'Фильтры',combinations:'Без каскадов прыжков',sequences:'Без комбинаций прыжков',spin:'Код вращения',avoid:'Исключить прыжок',nearest:'Ближе к моей программе',reset:'Сбросить фильтры',none:'Нет подходящих программ.',current:'Моя программа',delta:'Разница в стоимости'}
+ en:{filters:'Filters',combinations:'No jump combinations',sequences:'No jump sequences',spin:'Spin code',avoid:'Avoid jump',sort:'Sort',found:'By number',nearest:'Closest to my program',reset:'Reset filters',none:'No match. The filters check only the suggestions found. Change or reset the filters.',current:'My program',delta:'Change in BV'},
+ de:{filters:'Filter',combinations:'Keine Sprungkombis',sequences:'Keine Sprungsequenzen',spin:'Pirouettencode',avoid:'Sprung vermeiden',sort:'Sortierung',found:'Nach Nummer',nearest:'Meiner Kür am ähnlichsten',reset:'Filter zurücksetzen',none:'Kein Treffer. Die Filter prüfen nur die gefundenen Vorschläge. Ändere die Filter oder setze sie zurück.',current:'Meine Kür',delta:'Differenz'},
+ ru:{filters:'Фильтры',combinations:'Без каскадов прыжков',sequences:'Без комбинаций прыжков',spin:'Код вращения',avoid:'Исключить прыжок',sort:'Сортировка',found:'По номеру',nearest:'Ближе к моей программе',reset:'Сбросить фильтры',none:'Совпадений нет. Фильтры проверяют только найденные варианты. Измените или сбросьте фильтры.',current:'Моя программа',delta:'Разница в стоимости'}
 }[props.locale]));
 
 // Count each matching whole element at most once, even for repeated entries.
@@ -93,20 +97,24 @@ function overlap(result:Result){
   return true;
  });
 }
-const matches=computed(()=>{
- if(!filtered.value)return results.value;
- const subset=results.value.filter(result=>
-  (!query.value.length||query.value.some(code=>result.entries.some(entry=>entry.code.toLowerCase().includes(code)))) &&
-  !result.entries.some((entry,i)=>result.assessment.elements[i]!.parts.length>1 &&
-   (isJumpSequence(entry.elementKey)?noSequences.value:noCombinations.value)) &&
-  (!spinCode.value||result.assessment.elements.some(e=>e.parts.some(part=>
-   (part.family==='spin'||part.form==='ChSp') && part.code?.toLowerCase()===spinCode.value))) &&
-  (!avoidCode.value.length||!result.assessment.elements.some(e=>e.parts.some(part=>
-   (part.family==='jump'||part.form==='W') &&
-   (avoidCode.value.includes(part.code?.toLowerCase()??'')||avoidCode.value.includes(part.form.toLowerCase()))))));
- if(!nearest.value)return subset;
- return subset.map(result=>({result,distance:props.entries.length+result.entries.length-2*overlap(result).length}))
+const matches=computed(()=>!filtered.value?results.value:results.value.filter(result=>
+ (!query.value.length||query.value.some(code=>result.entries.some(entry=>entry.code.toLowerCase().includes(code)))) &&
+ !result.entries.some((entry,i)=>result.assessment.elements[i]!.parts.length>1 &&
+  (isJumpSequence(entry.elementKey)?noSequences.value:noCombinations.value)) &&
+ (!spinCode.value||result.assessment.elements.some(e=>e.parts.some(part=>
+  (part.family==='spin'||part.form==='ChSp') && part.code?.toLowerCase()===spinCode.value))) &&
+ (!avoidCode.value.length||!result.assessment.elements.some(e=>e.parts.some(part=>
+  (part.family==='jump'||part.form==='W') &&
+  (avoidCode.value.includes(part.code?.toLowerCase()??'')||avoidCode.value.includes(part.form.toLowerCase())))))));
+const sorted=computed(()=>{
+ if(sortOrder.value==='found')return matches.value;
+ return matches.value.map(result=>({result,distance:props.entries.length+result.entries.length-2*overlap(result).length}))
   .sort((a,b)=>a.distance-b.distance).map(pair=>pair.result);
+});
+// Bronze does not permit an Axel or a combination spin. All other categories permit one of the listed codes.
+const examples=computed(()=>{
+ const codes=(props.repertoire?.elements??[]).map(element=>element.code);
+ return {jumps:'Lz, '+(codes.includes('1A')?'1A':'1T'),spin:['SSp1','CCoSp1'].find(code=>codes.includes(code))};
 });
 const filterLabel=computed(()=>({
  en:'Filter by code',de:'Code suchen',ru:'Фильтр по коду'
@@ -125,7 +133,7 @@ const current=computed<Result|undefined>(()=>{
 const participants=computed(()=>current.value?[...compared.value,current.value]:compared.value);
 const comparisonOpen=ref(false),openButton=ref<HTMLButtonElement>(),backButton=ref<HTMLButtonElement>();
 const commonLabel=computed(()=>({en:'Common elements',de:'Gemeinsame Elemente',ru:'Общие элементы'}[props.locale]));
-const comparisonLabels=computed(()=>({en:{back:'Back to suggestions',differences:'Differences',same:'Same whole-element composition'},de:{back:'Zurück zu Vorschlägen',differences:'Unterschiede',same:'Gleiche Zusammenstellung ganzer Elemente'},ru:{back:'Назад к вариантам',differences:'Различия',same:'Одинаковый состав целых элементов'}}[props.locale]));
+const comparisonLabels=computed(()=>({en:{differences:'Differences',same:'Same whole-element composition'},de:{differences:'Unterschiede',same:'Gleiche Zusammenstellung ganzer Elemente'},ru:{differences:'Различия',same:'Одинаковый состав целых элементов'}}[props.locale]));
 let browsingY=0;
 async function openComparison(){if(stale.value||comparisonOpen.value||participants.value.length<2)return;browsingY=window.scrollY;comparisonOpen.value=true;await nextTick();backButton.value?.focus({preventScroll:true});backButton.value?.scrollIntoView({block:'center'});}
 async function closeComparison(){if(!comparisonOpen.value)return;comparisonOpen.value=false;await nextTick();openButton.value?.focus({preventScroll:true});window.scrollTo(0,browsingY);}
@@ -187,6 +195,23 @@ const tools=computed(()=>({
 }[props.locale]));
 
 const selection=ref<HTMLElement>();
+const list=ref<{$el:HTMLElement}>();
+// The first program in the comparison adds the bar and can add a row above the list.
+// Keep the selected suggestion and all actions that were visible clear of the bar.
+watch([selected,includeCurrent],async([ids],[before])=>{
+ if(!list.value)return;
+ const added=ids.find(id=>!before.includes(id));
+ const row=added&&list.value.$el.querySelector(`[data-result-id="${CSS.escape(added)}"]`);
+ const actions=Array.from(list.value.$el.querySelectorAll('button')).filter(button=>{
+  const {left,width,bottom}=button.getBoundingClientRect();
+  return row&&row.contains(button)?button.checkVisibility():button.contains(document.elementFromPoint(left+width/2,bottom-1));
+ });
+ await nextTick();
+ // The scroll padding includes the bar.
+ actions.at(-1)?.scrollIntoView({block:'nearest'});
+ // A row with open details can be higher than the view. Its box must stay visible.
+ if(row)row.querySelector('.compare-toggle')?.scrollIntoView({block:'nearest'});
+});
 async function deselect(id:string,index:number){
  selected.value=selected.value.filter(item=>item!==id);
  await nextTick();
@@ -197,7 +222,6 @@ const replaceable=computed(()=>props.entries.filter(entry=>!entry.retained).map(
 const resultsOpen=ref(false),cancelledBeforeStart=ref(false);
 const showingList=computed(()=>resultsOpen.value&&!comparisonOpen.value);
 const resultsTitle=computed(()=>({en:'Results',de:'Ergebnisse',ru:'Результаты'}[props.locale]));
-const conditionsTitle=computed(()=>({en:'Search settings',de:'Suchbedingungen',ru:'Условия поиска'}[props.locale]));
 const canReturn=computed(()=>!!(busy.value||cancelledBeforeStart.value||problem.value||update.value));
 let settingsY=0,fromExisting=false;
 const resultsButton=ref<HTMLButtonElement>();
@@ -241,16 +265,41 @@ watch(signature,()=>{
 const invalidRequest=computed(()=>['invalid_cursor','creation_conflict','invalid_entry_id','malformed_json','request_invalid'].includes(problem.value));
 const needsReview=computed(()=>invalidRequest.value||(!stale.value&&update.value?.status==='infeasible'));
 const reviewText=computed(()=>({
- en:{help:'Check your requirements and restrictions.',limits:'Review ability',excluded:'Review exclusions',personal:'Personal conflict',spinCount:'Too many required spins',spinType:'The spin type repeats'},
- de:{help:'Prüfe deine Vorgaben und Einschränkungen.',limits:'Können prüfen',excluded:'Ausschlüsse prüfen',personal:'Persönlicher Konflikt',spinCount:'Zu viele Pirouetten festgelegt',spinType:'Die Pirouettenart wiederholt sich'},
- ru:{help:'Проверьте обязательные элементы и ограничения.',limits:'Проверить навыки',excluded:'Проверить исключения',personal:'Личное ограничение',spinCount:'Слишком много обязательных вращений',spinType:'Тип вращения повторяется'}
+ en:{help:'Check your requirements and restrictions.',limits:'Review ability',excluded:'Review exclusions',personal:'Personal conflict',rows:'Rows',spinCount:'Too many required spins',spinType:'The spin type repeats'},
+ de:{help:'Prüfe deine Vorgaben und Einschränkungen.',limits:'Können prüfen',excluded:'Ausschlüsse prüfen',personal:'Persönlicher Konflikt',rows:'Zeilen',spinCount:'Zu viele Pirouetten festgelegt',spinType:'Die Pirouettenart wiederholt sich'},
+ ru:{help:'Проверьте обязательные элементы и ограничения.',limits:'Проверить навыки',excluded:'Проверить исключения',personal:'Личное ограничение',rows:'Строки',spinCount:'Слишком много обязательных вращений',spinType:'Тип вращения повторяется'}
 }[props.locale]));
-const hasBlockingConflict=computed(()=>conflicts.value.length>0 || personalBlocks.value.length>0);
+// Each reason that disables the calculation. It stays with the disabled button.
+const blockReasons=computed(()=>[
+ ...conflicts.value.map(({code,ids,excessIds})=>{
+  const rows=(list:string[])=>props.entries.flatMap((entry,i)=>list.includes(entry.id)?[i+1]:[]).join(', ');
+  return `${excessJump[props.locale]} · ${rows(excessIds)} · ${code} · ${reviewText.value.rows} ${rows(ids)}`;
+ }),
+ ...personalBlocks.value
+]);
 const personalBlocks=computed(()=>plan.value?.personalConflicts.flatMap(finding=>{
  const index=props.entries.findIndex(entry=>entry.id===finding.entryId && entry.retained);
  if(index<0)return [];
  return [reviewText.value.personal+' · '+(index+1)+' · '+props.entries[index]!.code+' — '+conflictText(finding,props.locale)];
 })??[]);
+// Outdated results show the reasons at the top. The search settings keep them at the bottom, if the page above stays usable.
+const root=ref<HTMLElement>(),panelHeight=ref(0),screenHeight=ref(window.innerHeight);
+const showReasons=computed(()=>blockReasons.value.length>0&&(!resultsOpen.value||stale.value&&!comparisonOpen.value));
+// The navigation and two rows of the page.
+const reservedHeight=200;
+const pinReasons=computed(()=>showReasons.value&&!resultsOpen.value&&panelHeight.value<=screenHeight.value-reservedHeight);
+watch(root,(el,_,onCleanup)=>{
+ if(!el)return;
+ const measure=()=>{panelHeight.value=el.offsetHeight;screenHeight.value=window.innerHeight;};
+ const observer=new ResizeObserver(measure);
+ observer.observe(el);
+ window.addEventListener('resize',measure);
+ onCleanup(()=>{observer.disconnect();window.removeEventListener('resize',measure);});
+},{immediate:true,flush:'post'});
+// The browser must not scroll a focused row behind the panel.
+watch([pinReasons,panelHeight],([pinned,height])=>{
+ document.documentElement.style.setProperty('--pinned-height',pinned?height+'px':'0px');
+});
 const diagnostics=computed(()=>{
  const report=update.value;
  if(!report||stale.value)return [];
@@ -286,7 +335,7 @@ async function poll(own:number){if(!identity||own!==generation)return;stopPollin
 async function submit(){if(!creation)return;const current=creation;busy.value=true;connection.value=false;problem.value='';try{const owner=await request<Identity>('/api/v1/searches','POST',current.body);if(current.generation!==generation){void release(owner);return;}if(creation!==current)return;identity=owner;creation=undefined;results.value=[];selected.value=[];includeCurrent.value=false;resetFilters();comparisonOpen.value=false;update.value=undefined;stale.value=false;cursor=0;void poll(generation);}catch(error){if(current.generation===generation){busy.value=false;failed(error);}}}
 async function calculate(){
  const before=generation;
- if(!await ready()||before!==generation||!props.active||busy.value||hasBlockingConflict.value)return;
+ if(!await ready()||before!==generation||!props.active||busy.value||blockReasons.value.length)return;
  invalidate();if(!props.context)return;if(!stale.value)update.value=undefined;const own=generation;const input=JSON.parse(JSON.stringify({context:props.context,personalLimits:props.limits,requiredElements:required.value,allowMixedDirections:props.allowMixedDirections,excludedConnections:props.excludedConnections}));busy.value=true;problem.value='';void showResults(true,true);try{const namespace=await request<{creationNamespace:string}>('/api/v1/searches/identity');if(own!==generation)return;const bytes=crypto.getRandomValues(new Uint8Array(32));const retryKey=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');creation={generation:own,body:JSON.parse(JSON.stringify({creationKey:`${namespace.creationNamespace}:${retryKey}`,requestId:crypto.randomUUID(),revision:own,...input}))};await submit();}catch(error){if(own===generation){busy.value=false;failed(error);}}}
 async function retry(){if(pendingControl.value)await sendControl();else if(creation)await submit();else if(identity)await poll(generation);else await calculate();}
 function cancel(){
@@ -325,20 +374,20 @@ const comparedCount=computed(()=>participants.value.length);
 defineExpose({resultsOpen,resultsTitle,showResults,stale,conflicts,invalidate,busy,paused,hasResults,comparedCount,comparisonOpen,openComparison,closeComparison});
 </script>
 <template>
-<div class="planning-search" :class="{populated:resultsOpen&&hasResults,finished:resultsOpen&&update?.status==='completed',comparing:comparisonOpen}">
+<div ref="root" class="planning-search" :class="{populated:resultsOpen&&hasResults,finished:resultsOpen&&update?.status==='completed',comparing:comparisonOpen,reasons:showReasons,pinned:pinReasons}">
 
  <template v-if="!resultsOpen">
  <p v-if="checking" role="status">{{checkText.checking}}</p>
  <p v-else-if="checkFailed && !busy" role="alert">{{checkText.failed}} <button @click="check">{{checkText.retry}}</button></p>
- <div v-if="personalBlocks.length" role="alert">
-  {{labels.request_invalid}}
-  <ul><li v-for="(reason,index) in personalBlocks" :key="index">{{reason}}</li></ul>
- </div>
  </template>
+ <div v-if="showReasons" role="alert">
+  {{labels.request_invalid}}
+  <ul><li v-for="(reason,index) in blockReasons" :key="index">{{reason}}</li></ul>
+ </div>
  <div class="search-actions" v-show="!comparisonOpen||busy">
- <button v-if="showingList" data-testid="search-settings" @click="showResults(false,true)"><ActionIcon name="back"/> {{conditionsTitle}}</button>
+ <button v-if="showingList" class="return" data-testid="search-settings" @click="showResults(false,true)"><ActionIcon name="back"/>{{appText[locale].backToConditions}}</button>
  <button v-if="!resultsOpen&&canReturn" ref="resultsButton" data-testid="show-results" @click="showResults(true,true)">{{resultsTitle}}</button>
- <button v-show="!busy && (!resultsOpen || stale || problem || cancelledBeforeStart || update?.status!=='completed')" ref="calculateButton" :class="{primary:!hasResults||stale}" data-testid="calculate" :disabled="!context||busy||checking||hasBlockingConflict" @click="calculate">{{labels.calculate}}</button>
+ <button v-show="!busy && (!resultsOpen || stale || problem || cancelledBeforeStart || update?.status!=='completed')" ref="calculateButton" :class="{primary:!hasResults||stale}" data-testid="calculate" :disabled="!context||busy||checking||!!blockReasons.length" @click="calculate">{{labels.calculate}}</button>
  <button v-if="resultsOpen&&busy" :disabled="cancelRequested||pendingControl?.action==='cancel'" @click="cancel">{{labels.cancel}}</button>
  <button v-if="resultsOpen&&update?.phase==='collecting'&&busy&&!stale" data-testid="collection-control" :aria-disabled="!!pendingControl||!!update.controlRequested"
   class="labelled" @click="control(paused?'continue':'pause')">
@@ -375,7 +424,7 @@ defineExpose({resultsOpen,resultsTitle,showResults,stale,conflicts,invalidate,bu
   </button>
  </div>
  <section v-if="comparedCount>1" v-show="resultsOpen&&comparisonOpen" :aria-label="labels.comparison" data-testid="program-comparison" :class="{'comparison-open':comparisonOpen}">
- <button ref="backButton" class="result-icon" :aria-label="comparisonLabels.back" data-testid="close-comparison" @click="closeComparison();emit('comparison',false)"><ActionIcon name="back"/></button>
+ <button ref="backButton" class="return" data-testid="close-comparison" @click="closeComparison();emit('comparison',false)"><ActionIcon name="back"/>{{appText[locale].backToResults}}</button>
  <h3>{{comparisonLabels.differences}}</h3>
  <ResultList :results="participants" :locale="locale" v-slot="{result}">
   <ProgramElements v-bind="detailProps"
@@ -398,13 +447,18 @@ defineExpose({resultsOpen,resultsTitle,showResults,stale,conflicts,invalidate,bu
    <label v-if="profileLabel!=='bronze'"><input type="checkbox" v-model="noSequences">{{view.sequences}}</label>
 
    <label class="code-filter">{{view.avoid}}
-    <input type="search" data-testid="filter-avoid" v-model="avoid" placeholder="Lz, 1A">
+    <input type="search" data-testid="filter-avoid" v-model="avoid" :placeholder="examples.jumps">
    </label>
    <label class="code-filter">{{view.spin}}
-    <input type="search" data-testid="filter-spin" v-model="spin" placeholder="SSp1">
+    <input type="search" data-testid="filter-spin" v-model="spin" :placeholder="examples.spin">
    </label>
-   <label><input type="checkbox" v-model="nearest" data-testid="filter-nearest" :disabled="!entries.length">{{view.nearest}}</label>
   </details>
+  <label class="sort">{{view.sort}}
+   <select v-model="sortOrder" data-testid="sort">
+    <option value="found">{{view.found}}</option>
+    <option value="nearest" :disabled="!entries.length">{{view.nearest}}</option>
+   </select>
+  </label>
    <output v-if="filtered">{{matchCount}} <span v-if="!matches.length" class="empty-filter">{{view.none}}</span></output>
    <button v-if="filtered" data-testid="filter-reset" @click="resetFilters(); codeInput?.focus()" class="labelled"><ActionIcon name="resetFilters"/>{{view.reset}}</button>
  </div>
@@ -412,7 +466,7 @@ defineExpose({resultsOpen,resultsTitle,showResults,stale,conflicts,invalidate,bu
  <div class="compare-bar" v-if="showingList && comparedCount">
  <button :disabled="stale||comparedCount<2" ref="openButton" :class="{primary:!stale}" data-testid="open-comparison" @click="openComparison();emit('comparison',true)"><ActionIcon name="compare"/> {{labels.compare}} ({{comparedCount}})</button>
  </div>
- <ResultList :key="filterKey" v-show="showingList" :results="matches" :locale="locale" v-slot="{result}">
+ <ResultList ref="list" :key="listKey" v-show="showingList" :results="sorted" :locale="locale" v-slot="{result}">
   <label class="compare-toggle">
    <input v-model="selected" :disabled="stale" type="checkbox" :value="result.id" :aria-label="labels.compare+' '+(results.indexOf(result)+1)">
   </label>
@@ -436,6 +490,7 @@ defineExpose({resultsOpen,resultsTitle,showResults,stale,conflicts,invalidate,bu
 .filters,.filters label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .filters details[open]{flex-basis:100%}
 .filters label{min-height:44px}
+.sort select{flex:1 0 auto;max-width:100%;font-size:15px;padding-inline:6px}
 .compare-toggle{display:flex;align-items:center;justify-content:center;min-height:44px;width:44px;cursor:pointer}
 .code-filter{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
 .code-filter input{min-height:44px;width:9rem;max-width:100%;padding:6px;border:1px solid var(--border);border-radius:4px}
@@ -443,7 +498,7 @@ defineExpose({resultsOpen,resultsTitle,showResults,stale,conflicts,invalidate,bu
 .planning-search [role=status] p{margin:4px 0}
 .planning-search .search-hints{font-size:.875rem;color:var(--muted);margin:6px 0}
 .planning-search button{max-width:100%;overflow-wrap:anywhere}
-.planning-search .search-actions button:not(.primary){background:var(--surface);color:inherit;border-color:var(--border)}
+.planning-search .search-actions button:not(.primary,.return){background:var(--surface);color:inherit;border-color:var(--border)}
 .planning-search button.primary{background:var(--accent);color:white;border-color:var(--accent);font-weight:600}
 .selection{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .selection button{min-width:44px}

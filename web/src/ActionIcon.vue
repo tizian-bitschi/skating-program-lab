@@ -1,10 +1,16 @@
 <script setup lang="ts">
 const paths={
  steps:'M5 21c16 0 16-9 7-9S3 3 19 3m-4 4 4-4-4-2',
+ info:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 11v6M12 7h.01',
+ home:'M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10',
+ check:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM8 12l3 3 5-6',
+ incomplete:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM8 12h8',
+ warning:'M12 4 3 20h18ZM12 10v4M12 17h.01',
  star:'M12 2l3 6.5 7 1-5 5 1.2 7L12 18l-6.2 3.5 1.2-7-5-5 7-1Z',
  edit:'M4 16 16 4a2.8 2.8 0 0 1 4 4L8 20l-5 1ZM14 6l4 4',
  replace:'M3 7h17l-4-4M21 17H4l4 4',
  up:'M12 20V4m-7 7 7-7 7 7',
+ expand:'M5 9l7 7 7-7',
  down:'M12 4v16m-7-7 7 7 7-7',
  trash:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
  save:'M4 3h13l4 4v14H3V3ZM8 3v6h8V3M7 21v-8h10v8',

@@ -20,7 +20,7 @@ The assessment identifies each affected row and keeps its credited value.
 `POST /api/v1/connections/options` takes the repertoire envelope (`requestId`,
 `revision`, exact `context`, `personalLimits`) plus `prefix: string[]`, optional
 `excludedConnections: string[]`, and optional `allowMixedDirections: boolean`.
-`next` contains permitted next code parts; `nextParts` provides translated-name
+`next` contains the next code parts that lead to at least one complete connection; `nextParts` provides translated-name
 metadata. `completions` provides complete keys, codes, parts, direct-step flags
 and exact exclusion flags. Each completion includes `baseHundredths`, the integer
 table value for the selected context. A partial choice has no completion value.
@@ -32,11 +32,15 @@ longer completions with the same prefix. The shared builder also powers the
 `entries: [{ id, elementKey }]`, `submission: "draft" | "complete"`, optional
 `excludedConnections`, and optional `allowMixedDirections`. The response echoes
 request/revision/context and supplies `construction`, exact integer credited
-values/outcome kinds, optional exact total, category findings and separate
+values/outcome kinds, optional `creditReduction`, optional exact total, category findings and separate
 personal conflicts. Findings preserve stable occurrence IDs, component indices,
 rule and original source references. Personal maxima identify their setting and
 maximum. Typed input failures use 422; malformed JSON/schema uses a typed 400;
 worker failure is 500. None becomes a fabricated noncompliance verdict.
+
+`creditReduction` is present only on an element with a reduced credit. It contains `reason`, `tableHundredths` and `percentage`.
+The only reason is `second_solo`: the second of two identical Senior solo triples, quadruples or quintuples (Rule 612, p. 71).
+The owner approved this additional field for #252. The other fields are the same.
 
 A key contains its original profile, rule edition, scoring table, exact code and
 direct-step boolean. Exported `element_key` creates it;

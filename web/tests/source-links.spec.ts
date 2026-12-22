@@ -18,7 +18,7 @@ test('original source edition link preserves exact reference',async({page})=>{
  await expect(adult).toContainText('16 July 2026');
  await expect(adult).toContainText('p. 11');
  await expect(adult).toContainText('Jumps and repetitions');
- await expect(adult).toContainText('p. 11 · Step sequence · p. 11 · Choreographic spins and sequences');
+ await expect(adult).toContainText('p. 11 · Jumps and repetitions · Spin types and levels · Step sequence · Choreographic spins and sequences');
  await expect(sources).not.toContainText(/deduction|GOE|duration|issue-39|isu-adult/i);
  const reference=page.locator('.sources li').filter({hasText:'ISU Communication 2786'});
  await expect(reference).toContainText('2 June 2026');
@@ -48,9 +48,9 @@ const bronzeCases=[
   limit:'p. 11 · Each listed jump can occur at most twice.',
   credit:'Rule 612, p. 71. Only the extra jump loses its value in skating order.',
   topics:{
-   announcement:'p. 11 · Jumps and repetitions · p. 11 · Spin types and levels · p. 4 Rule precedence · p. 11 · Step sequence · p. 11 · Choreographic spins and sequences',
+   announcement:'p. 11 · Jumps and repetitions · Spin types and levels · Step sequence · Choreographic spins and sequences p. 4 · Rule precedence',
    values:'pp. 2–9, 14 · Base values for jumps, spins and sequences',
-   handbook:'pp. 14–25 · Spin and sequence recognition · p. 2 · Elements without value · pp. 6, 30–33 · Jump calls',
+   handbook:'pp. 14–25 · Spin and sequence recognition p. 2 · Elements without value pp. 6, 30–33 · Jump calls',
    questions:'p. 1 · Question 2, starred jumps',
    rules:'Rule 610, p. 65 · Jump combinations'
   }
@@ -64,9 +64,9 @@ const bronzeCases=[
   limit:'S. 11 · Jeder gelistete Sprung ist höchstens zweimal erlaubt.',
   credit:'Regel 612, S. 71. In Laufreihenfolge verliert nur der überzählige Sprung seinen Wert.',
   topics:{
-   announcement:'S. 11 · Sprünge und Wiederholungen · S. 11 · Pirouettenarten und Level · S. 4 Regelvorrang · S. 11 · Schrittfolge · S. 11 · Choreografische Pirouetten und Sequenzen',
+   announcement:'S. 11 · Sprünge und Wiederholungen · Pirouettenarten und Level · Schrittfolge · Choreografische Pirouetten und Sequenzen S. 4 · Regelvorrang',
    values:'S. 2–9, 14 · Basiswerte für Sprünge, Pirouetten und Folgen',
-   handbook:'S. 14–25 · Anerkennung von Pirouetten und Folgen · S. 2 · Elemente ohne Wert · S. 6, 30–33 · Sprungentscheidungen',
+   handbook:'S. 14–25 · Anerkennung von Pirouetten und Folgen S. 2 · Elemente ohne Wert S. 6, 30–33 · Sprungentscheidungen',
    questions:'S. 1 · Frage 2, Sprünge mit Stern',
    rules:'Regel 610, S. 65 · Sprungkombinationen'
   }
@@ -80,9 +80,9 @@ const bronzeCases=[
   limit:'с. 11 · Каждый прыжок из списка разрешён не более двух раз.',
   credit:'Правило 612, с. 71. Только лишний прыжок в порядке исполнения теряет стоимость.',
   topics:{
-   announcement:'с. 11 · Прыжки и повторы · с. 11 · Виды и уровни вращений · с. 4 Приоритет правил · с. 11 · Дорожка шагов · с. 11 · Хореографические вращения и последовательности',
+   announcement:'с. 11 · Прыжки и повторы · Виды и уровни вращений · Дорожка шагов · Хореографические вращения и последовательности с. 4 · Приоритет правил',
    values:'с. 2–9, 14 · Базовая стоимость прыжков, вращений и дорожек',
-   handbook:'с. 14–25 · Зачёт вращений и дорожек · с. 2 · Элементы без стоимости · с. 6, 30–33 · Определение прыжков',
+   handbook:'с. 14–25 · Зачёт вращений и дорожек с. 2 · Элементы без стоимости с. 6, 30–33 · Определение прыжков',
    questions:'с. 1 · Вопрос 2, прыжки со звёздочкой',
    rules:'Правило 610, с. 65 · Каскады прыжков'
   }
@@ -121,7 +121,10 @@ for(const {locale,button,title,assumption,limit,credit,topics,stepLimit} of bron
    const edition=new Intl.DateTimeFormat(locale==='en'?'en-GB':locale,{dateStyle:'long',timeZone:'UTC'}).format(new Date(date));
    const item=documents.getByRole('listitem').filter({hasText:name});
    await expect(item.getByRole('link',{name:name+', '+edition})).toHaveAttribute('href',originals[index]);
-   await expect(item.getByText(location,{exact:true})).toBeVisible();
+   const text=item.getByText(location,{exact:true});
+   await expect(text).toBeVisible();
+   const labels=(await text.innerText()).split('\n').map(line=>line.split(' · ')[0]);
+   expect(new Set(labels).size).toBe(labels.length);
   }
   for(const [width,height] of [[320,568],[390,844],[844,390],[1280,1600]]){
    await page.setViewportSize({width,height});
@@ -175,7 +178,7 @@ test('each category cites the applicable editions and locations without deductio
   expect(await links.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')).sort())).toEqual(originals.slice(senior?1:0,senior?6:5).sort());
   for(const [title,date,topic] of [
    ['ISU Communication 2786','2 June 2026','pp. 2–9, 14 · Base values'],
-   ['Technical Panel Handbook, Single Skating','15 July 2026',senior?'pp. 30–33 · Jump repetitions and calls':'p. 2 · Elements without value · pp. 6, 30–33 · Jump calls'],
+   ['Technical Panel Handbook, Single Skating','15 July 2026',senior?'pp. 30–33 · Jump repetitions and calls':'p. 2 · Elements without value pp. 6, 30–33 · Jump calls'],
    ['Technical Committee Q&A 3','8 October 2026',senior?'p. 1 · Question 2, starred jumps in execution order':'p. 1 · Question 2, starred jumps'],
    ['ISU Sports Rules','12 June 2026','Rule 610, p. 65'],
    senior?['ISU Communication 2788','19 May 2026','pp. 2–5 · Spin and step levels']:
@@ -187,7 +190,7 @@ test('each category cites the applicable editions and locations without deductio
   }
   if(senior){
    await expect(list).not.toContainText('Elements without value');
-   await expect(list).toContainText('Rule 610, p. 65 · Jump combinations · Rule 612, p. 71 · Jump sequences');
+   await expect(list).toContainText('Rule 610, p. 65 · Jump combinations Rule 612, p. 71 · Jump sequences');
    await expect(list).toContainText('pp. 14–25 · Spins, steps and choreography');
   }
   await expect(list.getByRole('complementary')).toHaveCount(senior?0:1);
@@ -220,8 +223,25 @@ test('one edition keeps page 1 and page 11 in either order without duplicates',(
  const edition={document:'Event announcement',version:'2026-07-16'};
  for(const [first,second] of [['p. 1','p. 11'],['p. 11','p. 1']]){
   const sources=[first,second,first,second].map(location=>({...edition,location}));
-  expect(references(sources,'en')).toEqual([{...edition,location:first+' · '+second}]);
+  expect(references(sources,'en')).toEqual([{...edition,location:first+'\n'+second}]);
  }
+});
+
+test('a repeated page keeps all topics but stays apart from other documents and editions',()=>{
+ const adult='International Adult Figure Skating Competitions Technical Announcement';
+ const at=(document:string,version:string,location:string)=>({document,version,location,url:'https://example.test/'+encodeURIComponent(document+version)});
+ const sources=[
+  at(adult,'2026-07-16','p. 11, Bronze Free Skating, jumps'),
+  at(adult,'2026-07-16','p. 11, Free Skating, spins and level cap; p. 4, precedence'),
+  at(adult,'2026-07-16','p. 11, Free Skating, step sequence eligibility, movement requirements and level cap; p. 4, precedence'),
+  at(adult,'2025-07-16','p. 11'),
+  at('ISU Communication 2788','2026-05-19','p. 11')
+ ];
+ const result=references(sources,'en');
+ expect(result.map(source=>source.location)).toEqual([
+  'p. 11 · Jumps and repetitions · Spin types and levels · Step sequence\np. 4 · Rule precedence','p. 11','p. 11'
+ ]);
+ expect(result.map(source=>source.url)).toEqual([sources[0]!.url,sources[3]!.url,sources[4]!.url]);
 });
 
 test('the Bronze finding for a Silver Axel cites only jump eligibility',async({page},info)=>{

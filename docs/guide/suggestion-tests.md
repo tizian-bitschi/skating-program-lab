@@ -19,6 +19,11 @@ Browser tests use the local service unless the row describes a simulated respons
 
 | Expected result | Test |
 | --- | --- |
+| Lutz is off and 1Lz is required. The reason and the disabled button are visible on entry. When you clear 1Lz, the row stays, calculation is available and no search starts. | [`a personal conflict and the disabled calculation are visible on entry at ${width} x ${height}`](../../web/tests/narrow-status.spec.ts) |
+| Three required 1T show **Extra jump · 3 · 1T** and the rows 1, 2 and 3 in each language. When you clear one row, calculation is available. | [`a jump repetition shows its rows with the disabled calculation until one row is free`](../../web/tests/narrow-status.spec.ts) |
+| With one, two or three conflicts, the row with the focus is above the panel in each language. | [`more reasons do not cover the row with the focus at ${width} x ${height}`](../../web/tests/narrow-status.spec.ts) |
+| After a calculation, turn Lutz off. At 844 × 390, the outdated results and the search settings show the reason with the disabled button. | [`outdated results and the search settings show the reason for the disabled calculation`](../../web/tests/narrow-status.spec.ts) |
+| With six conflicts at 320 × 568, each reason and the button are in the same scroll area. | [`all reasons of a long conflict list stay in the scroll area of the page`](../../web/tests/narrow-status.spec.ts) |
 | Each control opens its destination. Back restores focus. | [`each search setting opens its control and Back restores the caller`](../../web/tests/restrictions.spec.ts) |
 | The six summaries agree with the [Adult announcement](../rules/isu-adult-2026-27.md) and [Senior Rule 612](../rules/isu-senior-2026-27.md). | [`six category summaries give the season and the jump, spin and sequence requirements`](../../web/tests/restrictions.spec.ts) |
 | The Gold example keeps the two solo jumps. The source opens at the correct address. The test intercepts the external request. | [`named limits and exact exclusions preserve required connections and undo`](../../web/tests/restrictions.spec.ts) |
@@ -43,7 +48,7 @@ Browser tests use the local service unless the row describes a simulated respons
 | --- | --- |
 | After a comparison, the repeated toe loop stays visible after a visit to Ability. Back returns to the previous panel. Release does not start a search. | [`Suggestions shows the conflict after a comparison and a visit to Ability`](../../web/tests/suggestion-behavior.spec.ts) |
 | In the [Bronze example](suggestions.md#release-one-occurrence), three entries minus one release leave two required IDs. Only an explicit calculation sends them. Undo and reload restore all three entries with the first two required. | [`release one Bronze toe loop in Suggestions (reordered: ${reorder})`](../../web/tests/adoption.spec.ts) |
-| With 1F and only Flip and Loop available, **Find suggestions** sends no search request. **Calculate suggestions** starts one search at 10.30 BV. | [`Find suggestions opens conditions without starting a calculation for a populated program`](../../web/tests/suggestion-behavior.spec.ts) |
+| With 1F and only Flip and Loop available, **Go to suggestions** sends no search request. **Calculate suggestions** starts one search at 10.30 BV. | [`Go to suggestions opens conditions without starting a calculation for a populated program`](../../web/tests/suggestion-behavior.spec.ts) |
 | The assessment stays available after release. The localized controls identify the position and code. | [`release keeps the draft assessment at ${width}px in ${locale}`](../../web/tests/adoption.spec.ts) |
 | A row has one check box. A reload keeps the selection. | [`optional suggestions keep one checkbox after release and reload`](../../web/tests/adoption.spec.ts) |
 | When you open a saved version, the entry stays optional. **Undo** and **Redo** are unavailable. | [`opening a saved optional entry clears program history`](../../web/tests/library.spec.ts) |
@@ -65,6 +70,9 @@ Browser tests use the local service unless the row describes a simulated respons
 
 | Expected result | Test |
 | --- | --- |
+| Each of the eight suggestions has one expansion control. A tap or a key changes it one time. | [`each suggestion has one expansion control with one keyboard stop`](../../web/tests/undo-and-expansion.spec.ts) |
+| Tap both Bronze suggestions with 1F+1Lo. The last action stays above the comparison button without a scroll by the skater. One more tap opens that suggestion. | [`the second selection keeps the last action clear at ${width}px`](../../web/tests/selection.spec.ts) |
+| Include the current program first. A visible action stays above the comparison button. | [`the current program in the comparison keeps the last action clear at ${width}px`](../../web/tests/selection.spec.ts) |
 | The first selection shows a disabled button. The second enables it. The last suggestion stays in view above the button. | [`selection leaves the last suggestion accessible above navigation`](../../web/tests/selection.spec.ts) |
 | With only Lutz off, compare one suggestion with the current Bronze program. Only `ChSq1` is common. Check 3.50 BV and a change of +7.20 BV. | [`one Bronze suggestion compares with the selected current program`](../../web/tests/comparison.spec.ts) |
 | Removing a Flip from the editor still permits a suggested solo Flip. The card gives the correct BV and origin for each element. Adoption from a closed comparison summary keeps the chosen order. A new complete check gives 10.30 BV. | [`a compared program preserves element values and requirements through adoption`](../../web/tests/suggestion-behavior.spec.ts) |
@@ -98,6 +106,8 @@ Browser tests use the local service unless the row describes a simulated respons
 
 | Expected result | Test |
 | --- | --- |
+| Undo of the first adoption makes only redo available. The message is correct in each language. | [`undo of the first adoption leaves only redo`](../../web/tests/undo-and-expansion.spec.ts) |
+| With an earlier Lutz change, undo and redo are available. Redo restores the program at 10.70 BV. | [`after a Lutz change, undo of an adoption leaves undo and redo`](../../web/tests/undo-and-expansion.spec.ts) |
 | The arrow only opens details. In English, German and Russian, undo restores the empty editor. Redo restores all entries. Back returns to suggestions. | [`${locale} labels, touch targets and keyboard focus at ${width}px`](../../web/tests/adoption.spec.ts) |
 | The two required Bronze toe loops keep their IDs. Both undo buttons and the keyboard restore 0.40, 0.40 and 0.00. Redo restores 10.80. A new edit clears redo. | [`undo and reload recover two required toe loops and one optional toe loop`](../../web/tests/adoption.spec.ts) |
 | The adopted Bronze program keeps 1Lz and SSp1. The check confirms compliance. | [`adoption keeps the two required Bronze entries and checks the result`](../../web/tests/adoption.spec.ts) |
@@ -125,7 +135,12 @@ Browser tests use the local service unless the row describes a simulated respons
 | --- | --- |
 | In Bronze, disable only Lutz. Hide combinations to get zero matches. Reset to restore all eight results and the selection without a new search. | [`Bronze filters keep the eight confirmed suggestions at 10.70 without substitution`](../../web/tests/connection-filters.spec.ts) |
 | In Silver, permit only single Axels and single Loops as listed jumps. Check all 24 layouts, their identities and the maximum of 10.70 BV for all four filter settings. | [`Silver separates combinations and sequences in the received list`](../../web/tests/connection-filters.spec.ts) |
-| Enter 1Lo, 1F, 1Lo in Silver. Release all three entries. Select Bronze and disable Lutz. The program with 1F+1T keeps all three solo jumps. The programs with 1Lo+1Lo keep only the solo Flip. Remove all three entries. The eight programs stay in the list. The similarity option is clear and disabled. The filter count disappears. | [`similarity counts both solo Loops in either order`](../../web/tests/connection-filters.spec.ts) |
+| Enter 1F, 1F and 1T. **Closest to my program** changes only the order of the eight Bronze suggestions. The numbers, the selection and 10.70 BV stay. No search starts. | [`sorting by similarity keeps every suggestion, its number and its selection`](../../web/tests/sorting.spec.ts) |
+| After a change of a required entry, a new calculation keeps **Closest to my program**. | [`a new calculation keeps the sort order`](../../web/tests/sorting.spec.ts) |
+| **No jump combinations** in Bronze gives 0 of 8, an explanation and a reset in each language. | [`zero matches show the scope and the reset in each language`](../../web/tests/sorting.spec.ts) |
+| In Bronze, the filter examples are Lz, 1T and SSp1. In Gold, they are Lz, 1A and CCoSp1. | [`the filter examples are available in the category`](../../web/tests/sorting.spec.ts) |
+| The rotation preference names its scope. The count is **Suggestions found**. The text explains the jump order. | [`count, rotation scope and jump order have clear names in each language`](../../web/tests/sorting.spec.ts) |
+| Enter 1Lo, 1F, 1Lo in Silver. Release all three entries. Select Bronze and disable Lutz. The program with 1F+1T keeps all three solo jumps. The programs with 1Lo+1Lo keep only the solo Flip. Remove all three entries. The eight programs stay in the list. **Sort** shows **By number**. **Closest to my program** is disabled. The filter count disappears. | [`similarity counts both solo Loops in either order`](../../web/tests/connection-filters.spec.ts) |
 | The total stays visible in three languages. A filter reset keeps the selection and calculation. An empty program has no BV difference. | [`localized totals and filter reset keep the selected program`](../../web/tests/results-ux.spec.ts) |
 | Filters respect jump types, spin codes and connections. Two suggestions exclude the current program until you select it. Then check the three common elements and the change in BV. | [`Bronze shortlist shows the different whole jumps before adoption`](../../web/tests/results-ux.spec.ts) |
 | A filter keeps the original numbers and the selection across pages. | [`filter includes jump parts across pages and preserves program numbers and selection`](../../web/tests/results-ux.spec.ts) |

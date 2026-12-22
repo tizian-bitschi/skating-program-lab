@@ -15,6 +15,8 @@ export function baseValueFormatter(locale:Locale){
  return (hundredths:number|null|undefined)=>hundredths==null?'—':format.format(hundredths/100);
 }
 
+// The two choreographic elements have one value. Their code always ends in 1.
+export const formCode=(form:string)=>form==='ChSq'||form==='ChSp'?form+'1':form;
 export function formName(locale:Locale,id:string):string {
  if(id in catalog.en)return text(locale,id as TextKey);
  const suffix=['CoSp','USp','SSp','CSp','LSp'].find(s=>id.endsWith(s));

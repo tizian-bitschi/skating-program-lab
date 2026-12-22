@@ -8,7 +8,7 @@ It does not indicate difficulty, execution quality or a preference between progr
 
 ## Check the search settings
 
-In **My program**, select **Find suggestions**. The app opens **Suggestions** without a calculation.
+In **My program**, select **Go to suggestions**. The app opens **Suggestions** without a calculation.
 Select **Results** to open the last calculation again. Select a row with an arrow to check a setting.
 Select **Rules and sources** to check the [category requirements](categories.md).
 Select **Change category** to open the [category list](categories.md#read-the-rules-for-a-different-category).
@@ -16,7 +16,8 @@ Use the browser Back button to return to **Suggestions**.
 
 - **Ability** shows **All permitted elements** until you set a lower limit.
   Select a named limit to go to its control.
-- Select **Same direction** to change the rotation preference.
+- Select [**Combinations and sequences · same direction**](../evidence/259/after/conditions-390.png) to change the rotation preference. The button shows the current preference. It applies only to connections.
+- In a required connection, the jump order stays the same. Whole elements can change position.
 - **Exclusions** shows the number of excluded connections. Select a connection to find **Restore connection**.
 - If a list has more than two limits or exclusions, select the count to see all names.
 - An empty program has no list of required entries. For a program with entries, use the [check boxes](#check-the-required-entries).
@@ -38,12 +39,17 @@ Changes do not start a calculation.
 3. To let the search choose all elements, clear all the **Keep for suggestions** boxes or start with an empty program.
 4. In **Suggestions**, select **Calculate suggestions**. Use the same button to repeat a search after a change.
 
-The [Results view](../evidence/234/results.png) opens when you start the calculation.
-Select **Search settings** or use the browser Back button to return to the settings.
+The [Results view](../evidence/259/after/results-390.png) opens when you start the calculation.
+Select **Back to search settings** or use the browser Back button to return to the settings.
 Select **Results** or use Forward to return to the same calculation.
 These actions keep your filter and selection. They do not start a calculation.
-After a change in **Ability**, open **Suggestions**. If you see results, select **Search settings**.
+After a change in **Ability**, open **Suggestions**. If you see results, select **Back to search settings**.
 If required jumps repeat too often, **Suggestions** shows the conflict.
+The conflicts stay at the bottom of the screen with the disabled **Calculate suggestions** button, also when you scroll.
+On a narrow screen, they are above the navigation.
+If the list of conflicts is too high for the screen, scroll to the end of the page to read it.
+For example, disable Lutz with a required 1Lz. The [reason and the button](../evidence/257/after/blocked-390.png) are visible immediately.
+Clear the check box of 1Lz. The row stays and you can calculate. The app does not start a search.
 Use the browser Back button to return to the previous panel.
 Each path uses your limits, rotation preference, exclusions and required elements.
 
@@ -73,11 +79,11 @@ You can still use the confirmed programs.
 
 1. In **Adult Bronze**, add three separate `1T` entries to an empty program.
 2. Open **Suggestions**.
-3. Select the third row, marked **Excess repetition**. This clears its check box.
+3. Select the third row, marked **Extra jump · 3 · 1T**. This clears its check box.
 4. Make sure that only positions 1 and 2 have a check mark.
 5. To keep the first two jumps, select **Calculate suggestions**.
 
-[Three required toe loops before release](../evidence/237/search-conflict.png)
+[Three required toe loops before release](../evidence/247/after/repeated-390.png)
 
 ![Three toe loops with only the first two required](../evidence/237/requirements.png)
 
@@ -130,13 +136,13 @@ You can also use `1Lo+1F` with one solo Flip and one solo Loop. The maximum stay
 | **All highest-value variants found.** | The confirmed count now gives the total number of optimal compositions. Different orders of the same whole elements count once. |
 | **Calculation cancelled.** | Collection cannot resume. Any proved maximum and confirmed programs remain available on this page. The list can be incomplete. |
 
-During collection, see the [partial count](../evidence/234/partial.png).
-**Programs confirmed so far** gives a partial count during collection, during a pause and after cancellation.
-Only **All highest-value variants found.** gives a final total under **Confirmed programs**.
+During collection, see the [partial count](../evidence/259/after/partial-390.png).
+**Found so far** gives a partial count during collection, during a pause and after cancellation.
+Only **All highest-value variants found.** gives a final total under **Suggestions found**.
 The list keeps its suggestion numbers when you pause, continue or filter the results.
 
 To stop collection temporarily, select **Pause collection** after proof.
-See the [maximum and partial count during a pause](../evidence/234/pause-desktop.png).
+See the [maximum and partial count during a pause](../evidence/259/after/partial-1280.png).
 To end the calculation, select **Cancel calculation**. This action also works during a pause.
 On a phone, the **Suggestions** button shows **Paused** during a pause. See the [paused search](../evidence/234/paused.png).
 The pause symbol identifies **Pause collection**. The play symbol identifies **Continue collection**.
@@ -147,7 +153,7 @@ The browser keeps all received programs in memory. If the list grows too large, 
 
 ## Filter by connection type
 
-1. After the calculation gives results, open [**Filters**](../evidence/234/filters.png).
+1. After the calculation gives results, open [**Filters**](../evidence/259/after/filters-390.png).
 2. Select **No jump combinations** to remove programs with a combination from the list.
 3. To hide programs with a sequence, select **No jump sequences**. Adult Bronze does not permit sequences and omits this control.
 
@@ -156,9 +162,10 @@ Spins and choreography stay in the programs. The number beside **Filters** shows
 
 For example, disable only Lutz in Adult Bronze. Start with an empty program and the default rotation preference.
 The eight programs at 10.70 BV each have a combination.
-Select **No jump combinations**. The [empty list](../evidence/234/empty-filter.png) shows **0 of 8 suggestions**.
+Select **No jump combinations**. The [empty list](../evidence/259/after/empty-390.png) shows **0 of 8 suggestions**.
+The filters check only the suggestions found.
 The app keeps the maximum. It does not calculate a different program.
-Select **Reset filters** to see the eight programs again in the original order.
+Select **Reset filters** to see the eight programs again.
 The app keeps your selection and moves the focus to **Filter by code**.
 
 ## Compare the alternatives
@@ -166,7 +173,8 @@ The app keeps your selection and moves the focus to **Filter by code**.
 Read the maximum BV above the list. All confirmed programs have this BV.
 Each row shows the suggestion number and all element codes in order.
 A repeated element has one code for each occurrence.
-Select **Show all elements** to see names, credited values, jump counts and connections.
+Select [**Show all elements**](../evidence/261/after/closed-390.png) to see names, credited values, jump counts and connections.
+The text and its arrow are one control. Select [**Hide elements**](../evidence/261/after/open-390.png) to close the list.
 Read the jump class in the code, as in the [program editor](program.md#use-the-program-editor).
 In the comparison, each value beside an element is its credited base value. The total has a separate label.
 In [German](../evidence/234/current.png), **Basiswert** identifies the current total and **Differenz** gives the change.
@@ -185,14 +193,20 @@ For example, `1Lo` also finds connections with this jump.
 The filter checks all received programs. It keeps suggestion numbers and the selection.
 Clear the field to see all programs. A new accepted calculation clears the code filter.
 
-Expand [**Filters**](../evidence/234/filters.png) for more criteria.
+Expand [**Filters**](../evidence/259/after/filters-390.png) for more criteria.
 To hide combinations or sequences, [filter by connection type](#filter-by-connection-type).
 Under **Avoid jump**, enter a jump type or code. For example, `Lz, 1A` excludes all Lutz jumps and the single Axel.
 Use **Spin code** for an exact code, for example `CCSp1`.
-**Closest to my program** sorts the results by the number of additions and removals.
-This count includes duplicates and ignores the order of whole elements.
-If you remove the last entry, the application clears **Closest to my program**.
-You cannot select it with an empty program.
+To sort the results, select an order under [**Sort**](../evidence/259/after/sorted-390.png):
+
+- **By number** is the order of the calculation.
+- **Closest to my program** sorts by the number of additions and removals.
+  This number includes duplicates and ignores the order of whole elements.
+
+Sorting does not start a calculation. The list keeps all suggestions, their numbers and your selection.
+**Reset filters** and a new calculation do not change the sort order.
+If you remove the last entry, the app uses **By number** again.
+You cannot select **Closest to my program** with an empty program.
 After a category change, the same element still counts as a match.
 For a connection, the jump order and the direct step assumption must also agree.
 The count does not measure difficulty.
@@ -206,14 +220,16 @@ For example, the service confirms eight suggestions. The browser has only two.
 If both match, the [count](../evidence/234/pending-filter.png) shows **So far: 2 of 2 suggestions**.
 If no program meets the conditions, the count starts with zero.
 Use the cross in a search field to clear that field.
-Select **Reset filters** (filter with a cross) to restore the full list and its original order.
+Select **Reset filters** (filter with a cross) to restore the full list. The sort order stays the same.
 The calculation, proof and selection stay the same.
 
-[Code filter](../evidence/234/overview.png) · [Suggestions](../evidence/234/results.png) · [Phone selection](../evidence/234/en-390.png)
+[Code filter](../evidence/234/overview.png) · [Suggestions](../evidence/259/after/results-390.png) · [Phone selection](../evidence/234/en-390.png)
 
 1. Select the box beside a suggestion number.
    [**Compare (1)**](../evidence/234/one.png) shows the count. The button stays disabled until you select a second program.
    On a phone, the button stays above the navigation buttons when you scroll.
+   If the comparison button covers an action that was visible, the view moves up. You can then use the [last action](../evidence/250/after/second-tap-390.png) immediately.
+   If the details of a suggestion are higher than the screen, scroll to its action.
 2. Select another program. To include your current program, select **Compare my program**.
    This box is available only if your program has entries.
 3. To select more programs, use **Next programs**, **Previous programs** or the **Page** field.
@@ -227,7 +243,7 @@ The calculation, proof and selection stay the same.
    **Difference** identifies each different element. **Different credit** identifies a change in the credited BV.
    You can copy or adopt a suggestion.
 9. Select the program heading again to restore the short list.
-10. Select the back arrow (**Back to suggestions**). The app restores the page, the scroll position and keyboard focus on **Compare**.
+10. Select **Back to results**. The app restores the page, the scroll position and keyboard focus on **Compare**.
 
 For example, keep only `ChSq1` in Adult Bronze. Set only **Lutz** to **Off**.
 Calculate the suggestions. Select one suggestion and **Compare my program**.
@@ -264,7 +280,7 @@ For repeated elements, compare the first occurrence in each program, then the se
 
 ![Differences and common elements in selected programs](../evidence/234/compare.png)
 
-[Phone comparison](../evidence/234/phone-compare.png) · [Long connection on a narrow screen](../evidence/234/phone-sequence.png)
+[Phone comparison](images/phone-compare.png) · [Long connection on a narrow screen](../evidence/234/phone-sequence.png)
 
 ### Example with eight Bronze programs
 
@@ -316,6 +332,7 @@ To allow a connection again, use **Exclusions**. See [exact connection exclusion
 
 A change to the category, ability, required occurrences, rotation preference or exclusions stops the old search.
 The **Outdated** label beside the maximum applies to all results.
+If a conflict blocks a new calculation, its reason is above the outdated results with the disabled button.
 You can read the programs and an open comparison.
 You cannot select, compare, copy or adopt these programs or exclude a connection from them.
 Even after you undo an exclusion, start the calculation again.

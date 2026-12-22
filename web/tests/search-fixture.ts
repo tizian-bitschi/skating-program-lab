@@ -1,5 +1,6 @@
 import {expect, type Locator,type Page, test as base} from '@playwright/test';
-export {expect} from '@playwright/test';
+export {expect,type Page} from '@playwright/test';
+import {navigate,setEnabled} from './picker';
 
 // Also release sessions whose creation response arrived after input invalidation.
 export const test=base.extend<{searchCleanup:void}>({
@@ -57,3 +58,20 @@ export async function findConnection(page:Page,code:string){
  if(await detail.getAttribute('open')===null)await detail.locator('summary').click();
  return action;
 }
+
+export async function filterBronzeWithoutLutz(page:Page,code:string){
+ await setEnabled(page,'Lz',false);
+ await navigate(page,'suggestions');
+ await page.getByTestId('calculate').click();
+ await page.getByTestId('result-filter').fill(code);
+}
+
+// Adult announcement, 16 July 2026 and Communication 2786. Four jump slots,
+// one pair ending in Lo or T. Two F and two Lo (4 × 0.50) plus S or T
+// (0.40) reach the upper bound. See the enumeration in guide/suggestions.md.
+export const bronzeLayouts=[
+ '1F+1Lo 1F 1Lo 1S','1F+1Lo 1F 1Lo 1T',
+ '1Lo+1Lo 1F 1F 1S','1Lo+1Lo 1F 1F 1T',
+ '1S+1Lo 1F 1F 1Lo','1T+1Lo 1F 1F 1Lo',
+ '1F+1T 1F 1Lo 1Lo','1Lo+1T 1Lo 1F 1F'
+];

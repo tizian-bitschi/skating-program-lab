@@ -8,6 +8,17 @@ Each link names a test in the selected file. Titles with variables cover several
 
 | Expected result | Test |
 | --- | --- |
+| Four Three Turns from LFO have the entries LFO, LBI, LFO, LBI and the exits LBI, LFO, LBI, LFO. The labels are above their columns. | [`a Three Turn from LFO shows LBI as its exit and the entry of the next step`](../../web/tests/edge-roles.spec.ts) |
+| The edge legend opens in each language with one action. The tracing does not move. | [`the edge legend opens directly in each result view at ${width} x ${height}`](../../web/tests/edge-roles.spec.ts) |
+| The legend names both edges for rows such as LFO → LBI. It names only the exit edge for rows with one edge. | [`the legend names the edges that the step rows show`](../../web/tests/edge-roles.spec.ts) |
+| The first pass shows LFO → RBO and the repeat shows RBO → LFO with 4 or 16 steps. The line stays in view at the start, middle and end. | [`${name} keeps its length and boundary edges in view in both passes`](../../web/tests/long-patterns.spec.ts) |
+| 16 steps with glides (Rocker, Loop and Mohawk) count as 16 steps in both passes. The line also stays in view in the full tracing. | [`glides do not count and the summary follows the selected pass`](../../web/tests/long-patterns.spec.ts) |
+| One Loop from LFO shows one step and LFO → LFO in each language. | [`one step uses the singular in each language`](../../web/tests/long-patterns.spec.ts) |
+| In landscape from 568 × 320, the card uses at least 90% of the height below the header. All buttons are beside it. | [`landscape gives the full height to the card and keeps the controls beside it`](../../web/tests/long-patterns.spec.ts) |
+| Without a touch screen, the instructions name **Next pattern** only. The mouse and the keyboard request a new pattern. | [`mouse users read how to select the next pattern and get it with the mouse and the keyboard`](../../web/tests/edge-roles.spec.ts) |
+| With a touch screen, the instructions also name the swipe. | [`touch users read about the swipe and can use the button`](../../web/tests/edge-roles.spec.ts) |
+| Each pass, settings and SVG action has the same name on a phone and on a desktop. | [`pass, settings and SVG actions have the same names on a phone and on a desktop`](../../web/tests/edge-roles.spec.ts) |
+| The settings, the result and the full tracing have the same header. Practice stores only the language. | [`practice keeps one header from the settings to the tracing at ${width}px`](../../web/tests/headers.spec.ts) |
 | The eight step types each have three buttons. A tap or Space changes the selection directly. | [`each step condition changes with one tap or one key`](../../web/tests/step-conditions.spec.ts) |
 | The back arrow shows its name in three languages. The language selector shows the code and has a full name for each option. | [`the practice back arrow shows its local name on hover and keyboard focus`](../../web/tests/start.spec.ts) |
 | At 320 × 568, scroll to Choctaw. All three buttons and **Generate pattern** are visible together. | [`Choctaw choices and Generate stay in reach together at 320 × 568`](../../web/tests/step-conditions.spec.ts) |
@@ -71,6 +82,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | --- | --- |
 | Each built-in category opens its own repertoire. | [`every service-advertised built-in profile renders through the same UI`](../../web/tests/repertoire.spec.ts) |
 | The six categories show the applicable topics, editions, pages and links. The Bronze list excludes fall deductions on page 11. | [`each category cites the applicable editions and locations without deductions`](../../web/tests/source-links.spec.ts) |
+| Page 11 occurs once with all its topics. A different edition or document keeps its own page 11 and link. | [`a repeated page keeps all topics but stays apart from other documents and editions`](../../web/tests/source-links.spec.ts) |
 | The same edition shows pages 1 and 11 once each in the order received. | [`one edition keeps page 1 and page 11 in either order without duplicates`](../../web/tests/source-links.spec.ts) |
 | After a change from Silver to Bronze, the source for `1A` gives the jump restriction on page 11. | [`the Bronze finding for a Silver Axel cites only jump eligibility`](../../web/tests/source-links.spec.ts) |
 | A transition finding for Rule 610 shows only the combination rule on page 65. | [`a Rule 610 transition finding cites only the combination rule`](../../web/tests/source-links.spec.ts) |
@@ -113,6 +125,12 @@ Each link names a test in the selected file. Titles with variables cover several
 | Two toe loops in Bronze pass the repetition check. Three give one finding after a page change. | [`Bronze reports one repetition for three toe loops after navigation`](../../web/tests/product-behavior.spec.ts) |
 | [Move the connection](program.md#edit-the-plan). The excess mark moves to its second jump. The total stays at 1.40 until replacement. | [`Bronze excess follows the component in skating order`](../../web/tests/product-behavior.spec.ts) |
 | The current draft keeps its BV when an earlier complete check finishes. | [`a late complete response cannot replace the edited draft`](../../web/tests/product-behavior.spec.ts) |
+| Winter gives a green check mark and 5.70. Silver with 1Lz gives amber and 0.60. Three 1T in Bronze give red and 0.80. The library and the training sheet agree. A violation has priority over a missing spin. | [`compliant, incomplete and noncompliant programs have different text, symbols and colors in each view`](../../web/tests/check-states.spec.ts) |
+| Lutz off keeps 5.70 and the compliant result. The row and the conflict list give the cause in each language. | [`a personal conflict keeps the compliant result and names its cause in each language`](../../web/tests/check-states.spec.ts) |
+| A maximum and an exact exclusion give a different cause in each language. | [`a maximum and an exact exclusion give their own cause`](../../web/tests/check-states.spec.ts) |
+| A third 1A as a called Waltz has the code 1A in both views. | [`a called Waltz has the code 1A in both repetition findings`](../../web/tests/check-states.spec.ts) |
+| The third 1T has the name **Extra jump · 3 · 1T** in the editor and in the search settings. | [`the same extra jump has one name in the editor and the search settings`](../../web/tests/check-states.spec.ts) |
+| Pending and failed checks stay gray. A late reply does not replace the failed check. **Try again** gives 0.60. | [`pending and failed checks stay neutral and a late reply cannot replace the current result`](../../web/tests/check-states.spec.ts) |
 | A disabled Lutz in a saved program gives one personal conflict. The compliant program keeps 5.70 BV. | [`a restored personal conflict preserves Bronze compliance and credit`](../../web/tests/product-behavior.spec.ts) |
 | The [called Waltz](../specs/waltz-planning.md) and three Axels with different rotations count as four jumps of one kind. | [`called Waltz shares the Axel kind across rotations`](../../web/tests/adoption.spec.ts) |
 | After two triple Axels and two triple toe loops, only the second triple Salchow has an excess mark. | [`Senior marks the second execution of the third repeated triple`](../../web/tests/product-behavior.spec.ts) |
@@ -134,6 +152,7 @@ Each link names a test in the selected file. Titles with variables cover several
 
 | Expected result | Test |
 | --- | --- |
+| After Lutz is off, the undo symbol stays in its position. Its name is **Undo ability change**. The program stays the same. The next undo applies the limit again. | [`the undo symbol keeps its position and names the Ability change at ${width} x ${height}`](../../web/tests/undo-and-expansion.spec.ts) |
 | Back restores focus to the button that opened the group. Forward moves focus to the selected group. | [`Forward restores Spins and focus after two visits to Ability`](../../web/tests/ability-groups.spec.ts) |
 | In Exclusions, select any other group directly. Back restores focus. | [`Exclusions keeps all four groups accessible and Back restores focus`](../../web/tests/ability-groups.spec.ts) |
 | The rotation switch follows the jump limits. Select Off or Single for each listed Bronze jump. | [`Bronze jump choices precede rotation and support touch and keyboard in ${locale}`](../../web/tests/ability-groups.spec.ts) |
@@ -148,7 +167,8 @@ Each link names a test in the selected file. Titles with variables cover several
 | Loop Off keeps both connections. Release the required connection to permit calculation. | [`Loop Off keeps both connections and blocks only the required occurrence`](../../web/tests/ability.spec.ts) |
 | A lower limit identifies only the jumps and spins above it. | [`lowering jump and spin ceilings marks only the unavailable occurrences`](../../web/tests/ability.spec.ts) |
 | Step and choreography limits keep all entries. | [`step and choreography changes keep whole entries`](../../web/tests/ability.spec.ts) |
-| The undo button shows its full name in each language. | [`ability labels, values and focus remain readable at ${width}px`](../../web/tests/ability.spec.ts) |
+| Turn Lutz off and add 1T. The undo symbol in **Ability** restores Lutz and keeps 1T. Turn Lutz off again and add 1S. Ctrl+Z removes 1S. Lutz stays off. | [`the Ability undo keeps later edits and Ctrl+Z reverses the last edit`](../../web/tests/undo-and-expansion.spec.ts) |
+| Labels, values and focus in **Ability** are readable in each language. | [`ability labels, values and focus remain readable at ${width}px`](../../web/tests/ability.spec.ts) |
 | After several changes, undo reverses only the last limit. A reload keeps both connections and their required flags. | [`rapid changes keep all occurrences and undo only the latest limit`](../../web/tests/ability.spec.ts) |
 | A late assessment cannot restore a conflict. | [`late ability assessment cannot restore a conflict after undo`](../../web/tests/ability.spec.ts) |
 | Axel Off causes a personal conflict for the called Waltz. | [`called Waltz stays in the program with an Axel Off conflict until undo`](../../web/tests/search.spec.ts) |
@@ -159,9 +179,16 @@ Each link names a test in the selected file. Titles with variables cover several
 
 | Expected result | Test |
 | --- | --- |
+| In Bronze, tap 1Lz and 1Lo. The value is 1.10 and the search field is empty. Direct entry of 1Lz+1Lo gives the same value. | [`1Lz and 1Lo by touch give 1.10 and an empty search field`](../../web/tests/menu-and-parts.spec.ts) |
+| Part buttons have a border and a focus outline. They are disabled during a request. | [`part buttons show focus and are disabled while the next parts load`](../../web/tests/menu-and-parts.spec.ts) |
 | A pair can end or take a third jump. Keyboard entry and reordering preserve the selected codes. | [`optional pair and third jump, translated names, keyboard reorder and reflow`](../../web/tests/manual.spec.ts) |
 | The Gold pair gives 110 hundredths. A third Loop remains available. The Axel sequence gives 170 hundredths. | [`optional_pair_completion_third_jump_and_exact_exclusion_are_independent`](../../service/tests/manual.rs), [`sequence_assumption_is_preserved_and_malformed_transport_is_typed`](../../service/tests/manual.rs) |
 | The builder shows a value only for a complete choice. Check the Euler, correction, cancellation and replacement. | [`Gold corrections preserve the prefix and leave the program intact until replacement`](../../web/tests/builder.spec.ts) |
+| Bronze offers five first jumps and no Waltz. With 1T and 1Lo off, both builders explain the empty list. With 1Lo on, 1Lz+1Lo gives 1.10. | [`both builders offer only first jumps that permit a pair and explain when none exists`](../../web/tests/builder.spec.ts) |
+| W+1T gives 0.40 in Silver. Axel off removes W and 1A as first parts. An excluded Gold pair keeps the longer connection and both solo jumps. | [`Silver keeps W+1T until Axel is off and Gold keeps the triple after its pair is excluded`](../../web/tests/builder.spec.ts) |
+| In Bronze, each offered part leads to one of the permitted pairs. | [`bronze_parts_lead_only_to_the_permitted_pairs`](../../service/tests/manual.rs) |
+| In Silver, the offered parts lead to all 366 permitted connections and to no others. | [`silver_parts_lead_to_every_permitted_connection`](../../service/tests/manual.rs) |
+| In Silver and Gold, each offered part leads to a complete connection. Axel off removes all Axel and Waltz parts. | [`waltz_and_axel_limits_control_silver_and_gold_parts`](../../service/tests/manual.rs) |
 | The sequence action and the **Undo last part** label stay in view in all three languages. | [`Gold sequence action stays accessible in all three languages`](../../web/tests/builder.spec.ts) |
 | After a reset, searching by part name selects a new connection. The direct step into Axel gives one required sequence worth 1.70 BV after reload. | [`reset a connection and save an Axel sequence as one required entry`](../../web/tests/product-behavior.spec.ts) |
 | An excluded pair leaves the solo jumps and a longer connection available. Restoration works even with an unavailable component. | [`exact exclusion preserves pair components and longer wholes, survives reload and unavailable limits`](../../web/tests/exclusions.spec.ts) |
@@ -199,6 +226,16 @@ Each link names a test in the selected file. Titles with variables cover several
 | The Silver check gives direct access to the spin list. | [`Silver prompts for its required spin after each edit`](../../web/tests/editor-ux.spec.ts) |
 | The first toe loop stays after you remove the connection and the second toe loop. A reload keeps the first ID. | [`undo keeps earlier occurrences and removes one whole connection per step`](../../web/tests/editor-ux.spec.ts) |
 | Start with `1T`. Add `SSpB` and `1Lz+1Lo`. Two undo actions leave only the original `1T`. | [`Bronze catalog searches all groups and undoes only additions from this visit`](../../web/tests/catalog-entry.spec.ts) |
+| In Winter, SSp1 shows **Current** and does not respond to a tap, a click or the keyboard. History and versions stay the same. SSpB gives 5.40 BV in the same row. | [`the current spin cannot replace itself and SSpB keeps the position and the required flag`](../../web/tests/replacement.spec.ts) |
+| For CSSp1, only CSSp1 is current. SSp1 is available. | [`each spin form and level is a different choice`](../../web/tests/replacement.spec.ts) |
+| A solo jump and ChSq1 show **Current** in the list. | [`a jump and a choreographic sequence are current in the list view`](../../web/tests/replacement.spec.ts) |
+| For 1T+1Lo, the connection 1Lo+1T is available. | [`only the same connection in the same order is current`](../../web/tests/replacement.spec.ts) |
+| The current 1F+1A+SEQ does not respond. 1Lz+1Lo replaces it in the same row and stays required. | [`the current connection and its direct step cannot replace themselves`](../../web/tests/replacement.spec.ts) |
+| After a change from Bronze to Silver, SSp1 and 1Lz+1Lo are still current. | [`the current choice stays current after a change of category`](../../web/tests/replacement.spec.ts) |
+| At 320 px, the label for the current choice fits in each language. | [`the current label fits in each language at 320 px`](../../web/tests/replacement.spec.ts) |
+| In add mode, you can add CCoSp1 and 1Lz+1Lo two times. | [`ordinary addition permits the same element and connection again`](../../web/tests/replacement.spec.ts) |
+| 1A has **Jump class**. CCoSp1 and StSq1 have **Level**. | [`jumps have a class and spins have a level in each language`](../../web/tests/replacement.spec.ts) |
+| **Ability** shows ChSq1 and ChSp1 and stores the form ChSq. | [`Ability shows the codes of the choreographic elements and keeps the forms`](../../web/tests/replacement.spec.ts) |
 | [Select a level](program.md#edit-the-plan) in the SSp or CSSp group. Replace the required SSp1 in Winter and check 5.40 BV. | [`Winter offers each Bronze sit spin level directly and replaces only the selected spin`](../../web/tests/catalog-entry.spec.ts) · [Results and images](../issue-236/README.md) |
 | Check the sit spin values against [ISU 2786, pages 6 and 8](../../tests/fixtures/isu-2786-2026-06-02-source-values.tsv). Replace `SSp1` after `1Lz` with `1T`. Check 1.00, the same occurrence and the cleared check box. | [`Bronze groups spins by type and replaces only the selected occurrence`](../../web/tests/catalog-entry.spec.ts) |
 | Search for `Loop` after `1Lz`. Select the next jump. Find a sit spin to add or replace an element. | [`connection search keeps continuations and finds individual elements for addition and replacement`](../../web/tests/catalog-entry.spec.ts) |
@@ -215,6 +252,18 @@ Each link names a test in the selected file. Titles with variables cover several
 
 | Expected result | Test |
 | --- | --- |
+| A new draft shows **Active** and **No version yet**, also after a reload. | [`an active draft has no version before the first save`](../../web/tests/program-states.spec.ts) |
+| Winter has 5.70 BV and **Saved**. SSpB gives 5.40 BV, **Changed since the last version** and still one version. A second save gives two versions and **Saved**. | [`automatic storage keeps the version count and a new version removes the changed state`](../../web/tests/program-states.spec.ts) |
+| Undo restores 5.70 BV and **Saved** without a new version. | [`Undo to the content of the latest version shows the saved state`](../../web/tests/program-states.spec.ts) |
+| With Winter and Summer, only the active Summer row shows a version state. | [`only the active program shows a version state`](../../web/tests/program-states.spec.ts) |
+| When the browser cannot store SSpB, the row does not show **Saved**. The message stays. | [`a storage failure does not show the saved state`](../../web/tests/program-states.spec.ts) |
+| A change in another tab shows its message. The row does not show **Saved**. | [`a change in another tab keeps its own message and does not show the saved state`](../../web/tests/program-states.spec.ts) |
+| **New program** is the dialog title and **Create** is the button. | [`the creation dialog has a title and a different confirmation in each language`](../../web/tests/program-states.spec.ts) |
+| At 320 px, the check symbol is beside its text and the language code is complete. | [`at 320 px the status symbol is beside its text and the language code is complete`](../../web/tests/narrow-status.spec.ts) |
+| After **Save version** at 320 × 568, the message and the check result are visible together. | [`the save message and the status are visible together at 320 px`](../../web/tests/narrow-status.spec.ts) |
+| Each of the six menu actions has a symbol beside its text in each language. | [`all six menu actions have a symbol beside the text at ${width} x ${height}`](../../web/tests/menu-and-parts.spec.ts) |
+| Escape, **Close** and Back close the menu. Winter, its versions and 5.70 BV stay the same. The menu button gets the focus. | [`the menu backdrop is dark and dismissal leaves Winter unchanged`](../../web/tests/menu-and-parts.spec.ts) |
+| A double click on **Rename**, **Save version**, **Make a copy**, **New program** or **Training sheet** runs the action one time. | [`each menu action runs one time`](../../web/tests/menu-and-parts.spec.ts) |
 | After Back, Forward shows Winter in the name field. The library stays empty. | [`Forward restores the name dialog without submitting it`](../../web/tests/library.spec.ts) |
 | The empty draft Winter stays in the library when Summer opens. | [`a named empty draft survives a new program`](../../web/tests/library.spec.ts) |
 | The Undo and Redo labels fit on a 320 × 480 screen. | [`toolbar labels follow keyboard focus and hover on a short phone`](../../web/tests/library.spec.ts) |
@@ -234,7 +283,13 @@ Each link names a test in the selected file. Titles with variables cover several
 | Adult Silver and mixed directions return with version 1. Version 3 contains 1Lz and 1A. Version 2 keeps 1Lz and 1T. | [`Winter shows numbered versions and keeps later entries after an earlier edit`](../../web/tests/library.spec.ts) |
 | After a reload and a switch, Summer stays active. Winter keeps 1A in version 1 and adds 1T in version 2. | [`removing active Winter keeps both versions in the trash without recreating a program`](../../web/tests/library.spec.ts) |
 | The draft keeps 1T and 1S. The saved version keeps only 1T. | [`cancel and failed removal preserve Winter when ${key} is full`](../../web/tests/library.spec.ts) |
+| The header stays the same in all planner views. Nested views have one return action with the correct focus. Only **Calculate suggestions** starts a search. | [`all planner views have one header and one return action at ${width}px`](../../web/tests/headers.spec.ts) |
+| Go to the start page and open the planner again. The return actions of versions, rules, results, comparison and training keep their destination. | [`return actions keep their destination after a visit to the start page`](../../web/tests/headers.spec.ts) |
+| **Go to suggestions** opens the conditions in each language. | [`Go to suggestions has the same meaning in each language`](../../web/tests/headers.spec.ts) |
 | Back returns focus to Versions in all three languages. | [`version labels and Back at ${width}px`](../../web/tests/library.spec.ts) |
+| Read version 1 of Winter in Adult Bronze. There is no category selector. The draft, 5.70 BV and the version count stay the same. | [`reading Winter versions leaves the Bronze program unchanged after ${leave}`](../../web/tests/library.spec.ts) |
+| With versions open, the undo key does not change the draft. After storage recovery, the return action has focus. | [`version history keeps keyboard focus after storage recovery and ignores undo keys`](../../web/tests/library.spec.ts) |
+| Read an Adult Silver and an Adult Bronze version. The changed draft, undo, redo and the search results stay the same. | [`reading versions from two categories keeps the changed draft, its history and the search`](../../web/tests/library.spec.ts) |
 | An earlier version opens without loss of changes. | [`saving, switching and reading older versions preserve edited programs across reloads`](../../web/tests/library.spec.ts) |
 | Favorites, copies and restored programs remain available on a phone. | [`phone favorites, named variants, rename, duplicate and reversible deletion`](../../web/tests/library.spec.ts) |
 | After removal, a change to Adult Silver gives a separate draft with the same settings as Winter. | [`a category change after removal gives a draft even when another program has the same settings`](../../web/tests/library.spec.ts) |

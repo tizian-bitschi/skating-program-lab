@@ -4,6 +4,7 @@ use axum::{
 };
 use http_body_util::BodyExt;
 use serde_json::{json, Value};
+use std::collections::BTreeSet;
 use tower::ServiceExt;
 #[tokio::test]
 async fn manual_credit_preserves_occurrences_and_binary_construction() {
@@ -183,7 +184,8 @@ async fn exclusion_identity_survives_context_changes_and_reports_responsible_occ
         );
         assert_eq!(choices["excludedConnections"][0]["parts"][0]["form"], "Lz");
         if context["profile"] == "independent-http-policy" {
-            assert_eq!(choices["next"], json!(["1Lz", "W"]));
+            // Only Lutz is permitted. The next jump must be a toe loop or loop, so no connection exists.
+            assert_eq!(choices["next"], json!([]));
             continue;
         }
         let mut pair = json!({"requestId":"pair","revision":43,"context":context,"personalLimits":{},"prefix":["1F","1Lo"]});
@@ -306,4 +308,214 @@ async fn senior_missing_roles_keep_distinct_translation_keys() {
             .collect()
         );
     }
+}
+#[tokio::test]
+async fn only_the_second_identical_senior_solo_reports_a_reduced_credit() {
+    // Rule 612, p. 71, applies to two solos. Communication 2786 gives 8.00 for 3A and 0.50 for 1Lo.
+    let app = skating_planning_service::app();
+    for profile in [
+        "isu-senior-2026-27-women-free",
+        "isu-senior-2026-27-men-free",
+    ] {
+        let context = json!({"profile":profile,"ruleEdition":"2026-06-12","scoringTable":"isu-2786-2026-06-02"});
+        for (codes, credits, reduced) in [
+            (["3A", "3A"], [Some(800), Some(640)], Some(1)),
+            (["3A+1Lo", "3A"], [Some(850), Some(800)], None),
+            (["3A", "3A+1Lo"], [Some(800), Some(850)], None),
+            (["2A", "2A"], [Some(330), Some(330)], None),
+        ] {
+            let body = json!({"requestId":"reduced","revision":1,"context":context,"entries":entries(&context,&codes),"submission":"draft"});
+            let (status, result) = post(app.clone(), "/api/v1/program-assessments", body).await;
+            assert_eq!(status, StatusCode::OK, "{result}");
+            for (index, credit) in credits.into_iter().enumerate() {
+                let row = &result["elements"][index];
+                assert_eq!(row["creditedHundredths"], json!(credit), "{codes:?}");
+                let expected = (reduced == Some(index))
+                    .then(|| json!({"reason":"second_solo","tableHundredths":800,"percentage":80}));
+                assert_eq!(row.get("creditReduction"), expected.as_ref(), "{codes:?}");
+            }
+        }
+        // Three identical triples exceed the limit. No row has the two-solo reduction.
+        let body = json!({"requestId":"excess","revision":2,"context":context,"entries":entries(&context,&["3A","3A","3A"]),"submission":"draft"});
+        let (_, result) = post(app.clone(), "/api/v1/program-assessments", body).await;
+        assert!(result["elements"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|row| row.get("creditReduction").is_none()));
+    }
+}
+
+async fn connection_options(
+    app: &axum::Router,
+    profile: &str,
+    limits: &Value,
+    mixed: bool,
+    prefix: &[String],
+) -> Value {
+    let body = json!({"requestId":"parts","revision":1,"context":{"profile":profile,"ruleEdition":"2026-07-16","scoringTable":"isu-2786-2026-06-02"},"personalLimits":limits,"allowMixedDirections":mixed,"prefix":prefix});
+    let (status, options) = post(app.clone(), "/api/v1/connections/options", body).await;
+    assert_eq!(status, StatusCode::OK, "{options}");
+    options
+}
+/// Follow every offered part. Each prefix must be complete or lead to a complete connection.
+async fn complete_connections(
+    app: &axum::Router,
+    profile: &str,
+    limits: &Value,
+    mixed: bool,
+) -> BTreeSet<String> {
+    let mut found = BTreeSet::new();
+    let mut open = vec![Vec::<String>::new()];
+    while let Some(prefix) = open.pop() {
+        let options = connection_options(app, profile, limits, mixed, &prefix).await;
+        let next = options["next"].as_array().unwrap();
+        let completions = options["completions"].as_array().unwrap();
+        assert!(
+            prefix.is_empty() || !next.is_empty() || !completions.is_empty(),
+            "{profile} offers {prefix:?} without a complete connection"
+        );
+        found.extend(
+            completions
+                .iter()
+                .map(|c| c["code"].as_str().unwrap().to_string()),
+        );
+        for part in next {
+            open.push([prefix.clone(), vec![part.as_str().unwrap().into()]].concat());
+        }
+    }
+    found
+}
+fn pairs(first: &[&str], second: &[&str]) -> BTreeSet<String> {
+    first
+        .iter()
+        .flat_map(|a| second.iter().map(move |b| format!("{a}+{b}")))
+        .collect()
+}
+#[tokio::test]
+async fn bronze_parts_lead_only_to_the_permitted_pairs() {
+    // Adult announcement, p. 9: singles except Axel, one combination of two jumps, no sequence or Euler.
+    // The landing edge permits only a toe loop or loop in the same direction.
+    let app = skating_planning_service::app();
+    let bronze = "isu-adult-2026-27-bronze";
+    let singles = ["1T", "1S", "1Lo", "1F", "1Lz"];
+    let off = |ids: &[&str]| json!({"jumps":ids.iter().map(|id| (id.to_string(), json!({"enabled":false}))).collect::<serde_json::Map<_, _>>()});
+    assert_eq!(
+        complete_connections(&app, bronze, &json!({}), false).await,
+        pairs(&singles, &["1T", "1Lo"])
+    );
+    assert_eq!(
+        complete_connections(&app, bronze, &json!({}), true).await,
+        pairs(&singles, &singles)
+    );
+    assert_eq!(
+        complete_connections(&app, bronze, &off(&["T"]), false).await,
+        pairs(&["1S", "1Lo", "1F", "1Lz"], &["1Lo"])
+    );
+    for (limits, mixed, first) in [
+        (json!({}), false, json!(["1F", "1Lo", "1Lz", "1S", "1T"])),
+        (off(&["T", "Lo"]), false, json!([])),
+        (off(&["T", "Lo"]), true, json!(["1F", "1Lz", "1S"])),
+    ] {
+        let options = connection_options(&app, bronze, &limits, mixed, &[]).await;
+        assert_eq!(options["next"], first);
+    }
+}
+/// Build all single-jump connections in the same direction from the announcement.
+/// Three listed jumps, one Euler, one sequence step into an Axel type and two occurrences of each jump are permitted.
+fn single_jump_connections(first: &[&str]) -> BTreeSet<String> {
+    let kind = |code: &str| {
+        if code == "W" {
+            "1A".to_string()
+        } else {
+            code.to_string()
+        }
+    };
+    let mut found = BTreeSet::new();
+    let mut open: Vec<(Vec<&str>, bool)> = first.iter().map(|code| (vec![*code], false)).collect();
+    while let Some((parts, sequence)) = open.pop() {
+        let listed: Vec<_> = parts
+            .iter()
+            .filter(|part| **part != "Eu")
+            .map(|part| kind(part))
+            .collect();
+        if listed
+            .iter()
+            .any(|code| listed.iter().filter(|other| *other == code).count() > 2)
+        {
+            continue;
+        }
+        if listed.len() > 1 {
+            found.insert(parts.join("+") + if sequence { "+SEQ" } else { "" });
+        }
+        if listed.len() == 3 {
+            continue;
+        }
+        for code in ["1T", "1Lo"] {
+            open.push(([parts.clone(), vec![code]].concat(), sequence));
+        }
+        for code in ["1A", "W"] {
+            open.push(([parts.clone(), vec![code]].concat(), true));
+        }
+        if !parts.contains(&"Eu") {
+            for code in ["1S", "1F", "1A", "W"] {
+                open.push(([parts.clone(), vec!["Eu", code]].concat(), sequence));
+            }
+        }
+    }
+    found
+}
+#[tokio::test]
+async fn silver_parts_lead_to_every_permitted_connection() {
+    // Adult announcement, pp. 9–10. W is a downgraded 1A and uses its two occurrences.
+    let expected = single_jump_connections(&["W", "1T", "1S", "1Lo", "1F", "1Lz", "1A"]);
+    assert!(expected.contains("W+1A+SEQ"));
+    assert!(!expected.contains("1A+1A+W+SEQ"));
+    let app = skating_planning_service::app();
+    let offered = complete_connections(&app, "isu-adult-2026-27-silver", &json!({}), false).await;
+    assert_eq!(offered, expected);
+}
+#[tokio::test]
+async fn waltz_and_axel_limits_control_silver_and_gold_parts() {
+    let app = skating_planning_service::app();
+    for profile in ["isu-adult-2026-27-silver", "isu-adult-2026-27-gold"] {
+        let all = complete_connections(&app, profile, &json!({}), false).await;
+        for code in ["W+1T", "1Lz+1Lo", "1Lz+1Lo+1Lo", "1Lz+1A+SEQ"] {
+            assert!(all.contains(code), "{profile} needs {code}");
+        }
+        for code in ["1Lz+1F", "1A+1A+W+SEQ"] {
+            assert!(!all.contains(code), "{profile} must not offer {code}");
+        }
+        let waltz =
+            connection_options(&app, profile, &json!({}), false, &["W".into(), "1T".into()]).await;
+        assert_eq!(waltz["completions"][0]["baseHundredths"], 40);
+        // The announcement calls W as a downgraded Axel, so Axel Off also removes W.
+        let limits = json!({"jumps":{"A":{"enabled":false}}});
+        let without = complete_connections(&app, profile, &limits, false).await;
+        assert!(without.contains("1Lz+1Lo"));
+        assert!(without.iter().all(|code| !code
+            .split('+')
+            .any(|part| part.ends_with('A') || part == "W")));
+    }
+}
+#[tokio::test]
+async fn a_saved_exclusion_stays_valid_when_the_connection_is_no_longer_offered() {
+    let context = json!({"profile":"isu-adult-2026-27-silver","ruleEdition":"2026-07-16","scoringTable":"isu-2786-2026-06-02"});
+    let key = "isu-adult-2026-27-silver:2026-07-16:isu-2786-2026-06-02:1A+1A+W+SEQ:true";
+    let app = skating_planning_service::app();
+    let body = json!({"requestId":"saved","revision":1,"context":context,"prefix":[],"excludedConnections":[key]});
+    let (status, options) = post(app.clone(), "/api/v1/connections/options", body).await;
+    assert_eq!(status, StatusCode::OK, "{options}");
+    assert_eq!(options["excludedConnections"][0]["key"], key);
+    let body = json!({"requestId":"saved","revision":2,"context":context,"entries":[{"id":"saved","elementKey":key}],"excludedConnections":[key],"submission":"draft"});
+    let (status, assessed) = post(app, "/api/v1/program-assessments", body).await;
+    assert_eq!(status, StatusCode::OK, "{assessed}");
+    assert_eq!(
+        assessed["personalConflicts"][0]["translationKey"],
+        "excluded"
+    );
+    assert_eq!(
+        assessed["categoryFindings"][0]["translationKey"],
+        "jump_exact"
+    );
 }

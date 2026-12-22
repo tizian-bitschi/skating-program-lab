@@ -3,6 +3,7 @@ import {computed,nextTick,onUnmounted,ref,watch} from 'vue';
 import Planner from './App.vue';
 import StepGenerator from './StepGenerator.vue';
 import ActionIcon from './ActionIcon.vue';
+import {plannerEntries,type PlannerState} from './planner-history';
 import {appText} from './app-text';
 import LanguageControl from './LanguageControl.vue';
 import {browserLocale,type Locale} from './i18n';
@@ -27,7 +28,6 @@ const plannerOpened=ref(tool.value==='planner');
 const plannerLocale=ref(locale.value);
 const phone=matchMedia('(max-width:1099px)');
 const compact=ref(phone.matches);
-const generator=ref<InstanceType<typeof StepGenerator>>();
 const resize=()=>compact.value=phone.matches;
 phone.addEventListener('change',resize);
 document.documentElement.lang=locale.value;
@@ -36,7 +36,7 @@ watch(locale,value=>{
  document.documentElement.lang=value;
  try{localStorage.setItem('skating-c2-language',value);}catch{/* Keep the session language. */}
 });
-let plannerState=history.state?.planningPanel?history.state:undefined;
+let plannerState:PlannerState|undefined=history.state?.planningPanel?history.state:undefined;
 async function display(next?:Tool){
  const previous=tool.value;
  if(next===previous)return;
@@ -50,7 +50,8 @@ async function display(next?:Tool){
  document.querySelector<HTMLElement>(next?'.home':'#open-'+previous)?.focus();
 }
 function open(next:Tool){
- history.pushState(next==='steps'?{practice:true}:plannerState??{planningPanel:'program'},'');
+ const entries=next==='steps'?[{practice:true}]:plannerEntries(plannerState??{planningPanel:'program'});
+ for(const state of entries)history.pushState(state,'');
  void display(next);
 }
 function home(){
@@ -59,6 +60,8 @@ function home(){
  void display();
 }
 function back(){
+ // The browser Back button can leave the planner from a view that Home did not save.
+ if(history.state?.planningPanel)plannerState=history.state;
  void display(currentTool());
 }
 window.addEventListener('popstate',back);
@@ -73,14 +76,14 @@ onUnmounted(()=>{
   v-model="plannerLocale" @update:model-value="locale=$event" @home="home"/>
  <div v-if="tool!=='planner'" :class="tool?'app-frame practice-frame':'start'" :data-panel="tool">
   <header class="tool-bar">
-   <button v-if="tool" class="home" data-testid="practice-home" :aria-label="ui.home" @click="home"><span aria-hidden="true">←</span> <span class="home-label">{{ui.home}}</span></button>
+   <button v-if="tool" class="home" data-testid="practice-home" :aria-label="ui.home" @click="home"><ActionIcon name="back"/><span class="home-label">{{ui.home}}</span></button>
    <strong v-else>Skating Program Lab</strong>
    <div v-if="tool" id="practice-heading"></div>
-   <LanguageControl v-model="locale" :compact="compact && tool==='steps' && generator?.settingsOpen"/>
+   <LanguageControl v-model="locale" :compact="compact && tool==='steps'"/>
   </header>
   <main v-if="tool"><div class="workspace">
    <section id="area-steps" class="planning-panel" :aria-label="ui.steps">
-    <StepGenerator ref="generator" :compact="compact" :locale="locale"/>
+    <StepGenerator :compact="compact" :locale="locale"/>
    </section>
   </div></main>
   <main v-else>
@@ -101,6 +104,7 @@ onUnmounted(()=>{
 .tool-bar label{display:flex;gap:10px;align-items:center}
 .tool-bar select,.navbar .home,.tool-bar .home{min-height:44px;background:#122c3e;color:white;border:1px solid #759197;padding:4px 8px;white-space:nowrap}
 .navbar .home{margin-right:auto;min-width:44px}
+.tool-bar .home{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 @media(max-width:600px){.navbar .home{padding:4px;font-size:14px;gap:2px}}
 .start main{max-width:880px;padding:clamp(24px,6vw,72px) 16px}
 .start h1{font-size:1.55rem;margin:0 0 16px}
@@ -120,7 +124,7 @@ onUnmounted(()=>{
  #practice-heading:not(:empty){display:flex;align-items:center;justify-content:space-between;flex:1}
  .tool-bar:has(#practice-heading:not(:empty)) .home{position:relative;width:44px;font-size:20px;border:0}
  .tool-bar:has(#practice-heading:not(:empty)) .home:focus-visible{outline:none}
- .tool-bar:has(#practice-heading:not(:empty)) .home:focus-visible [aria-hidden]{display:block;line-height:20px;outline:2px solid white;border-radius:4px}
+ .tool-bar:has(#practice-heading:not(:empty)) .home:focus-visible svg{outline:2px solid white;border-radius:4px}
  .tool-bar:has(#practice-heading:not(:empty)) .home-label{display:none}
  .tool-bar:has(#practice-heading:not(:empty)) .home:is(:hover,:focus-visible) .home-label{display:block;position:absolute;left:0;bottom:-8px;font-size:14px;line-height:18px;pointer-events:none}
  #practice-heading:not(:empty)+label span{display:none}

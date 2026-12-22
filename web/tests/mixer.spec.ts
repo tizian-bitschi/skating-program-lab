@@ -63,8 +63,8 @@ test('group controls preserve maxima, undo restores individual settings with exi
  await expect(sit).toHaveValue('0');
  await batches.getByText('Enable all').click();
  await expect(sit).toHaveAttribute('aria-valuetext','Maximum: Basic');
- await expect(page.getByTestId('undo-ability')).toHaveText('Undo ability change');
- await page.getByTestId('undo-ability').click();
+ await expect(page.getByTestId('undo')).toHaveAccessibleName('Undo ability change');
+ await page.getByTestId('undo').click();
  await expect(sit).toHaveValue('0');
  await openPicker(page);
  await page.getByTestId('add-1Lz').click();

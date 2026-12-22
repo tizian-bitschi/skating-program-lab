@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import {computed} from 'vue';
-import {constructionStatus,groupFindings} from './assessment-findings';
+import CheckResult from './CheckResult.vue';
+import {groupFindings} from './assessment-findings';
 import type {Locale} from './i18n';
-import type {LibraryCheck} from './library-assessments';
+import {checkState,type LibraryCheck} from './library-assessments';
 import {editorText} from './manual-text';
 
 const props=defineProps<{locale:Locale;check?:LibraryCheck}>();
 const labels=computed(()=>editorText[props.locale]);
 const unknown=computed(()=>({en:'Unknown',de:'Unbekannt',ru:'Нет данных'})[props.locale]);
+const state=computed(()=>checkState(props.check));
 const plan=computed(()=>props.check?.plan?.construction==='input_unavailable'?undefined:props.check?.plan);
 const findings=computed(()=>groupFindings(plan.value,props.locale,()=>'').length);
 const total=computed(()=>{
@@ -17,17 +19,17 @@ const total=computed(()=>{
 </script>
 
 <template>
- <span class="assessment" v-if="check?.pending">{{labels.checking}}</span>
- <span class="assessment" v-else>
-  <span v-if="check?.failed">{{labels.failed}}</span>
-  <span v-else-if="check && !plan">{{labels.input_unavailable}}</span>
-  <strong>{{labels.total}}: {{total}}</strong>
-  <span v-if="plan">{{labels[constructionStatus(plan)]}}</span>
-  <span v-if="!plan||findings">{{labels.category}}: {{plan?findings:unknown}}</span>
-  <span v-if="!plan||plan.personalConflicts.length">{{labels.personal}}: {{plan?.personalConflicts.length??unknown}}</span>
+ <span class="assessment" :data-check="state">
+  <CheckResult v-if="check" :state="state">{{labels[state]}}</CheckResult>
+  <template v-if="!check?.pending">
+   <strong>{{labels.total}}: {{total}}</strong>
+   <span v-if="!plan||findings">{{labels.category}}: {{plan?findings:unknown}}</span>
+  </template>
  </span>
+ <span class="personal" v-if="!check?.pending&&(!plan||plan.personalConflicts.length)">{{labels.personal}}: {{plan?.personalConflicts.length??unknown}}</span>
 </template>
 
 <style scoped>
-.assessment{display:flex;flex-wrap:wrap;gap:2px 16px;margin:6px 0}
+.assessment{display:flex;align-items:center;flex-wrap:wrap;gap:2px 16px;margin:6px 0;padding:6px;border-radius:6px}
+.personal{display:block;margin:6px 0;padding-left:8px;border-left:3px solid var(--border)}
 </style>

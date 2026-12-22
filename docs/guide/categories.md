@@ -18,7 +18,8 @@ All six profiles use the Scale of Values in Communication 2786 of 2 June 2026.
    The [Silver example](images/silver-rules.png) shows the season, jump limits, spin requirements and sequences.
 3. Expand **Rules and scoring table** to see the sources for the category you selected.
    The [Bronze example](images/sources.png) shows the topic and page numbers for each published document.
-   Page 11 has separate references for jumps, spin types and levels, step sequences and choreography.
+   Each page reference occurs once for a document and edition. Its topics follow the page number.
+   Page 11 has the topics jumps, spin types and levels, step sequences and choreography.
    Bronze does not permit a step sequence (`StSq`).
    Page 4 gives the order of application of the rules.
    For Adult categories, see **Application assumption** below the documents.
@@ -119,6 +120,10 @@ For example, `1T`, `1T`, `2T` and `2T` exceed the limit in Gold.
   Of these repeated codes, at most one can be a quadruple or quintuple.
 
 In Senior, if both occurrences of the same triple, quadruple or quintuple are solos, the second earns 80% BV.
+The editor shows this [reason below the second solo](../evidence/252/after/second-solo-390.png) (German image).
+For example, the English text is **Second solo 3A · 80% of 8.00 = 6.40**.
+If one of the two jumps is in a connection, both jumps keep the full value and the reason does not appear.
+An extra jump has a category finding instead.
 This credit rule permits a valid program with reduced BV.
 For example, two solo `3A` jumps earn 8.00 and 6.40.
 

@@ -39,8 +39,9 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Application assumption for Adult jumps and separate competition rules | [Read the rules](categories.md#read-the-rules-for-a-different-category) | [Source tests](program-tests.md#choose-a-profile-and-use-the-workspace) and [correction D](../239-sources.md) |
 | Sources for construction, recognition and credit by category and edition | [Read the rules](categories.md#read-the-rules-for-a-different-category) | [Source links](program-tests.md#choose-a-profile-and-use-the-workspace) and [findings](program-tests.md#enter-and-assess-a-program) |
 | Six categories, versioned rules, table, source links, three languages | [Start and inspect a plan](program.md) | [Choose a profile and use the workspace](program-tests.md#choose-a-profile-and-use-the-workspace) |
-| Four planner areas, browser history and keyboard focus | [Workspace](program.md) | [Choose a profile and use the workspace](program-tests.md#choose-a-profile-and-use-the-workspace) |
+| Four planner areas, one header, clear return actions, browser history and keyboard focus | [Start page](README.md#choose-a-task) and [workspace](program.md) | [Choose a profile and use the workspace](program-tests.md#choose-a-profile-and-use-the-workspace) |
 | Empty editor, program menu, rename without a new version, required entries and history | [Edit the plan](program.md#edit-the-plan) and [program menu](program-library.md#keep-a-version) | [Editor tests](program-tests.md#enter-and-assess-a-program) |
+| Reason, table value and percentage for the second identical Senior solo | [Senior rules](categories.md) | [Category tests](category-tests.md#repetitions-and-waltz) |
 | Jump classes in codes, spin levels, names and credited values | [Read a row](program.md#use-the-program-editor), [compare](suggestions.md#compare-the-alternatives) and [export](program-library.md#take-the-plan-to-training) | [Element names](program-tests.md#enter-and-assess-a-program) and [correction B](../237-element-names.md) |
 | Full program order, last addition from this visit and search controls | [Correct the last addition](program.md#correct-the-last-addition) | [Program entry tests](program-tests.md#enter-and-assess-a-program) |
 | Phone icons, current page, addition and replacement of one occurrence | [Use the picker](program.md#check-a-bronze-program) | [Navigation and entry tests](program-tests.md#choose-a-profile-and-use-the-workspace) |
@@ -49,7 +50,9 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Practice without a program, help and preservation of old notes | [Step generator](steps.md) | [Step patterns](program-tests.md#step-patterns) |
 | One tap or one key to select a step condition | [Step types](steps.md) | [Step patterns](program-tests.md#step-patterns) |
 | S patterns, free patterns, required steps, repeat sides and length controls with button names | [Step generator](steps.md) | [Step patterns](program-tests.md#step-patterns) |
-| Next pattern, swipe to the left, cancellation and service failure | [Change a pattern](steps.md#change-a-pattern) | [Step patterns](program-tests.md#step-patterns) |
+| Entry and exit edge labels and the edge legend | [Read the tracing](steps.md#read-and-save-the-step-tracing) | [Step patterns](program-tests.md#step-patterns) |
+| Step count, start edge and end edge of the selected pass | [Practise on a phone](steps.md#practise-on-a-phone) | [Step patterns](program-tests.md#step-patterns) |
+| Next pattern, instructions for the input device, swipe to the left, cancellation and service failure | [Change a pattern](steps.md#change-a-pattern) | [Step patterns](program-tests.md#step-patterns) |
 | Phone practice, full tracing, pass selection and return from settings | [Practise on a phone](steps.md#practise-on-a-phone) | [Step patterns](program-tests.md#step-patterns) |
 | Full semicircles without a step, held edges and step count | [Glide on a lobe](steps.md#glide-on-a-lobe) | [Step patterns](program-tests.md#step-patterns) |
 | Start arrow, size of short tracings, Three Turn and Bracket points, step codes in each language and long patterns | [Read the tracing](steps.md#read-and-save-the-step-tracing) | [Step patterns](program-tests.md#step-patterns) |
@@ -58,9 +61,9 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Category limits, separate spin variants, jump classes, rotation preference, steps, choreography, group changes, personal conflicts and undo | [Ability](program.md#adjust-ability) | [Set personal limits](program-tests.md#set-personal-limits) |
 | Program title, credited value, check result, entry actions and save confirmation | [Program editor](program.md#use-the-program-editor) | [Winter and the program menu](program-tests.md#enter-and-assess-a-program) |
 | Direct replacement of an affected occurrence or whole connection, movement, removal and undo | [Correct a violation](program.md#correct-a-violation) | [Occurrence tests](program-tests.md#enter-and-assess-a-program) |
-| Automatic checks for missing requirements and violations, grouped findings, personal conflicts and original sources | [Read the result](program.md#read-the-assessment) | [Assessment tests](program-tests.md#enter-and-assess-a-program) |
+| Automatic checks with a symbol, text and color for each result, missing requirements and violations, grouped findings, personal conflicts and original sources | [Read the result](program.md#read-the-assessment) | [Assessment tests](program-tests.md#enter-and-assess-a-program) |
 | Element lookup, duplicates, requirements, order, draft, complete plan, credited values and findings | [Editor](program.md#edit-the-plan) | [Enter and assess a program](program-tests.md#enter-and-assess-a-program) |
-| Table values, part removal, undo and replacement of a connection | [Connect jumps](program.md#connect-jumps) | [Builder tests](program-tests.md#connect-jumps-and-exclude-exact-connections) |
+| Only parts with a complete connection, table values, part removal, undo and replacement of a connection | [Connect jumps](program.md#connect-jumps) | [Builder tests](program-tests.md#connect-jumps-and-exclude-exact-connections) |
 | Separate lists for combinations and sequences, required conflicts, release and undo | [Exclude or restore](program.md#exclude-or-restore-a-connection) | [Exact exclusions](program-tests.md#connect-jumps-and-exclude-exact-connections) |
 | Rotation direction, combinations, sequences, Euler and exact exclusions | [Connections](program.md#connect-jumps) | [Connect jumps and exclude exact connections](program-tests.md#connect-jumps-and-exclude-exact-connections) |
 | [Correct an extra jump](program.md#edit-the-plan) | [Adult credit](categories.md#repetitions) | [Browser](program-tests.md#enter-and-assess-a-program) and [library](category-tests.md#repetitions-and-waltz) |
@@ -70,9 +73,11 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Maximum proof, alternatives, pause, continue, cancel, retry and session loss | [Calculation](suggestions.md) | [Proof and collection](suggestion-tests.md#proof-and-collection) |
 | Compare one or more suggestions with your current program | [Select your program](suggestions.md#compare-the-alternatives) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
 | Short and full lists with each difference once, including repeated elements and changes in credit | [Eight Bronze programs](suggestions.md#example-with-eight-bronze-programs) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
-| All codes in each summary, comparison button above navigation, selection across pages and filters, removal of hidden selections and keyboard focus | [Comparison](suggestions.md#compare-the-alternatives) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
+| All codes in each summary, comparison button above navigation, visible actions after each selection, selection across pages and filters, removal of hidden selections and keyboard focus | [Comparison](suggestions.md#compare-the-alternatives) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
 | Exclusion from results, outdated values and recalculation | [Calculate suggestions](suggestions.md#exclude-a-connection-and-calculate-again) | [Exclusion and recalculation](suggestion-tests.md#exclusion-and-recalculation) |
 | Adoption from the list or comparison, required occurrences, undo and redo in the program history | [Adoption](suggestions.md#use-a-program-and-undo-the-change) | [Adoption and undo](suggestion-tests.md#adoption-and-undo) |
+| Reason for a blocked calculation beside the button | [Start a calculation](suggestions.md#start-a-calculation) | [Search settings](suggestion-tests.md#search-settings) |
+| Program menu symbols, dismissal and one execution for each action | [Program menu](program-library.md) | [Program library and history](program-tests.md#program-library-and-history) |
 | Active limits, exclusions and category rules | [Check the search settings](suggestions.md#check-the-search-settings) | [Search settings](suggestion-tests.md#search-settings) |
 | Check required entries, release a repeated jump and review search diagnostics | [Check the required entries](suggestions.md#check-the-required-entries) and [recovery](suggestions.md#recover-from-a-problem) | [Conflict recovery](suggestion-tests.md#conflict-recovery) |
 | Check settings before calculation and select one occurrence or a whole connection | [Release one occurrence](suggestions.md#release-one-occurrence) | [Release and undo](suggestion-tests.md#release-and-undo) |
@@ -85,14 +90,19 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Changes to the draft or tool during a program switch | [Start or open a program](program-library.md#start-or-open-a-program) | [Program library and history](program-tests.md#program-library-and-history) |
 | Name dialogs and actions for a draft without a version | [Library](program-library.md#compare-programs-in-library) | [Program library and history](program-tests.md#program-library-and-history) and [checks for G](../evidence/243/README.md) |
 | Names for new programs, copies and suggestions, automatic names, cancellation and Forward | [New program](program-library.md#start-or-open-a-program) and [suggestion copy](suggestions.md#use-a-program-and-undo-the-change) | [Program library and history](program-tests.md#program-library-and-history) |
+| Active program and its version state | [Compare programs](program-library.md#compare-programs-in-library) | [Program library and history](program-tests.md#program-library-and-history) |
 | Draft status, versions, independent copies, rename and changes in another tab | [Make a copy](program-library.md#make-a-copy) | [Program library and history](program-tests.md#program-library-and-history) |
 | Active row, return to the editor, latest versions, credited BV and separate counts | [Compare programs](program-library.md#compare-programs-in-library) | [Program checks](program-tests.md#program-library-and-history) |
-| Numbered versions, earlier settings and later changes | [Open an earlier version](program-library.md#open-an-earlier-version) | [Program library and history](program-tests.md#program-library-and-history) |
+| Numbered versions, the saved category of each version, earlier settings and later changes | [Open an earlier version](program-library.md#open-an-earlier-version) | [Program library and history](program-tests.md#program-library-and-history) |
 | Removal, storage failure and recovery of all versions | [Remove and restore](program-library.md#remove-and-restore-a-program) | [Program library and history](program-tests.md#program-library-and-history) |
 | Saved programs, favorites, trash and library recovery | [Save programs](program-library.md) | [Program library and history](program-tests.md#program-library-and-history) |
 | Current training sheet, print view, text download and return to the editor | [Training sheet](program-library.md#take-the-plan-to-training) | [Training tests](program-tests.md#first-use) |
+| One expansion control for each suggestion | [Compare the alternatives](suggestions.md#compare-the-alternatives) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
 | Undo and redo, arrow labels and keyboard shortcuts | [Undo and redo](program-library.md#undo-and-redo) | [Program library and history](program-tests.md#program-library-and-history) |
+| Codes of the choreographic elements in **Ability** | [Adjust ability](program.md#adjust-ability) | [Workspace controls](program-tests.md#workspace-controls) |
+| Current element during a replacement, jump class and spin level | [Edit a program](program.md#edit-the-plan) | [Workspace controls](program-tests.md#workspace-controls) |
 | Catalog groups, direct selection of a level for each spin variant, pasted connections, row replacement, level and drag controls | [Edit a program](program.md#edit-the-plan) | [Workspace controls](program-tests.md#workspace-controls) |
+| Sort order for received suggestions | [Compare programs](suggestions.md#compare-the-alternatives) | [Result controls](suggestion-tests.md#result-controls) |
 | Jump and spin filters, similarity after a category change or removal of the last entry, BV difference and saved proposals | [Compare programs](suggestions.md#compare-the-alternatives) | [Result controls](suggestion-tests.md#result-controls) |
 | Independent combination and sequence filters, count and reset | [Connection filters](suggestions.md#filter-by-connection-type) | [Result controls](suggestion-tests.md#result-controls) |
 | Level names, catalog position, language changes, current library data and live checks on the training sheet | [Edit a program](program.md#edit-the-plan) and [Library](program-library.md) | [First use](program-tests.md#first-use) |
@@ -126,12 +136,13 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Long program title](images/long-title.png) | At 390 px, the title uses two lines beside the history controls. |
 | [Save after a scroll](images/save-scrolled.png) | After you save at row 16, check the message below the title. |
 | [Save confirmation](images/save-320.png) | Check the message below Winter on a 320 px screen. |
-| [Program menu](images/program-menu.png) | Select an action for the open draft. |
+| [Program menu](images/program-menu.png) | Each of the six actions has a symbol. The page behind the menu is dark. |
 | [Planner at 320 px](images/planner-320.png) | Both entry actions are above the navigation buttons. |
-| [Practice at 320 px](images/practice-320.png) | Both passes, the tracing control, help and the download button fit in one row. |
+| [Practice at 320 px](images/practice-320.png) | Both passes, the tracing control, the edge legend and the download button fit in one row. The help button is in the header. |
 | [Phone workspace](images/mobile.png) | Select **Program planner** to return to the list of tools. Check the category and four navigation buttons. |
 | [Ability at 1099 px](images/navigation-phone.png) and [1100 px](images/navigation-desktop.png) | The navigation buttons move from the bottom to the left. |
 | [Step generator](images/steps.png) | Select **Same side**. Under **Step types**, select **Required** for Three Turn, Bracket and Rocker. Use **−** and **+** to change the length. |
+| [Header of the conditions](../evidence/253/after/conditions-390.png) and [training sheet](../evidence/253/after/training-390.png) | Compare the back arrow with the home symbol. The training sheet has one return action. |
 | [Back arrow on a phone](images/practice-back.png) | Use Tab to show **Start page** below the arrow. |
 | [Length on a phone](images/step-length-phone.png) | Under **Starting edge and length**, use **−** and **+** on each side of the number. |
 | [Length buttons](images/step-length.png) | Use Tab to show **Increase length** above **Length (2–16)**. |
@@ -139,6 +150,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Change settings on a phone](images/step-settings.png) | Select **Generate new pattern** or **Cancel**. |
 | [Help](images/step-help.png) | Check the edge codes and the step codes. |
 | [Practice card](images/pattern.png) | Read the steps from the bottom. Compare the Bracket and the Three Turn. |
+| [Edge legend](../evidence/254/after/legend-390.png) | Read the three letters of an edge code. |
 | [Tracing only](images/steps-full.png) | Read all the step codes on the selected pass. |
 | [Long pattern](images/steps-long.png) and [finish](images/steps-long-end.png) | Scroll from the start of a 16-step pass to the last glide and Rocker. |
 | [Landscape start](images/steps-long-landscape.png) and [finish](images/steps-long-landscape-end.png) | Read the same pass with the phone horizontal. |
@@ -149,19 +161,23 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Rename](images/rename-program.png) | The old name is Winter. The new name is Spring. |
 | [Make a copy](images/copy-program.png) | Summer is a copy of the Winter draft. |
 | [Copy a suggestion](../evidence/234/copy-suggestion.png) | Final is a copy of Suggestion 1. |
-| [Versions](images/versions.png) | Winter has two versions. The latest contains 1Lz and 1T. |
+| [Versions](images/versions.png) | Winter has two versions with different categories. The latest contains 1Lz and 1T. The header has no category selector. |
 | [Remove a program](images/remove-program.png) | Check the name Winter before you move it to the trash. |
 | [Trash](images/trash.png) | Summer stays active when you restore Winter. |
-| [Library](images/library.png) | The list shows 0.40 BV for the favorite Summer and 0.80 BV for the active program Winter. |
-| [Ability with a program](images/ability-group.png) | Group controls and **Undo ability change** after a change to Loop. |
-| [Personal conflict](images/ability-conflict.png) | The program panel shows the personal conflict and the full 1.10 BV for the connection. |
+| [Library](images/library.png) | The list shows 0.40 BV for the favorite Summer and 0.80 BV for the active program Winter. The active row shows its version state. |
+| [Ability with a program](images/ability-group.png) | Group controls and the undo symbol after a change to Loop. |
+| [Suggestion list](../evidence/261/after/closed-390.png) and [open suggestion](../evidence/261/after/open-390.png) | The arrow is beside **Alle Elemente anzeigen** and **Elemente ausblenden**. |
+| [Disabled Lutz in Winter](../evidence/251/after/personal-390.png) | The result stays green with 5.70 BV. The conflict and its cause are separate. |
 | [Jumps](images/jumps.png) and [three languages at four sizes](../evidence/238/README.md) | Bronze with Lutz off. The rotation switch is below the jump limits. |
+| [Second selection](../evidence/250/after/second-tap-390.png) | Both suggestions are selected. The last action is above the comparison button. |
 | [Exclusions](images/ability-exclusions.png) | The four buttons stay in view. **Exclusions** is selected. |
 | [Spin settings](images/spin.png) | Adult Bronze with CSSp off and SSp at level 1. |
 | [Ability](images/limits.png) | The eight eligible Bronze spins with Basic and level 1. |
 | [Element picker](images/picker.png) | Clear the search, reset the filters or select **+** beside the Lutz. |
 | [Connection search](../evidence/237/catalog-search.png) | Select the next jump or add an individual jump. |
 | [Replace an entry with a spin](images/replace-spin.png) | Each level button shows **Replace**, the code, table value and level. |
+| [Current choice](../evidence/258/after/spin-390.png) | SSp1 shows **Aktuell** and is disabled. SSpB is available. |
+| [Jump class](../evidence/258/after/jump-class-390.png) | The Axel has **Sprungklasse**. |
 | [Sit spin search](images/sit-spins.png) | Select one of the four Bronze sit spin codes. |
 | [Spin catalog](images/catalog-spins.png) | Compare Basic and level 1 with and without a change of foot. |
 | [Replacement](images/replace-element.png) | Select **Replace** with the two arrows beside the toe loop. |
@@ -170,31 +186,36 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Selected spin](images/edit.png) | Check 5.70 BV after the level change. Use the arrows to move an entry. |
 | [Phone program](images/phone-plan.png) | Check the values in skating order. |
 | [Element controls](images/row.png) | Replace the sit spin or change its level. |
-| [Silver draft](images/draft.png) | **Incomplete** for a missing spin with 0.60 BV. |
-| [Three toe loops](images/toe-repetition.png) | One finding. Only row 3 has an excess mark. |
+| [Silver draft](images/draft.png) | Amber area with **Incomplete** for a missing spin with 0.60 BV. |
+| [Three toe loops](images/toe-repetition.png) | Red area with one finding. Only row 3 has an excess mark. |
 | [Four toe loops in Gold](images/gold-repetition.png) | Two singles and two doubles exceed the limit of three toe loops. |
 | [Third repeated triple](images/senior-repetition.png) | The second triple Salchow exceeds the Senior limit on row 6. |
 | [Extra jump in a connection](images/connection-repetition.png) | Row 3 keeps the Lutz value. The expanded finding shows both sources. The focus outline stays clear of the code. |
+| [Second solo Axel](../evidence/252/after/second-solo-390.png) | German view. Row 2 has 6.40 BV and the reason below the code. The total is 32.50. |
 | [Duplicate spin](images/error.png) | Find **Replace** on rows 2 and 4. |
 | [Category findings](images/findings.png) | Check the spin rule on page 11 of the Adult announcement. |
 | [Category list](images/categories.png) | Select a name to change the category or select **Rules** to read the requirements. |
 | [Silver rules](images/silver-rules.png) | Check the jump limits, spin requirements and sequences. |
 | [Senior sources](images/senior-sources.png) | Check Rules 610 and 612 for jump combinations and sequences. |
 | [Bronze Axel](../evidence/234/bronze-axel.png) | Check the jump restriction after a change from Silver. |
-| [Original sources](images/sources.png) and [German view](images/bronze-sources-de.png) | Five documents and the separate application assumption for Bronze. |
+| [Original sources](images/sources.png) and [German view](images/bronze-sources-de.png) | Five documents and the separate application assumption for Bronze. Page 11 occurs once with four topics. |
 | [Bronze repetition](../evidence/234/bronze-repetition.png) | Page 11 gives the repetition limit. Rule 612 gives the credit rule. |
 | [Search settings](../evidence/237/restrictions.png) | Gold excludes 1Lz+1Lo. The required 1F+1Lo stays in the program. |
-| [Gold connection](../evidence/237/connection.png) | Check 1.10 for the pair. Select a third part or **Undo last part**. |
-| [Sequence replacement](../evidence/237/replace-connection.png) | Check the original row and the sequence value of 1.70. |
+| [First parts in Bronze](images/jump-parts.png) | The builder shows five first jumps. Each part is a button with a border. Waltz is not in the list. |
+| [No possible connection](../evidence/249/after/no-toe-loop-or-loop-390.png) | Toe loop and loop are off. The message refers to **Ability**. |
+| [Gold connection](images/connection.png) | Check 1.10 for the pair. Select a third part or **Undo last part**. |
+| [Sequence replacement](images/replace-connection.png) | Check the original row and the sequence value of 1.70. |
 | [Gold exclusions](../evidence/234/phone-exclusion.png) | Check the separate lists and the direct step into the Axel. |
 | [Required Loop](../evidence/237/required-loop.png) | Only the first of two identical connections blocks the calculation. |
-| [Repeated jump](../evidence/237/search-conflict.png) | Three required toe loops in Adult Bronze. The third row shows the excess repetition. |
+| [Blocked calculation](../evidence/257/after/blocked-390.png) | Lutz is off and 1Lz is required. Check the reason and the disabled button above the navigation. |
+| [Repeated jump](../evidence/247/after/repeated-1280.png) | Three required toe loops in Adult Bronze. The third row and the reason show **Überzähliger Sprung · 3 · 1T**. |
 | [Search diagnostics](images/search-diagnostics.png) | Reasons and positions for three required spins. |
 | [Required entries on a phone](../evidence/237/requirements.png) | One check box per occurrence. Only the first two toe loops are required. |
-| [Results](../evidence/234/results.png) | Check the maximum of 10.70 BV and the count of eight suggestions. |
+| [Results](../evidence/259/after/results-390.png) | Check the maximum of 10.70 BV and the count of eight suggestions. |
 | [Code filter](../evidence/234/overview.png) | Restrict the list to a connection. |
-| [Filters](../evidence/234/filters.png) | Hide jump combinations in Silver. The first result still has a sequence. |
-| [Empty list](../evidence/234/empty-filter.png) | The filter hides all eight programs. Suggestion 8 stays selected. |
+| [Filters](../evidence/259/after/filters-390.png) | In Bronze, the examples are Lz, 1T and SSp1. |
+| [Sort order](../evidence/259/after/sorted-390.png) | Suggestion 4 is first. Its number stays the same. |
+| [Empty list](../evidence/259/after/empty-390.png) | The filter hides all eight programs. The text explains the scope. |
 | [One selection](../evidence/234/one.png) | **Compare (1)** stays disabled until you select a second program. |
 | [Phone selection](../evidence/234/en-390.png) | Check **Compare (2)** above the navigation buttons. You can adopt suggestion 8. |
 | [Selection states](../evidence/241/README.md) | Check the first selection and the last action in three languages. |
@@ -202,7 +223,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Current program](../evidence/234/current-comparison.png) | Check the change of +7.20 BV and the common `ChSq1`. |
 | [Bronze comparison](../evidence/234/bronze-comparison.png) | Check the six common elements and the two jumps at 0.40 BV each. |
 | [Full Bronze lists](../evidence/234/bronze-full.png) | Find the **Difference** label on the Salchow and the toe loop. |
-| [Phone comparison](../evidence/234/phone-compare.png) | Read the differences. Select the back arrow to return to the suggestions. |
+| [Phone comparison](images/phone-compare.png) | Read the differences. Select **Back to results** to return. |
 | [Long sequence](../evidence/234/phone-sequence.png) | Check the complete code and credited BV on a narrow screen. |
 | [Full program](../evidence/234/detail.png) | The first match for 1F+1Lo shows element names, values and the exact combination to exclude. |
 | [Saved suggestion](images/variant.png) | The draft has 2.20 BV. The saved suggestion has 10.20 BV. |
@@ -212,8 +233,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Outdated results](../evidence/234/stale.png) | After you disable the toe loop, all codes stay visible. You cannot compare, copy or adopt these programs or exclude their connections. |
 | [Search status and suggestion cards](../240-results.md) | Compare collection, cancellation and all eight Bronze summaries before and after the change. |
 | [Partial filter count](../evidence/234/pending-filter.png) | Two of eight confirmed suggestions are available. Both match the filter. |
-| [Partial count](../evidence/234/partial.png) | Check the maximum while collection continues. |
-| [Paused collection](../evidence/234/pause-desktop.png) | Check the partial count and select **Continue collection**. |
+| [Partial count](../evidence/259/after/partial-390.png) and [paused collection](../evidence/259/after/partial-1280.png) | Check the partial count and select **Continue collection**. |
 | [Phone navigation](../evidence/234/paused.png) | A pause stays visible in another area. |
 | [Print view](../evidence/237/training-print.png) | Program data without controls. |
 | [Winter in the editor](../evidence/237/editor.png) and [on the sheet](../evidence/237/sheet.png) | Check the same three codes and the total of 5.70. |

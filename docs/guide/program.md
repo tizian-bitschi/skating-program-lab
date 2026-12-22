@@ -39,11 +39,11 @@ The green area shows **Credited BV** and the result of the category check.
 Read the findings and personal conflicts below this area.
 Each row shows the position, code, name and credited value.
 Read the jump class in the code. For example, `1T` and `2T` both have the name **Toe loop**.
-In a connection, `Eu` identifies the Euler. A count such as **3×** gives the number of occurrences.
+In a connection, `Eu` identifies the Euler.
 The code `SSp1` specifies a sit spin at level 1. The 1 in `ChSq1` is part of the fixed code.
 
 Select **Add an element** below the list to continue with the next entry.
-Select **Find suggestions** below this button to check the search conditions.
+Select **Go to suggestions** below this button to check the search conditions.
 The app starts the calculation only when you select **Calculate suggestions**.
 To return to the start page, select **Program planner** in the header.
 
@@ -85,7 +85,7 @@ Use **Open original source** to check the cited document where a link is availab
 ![The duplicate sit spin causes a violation. The finding identifies the code and the source page.](images/findings.png)
 
 Each [affected row](images/error.png) shows **Check this category rule** and **Replace**.
-A personal conflict shows **Conflicts with your limits** on the applicable row.
+A personal conflict shows **Conflicts with your limits** and the cause on the applicable row.
 A finding for the program as a whole does not mark a row.
 
 1. On row 4, select **Replace** (two opposite arrows).
@@ -107,11 +107,14 @@ Compare the rule edition, table date and source locations with the event require
 
 Each row represents one occurrence of a whole element. Two identical rows are separate occurrences.
 Select an element to open [its controls](images/row.png).
-If other levels are available, use [**Level**](images/edit.png) to change the level.
+If other levels are available for a spin or step sequence, use [**Level**](images/edit.png) to change the level.
+For a jump, [**Jump class**](../evidence/258/after/jump-class-390.png) changes the listed rotation class, for example from 1A to 2A.
 For example, change `SSp1` to `SSpB`. The Bronze total decreases from 5.70 to 5.40.
 `ChSq1` has no level control.
 To change the element, select **Replace**. For a spin with levels, [select **Replace** on the new level button](images/replace-spin.png).
 For other elements, select **Replace** beside the new element.
+The element in the row shows [**Current**](../evidence/258/after/spin-390.png). You cannot select it. For a connection, this applies to the same jumps in the same order.
+For example, SSp1 shows **Current**, but you can select SSpB or CSSp1.
 For example, to replace `SSp1`, change from **Spins** to **Jumps**.
 Select **Replace** beside [`1T`](images/replace-element.png) to change the sit spin to a toe loop.
 The number of entries stays the same.
@@ -120,7 +123,7 @@ The catalog opens the group of the original entry. You can select a different gr
 After one replacement, the catalog closes and the app checks the program again.
 To cancel, select **Cancel** or press Escape. Focus returns to **Replace**. The program stays the same.
 Check the position, code, name and credited value of the original entry.
-For a connection, select the complete replacement. See [a sequence replacement](../evidence/237/replace-connection.png).
+For a connection, select the complete replacement. See [a sequence replacement](images/replace-connection.png).
 For example, enter `1T`, `1Lz+1T` and `1T` in Adult Bronze.
 Row 3 has the excess `1T`. The row values are 0.40, 1.00 and 0.00.
 Move row 2 down one position.
@@ -137,7 +140,7 @@ Select the arrow at the right end of a row. The controls for the previous row cl
 To see the action, position and code, move the pointer over an arrow or the trash can.
 You can also use Tab.
 Select the same arrow again to close the controls.
-Select **Find suggestions** below the [program list](images/phone-plan.png).
+Select **Go to suggestions** below the [program list](images/phone-plan.png).
 Check the [required entries](suggestions.md#check-the-required-entries) before you start the calculation.
 
 | Control | Effect |
@@ -206,22 +209,28 @@ The app checks all entries after a change to the program, category or personal s
 The check does not start a search. **Keep for suggestions** has no effect on this check.
 Read the result and **Credited BV** above the list.
 
-- **Construction complies with category rules** means that the plan meets the category requirements.
-- **Incomplete** means that required elements are missing.
+Each result has a symbol, a text and a color. The text and the symbol also identify the result without color.
+
+- **Construction complies with category rules** (green, check mark) means that the plan meets the category requirements.
+- **Incomplete** (amber, circle with a line) means that required elements are missing.
   In [Adult Silver](images/draft.png), `1Lz` alone gives 0.60 BV.
   Select **Choose a spin**. Add `SSpB`. The plan now complies and has 1.90 BV.
   In Adult Gold, select **Choose ChSp1** for a missing choreographic spin.
   Under **Choreography & steps**, select **+** beside `ChSp1`.
   In Senior, the app shows one correction for a missing ChSp1.
   Open **Rule and source** to see all applicable references.
-- **Construction breaks category rules** means the complete plan has a violation.
+- **Construction breaks category rules** (red, warning triangle) means the complete plan has a violation.
   If required elements are also missing, the app shows the violation first.
   Read **Category findings** above **Add an element**.
   Each finding shows the applicable rows if available.
   Expand **Rule and source** for the document edition and the location of the rule.
   **Open original source** appears only if the app has a link for that edition.
 - **Personal conflicts** identify a limit or preference. They do not change the category result or the BV.
+  They are below the result and have a vertical line at the left. The row also gives the cause.
+  For example, disable Lutz. The row shows **Conflicts with your limits · Off in “Ability” · Lutz**.
+  A maximum or an exact exclusion has its own cause.
 - **Input cannot be assessed** gives no verdict. Check the category and the selected codes.
+- A check in progress, a failed check and an input without a verdict have a gray area and no symbol.
 - If assessment or repertoire loading fails, check the service. Select **Try again**.
 
 For example, enter two `1T` jumps in a new Adult Bronze program.
@@ -279,7 +288,7 @@ If you open a setting from **Suggestions**, use Back to return to that setting i
 | --- | --- |
 | **Jumps** | Set the maximum jump class for each jump. Use the switch for the Waltz jump. Select the [rotation preference](#connect-jumps) here. |
 | **Spins** | Set each abbreviation separately. The list groups upright, sit, camel, layback and combination spins by type. |
-| **Steps & choreography** | Set the step sequence level. Use the switches for the choreographic sequence and the choreographic spin. |
+| **Steps & choreography** | Set the step sequence level. Use the switches for the choreographic sequence (ChSq1) and the choreographic spin (ChSp1). |
 | **Exclusions** | Open the [connection controls](#exclude-or-restore-a-connection). |
 
 The list shows only forms that the category permits. Forms that you switch off stay in the list.
@@ -297,11 +306,12 @@ If you set a maximum of 2 in Silver, Bronze shows 1. Select Silver again to see 
 
 Select **Disable all** to switch off the available forms in the group.
 **Enable all** restores available forms with their stored limits.
-Select **Undo ability change** above **Ability** to reverse the last group change.
+Select the undo symbol beside **Ability** to reverse the last group change. Its label is **Undo ability change**.
+The symbol stays in the same position.
 You can use the [group controls](images/ability-group.png) with entries in your program.
 To start a calculation, open **Suggestions**.
 
-[Jump settings](images/jumps.png) · [Personal conflict](images/ability-conflict.png)
+[Jump settings](images/jumps.png) · [Personal conflict](../evidence/251/after/personal-390.png)
 
 A change to a limit, a group or the rotation preference keeps each entry in its position.
 The app shows **Conflicts with your limits** on each affected row.
@@ -312,9 +322,10 @@ Each connection stays in the program with 1.10 BV and a personal conflict.
 To start a search, permit Loop again or clear **Keep for suggestions** for each affected connection.
 In Silver and Gold, **Off** for Axel also prevents selection of the downgraded Waltz jump.
 
-The same **Undo ability change** button restores an individual limit.
+The same symbol restores an individual limit.
 Later edits to the program stay in effect. The next limit change replaces this undo.
 A change to the category, rotation preference or exclusions clears this undo.
+After this undo, the symbol is **Undo** again. If you select it again, the app applies the limit again.
 
 ## Connect jumps
 
@@ -335,7 +346,7 @@ For this example, select **Adult Gold** with Lutz and Loop enabled.
    To replace an entry, select **Replace 1Lz+1Lo**.
 6. After an addition, select **Back to program**. To add another connection, open the builder again and select the parts.
 
-![The builder offers the pair and also shows possible next parts](../evidence/237/connection.png)
+![The builder offers the pair and also shows possible next parts](images/connection.png)
 
 You can also paste `1Lz+1Lo` in the element search field.
 Check the parts and select the available connection. Select **Jumps** to return to individual jumps.
@@ -345,7 +356,15 @@ To change a part, select its code in the top row. This removes that part and all
 To remove only the last part, select **Undo last part**.
 For example, select `1Lz`, then `Eu`. The Euler requires another jump. No table value appears.
 Select `1F` to complete the combination. The table value is 1.10.
-The category, personal limits and rotation preference control the available parts.
+
+The builder and **Exclusions** show only [parts](images/jump-parts.png) that lead to a complete connection.
+They use the category, the jumps in **Ability** and the rotation preference.
+For example, Adult Bronze permits only pairs with **1T** or **1Lo** as the second jump in the same direction.
+Waltz stays in **Jumps** with a value of 0.00, but it is not a connection part in Bronze.
+If you disable toe loop and loop in Bronze, no pair in the same direction is possible.
+The builder then has [no parts](../evidence/249/after/no-toe-loop-or-loop-390.png) and tells you to check **Ability**.
+If you change a setting and the selected parts are no longer possible, the builder clears them.
+An exact exclusion does not remove a part. The assessment shows a personal conflict if you add the excluded connection.
 
 For a sequence, select `1Lz` followed by `1A`. Check the code `1Lz+1A+SEQ` and **Table value 1.70**.
 You can also enter the full code in the search field.
@@ -382,6 +401,7 @@ Use the same browser profile and site to open the draft again.
 
 **No version yet** identifies a draft without a saved version.
 **Changed since the last version** means that the open program differs from its latest version.
+The [library](program-library.md#compare-programs-in-library) also shows **Saved** when both are the same.
 For a new draft, select **Save version** to keep the name after a reload.
 For a saved program, select **Rename** in **Program menu** to [change only the name](program-library.md#keep-a-version).
 For named versions, use the [local library](program-library.md). A different browser profile, host or port uses separate storage.

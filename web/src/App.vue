@@ -7,6 +7,7 @@ import ProgramLibrary from './ProgramLibrary.vue';
 import TrainingSheet from './TrainingSheet.vue';
 import CategoryRules from './CategoryRules.vue';
 import CategoryDialog from './CategoryDialog.vue';
+import {comparisonEntry,resultsEntry} from './planner-history';
 import {appText} from './app-text';
 import {usePlanHistory} from './plan-history';
 import {abilityText} from './ability-text';
@@ -18,7 +19,7 @@ import RestrictionList from './RestrictionList.vue';
 import SearchRequirements from './SearchRequirements.vue';
 import PlanningSearch from './PlanningSearch.vue';
 import { type ProgramEntry,type Form,type Profile,type Repertoire,type Limit,emptyLimits,fetchJson,assessProgram } from './api';
-import { type Locale,type TextKey,formName,text } from './i18n';
+import { type Locale,type TextKey,formName,formCode,text } from './i18n';
 import {parseWorkspace,serializeWorkspace,workspaceKey,workspaceText,type Workspace} from './workspace';
 const editor=ref<InstanceType<typeof ManualEditor>>(),entries=ref<ProgramEntry[]>([]),complete=ref(false),excludedConnections=ref<string[]>([]),allowMixedDirections=ref(false);
 const exclusionLabels=computed(()=>connectionText[locale.value]);
@@ -67,7 +68,10 @@ function destination(panel:Panel){
  return panel;
 }
 const activePanel=ref<Panel>('program'),search=ref<InstanceType<typeof PlanningSearch>>();
-const plannerHeader=computed(()=>activePanel.value==='program'||destination(activePanel.value)==='ability');
+// These views have their own return action. The header then shows the start page as a home symbol.
+const nestedView=computed(()=>activePanel.value==='training'||activePanel.value==='sources'
+ ||activePanel.value==='library'&&library.value?.readingVersions
+ ||activePanel.value==='suggestions'&&search.value?.resultsOpen);
 let categoryCaller:HTMLElement|undefined;
 function openCategories(event:Event){
  categoryCaller=event.currentTarget as HTMLElement;
@@ -80,19 +84,19 @@ const panelCopy={
   mixed:'Allow mixed rotation directions within a connection',navigation:'Planning areas',
   ability:'Ability',program:'My program',suggestions:'Suggestions',exclusions:'Exclusions',
   paused:'Paused',
-  same:'Same direction',both:'Mixed directions allowed'
+  same:'Combinations and sequences · same direction',both:'Combinations and sequences · mixed directions'
  },
  de:{
   mixed:'Gemischte Drehrichtungen erlauben',navigation:'Planungsbereiche',
   ability:'Können',program:'Meine Kür',suggestions:'Vorschläge',exclusions:'Ausschlüsse',
   paused:'Pausiert',
-  same:'Gleiche Drehrichtung',both:'Gemischte Drehrichtungen erlaubt'
+  same:'Kombis und Sequenzen · gleiche Drehrichtung',both:'Kombis und Sequenzen · gemischte Drehrichtungen'
  },
  ru:{
   mixed:'Разрешить разные направления вращения в каскадах и комбинациях',navigation:'Разделы планирования',
   ability:'Навыки',program:'Моя программа',suggestions:'Варианты',exclusions:'Исключения',
   paused:'Пауза',
-  same:'Одно направление',both:'Разные направления разрешены'
+  same:'Каскады и комбинации · одно направление',both:'Каскады и комбинации · разные направления'
  }
 };
 const keepSummary=computed(()=>{
@@ -128,13 +132,13 @@ function savedPanel(state:unknown):Panel|undefined{
  return panels.find(panel=>panel===id);
 }
 function resultsChanged(open:boolean){
- if(open)history.pushState({planningPanel:'suggestions',results:true,fromConditions:true},'');
+ if(open)history.pushState(resultsEntry(),'');
  else if(history.state?.fromConditions)history.back();
  else history.replaceState({planningPanel:'suggestions'},'');
 }
 function comparisonChanged(open:boolean){
  if(open&&!history.state?.comparison){
-  history.pushState({planningPanel:'suggestions',results:true,comparison:true,fromList:true},'');
+  history.pushState(comparisonEntry(),'');
  }else if(!open&&history.state?.comparison){
   if(history.state.fromList)history.back();
   else history.replaceState({planningPanel:'suggestions',results:true},'');
@@ -201,20 +205,28 @@ const programMenu=ref<HTMLDialogElement>();
 const trainingHeading=ref<HTMLElement>();
 const menuTrigger=ref<HTMLButtonElement>();
 const menuText=computed(()=>({
- en:{menu:'Program menu',rename:'Rename',close:'Close',find:'Find suggestions'},
- de:{menu:'Kürmenü',rename:'Umbenennen',close:'Schließen',find:'Vorschläge suchen'},
- ru:{menu:'Меню программы',rename:'Переименовать',close:'Закрыть',find:'Найти варианты'}
+ en:{menu:'Program menu',rename:'Rename',close:'Close',find:'Go to suggestions'},
+ de:{menu:'Kürmenü',rename:'Umbenennen',close:'Schließen',find:'Zu den Vorschlägen'},
+ ru:{menu:'Меню программы',rename:'Переименовать',close:'Закрыть',find:'К вариантам'}
 }[locale.value]));
 function libraryHistory(state:{versions:string}|{naming:true}){
  history.pushState({...history.state,...state},'');
 }
-function libraryBack(){history.back();}
+function goBack(){history.back();}
 function openMenu(){
  history.pushState({...history.state,programMenu:true},'');
+ showMenu();
+}
+// Back closes the menu later. A second click before that must not leave the program view.
+let menuClosing=false;
+function showMenu(){
+ menuClosing=false;
  programMenu.value?.showModal();
 }
 let menuAction:(()=>void)|undefined;
 function closeMenu(action?:()=>void){
+ if(menuClosing)return;
+ menuClosing=true;
  menuAction=action;
  history.back();
 }
@@ -224,7 +236,7 @@ async function restorePanel(event:PopStateEvent){
   if(!library.value?.restoreNaming())history.back();
   return;
  }
- if(event.state?.programMenu){programMenu.value?.showModal();return;}
+ if(event.state?.programMenu){showMenu();return;}
  if(programMenu.value?.open){
   programMenu.value.close();
   menuAction?.();
@@ -261,7 +273,7 @@ async function restorePanel(event:PopStateEvent){
  }
 }
 function shortcuts(event:KeyboardEvent){
- if(!props.visible||programMenu.value?.open||categories.value?.opened||library.value?.naming)return;
+ if(!props.visible||programMenu.value?.open||categories.value?.opened||library.value?.naming||library.value?.readingVersions)return;
  if(activePanel.value==='training'||event.defaultPrevented||event.altKey||!(event.ctrlKey||event.metaKey)||editor.value?.pickerOpen)return;
  if(event.target instanceof HTMLElement&&event.target.closest('input:not([type=checkbox],[type=range],[type=radio]), textarea, [contenteditable]'))return;
  const key=event.key.toLowerCase();
@@ -336,6 +348,10 @@ function selectJump(form:Form,enabled:boolean){
  commitAbility(form,{...limit(form),enabled});
  document.getElementById((enabled?'fader-':'off-')+form.id)?.focus();
 }
+// In Ability, the undo symbol restores the last limits and keeps later program edits.
+// Ctrl+Z always reverses the last edit in the history.
+const undoesAbility=computed(()=>activePanel.value==='ability'&&!!abilityUndo.value);
+const undoLabel=computed(()=>undoesAbility.value?abilityLabels.value.undo:ui.value.undo);
 async function undoAbility(){
  const undo=abilityUndo.value;if(!undo)return;
  abilityUndo.value=undefined;
@@ -446,7 +462,7 @@ const draftStatus=computed(()=>{
  if(storageState.value!=='saved'||library.value?.error)return;
  const name=draftName.value.trim();
  const version=library.value?.activeId?(library.value.isDirty?t.changed:''):t.first;
- return [version,name&&name!==library.value?.activeName?t.name:''].filter(Boolean).join(' ');
+ return [version,name&&name!==library.value?.activeName?t.name:''].filter(Boolean).join(' · ');
 });
 async function saveWorkspace(){
  const current=currentWorkspace.value;
@@ -575,7 +591,10 @@ async function replaceWorkspace(){
  selected.value=profiles.value[0]?.context.profile??'';limits.value=emptyLimits();excludedConnections.value=[];allowMixedDirections.value=false;editor.value?.replaceEntries([],false);
  await nextTick();ready.value=true;timeline.reset();await saveWorkspace();await focusAfterRecovery();
 }
-async function focusAfterRecovery(){await nextTick();if(storageState.value==='saved')categoryControl.value?.focus();}
+async function focusAfterRecovery(){await nextTick();if(storageState.value!=='saved')return;
+ if(categoryControl.value)categoryControl.value.focus();
+ else library.value?.restoreVersions(history.state?.versions);
+}
 async function retryWorkspace(){
  if(storageState.value==='conflict'){window.location.reload();return;}
  if(storageState.value==='save'){ready.value=true;await saveWorkspace();}else await restoreWorkspace();
@@ -588,13 +607,13 @@ watch([selected,limits,allowMixedDirections],()=>{exclusionUndo.value=undefined;
 watch([selected,limits],refresh,{deep:true});onMounted(initialize);
 </script>
 <template>
- <div class="app-frame" :class="{'planner-header':plannerHeader}" :data-panel="activePanel">
+ <div class="app-frame planner-frame" :data-panel="activePanel">
  <header v-if="visible" class="navbar">
-  <button class="home" data-testid="home" :aria-label="plannerHeader?ui.planner+' · '+ui.home:ui.home" @click="$emit('home')"><ActionIcon v-if="plannerHeader" name="previous"/><span v-else aria-hidden="true">←</span> <span>{{plannerHeader?ui.planner:narrow?ui.shortHome:ui.home}}</span></button>
-  <label v-if="activePanel!=='training'"><span>{{t('category')}} · 2026/27</span>
-   <button ref="categoryControl" data-testid="category" aria-haspopup="dialog" :aria-label="t('category')" :aria-description="profile && profileName(profile)" :value="selected" :disabled="loadingWorkspace" @click="openCategories">{{profile?profileName(profile):t('category')}} <ActionIcon v-if="plannerHeader" name="next"/><template v-else>▾</template></button>
+  <button class="home" data-testid="home" :aria-label="ui.planner+' · '+ui.home" @click="$emit('home')"><ActionIcon :name="nestedView?'home':'previous'"/> <span>{{ui.planner}}</span></button>
+  <label v-if="activePanel!=='training' && !library?.readingVersions"><span>{{t('category')}} · 2026/27</span>
+   <button ref="categoryControl" data-testid="category" aria-haspopup="dialog" :aria-label="t('category')" :aria-description="profile && profileName(profile)" :value="selected" :disabled="loadingWorkspace" @click="openCategories">{{profile?profileName(profile):t('category')}} <ActionIcon name="next"/></button>
   </label>
-  <LanguageControl v-model="locale" :compact="plannerHeader && narrow"/>
+  <LanguageControl v-model="locale" :compact="narrow"/>
  </header>
  <CategoryDialog ref="categories" v-model="selected" :profiles="profiles" :locale="locale" :name="profileName" @closed="(categoryCaller ?? categoryControl)?.focus()"/>
  <nav class="panel-navigation" :aria-label="panelLabels.navigation">
@@ -608,10 +627,9 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
  <div class="workbar" v-if="activePanel==='program' || activePanel==='ability'">
   <h1 v-if="activePanel==='program'" id="program" class="work-title" :class="{'long-title':programName.length>16}" tabindex="-1">{{programName}}</h1>
   <div class="work-actions">
-   <button v-if="activePanel==='ability' && abilityUndo" data-testid="undo-ability" @click="undoAbility">{{abilityLabels.undo}}</button>
-   <span class="history-trigger" v-show="activePanel!=='ability'||!abilityUndo">
-    <button data-testid="undo" aria-keyshortcuts="Control+z Meta+z" :aria-label="ui.undo" :title="historyHint(false)" :disabled="!canUndo||loadingWorkspace" @click="moveHistory(false)"><ActionIcon name="undo"/></button>
-    <span role="tooltip">{{ui.undo}}</span>
+   <span class="history-trigger">
+    <button data-testid="undo" :aria-keyshortcuts="undoesAbility?undefined:'Control+z Meta+z'" :aria-label="undoLabel" :title="undoesAbility?undefined:historyHint(false)" :disabled="!canUndo||loadingWorkspace" @click="undoesAbility?undoAbility():moveHistory(false)"><ActionIcon name="undo"/></button>
+    <span role="tooltip">{{undoLabel}}</span>
    </span>
    <span class="history-trigger">
     <button data-testid="redo" aria-keyshortcuts="Control+y Meta+Shift+z" :aria-label="ui.redo" :title="historyHint(true)" :disabled="!canRedo||loadingWorkspace" @click="moveHistory(true)"><ActionIcon name="redo"/></button>
@@ -624,12 +642,12 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
     </span>
     <dialog ref="programMenu" class="program-menu" :aria-label="menuText.menu" @cancel.prevent="closeMenu()">
      <strong>{{menuText.menu}}</strong>
-     <button @click="closeMenu(()=>library?.requestRename())">{{menuText.rename}}</button>
+     <button @click="closeMenu(()=>library?.requestRename())"><ActionIcon name="rename"/>{{menuText.rename}}</button>
      <button data-testid="save-version" :disabled="!ready||loadingWorkspace" @click="closeMenu(saveVersion)"><ActionIcon name="save"/>{{ui.save}}</button>
-     <button :disabled="!ready||loadingWorkspace" @click="closeMenu(()=>library?.copyProgram())">{{ui.copy}}</button>
+     <button :disabled="!ready||loadingWorkspace" @click="closeMenu(()=>library?.copyProgram())"><ActionIcon name="copy"/>{{ui.copy}}</button>
      <button data-testid="open-training" :disabled="!entries.length" @click="closeMenu(()=>showPanel('training'))"><ActionIcon name="clipboard"/>{{ui.training}}</button>
-     <button :disabled="!ready||loadingWorkspace" @click="closeMenu(()=>library?.newProgram())">{{ui.unnamed}}</button>
-     <button @click="closeMenu()">{{menuText.close}}</button>
+     <button :disabled="!ready||loadingWorkspace" @click="closeMenu(()=>library?.newProgram())"><ActionIcon name="add"/>{{ui.unnamed}}</button>
+     <button @click="closeMenu()"><ActionIcon name="close"/>{{menuText.close}}</button>
     </dialog>
    </template>
   </div>
@@ -645,12 +663,11 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
   <button v-if="storageState!=='conflict'" @click="replaceWorkspace">{{workspaceText[locale].replace}}</button>
  </p>
  <div v-if="exclusionFeedback" v-show="activePanel==='exclusions'||activePanel==='suggestions'||activePanel==='program'" class="exclusion-feedback"><p id="exclusion-feedback" tabindex="-1" data-testid="exclusion-feedback" role="status">{{exclusionFeedback}}</p><button v-if="exclusionUndo" data-testid="undo-exclusion" @click="undoExclusion">{{exclusionLabels.undo}}</button></div>
- <div v-if="abilityNotice && activePanel==='ability'" class="ability-feedback quiet"><p id="ability-feedback" tabindex="-1" data-testid="ability-feedback" role="status">{{abilityLabels.undone}}</p></div>
 
  <div class="workspace" :aria-busy="loadingWorkspace">
   <section id="area-library" class="planning-panel" tabindex="-1" v-show="activePanel==='library'">
    <fieldset class="editor-guard" :disabled="loadingWorkspace">
-    <ProgramLibrary @versions="libraryHistory({versions:$event})" @naming="libraryHistory({naming:true})" @back="libraryBack"
+    <ProgramLibrary @versions="libraryHistory({versions:$event})" @naming="libraryHistory({naming:true})" @back="goBack"
      :visible="activePanel==='library'" :draft-check="editor?.libraryCheck" :draft-name="draftName" @name="draftName=$event" :profiles="profiles" :category-label="profileName" ref="library" :locale="locale" :workspace="currentWorkspace" :writable="ready" @open="openLibraryProgram" @resume="showPanel('program')"/>
    </fieldset>
   </section>
@@ -661,6 +678,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
   </section>
   <section id="area-ability" class="mixer planning-panel" tabindex="-1" v-show="destination(activePanel)==='ability'" :aria-label="panelLabels.ability" :aria-busy="pending">
    <h1>{{panelLabels.ability}}</h1>
+   <div v-if="abilityNotice && activePanel==='ability'" class="ability-feedback quiet"><p id="ability-feedback" tabindex="-1" data-testid="ability-feedback" role="status">{{abilityLabels.undone}}</p></div>
    <fieldset id="mixer-controls" :disabled="loadingWorkspace" class="workspace-guard">
     <div class="group-selector" role="group" :aria-label="panelLabels.ability">
      <button v-for="[group,title] in groups" :key="group" :aria-pressed="activePanel==='ability'&&activeGroup===group"
@@ -691,7 +709,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
          </div>
         </template>
         <template v-else>
-         <label class="form-name" :for="`fader-${form.id}`" :title="formName(locale,form.id)">{{formName(locale,form.id)}}<span v-if="form.id!=='W'">{{form.id}}</span><span v-if="form.family==='jump'&&faderValue(form)">{{stopText(form,faderStops(form)[faderValue(form)-1]!)}}</span></label>
+         <label class="form-name" :for="`fader-${form.id}`" :title="formName(locale,form.id)">{{formName(locale,form.id)}}<span v-if="form.id!=='W'">{{formCode(form.id)}}</span><span v-if="form.family==='jump'&&faderValue(form)">{{stopText(form,faderStops(form)[faderValue(form)-1]!)}}</span></label>
          <input v-if="faderStops(form).length===1" type="checkbox" role="switch" class="toggle" :id="`fader-${form.id}`"
            :data-testid="`fader-${form.id}`" :aria-label="formName(locale,form.id)" :value="faderValue(form)" :checked="!!faderValue(form)"
            :disabled="repertoire?.context.profile!==profile?.context.profile"
@@ -746,13 +764,14 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
   <section id="area-training" class="planning-panel" tabindex="-1" v-show="activePanel==='training'">
    <div class="page-heading">
     <h1 ref="trainingHeading" tabindex="-1">{{ui.training}}</h1>
-    <button @click="showPanel('program')"><span aria-hidden="true">←</span> {{ui.backToProgram}}</button>
+    <button class="return" @click="showPanel('program')"><ActionIcon name="back"/>{{ui.backToProgram}}</button>
    </div>
    <TrainingSheet :repertoire="repertoire" v-if="profile&&entries.length" :name="programName" :category="profileName(profile)" :locale="locale" :entries="entries" :check="editor?.libraryCheck"/>
    <p v-else>{{ui.emptyTraining}}</p>
   </section>
   <section id="area-sources" class="planning-panel" tabindex="-1" v-show="activePanel==='sources'">
    <h1 tabindex="-1">{{profile ? profileName(profile)+' · 2026/27' : ui.sources}}</h1>
+   <button class="return" @click="goBack"><ActionIcon name="back"/>{{ui.backToConditions}}</button>
    <button class="text-action" aria-haspopup="dialog" @click="openCategories">{{ui.changeCategory}}</button>
    <CategoryRules v-if="profile" :label="profile.label" :sources="profile.sources" :locale="locale"/>
   </section>

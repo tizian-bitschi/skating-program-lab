@@ -234,7 +234,7 @@ test('a rejected command keeps the confirmed program and permits a fresh calcula
   await navigate(page,'suggestions');await page.getByTestId('calculate').click();
   const area = suggestions(page);
   await expect(area).toContainText('Maximum proved. Collecting alternatives', { timeout: 20000 });
-  await expect(area).toContainText('Programs confirmed so far: 3');
+  await expect(area).toContainText('Found so far: 3');
   await page.getByTestId('collection-control').click();
   await expect(area.getByRole('alert')).toContainText('This action is unavailable');
   await expect(page.getByTestId('collection-control')).toHaveCount(0);
@@ -246,7 +246,7 @@ test('a rejected command keeps the confirmed program and permits a fresh calcula
   await expect(area.getByRole('alert')).toHaveCount(0);
 });
 
-test('Find suggestions opens conditions without starting a calculation for a populated program',async({page})=>{
+test('Go to suggestions opens conditions without starting a calculation for a populated program',async({page})=>{
   await add(page,'1F');
   const starts:string[]=[];
   page.on('request',req=>{

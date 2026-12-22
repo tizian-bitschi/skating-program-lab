@@ -14,31 +14,31 @@ const props=defineProps<{visible:boolean;draftCheck?:LibraryCheck;locale:Locale;
 const emit=defineEmits<{versions:[id:string];naming:[];back:[];resume:[];name:[value:string];open:[workspace:Workspace,commit:()=>boolean,unchanged:()=>boolean]}>();
 const labels=computed(()=>({
  de:{
-  version:'Version',latest:'Neueste',versionOpen:'Version öffnen',storage:'Deine Küren werden in diesem Browser gespeichert.',title:'Bibliothek',name:'Name der Kür',base:'Kür',copy:'Kopie',create:'Neue Kür',
+  version:'Version',latest:'Neueste',versionOpen:'Version öffnen',storage:'Deine Küren werden in diesem Browser gespeichert.',title:'Bibliothek',name:'Name der Kür',base:'Kür',copy:'Kopie',create:'Neue Kür',confirmCreate:'Anlegen',
   current:'Aktiv',rename:'Umbenennen',
   delete:'In den Papierkorb',confirm:'Diese Kür mit allen Versionen in den Papierkorb verschieben?',yes:'Verschieben',cancel:'Abbrechen',
   trash:'Papierkorb',restore:'Wiederherstellen',versions:'Versionen',favorite:'Favorit',options:'Bearbeiten',empty:'Noch keine Kür gespeichert.',
   error:'Meine Küren lassen sich nicht lesen. Die gespeicherten Daten bleiben erhalten.',
   failed:'Speichern fehlgeschlagen. Prüfe den freien Browserspeicher.',conflict:'Die Sammlung hat sich in einem anderen Tab geändert.',retry:'Sammlung neu laden',
-  draft:'Entwurf',blank:'Ohne Elemente',updated:'Zuletzt gespeichert'
+  draft:'Entwurf',blank:'Ohne Elemente',updated:'Letzte Version'
  },
  en:{
-  version:'Version',latest:'Latest',versionOpen:'Open version',storage:'Your programs are saved in this browser.',title:'Library',name:'Program name',base:'Program',copy:'Copy',create:'New program',
+  version:'Version',latest:'Latest',versionOpen:'Open version',storage:'Your programs are saved in this browser.',title:'Library',name:'Program name',base:'Program',copy:'Copy',create:'New program',confirmCreate:'Create',
   current:'Active',rename:'Rename',
   delete:'Move to trash',confirm:'Move this program and all versions to the trash?',yes:'Move',cancel:'Cancel',
   trash:'Trash',restore:'Restore',versions:'Versions',favorite:'Favorite',options:'Edit',empty:'No programs saved.',
   error:'Cannot read the program library. The saved data is unchanged.',
   failed:'Save failed. Check the available browser storage.',conflict:'The library changed in another tab.',retry:'Reload library',
-  draft:'Draft',blank:'No elements',updated:'Last saved'
+  draft:'Draft',blank:'No elements',updated:'Latest version'
  },
  ru:{
-  version:'Версия',latest:'Последняя',versionOpen:'Открыть версию',storage:'Ваши программы сохраняются в этом браузере.',title:'Библиотека',name:'Название программы',base:'Программа',copy:'Копия',create:'Новая программа',
+  version:'Версия',latest:'Последняя',versionOpen:'Открыть версию',storage:'Ваши программы сохраняются в этом браузере.',title:'Библиотека',name:'Название программы',base:'Программа',copy:'Копия',create:'Новая программа',confirmCreate:'Создать',
   current:'Активна',rename:'Переименовать',
   delete:'В корзину',confirm:'Переместить программу со всеми версиями в корзину?',yes:'Переместить',cancel:'Отмена',
   trash:'Корзина',restore:'Восстановить',versions:'Версии',favorite:'Избранное',options:'Изменить',empty:'Нет сохранённых программ.',
   error:'Не удалось загрузить программы. Данные не изменены.',
   failed:'Не удалось сохранить. Проверьте свободное место в браузере.',conflict:'Список изменился в другой вкладке.',retry:'Обновить список',
-  draft:'Черновик',blank:'Нет элементов',updated:'Последнее сохранение'
+  draft:'Черновик',blank:'Нет элементов',updated:'Последняя версия'
  }
 })[props.locale]);
 
@@ -101,6 +101,14 @@ const isDirty=computed(()=>{
  if(w.context.profile!==props.profiles[0]?.context.profile)return true;
  return !!(w.entries.length||w.complete||w.excludedConnections.length||w.allowMixedDirections||l.steps||
   Object.keys(l.spins).length||Object.keys(l.jumps).length||Object.keys(l.unlevelledElements).length);
+});
+// Automatic storage of the draft does not create a version.
+const versionState=computed(()=>{
+ const t=workspaceText[props.locale];
+ if(!current.value)return t.first;
+ if(isDirty.value)return t.changed;
+ // A storage failure must not look like a successful save.
+ return props.writable?t.stored:'';
 });
 function write(mutate:(next:Library)=>void){
  if(!props.writable||!props.workspace||error.value)return false;
@@ -266,7 +274,9 @@ function contextName(w:Workspace){
  return profile?props.categoryLabel(profile):w.context.profile;
 }
 function codes(w:Workspace){return w.entries.map(e=>e.code).join(' · ')||labels.value.blank;}
-defineExpose({restoreVersions,activeId,activeName,isDirty,saveCurrent,newProgram,requestRename,copySuggestion,copyProgram,naming,finishNaming,restoreNaming,error,problem});
+// A category control above saved versions would change the open draft instead.
+const readingVersions=computed(()=>!!selected.value);
+defineExpose({restoreVersions,readingVersions,activeId,activeName,isDirty,saveCurrent,newProgram,requestRename,copySuggestion,copyProgram,naming,finishNaming,restoreNaming,error,problem});
 </script>
 
 <template>
@@ -276,7 +286,7 @@ defineExpose({restoreVersions,activeId,activeName,isDirty,saveCurrent,newProgram
   <div v-if="error" role="alert">{{labels[error]}} <button @click="load">{{labels.retry}}</button></div>
   <fieldset v-else :disabled="!writable||!workspace">
    <section v-if="selected">
-    <button ref="backButton" @click="emit('back')">← {{labels.title}}</button>
+    <button ref="backButton" class="return" @click="emit('back')"><ActionIcon name="back"/>{{appText[locale].backToLibrary}}</button>
     <ol>
      <li v-for="(v,i) in [...selected.versions].reverse()" :key="selected.versions.length-i">
       <strong>{{labels.version}} {{selected.versions.length-i}}{{i?'':' · '+labels.latest}}</strong>
@@ -301,11 +311,10 @@ defineExpose({restoreVersions,activeId,activeName,isDirty,saveCurrent,newProgram
      </span>
      <button class="open" data-testid="library-open" :aria-current="p.id===activeId?'true':undefined" @click="p.id===activeId?emit('resume'):openVersion(p,latest(p).workspace)">
       <strong>{{displayName(p)}}</strong>
-      <span class="current" v-if="p.id===activeId">{{labels.current}} · {{labels.draft}}</span>
+      <span v-if="p.id===activeId"><b class="current">{{labels.current}}</b><template v-if="versionState"> · <span data-testid="version-state">{{versionState}}</span></template></span>
       <span>{{contextName(displayPlan(p))}}</span>
       <LibraryAssessment :locale="locale" :check="p.id===activeId?draftCheck:savedCheck(p.id)"/>
       <code>{{codes(displayPlan(p))}}</code>
-      <span v-if="p.id===activeId && isDirty">{{workspaceText[locale].changed}}</span>
       <span class="meta">{{labels.updated}} · <time :datetime="new Date(latest(p).at).toISOString()">{{formatDate(latest(p).at)}}</time></span>
      </button>
     </div>
@@ -336,7 +345,7 @@ defineExpose({restoreVersions,activeId,activeName,isDirty,saveCurrent,newProgram
    <article v-if="workspace && (error || (!selected && !current && isDirty))">
     <button class="open" data-testid="library-draft" aria-current="true" @click="emit('resume')">
      <strong>{{draftName.trim()||activeName||labels.draft}}</strong>
-     <span class="current">{{labels.current}}<template v-if="!error"> · {{workspaceText[locale].first}}</template></span>
+     <span><b class="current">{{labels.current}}</b><template v-if="!error"> · <span data-testid="version-state">{{versionState}}</span></template></span>
      <span>{{contextName(workspace)}}</span>
      <LibraryAssessment :locale="locale" :check="draftCheck"/>
      <code>{{codes(workspace)}}</code>
@@ -357,7 +366,7 @@ defineExpose({restoreVersions,activeId,activeName,isDirty,saveCurrent,newProgram
     <p>{{origin}}</p>
     <label>{{labels.name}}<input ref="field" v-model="title" maxlength="100" autofocus></label>
     <div class="row">
-     <button class="primary" :disabled="action==='rename'&&!title.trim()">{{actionLabel}}</button>
+     <button class="primary" :disabled="action==='rename'&&!title.trim()">{{action==='create'?labels.confirmCreate:actionLabel}}</button>
      <button type="button" @click="closeNaming()">{{labels.cancel}}</button>
     </div>
    </form>
@@ -397,7 +406,6 @@ li strong{color:var(--accent)}
 .open:hover{background:var(--ice)}
 .open>span,.open>strong,.open>code{display:block}
 .open>strong{font-size:1.15rem}
-.open>.assessment{display:flex;padding:6px;background:#E2F5EF}
 .current{color:#006956;font-weight:600}
 summary{min-height:44px;padding:10px 0;cursor:pointer}
 </style>

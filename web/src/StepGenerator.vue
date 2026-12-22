@@ -18,7 +18,8 @@ const copy={
   glide:'Gleiten',guide:'Auf jedem Halbkreis machst du einen Schritt oder gleitest auf derselben Kante. Gleiten zählt nicht als Schritt. An der Linie wechselst du mit Wende, Gegenwende oder Choctaw den Bogen.',
   combined:'Startkante und Schritte',start:'Startkante',length:'Schritte am Stück',side:'Wiederholung',same:'Gleiche Seite',alternate:'Seitenwechsel',
   off:'Aus',allowed:'Erlaubt',required:'Pflicht',hint:'Pflichtschritte kommen mindestens einmal vor. Alle Schritte dürfen sich wiederholen.',
-  create:'Folge erzeugen',edit:'Einstellungen ändern',next:'Nächste Folge',swipe:'Wische nach links für die nächste Folge.',
+  create:'Folge erzeugen',edit:'Einstellungen ändern',next:'Nächste Folge',swipe:'Wische nach links oder wähle „Nächste Folge“ für ein neues Muster.',select:'Wähle „Nächste Folge“ für ein neues Muster.',
+  legend:'Kantenlegende',list:'Schritte',entry:'Einlaufkante',exit:'Auslaufkante',roles:'Einlauf → Auslauf',
   first:'Start',again:'Wiederholung',empty:'Wähle mindestens einen Schritt aus.',none:'Keine passende Folge. Ändere die Länge, die Pflichtschritte oder die Seite.',
   error:'Die Verbindung zum Dienst ist fehlgeschlagen. Versuche es erneut.',
   key:'L/R = links/rechts · F/B = vorwärts/rückwärts · O/I = außen/innen',
@@ -34,7 +35,8 @@ const copy={
   glide:'Glide',guide:'On each lobe, do one step or glide on the same edge. A glide does not count as a step. At the axis, use a Rocker, Counter or Choctaw.',
   combined:'Starting edge and length',start:'Starting edge',length:'Length',side:'Repeat on',same:'Same side',alternate:'Alternate sides',
   off:'Off',allowed:'Allowed',required:'Required',hint:'Each required step occurs at least once. Any step can occur more than once.',
-  create:'Generate pattern',edit:'Change settings',next:'Next pattern',swipe:'Swipe left for the next pattern.',
+  create:'Generate pattern',edit:'Change settings',next:'Next pattern',swipe:'Swipe left or select “Next pattern” for a new pattern.',select:'Select “Next pattern” for a new pattern.',
+  legend:'Edge legend',list:'Steps',entry:'Entry edge',exit:'Exit edge',roles:'Entry → exit',
   first:'Start',again:'Repeat',empty:'Select at least one step.',none:'No pattern fits. Change the length, required steps or side.',
   error:'Cannot reach the service. Try again.',
   key:'L/R = left/right · F/B = forward/backward · O/I = outside/inside',
@@ -50,7 +52,8 @@ const copy={
   glide:'Скольжение',guide:'На каждой дуге выполните один шаг или скользите на том же ребре. Скольжение не считается шагом. На оси выполните крюк, выкрюк или чоктау.',
   combined:'Ребро и длина',start:'Начальное ребро',length:'Число шагов',side:'Повтор',same:'Та же сторона',alternate:'Смена стороны',
   off:'Выкл.',allowed:'Можно',required:'Обязательно',hint:'Каждый обязательный шаг встречается хотя бы один раз. Шаги могут повторяться.',
-  create:'Составить связку',edit:'Изменить настройки',next:'Следующая связка',swipe:'Смахните влево для следующей связки.',
+  create:'Составить связку',edit:'Изменить настройки',next:'Следующая связка',swipe:'Смахните влево или выберите «Следующая связка».',select:'Выберите «Следующая связка» для нового рисунка.',
+  legend:'Обозначения рёбер',list:'Шаги',entry:'Ребро входа',exit:'Ребро выхода',roles:'Вход → выход',
   first:'Старт',again:'Повтор',empty:'Выберите хотя бы один шаг.',none:'Нет подходящей связки. Измените длину, обязательные шаги или сторону.',
   error:'Нет связи с сервером. Повторите попытку.',
   key:'L/R = левая/правая · F/B = вперёд/назад · O/I = наружу/внутрь',
@@ -58,6 +61,12 @@ const copy={
  }
 };
 const t=computed(()=>copy[props.locale]);
+const touch=matchMedia('(any-pointer:coarse)');
+const canSwipe=ref(touch.matches);
+const updateInput=()=>canSwipe.value=touch.matches;
+touch.addEventListener('change',updateInput);
+onUnmounted(()=>touch.removeEventListener('change',updateInput));
+const nextHint=computed(()=>canSwipe.value?t.value.swipe:t.value.select);
 const modes=ref(kinds.map(()=>'allowed'));
 const allowed=computed(()=>kinds.filter((_,i)=>modes.value[i]!=='off'));
 const start=ref('LFO'),length=ref(4),side=ref('alternate');
@@ -70,7 +79,6 @@ watch(layout,()=>{if(!validLength.value)length.value=4;});
 const diagram=ref<InstanceType<typeof StepTracing>>();
 const repeat=ref(false);
 const pattern=ref<Pattern>(),busy=ref(false),problem=ref<'none'|'error'>();
-defineExpose({settingsOpen:computed(()=>!pattern.value)});
 const help=ref<HTMLDialogElement>();
 function openHelp(event:MouseEvent){
  (event.currentTarget as HTMLButtonElement).focus({preventScroll:true});
@@ -151,6 +159,18 @@ const rows=computed(()=>{
  });
 });
 const edges=computed(()=>repeat.value?pattern.value?.repeat:pattern.value?.states);
+// Glides hold an edge between steps and do not count.
+const passSummary=computed(()=>{
+ if(!pattern.value||!edges.value)return '';
+ const count=pattern.value.steps.length;
+ const form=new Intl.PluralRules(props.locale).select(count);
+ const noun={
+  de:form==='one'?'Schritt':'Schritte',
+  en:form==='one'?'step':'steps',
+  ru:form==='one'?'шаг':form==='few'?'шага':'шагов'
+ }[props.locale];
+ return `${count} ${noun} · ${edges.value[0]} → ${edges.value.at(-1)}`;
+});
 const fit=computed(()=>{
  const {width,height}=size.value;
  const count=rows.value.length+2;
@@ -170,6 +190,8 @@ const fit=computed(()=>{
   style:{'--track':props.compact?unit*compactWidth/pitch+'px':desktopTrackPercent+'%','--card':unit*count+'px','--full':count*50+'px'}
  };
 });
+// Dense phone rows and the desktop columns show the exit edge only.
+const showsEntry=computed(()=>props.compact&&!fit.value.dense);
 async function generate(animation?:Animation){
  if(busy.value||!validLength.value||!allowed.value.length)return;
  const controller=new AbortController();
@@ -229,7 +251,7 @@ function finish(e:PointerEvent){
 </script>
 
 <template>
- <Teleport v-if="!pattern" defer to="#practice-heading" :disabled="!compact">
+ <Teleport defer to="#practice-heading" :disabled="!compact">
   <div class="practice-title">
    <h1>{{appText[locale].steps}}</h1>
    <button class="tool" :aria-label="t.help" @click="openHelp">?</button>
@@ -244,7 +266,7 @@ function finish(e:PointerEvent){
   <p>{{t.guide}}</p>
   <p>{{t.details}}</p>
   <p>{{t.hint}}</p>
-  <p>{{t.swipe}}</p>
+  <p>{{nextHint}}</p>
   <button class="main-action" @click="help?.close()"><ActionIcon name="close"/>{{t.close}}</button>
  </dialog>
  <div class="practice" :aria-busy="busy">
@@ -284,7 +306,7 @@ function finish(e:PointerEvent){
   </form>
   <div v-else class="deck">
    <div class="trace-tools">
-    <h2 v-if="!compact">{{t.tracing}}</h2>
+    <h2 v-if="!compact">{{t.tracing}} <span class="pass-summary">{{passSummary}}</span></h2>
     <div v-if="side==='alternate'" class="passes">
      <button :aria-label="t.pass" :aria-pressed="!repeat" @click="repeat=false">{{compact?'1 · '+pattern.states[0]:t.pass}}</button>
      <button :aria-label="t.again" :aria-pressed="repeat" @click="repeat=true">{{compact?'2 · '+pattern.repeat[0]:t.again}}</button>
@@ -295,11 +317,21 @@ function finish(e:PointerEvent){
       <path :d="expanded?'M9 3v6H3m18 0h-6V3M3 15h6v6m6 0v-6h6':'M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6'"/>
      </svg>
     </button>
-    <button class="tool" :aria-label="t.help" @click="openHelp">?</button>
+    <button class="tool" :aria-label="t.legend" popovertarget="edge-legend"><ActionIcon name="info"/></button>
     <button :class="{tool:compact}" :aria-label="t.download" @click="diagram?.download()">
      <ActionIcon v-if="compact" name="download"/>
      <span v-else>{{t.download}}</span>
     </button>
+   </div>
+   <div id="edge-legend" popover>
+    <p>{{t.tracing}}: <b>{{t.entry}}</b></p>
+    <p>{{t.list}}: <b><template v-if="showsEntry">{{t.entry}} → </template>{{t.exit}}</b></p>
+    <p v-for="part in t.key.split(' · ')" :key="part">{{part}}</p>
+   </div>
+   <div class="edge-roles" :class="{single:side!=='alternate'}" :style="fit.style">
+    <strong v-if="compact" class="pass-summary">{{passSummary}}</strong>
+    <span v-else>{{t.entry}}</span>
+    <span>{{compact&&expanded?t.entry:showsEntry?t.roles:t.exit}}</span>
    </div>
    <div ref="stage" class="stage">
    <div ref="clip" class="clip" tabindex="0" aria-live="polite"
@@ -337,7 +369,7 @@ function finish(e:PointerEvent){
     </article>
    </div>
    </div>
-   <p v-if="!compact" class="swipe">{{t.swipe}}</p>
+   <p v-if="!compact">{{nextHint}}</p>
    <p v-if="!compact">{{t.note}} {{t.key}}</p>
   </div>
   <div class="actions">
@@ -355,7 +387,7 @@ function finish(e:PointerEvent){
 </template>
 
 <style scoped>
-.practice{max-width:760px}
+.practice{max-width:760px;--pass:21%;--repeat:30%;--single:32%}
 .practice:has(form){max-width:100%}
 fieldset{border:0;padding:0;margin:0;min-width:0}
 .settings,.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 24px}
@@ -372,15 +404,22 @@ p{font-size:.92rem;margin:14px 0}
 .trace-tools h2{margin:0 auto 0 0;font-size:1.12rem}
 .passes{margin-right:12px}
 .passes [aria-pressed=true]{background:var(--ink);color:white}
-article{display:grid;grid-template-columns:var(--track) minmax(0,1fr);align-items:center}
+article,.edge-roles{display:grid;grid-template-columns:var(--track) minmax(0,1fr);align-items:center}
+.edge-roles{color:var(--muted);font-size:14px;font-weight:600;line-height:1.3}
+.pass-summary{color:var(--ink);white-space:nowrap}
+h2 .pass-summary{display:block;font-size:.875rem;line-height:1.2;letter-spacing:0;color:var(--muted)}
+.edge-roles>span:first-child{text-align:center}
+.edge-roles span:last-child:not(:first-child){justify-self:end;text-align:center;white-space:nowrap}
+#edge-legend{inset:0;margin:auto;width:max-content;max-width:min(92vw,360px);border:1px solid var(--border);border-radius:12px;padding:12px 16px;color:var(--ink);box-shadow:0 6px 24px #122c3e44}
+#edge-legend p{margin:4px 0;color:inherit}
 article svg{width:100%;height:auto;display:block;margin:auto}
 .passes-table{display:flex;flex-direction:column-reverse;justify-content:flex-start;align-self:stretch;border-left:1px solid var(--line)}
 .passes-table .row{min-height:0;flex:1}
 .clip{display:flex;flex-direction:column-reverse;overflow-y:auto;overflow-x:hidden;scroll-padding-block:1rem;min-height:0;background:var(--ice);border-radius:12px;touch-action:pan-y pinch-zoom;user-select:none;cursor:grab}
 article{flex:none;margin-block:auto;background:white;border:1px solid var(--border);border-radius:12px;overflow:hidden}
 .clip:active{cursor:grabbing}
-.row{display:grid;grid-template-columns:minmax(0,1fr) 21% 30%;align-items:center;min-height:54px;font-size:1.15rem;border-top:1px solid var(--line)}
-.row:not(:has(b+b)){grid-template-columns:1fr 32%}
+.row{display:grid;grid-template-columns:minmax(0,1fr) var(--pass) var(--repeat);align-items:center;min-height:54px;font-size:1.15rem;border-top:1px solid var(--line)}
+.row:not(:has(b+b)){grid-template-columns:1fr var(--single)}
 .row span{padding-left:12px;font-weight:600}
 .step-name{display:grid;grid-template-columns:1.35rem 1fr;align-items:baseline;overflow-wrap:anywhere}
 .placement{grid-column:2;font-size:.85rem;color:var(--muted);font-weight:500}
@@ -393,13 +432,15 @@ small{display:inline-block;width:2em;font-size:.8rem}
 .row.glide{background:#f3f7f8;color:var(--muted);font-size:.92rem}
 .glide span{padding-left:calc(12px + 1.35rem);overflow-wrap:anywhere}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
-.tool{position:relative;width:44px;height:44px}
+.tool{position:relative;width:44px;height:44px;padding:0;display:grid;place-items:center}
 .tool:is(:hover,:focus-visible)::after{content:attr(aria-label);position:absolute;right:0;bottom:100%;z-index:2;background:#122c3e;color:white;font-size:14px;padding:5px 8px;border-radius:4px;width:max-content;pointer-events:none}
 @media(min-width:1100px){
+ .edge-roles span:last-child:not(:first-child){width:calc(var(--pass) + var(--repeat))}
+ .edge-roles.single span:last-child{width:var(--single)}
  .practice-title{display:flex;align-items:center;justify-content:space-between}
  dialog{width:min(92vw,480px)}
  .practice:has(.deck) .main-action{order:-1}
- .practice:has(.deck){height:100%;display:flex;flex-direction:column}
+ .practice:has(.deck){width:100%;flex:1;min-height:0;display:flex;flex-direction:column}
  .deck{display:flex;flex-direction:column;min-height:0;flex:1}
  .stage{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr)}
  article{height:calc(var(--card) + 2px)}
@@ -409,7 +450,7 @@ small{display:inline-block;width:2em;font-size:.8rem}
  .dense .placement{grid-column:3}
 }
 @media(min-width:1100px) and (max-height:820px){
- .deck p{display:none}
+ .deck>p{display:none}
  .actions{margin-top:12px}
  form p,[role=alert]{margin-block:6px;padding-block:6px}
  .practice-title h1{margin-bottom:8px}
@@ -420,9 +461,10 @@ small{display:inline-block;width:2em;font-size:.8rem}
  .practice-title h1{font-size:1.2rem;margin:0}
  .practice,.deck,.stage{display:flex;flex-direction:column;min-height:0;flex:1}
  .deck,.practice{gap:8px}
- .tool{flex:none;padding:0;display:grid;place-items:center;font-size:1.2rem;border-color:var(--line)}
+ .tool{flex:none;font-size:1.2rem;border-color:var(--line)}
  .practice-title .tool::after{top:100%;bottom:auto}
  .stage{order:-1}
+ .edge-roles{order:-2;display:flex;justify-content:space-between;gap:8px;min-height:18px}
  .trace-tools{margin:0;flex-wrap:nowrap;gap:6px}
  .trace-tools strong,.passes{flex:1;margin:0}
  .passes{flex-wrap:nowrap;gap:0}
@@ -430,7 +472,7 @@ small{display:inline-block;width:2em;font-size:.8rem}
  .passes button:first-child{border-radius:8px 0 0 8px}
  .passes button:last-child{border-radius:0 8px 8px 0}
  .clip{background:white;flex:1}
- article{height:calc(var(--card) + 2px);border-color:var(--line)}
+ article{height:calc(var(--card) + 2px);border-color:var(--line);margin-top:0}
  article svg{height:var(--card);max-width:none}
  article :deep(.annotation){display:none}
  .mobile-table{min-width:0;border-left:1px solid var(--line);align-self:start}
@@ -456,6 +498,7 @@ small{display:inline-block;width:2em;font-size:.8rem}
  .dense .step-name{display:flex;align-items:center;gap:6px;line-height:1.15;font-size:clamp(13px,8cqw,17px)}
  .dense .step-name small{width:1.3em;flex:none}
  .dense .edge-pair{margin-left:auto;font-size:14px}
+ .dense .row:not(.glide) .edge-pair::before{content:'→ ';content:'→ '/''}
  .dense .placement{display:none}
  .dense .glide .step-name{font-size:13px;font-weight:400}
  .actions{flex-wrap:nowrap}
@@ -469,12 +512,25 @@ small{display:inline-block;width:2em;font-size:.8rem}
  dialog::backdrop{background:#122c3e99}
  dialog button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:16px}
 }
+/* In landscape, the card uses the full height and the controls are beside it. */
+@media(max-height:500px) and (min-width:560px) and (max-width:1099px){
+ .practice:has(.deck){display:grid;grid-template-columns:minmax(0,1fr) min(288px,48vw);grid-template-rows:auto auto 1fr auto;gap:8px 16px;max-width:none}
+ .deck{display:contents}
+ .stage{grid-area:1/1/-1/2}
+ .edge-roles,.trace-tools,.practice:has(.deck) .actions,.practice:has(.deck)>[role=alert]{grid-column:2}
+ .edge-roles{flex-wrap:wrap}
+ .practice:has(.deck)>[role=alert]{align-self:start}
+ .practice:has(.deck) .actions{grid-row:4}
+ .practice:has(.deck) .actions button{padding-inline:4px;font-size:14px;overflow-wrap:normal}
+ .passes button{padding-inline:2px;font-size:14px}
+}
 @media(min-height:740px) and (max-width:1099px){
  .actions button,.tool,.passes button{min-height:52px}
  .tool{width:48px}
  .settings label{font-size:1rem}
 }
 @media(max-width:360px){
+ .edge-roles{font-size:12px;letter-spacing:-.02em}
  .trace-tools{gap:4px}
  .trace-tools .tool{width:44px}
  .passes button{padding-inline:2px;font-size:14px}

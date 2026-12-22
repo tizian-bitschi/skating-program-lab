@@ -12,9 +12,9 @@ test('each search setting opens its control and Back restores the caller',async(
  const area=page.locator('#area-suggestions');
 
  for(const [locale,category,ability,rotation,exclusions,required] of [
-  ['en','Rules and sources','Ability All permitted elements','Same direction','Exclusions 0','Keep for suggestions 0'],
-  ['de','Regeln und Quellen','Können Alle erlaubten Elemente','Gleiche Drehrichtung','Ausschlüsse 0','Für Vorschläge behalten 0'],
-  ['ru','Правила и источники','Навыки Максимум категории','Одно направление','Исключения 0','Оставить в вариантах 0']
+  ['en','Rules and sources','Ability All permitted elements','Combinations and sequences · same direction','Exclusions 0','Keep for suggestions 0'],
+  ['de','Regeln und Quellen','Können Alle erlaubten Elemente','Kombis und Sequenzen · gleiche Drehrichtung','Ausschlüsse 0','Für Vorschläge behalten 0'],
+  ['ru','Правила и источники','Навыки Максимум категории','Каскады и комбинации · одно направление','Исключения 0','Оставить в вариантах 0']
  ]){
   await page.getByLabel('Language').selectOption(locale);
   await expect(area.getByRole('button',{name:required})).toHaveCount(0);
@@ -121,7 +121,7 @@ test('named limits and exact exclusions preserve required connections and undo',
  await expect(page.getByTestId('fader-T')).toBeFocused();
  await page.getByTestId('fader-F').press('Home');
  await expect(page.getByTestId('program-entry').filter({hasText:'1F+1Lo'})).toContainText('Conflicts with your limits');
- await page.getByTestId('undo-ability').click();
+ await page.getByTestId('undo').click();
  await page.goBack();
  await expect(ceiling).toBeFocused();
  await expect(area.getByRole('checkbox',{name:/1F\+1Lo/})).toBeChecked();

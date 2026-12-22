@@ -1,11 +1,19 @@
 import {computed,shallowReactive,watch} from 'vue';
 import {assessProgram,isAssessmentInputError,type AssessmentInput,type Assessment} from './api';
+import {constructionStatus} from './assessment-findings';
 import type {Workspace} from './workspace';
 
 export interface LibraryCheck {
  plan?:Assessment;
  pending:boolean;
  failed?:boolean;
+}
+
+export type CheckState='checking'|'failed'|ReturnType<typeof constructionStatus>;
+export function checkState(check?:LibraryCheck):CheckState{
+ if(check?.pending)return 'checking';
+ if(check?.failed)return 'failed';
+ return check?.plan?constructionStatus(check.plan):'input_unavailable';
 }
 
 export function assessmentInput(w:Workspace):AssessmentInput{
