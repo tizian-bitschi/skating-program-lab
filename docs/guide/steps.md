@@ -12,7 +12,7 @@ Select **× Close** to return to **?**.
 
 The initial settings are **S pattern**, **LFO**, four steps and **Alternate sides**. All eight step types are **Allowed**.
 
-1. Select **Pattern type**. In the default **S pattern**, each lobe ends with a step on the axis.
+1. Select **Pattern type**. In the default **S pattern**, a step on the axis connects two lobes.
    On the lobe, do one step or glide on the same edge.
    Select **Free pattern** to remove this position limit.
 2. Select the **Starting edge**. The first letter gives the foot (L or R).
@@ -24,15 +24,17 @@ The initial settings are **S pattern**, **LFO**, four steps and **Alternate side
    For a free pattern, select 1 to 16.
    If you switch to an S pattern with an incompatible length, the length changes to 4.
 4. Under **Repeat on**, select **Same side** to finish in the starting state.
-   Select **Alternate sides** to change foot and direction and keep the edge.
+   Select **Alternate sides** to change only the foot. The direction and the edge stay the same.
+   The [repeat](#repeat-on-the-other-side) is a mirror image of the first pass.
 5. Under **Step types**, tap **Off**, **Allowed** or **Required** once in each applicable row.
    The selected button has a green background. To use the keyboard, press Tab to move to a button.
    Press Space or Enter to select it. **Off** prevents the step in the pattern.
    Permit at least one step. If all steps are **Off**, you cannot generate a pattern.
    A required step occurs at least once. A permitted step can occur more than once.
 6. Select **Generate pattern**. If no pattern fits, change the length, step selection or side.
-   For example, four steps in an S pattern give at most two places for steps on a lobe.
-   In a free pattern, one Mohawk changes sides. Two consecutive Mohawks return to the starting state.
+   For example, four steps in an S pattern on the **Same side** give at most two places for steps on a lobe.
+   With **Alternate sides**, four steps give one place. An S pattern of three steps is not possible.
+   In a free pattern, a Mohawk and a Rocker change sides. Two consecutive Mohawks return to the starting state.
 
 For the [example settings](images/steps.png), select **Same side**.
 Set Three Turn, Bracket and Rocker to **Required**. Set Counter and Choctaw to **Off**.
@@ -45,8 +47,23 @@ In the example, start at LFO. Do a Bracket on the first lobe and a Rocker on the
 Do a Three Turn on the second lobe and a Rocker on the axis.
 You finish at LFO. The Bracket and Three Turn can also occur in the opposite order.
 
-With the initial settings and **Alternate sides**, a pass from LFO ends at RBO.
-Select **Repeat** (on a phone, **2 · RBO**) to go from RBO to LFO.
+With the initial settings and **Alternate sides**, a pass from LFO ends at RFO.
+Select **Repeat** (on a phone, **2 · RFO**) to go from RFO to LFO.
+
+## Repeat on the other side
+
+Use this procedure for the exercise with a lobe, a Choctaw and a Three Turn.
+
+1. Select **S pattern**, **LFO**, a length of 2 and **Alternate sides**.
+2. Set Choctaw and Three Turn to **Required**. Select **Generate pattern**.
+3. If the pattern starts with the Three Turn, select **Next pattern** until it starts with a glide.
+4. Read the [first pass](images/mirrored.png). Glide on LFO to the axis. Do the Choctaw to RBI.
+   Do the Three Turn on the second lobe. You finish at RFO.
+5. Select **2 · RFO** (on a computer, **Repeat**) to see the [mirrored pass](images/mirrored-repeat.png).
+   Glide on RFO to the axis. Do the Choctaw to LBI and the Three Turn to LFO.
+
+When a pass ends with a step on a lobe, stay on that lobe. It is also the first lobe of the repeat.
+Thus the tracing of each pass shows this lobe.
 
 ## Change a pattern
 
@@ -64,6 +81,7 @@ The same pattern can occur again. A swipe to the right has no effect.
 
 If you open **Help** during generation, the dialog stays open until you close it.
 The browser keeps the last pattern and its settings. They return after a reload or a visit to the start page.
+If the last pattern is from a release that also changed the direction for the repeat, only the settings return.
 It does not keep settings that you change without a new pattern, or the list of previous patterns.
 To keep a tracing, download the SVG. You cannot open or change a training note from an earlier release.
 The browser keeps these notes unchanged.
@@ -103,6 +121,7 @@ The exit edge is the entry edge for the next step.
 
 When the table shows **Glide**, hold the indicated edge for the full semicircle.
 The tracing shows the curve without a step number. Do the next numbered step at the axis.
+With **Alternate sides**, the first glide of the repeat can continue the last lobe of the previous pass.
 
 For the [two-step example](images/glides.png), select **Same side**, **LFO** and a length of 2.
 Set Rocker to **Required** and Counter to **Off**.
@@ -163,11 +182,13 @@ For long curves, the drawing joins circular arcs of different radii with a commo
 The Rust service checks each transition and the state at the end of the pass.
 It assumes that you can continue on the exit edge without an intermediate step.
 When space permits, the card shows **Lobe** or **Axis** for each step of an S pattern.
-Each crossing reverses the curve. Both repeat options need the original curvature at the end.
-Thus each pass needs an even number of crossings. A complete S has two crossings
-and zero, one or two steps on its lobes. The generator selects a combination that also
-meets the length, required steps and repeat conditions. For example, a four-step pass
-with **Alternate sides** needs a step on both lobes.
+Each crossing reverses the curve. **Same side** needs the original curvature at the end
+and thus an even number of crossings. **Alternate sides** needs the opposite curvature
+and thus an odd number of crossings. Each lobe has one step or a glide, also between two passes.
+On the **Same side**, each pass ends with a step on the axis.
+With **Alternate sides**, a pass can also start with a glide and end with a step on a lobe.
+The generator selects a combination that also meets the length, required steps and repeat conditions.
+For example, a four-step pass with **Alternate sides** has three crossings and one step on a lobe.
 
 | Step | Changes from entry to exit |
 | --- | --- |

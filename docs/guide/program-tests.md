@@ -13,7 +13,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | Four Three Turns from LFO have the entries LFO, LBI, LFO, LBI and the exits LBI, LFO, LBI, LFO. The labels are above their columns. | [`a Three Turn from LFO shows LBI as its exit and the entry of the next step`](../../web/tests/edge-roles.spec.ts) |
 | The edge legend opens in each language with one action. The tracing does not move. | [`the edge legend opens directly in each result view at ${width} x ${height}`](../../web/tests/edge-roles.spec.ts) |
 | The legend names both edges for rows such as LFO → LBI. It names only the exit edge for rows with one edge. | [`the legend names the edges that the step rows show`](../../web/tests/edge-roles.spec.ts) |
-| The first pass shows LFO → RBO and the repeat shows RBO → LFO with 4 or 16 steps. The line stays in view at the start, middle and end. | [`${name} keeps its length and boundary edges in view in both passes`](../../web/tests/long-patterns.spec.ts) |
+| The first pass shows LFO → RFO and the repeat shows RFO → LFO with 4 or 16 steps. The line stays in view at the start, middle and end. | [`${name} keeps its length and boundary edges in view in both passes`](../../web/tests/long-patterns.spec.ts) |
 | 16 steps with glides (Rocker, Loop and Mohawk) count as 16 steps in both passes. The line also stays in view in the full tracing. | [`glides do not count and the summary follows the selected pass`](../../web/tests/long-patterns.spec.ts) |
 | One Loop from LFO shows one step and LFO → LFO in each language. | [`one step uses the singular in each language`](../../web/tests/long-patterns.spec.ts) |
 | In landscape from 568 × 320, the card uses at least 90% of the height below the header. All buttons are beside it. | [`landscape gives the full height to the card and keeps the controls beside it`](../../web/tests/long-patterns.spec.ts) |
@@ -29,8 +29,8 @@ Each link names a test in the selected file. Titles with variables cover several
 | All eight steps give the specified exits from each of the eight states. | [`original_eight_state_transition_table`](../../service/src/steps.rs) |
 | Only the steps on the axis reverse the curve. | [`only_axis_steps_reverse_the_curve`](../../service/src/steps.rs) |
 | The service supports lengths from 2 to 16 with a Loop and Counter on the same side. It rejects a pattern without axis steps. | [`serpentine_places_each_step_and_closes_both_passes`](../../service/tests/steps.rs) |
-| Two Rockers permit a same-side repeat. One additional Mohawk permits a repeat on the opposite side. | [`empty_lobes_keep_the_edge_and_do_not_count_as_steps`](../../service/tests/steps.rs) |
-| With an empty library, only the step request occurs. The first pass ends at RBO. Back selects the generator. | [`practice starts without a planner or library and Back restores focus`](../../web/tests/start.spec.ts) |
+| Two Rockers permit a same-side repeat. They do not permit a mirrored repeat, also with an additional Mohawk. | [`empty_lobes_keep_the_edge_and_do_not_count_as_steps`](../../service/tests/steps.rs) |
+| With an empty library, only the step request occurs. The first pass ends at RFO. Back selects the generator. | [`practice starts without a planner or library and Back restores focus`](../../web/tests/start.spec.ts) |
 | The planner uses the language of an earlier workspace until you select a language. | [`the planner restores the old workspace language unless a language was selected`](../../web/tests/start.spec.ts) |
 | The desktop help button shows its name when you move the pointer over it or use the keyboard. | [`desktop help shows its label on hover and keyboard focus in both views`](../../web/tests/start.spec.ts) |
 | Back closes the dialog and returns the focus to Help. | [`Back closes help before leaving practice`](../../web/tests/start.spec.ts) |
@@ -45,26 +45,30 @@ Each link names a test in the selected file. Titles with variables cover several
 | After a scroll to step 16 or step 1, the complete number stays in view at four text sizes. | [`step numbers stay fully visible at fractional line heights`](../../web/tests/steps.spec.ts) |
 | On a phone, the path starts at the bottom. The card and actions fit the screen. A skater can switch views and return from settings without a new draw. | [`phone practice shows the entire pass from the bottom and keeps both actions in reach`](../../web/tests/steps.spec.ts) |
 | The tracing and SVG file give the entry edge and code for each step of the selected pass. | [`tracing labels use the entry edge of the selected pass and export as SVG`](../../web/tests/steps.spec.ts) |
-| The SVG description gives the name of the Mohawk. The repeat starts at RBO and ends at LFO. | [`the selected pass uses local labels and keeps its edge codes in the SVG`](../../web/tests/tracing.spec.ts) |
+| The SVG description gives the name of the Mohawk. The repeat starts at RFO and ends at LFO. | [`the selected pass uses local labels and keeps its edge codes in the SVG`](../../web/tests/tracing.spec.ts) |
 | Four steps fit on a 320 px phone. The tracing is more than 330 px high at a screen height of 780 px. | [`four steps use the available width on a narrow phone`](../../web/tests/tracing.spec.ts) |
 | The four-step tracing keeps its shape. The Three Turn points inwards. The Bracket points outwards. A reversal of the first point changes the result. | [`rotated Three Turn and Bracket cusps point in and out on opposite lobes`](../../web/tests/tracing.spec.ts) |
 | For 16 Rockers, the card shows 16 glides. Each step stays next to its mark. The last glide and Rocker stay in view at the end. | [`long S patterns keep glides and steps beside their marks in landscape`](../../web/tests/tracing.spec.ts) |
 | A failed request keeps the end of the repeat in view. A new pattern shows the start of the first pass. | [`only a successful replacement returns the card to the starting edge`](../../web/tests/tracing.spec.ts) |
-| The start arrow points up on both passes and in both SVG files. Both passes have the same step order. The first ends at RBO. The second ends at LFO. | [`both 16-step passes join every exit to the next entry and export the same arcs`](../../web/tests/tracing.spec.ts) |
+| The start arrow points up on both passes and in both SVG files. Both passes have the same step order. The first ends at RFO. The second ends at LFO. | [`both 16-step passes join every exit to the next entry and export the same arcs`](../../web/tests/tracing.spec.ts) |
 | A change of starting foot reflects the lobes across the same axis. | [`opposite starting feet mirror the lobes and keep both crossings on the axis`](../../web/tests/steps.spec.ts) |
 | The arcs between turns have a constant radius. Their tangents at the axis are perpendicular to it. | [`the tracing follows circular lobes and crosses the axis at right angles`](../../web/tests/steps.spec.ts) |
 | Rockers and Counters have opposite points. Choctaws show two crossing tracks in both pattern types. | [`rockers point into the entry lobe, counters point out and choctaws cross`](../../web/tests/steps.spec.ts) |
 | A free pattern with 16 loops stays on one side and finishes in a horizontal direction. | [`a long free lobe keeps all turns on the same side and returns horizontally`](../../web/tests/steps.spec.ts) |
-| Two lobes and two crossings accept two required steps of each type. Three required lobe steps do not fit. | [`serpentine_permits_at_most_one_step_per_lobe`](../../service/src/steps.rs) |
-| One Mohawk takes LFO to RBO. The repeat returns to LFO. | [`mohawk_switches_sides_then_returns_to_start`](../../service/tests/steps.rs) |
+| On the same side, two lobes and two crossings accept two steps of each type. Three required lobe steps do not fit. | [`serpentine_permits_at_most_one_step_per_lobe`](../../service/src/steps.rs) |
+| In a free pattern, a Mohawk and a Rocker take LFO to RFO. The repeat returns to LFO. | [`free_mohawk_and_rocker_mirror_then_return_to_start`](../../service/tests/steps.rs) |
+| A Choctaw and a Three Turn take LFO to RFO. The repeat returns to LFO. The pass starts with a glide or a Three Turn. | [`alternate_sides_mirrors_the_choctaw_and_three_turn_exercise`](../../service/tests/steps.rs) |
+| From each edge, a mirrored S pattern has an odd number of crossings and at most one step on each lobe, also between passes. Three steps are not possible. | [`mirrored_passes_have_odd_crossings_and_one_step_per_lobe`](../../service/tests/steps.rs) |
+| The repeat of a glide, a Choctaw and a Three Turn shows the lobes on the opposite sides. | [`the mirrored repeat of glide, Choctaw and Three Turn starts on the other foot`](../../web/tests/steps.spec.ts) |
+| A stored pattern that changes the direction for the repeat does not return. Its settings stay available. | [`a pattern from an earlier release with a changed direction does not return`](../../web/tests/simple-flows.spec.ts) |
 | A four-step return with required Rocker and Loop needs two of each. These steps cannot change feet. | [`required_steps_fit_exact_length_or_report_no_pattern`](../../service/tests/steps.rs) |
-| From RBI, 2 or 16 Rockers return to RBI. One Mohawk gives LFI. Sixteen return to RBI. Other steps are off. Lengths outside the limits prevent generation. | [`practice boundaries preserve every entry, exit and repeat condition`](../../web/tests/practice.spec.ts) |
+| From RBI, 2 or 16 Rockers return to RBI. Two or 16 Mohawks also return to RBI. Other steps are off. Lengths outside the limits prevent generation. | [`practice boundaries preserve every entry, exit and repeat condition`](../../web/tests/practice.spec.ts) |
 | A late reply cannot close Help or take the skater back from the planner. | [`late generation keeps ${destination} open`](../../web/tests/practice.spec.ts) |
 | The length buttons show their names in all three languages. | [`length buttons show their names on hover and keyboard focus`](../../web/tests/practice.spec.ts) |
 | Back and Cancel keep the second pass and its settings after edits or a service failure. | [`Back and Cancel restore the selected pass after a failed edit`](../../web/tests/practice.spec.ts) |
 | At 320 pixels with wide text, tap **+** to change 4 to 5. Tap **−** to return to 4. Both buttons stay in view in all three languages. | [`wide text leaves both length buttons usable at 320 pixels`](../../web/tests/practice.spec.ts) |
 | The controls fit four screen sizes in three languages. | [`readable settings in ${locale}`](../../web/tests/practice.spec.ts) |
-| For one required Mohawk, a left swipe and Next pattern each send one request. A right swipe sends none. | [`swipe a repeatable step pattern and correct impossible settings`](../../web/tests/steps.spec.ts) |
+| For a required Mohawk and Rocker, a left swipe and Next pattern each send one request. A right swipe sends none. | [`swipe a repeatable step pattern and correct impossible settings`](../../web/tests/steps.spec.ts) |
 
 ## [Local service](README.md#start-the-application)
 

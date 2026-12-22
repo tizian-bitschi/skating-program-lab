@@ -21,20 +21,23 @@ test('the selected pass uses local labels and keeps its edge codes in the SVG',a
  await page.setViewportSize({width:320,height:568});
  await start(page);
  await page.getByRole('button',{name:'Free pattern',exact:true}).click();
- await page.getByRole('spinbutton').fill('1');
+ await page.getByRole('spinbutton').fill('2');
  await selectStepCondition(page,'Mohawk','Required');
+ await selectStepCondition(page,'Rocker','Required');
  await page.getByRole('button',{name:/Generate .*pattern/}).click();
  await page.getByRole('button',{name:'Repeat',exact:true}).tap();
+ const mohawkFirst=(await page.locator('.step-name').first().textContent())!.includes('Mohawk');
  const toggle=page.getByRole('button',{name:'Tracing only'});
  await toggle.press('Enter');
  await expect(page.getByRole('button',{name:'Tracing and steps'})).toBeFocused();
- for(const [language,name,code,help] of [['de','Mohawk','Mo','Hilfe'],['ru','Моухок','Мо','Справка'],['en','Mohawk','Mo','Help']]){
+ for(const [language,name,code,rocker,help] of [['de','Mohawk','Mo','W','Hilfe'],['ru','Моухок','Мо','Кр','Справка'],['en','Mohawk','Mo','Rk','Help']]){
   await page.getByLabel('Language').selectOption(language);
   const svg=page.locator('article svg');
-  await expect(svg.locator('text.code')).toHaveText('RBO '+code);
+  const labels=mohawkFirst?['RFO '+code,'LBO '+rocker]:['RFO '+rocker,'RBO '+code];
+  await expect(svg.locator('text.code')).toHaveText(labels);
   await expect(svg.locator('desc')).toContainText(name);
   const preview=await download(page);
-  await expect(preview.locator('text')).toHaveText(['RBO','1','RBO '+code,'LFO']);
+  await expect(preview.locator('text')).toHaveText(['RFO','1',labels[0]!,'2',labels[1]!,'LFO']);
   await expect(preview.locator('desc')).toContainText(name);
   await preview.close();
   const button=page.getByRole('button',{name:help,exact:true});
@@ -175,7 +178,7 @@ test('both 16-step passes join every exit to the next entry and export the same 
  const order=(await svg.locator('text.code').allTextContents()).map(label=>label.split(' ')[1]);
  expect(order).toEqual(expect.arrayContaining(codes));
  const geometry=(image:Locator)=>image.locator('path').evaluateAll(paths=>paths.map(p=>[p.getAttribute('d'),(p as SVGPathElement).getScreenCTM()!.a>0,p.getAttribute('transform')]));
- for(const [pass,start,end] of [['First pass','LFO','RBO'],['Repeat','RBO','LFO']]){
+ for(const [pass,start,end] of [['First pass','LFO','RFO'],['Repeat','RFO','LFO']]){
   const button=page.getByRole('button',{name:pass,exact:true});
   await button.press('Enter');
   await expect(button).toBeFocused();
@@ -233,7 +236,7 @@ test('only a successful replacement returns the card to the starting edge',async
  await next.click();
  await expect(page.getByRole('alert')).toBeVisible();
  await expect(last).toBeInViewport();
- await expect(first).toContainText('RBO');
+ await expect(first).toContainText('RFO');
  await next.click();
  await expect(first).toContainText('LFO');
  await expect(first).toBeInViewport({ratio:1});

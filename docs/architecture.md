@@ -121,8 +121,10 @@ The three state bits represent foot, direction and edge. Each step toggles a fix
 The optional `serpentine` flag defaults to false for existing clients. The browser selects true initially.
 The generator reserves required steps in compatible positions. It computes the reachable state changes
 for each prefix of the remaining positions. The order of the changes has no effect on the final state.
-For an S pattern, the generator tries even crossing counts in random order. Each crossing
-requires an axis step. The preceding lobe permits one step or a glide.
+With the `alternate` option, only the foot differs at the end, so the repeat is a mirror image.
+For an S pattern, the generator tries crossing counts in random order. The count is even for the same side
+and odd for alternate sides. Each crossing requires an axis step. Each lobe permits one step or a glide.
+An alternate pass can also start with a glide and end on a lobe. The repeat starts on that lobe.
 The generator distributes the lobe steps among the crossings and returns `placements` in step order.
 The browser shows a glide before an initial axis step or between consecutive axis steps.
 The glide adds no state transition or numbered step. Free patterns retain the original response fields.

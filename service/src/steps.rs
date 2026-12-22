@@ -75,7 +75,8 @@ pub(super) async fn generate(
         .iter()
         .position(|&s| s == settings.start)
         .ok_or_else(|| input_error(None, "invalidPattern", "start"))?;
-    let delta = if settings.alternate { 0b110 } else { 0 };
+    // Only the foot changes, so the repeat mirrors the pattern.
+    let delta = if settings.alternate { 0b100 } else { 0 };
     let serpentine = settings.serpentine;
     let steps = compose(settings, delta).map_err(|error| match error {
         PatternError::Invalid => input_error(None, "invalidPattern", "steps"),
@@ -131,8 +132,10 @@ fn compose(settings: Settings, delta: usize) -> Result<Vec<Step>, PatternError> 
         return fill_slots(&allowed, &required, vec![None; length], delta);
     }
     // Each crossing needs one axis step and permits zero or one lobe step.
-    // Both repeat modes preserve curvature, so crossings come in pairs.
-    let mut counts: Vec<_> = (2..=length)
+    // The same side needs an even number of crossings. A mirrored repeat starts
+    // with the opposite curvature and needs an odd number.
+    let mirrored = delta != 0;
+    let mut counts: Vec<_> = (if mirrored { 1 } else { 2 }..=length)
         .step_by(2)
         .filter(|&n| length - n <= n)
         .collect();
@@ -151,10 +154,20 @@ fn compose(settings: Settings, delta: usize) -> Result<Vec<Step>, PatternError> 
         let mut crowns: Vec<_> = lobes.into_iter().map(Some).collect();
         crowns.resize(axes, None);
         shuffle(&mut crowns)?;
+        // A mirrored pass can also start with a glide and end on a lobe.
+        // The repeat then starts with a glide on that same lobe.
+        let glide_first = mirrored && random_index(2)? == 1;
         return Ok(crowns
             .into_iter()
             .zip(crossings)
-            .flat_map(|(lobe, axis)| lobe.into_iter().chain([axis]))
+            .flat_map(|(lobe, axis)| {
+                let (first, last) = if glide_first {
+                    (Some(axis), lobe)
+                } else {
+                    (lobe, Some(axis))
+                };
+                first.into_iter().chain(last)
+            })
             .collect());
     }
     Err(PatternError::Impossible)
@@ -230,21 +243,20 @@ mod tests {
         let settings = |required: Vec<Step>| Settings {
             start: "LFO".into(),
             length: 4,
-            alternate: true,
+            alternate: false,
             serpentine: true,
-            allowed: vec![ThreeTurn, Loop, Rocker, Choctaw, Mohawk],
+            allowed: vec![ThreeTurn, Loop, Rocker, Choctaw, Mohawk, Bracket],
             required,
         };
-        let steps = compose(settings(vec![Rocker, ThreeTurn, Choctaw, Loop]), 6)
+        let steps = compose(settings(vec![Rocker, ThreeTurn, Bracket]), 0)
             .expect("Two lobes and two crossings");
-        assert_eq!(trace(0, &steps)[4], "RBO");
-        assert_eq!(trace(6, &steps)[4], "LFO");
+        assert_eq!(trace(0, &steps)[4], "LFO");
         for [lobe, axis] in steps.as_chunks::<2>().0 {
-            assert!(matches!(lobe, ThreeTurn | Loop));
-            assert!(matches!(axis, Rocker | Choctaw));
+            assert!(matches!(lobe, ThreeTurn | Bracket));
+            assert_eq!(*axis, Rocker);
         }
         assert!(matches!(
-            compose(settings(vec![ThreeTurn, Loop, Mohawk]), 6),
+            compose(settings(vec![ThreeTurn, Loop, Mohawk]), 0),
             Err(PatternError::Impossible)
         ));
     }
