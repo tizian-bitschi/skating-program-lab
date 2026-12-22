@@ -29,3 +29,4 @@ The images use German. The sizes are 320 × 568, 390 × 844, 844 × 390 and 1280
 
 - The page behind the menu is darker. All six actions have a symbol on the left.
 - Each jump part has its own border. Before, a line below each row was the only boundary.
+- The before images also show the Waltz in Bronze. [#249](../249/README.md) removed it from this list.
