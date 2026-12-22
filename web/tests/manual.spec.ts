@@ -13,6 +13,8 @@ test('independent complete fixtures work across six profiles and registered poli
  await openPlanner(page,origin||'/');const profiles=await(await page.request.get(`${origin}/api/v1/profiles`)).json();
  const bases:Record<string,string[]>={bronze:['1Lz','SSp1','ChSq1'],silver:['1A','CLSp2','ChSp1','ChSq1'],gold:['1A','CCoSp3','FSSp3','ChSp1','StSq2'],masters:['1A','CoSp4','FSSp4','ChSp1','StSq4'],women:['1A','CoSp4','FSSp4','ChSp1','StSq4','ChSq1'],men:['1A','CoSp4','FSSp4','ChSp1','StSq4','ChSq1'],'Independent HTTP test policy':['1Lz','SSp1','ChSq1']};
  for(const p of profiles.filter((p:{label:string})=>origin?p.label==='Independent HTTP test policy':true)){
+ // Without the history entry, the next visit starts on the start page.
+ await page.evaluate(()=>history.replaceState(null,''));
  await openPlanner(page,origin||'/');await page.getByLabel('Language').selectOption('en');await selectCategory(page,{id:p.context.profile});
  for(const code of bases[p.label]!){await openPicker(page);await page.getByTestId('element-query').fill(code);await page.getByTestId(`add-${code}`).click();await page.getByTestId('close-element-picker').click();}
  const start=Date.now();await expect(page.getByTestId('assessment')).toContainText('Construction complies');console.log(`manual assessment ${p.label}: ${Date.now()-start}ms`);

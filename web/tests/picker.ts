@@ -1,9 +1,23 @@
 import {selectCategory} from './category';
 import type {Page} from '@playwright/test';
 import {expect} from '@playwright/test';
+/** Enter the planner from the start page. The first visit asks for a category: keep Adult Bronze. */
+export async function startPlanner(page:Page){
+ const first=await page.evaluate(()=>{
+  try{return localStorage.getItem('skating-c2-workspace')===null;}catch{return false;}
+ });
+ await page.locator('#open-planner').click();
+ if(!first)return;
+ const question=page.getByRole('dialog').getByTestId(/^select-.*bronze$/);
+ // The question needs a service answer and readable storage.
+ await expect(question.or(page.getByRole('alert')).first()).toBeVisible();
+ if(!await question.isVisible())return;
+ await question.click();
+ await expect(page.getByRole('dialog')).toHaveCount(0);
+}
 export async function openPlanner(page:Page,url='/'){
  await page.goto(url);
- if(await page.locator('#open-planner').count())await page.locator('#open-planner').click();
+ if(await page.locator('#open-planner').count())await startPlanner(page);
 }
 export async function navigate(page:Page,panel:string){
  const area=page.locator('#area-'+panel);

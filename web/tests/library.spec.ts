@@ -120,7 +120,7 @@ test('opening a saved optional entry clears program history',async({page})=>{
  await box.check();
  await navigate(page,'library');
  const saved=page.getByTestId('library-program').filter({hasText:'Optional'});
- await saved.locator('summary').click();
+ await saved.getByTestId('library-menu').click();
  await saved.getByTestId('library-versions').click();
  await page.getByTestId('library-version').last().click();
  await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
@@ -146,16 +146,18 @@ test('Summer opens with the Winter draft and edits stay independent after reload
  await page.screenshot({animations:'disabled',path:info.outputPath('new-program.png')});
  await dialog.getByRole('button',{name:'Cancel'}).click();
  const winter=page.getByTestId('library-program').filter({has:page.getByText('Winter',{exact:true})});
- await winter.locator('summary').click();
+ await winter.getByTestId('library-menu').click();
  await winter.getByTestId('library-rename').click();
  await field.fill('Spring');
  await page.screenshot({path:info.outputPath('rename-program.png')});
  await field.press('Escape');
- await expect(winter.getByTestId('library-rename')).toBeFocused();
+ const menu=winter.getByTestId('library-menu');
+ await expect(menu).toBeFocused();
+ await menu.click();
  await winter.getByTestId('library-variant').click();
  await field.fill('Autumn');
  await page.goBack();
- await expect(winter.getByTestId('library-variant')).toBeFocused();
+ await expect(menu).toBeFocused();
  await page.reload();
  await navigate(page,'library');
  expect(await read(page)).toEqual(before);
@@ -165,7 +167,7 @@ test('Summer opens with the Winter draft and edits stay independent after reload
  await expect(winter.getByTestId('library-open')).toHaveAttribute('aria-current','true');
  await expect(winter.locator('code')).toHaveText('1T · 1S');
  await expect(winter).toContainText('Adult Bronze');
- await winter.locator('summary').click();
+ await winter.getByTestId('library-menu').click();
  await winter.getByTestId('library-variant').click();
  await expect(dialog).toContainText('Draft · Winter');
  await field.fill('Summer');
@@ -383,7 +385,7 @@ test('saving, switching and reading older versions preserve edited programs acro
  const autumn=page.getByTestId('library-program').filter({hasText:'Autumn'});
  // Communication 2786. 1Lz earns 0.60 and SSp1 adds 1.60.
  await expect(autumn).toContainText('Credited BV: 2.20');
- await autumn.locator('summary').click();
+ await autumn.getByTestId('library-menu').click();
  await autumn.getByTestId('library-versions').click();
  await expect(page.getByTestId('library-version')).toHaveCount(2);
  await page.getByTestId('library-version').last().click();
@@ -397,8 +399,8 @@ test('saving, switching and reading older versions preserve edited programs acro
  await expect(autumn).toContainText('Active');
  await expect(page.getByTestId('workspace-storage')).toContainText('Changed since the last version');
  const other=page.getByTestId('library-program').filter({hasText:'ChSq1'});
- await other.locator('summary').click();
- await other.getByRole('button',{name:'Make a copy · Program',exact:true}).click();
+ await other.getByTestId('library-menu').click();
+ await other.getByRole('button',{name:'Make a copy',exact:true}).click();
  await confirmCopy(page);
  await expect(page.getByTestId('program-entry').locator('code')).toHaveText(['ChSq1']);
  await navigate(page,'library');
@@ -417,17 +419,19 @@ test('phone favorites, named variants, rename, duplicate and reversible deletion
  await save(page,'Spring');
  const programs=page.getByTestId('library-program');
  await programs.first().locator('.star').click();
- await page.getByTestId('library-program').locator('summary').click();
+ await page.getByTestId('library-program').getByTestId('library-menu').click();
  await page.getByTestId('library-variant').click();
  await confirmCopy(page);
  await navigate(page,'library');
  await expect(programs).toHaveCount(2);
  const original=programs.first();
  await expect(original.locator('.star')).toHaveAttribute('aria-pressed','true');
+ await original.getByTestId('library-menu').click();
  await original.getByTestId('library-rename').click();
  await page.getByRole('dialog').getByLabel('Program name').fill('Summer');
  await page.getByRole('dialog').getByRole('button',{name:'Rename',exact:true}).click();
- const copy=page.getByRole('button',{name:'Make a copy · Summer',exact:true});
+ await page.getByRole('button',{name:'Program menu · Summer',exact:true}).click();
+ const copy=page.getByRole('button',{name:'Make a copy',exact:true});
  await expect(copy).toHaveCount(1);
  await copy.click();
  await confirmCopy(page,'Training');
@@ -436,6 +440,7 @@ test('phone favorites, named variants, rename, duplicate and reversible deletion
  await expect(programs.filter({hasText:'Training'})).toHaveCount(1);
  await add(page,'1T');
  await navigate(page,'library');
+ await original.getByTestId('library-menu').click();
  await original.getByTestId('library-delete').click();
  await expect(programs).toHaveCount(3);
  await original.getByTestId('library-confirm').click();
@@ -512,7 +517,7 @@ test('failed library writes preserve the last valid version',async({page})=>{
  await save(page,'A');
  const original=await read(page);
  await blockWrite(page,libraryKey);
- await page.getByTestId('library-program').locator('summary').click();
+ await page.getByTestId('library-program').getByTestId('library-menu').click();
  await page.getByTestId('library-variant').click();
  await page.getByRole('dialog').getByRole('textbox').press('Enter');
  await expect(page.locator('.library [role=alert]')).toContainText('Save failed');
@@ -577,35 +582,36 @@ test.describe('localized version and copy actions',()=>{
    await start(page);
    await add(page,'1T');
    await navigate(page,'library');
-   const draftMenu=page.locator('.library article summary');
+   const draftMenu=page.getByTestId('library-menu');
    await draftMenu.evaluate(el=>el.scrollIntoView({block:'center'}));
    await checkTarget(draftMenu);
-   await draftMenu.tap();
    for(const locale of ['de','ru','en']){
     await page.getByLabel('Language').selectOption(locale);
-    const triggers=[page.getByTestId('library-new'),...await page.locator('.library details button').all()];
-    expect(triggers).toHaveLength(3);
-    for(const trigger of triggers){
+    const actions=page.locator('.library .program-menu button');
+    await expect(actions).toHaveCount(3);
+    for(const trigger of [page.getByTestId('library-new'),actions.nth(0),actions.nth(1)]){
+     const inMenu=!await trigger.isVisible();
+     if(inMenu)await draftMenu.tap();
      await trigger.evaluate(el=>el.scrollIntoView({block:'center'}));
      await checkTarget(trigger);
      await checkText(trigger);
      await trigger.tap();
-     const prompt=page.getByRole('dialog');
+     const prompt=page.locator('.naming');
      await expect(prompt.getByRole('textbox')).toBeFocused();
      await checkText(prompt);
      for(const button of await prompt.getByRole('button').all())await checkTarget(button);
      await page.goBack();
-     await expect(trigger).toBeFocused();
+     await expect(inMenu?draftMenu:trigger).toBeFocused();
     }
    }
    await navigate(page,'program');
    const name='Winter';
    await renameProgram(page,name);
    const button=page.getByTestId('save-version');
-   for(const [locale,save,copy,rename,draft,saved] of [
-    ['de','Version speichern','Als Kopie anlegen','Umbenennen','Entwurf','Entwurf auf diesem Gerät gespeichert'],
-    ['ru','Сохранить версию','Создать копию','Переименовать','Черновик','Черновик сохранён на этом устройстве'],
-    ['en','Save version','Make a copy','Rename','Draft','Draft saved on this device']
+   for(const [locale,save,copy,rename,saved] of [
+    ['de','Version speichern','Als Kopie anlegen','Umbenennen','Entwurf auf diesem Gerät gespeichert'],
+    ['ru','Сохранить версию','Создать копию','Переименовать','Черновик сохранён на этом устройстве'],
+    ['en','Save version','Make a copy','Rename','Draft saved on this device']
    ]){
     await page.getByLabel('Language').selectOption(locale);
     await page.getByTestId('program-menu').tap();
@@ -617,17 +623,20 @@ test.describe('localized version and copy actions',()=>{
     if(locale==='de')await button.press('Enter');else await page.keyboard.press('Escape');
     await navigate(page,'library');
     const original=page.getByTestId('library-program').first();
-    const summary=original.locator('summary');
-    if(!await original.locator('details[open]').count())await summary.tap();
+    const menu=original.getByTestId('library-menu');
+    await expect(menu).toHaveAccessibleName(/ · Winter$/);
+    await menu.tap();
     const make=page.getByTestId('library-variant');
     await make.evaluate(el=>el.scrollIntoView({block:'center'}));
-    await expect(make).toHaveAccessibleName(copy+' · '+draft+' · Winter');
+    await expect(make).toHaveAccessibleName(copy);
     await checkText(make);
     await checkTarget(make);
     const pencil=original.getByTestId('library-rename');
-    await expect(pencil).toHaveAccessibleName(rename+' · Winter');
+    await expect(pencil).toHaveAccessibleName(rename);
     await pencil.evaluate(el=>el.scrollIntoView({block:'center'}));
     await checkTarget(pencil);
+    await page.goBack();
+    await expect(menu).toBeFocused();
     const [favorite,bv,category,personal]={
      de:['Favorit','Basiswert: 0,40','Kategoriehinweise: 0','Persönliche Konflikte: 0'],
      ru:['Избранное','Зачтённая базовая стоимость: 0,40','Замечания по категории: 0','Личные ограничения: 0'],
@@ -639,7 +648,7 @@ test.describe('localized version and copy actions',()=>{
     await original.getByTestId('library-open').focus();
     await page.keyboard.press('Shift+Tab');
     await expect(star).toBeFocused();
-    await expect(original.getByRole('tooltip')).toHaveText(favorite);
+    await expect(original.getByRole('tooltip').first()).toHaveText(favorite);
     await expect(original).not.toContainText(category);
     await expect(original).not.toContainText(personal);
     const value=original.getByTestId('library-open').getByText(bv,{exact:true});
@@ -647,14 +656,16 @@ test.describe('localized version and copy actions',()=>{
     await value.evaluate(el=>el.scrollIntoView({block:'center'}));
     await checkText(value);
     if(locale==='de')await expect(page.getByText('Deine Küren werden in diesem Browser gespeichert.',{exact:true})).toHaveCount(1);
+    await menu.tap();
     await make.tap();
     const dialog=page.getByRole('dialog',{name:copy});
     await expect(dialog.getByRole('textbox')).toBeFocused();
     await checkText(dialog);
     await checkTarget(dialog.getByRole('button',{name:copy}));
     await page.goBack();
-    await expect(make).toBeFocused();
+    await expect(menu).toBeFocused();
     if(locale==='en'){
+     await menu.tap();
      await make.tap();
      await confirmCopy(page);
      await navigate(page,'library');
@@ -670,8 +681,8 @@ test.describe('localized version and copy actions',()=>{
    await button.tap();
    await navigate(page,'library');
    const copy=page.getByTestId('library-program').filter({hasText:'Winter · Copy'});
-   await copy.locator('summary').tap();
-   await copy.getByRole('button',{name:'Rename · Winter · Copy'}).tap();
+   await copy.getByTestId('library-menu').tap();
+   await copy.getByRole('button',{name:'Rename',exact:true}).tap();
    await page.getByRole('dialog').getByLabel('Program name').fill('Summer');
    await page.getByRole('dialog').getByLabel('Program name').press('Enter');
    const rows=page.getByTestId('library-program');
@@ -696,7 +707,6 @@ test.describe('localized version and copy actions',()=>{
     await star.press('Enter');
     await page.setViewportSize({width:1440,height:940});
    }
-   for(const summary of await page.locator('.library details summary').all())await summary.click();
    await page.getByTestId('library-new').focus();
    await page.getByTestId('library-new').blur();
    await page.mouse.move(0,0);
@@ -714,7 +724,7 @@ for(const blocked of ['workspace','library']){
   await start(page);
   await add(page,'1T');
   await save(page,'Winter');
-  await page.getByTestId('library-program').locator('summary').click();
+  await page.getByTestId('library-program').getByTestId('library-menu').click();
   await page.getByTestId('library-variant').click();
   await confirmCopy(page);
   await navigate(page,'library');
@@ -777,7 +787,7 @@ test('practice leaves the old note, draft, settings and versions untouched',asyn
  await page.getByRole('button',{name:'Repeat',exact:true}).click();
  await page.getByTestId('practice-home').press('Enter');
  await expect(page.locator('#open-steps')).toBeFocused();
- expect(await page.evaluate(()=>({...localStorage}))).toEqual(before);
+ expect(await page.evaluate(()=>({...localStorage}))).toEqual({...before,'skating-steps':expect.any(String)});
  expect(accesses).toEqual([]);
 });
 
@@ -824,12 +834,12 @@ test('Winter distinguishes the live draft from its last version and retains hist
  for(const text of ['Winter','Adult Bronze','Construction complies','Credited BV: 5.70','1Lz · SSp1 · ChSq1','Changed since the last version'])await expect(live).toContainText(text);
  await expect(live.locator('time')).toBeVisible();
  await expect(live).not.toContainText(/Category findings|Personal conflicts/);
- await row.locator('summary').click();
+ await row.getByTestId('library-menu').click();
  await row.getByTestId('library-versions').click();
  await expect(page.locator('.library li')).toContainText('1Lz · SSpB · ChSq1');
  await expect(page.locator('.library li')).toContainText('Credited BV: 5.40');
  await page.goBack();
- await expect(row.getByTestId('library-versions')).toBeFocused();
+ await expect(row.getByTestId('library-menu')).toBeFocused();
  await live.press('Enter');
  await expect(page.getByTestId('panel-program')).toBeFocused();
  await page.getByTestId('undo').click();
@@ -854,7 +864,7 @@ test('Winter shows numbered versions and keeps later entries after an earlier ed
  await saveVersion(page);
  await saveVersion(page);
  const inspect=page.getByTestId('library-versions');
- await page.getByTestId('library-program').locator('summary').click();
+ await page.getByTestId('library-program').getByTestId('library-menu').click();
  await expect(inspect).toBeVisible();
  await inspect.press('Enter');
  await expect(page.getByTestId('library-new')).toBeHidden();
@@ -875,6 +885,7 @@ test('Winter shows numbered versions and keeps later entries after an earlier ed
  await expect(page.locator('.rotation-preference input')).toBeChecked();
  await add(page,'1A');
  await saveVersion(page);
+ await page.getByTestId('library-menu').click();
  await inspect.click();
  await expect(items.locator('code')).toHaveText(['1Lz · 1A','1Lz · 1T','1Lz']);
 });
@@ -889,14 +900,14 @@ for(const leave of ['Back','visible action'] as const){
   // Communication 2786. 0.60 + 1.60 + 3.50 = 5.70.
   await expect(row).toContainText('Credited BV: 5.70');
   const before=await stored(page);
-  await row.locator('summary').click();
+  await row.getByTestId('library-menu').click();
   const versions=page.getByTestId('library-versions');
   await versions.click();
   await expect(page.locator('.library li')).toContainText('Adult Bronze');
   await expect(page.getByTestId('category')).toHaveCount(0);
   await page.screenshot({path:info.outputPath('versions.png')});
   if(leave==='Back')await page.goBack();else await page.locator('.library section > button').click();
-  await expect(versions).toBeFocused();
+  await expect(row.getByTestId('library-menu')).toBeFocused();
   await expect(versions).toHaveText('Versions (1)');
   await expect(page.getByTestId('category')).toContainText('Adult Bronze');
   await expect(row).not.toContainText('Changed since the last version');
@@ -910,7 +921,7 @@ test('version history keeps keyboard focus after storage recovery and ignores un
  await save(page,'Winter');
  await add(page,'1S');
  await navigate(page,'library');
- await page.getByTestId('library-program').locator('summary').click();
+ await page.getByTestId('library-program').getByTestId('library-menu').click();
  await page.getByTestId('library-versions').click();
  const back=page.locator('.library section > button');
  await expect(back).toBeFocused();
@@ -953,7 +964,7 @@ test('reading versions from two categories keeps the changed draft, its history 
  });
  await navigate(page,'library');
  const row=page.getByTestId('library-program');
- await row.locator('summary').click();
+ await row.getByTestId('library-menu').click();
  await page.getByTestId('library-versions').click();
  const items=page.locator('.library li');
  await expect(items.first()).toContainText('Adult Silver');
@@ -973,6 +984,7 @@ test('reading versions from two categories keeps the changed draft, its history 
  await expect(codes).toHaveText(['1Lz']);
  await page.getByTestId('redo').click();
  await navigate(page,'library');
+ await row.getByTestId('library-menu').click();
  await page.getByTestId('library-versions').click();
  await page.getByTestId('library-version').last().click();
  await expect(page.getByTestId('category')).toContainText('Adult Bronze');
@@ -992,7 +1004,7 @@ test('removing active Winter keeps both versions in the trash without recreating
  await add(page,'1T');
  await navigate(page,'library');
  const programs=page.getByTestId('library-program');
- await programs.locator('summary').click();
+ await programs.getByTestId('library-menu').click();
  await page.getByTestId('library-delete').click();
  await expect(programs).toContainText('Credited BV: 1.50');
  await page.screenshot({path:info.outputPath('remove-program.png')});
@@ -1016,14 +1028,14 @@ test('removing active Winter keeps both versions in the trash without recreating
  await expect(programs).toHaveCount(1);
  await page.locator('.trash summary').click();
  await expect(page.getByTestId('library-restore')).toBeEnabled();
- await expect(programs).toContainText('Credited BV: 0.00');
+ await expect(programs).toContainText('Empty');
  await page.screenshot({path:info.outputPath('trash.png')});
  await page.getByTestId('library-restore').click();
  await expect(programs).toHaveCount(2);
  await expect(programs.filter({hasText:'Summer'})).toContainText('Active');
  const winter=programs.filter({hasText:'Winter'});
  await expect(winter.getByTestId('library-open').locator('code')).toHaveText('1A · 1T');
- await winter.locator('summary').click();
+ await winter.getByTestId('library-menu').click();
  await winter.getByTestId('library-versions').click();
  await expect(page.locator('.library li code')).toHaveText(['1A · 1T','1A']);
 });
@@ -1036,13 +1048,15 @@ for(const key of [workspaceKey,libraryKey]){
   await add(page,'1S');
   await navigate(page,'library');
   const before=await read(page);
-  await page.getByTestId('library-program').locator('summary').click();
+  await page.getByTestId('library-program').getByTestId('library-menu').click();
   const remove=page.getByTestId('library-delete');
   await remove.click();
   await page.getByRole('button',{name:'Cancel',exact:true}).click();
-  await expect(remove).toBeFocused();
+  const menu=page.getByTestId('library-menu');
+  await expect(menu).toBeFocused();
   expect(await read(page)).toEqual(before);
   await blockWrite(page,key);
+  await menu.click();
   await remove.click();
   await page.getByTestId('library-confirm').click();
   await expect(page.getByRole('alert')).toContainText(/could not be saved|Save failed/);
@@ -1063,15 +1077,15 @@ test.describe('version navigation',()=>{
    await start(page);
    await add(page,'1T');
    await save(page,'Winter');
-   await page.getByTestId('library-program').locator('summary').tap();
+   const menu=page.getByTestId('library-menu');
    for(const [locale,latest,open] of [
     ['de','Version 1 · Neueste','Version öffnen'],
     ['ru','Версия 1 · Последняя','Открыть версию'],
     ['en','Version 1 · Latest','Open version']
    ]){
     await page.getByLabel('Language').selectOption(locale);
-    const trigger=page.getByTestId('library-versions');
-    await trigger.tap();
+    await menu.tap();
+    await page.getByTestId('library-versions').tap();
     const back=page.locator('.library section > button');
     await expect(back).toBeFocused();
     const label=page.locator('.library li > strong');
@@ -1085,7 +1099,7 @@ test.describe('version navigation',()=>{
     }
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     if(locale==='en')await back.tap();else await page.goBack();
-    await expect(trigger).toBeFocused();
+    await expect(menu).toBeFocused();
    }
   });
  }
@@ -1101,7 +1115,7 @@ test('a category change after removal gives a draft even when another program ha
  await selectCategory(page,'Adult Bronze');
  await navigate(page,'library');
  const active=page.getByTestId('library-program').filter({hasText:'Active'});
- await active.locator('summary').click();
+ await active.getByTestId('library-menu').click();
  await active.getByTestId('library-delete').click();
  await active.getByTestId('library-confirm').click();
  await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
@@ -1154,16 +1168,16 @@ test('independent draft has its own rename and copy actions',async({page},info)=
  await expect(row).toContainText('Credited BV: 0.40');
  await page.mouse.move(0,0);
  await page.screenshot({animations:'disabled',path:info.outputPath('library-draft.png')});
- await expect(row.locator('summary')).toBeVisible();
- await row.locator('summary').click();
+ await row.getByTestId('library-menu').click();
  await page.screenshot({path:info.outputPath('draft-menu.png')});
+ await page.goBack();
  for(const action of ['Rename','Make a copy']){
-  const trigger=row.getByRole('button',{name:action});
-  await trigger.click();
+  await row.getByTestId('library-menu').click();
+  await row.getByRole('button',{name:action}).click();
   const dialog=page.getByRole('dialog',{name:action});
   await dialog.getByRole('textbox').fill('Summer');
   await page.goBack();
-  await expect(trigger).toBeFocused();
+  await expect(row.getByTestId('library-menu')).toBeFocused();
  }
  await page.reload();
  await navigate(page,'library');

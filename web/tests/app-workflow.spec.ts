@@ -100,7 +100,7 @@ test('a saved suggestion leaves the current draft unchanged and training exports
  const [again]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download text'}).click()]);
  expect(again.suggestedFilename()).toMatch(/\.txt$/);
  expect(await readFile(await again.path(),'utf8')).toBe(text);
- expect(await saved()).toEqual(before);
+ expect(await saved()).toEqual({...before,'skating-steps':expect.any(String)});
  await navigate(page,'suggestions');
  await expect(first).toBeVisible();
  await navigate(page,'library');

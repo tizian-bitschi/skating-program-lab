@@ -8,6 +8,8 @@ Each link names a test in the selected file. Titles with variables cover several
 
 | Expected result | Test |
 | --- | --- |
+| A reload and a visit to the start page keep the pattern and its settings. **Previous pattern** restores the first pattern. Unfinished settings do not replace it. | [`the generator keeps its settings and pattern and returns to the previous pattern`](../../web/tests/simple-flows.spec.ts) |
+| The generator ignores incomplete stored data and opens the settings. | [`the generator ignores damaged stored data`](../../web/tests/simple-flows.spec.ts) |
 | Four Three Turns from LFO have the entries LFO, LBI, LFO, LBI and the exits LBI, LFO, LBI, LFO. The labels are above their columns. | [`a Three Turn from LFO shows LBI as its exit and the entry of the next step`](../../web/tests/edge-roles.spec.ts) |
 | The edge legend opens in each language with one action. The tracing does not move. | [`the edge legend opens directly in each result view at ${width} x ${height}`](../../web/tests/edge-roles.spec.ts) |
 | The legend names both edges for rows such as LFO → LBI. It names only the exit edge for rows with one edge. | [`the legend names the edges that the step rows show`](../../web/tests/edge-roles.spec.ts) |
@@ -18,7 +20,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | Without a touch screen, the instructions name **Next pattern** only. The mouse and the keyboard request a new pattern. | [`mouse users read how to select the next pattern and get it with the mouse and the keyboard`](../../web/tests/edge-roles.spec.ts) |
 | With a touch screen, the instructions also name the swipe. | [`touch users read about the swipe and can use the button`](../../web/tests/edge-roles.spec.ts) |
 | Each pass, settings and SVG action has the same name on a phone and on a desktop. | [`pass, settings and SVG actions have the same names on a phone and on a desktop`](../../web/tests/edge-roles.spec.ts) |
-| The settings, the result and the full tracing have the same header. Practice stores only the language. | [`practice keeps one header from the settings to the tracing at ${width}px`](../../web/tests/headers.spec.ts) |
+| The settings, the result and the full tracing have the same header. Practice stores only the language, its settings and the pattern. | [`practice keeps one header from the settings to the tracing at ${width}px`](../../web/tests/headers.spec.ts) |
 | The eight step types each have three buttons. A tap or Space changes the selection directly. | [`each step condition changes with one tap or one key`](../../web/tests/step-conditions.spec.ts) |
 | The back arrow shows its name in three languages. The language selector shows the code and has a full name for each option. | [`the practice back arrow shows its local name on hover and keyboard focus`](../../web/tests/start.spec.ts) |
 | At 320 × 568, scroll to Choctaw. All three buttons and **Generate pattern** are visible together. | [`Choctaw choices and Generate stay in reach together at 320 × 568`](../../web/tests/step-conditions.spec.ts) |
@@ -103,6 +105,7 @@ Each link names a test in the selected file. Titles with variables cover several
 
 | Expected result | Test |
 | --- | --- |
+| Four `1T` in Adult Gold give one finding: 4 jumps, maximum 2, replace 2. | [`four equal jumps give one finding with the correct number of replacements`](../../web/tests/simple-flows.spec.ts) |
 | The Bronze program gives 0.60, 1.60 and 3.50 in order. The sheet and text file give a total of 5.70. | [`Bronze element names from catalog to print and download in ${locale}`](../../web/tests/element-names.spec.ts) |
 | A suggestion keeps the three Bronze elements. The comparison gives the credited values without a BV suffix on each row. | [`Bronze suggestion and comparison show each required name and credit`](../../web/tests/element-names.spec.ts) |
 | The German name for 1T and 2T is Toeloop. The connection has a Lutz, an Euler and a Flip in this order. | [`Gold distinguishes rotation classes in codes and spells out Euler`](../../web/tests/element-names.spec.ts) |
@@ -129,14 +132,14 @@ Each link names a test in the selected file. Titles with variables cover several
 | Lutz off keeps 5.70 and the compliant result. The row and the conflict list give the cause in each language. | [`a personal conflict keeps the compliant result and names its cause in each language`](../../web/tests/check-states.spec.ts) |
 | A maximum and an exact exclusion give a different cause in each language. | [`a maximum and an exact exclusion give their own cause`](../../web/tests/check-states.spec.ts) |
 | A third 1A as a called Waltz has the code 1A in both views. | [`a called Waltz has the code 1A in both repetition findings`](../../web/tests/check-states.spec.ts) |
-| The third 1T has the name **Extra jump · 3 · 1T** in the editor and in the search settings. | [`the same extra jump has one name in the editor and the search settings`](../../web/tests/check-states.spec.ts) |
+| The third 1T has the name **Extra jump** in the editor and in the search settings. | [`the same extra jump has one name in the editor and the search settings`](../../web/tests/check-states.spec.ts) |
 | Pending and failed checks stay gray. A late reply does not replace the failed check. **Try again** gives 0.60. | [`pending and failed checks stay neutral and a late reply cannot replace the current result`](../../web/tests/check-states.spec.ts) |
 | A disabled Lutz in a saved program gives one personal conflict. The compliant program keeps 5.70 BV. | [`a restored personal conflict preserves Bronze compliance and credit`](../../web/tests/product-behavior.spec.ts) |
 | The [called Waltz](../specs/waltz-planning.md) and three Axels with different rotations count as four jumps of one kind. | [`called Waltz shares the Axel kind across rotations`](../../web/tests/adoption.spec.ts) |
 | After two triple Axels and two triple toe loops, only the second triple Salchow has an excess mark. | [`Senior marks the second execution of the third repeated triple`](../../web/tests/product-behavior.spec.ts) |
-| Gold shows **Maximum 3** for all toe loops together. Only the fourth toe loop loses credit. | [`Gold counts three jumps of one kind across rotation classes`](../../web/tests/product-behavior.spec.ts) |
+| Gold shows a maximum of 3 for all toe loops together. Only the fourth toe loop loses credit. | [`Gold counts three jumps of one kind across rotation classes`](../../web/tests/product-behavior.spec.ts) |
 | In Senior Women, the last of `2T`, `3T`, `3T`, `3T` exceeds two limits. The findings show different rows and sources. The missing ChSp1 has one correction. | [`Senior keeps exact and same-kind repetitions on the same jump distinct`](../../web/tests/product-behavior.spec.ts) |
-| Four toe loops give two distinct findings. All three languages show the result and source. | [`localized check results and original links stay readable`](../../web/tests/product-behavior.spec.ts) |
+| Four equal toe loops give one finding for both limits. All three languages show the result and source. | [`localized check results and original links stay readable`](../../web/tests/product-behavior.spec.ts) |
 | In Bronze, a change from SSpB to SSp1 increases the BV from 5.40 to 5.70. A duplicate sit spin gives 7.30 and a rule finding with the code and source. A level change keeps the finding. Removal clears it. Undo restores it. | [`Bronze explains a duplicate spin and clears the finding after removal`](../../web/tests/product-behavior.spec.ts) |
 | Silver shows **Incomplete** and 0.60 BV for 1Lz. Adding the spin corrects the plan. German changes the number format and keeps both codes. | [`Silver automatically reports a missing spin without losing credit`](../../web/tests/product-behavior.spec.ts) |
 | The second solo 4T earns 7.60 after a change of order. The first earns 9.50. The sum stays at 17.10. | [`Senior credit follows the second solo 4T after a move`](../../web/tests/product-behavior.spec.ts) |
@@ -215,6 +218,9 @@ Each link names a test in the selected file. Titles with variables cover several
 
 | Expected result | Test |
 | --- | --- |
+| The first visit asks for a category. A reload does not ask again. | [`the first visit asks for a category once`](../../web/tests/simple-flows.spec.ts) |
+| **Level** shows SSp1 after a change to Adult Silver and a reload. You can then select SSp2. | [`the level choice shows the element code after a category change and a reload`](../../web/tests/simple-flows.spec.ts) |
+| On a touch screen, the picker opens without the keyboard. A tap does not leave a label on the screen. | [`the picker does not open the keyboard and a tap does not leave a name on the screen`](../../web/tests/simple-flows.spec.ts) |
 | Back and Forward keep the search and restore the active area. | [`phone history restores focus and reading position without restarting the search`](../../web/tests/workspace-ux.spec.ts) |
 | Both tasks keep the search idle. The Axel limit applies in Silver, has no effect in Bronze and stays off in Silver after a reload. | [`entry shows the selected category and current repertoire without starting a search`](../../web/tests/workspace-ux.spec.ts) |
 | At 320 x 568 px, the skater can scroll and tap both planner actions in each language. The navigation buttons stay clear of both actions. | [`reach both planner actions by touch at 320x568 in ${locale}`](../../web/tests/workspace-ux.spec.ts) |
@@ -252,6 +258,7 @@ Each link names a test in the selected file. Titles with variables cover several
 
 | Expected result | Test |
 | --- | --- |
+| A version without elements shows **Empty** and no BV. | [`an empty version shows Empty instead of a compliant result`](../../web/tests/simple-flows.spec.ts) |
 | A new draft shows **Active** and **No version yet**, also after a reload. | [`an active draft has no version before the first save`](../../web/tests/program-states.spec.ts) |
 | Winter has 5.70 BV and **Saved**. SSpB gives 5.40 BV, **Changed since the last version** and still one version. A second save gives two versions and **Saved**. | [`automatic storage keeps the version count and a new version removes the changed state`](../../web/tests/program-states.spec.ts) |
 | Undo restores 5.70 BV and **Saved** without a new version. | [`Undo to the content of the latest version shows the saved state`](../../web/tests/program-states.spec.ts) |

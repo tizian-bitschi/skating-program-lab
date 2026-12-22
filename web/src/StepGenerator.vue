@@ -4,6 +4,7 @@ import {computed,nextTick,onMounted,onUnmounted,ref,watch,watchEffect} from 'vue
 import type {Locale} from './i18n';
 import {appText} from './app-text';
 import StepTracing from './StepTracing.vue';
+import {edges as startEdges,loadPractice,savePractice,type Practice} from './step-storage';
 import {compactWidth,glideBefore,kinds,pitch,tracingWidth,type Step,type Pattern} from './step-tracing';
 
 const props=defineProps<{locale:Locale,compact:boolean}>();
@@ -18,7 +19,7 @@ const copy={
   glide:'Gleiten',guide:'Auf jedem Halbkreis machst du einen Schritt oder gleitest auf derselben Kante. Gleiten zählt nicht als Schritt. An der Linie wechselst du mit Wende, Gegenwende oder Choctaw den Bogen.',
   combined:'Startkante und Schritte',start:'Startkante',length:'Schritte am Stück',side:'Wiederholung',same:'Gleiche Seite',alternate:'Seitenwechsel',
   off:'Aus',allowed:'Erlaubt',required:'Pflicht',hint:'Pflichtschritte kommen mindestens einmal vor. Alle Schritte dürfen sich wiederholen.',
-  create:'Folge erzeugen',edit:'Einstellungen ändern',next:'Nächste Folge',swipe:'Wische nach links oder wähle „Nächste Folge“ für ein neues Muster.',select:'Wähle „Nächste Folge“ für ein neues Muster.',
+  create:'Folge erzeugen',earlier:'Vorherige Folge',edit:'Einstellungen ändern',next:'Nächste Folge',swipe:'Wische nach links oder wähle „Nächste Folge“ für ein neues Muster.',select:'Wähle „Nächste Folge“ für ein neues Muster.',
   legend:'Kantenlegende',list:'Schritte',entry:'Einlaufkante',exit:'Auslaufkante',roles:'Einlauf → Auslauf',
   first:'Start',again:'Wiederholung',empty:'Wähle mindestens einen Schritt aus.',none:'Keine passende Folge. Ändere die Länge, die Pflichtschritte oder die Seite.',
   error:'Die Verbindung zum Dienst ist fehlgeschlagen. Versuche es erneut.',
@@ -35,7 +36,7 @@ const copy={
   glide:'Glide',guide:'On each lobe, do one step or glide on the same edge. A glide does not count as a step. At the axis, use a Rocker, Counter or Choctaw.',
   combined:'Starting edge and length',start:'Starting edge',length:'Length',side:'Repeat on',same:'Same side',alternate:'Alternate sides',
   off:'Off',allowed:'Allowed',required:'Required',hint:'Each required step occurs at least once. Any step can occur more than once.',
-  create:'Generate pattern',edit:'Change settings',next:'Next pattern',swipe:'Swipe left or select “Next pattern” for a new pattern.',select:'Select “Next pattern” for a new pattern.',
+  create:'Generate pattern',earlier:'Previous pattern',edit:'Change settings',next:'Next pattern',swipe:'Swipe left or select “Next pattern” for a new pattern.',select:'Select “Next pattern” for a new pattern.',
   legend:'Edge legend',list:'Steps',entry:'Entry edge',exit:'Exit edge',roles:'Entry → exit',
   first:'Start',again:'Repeat',empty:'Select at least one step.',none:'No pattern fits. Change the length, required steps or side.',
   error:'Cannot reach the service. Try again.',
@@ -52,7 +53,7 @@ const copy={
   glide:'Скольжение',guide:'На каждой дуге выполните один шаг или скользите на том же ребре. Скольжение не считается шагом. На оси выполните крюк, выкрюк или чоктау.',
   combined:'Ребро и длина',start:'Начальное ребро',length:'Число шагов',side:'Повтор',same:'Та же сторона',alternate:'Смена стороны',
   off:'Выкл.',allowed:'Можно',required:'Обязательно',hint:'Каждый обязательный шаг встречается хотя бы один раз. Шаги могут повторяться.',
-  create:'Составить связку',edit:'Изменить настройки',next:'Следующая связка',swipe:'Смахните влево или выберите «Следующая связка».',select:'Выберите «Следующая связка» для нового рисунка.',
+  create:'Составить связку',earlier:'Предыдущая связка',edit:'Изменить настройки',next:'Следующая связка',swipe:'Смахните влево или выберите «Следующая связка».',select:'Выберите «Следующая связка» для нового рисунка.',
   legend:'Обозначения рёбер',list:'Шаги',entry:'Ребро входа',exit:'Ребро выхода',roles:'Вход → выход',
   first:'Старт',again:'Повтор',empty:'Выберите хотя бы один шаг.',none:'Нет подходящей связки. Измените длину, обязательные шаги или сторону.',
   error:'Нет связи с сервером. Повторите попытку.',
@@ -102,6 +103,10 @@ function dismissHelp(){
  if(history.state?.help)history.back();
 }
 onMounted(()=>{
+ const saved=loadPractice();
+ if(saved)apply(saved);
+ // A reload keeps the settings open. Cancel then returns to the stored pattern.
+ if(pattern.value&&history.state?.editing)startEditing();
  syncView();
  window.addEventListener('popstate',syncView);
 });
@@ -113,17 +118,43 @@ const stage=ref<HTMLElement>();
 const clip=ref<HTMLElement>();
 const size=ref({width:tracingWidth,height:440});
 const expanded=ref(false);
-const previous=ref<{
- pattern:Pattern,layout:'serpentine'|'free',start:string,length:number,side:string,modes:string[]
-}>();
+function snapshot():Practice{
+ return {pattern:pattern.value,layout:layout.value,start:start.value,length:length.value,side:side.value,modes:[...modes.value]};
+}
+function apply(saved:Practice){
+ layout.value=saved.layout;
+ start.value=saved.start;
+ length.value=saved.length;
+ side.value=saved.side;
+ modes.value=[...saved.modes];
+ pattern.value=saved.pattern;
+}
+const previous=ref<Practice>();
+const earlier=ref<Practice[]>([]);
+// Unfinished changes to the settings must not replace the stored pattern.
+watch([modes,start,length,side,layout,pattern],()=>{
+ if(!previous.value&&validLength.value)savePractice(snapshot());
+},{deep:true});
+function showEarlier(){
+ const last=earlier.value.pop();
+ if(!last)return;
+ apply(last);
+ repeat.value=false;
+ problem.value=undefined;
+ clip.value?.scrollTo(0,0);
+ if(!earlier.value.length)mainAction.value?.focus();
+}
 const editButton=ref<HTMLButtonElement>(),mainAction=ref<HTMLButtonElement>(),settings=ref<HTMLFormElement>();
 let request:AbortController|undefined;
+function startEditing(){
+ previous.value=snapshot();
+ pattern.value=undefined;
+ problem.value=undefined;
+}
 function edit(){
  if(!pattern.value)return;
  history.pushState({practice:true,editing:true},'');
- previous.value={pattern:pattern.value,layout:layout.value,start:start.value,length:length.value,side:side.value,modes:[...modes.value]};
- pattern.value=undefined;
- problem.value=undefined;
+ startEditing();
  void nextTick(()=>settings.value?.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus());
 }
 function cancel(){history.back();}
@@ -131,12 +162,7 @@ function restore(){
  request?.abort();
  const saved=previous.value;
  if(!saved)return;
- layout.value=saved.layout;
- start.value=saved.start;
- length.value=saved.length;
- side.value=saved.side;
- modes.value=saved.modes;
- pattern.value=saved.pattern;
+ apply(saved);
  previous.value=undefined;
  problem.value=undefined;
  void nextTick(()=>editButton.value?.focus());
@@ -213,6 +239,8 @@ async function generate(animation?:Animation){
     else history.back();
    }
    repeat.value=false;
+   const last=previous.value??snapshot();
+   if(last.pattern)earlier.value.push(last);
    previous.value=undefined;
    pattern.value=result;
    clip.value?.scrollTo(0,0);
@@ -277,7 +305,7 @@ function finish(e:PointerEvent){
       <div class="pair"><button v-for="mode in (['serpentine','free'] as const)" :key="mode" type="button" :aria-pressed="layout===mode" @click="layout=mode;problem=undefined">{{t[mode]}}</button></div>
      </div>
      <span class="combined">{{t.combined}}</span>
-     <label><span>{{t.start}}</span><select v-model="start" :aria-label="t.start"><option v-for="s in ['LFO','LFI','LBO','LBI','RFO','RFI','RBO','RBI']" :key="s">{{s}}</option></select></label>
+     <label><span>{{t.start}}</span><select v-model="start" :aria-label="t.start"><option v-for="s in startEdges" :key="s">{{s}}</option></select></label>
      <div class="length"><label for="practice-length">{{t.length}} ({{minimum}}–{{maximum}})</label>
       <div class="pair">
        <button type="button" :aria-label="t.minus" :disabled="!validLength||length<=minimum" @click="length--;problem=undefined">−</button><span role="tooltip">{{t.minus}}</span>
@@ -375,6 +403,7 @@ function finish(e:PointerEvent){
   <div class="actions">
    <template v-if="pattern">
     <button ref="editButton" :disabled="busy" :aria-label="t.edit" @click="edit">{{compact?t.settings:t.edit}}</button>
+    <button class="earlier" data-testid="earlier-pattern" :disabled="busy||!earlier.length" :aria-label="t.earlier" @click="showEarlier"><ActionIcon name="previous"/></button>
     <button ref="mainAction" class="main-action" :disabled="busy" @click="generate()">{{t.next}}</button>
    </template>
    <template v-else>
@@ -433,7 +462,9 @@ small{display:inline-block;width:2em;font-size:.8rem}
 .glide span{padding-left:calc(12px + 1.35rem);overflow-wrap:anywhere}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 .tool{position:relative;width:44px;height:44px;padding:0;display:grid;place-items:center}
-.tool:is(:hover,:focus-visible)::after{content:attr(aria-label);position:absolute;right:0;bottom:100%;z-index:2;background:#122c3e;color:white;font-size:14px;padding:5px 8px;border-radius:4px;width:max-content;pointer-events:none}
+.tool::after{display:none;content:attr(aria-label);position:absolute;right:0;bottom:100%;z-index:2;background:#122c3e;color:white;font-size:14px;padding:5px 8px;border-radius:4px;width:max-content;pointer-events:none}
+.tool:focus-visible::after{display:block}
+@media(hover:hover){.tool:hover::after{display:block}}
 @media(min-width:1100px){
  .edge-roles span:last-child:not(:first-child){width:calc(var(--pass) + var(--repeat))}
  .edge-roles.single span:last-child{width:var(--single)}
@@ -504,6 +535,7 @@ small{display:inline-block;width:2em;font-size:.8rem}
  .actions{flex-wrap:nowrap}
  .actions button{flex:1;min-width:0;padding:6px 2px;font-size:clamp(14px,4vw,16px);line-height:1.15;min-height:48px;overflow-wrap:anywhere}
  .actions .main-action{flex:1.15}
+ .actions .earlier{flex:0 0 48px}
  form{min-height:0;flex:1;overflow:auto;scroll-padding:5px}
  .settings label{grid-template-columns:1fr;gap:3px;padding:0;border:0;font-size:.9rem;line-height:1.15;min-width:0}
  select{font-size:16px;min-height:44px;padding:5px 6px}
@@ -549,7 +581,8 @@ small{display:inline-block;width:2em;font-size:.8rem}
 .pair button[aria-label]{flex:none;width:44px}
 .length{position:relative;margin-top:26px;grid-template-columns:minmax(0,1fr)}
 .length [role=tooltip]{display:none;position:absolute;bottom:calc(100% + 4px);right:0;width:max-content;background:#122c3e;color:white;font-size:14px;padding:2px 6px;border-radius:4px;pointer-events:none}
-.length button:is(:hover,:focus-visible)+[role=tooltip]{display:block}
+.length button:focus-visible+[role=tooltip]{display:block}
+@media(hover:hover){.length button:hover+[role=tooltip]{display:block}}
 .length:has(button:hover) button:not(:hover)+[role=tooltip]{display:none}
 
 .actions{position:sticky;bottom:0;background:white;padding-block:4px}

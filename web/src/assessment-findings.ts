@@ -1,6 +1,6 @@
-import {guidance} from './manual-text';
+import {editorText,excessJump,guidance} from './manual-text';
 import {formName,type Locale} from './i18n';
-import type {Assessment,Finding,Source} from './api';
+import type {Assessment,Finding,Part,Source} from './api';
 
 function isMissing(f:Finding){
  return !f.entryId && !!f.translationKey?.startsWith('required_');
@@ -39,67 +39,107 @@ export function findingPart(plan:Assessment,finding:Finding){
  return element && repetitionParts(plan,element)[finding.componentIndex??0];
 }
 
-export function jumpOccurrences(plan:Assessment,code:string){
- return plan.elements.flatMap(e=>repetitionParts(plan,e).filter(p=>p.code===code).map(()=>e.entryId));
+export function jumpOccurrences(plan:Assessment,field:'code'|'form',value:string){
+ return plan.elements.flatMap(e=>repetitionParts(plan,e).filter(p=>p[field]===value).map(()=>e.entryId));
 }
 
-export function groupFindings(plan:Assessment|undefined,locale:Locale,message:(key?:string)=>string){
- const groups=new Map<string,{finding:Finding;sources:Source[];entryIds:string[];text:string;excess:Finding[]}>();
+const repetitionLimits={
+ jump_exact:{field:'code',maximum:2},
+ jump_kind:{field:'form',maximum:3}
+} as const;
+
+function repetition(plan:Assessment,key:keyof typeof repetitionLimits,part:Part,locale:Locale){
+ const {field,maximum}=repetitionLimits[key];
+ const entryIds=jumpOccurrences(plan,field,part[field]);
+ const n=entryIds.length;
+ const extra=n-maximum;
+ const name=formName(locale,part.form);
+ const label=field==='code'?part.code:name;
+ const subject=name+' ('+(field==='code'?part.code:{en:'all jump classes',de:'alle Drehzahlen',ru:'любое число оборотов'}[locale])+')';
+ return {
+  entryIds,
+  text:{
+   en:`${subject}: ${n} jumps, maximum ${maximum}. Replace ${extra}.`,
+   de:`${subject} kommt ${n}-mal vor, erlaubt sind ${maximum}. Ersetze ${extra}.`,
+   ru:`${subject}: прыжков ${n}, максимум ${maximum}. Замените ${extra}.`
+  }[locale],
+  reason:excessJump[locale]+{en:': maximum ',de:': maximal ',ru:': максимум '}[locale]+maximum+' × '+label
+ };
+}
+
+function findingText(plan:Assessment,key:string|undefined,locale:Locale){
+ const texts:Record<string,string>=guidance[locale];
+ const silver=key==='required_spin' && plan.context.profile.endsWith('-silver');
+ return texts[silver?'required_spin_silver':key??'']??editorText[locale].violation;
+}
+
+export interface FindingGroup {
+ finding:Finding;
+ sources:Source[];
+ entryIds:string[];
+ text:string;
+ // Short cause for the affected row.
+ reason:string;
+ excess:Finding[];
+}
+
+function addSources(group:FindingGroup,sources:Source[]){
+ for(const source of sources){
+  if(!group.sources.some(s=>s.document===source.document && s.version===source.version && s.location===source.location))group.sources.push(source);
+ }
+}
+
+// If every jump of a kind has the same code, the limit for the code also covers the kind.
+function mergeCoveredKinds(plan:Assessment,groups:FindingGroup[]){
+ return groups.filter(group=>{
+  const part=group.finding.translationKey==='jump_kind'&&findingPart(plan,group.finding);
+  if(!part||jumpOccurrences(plan,'code',part.code).length!==jumpOccurrences(plan,'form',part.form).length)return true;
+  const exact=groups.find(g=>g.finding.translationKey==='jump_exact'&&findingPart(plan,g.finding)?.code===part.code);
+  if(exact)addSources(exact,group.sources);
+  return !exact;
+ });
+}
+
+export function groupFindings(plan:Assessment|undefined,locale:Locale):FindingGroup[]{
+ const groups=new Map<string,FindingGroup>();
  if(!plan)return [];
  for(const finding of plan.categoryFindings){
-  const {ruleId,entryId,componentIndex,translationKey}=finding;
+  const {ruleId,entryId,translationKey}=finding;
   const part=findingPart(plan,finding);
   let entryIds=entryId?[entryId]:[];
-  let text=message(translationKey);
-  let subject:string|number|null|undefined=componentIndex;
-  const sameKind=translationKey==='jump_kind';
+  let text=findingText(plan,translationKey,locale);
+  let reason=text;
+  // A finding for the whole program names its rule only in the source.
+  let subject=entryId||isMissing(finding)?undefined:ruleId;
+  const repeated=translationKey==='jump_exact'||translationKey==='jump_kind';
   const advanced=translationKey==='jump_advanced';
-  const exact=translationKey==='jump_exact';
   // The service flags excess occurrences. Include earlier matching jumps, even inside connections.
-  if(part && advanced){
+  if(part && repeated){
+   ({entryIds,text,reason}=repetition(plan,translationKey,part,locale));
+  }else if(part && advanced){
    subject=part.code;
-   text={
+   reason=text={
     en:'Only two different triples, quads or quints can repeat. Only one of these can be a quad or quint.',
     de:'Du darfst nur zwei verschiedene Drei-, Vier- oder Fünffachsprünge wiederholen. Darunter darf nur ein Vier- oder Fünffachsprung sein.',
     ru:'Можно повторить только два разных тройных, четверных или пятерных прыжка. Из них только один может быть четверным или пятерным.'
    }[locale];
-  }else if(part && sameKind){
-   subject=part.form;
-   entryIds=plan.elements.filter(e=>repetitionParts(plan,e).some(p=>p.form===part.form)).map(e=>e.entryId);
-   const name=formName(locale,part.form);
-   text={
-    en:'Replace one jump of this kind ('+name+'). All rotation counts contribute to this limit.',
-    de:'Tausche einen dieser Sprünge aus ('+name+'). Alle Drehzahlen zählen zusammen.',
-    ru:'Замените один прыжок этого вида ('+name+'). Учитываются все прыжки независимо от числа оборотов.'
-   }[locale];
-  }else if(part && exact){
-   subject=part.code;
-   const occurrences=jumpOccurrences(plan,part.code);
-   entryIds=[...new Set(occurrences)];
-   const name=formName(locale,part.form)+' ('+part.code+')';
-   const n=occurrences.length;
-   text={
-    en:name+' occurs '+n+' times. Replace a repeated jump.',
-    de:name+' kommt '+n+'-mal vor. Tausche einen dieser Sprünge aus.',
-    ru:name+' встречается '+n+(n===3||n===4?' раза. ':' раз. ')+'Замените повторяющийся прыжок.'
-   }[locale];
   }else if(part && ruleId==='spin-distinct-abbreviation'){
    subject=part.form;
    entryIds=plan.elements.filter(e=>e.parts.some(p=>p.form===part.form)).map(e=>e.entryId);
-   text={
+   reason=text={
     de:'Diese Pirouettenart wiederholt sich. Entferne eine Pirouette oder wähle eine andere Art.',
     en:'This spin type repeats. Remove a spin or choose a different spin type.',
     ru:'Этот вид вращения повторяется. Удалите одно вращение или выберите другой вид.'
    }[locale];
   }
-  // Both family eligibility and the program policy can require the same ChSp1.
-  const key=isMissing(finding) && translationKey==='required_choreographic_spin'
-   ? translationKey : JSON.stringify([ruleId,translationKey,finding.source,subject,entryIds]);
-  const {excess=[],sources=[]}=groups.get(key)??{};
-  const source=finding.source;
-  if(source && !sources.some(s=>s.document===source.document && s.version===source.version && s.location===source.location))sources.push(source);
-  if(part && (advanced||exact||sameKind))excess.push(finding);
-  groups.set(key,{finding,sources,entryIds,text,excess});
+  // Findings with the same text need the same correction. Show them once.
+  const key=JSON.stringify([text,subject]);
+  const group=groups.get(key)??{finding,sources:[],entryIds:[],text,reason,excess:[]};
+  group.entryIds=[...new Set([...group.entryIds,...entryIds])];
+  if(finding.source)addSources(group,[finding.source]);
+  if(part && (repeated||advanced))group.excess.push(finding);
+  groups.set(key,group);
  }
- return [...groups.values()].sort((a,b)=>Number(isMissing(a.finding))-Number(isMissing(b.finding)));
+ return mergeCoveredKinds(plan,[...groups.values()])
+  .sort((a,b)=>Number(isMissing(a.finding))-Number(isMissing(b.finding)));
 }

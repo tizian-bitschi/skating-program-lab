@@ -4,7 +4,7 @@ import {checkTarget,checkText} from './control-bounds';
 import {add,enterWinter,navigate,openPicker,openPlanner,saveVersion} from './picker';
 
 const entries=(page:Page)=>page.getByTestId('program-entry').locator('.entry-line code');
-const menu=(page:Page)=>page.locator('.program-menu');
+const menu=(page:Page)=>page.locator('.work-actions .program-menu');
 async function winter(page:Page){
  await enterWinter(page);
  await saveVersion(page,'Winter');

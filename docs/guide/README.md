@@ -34,6 +34,9 @@ If you go to the start page and open the planner again, the same view opens. Its
 In the generator, select **Start page**.
 The focus returns to the tool that you selected.
 
+On the first visit, the planner asks for a [category](images/first-category.png). Select your category.
+If you close the list, the planner keeps Adult Bronze.
+
 Select the category name in the header to [read the rules or change the category](categories.md#read-the-rules-for-a-different-category).
 An empty program shows **No elements yet**.
 

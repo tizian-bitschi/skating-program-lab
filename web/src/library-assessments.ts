@@ -9,11 +9,13 @@ export interface LibraryCheck {
  failed?:boolean;
 }
 
-export type CheckState='checking'|'failed'|ReturnType<typeof constructionStatus>;
+export type CheckState='checking'|'failed'|'empty'|ReturnType<typeof constructionStatus>;
 export function checkState(check?:LibraryCheck):CheckState{
  if(check?.pending)return 'checking';
  if(check?.failed)return 'failed';
- return check?.plan?constructionStatus(check.plan):'input_unavailable';
+ if(!check?.plan)return 'input_unavailable';
+ const {elements,construction}=check.plan;
+ return elements.length||construction==='input_unavailable'?constructionStatus(check.plan):'empty';
 }
 
 export function assessmentInput(w:Workspace):AssessmentInput{

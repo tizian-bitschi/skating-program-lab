@@ -196,6 +196,7 @@ test('a late Silver collection update cannot restore obsolete suggestions',async
  await expect(control).toBeVisible({timeout:30000});
  const first=page.getByTestId('adopt-result').first();
  await expect(first).toBeEnabled();
+ await expect(page.getByTestId('result-filter')).toBeVisible({timeout:30000});
  let hold!:()=>void;
  const wait=new Promise<void>(resolve=>hold=resolve);
  let captured!:()=>void;

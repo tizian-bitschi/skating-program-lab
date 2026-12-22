@@ -1,3 +1,4 @@
+import {startPlanner} from './picker';
 import {selectStepCondition} from './step-condition';
 import {test,expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
@@ -61,7 +62,7 @@ test('phone practice shows the entire pass from the bottom and keeps both action
   await expect(steps.last()).toBeInViewport({ratio:1});
  }
  await page.getByTestId('practice-home').click();
- await page.locator('#open-planner').click();
+ await startPlanner(page);
  await expect(page.getByLabel('Kategorie')).toBeVisible();
 });
 

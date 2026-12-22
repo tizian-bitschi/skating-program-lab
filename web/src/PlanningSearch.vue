@@ -74,6 +74,8 @@ const matchCount=computed(()=>{
  }[props.locale];
 });
 const filtered=computed(()=>activeFilters.value>0);
+// A skater can read a shorter list without filters.
+const filterMinimum=6;
 function resetFilters(){codeFilter.value='';avoid.value='';spin.value='';noCombinations.value=false;noSequences.value=false;}
 
 const summary=computed(()=>({
@@ -437,7 +439,7 @@ defineExpose({resultsOpen,resultsTitle,showResults,stale,conflicts,invalidate,bu
   <p>{{shared.join(' · ') || '—'}}</p>
  </details>
  </section>
- <div v-if="showingList && results.length" class="filters">
+ <div v-if="showingList && ((update?.confirmedCount??0)>=filterMinimum || filtered)" class="filters">
   <label class="code-filter"><span class="visually-hidden">{{filterLabel}}</span>
    <input type="search" ref="codeInput" data-testid="result-filter" v-model="codeFilter"  :placeholder="filterLabel">
   </label>

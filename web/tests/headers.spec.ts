@@ -38,12 +38,12 @@ for(const [width,height] of sizes){
   await check(false,true);
   for(const panel of ['ability','exclusions','library'])
    {await navigate(page,panel);await check(false,true);}
-  await page.getByTestId('library-program').locator('summary').click();
+  await page.getByTestId('library-program').getByTestId('library-menu').click();
   const versions=page.getByTestId('library-versions');
   await versions.click();
   await check(true,false);
   await page.getByRole('button',{name:'Back to library',exact:true}).click();
-  await expect(versions).toBeFocused();
+  await expect(page.getByTestId('library-menu')).toBeFocused();
 
   await navigate(page,'training');
   await check(true,false);
@@ -112,8 +112,8 @@ for(const [width,height] of sizes){
   await page.getByTestId('practice-home').click();
   await expect(page.locator('#open-steps')).toBeFocused();
   await expect(page.getByLabel('Language')).toHaveValue('de');
-  // Practice stores only the display language. It has no access to programs or training notes.
-  expect(await page.evaluate(()=>Object.keys(localStorage))).toEqual(['skating-c2-language']);
+  // Practice stores the display language and its last pattern. It has no access to programs or training notes.
+  expect(await page.evaluate(()=>Object.keys(localStorage).sort())).toEqual(['skating-c2-language','skating-steps']);
  });
 }
 
@@ -141,7 +141,7 @@ test('return actions keep their destination after a visit to the start page',asy
   await page.locator('#open-planner').click();
  }
  const action=(name:string)=>page.getByRole('button',{name,exact:true});
- await page.getByTestId('library-program').locator('summary').click();
+ await page.getByTestId('library-program').getByTestId('library-menu').click();
  await page.getByTestId('library-versions').click();
  await visitStartPage();
  await expect(page.getByTestId('library-version')).toBeVisible();
@@ -151,9 +151,10 @@ test('return actions keep their destination after a visit to the start page',asy
  await page.goBack();
  await page.locator('#open-planner').click();
  await expect(page.getByTestId('library-new')).toBeVisible();
+ await page.getByTestId('library-menu').click();
  await page.getByTestId('library-versions').click();
  await action('Back to library').click();
- await expect(page.getByTestId('library-versions')).toBeFocused();
+ await expect(page.getByTestId('library-menu')).toBeFocused();
 
  await navigate(page,'suggestions');
  await page.getByRole('button',{name:/^Rules and sources/}).click();

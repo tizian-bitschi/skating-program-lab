@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LibraryCopyButton from './LibraryCopyButton.vue';
+import ActionMenu from './ActionMenu.vue';
 import LibraryAssessment from './LibraryAssessment.vue';
 import {useLibraryChecks,type LibraryCheck} from './library-assessments';
 import ActionIcon from './ActionIcon.vue';
@@ -17,7 +17,7 @@ const labels=computed(()=>({
   version:'Version',latest:'Neueste',versionOpen:'Version öffnen',storage:'Deine Küren werden in diesem Browser gespeichert.',title:'Bibliothek',name:'Name der Kür',base:'Kür',copy:'Kopie',create:'Neue Kür',confirmCreate:'Anlegen',
   current:'Aktiv',rename:'Umbenennen',
   delete:'In den Papierkorb',confirm:'Diese Kür mit allen Versionen in den Papierkorb verschieben?',yes:'Verschieben',cancel:'Abbrechen',
-  trash:'Papierkorb',restore:'Wiederherstellen',versions:'Versionen',favorite:'Favorit',options:'Bearbeiten',empty:'Noch keine Kür gespeichert.',
+  trash:'Papierkorb',restore:'Wiederherstellen',versions:'Versionen',favorite:'Favorit',empty:'Noch keine Kür gespeichert.',
   error:'Meine Küren lassen sich nicht lesen. Die gespeicherten Daten bleiben erhalten.',
   failed:'Speichern fehlgeschlagen. Prüfe den freien Browserspeicher.',conflict:'Die Sammlung hat sich in einem anderen Tab geändert.',retry:'Sammlung neu laden',
   draft:'Entwurf',blank:'Ohne Elemente',updated:'Letzte Version'
@@ -26,7 +26,7 @@ const labels=computed(()=>({
   version:'Version',latest:'Latest',versionOpen:'Open version',storage:'Your programs are saved in this browser.',title:'Library',name:'Program name',base:'Program',copy:'Copy',create:'New program',confirmCreate:'Create',
   current:'Active',rename:'Rename',
   delete:'Move to trash',confirm:'Move this program and all versions to the trash?',yes:'Move',cancel:'Cancel',
-  trash:'Trash',restore:'Restore',versions:'Versions',favorite:'Favorite',options:'Edit',empty:'No programs saved.',
+  trash:'Trash',restore:'Restore',versions:'Versions',favorite:'Favorite',empty:'No programs saved.',
   error:'Cannot read the program library. The saved data is unchanged.',
   failed:'Save failed. Check the available browser storage.',conflict:'The library changed in another tab.',retry:'Reload library',
   draft:'Draft',blank:'No elements',updated:'Latest version'
@@ -35,7 +35,7 @@ const labels=computed(()=>({
   version:'Версия',latest:'Последняя',versionOpen:'Открыть версию',storage:'Ваши программы сохраняются в этом браузере.',title:'Библиотека',name:'Название программы',base:'Программа',copy:'Копия',create:'Новая программа',confirmCreate:'Создать',
   current:'Активна',rename:'Переименовать',
   delete:'В корзину',confirm:'Переместить программу со всеми версиями в корзину?',yes:'Переместить',cancel:'Отмена',
-  trash:'Корзина',restore:'Восстановить',versions:'Версии',favorite:'Избранное',options:'Изменить',empty:'Нет сохранённых программ.',
+  trash:'Корзина',restore:'Восстановить',versions:'Версии',favorite:'Избранное',empty:'Нет сохранённых программ.',
   error:'Не удалось загрузить программы. Данные не изменены.',
   failed:'Не удалось сохранить. Проверьте свободное место в браузере.',conflict:'Список изменился в другой вкладке.',retry:'Обновить список',
   draft:'Черновик',blank:'Нет элементов',updated:'Последняя версия'
@@ -72,18 +72,20 @@ const live=computed(()=>data.value.programs.filter(p=>p.deletedAt===null)
  .sort((a,b)=>Number(b.favorite)-Number(a.favorite)||latest(b).at-latest(a).at));
 const selected=computed(()=>live.value.find(p=>p.id===selectedId.value));
 const backButton=ref<HTMLButtonElement>();
-let trigger:HTMLButtonElement|undefined;
-function showVersions(id:string,event:MouseEvent){
- trigger=event.currentTarget as HTMLButtonElement;
+const menus=ref<InstanceType<typeof ActionMenu>[]>([]);
+const draftMenu=ref<InstanceType<typeof ActionMenu>>();
+function restoreMenu(){return !!draftMenu.value?.restore()||menus.value.some(menu=>menu.restore());}
+function focusMenu(id:string){document.getElementById('library-menu-'+id)?.focus();}
+function showVersions(id:string){
  emit('versions',id);
  restoreVersions(id);
 }
 function restoreVersions(id?:string){
- const returning=selected.value&&!id&&props.visible;
+ const returning=!id&&props.visible?selected.value:undefined;
  selectedId.value=id;
  if(selected.value){
   nextTick(()=>{window.scrollTo(0,0);backButton.value?.focus();});
- }else if(returning)nextTick(()=>trigger?.focus());
+ }else if(returning)nextTick(()=>focusMenu(returning.id));
 }
 const savedCheck=useLibraryChecks(()=>{
  if(!props.visible||!props.workspace||error.value)return new Map();
@@ -245,11 +247,17 @@ function requestRename(program=current.value){
   else emit('name',value);
  });
 }
-async function confirmRemoval(id:string,event:MouseEvent){
- const row=(event.currentTarget as HTMLElement).closest('details');
+const cancelButton=ref<HTMLButtonElement[]>([]);
+async function confirmRemoval(id:string){
  confirmId.value=id;
  await nextTick();
- row?.querySelector<HTMLButtonElement>(id?'.cancel':'.danger')?.focus();
+ cancelButton.value[0]?.focus();
+}
+async function cancelRemoval(){
+ const id=confirmId.value;
+ confirmId.value='';
+ await nextTick();
+ focusMenu(id);
 }
 function remove(program:SavedProgram){
  if(program.id!==activeId.value){
@@ -276,7 +284,7 @@ function contextName(w:Workspace){
 function codes(w:Workspace){return w.entries.map(e=>e.code).join(' · ')||labels.value.blank;}
 // A category control above saved versions would change the open draft instead.
 const readingVersions=computed(()=>!!selected.value);
-defineExpose({restoreVersions,readingVersions,activeId,activeName,isDirty,saveCurrent,newProgram,requestRename,copySuggestion,copyProgram,naming,finishNaming,restoreNaming,error,problem});
+defineExpose({restoreMenu,restoreVersions,readingVersions,activeId,activeName,isDirty,saveCurrent,newProgram,requestRename,copySuggestion,copyProgram,naming,finishNaming,restoreNaming,error,problem});
 </script>
 
 <template>
@@ -317,24 +325,18 @@ defineExpose({restoreVersions,readingVersions,activeId,activeName,isDirty,saveCu
       <code>{{codes(displayPlan(p))}}</code>
       <span class="meta">{{labels.updated}} · <time :datetime="new Date(latest(p).at).toISOString()">{{formatDate(latest(p).at)}}</time></span>
      </button>
+     <ActionMenu ref="menus" :id="'library-menu-'+p.id" data-testid="library-menu" :name="'library-'+p.id" :locale="locale" :program="displayName(p)" v-slot="{close}">
+      <button data-testid="library-versions" @click="close(()=>showVersions(p.id))"><ActionIcon name="library"/>{{labels.versions}} ({{p.versions.length}})</button>
+      <button data-testid="library-rename" @click="close(()=>requestRename(p))"><ActionIcon name="rename"/>{{labels.rename}}</button>
+      <button :data-testid="p.id===activeId?'library-variant':'library-duplicate'" @click="close(()=>copyProgram(p.id===activeId?undefined:p))"><ActionIcon name="copy"/>{{appText[locale].copy}}</button>
+      <button class="danger" data-testid="library-delete" @click="close(()=>confirmRemoval(p.id))"><ActionIcon name="trash"/>{{labels.delete}}</button>
+     </ActionMenu>
     </div>
-    <details>
-     <summary :aria-label="labels.options+' · '+displayName(p)">{{labels.options}}</summary>
-     <div class="row">
-     <button data-testid="library-versions" @click="showVersions(p.id,$event)">{{labels.versions}} ({{p.versions.length}})</button>
-     <span class="icon-action"><button data-testid="library-rename" :aria-label="labels.rename+' · '+displayName(p)" :title="labels.rename+' · '+displayName(p)" @click="requestRename(p)"><ActionIcon name="rename"/></button><span role="tooltip">{{labels.rename}}</span></span>
-     </div>
-     <div v-if="confirmId===p.id" class="row">
-      <strong>{{displayName(p)}} · {{labels.confirm}}</strong>
-      <button class="cancel" @click="confirmRemoval('',$event)">{{labels.cancel}}</button>
-      <button class="danger" data-testid="library-confirm" @click="remove(p)">{{labels.yes}}</button>
-     </div>
-     <div v-else class="row">
-      <LibraryCopyButton v-if="p.id===activeId" data-testid="library-variant" @click="copyProgram()" :locale="locale" :source="draftSource"/>
-      <LibraryCopyButton v-else data-testid="library-duplicate" @click="copyProgram(p)" :locale="locale" :source="p.name"/>
-      <button class="danger" data-testid="library-delete" @click="confirmRemoval(p.id,$event)">{{labels.delete}}</button>
-     </div>
-    </details>
+    <div v-if="confirmId===p.id" class="row">
+     <strong>{{displayName(p)}} · {{labels.confirm}}</strong>
+     <button ref="cancelButton" class="cancel" @click="cancelRemoval">{{labels.cancel}}</button>
+     <button class="danger" data-testid="library-confirm" @click="remove(p)">{{labels.yes}}</button>
+    </div>
    </article>
    <details v-if="trash.length" class="trash">
     <summary>{{labels.trash}} ({{trash.length}})</summary>
@@ -343,6 +345,7 @@ defineExpose({restoreVersions,readingVersions,activeId,activeName,isDirty,saveCu
    </div>
   </fieldset>
    <article v-if="workspace && (error || (!selected && !current && isDirty))">
+    <div class="row program-heading">
     <button class="open" data-testid="library-draft" aria-current="true" @click="emit('resume')">
      <strong>{{draftName.trim()||activeName||labels.draft}}</strong>
      <span><b class="current">{{labels.current}}</b><template v-if="!error"> · <span data-testid="version-state">{{versionState}}</span></template></span>
@@ -350,13 +353,11 @@ defineExpose({restoreVersions,readingVersions,activeId,activeName,isDirty,saveCu
      <LibraryAssessment :locale="locale" :check="draftCheck"/>
      <code>{{codes(workspace)}}</code>
     </button>
-    <details v-if="!error">
-     <summary :aria-label="labels.options+' · '+draftSource">{{labels.options}}</summary>
-     <div class="row">
-      <button :disabled="!writable" @click="requestRename()">{{labels.rename}}</button>
-      <LibraryCopyButton :disabled="!writable" data-testid="library-variant" @click="copyProgram()" :locale="locale" :source="draftSource"/>
-     </div>
-    </details>
+    <ActionMenu v-if="!error" ref="draftMenu" id="library-menu-draft" data-testid="library-menu" name="library-draft" :locale="locale" :program="draftSource" v-slot="{close}">
+     <button :disabled="!writable" @click="close(()=>requestRename())"><ActionIcon name="rename"/>{{labels.rename}}</button>
+     <button :disabled="!writable" data-testid="library-variant" @click="close(()=>copyProgram())"><ActionIcon name="copy"/>{{appText[locale].copy}}</button>
+    </ActionMenu>
+    </div>
    </article>
  </div>
  <Teleport to="body">
@@ -393,8 +394,8 @@ article,.trash{border-top:1px solid var(--line);padding:12px 0}
 .danger{color:#943116}
 .row .icon-action{position:relative;flex:0 0 auto}
 .icon-action [role=tooltip]{width:max-content;display:none;position:absolute;bottom:100%;left:50%;transform:translateX(-50%);padding:4px;background:var(--ink);color:white;pointer-events:none}
-.icon-action button:is(:hover,:focus-visible)+[role=tooltip]{display:block}
-[data-testid=library-rename]{min-width:44px;padding:4px}
+.icon-action button:focus-visible+[role=tooltip]{display:block}
+@media(hover:hover){.icon-action button:hover+[role=tooltip]{display:block}}
 .star[aria-pressed=true] svg{fill:currentColor}
 .star+[role=tooltip]{left:0;transform:none}
 .star{scroll-margin-block:100px;padding:0;min-width:44px;border:none}

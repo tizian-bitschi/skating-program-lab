@@ -126,7 +126,8 @@ requires an axis step. The preceding lobe permits one step or a glide.
 The generator distributes the lobe steps among the crossings and returns `placements` in step order.
 The browser shows a glide before an initial axis step or between consecutive axis steps.
 The glide adds no state transition or numbered step. Free patterns retain the original response fields.
-The service returns the ordered steps and both state paths. The browser keeps the current card in memory.
+The service returns the ordered steps and both state paths. The browser stores the settings and the last pattern.
+[ADR 0006](adr/0006-stored-practice.md) gives the reason.
 [Tools.vue](../web/src/Tools.vue) controls tool selection and the display language.
 It starts the planner only on request and keeps it available during practice.
 [ADR 0005](adr/0005-independent-practice.md) explains why practice has no access to program IDs or training notes.

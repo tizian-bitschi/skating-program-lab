@@ -76,7 +76,7 @@ A compliant program can have unused places.
 
 1. Add a second `SSp1` and close the picker.
 2. Under **Category findings**, check rows 2 and 4.
-3. Expand **Rule and source**. Check **Spin types and levels** on page 11 of the Adult announcement.
+3. Select the information symbol (**Rule and source**). Check **Spin types and levels** on page 11 of the Adult announcement.
 
 The total increases to **7.30 BV**, but the two spins have the same abbreviation.
 A change of level alone cannot correct this violation.
@@ -84,7 +84,7 @@ Use **Open original source** to check the cited document where a link is availab
 
 ![The duplicate sit spin causes a violation. The finding identifies the code and the source page.](images/findings.png)
 
-Each [affected row](images/error.png) shows **Check this category rule** and **Replace**.
+Each [affected row](images/error.png) shows the cause and **Replace**.
 A personal conflict shows **Conflicts with your limits** and the cause on the applicable row.
 A finding for the program as a whole does not mark a row.
 
@@ -111,7 +111,7 @@ If other levels are available for a spin or step sequence, use [**Level**](image
 For a jump, [**Jump class**](../evidence/258/after/jump-class-390.png) changes the listed rotation class, for example from 1A to 2A.
 For example, change `SSp1` to `SSpB`. The Bronze total decreases from 5.70 to 5.40.
 `ChSq1` has no level control.
-To change the element, select **Replace**. For a spin with levels, [select **Replace** on the new level button](images/replace-spin.png).
+To change the element, select **Replace** beside the arrows. For a spin with levels, [select **Replace** on the new level button](images/replace-spin.png).
 For other elements, select **Replace** beside the new element.
 The element in the row shows [**Current**](../evidence/258/after/spin-390.png). You cannot select it. For a connection, this applies to the same jumps in the same order.
 For example, SSp1 shows **Current**, but you can select SSpB or CSSp1.
@@ -138,7 +138,7 @@ After a move, press Enter to move the same row again in the same direction.
 At the first or last position, the focus moves to the opposite arrow.
 Select the arrow at the right end of a row. The controls for the previous row close.
 To see the action, position and code, move the pointer over an arrow or the trash can.
-You can also use Tab.
+You can also use Tab. A touch screen does not show these labels.
 Select the same arrow again to close the controls.
 Select **Go to suggestions** below the [program list](images/phone-plan.png).
 Check the [required entries](suggestions.md#check-the-required-entries) before you start the calculation.
@@ -164,6 +164,10 @@ Use **×** (**Clear search**) to clear only the search field. The selected type 
 Use the filter symbol with a cross (**Reset filters**) to clear the search and show all types.
 For a spin with levels, select the level to add one occurrence. For other elements, select **+**. To see the action and code, move the pointer over **+** or use Tab.
 The picker stays open after each addition.
+After you add a connection, **Combinations & sequences** stays open for the next connection.
+On a touch screen, the keyboard opens only when you select the search field.
+If the category does not permit an element, the search gives the reason.
+For example, enter `Axel` in Adult Bronze. The picker shows **Not permitted in Adult Bronze.**
 Each addition clears the search text. Escape closes the picker and keeps any unused search text.
 Check the category at the top. Select **Jumps**, **Spins**, **Combinations & sequences** or **Choreography & steps**.
 A name or code finds individual elements in all groups. In **Combinations & sequences**, the field also finds the next jump.
@@ -214,16 +218,16 @@ Each result has a symbol, a text and a color. The text and the symbol also ident
 - **Construction complies with category rules** (green, check mark) means that the plan meets the category requirements.
 - **Incomplete** (amber, circle with a line) means that required elements are missing.
   In [Adult Silver](images/draft.png), `1Lz` alone gives 0.60 BV.
-  Select **Choose a spin**. Add `SSpB`. The plan now complies and has 1.90 BV.
-  In Adult Gold, select **Choose ChSp1** for a missing choreographic spin.
+  Beside the missing spin, select **Choose**. Add `SSpB`. The plan now complies and has 1.90 BV.
+  In Adult Gold, select **Choose** beside **ChSp1 is missing.**
   Under **Choreography & steps**, select **+** beside `ChSp1`.
   In Senior, the app shows one correction for a missing ChSp1.
   Open **Rule and source** to see all applicable references.
 - **Construction breaks category rules** (red, warning triangle) means the complete plan has a violation.
   If required elements are also missing, the app shows the violation first.
   Read **Category findings** above **Add an element**.
-  Each finding shows the applicable rows if available.
-  Expand **Rule and source** for the document edition and the location of the rule.
+  Each finding uses one short text and shows the applicable rows if available.
+  Select the information symbol (**Rule and source**) for the document edition and the location of the rule.
   **Open original source** appears only if the app has a link for that edition.
 - **Personal conflicts** identify a limit or preference. They do not change the category result or the BV.
   They are below the result and have a vertical line at the left. The row also gives the cause.
@@ -246,15 +250,16 @@ In Adult Masters, `W(1A<<)` counts as a single Axel.
 In Adult Bronze, the check ignores `W`.
 
 In Adult Gold, enter `1T`, `1T`, `2T`, `2T`.
-The [finding for the toe loop](images/gold-repetition.png) shows **Maximum 3**.
+The [finding for the toe loop](images/gold-repetition.png) shows **4 jumps, maximum 3. Replace 1**.
 Count all four toe loops together. Only the second double toe loop loses its value.
 The total is 0.40 + 0.40 + 1.30 + 0.00 = 2.10.
 
 In Senior Women, enter `2T`, `3T`, `3T`, `3T` in a new program.
 Two repetition findings apply to the last jump.
-Rows 2, 3 and 4 have the same code (**Maximum 2**).
-Rows 1 to 4 have the same jump kind (**Maximum 3**).
-Expand **Rule and source** for each finding to compare the references.
+Rows 2, 3 and 4 have the same code (**maximum 2**).
+Rows 1 to 4 have the same jump kind (**maximum 3**).
+If all jumps of one kind have the same code, the app shows one finding with both sources.
+Select **Rule and source** for each finding to compare the references.
 
 In Senior Women, enter `3A`, `3A`, `3T`, `3T`, `3S`, `3S`.
 The Axel and toe loop use the two permitted repeats.
