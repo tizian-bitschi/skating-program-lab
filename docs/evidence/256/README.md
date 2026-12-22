@@ -29,6 +29,8 @@ The images use German. The sizes are 320 × 568, 390 × 844, 844 × 390 and 1280
 | Winter with a change in another tab | 320 px [before](before/conflict-320.png), [after](after/conflict-320.png) · 390 px [before](before/conflict-390.png), [after](after/conflict-390.png) · 844 px [before](before/conflict-844.png), [after](after/conflict-844.png) · 1280 px [before](before/conflict-1280.png), [after](after/conflict-1280.png) |
 | **Neue Kür** dialog | 320 px [before](before/create-320.png), [after](after/create-320.png) · 390 px [before](before/create-390.png), [after](after/create-390.png) · 844 px [before](before/create-844.png), [after](after/create-844.png) · 1280 px [before](before/create-1280.png), [after](after/create-1280.png) |
 
+At 320 px (storage failure) and at 844 px (both messages), the message fills the first screen. The active row is below it, so these pairs are equal.
+
 ## Differences from the previous layout
 
 - The version state is beside **Aktiv**. The separate line below the codes is removed.
