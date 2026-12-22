@@ -133,5 +133,8 @@ test('landscape gives the full height to the card and keeps the controls beside 
    }
   }
   if(width===568)await page.screenshot({path:test.info().outputPath('landscape-568.png')});
+  // A successful request removes the message before the next size.
+  await page.locator('.actions .main-action').click();
+  await expect(page.locator('.practice>[role=alert]')).toHaveCount(0);
  }
 });
