@@ -87,7 +87,7 @@ For other programs, leave **Library** and return to it.
 Until you reload the page, the app uses previous results for unchanged inputs.
 These checks do not open a program or change versions, edit history or search results.
 
-![A favorite and the active draft](images/library.png)
+![A favorite and the active program with its version state](images/library.png)
 
 ## Start or open a program
 
