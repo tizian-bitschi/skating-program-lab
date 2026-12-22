@@ -51,7 +51,7 @@ fieldset{min-inline-size:0}
 .unavailable,.unavailable .form-name{color:var(--muted)}
 .fader{display:block;width:100%;height:44px;margin:0;accent-color:var(--accent);grid-column:1/-1}
 .fader-readout{grid-row:1;grid-column:2;font-weight:600;color:var(--accent);padding-left:6px}
-.status,.storage-saved{font-size:14px;color:var(--muted)}
+.status{font-size:14px;color:var(--muted)}
 .workspace-guard{display:contents}
 .editor-guard{border:0;padding:0;margin:0}
 
@@ -139,8 +139,6 @@ button:has(>.copy-source)>svg{flex:none}
 .search-context{margin-bottom:16px}
 #area-program>.main-action{margin-top:8px}
 .app-toast{color:#145c4b;background:#e4f6ed;padding:10px 14px}
-.storage-saved{margin:-12px 0 14px}
-[data-panel=program] main:has([data-testid=adoption-feedback] small)>.storage-saved{display:none}
 .program-check{margin:6px 0 12px}
 @media(max-width:1099px){
  html{scroll-padding-bottom:var(--nav-clearance)}
@@ -149,7 +147,7 @@ button:has(>.copy-source)>svg{flex:none}
  .navbar strong{grid-column:1/-1;font-size:18px}
  .navbar label{display:grid;gap:2px;min-width:0;font-size:13px}
  .navbar select{min-width:0;width:100%;font-size:15px;padding:6px}
- .panel-navigation{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:6;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:auto;max-height:85dvh;background:#fff;border-top:1px solid var(--line);gap:3px;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+ .panel-navigation{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:6;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:auto;max-height:85dvh;background:#fff;border-top:1px solid var(--line);gap:3px;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
  .panel-navigation button{padding:7px 2px;text-align:center;color:#173b5b;font-size:13px;line-height:1.25;min-height:54px}
  .panel-navigation button:hover{background:#e2eef8}
  .panel-navigation button[aria-current]{background:var(--accent);color:white}
@@ -179,7 +177,6 @@ button:has(>.copy-source)>svg{flex:none}
  #area-program:has([data-testid=undo-adoption]) .entry-line{padding:6px 0}
  #area-program .entry-line span{overflow-wrap:anywhere}
 
- .storage-saved{margin:4px 0}
 }
 @media print{
  .app-frame[data-panel=training]{display:block;min-height:auto}
@@ -222,7 +219,6 @@ button:active{background:#c9e8e2}
 .workbar{margin-bottom:14px}
 .planning-panel{border-radius:12px;border-color:var(--line)}
 .app-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:8;width:max-content;max-width:90vw;padding:12px 18px;font-weight:600;background:#103d37;color:white;border-radius:8px;pointer-events:none;margin:0}
-.storage-saved{font-size:13px;margin:0 0 12px}
 #area-ability h1{display:flex;align-items:center;min-height:44px;font-size:26px;margin:0 0 12px}
 @media(max-width:1099px){:is([data-panel=ability],[data-panel=exclusions]) main{padding:20px 18px var(--nav-clearance)}}
 #area-ability fieldset{clear:both}
@@ -275,7 +271,6 @@ button:active{background:#c9e8e2}
  .navbar{display:flex;flex-flow:row nowrap;justify-content:space-between;gap:6px;padding:8px 12px}
  .navbar strong{width:auto;flex-shrink:0;margin:0 8px 0 0}
  .navbar label{display:block;min-width:0}
- .navbar label:has([data-testid=category]){flex:1}
  .navbar label span,.navbar strong span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
  .navbar select{font-size:15px;min-height:44px;width:100%;padding:5px 6px}
  .panel-navigation{background:#fff;padding-inline:5px}
@@ -293,7 +288,6 @@ button:active{background:#c9e8e2}
  .workbar{gap:5px;margin:0 0 10px;flex-wrap:nowrap}
  .work-title{min-width:0}
  .work-actions button{padding-inline:6px}
- .storage-saved{font-size:12px;margin:0 0 6px}
  #area-ability .group-selector{grid-template-columns:repeat(2,minmax(0,1fr))}
  #area-ability .group-selector button{padding:6px;overflow-wrap:anywhere}
  #area-program .entry-controls{gap:3px}
@@ -387,7 +381,6 @@ html:has([data-panel=suggestions] .compare-bar){scroll-padding-bottom:var(--comp
 [data-panel=program] .work-actions{gap:0;flex-wrap:nowrap;margin-right:-10px}
 [data-panel=program] .work-actions button{display:grid;place-items:center}
 [data-panel=program] .work-actions .history-trigger button{width:44px}
-.planner-frame .navbar [data-testid=category] svg{vertical-align:middle;transform:rotate(90deg)}
 .planner-frame .navbar .home{display:flex;align-items:center;gap:6px}
 [data-panel=program] .work-actions svg{stroke-width:1.55}
 [data-panel=program] [data-testid=program-menu]{border:0;color:var(--ink)}
@@ -398,9 +391,8 @@ html:has([data-panel=suggestions] .compare-bar){scroll-padding-bottom:var(--comp
  .planner-frame .navbar :is(button,select){border:none;background:transparent;color:white;font-weight:650}
  .planner-frame .navbar select.compact-language,.tool-bar select.compact-language{appearance:none;min-width:44px;text-align:center;border-radius:0;background:var(--language-divider,linear-gradient(#547180,#547180) left center/1px 20px no-repeat)}
  .compact-language option{color:var(--ink);background:white}
- .planner-frame .navbar .home{max-width:43%;white-space:normal;overflow-wrap:anywhere;gap:10px;text-align:left;font-size:15px;font-weight:600}
+ .planner-frame .navbar .home{gap:10px;text-align:left;font-size:15px;font-weight:600}
  .planner-frame .navbar .home svg{flex:none}
- .planner-frame .navbar [data-testid=category]{text-align:right}
  .planner-frame .panel-navigation{padding:10px 4px calc(10px + env(safe-area-inset-bottom))}
  .planner-frame .panel-navigation button{min-height:57px;font-size:13px;font-weight:400}
  .planner-frame .panel-navigation button[aria-current]{font-weight:700}
@@ -410,9 +402,8 @@ html:has([data-panel=suggestions] .compare-bar){scroll-padding-bottom:var(--comp
 #area-program .entry-controls .entry-actions{flex:1}
 #area-program .entry-line[aria-expanded=true]{padding-inline:6px}
 #area-program [data-testid=adoption-feedback]:focus{outline:none}
-.app-frame[data-panel=ability] .workbar{float:right;margin:0 0 0 8px;position:relative;z-index:1}
-@media(min-width:1100px){.app-frame[data-panel=ability] .workbar{margin:33px 20px 0 8px}}
-.app-frame[data-panel=ability] .storage-saved{position:absolute;width:1px;overflow:hidden;height:1px;clip-path:inset(50%)}
+.app-frame:is([data-panel=ability],[data-panel=exclusions]) .workbar{float:right;margin:0 0 0 8px;position:relative;z-index:1}
+@media(min-width:1100px){.app-frame:is([data-panel=ability],[data-panel=exclusions]) .workbar{margin:33px 20px 0 8px}}
 @media(max-width:600px){
  #area-suggestions .search-results .suggestion-elements li{padding:5px 0}
  #area-suggestions .filters .code-filter{margin:0}
@@ -497,8 +488,16 @@ html:has([data-panel=program]){scroll-padding-top:68px}
 @media(max-width:480px){
  html:has([data-panel=program]){scroll-padding-top:118px}
 }
-@media (max-width:370px){
- html[lang=ru] .navbar .home{gap:2px;padding-inline:0;max-width:44%}
+/* The category belongs to the open program. The list of programs has no area navigation. */
+.app-frame:not(:has(>.panel-navigation)){grid-template-columns:minmax(0,1fr);background:none}
+.program-line{display:flex;align-items:center;gap:0 10px;color:var(--muted);font-size:14px;margin:-14px 0 4px}
+.program-line [data-testid=category]{flex:none;border:0;background:none;color:var(--accent);font-size:15px;font-weight:600;min-height:44px;padding:0;text-align:left}
+.program-line [data-testid=category] svg{vertical-align:middle;transform:rotate(90deg)}
+.program-line [data-testid=workspace-storage]{min-width:0;overflow-wrap:anywhere;line-height:1.25}
+:is([data-panel=ability],[data-panel=exclusions]) .program-line{float:right;margin:0 4px 0 0;position:relative;z-index:1}
+@media(min-width:1100px){:is([data-panel=ability],[data-panel=exclusions]) .program-line{margin-top:33px}}
+@media(max-width:600px){
+ :is([data-panel=ability],[data-panel=exclusions]) .program-line{float:left}
+ #area-ability>h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #area-ability{clear:both}
 }
-.navbar [aria-haspopup="dialog"]{background:#1d4052;color:white;border:1px solid #547180;min-height:44px;font-size:16px;width:100%;padding:5px 6px}
-@media(max-width:600px){.navbar [aria-haspopup="dialog"]{font-size:15px;line-height:1.2;padding:2px 4px;overflow-wrap:anywhere}}

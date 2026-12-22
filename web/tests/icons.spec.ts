@@ -3,9 +3,9 @@ import {test,expect} from '@playwright/test';
 import {checkSitSpinChoices,checkTarget,checkText} from './control-bounds';
 
 const translations={
- en:{nav:['My program','Ability','Suggestions','Library'],add:'Add',replace:'Replace'},
- de:{nav:['Meine Kür','Können','Vorschläge','Bibliothek'],add:'Hinzufügen',replace:'Ersetzen'},
- ru:{nav:['Моя программа','Навыки','Варианты','Библиотека'],add:'Добавить',replace:'Заменить'}
+ en:{nav:['Program','Ability','Suggestions'],add:'Add',replace:'Replace'},
+ de:{nav:['Kür','Können','Vorschläge'],add:'Hinzufügen',replace:'Ersetzen'},
+ ru:{nav:['Программа','Навыки','Варианты'],add:'Добавить',replace:'Заменить'}
 };
 test.use({hasTouch:true});
 for(const [locale,labels] of Object.entries(translations)){
@@ -31,7 +31,7 @@ for(const [locale,labels] of Object.entries(translations)){
     await expect(button).toBeFocused();
    }
    await page.goBack();
-   await expect(buttons.nth(2)).toBeFocused();
+   await expect(buttons.nth(1)).toBeFocused();
    await page.goForward();
    await expect(buttons.last()).toBeFocused();
   });
@@ -185,6 +185,7 @@ for(const width of [1099,1100]){
   await page.keyboard.press('Escape');
   await expect(category).toBeFocused();
   await page.screenshot({path:info.outputPath('navigation.png')});
+  await page.getByTestId('my-programs').tap();
   await page.getByTestId('home').tap();
   await page.locator('#open-steps').tap();
   await expect(page.getByRole('button',{name:'Generate pattern'})).toBeVisible();

@@ -164,7 +164,7 @@ test('desktop starts with the plan and one search action, preserving access to l
   await expect(ability).not.toContainText('My limits:');
   await page.reload();
   await expect(toe).toHaveValue('0');
-  await expect(page.getByTestId('workspace-storage')).toBeVisible();
+  await expect(page.getByTestId('category')).toBeVisible();
 });
 
 test('phone offers both paths and a shortcut to edit limits before calculation', async ({page}) => {

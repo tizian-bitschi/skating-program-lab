@@ -1,6 +1,6 @@
 # Alternative adoption and undo (#166, #226)
 
-The numbered **Adopt program** button replaces all interchangeable entries in **My program** with the
+The numbered **Adopt program** button replaces all interchangeable entries in **Program** with the
 selected current suggestion. Required occurrences retain their exact element
 keys, IDs and multiplicity, including two required occurrences of the same
 element. Calculated additions get fresh IDs and remain interchangeable.

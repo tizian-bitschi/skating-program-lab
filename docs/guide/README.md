@@ -25,19 +25,19 @@ See [local service settings](../c2-repertoire.md) for a different port.
 
 On the [start page](images/tools.png), select **Program planner** or [**Step generator**](steps.md).
 You can change the language on this page and in each tool.
-In the planner, select **Program planner** at the left of the header to return to the start page.
+In the planner, select **My programs** at the left of the header to return to your programs.
+In **My programs**, select **Start page** to return to the start page.
 All planner views have the same [header](../evidence/253/after/conditions-390.png).
 Results, the comparison, category rules, saved versions and the training sheet have one return action.
 Its text identifies the view that opens, for example **Back to program**.
-In these views, the header shows a [home symbol](../evidence/253/after/training-390.png) for the start page.
-If you go to the start page and open the planner again, the same view opens. Its return action keeps the same destination.
+If you go to the start page and open the planner again, **My programs** opens.
 In the generator, select **Start page**.
 The focus returns to the tool that you selected.
 
-On the first visit, the planner asks for a [category](images/first-category.png). Select your category.
-If you close the list, the planner keeps Adult Bronze.
+The planner opens [**My programs**](program-library.md#compare-your-programs).
+Select **New program**, then select a [category](images/new-program.png) and **Create**.
 
-Select the category name in the header to [read the rules or change the category](categories.md#read-the-rules-for-a-different-category).
+Select the category name below the program title to [read the rules or change the category](categories.md#read-the-rules-for-a-different-category).
 An empty program shows **No elements yet**.
 
 - To enter a plan in skating order, select **Add an element**.
@@ -54,7 +54,7 @@ See the [desktop](images/start.png), [phone](images/mobile.png) and [320 px phon
 | Goal | Start here |
 | --- | --- |
 | Practise a sequence on one side or alternate sides | [Generate a step pattern](steps.md) |
-| Name a program, start a new one or keep an earlier version | [Library and versions](program-library.md) |
+| Name a program, start a new one, change its category or keep a version | [Programs and versions](program-library.md) |
 | Use a program at the rink | [Training and export](program-library.md#take-the-plan-to-training) |
 | Check an existing program | [Enter a Bronze example and correct a violation](program.md) |
 | Set personal limits or allow mixed rotations | [Adjust ability](program.md#adjust-ability) |

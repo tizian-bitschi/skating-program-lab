@@ -10,7 +10,7 @@ test('workspace reload preserves entries, retention, limits and locale without a
 
 test('corrupt snapshot stays intact until explicit replacement',async({page})=>{
  await page.addInitScript(()=>localStorage.setItem('skating-c2-workspace','{broken'));
- await openPlanner(page);await page.getByLabel('Language').selectOption('en');await expect(page.getByTestId('workspace-storage')).toContainText('corrupt');expect(await page.evaluate(()=>localStorage.getItem('skating-c2-workspace'))).toBe('{broken');await page.getByRole('button',{name:'Replace saved workspace with a new empty workspace',exact:true}).focus();await page.keyboard.press('Enter');await expect(page.getByTestId('workspace-storage')).toHaveAttribute('data-state','saved');await expect(page.getByTestId('program-entry')).toHaveCount(0);await expect(page.getByLabel('Category')).toBeFocused();
+ await openPlanner(page);await page.getByLabel('Language').selectOption('en');await expect(page.getByTestId('workspace-storage')).toContainText('corrupt');expect(await page.evaluate(()=>localStorage.getItem('skating-c2-workspace'))).toBe('{broken');await page.getByRole('button',{name:'Replace saved workspace with a new empty workspace',exact:true}).focus();await page.keyboard.press('Enter');await expect(page.getByTestId('workspace-storage')).toHaveCount(0);await expect(page.locator('#area-library')).toBeFocused();await expect(page.getByTestId('library-new')).toBeEnabled();
 });
 
 test('unsupported schema and missing context never fall back or overwrite',async({page})=>{
