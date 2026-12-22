@@ -97,6 +97,34 @@ test('a jump repetition shows its rows with the disabled calculation until one r
  await expect(calculate(page)).toBeEnabled();
 });
 
+for(const [width,height] of [[320,568],[390,844]] as const){
+ test(`more reasons do not cover the row with the focus at ${width} x ${height}`,async({page})=>{
+  await page.setViewportSize({width,height});
+  await openPlanner(page);
+  await page.getByLabel('Language').selectOption('en');
+  for(const code of ['1Lz','1F','1Lo'])await add(page,code);
+  for(const [count,id] of [[1,'Lz'],[2,'F'],[3,'Lo']] as const){
+   await setEnabled(page,id,false);
+   await navigate(page,'suggestions');
+   await expect(reason(page).getByRole('listitem')).toHaveCount(count);
+   // On the small phone, three reasons are higher than the space for the page.
+   if(count<3||width===390)await checkFirstView(page);
+   for(const locale of ['de','ru','en']){
+    await page.getByLabel(/^(Language|Sprache|Язык)$/).selectOption(locale);
+    await page.evaluate(()=>window.scrollTo(0,0));
+    const boxes=page.locator('.requirements').getByRole('checkbox');
+    for(const box of await boxes.all()){
+     await box.focus();
+     const row=(await box.locator('xpath=ancestor::li').boundingBox())!,panel=(await page.locator('.planning-search').boundingBox())!;
+     expect(row.y+row.height).toBeLessThanOrEqual(panel.y+1);
+    }
+   }
+   // The app restores the last scroll position of each view.
+   await page.evaluate(()=>window.scrollTo(0,0));
+  }
+ });
+}
+
 test('all reasons of a long conflict list stay in the scroll area of the page',async({page})=>{
  await page.setViewportSize({width:320,height:568});
  await openPlanner(page);

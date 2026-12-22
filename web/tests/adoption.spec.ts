@@ -296,8 +296,8 @@ test.describe('Suggestion requirements',()=>{
    await expect(list.getByRole('button')).toHaveCount(0);
    await expect(row).toContainText(excess);
    await expect(page.getByTestId('calculate')).toHaveText(calculate);
-   await expect(list.getByRole('alert')).toContainText('1T · 3×');
-   await expect(list.getByRole('alert')).toContainText('1, 2, 3');
+   await expect(page.locator('.planning-search [role=alert]')).toContainText('1T · 3×');
+   await expect(page.locator('.planning-search [role=alert]')).toContainText('1, 2, 3');
    const target=await checkSearchBounds(row,width,height);
    expect(Math.min(target.width,target.height)).toBeGreaterThanOrEqual(44);
    await page.screenshot({path:info.outputPath('conflict.png')});
@@ -397,7 +397,7 @@ test('Senior singles do not trigger the Adult repetition check',async({page})=>{
  await expect(page.getByTestId('assessment').locator('strong')).toBeVisible();
  await navigate(page,'suggestions');
  await expect(page.getByTestId('calculate')).toBeEnabled();
- await expect(page.getByRole('region',{name:'Keep for suggestions'}).getByRole('alert')).toHaveCount(0);
+ await expect(page.locator('.planning-search [role=alert]')).toHaveCount(0);
 });
 
 test('the required subset counts three toe loops without the optional Lutz',async({page})=>{
