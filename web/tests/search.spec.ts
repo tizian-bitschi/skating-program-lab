@@ -59,12 +59,12 @@ test('real collection pauses, continues, compares and adopts without losing focu
  test.setTimeout(90000);
  await startSilverCollection(page);
  const control=page.getByTestId('collection-control');
- const partial=page.getByText(/^Programs confirmed so far: \d+/);
+ const partial=page.getByText(/^Found so far: \d+/);
  await expect(control).toHaveAccessibleName('Pause collection',{timeout:30000});
  await expect(partial).toBeVisible();
  await expect(page.getByTestId('adopt-result').first()).toBeEnabled();
  await page.screenshot({path:test.info().outputPath('partial.png')});
- expect.soft(await partial.innerText()).toMatch(/^Programs confirmed so far: \d+$/);
+ expect.soft(await partial.innerText()).toMatch(/^Found so far: \d+$/);
  expect.soft(await page.locator('.search-status').innerText()).not.toContain('order of arrival');
  let releasePause!:()=>void;
  const waitForPause=new Promise<void>(resolve=>releasePause=resolve);
@@ -103,9 +103,9 @@ test('real collection pauses, continues, compares and adopts without losing focu
  await expect(control).toHaveText('Continue collection');
  await page.getByTestId('close-comparison').click();const before=await page.locator('.planning-search>.result-browser .search-results > li').first().getAttribute('data-result-id');
  for(const [locale,label,count,cancel] of [
-  ['de','Sammlung fortsetzen','Bisher bestätigt','Berechnung abbrechen'],
-  ['ru','Продолжить сбор','Подтверждено на данный момент','Отменить расчёт'],
-  ['en','Continue collection','Programs confirmed so far','Cancel calculation']
+  ['de','Sammlung fortsetzen','Bisher gefunden','Berechnung abbrechen'],
+  ['ru','Продолжить сбор','Найдено на данный момент','Отменить расчёт'],
+  ['en','Continue collection','Found so far','Cancel calculation']
  ]){
   await page.getByLabel('Language').selectOption(locale);
   await expect(control).toHaveAccessibleName(label);
@@ -124,9 +124,9 @@ test('real collection pauses, continues, compares and adopts without losing focu
  let lost=true;const commands:string[]=[];await page.route('**/api/v1/searches/*/pause',async route=>{commands.push(route.request().postData()!);const response=await route.fetch();if(lost){lost=false;await route.abort('failed');}else await route.fulfill({response});});
  await control.click();await page.getByRole('button',{name:'Retry connection',exact:true}).click();await expect(control).toHaveText('Continue collection',{timeout:10000});expect(commands).toHaveLength(2);expect(commands[0]).toBe(commands[1]);releaseOld();await page.unroute('**/api/v1/searches/*/updates?*');await expect(control).toHaveText('Continue collection');
  const continueCommands:string[]=[];await page.route('**/api/v1/searches/*/continue',async route=>{continueCommands.push(route.request().postData()!);const response=await route.fetch();if(continueCommands.length===1)await route.abort('failed');else await route.fulfill({response});});
- await control.click();await page.getByRole('button',{name:'Retry connection',exact:true}).click();await expect(control).toHaveText('Pause collection');expect(continueCommands).toHaveLength(2);expect(continueCommands[0]).toBe(continueCommands[1]);
+ await control.click();await page.getByRole('button',{name:'Retry connection',exact:true}).click();await expect(control).toHaveText('Pause collection');await expect.poll(()=>continueCommands.length).toBe(2);expect(continueCommands[0]).toBe(continueCommands[1]);
  const cancelCommands:string[]=[];await page.route('**/api/v1/searches/*/cancel',async route=>{cancelCommands.push(route.request().postData()!);const response=await route.fetch();if(cancelCommands.length===1)await route.abort('failed');else await route.fulfill({response});});
- await page.getByRole('button',{name:'Cancel calculation',exact:true}).click();await page.getByRole('button',{name:'Retry connection',exact:true}).click();expect(cancelCommands).toHaveLength(2);expect(cancelCommands[0]).toBe(cancelCommands[1]);await expect(page.getByText('Calculation cancelled.',{exact:true})).toBeVisible({timeout:10000});await expect(partial).toBeVisible();await expect(partial).not.toContainText('until collection finishes');
+ await page.getByRole('button',{name:'Cancel calculation',exact:true}).click();await page.getByRole('button',{name:'Retry connection',exact:true}).click();await expect.poll(()=>cancelCommands.length).toBe(2);expect(cancelCommands[0]).toBe(cancelCommands[1]);await expect(page.getByText('Calculation cancelled.',{exact:true})).toBeVisible({timeout:10000});await expect(partial).toBeVisible();await expect(partial).not.toContainText('until collection finishes');
  await page.screenshot({path:test.info().outputPath('cancelled.png')});
  await expect(control).toHaveCount(0);await page.locator('.planning-search>.result-browser').getByTestId('result-details').first().locator('summary').click();await page.getByTestId('adopt-result').first().focus();await page.keyboard.press('Enter');await expect(page.getByTestId('assessment')).toContainText('Construction complies');
 });

@@ -93,6 +93,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Current training sheet, print view, text download and return to the editor | [Training sheet](program-library.md#take-the-plan-to-training) | [Training tests](program-tests.md#first-use) |
 | Undo and redo, arrow labels and keyboard shortcuts | [Undo and redo](program-library.md#undo-and-redo) | [Program library and history](program-tests.md#program-library-and-history) |
 | Catalog groups, direct selection of a level for each spin variant, pasted connections, row replacement, level and drag controls | [Edit a program](program.md#edit-the-plan) | [Workspace controls](program-tests.md#workspace-controls) |
+| Sort order for received suggestions | [Compare programs](suggestions.md#compare-the-alternatives) | [Result controls](suggestion-tests.md#result-controls) |
 | Jump and spin filters, similarity after a category change or removal of the last entry, BV difference and saved proposals | [Compare programs](suggestions.md#compare-the-alternatives) | [Result controls](suggestion-tests.md#result-controls) |
 | Independent combination and sequence filters, count and reset | [Connection filters](suggestions.md#filter-by-connection-type) | [Result controls](suggestion-tests.md#result-controls) |
 | Level names, catalog position, language changes, current library data and live checks on the training sheet | [Edit a program](program.md#edit-the-plan) and [Library](program-library.md) | [First use](program-tests.md#first-use) |
@@ -194,8 +195,9 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Required entries on a phone](../evidence/237/requirements.png) | One check box per occurrence. Only the first two toe loops are required. |
 | [Results](../evidence/234/results.png) | Check the maximum of 10.70 BV and the count of eight suggestions. |
 | [Code filter](../evidence/234/overview.png) | Restrict the list to a connection. |
-| [Filters](../evidence/234/filters.png) | Hide jump combinations in Silver. The first result still has a sequence. |
-| [Empty list](../evidence/234/empty-filter.png) | The filter hides all eight programs. Suggestion 8 stays selected. |
+| [Filters](../evidence/259/after/filters-390.png) | In Bronze, the examples are Lz, 1T and SSp1. |
+| [Sort order](../evidence/259/after/sorted-390.png) | Suggestion 4 is first. Its number stays the same. |
+| [Empty list](../evidence/259/after/empty-390.png) | The filter hides all eight programs. The text explains the scope. |
 | [One selection](../evidence/234/one.png) | **Compare (1)** stays disabled until you select a second program. |
 | [Phone selection](../evidence/234/en-390.png) | Check **Compare (2)** above the navigation buttons. You can adopt suggestion 8. |
 | [Selection states](../evidence/241/README.md) | Check the first selection and the last action in three languages. |

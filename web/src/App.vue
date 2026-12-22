@@ -80,19 +80,19 @@ const panelCopy={
   mixed:'Allow mixed rotation directions within a connection',navigation:'Planning areas',
   ability:'Ability',program:'My program',suggestions:'Suggestions',exclusions:'Exclusions',
   paused:'Paused',
-  same:'Same direction',both:'Mixed directions allowed'
+  same:'Combinations and sequences · same direction',both:'Combinations and sequences · mixed directions'
  },
  de:{
   mixed:'Gemischte Drehrichtungen erlauben',navigation:'Planungsbereiche',
   ability:'Können',program:'Meine Kür',suggestions:'Vorschläge',exclusions:'Ausschlüsse',
   paused:'Pausiert',
-  same:'Gleiche Drehrichtung',both:'Gemischte Drehrichtungen erlaubt'
+  same:'Kombis und Sequenzen · gleiche Drehrichtung',both:'Kombis und Sequenzen · gemischte Drehrichtungen'
  },
  ru:{
   mixed:'Разрешить разные направления вращения в каскадах и комбинациях',navigation:'Разделы планирования',
   ability:'Навыки',program:'Моя программа',suggestions:'Варианты',exclusions:'Исключения',
   paused:'Пауза',
-  same:'Одно направление',both:'Разные направления разрешены'
+  same:'Каскады и комбинации · одно направление',both:'Каскады и комбинации · разные направления'
  }
 };
 const keepSummary=computed(()=>{

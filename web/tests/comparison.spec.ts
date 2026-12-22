@@ -2,7 +2,7 @@ import {openPlanner,add,renameProgram} from './picker';
 import {checkTarget} from './control-bounds';
 import type {Locator,Page} from '@playwright/test';
 import {configureSilver,entryAction,navigate,setEnabled} from './picker';
-import {test,expect,filterBronzeWithoutLutz} from './search-fixture';
+import {test,expect,filterBronzeWithoutLutz,bronzeLayouts} from './search-fixture';
 test.use({hasTouch:true});
 
 async function checkComparisonTarget(button:Locator){
@@ -182,15 +182,6 @@ test('German Flip fits the first expanded Bronze comparison program',async({page
  await checkRows(first);
 });
 
-// Adult announcement, 16 July 2026 and Communication 2786. Four jump slots,
-// one pair ending in Lo or T. Two F and two Lo (4 × 0.50) plus S or T
-// (0.40) reach the upper bound. See the enumeration in guide/suggestions.md.
-const bronzeLayouts=[
- '1F+1Lo 1F 1Lo 1S','1F+1Lo 1F 1Lo 1T',
- '1Lo+1Lo 1F 1F 1S','1Lo+1Lo 1F 1F 1T',
- '1S+1Lo 1F 1F 1Lo','1T+1Lo 1F 1F 1Lo',
- '1F+1T 1F 1Lo 1Lo','1Lo+1T 1Lo 1F 1F'
-];
 for(const width of [360,390])test(`Bronze without Lutz compares eight layouts by name at ${width}px`,async({page})=>{
  await page.setViewportSize({width,height:width===390?844:800});
  await openPlanner(page);
@@ -204,7 +195,7 @@ for(const width of [360,390])test(`Bronze without Lutz compares eight layouts by
  const cards=page.locator('.planning-search>.result-browser [data-result-id]');
  await expect(cards).toHaveCount(8);
  await expect(page.getByRole('checkbox',{name:'Meine Kür vergleichen'})).toHaveCount(0);
- await expect(page.locator('.confirmed')).toHaveText('Bestätigte Vorschläge: 8');
+ await expect(page.locator('.confirmed')).toHaveText('Gefundene Vorschläge: 8');
  const key=(codes:string[])=>[...codes].sort().join(' ');
  const expected=bronzeLayouts.map(layout=>key([...layout.split(' '),'CCSp1','CLSp1','ChSq1'])).sort();
  const summariesBeforeExpansion=await cards.locator('summary .codes').allInnerTexts();

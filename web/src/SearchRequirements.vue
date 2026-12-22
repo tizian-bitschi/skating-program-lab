@@ -14,11 +14,11 @@ const props=defineProps<{
 defineEmits<{change:[id:string,required:boolean]}>();
 const labels=computed(()=>({
  en:{rows:'Repeated too often in rows',excess:'Excess repetition',
-  help:'Required elements can move. Each connection stays together in the same jump order.'},
+  help:'The jump order stays the same in required combinations and sequences. Whole elements can change position.'},
  de:{rows:'Zu oft in den Zeilen',excess:'Zu oft wiederholt',
-  help:'Markierte Elemente können den Platz wechseln. Jede Verbindung bleibt mit derselben Sprungfolge erhalten.'},
+  help:'In markierten Kombis und Sequenzen bleibt die Sprungreihenfolge gleich. Ganze Elemente können den Platz wechseln.'},
  ru:{rows:'Слишком много повторов в строках',excess:'Лишний повтор',
-  help:'Отмеченные элементы могут менять место. Каждый каскад и каждая комбинация сохраняют состав и порядок прыжков.'}
+  help:'В отмеченных каскадах и комбинациях порядок прыжков не меняется. Целые элементы могут менять место.'}
 }[props.locale]));
 function positions(conflict:Conflict){
  return props.entries.flatMap((entry,i)=>conflict.ids.includes(entry.id)?[i+1]:[]).join(', ');

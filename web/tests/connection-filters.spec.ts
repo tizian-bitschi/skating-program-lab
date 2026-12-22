@@ -165,8 +165,7 @@ test('similarity counts both solo Loops in either order',async({page})=>{
  await page.getByTestId('calculate').click();
  const codes=page.locator('.search-results .suggestion-elements');
  await expect(codes).toHaveCount(8,{timeout:20000});
- await page.getByTestId('more-filters').locator('summary').click();
- await page.getByTestId('filter-nearest').check();
+ await page.getByTestId('sort').selectOption('nearest');
  // Only 1F+1T leaves two solo Loops and a solo Flip. A Loop pair leaves no solo Loop.
  await expect(codes.first().locator('code')).toContainText([/1F\+1T/]);
  for(const index of [6,7])await expect(codes.nth(index)).toContainText('1Lo+1Lo');
@@ -177,8 +176,8 @@ test('similarity counts both solo Loops in either order',async({page})=>{
  }
  await navigate(page,'suggestions');
  await expect(codes).toHaveCount(8);
- await expect(page.getByTestId('filter-nearest')).toBeDisabled();
- await expect(page.getByTestId('filter-nearest')).not.toBeChecked();
+ await expect(page.getByTestId('sort').locator('option').last()).toBeDisabled();
+ await expect(page.getByTestId('sort')).toHaveValue('found');
  await expect(page.getByTestId('more-filters').locator('summary')).toHaveText('Filters');
  await expect(page.getByTestId('filter-reset')).toHaveCount(0);
 });

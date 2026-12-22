@@ -38,17 +38,17 @@ test('Bronze shortlist shows the different whole jumps before adoption',async({p
  await expect(cards).toHaveCount(0);
  await page.getByTestId('filter-avoid').fill(' f ');
  await expect(cards).toHaveCount(0);
- await expect(page.getByText('No matching programs.')).toBeVisible();
+ await expect(page.getByText('No match. The filters check only the suggestions found. Change or reset the filters.')).toBeVisible();
  const reset=page.getByRole('button',{name:'Reset filters',exact:true});
  await expect(reset.locator('svg')).toHaveAttribute('aria-hidden','true');
  await reset.press('Enter');
  await expect(cards.first().getByRole('checkbox')).toBeChecked();
  await expect(page.getByTestId('search-maximum')).toHaveText(proof!);
- await expect(page.getByText('Confirmed programs: 3')).toBeVisible();
+ await expect(page.getByText('Suggestions found: 3')).toBeVisible();
  await expect(cards).toHaveCount(3);
- await page.getByTestId('filter-nearest').check();
+ await page.getByTestId('sort').selectOption('nearest');
  await expect(rows.first()).toContainText('Connections: 1');
- await page.getByTestId('filter-reset').click();
+ await page.getByTestId('sort').selectOption('found');
  await cards.first().getByRole('checkbox').check();
  await expect(page.getByTestId('open-comparison')).toBeDisabled();
  await cards.last().getByRole('checkbox').check();
@@ -158,7 +158,7 @@ test('stale suggestions show one warning and acknowledge an update before it ret
  await expect(page.getByTestId('adopt-result').first()).toBeDisabled();
 });
 
-test.describe('Confirmed programs',()=>{
+test.describe('Suggestions found',()=>{
  test.use({hasTouch:true});
  test('localized totals and filter reset keep the selected program',async({page})=>{
   test.setTimeout(60000);
@@ -175,9 +175,9 @@ test.describe('Confirmed programs',()=>{
   const max=page.getByTestId('search-maximum');
   await expect(max).not.toContainText('+');
   for(const [locale,total,label] of [
-   ['de','Bestätigte Vorschläge','Filter zurücksetzen'],
-   ['ru','Подтверждённые программы','Сбросить фильтры'],
-   ['en','Confirmed programs','Reset filters']
+   ['de','Gefundene Vorschläge','Filter zurücksetzen'],
+   ['ru','Найденные варианты','Сбросить фильтры'],
+   ['en','Suggestions found','Reset filters']
   ]){
    await page.getByLabel('Language').selectOption(locale);
    for(const [width,height] of [[320,568],[844,390],...searchScreens] as const){
@@ -220,7 +220,7 @@ test('compact Bronze summaries keep both matching suggestion numbers',async({pag
   await page.screenshot({path:info.outputPath(name+'.png')});
   await page.setViewportSize({width:390,height:844});
  };
- await expect(page.locator('.confirmed')).toHaveText('Bestätigte Vorschläge: 8');
+ await expect(page.locator('.confirmed')).toHaveText('Gefundene Vorschläge: 8');
  await expect(page.locator('.filters output')).toHaveCount(0);
  await shot('eight');
  const matching=cards.filter({hasText:'1F+1Lo'});
@@ -293,7 +293,7 @@ test('Bronze filter count stays provisional until all confirmed suggestions arri
   return route.continue({url:url.href});
  });
  await page.getByTestId('calculate').click();
- await expect(page.locator('.confirmed')).toHaveText('Confirmed programs: 8',{timeout:20000});
+ await expect(page.locator('.confirmed')).toHaveText('Suggestions found: 8',{timeout:20000});
  await expect(page.getByTestId('result-details')).toHaveCount(2);
  await page.getByTestId('result-filter').fill('CCSp1');
  const count=page.locator('.filters output');
