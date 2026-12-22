@@ -1,4 +1,5 @@
 import {openPlanner} from './picker';
+import {openRules} from './category';
 import {test,expect} from '@playwright/test';
 import {checkSitSpinChoices,checkTarget,checkText} from './control-bounds';
 
@@ -167,23 +168,15 @@ for(const width of [1099,1100]){
   await expect(page.locator('#area-exclusions')).toBeVisible();
   await page.goBack();
   await expect(exclusions).toBeFocused();
-  const category=page.getByTestId('category');
-  await category.tap();
-  const silver=page.getByRole('button',{name:'Rules · Adult Silver'});
-  await silver.press('Enter');
-  await expect(page.getByRole('dialog')).toHaveAccessibleName(/Adult Silver/);
+  const menu=page.getByTestId('program-menu');
+  await openRules(page);
+  await expect(page.getByRole('dialog')).toHaveAccessibleName(/Adult Bronze/);
   await page.goBack();
-  await expect(silver).toBeFocused();
-  await page.goBack();
-  await expect(category).toBeFocused();
-  await expect(category).toContainText('Adult Bronze');
+  await expect(menu).toBeFocused();
   await page.goForward();
-  await page.goForward();
-  await expect(page.getByRole('dialog')).toHaveAccessibleName(/Adult Silver/);
+  await expect(page.getByRole('dialog')).toHaveAccessibleName(/Adult Bronze/);
   await page.keyboard.press('Escape');
-  await expect(silver).toBeFocused();
-  await page.keyboard.press('Escape');
-  await expect(category).toBeFocused();
+  await expect(menu).toBeFocused();
   await page.screenshot({path:info.outputPath('navigation.png')});
   await page.getByTestId('my-programs').tap();
   await page.getByTestId('home').tap();

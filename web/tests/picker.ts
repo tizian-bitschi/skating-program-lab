@@ -126,3 +126,10 @@ export async function saveVersion(page:Page,name?:string){
  await page.getByTestId('save-version').click();
  await navigate(page,'library');
 }
+/** Calculate and use the first suggestion. */
+export async function adoptFirst(page:Page){
+ await navigate(page,'suggestions');
+ await page.getByTestId('calculate').click();
+ await page.getByTestId('adopt-result').first().click({timeout:20000});
+ await expect(page.getByTestId('program-entry').first()).toBeVisible();
+}

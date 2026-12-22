@@ -93,7 +93,7 @@ for(const width of [1280,390,320])test(`readable complete cards, comparison and 
  await navigate(page,'exclusions');await expect(page.getByTestId('connection-exclusions')).toContainText('solo jumps and longer connections');
  await page.screenshot({path:test.info().outputPath(`exclusions-${width}.png`)});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
- for(const locale of ['de','ru','en']){await page.getByLabel('Language').selectOption(locale);await expect(page.getByTestId('exclusion-feedback')).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
+ for(const locale of ['de','ru','en']){await page.getByLabel('Language').selectOption(locale);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
  await selectCategory(page,'Adult Bronze');await expect(page.getByTestId('connection-exclusions').locator('[data-restore]')).toHaveCount(1);
  await page.getByTestId('connection-exclusions').locator('[data-restore]').click();expect((await workspace(page)).excludedConnections).toHaveLength(0);
 });

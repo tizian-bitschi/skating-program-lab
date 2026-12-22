@@ -26,9 +26,9 @@ const checkText=computed(()=>({
 const labels=computed(()=>copy[props.locale]);
 const connectionLabels=computed(()=>connectionText[props.locale]);
 const adoptionHint=computed(()=>({
- en:'Replaces interchangeable entries. Use “Undo adoption” before editing the program or limits.',
- de:'Ersetzt freie Einträge. „Übernahme rückgängig machen“ bleibt bis zur nächsten Änderung verfügbar.',
- ru:'Заменяет необязательные элементы. «Отменить принятие» доступно до изменения программы или ограничений.'
+ en:'Replaces interchangeable entries. You can undo this with ↶ in Program.',
+ de:'Ersetzt freie Einträge. In „Kür“ kannst du das mit ↶ zurücknehmen.',
+ ru:'Заменяет необязательные элементы. В разделе «Программа» это можно отменить кнопкой ↶.'
 }[props.locale]));
 interface Result {id:string;entries:ResultEntry[];assessment:ResultAssessment}
 interface Identity {id:string;accessToken:string;requestId:string;revision:number}

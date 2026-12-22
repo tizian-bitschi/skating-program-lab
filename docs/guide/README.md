@@ -37,7 +37,7 @@ The focus returns to the tool that you selected.
 The planner opens [**My programs**](program-library.md#compare-your-programs).
 Select **New program**, then select a [category](images/new-program.png) and **Create**.
 
-Select the category name below the program title to [read the rules or change the category](categories.md#read-the-rules-for-a-different-category).
+Select the category name below the program title to [change the category](program-library.md#change-the-category-of-a-program). To [read the rules](categories.md#read-the-rules-of-a-category), use **Program menu**.
 An empty program shows **No elements yet**.
 
 - To enter a plan in skating order, select **Add an element**.

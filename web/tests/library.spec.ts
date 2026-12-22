@@ -598,9 +598,9 @@ test.describe('localized version and copy actions',()=>{
    await checkTarget(draftMenu);
    for(const locale of ['de','ru','en']){
     await page.getByLabel('Language').selectOption(locale);
-    const actions=page.locator('.library .program-menu button');
-    await expect(actions).toHaveCount(4);
-    for(const trigger of [page.getByTestId('library-new'),actions.nth(0),actions.nth(1)]){
+    const actions=page.locator('.library .program-menu>button');
+    await expect(actions).toHaveCount(3);
+    for(const trigger of [page.getByTestId('library-new'),page.getByTestId('library-rename'),page.getByTestId('library-variant')]){
      const inMenu=!await trigger.isVisible();
      if(inMenu)await draftMenu.tap();
      await trigger.evaluate(el=>el.scrollIntoView({block:'center'}));
