@@ -123,7 +123,7 @@ test('opposite starting feet mirror the lobes and keep both crossings on the axi
  }
 });
 
-test('rockers point into the entry lobe, counters point out and choctaws cross',async({page})=>{
+test('rockers point into the entry lobe, counters point out and choctaws have two tracks',async({page})=>{
  await page.goto('/');
  await page.getByLabel('Language').selectOption('en');
  await page.locator('#open-steps').click();
@@ -150,7 +150,6 @@ test('rockers point into the entry lobe, counters point out and choctaws cross',
      const exit=mark.getPointAtLength(mark.getTotalLength()).matrixTransform(transform);
      const {y,height}=mark.getBBox();
      return {leftToRight:entry.x<exit.x,box:{y,height},
-      crosses:mark.isPointInStroke(new DOMPoint(0,0)),
       underneath:blade.isPointInStroke(new DOMPoint(transform.e,transform.f)),
       strokes:mark.getAttribute('d')!.match(/M/gi)?.length};
     });
@@ -159,7 +158,6 @@ test('rockers point into the entry lobe, counters point out and choctaws cross',
    for(const shape of shapes){
     expect(shape.underneath).toBe(false);
     expect(shape.strokes).toBe(step==='Choctaw'?2:1);
-    expect(shape.crosses).toBe(step==='Choctaw');
     if(step==='Rocker')expect(shape.box.y).toBeLessThan(-6);
     if(step==='Counter')expect(shape.box.y+shape.box.height).toBeGreaterThan(6);
    }

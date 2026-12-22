@@ -145,7 +145,9 @@ at 90°. At the crossing, look for the blade marks of the step.
 - A Bracket (**Br**) has a point away from the centre of its lobe.
 - A Rocker (**Rk**) has a point towards the centre of the entry lobe.
 - A Counter (**Ctr**) has a point away from the centre of the entry lobe.
-- A Choctaw (**Cho**) has two short tracks that cross at the change of foot.
+- A Choctaw (**Cho**) has two separate tracks that cross one time near the axis.
+  The track of the entry foot keeps its curve and ends inside the entry lobe.
+  The track of the new foot starts inside the entry lobe. It continues into the opposite lobe.
 
 Compare the [Rocker and Counter tracings](https://safsa.org.za/wp-content/uploads/2025/10/SAFSA_Moves_in_the_Field_Tests_V6_JB_13102025.pdf#page=19)
 with the [Choctaw tracing](https://safsa.org.za/wp-content/uploads/2025/10/SAFSA_Moves_in_the_Field_Tests_V6_JB_13102025.pdf#page=17).

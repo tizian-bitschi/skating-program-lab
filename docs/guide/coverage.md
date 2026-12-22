@@ -155,7 +155,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Back arrow on a phone](images/practice-back.png) | Use Tab to show **Start page** below the arrow. |
 | [Length on a phone](images/step-length-phone.png) | Under **Starting edge and length**, use **−** and **+** on each side of the number. |
 | [Length buttons](images/step-length.png) | Use Tab to show **Increase length** above **Length (2–16)**. |
-| [Mirrored pattern](images/mirrored.png) and [repeat](images/mirrored-repeat.png) | Compare the lobes of LFO, Choctaw, Three Turn with the repeat from RFO. |
+| [Mirrored pattern](images/mirrored.png) and [repeat](images/mirrored-repeat.png) | Compare the lobes of LFO, Choctaw, Three Turn with the repeat from RFO. At the Choctaw, find the free ends of the two tracks. |
 | [Glides](images/glides.png) | Hold the same edge on each semicircle. Only the two Rockers have step numbers. |
 | [Change settings on a phone](images/step-settings.png) | Select **Generate new pattern** or **Cancel**. |
 | [Help](images/step-help.png) | Check the edge codes and the step codes. |
