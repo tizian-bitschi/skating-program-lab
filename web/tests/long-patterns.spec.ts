@@ -30,7 +30,7 @@ async function checkRows(page:Page){
 }
 
 // With alternate sides, the first pass ends on the start edge of the repeat. The repeat returns to LFO.
-const passes=[['First pass','LFO → RBO'],['Repeat','RBO → LFO']] as const;
+const passes=[['First pass','LFO → RFO'],['Repeat','RFO → LFO']] as const;
 for(const [name,kind,length] of [
  ['a four-step S pattern','S pattern',4],['a 16-step S pattern','S pattern',16],['a 16-step free pattern','Free pattern',16]
 ] as const){
@@ -84,7 +84,7 @@ test('glides do not count and the summary follows the selected pass',async({page
  await page.getByRole('button',{name:'Tracing only',exact:true}).click();
  for(const part of positions){
   await scrollTo(page,part);
-  await expect(summary).toHaveText('16 steps · RBO → LFO');
+  await expect(summary).toHaveText('16 steps · RFO → LFO');
   await expect(summary).toBeInViewport({ratio:1});
  }
 });

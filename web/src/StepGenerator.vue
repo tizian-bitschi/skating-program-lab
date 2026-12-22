@@ -11,7 +11,7 @@ const props=defineProps<{locale:Locale,compact:boolean}>();
 const copy={
  de:{
   codes:{ThreeTurn:'3',Bracket:'Gd',Rocker:'W',Counter:'Gw',Loop:'Schl',Twizzle:'Tw',Mohawk:'Mo',Choctaw:'Cho'},
-  details:'Eine freie Folge hat keine festen Positionen. Auf derselben Seite endest du auf der Startkante. Beim Seitenwechsel ändern sich Fuß und Richtung.',
+  details:'Eine freie Folge hat keine festen Positionen. Auf derselben Seite endest du auf der Startkante. Beim Seitenwechsel ändert sich nur der Fuß. Die Wiederholung ist gespiegelt.',
   help:'Hilfe',close:'Schließen',settings:'Einstellungen',end:'Ende',zoom:'Nur Spurenbild',both:'Spur und Schritte',cancel:'Abbrechen',replace:'Neue Folge erzeugen',minus:'Länge verringern',plus:'Länge erhöhen',read:'Lies von unten nach oben. 1 und 2 wechseln zwischen den Durchgängen.',
   tracing:'Spurenbild',download:'SVG speichern',pass:'Erster Durchgang',note:'Schematische Spur mit Einlaufkante und Schrittkürzel.',
   lobe:'Bogen',axis:'Linie',
@@ -28,7 +28,7 @@ const copy={
  },
  en:{
   codes:{ThreeTurn:'3',Bracket:'Br',Rocker:'Rk',Counter:'Ctr',Loop:'Loop',Twizzle:'Tw',Mohawk:'Mo',Choctaw:'Cho'},
-  details:'A free pattern has no fixed positions. On the same side, finish on the starting edge. To alternate sides, change foot and direction.',
+  details:'A free pattern has no fixed positions. On the same side, finish on the starting edge. To alternate sides, change only the foot. The repeat is a mirror image.',
   help:'Help',close:'Close',settings:'Settings',end:'Finish',zoom:'Tracing only',both:'Tracing and steps',cancel:'Cancel',replace:'Generate new pattern',minus:'Decrease length',plus:'Increase length',read:'Read from bottom to top. Use 1 and 2 to switch passes.',
   tracing:'Step tracing',download:'Download SVG',pass:'First pass',note:'Schematic tracing with entry edges and step codes.',
   lobe:'Lobe',axis:'Axis',
@@ -45,7 +45,7 @@ const copy={
  },
  ru:{
   codes:{ThreeTurn:'3',Bracket:'Ск',Rocker:'Кр',Counter:'Вкр',Loop:'Пт',Twizzle:'Тв',Mohawk:'Мо',Choctaw:'Чо'},
-  details:'В свободном рисунке нет заданных позиций. На той же стороне проход заканчивается на начальном ребре. При смене стороны меняются нога и направление.',
+  details:'В свободном рисунке нет заданных позиций. На той же стороне проход заканчивается на начальном ребре. При смене стороны меняется только нога. Повтор зеркальный.',
   help:'Справка',close:'Закрыть',settings:'Настройки',end:'Финиш',zoom:'Только рисунок',both:'Рисунок и шаги',cancel:'Отмена',replace:'Создать новую связку',minus:'Уменьшить длину',plus:'Увеличить длину',read:'Читайте снизу вверх. Нажмите 1 или 2 для выбора прохода.',
   tracing:'Рисунок следа',download:'Скачать SVG',pass:'Первый проход',note:'Схема следа с указанием входного ребра и обозначения шага.',
   lobe:'Дуга',axis:'Ось',

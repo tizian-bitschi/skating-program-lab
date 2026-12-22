@@ -33,7 +33,7 @@ test('phone practice shows the entire pass from the bottom and keeps both action
  await expect(panel.getByRole('button',{name:'Nächste Folge'})).toBeInViewport({ratio:1});
  await checkFit();
  await panel.getByRole('button',{name:'Wiederholung',exact:true}).click();
- await expect(card.locator('.boundary').first()).toContainText('RBO');
+ await expect(card.locator('.boundary').first()).toContainText('RFO');
  await panel.getByRole('button',{name:'Nur Spurenbild'}).click();
  await expect(card.locator('text.code').first()).toBeVisible();
  await expect(card.locator('.mobile-table')).toBeHidden();
@@ -174,7 +174,8 @@ test('the tracing follows circular lobes and crosses the axis at right angles',a
  await page.locator('#open-steps').click();
  const panel=page.locator('#area-steps');
  await panel.getByRole('spinbutton',{name:'Length'}).fill('8');
- for(const name of ['Three Turn','Bracket','Loop','Mohawk','Rocker','Counter','Choctaw'])await selectStepCondition(panel,name,'Required');
+ await panel.getByRole('button',{name:'Same side',exact:true}).click();
+ for(const name of ['Three Turn','Bracket','Loop','Twizzle','Rocker','Counter','Choctaw'])await selectStepCondition(panel,name,'Required');
  await panel.getByRole('button',{name:/Generate .*pattern/}).click();
  const svg=panel.getByRole('img',{name:'Step tracing'});
  const distances=await svg.evaluate(el=>{
@@ -270,6 +271,37 @@ test('two axis steps draw two complete unnumbered glides',async({page})=>{
  expect(geometry[1]).toBeCloseTo(1,2);
 });
 
+test('the mirrored repeat of glide, Choctaw and Three Turn starts on the other foot',async({page},info)=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('/');
+ await page.getByLabel('Language').selectOption('en');
+ await page.locator('#open-steps').click();
+ const panel=page.locator('#area-steps');
+ await panel.getByRole('spinbutton',{name:'Length'}).fill('2');
+ for(const name of ['Three Turn','Choctaw'])await selectStepCondition(panel,name,'Required');
+ await panel.getByRole('button',{name:/Generate .*pattern/}).click();
+ const card=panel.getByRole('article');
+ // The generator can also select the Three Turn for the first lobe.
+ await expect(async()=>{
+  if(await card.locator('.glide').count()===0){
+   await Promise.all([page.waitForResponse('**/api/v1/step-patterns'),panel.getByRole('button',{name:'Next pattern'}).click()]);
+  }
+  await expect(card.locator('.glide')).toHaveCount(1,{timeout:300});
+ }).toPass();
+ await expect(card.locator('.placement')).toHaveText(['Axis','Lobe']);
+ const sides=()=>card.locator('.step-mark').evaluateAll(paths=>paths.map(p=>
+  Math.sign((p as SVGPathElement).transform.baseVal.getItem(0).matrix.e-170)));
+ await expect(card.locator('text.code')).toHaveText(['LFO Cho','RBI 3']);
+ await expect(card.locator('.boundary').last()).toContainText('RFO');
+ expect(await sides()).toEqual([0,1]);
+ await page.screenshot({path:info.outputPath('mirrored.png'),animations:'disabled'});
+ await panel.getByRole('button',{name:'Repeat',exact:true}).click();
+ await expect(card.locator('text.code')).toHaveText(['RFO Cho','LBI 3']);
+ await expect(card.locator('.boundary').last()).toContainText('LFO');
+ expect(await sides()).toEqual([0,-1]);
+ await page.screenshot({path:info.outputPath('mirrored-repeat.png'),animations:'disabled'});
+});
+
 test('S pattern alternates lobes and axis crossings on a phone',async({page})=>{
  await page.setViewportSize({width:320,height:780});
  await page.goto('/');
@@ -278,14 +310,18 @@ test('S pattern alternates lobes and axis crossings on a phone',async({page})=>{
  const panel=page.locator('#area-steps');
  await expect(panel.getByRole('button',{name:'S pattern',pressed:true})).toBeVisible();
  await expect(panel.getByRole('spinbutton',{name:'Length'})).toHaveAttribute('min','2');
+ await panel.getByRole('spinbutton',{name:'Length'}).fill('5');
  for(const name of ['Three Turn','Choctaw','Loop','Rocker']){
   await selectStepCondition(panel,name,'Required');
  }
  await panel.getByRole('button',{name:/Generate .*pattern/}).click();
  const card=panel.getByRole('article');
  for(let pass=0;pass<2;pass++){
-  await expect(card.locator('.placement')).toHaveText(['Lobe','Axis','Lobe','Axis']);
-  await expect(card.locator('.boundary').last()).toContainText('RBO');
+  await expect(card.locator('.placement')).toHaveCount(5);
+  const places=await card.locator('.placement').allTextContents();
+  expect(places.filter(place=>place==='Axis')).toHaveLength(3);
+  expect(places.join(' ')).not.toContain('Lobe Lobe');
+  await expect(card.locator('.boundary').last()).toContainText('RFO');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   if(pass===0)await Promise.all([page.waitForResponse('**/api/v1/step-patterns'),panel.getByRole('button',{name:'Next pattern'}).click()]);
  }
@@ -302,8 +338,9 @@ test('swipe a repeatable step pattern and correct impossible settings',async({pa
  await page.locator('#open-steps').click();
  const panel=page.locator('#area-steps');
  await panel.getByRole('button',{name:'Free pattern',exact:true}).click();
- await panel.getByRole('spinbutton',{name:'Length'}).fill('1');
+ await panel.getByRole('spinbutton',{name:'Length'}).fill('2');
  await selectStepCondition(panel,'Mohawk','Required');
+ await selectStepCondition(panel,'Rocker','Required');
  await panel.getByRole('button',{name:'Same side',exact:true}).click();
  await panel.getByRole('button',{name:/Generate .*pattern/}).click();
  await expect(panel.getByRole('alert')).toContainText('No pattern');
@@ -311,8 +348,8 @@ test('swipe a repeatable step pattern and correct impossible settings',async({pa
  await panel.getByRole('button',{name:/Generate .*pattern/}).click();
  const card=panel.getByRole('article');
  await expect(card).toContainText('Mohawk');
- await expect(card).toContainText('RBO');
- await expect(card.locator('text.code')).toHaveText(['LFO Mo']);
+ await expect(card).toContainText('RFO');
+ await expect(card.locator('text.code').first()).toHaveText(/^LFO (Mo|Rk)$/);
  await page.emulateMedia({reducedMotion:'reduce'});
  const requests:unknown[]=[];
  page.on('request',r=>{if(r.url().endsWith('/step-patterns'))requests.push(r.postDataJSON());});
@@ -330,7 +367,7 @@ test('swipe a repeatable step pattern and correct impossible settings',async({pa
  await page.mouse.up();
  expect((await next).ok()).toBeTruthy();
  expect(requests).toEqual([requests[0],requests[0]]);
- expect(requests[0]).toMatchObject({start:'LFO',length:1,serpentine:false,alternate:true,required:['Mohawk']});
+ expect(requests[0]).toMatchObject({start:'LFO',length:2,serpentine:false,alternate:true,required:['Rocker','Mohawk']});
  await panel.getByRole('button',{name:'Change settings'}).click();
  await expect(panel.getByRole('group',{name:'Mohawk'}).getByRole('button',{pressed:true})).toHaveText('Required');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);

@@ -269,7 +269,7 @@ for(const tool of ['steps','planner']){
   expect(await state()).toEqual(current);
   expect(await read(page)).toEqual(before);
   expect(await draft()).toBe(winter);
-  if(tool==='steps')await expect(page.getByRole('article')).toContainText('RBO');
+  if(tool==='steps')await expect(page.getByRole('article')).toContainText('RFO');
   else await expect(page.getByTestId('panel-library')).toHaveAttribute('aria-current','page');
   await page.goBack();
   await expect(page.locator('#open-'+tool)).toBeFocused();
@@ -783,7 +783,7 @@ test('practice leaves the old note, draft, settings and versions untouched',asyn
  await page.reload();
  await page.locator('#open-steps').click();
  await page.getByRole('button',{name:'Generate pattern'}).click();
- await expect(page.getByRole('article')).toContainText('RBO');
+ await expect(page.getByRole('article')).toContainText('RFO');
  await page.getByRole('button',{name:'Repeat',exact:true}).click();
  await page.getByTestId('practice-home').press('Enter');
  await expect(page.locator('#open-steps')).toBeFocused();

@@ -62,5 +62,5 @@ test('Choctaw choices and Generate stay in reach together at 320 × 568',async({
  await row.scrollIntoViewIfNeeded();
  for(const button of await choices.all())await checkTarget(button);
  await tapUncovered(page.getByRole('button',{name:'Generate pattern'}));
- await expect(page.getByRole('article')).toContainText('RBO');
+ await expect(page.getByRole('article')).toContainText('RFO');
 });

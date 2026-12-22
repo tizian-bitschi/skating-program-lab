@@ -140,7 +140,7 @@ test('pass, settings and SVG actions have the same names on a phone and on a des
   }
  }
  await page.setViewportSize({width:320,height:568});
- await expect(page.locator('.passes button')).toHaveText(['1 · LFO','2 · RBO']);
+ await expect(page.locator('.passes button')).toHaveText(['1 · LFO','2 · RFO']);
 });
 
 test.describe('touch',()=>{

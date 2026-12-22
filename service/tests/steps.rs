@@ -36,31 +36,88 @@ async fn empty_lobes_keep_the_edge_and_do_not_count_as_steps() {
     request["length"] = json!(3);
     request["allowed"] = json!(["Rocker", "Mohawk"]);
     request["required"] = json!(["Rocker", "Mohawk"]);
-    let (status, result) = pattern(request).await;
-    assert_eq!(status, StatusCode::OK);
-    assert!(
-        result["steps"] == json!(["Mohawk", "Rocker", "Rocker"])
-            || result["steps"] == json!(["Rocker", "Mohawk", "Rocker"])
-    );
-    assert_eq!(result["states"][3], "RBO");
-    assert_eq!(result["repeat"][3], "LFO");
+    // Two crossings keep the curvature, so the repeat cannot be a mirror image.
+    assert_eq!(pattern(request).await.1["code"], "noPattern");
+}
+
+#[tokio::test]
+async fn alternate_sides_mirrors_the_choctaw_and_three_turn_exercise() {
+    let request = json!({"start":"LFO","length":2,"alternate":true,"serpentine":true,
+        "allowed":["Choctaw","ThreeTurn"],"required":["Choctaw","ThreeTurn"]});
+    let mut glide_first = false;
+    let mut turn_first = false;
+    for _ in 0..64 {
+        let (status, result) = pattern(request.clone()).await;
+        assert_eq!(status, StatusCode::OK);
+        if result["steps"][0] == "Choctaw" {
+            glide_first = true;
+            assert_eq!(result["placements"], json!(["axis", "lobe"]));
+            assert_eq!(result["states"], json!(["LFO", "RBI", "RFO"]));
+            assert_eq!(result["repeat"], json!(["RFO", "LBI", "LFO"]));
+        } else {
+            turn_first = true;
+            assert_eq!(result["placements"], json!(["lobe", "axis"]));
+            assert_eq!(result["states"], json!(["LFO", "LBI", "RFO"]));
+            assert_eq!(result["repeat"], json!(["RFO", "RBI", "LFO"]));
+        }
+    }
+    assert!(glide_first && turn_first);
+}
+
+#[tokio::test]
+async fn mirrored_passes_have_odd_crossings_and_one_step_per_lobe() {
+    let all = json!([
+        "ThreeTurn",
+        "Bracket",
+        "Rocker",
+        "Counter",
+        "Loop",
+        "Twizzle",
+        "Mohawk",
+        "Choctaw"
+    ]);
+    for start in ["LFO", "LFI", "LBO", "LBI", "RFO", "RFI", "RBO", "RBI"] {
+        let other = if start.starts_with('L') { "R" } else { "L" };
+        let mirror = format!("{other}{}", &start[1..]);
+        for length in 2..=16 {
+            let (status, result) = pattern(json!({"start":start,"length":length,
+                "alternate":true,"serpentine":true,"allowed":all,"required":[]}))
+            .await;
+            if length == 3 {
+                // One crossing leaves two steps for one lobe. Three crossings
+                // leave no lobe step to restore the edge.
+                assert_eq!(result["code"], "noPattern");
+                continue;
+            }
+            assert_eq!(status, StatusCode::OK);
+            assert_eq!(result["states"][length], json!(mirror));
+            assert_eq!(result["repeat"][0], json!(mirror));
+            assert_eq!(result["repeat"][length], start);
+            let places = result["placements"].as_array().unwrap();
+            assert_eq!(places.len(), length);
+            assert_eq!(places.iter().filter(|p| *p == "axis").count() % 2, 1);
+            // Include the join between the pass and its repeat.
+            for i in 0..length {
+                assert!(places[i] == "axis" || places[(i + 1) % length] == "axis");
+            }
+        }
+    }
 }
 
 #[tokio::test]
 async fn serpentine_places_each_step_and_closes_both_passes() {
-    let mut request = json!({"start":"LFO","length":4,"alternate":true,"serpentine":true,
-        "allowed":["ThreeTurn","Rocker","Loop","Choctaw"],"required":["ThreeTurn","Rocker","Loop","Choctaw"]});
+    let mut request = json!({"start":"LFO","length":4,"alternate":false,"serpentine":true,
+        "allowed":["ThreeTurn","Rocker","Bracket"],"required":["ThreeTurn","Rocker","Bracket"]});
     let (status, result) = pattern(request.clone()).await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(
         result["placements"],
         json!(["lobe", "axis", "lobe", "axis"])
     );
-    assert_eq!(result["states"][4], "RBO");
+    assert_eq!(result["states"][4], "LFO");
     assert_eq!(result["repeat"][4], "LFO");
     request["required"] = json!([]);
     request["allowed"] = json!(["Loop", "Counter"]);
-    request["alternate"] = json!(false);
     for length in 1..=16 {
         request["length"] = json!(length);
         let (status, result) = pattern(request.clone()).await;
@@ -81,15 +138,14 @@ async fn serpentine_places_each_step_and_closes_both_passes() {
 }
 
 #[tokio::test]
-async fn mohawk_switches_sides_then_returns_to_start() {
-    let request =
-        json!({"start":"LFO","length":1,"alternate":true,"allowed":["Mohawk"],"required":[]});
+async fn free_mohawk_and_rocker_mirror_then_return_to_start() {
+    let request = json!({"start":"LFO","length":2,"alternate":true,"allowed":["Mohawk","Rocker"],"required":["Mohawk","Rocker"]});
     let (status, result) = pattern(request).await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(
-        result,
-        json!({"steps":["Mohawk"],"states":["LFO","RBO"],"repeat":["RBO","LFO"]})
-    );
+    assert_eq!(result["states"][2], "RFO");
+    assert_eq!(result["repeat"][0], "RFO");
+    assert_eq!(result["repeat"][2], "LFO");
+    assert_eq!(result.get("placements"), None);
 }
 
 #[tokio::test]
