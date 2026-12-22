@@ -134,6 +134,7 @@ Each link names a test in the selected file. Titles with variables cover several
 
 | Expected result | Test |
 | --- | --- |
+| After Lutz is off, the undo symbol stays in its position. Its name is **Undo ability change**. The program stays the same. | [`the undo symbol keeps its position and names the Ability change at ${width} x ${height}`](../../web/tests/undo-and-expansion.spec.ts) |
 | Back restores focus to the button that opened the group. Forward moves focus to the selected group. | [`Forward restores Spins and focus after two visits to Ability`](../../web/tests/ability-groups.spec.ts) |
 | In Exclusions, select any other group directly. Back restores focus. | [`Exclusions keeps all four groups accessible and Back restores focus`](../../web/tests/ability-groups.spec.ts) |
 | The rotation switch follows the jump limits. Select Off or Single for each listed Bronze jump. | [`Bronze jump choices precede rotation and support touch and keyboard in ${locale}`](../../web/tests/ability-groups.spec.ts) |

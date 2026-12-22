@@ -397,7 +397,7 @@ html:has([data-panel=suggestions] .compare-bar){scroll-padding-bottom:var(--comp
 #area-program .entry-line[aria-expanded=true]{padding-inline:6px}
 #area-program [data-testid=adoption-feedback]:focus{outline:none}
 .app-frame[data-panel=ability] .workbar{float:right;margin:0 0 0 8px;position:relative;z-index:1}
-.app-frame[data-panel=ability] .workbar .work-actions{background:var(--surface);border-radius:8px}
+@media(min-width:1100px){.app-frame[data-panel=ability] .workbar{margin:16px 20px 0 8px}}
 .app-frame[data-panel=ability] .ability-feedback.quiet{clear:right}
 .app-frame[data-panel=ability] .ability-feedback.quiet+.workspace #area-ability h1{margin-top:0}
 .app-frame[data-panel=ability] .storage-saved{position:absolute;width:1px;overflow:hidden;height:1px;clip-path:inset(50%)}
@@ -442,9 +442,6 @@ html:has([data-panel=suggestions] .compare-bar){scroll-padding-bottom:var(--comp
 }
 
 .scale{width:100%;min-width:0}
-.work-actions [data-testid=undo-ability]{background:transparent;border:none;text-decoration:underline;text-underline-offset:3px}
-.app-frame[data-panel=ability] .workbar:has([data-testid=undo-ability]){float:none;margin:0}
-.work-actions:has([data-testid=undo-ability]){flex-wrap:nowrap;max-width:100%}
 
 @media(min-width:1100px){
  [data-panel=steps] main{padding-block:16px}
@@ -465,7 +462,7 @@ html:has([data-panel=suggestions] .compare-bar){scroll-padding-bottom:var(--comp
 
 .history-trigger,.menu-trigger{position:relative}
 .history-trigger [role=tooltip],
-.menu-trigger [role=tooltip]{display:none;position:absolute;right:0;top:100%;width:max-content;padding:4px 8px;background:var(--ink);color:white;pointer-events:none;z-index:2}
+.menu-trigger [role=tooltip]{display:none;position:absolute;right:0;top:100%;width:max-content;max-width:60vw;padding:4px 8px;background:var(--ink);color:white;pointer-events:none;z-index:2}
 .history-trigger button:is(:hover,:focus-visible)+[role=tooltip],
 .menu-trigger button:is(:hover,:focus-visible)+[role=tooltip]{display:block}
 @media(max-width:480px){

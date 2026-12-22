@@ -56,7 +56,7 @@ test('group changes keep duplicate connections and undo restores only the prefer
  const batches=page.locator('.batch-actions');
  await batches.getByText('Disable all').click();
  await expect(conflicts(page)).toHaveText(['1Lz+1Lo','1Lz+1Lo']);
- await page.getByTestId('undo-ability').press('Enter');
+ await page.getByTestId('undo').press('Enter');
  await expect(page.getByTestId('ability-feedback')).toBeFocused();
  await expect(conflicts(page)).toHaveCount(0);
  expect((await workspace(page)).entries).toEqual(before.entries);
@@ -84,10 +84,10 @@ test('lowering jump and spin ceilings marks only the unavailable occurrences',as
  const before=await workspace(page);
  await openAbility(page,'T');await page.getByTestId('fader-T').press('ArrowLeft');await expect(conflicts(page)).toHaveText(['2T','2T+1Lo']);
  expect((await workspace(page)).entries).toEqual(before.entries);
- await page.getByTestId('undo-ability').click();expect((await workspace(page)).entries).toEqual(before.entries);
+ await page.getByTestId('undo').click();expect((await workspace(page)).entries).toEqual(before.entries);
  await openAbility(page,'FSSp');await page.getByTestId('fader-FSSp').press('ArrowLeft');await expect(conflicts(page)).toHaveText(['FSSp2']);
  expect((await workspace(page)).entries).toEqual(before.entries);
- await page.getByTestId('undo-ability').click();expect((await workspace(page)).entries).toEqual(before.entries);
+ await page.getByTestId('undo').click();expect((await workspace(page)).entries).toEqual(before.entries);
 });
 
 test('late ability assessment cannot restore a conflict after undo',async({page})=>{
@@ -98,7 +98,7 @@ test('late ability assessment cannot restore a conflict after undo',async({page}
   if(!once&&route.request().postDataJSON().personalLimits.jumps.Lo?.enabled===false){once=true;seen();await held;}
   await route.fulfill({response});
  });
- await setEnabled(page,'Lo',false);await captured;await page.getByTestId('undo-ability').click();release();
+ await setEnabled(page,'Lo',false);await captured;await page.getByTestId('undo').click();release();
  await expect(page.getByTestId('assessment')).not.toContainText('Assessing');
  expect((await workspace(page)).entries).toEqual(before.entries);expect((await workspace(page)).personalLimits).toEqual(before.personalLimits);
  await expect(page.getByTestId('ability-feedback')).toBeFocused();await expect(conflicts(page)).toHaveCount(0);
@@ -114,7 +114,7 @@ test('rapid changes keep all occurrences and undo only the latest limit',async({
  });
  await setEnabled(page,'Lo',false);await captured;await setEnabled(page,'SSp',false);await setEnabled(page,'T',false);
  await expect(conflicts(page)).toHaveText(['1Lz+1Lo','SSp2','1Lz+1Lo','1T']);release();
- await page.getByTestId('undo-ability').click();await expect(conflicts(page)).toHaveText(['1Lz+1Lo','SSp2','1Lz+1Lo']);
+ await page.getByTestId('undo').click();await expect(conflicts(page)).toHaveText(['1Lz+1Lo','SSp2','1Lz+1Lo']);
  expect((await workspace(page)).entries).toEqual(before.entries);expect((await workspace(page)).personalLimits.jumps.Lo.enabled).toBe(false);
  expect((await workspace(page)).personalLimits.jumps.T).toBeUndefined();expect((await workspace(page)).personalLimits.spins.SSp.enabled).toBe(false);
  await openPlanner(page);
@@ -126,10 +126,10 @@ test('step and choreography changes keep whole entries',async({page})=>{
  await start(page);await selectCategory(page,'Adult Masters');await setMaximum(page,'StSq',2);
  await add(page,'StSq2');await add(page,'ChSp1');await add(page,'1T');const before=await workspace(page);
  await openAbility(page,'StSq');await page.getByTestId('fader-StSq').press('ArrowLeft');await expect(conflicts(page)).toHaveText(['StSq2']);
- await page.getByTestId('undo-ability').click();
+ await page.getByTestId('undo').click();
  expect((await workspace(page)).entries).toEqual(before.entries);expect((await workspace(page)).complete).toBe(before.complete);
  await setEnabled(page,'ChSp',false);await expect(conflicts(page)).toHaveText(['ChSp1']);
- await page.getByTestId('undo-ability').click();expect((await workspace(page)).entries).toEqual(before.entries);
+ await page.getByTestId('undo').click();expect((await workspace(page)).entries).toEqual(before.entries);
 });
 
 test('ability changes stale a delayed real search without starting another search',async({page})=>{
@@ -170,10 +170,10 @@ for(const width of [1280,390,320,844])test(`ability labels, values and focus rem
  await page.getByLabel('Language').selectOption('en');await page.getByTestId('panel-program').click();await pair(page);
  await navigate(page,'ability');await setEnabled(page,'Lo',false);
  await expect(conflicts(page)).toHaveText(['1Lz+1Lo']);
- const undo=page.getByTestId('undo-ability');
- for(const [language,label] of [['de','Änderung rückgängig machen'],['ru','Отменить изменение навыков'],['en','Undo ability change']] as const){
+ const undo=page.getByTestId('undo');
+ for(const [language,label] of [['de','Änderung im Können rückgängig machen'],['ru','Отменить изменение навыков'],['en','Undo ability change']] as const){
   await page.getByLabel('Language').selectOption(language);
-  await expect(undo).toHaveText(label);
+  await expect(undo).toHaveAccessibleName(label);
   await expect(undo).toBeVisible();
   expect(await undo.evaluate(el=>el.scrollWidth<=el.clientWidth && el.getBoundingClientRect().height>=44)).toBe(true);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

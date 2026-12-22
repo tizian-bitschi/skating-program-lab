@@ -297,7 +297,8 @@ If you set a maximum of 2 in Silver, Bronze shows 1. Select Silver again to see 
 
 Select **Disable all** to switch off the available forms in the group.
 **Enable all** restores available forms with their stored limits.
-Select **Undo ability change** above **Ability** to reverse the last group change.
+Select the undo symbol beside **Ability** to reverse the last group change. Its label is **Undo ability change**.
+The symbol stays in the same position.
 You can use the [group controls](images/ability-group.png) with entries in your program.
 To start a calculation, open **Suggestions**.
 
@@ -312,7 +313,7 @@ Each connection stays in the program with 1.10 BV and a personal conflict.
 To start a search, permit Loop again or clear **Keep for suggestions** for each affected connection.
 In Silver and Gold, **Off** for Axel also prevents selection of the downgraded Waltz jump.
 
-The same **Undo ability change** button restores an individual limit.
+The same symbol restores an individual limit.
 Later edits to the program stay in effect. The next limit change replaces this undo.
 A change to the category, rotation preference or exclusions clears this undo.
 

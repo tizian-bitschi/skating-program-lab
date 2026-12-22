@@ -12,7 +12,11 @@ const labels=computed(()=>connectionText[props.locale]);
 const excluded=computed(()=>new Set(props.excludedConnections.map(connectionIdentity)));
 const number=(value:number|null|undefined)=>value==null?'—':new Intl.NumberFormat(props.locale,{minimumFractionDigits:2,maximumFractionDigits:2}).format(value/100);
 const summaryCodes=computed(()=>props.entries.map(row=>row.code));
-const showAll=computed(()=>({en:'Show all elements',de:'Alle Elemente anzeigen',ru:'Показать все элементы'}[props.locale]));
+const expansion=computed(()=>({
+ en:{show:'Show all elements',hide:'Hide elements'},
+ de:{show:'Alle Elemente anzeigen',hide:'Elemente ausblenden'},
+ ru:{show:'Показать все элементы',hide:'Скрыть элементы'}
+}[props.locale]));
 function exclusionDisabled(key:string){
  return props.stale||excluded.value.has(connectionIdentity(key));
 }
@@ -54,8 +58,8 @@ const counts=computed(()=>{
    </span>
   </template>
   <span v-else class="codes">{{summaryCodes.join(' · ')}}</span>
-  <span v-if="!comparison" class="show-all">{{showAll}}</span>
   <small class="counts">{{counts}}</small>
+  <span class="expansion"><template v-if="!comparison"><span class="show">{{expansion.show}}</span><span class="hide">{{expansion.hide}}</span></template><ActionIcon name="expand"/></span>
  </summary>
 <ol class="suggestion-elements">
  <li v-for="(_,index) in entries" :key="index" :class="{variable:variable?.includes(index)}">
@@ -81,9 +85,12 @@ const counts=computed(()=>{
 details[open]{padding-bottom:14px}
 summary{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 12px;min-height:56px;padding:12px 10px 12px 0;list-style:none}
 summary::-webkit-details-marker{display:none}
-summary:after{content:'›';display:grid;place-items:center;width:22px;height:22px;line-height:1;font-size:22px;grid-area:1/3/3/4;transform:rotate(90deg)}
-.comparison-open summary:after{grid-row:1}
-details[open] summary:after{transform:rotate(-90deg)}
+/* The text and the arrow are one part of the summary, which is the only expansion control. */
+.expansion{grid-column:1/-1;display:inline-flex;align-items:center;gap:4px;color:var(--accent);font-size:14px}
+.expansion svg{flex:none;width:18px;height:18px}
+.comparison-open .expansion{grid-area:1/3}
+details[open] .expansion svg{transform:rotate(180deg)}
+details[open] .show,details:not([open]) .hide{display:none}
 summary strong{grid-column:1/3}
 .kind{grid-column:1/-1}
 .kind,.counts{color:var(--muted);font-size:13px;font-weight:400}
@@ -104,7 +111,6 @@ p{color:var(--muted);font-size:.875rem}
 .suggestion-elements code{font-size:.875rem}
 .suggestion-elements .provenance{margin:0;font-size:12px}
 .suggestion-elements button{padding:0 10px;margin:0;grid-column:1/-1;min-height:44px;width:fit-content;font-size:13px;color:var(--muted);background:var(--surface)}
-.show-all{grid-column:1/-1;color:var(--accent);font-size:14px}
 .adopt,details>button{margin:3px 0 8px;min-height:44px;max-width:100%;font-size:14px}
 .adopt:not(:disabled){background:var(--accent);color:white;border-color:var(--accent)}
 @media(max-width:600px){

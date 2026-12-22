@@ -1,5 +1,5 @@
 import {expect, type Locator,type Page, test as base} from '@playwright/test';
-export {expect} from '@playwright/test';
+export {expect,type Page} from '@playwright/test';
 
 // Also release sessions whose creation response arrived after input invalidation.
 export const test=base.extend<{searchCleanup:void}>({

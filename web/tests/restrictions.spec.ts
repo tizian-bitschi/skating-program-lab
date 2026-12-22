@@ -121,7 +121,7 @@ test('named limits and exact exclusions preserve required connections and undo',
  await expect(page.getByTestId('fader-T')).toBeFocused();
  await page.getByTestId('fader-F').press('Home');
  await expect(page.getByTestId('program-entry').filter({hasText:'1F+1Lo'})).toContainText('Conflicts with your limits');
- await page.getByTestId('undo-ability').click();
+ await page.getByTestId('undo').click();
  await page.goBack();
  await expect(ceiling).toBeFocused();
  await expect(area.getByRole('checkbox',{name:/1F\+1Lo/})).toBeChecked();

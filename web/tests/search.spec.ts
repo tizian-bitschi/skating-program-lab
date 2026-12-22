@@ -167,7 +167,7 @@ test('called Waltz stays in the program with an Axel Off conflict until undo',as
  const restored=page.waitForResponse(async r=>r.url().endsWith('/api/v1/program-assessments')&&r.request().method()==='POST'&&(await r.json()).personalConflicts?.length===0);
  await expect(page.getByTestId('program-entry')).toContainText('Conflicts with your limits');
  await openAbility(page);
- await page.getByTestId('undo-ability').click();await restored;
+ await page.getByTestId('undo').click();await restored;
  await expect(page.getByTestId('program-entry')).toHaveCount(1);
  await openPicker(page);await page.getByTestId('element-query').fill('W');await expect(page.getByTestId(`add-${w.code}`)).toBeVisible();
 });

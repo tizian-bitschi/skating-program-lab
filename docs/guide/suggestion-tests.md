@@ -65,6 +65,7 @@ Browser tests use the local service unless the row describes a simulated respons
 
 | Expected result | Test |
 | --- | --- |
+| Each of the eight suggestions has one expansion control. A tap or a key changes it one time. | [`each suggestion has one expansion control with one keyboard stop`](../../web/tests/undo-and-expansion.spec.ts) |
 | The first selection shows a disabled button. The second enables it. The last suggestion stays in view above the button. | [`selection leaves the last suggestion accessible above navigation`](../../web/tests/selection.spec.ts) |
 | With only Lutz off, compare one suggestion with the current Bronze program. Only `ChSq1` is common. Check 3.50 BV and a change of +7.20 BV. | [`one Bronze suggestion compares with the selected current program`](../../web/tests/comparison.spec.ts) |
 | Removing a Flip from the editor still permits a suggested solo Flip. The card gives the correct BV and origin for each element. Adoption from a closed comparison summary keeps the chosen order. A new complete check gives 10.30 BV. | [`a compared program preserves element values and requirements through adoption`](../../web/tests/suggestion-behavior.spec.ts) |
@@ -98,6 +99,8 @@ Browser tests use the local service unless the row describes a simulated respons
 
 | Expected result | Test |
 | --- | --- |
+| Undo of the first adoption makes only redo available. The message is correct in each language. | [`undo of the first adoption leaves only redo`](../../web/tests/undo-and-expansion.spec.ts) |
+| With an earlier Lutz change, undo and redo are available. Redo restores the program at 10.70 BV. | [`after a Lutz change, undo of an adoption leaves undo and redo`](../../web/tests/undo-and-expansion.spec.ts) |
 | The arrow only opens details. In English, German and Russian, undo restores the empty editor. Redo restores all entries. Back returns to suggestions. | [`${locale} labels, touch targets and keyboard focus at ${width}px`](../../web/tests/adoption.spec.ts) |
 | The two required Bronze toe loops keep their IDs. Both undo buttons and the keyboard restore 0.40, 0.40 and 0.00. Redo restores 10.80. A new edit clears redo. | [`undo and reload recover two required toe loops and one optional toe loop`](../../web/tests/adoption.spec.ts) |
 | The adopted Bronze program keeps 1Lz and SSp1. The check confirms compliance. | [`adoption keeps the two required Bronze entries and checks the result`](../../web/tests/adoption.spec.ts) |
