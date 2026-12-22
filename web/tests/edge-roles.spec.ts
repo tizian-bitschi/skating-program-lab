@@ -38,7 +38,7 @@ test('a Three Turn from LFO shows LBI as its exit and the entry of the next step
  expect(Math.abs(right!-column.x-column.width/2)).toBeLessThan(3);
  await page.screenshot({path:info.outputPath('edge-roles.png')});
  await page.setViewportSize({width:390,height:844});
- await expect(page.locator('.edge-roles>span')).toHaveText('Entry → exit');
+ await expect(page.locator('.edge-roles>span').last()).toHaveText('Entry → exit');
  const caption=(await page.locator('.edge-roles').boundingBox())!;
  await expect.poll(async()=>(await page.locator('article').boundingBox())!.y-caption.y-caption.height).toBeLessThan(16);
  await expect(page.locator('.mobile-table .edge-pair')).toHaveText(['LFO → LBI','LBI → LFO','LFO → LBI','LBI → LFO']);

@@ -72,7 +72,7 @@ The browser keeps these notes unchanged.
    Scroll to see all eight step types. Select **Generate pattern** at the bottom.
 2. Read the [practice card](images/pattern.png) from the dot at the bottom to the arrow at the top.
    The step names are beside the tracing. An arrow between two edge codes shows the change from entry to exit.
-3. If you selected **Alternate sides**, use **1** or **2** below the tracing to select the pass.
+3. If you selected **Alternate sides**, use **1** or **2** to select the pass.
    Each button shows the starting edge of that pass. See the [controls on a 320 px phone](images/practice-320.png).
 4. Select the four corners to see the [tracing with step codes](images/steps-full.png).
    Select the corners again to show the step names.
@@ -85,10 +85,11 @@ In an S pattern, each numbered step has a position (**Lobe** or **Axis**). Glide
 If the card has sufficient width and height, the position label is below the edge codes.
 
 The line above the card shows the number of steps, the start edge and the end edge of the selected pass.
-It stays in view when you scroll. Glides do not count. In landscape, this line is beside the card.
+It stays in view when you scroll. Glides do not count.
 
 For a long pattern, scroll up from [Start](images/steps-long.png) to [Finish](images/steps-long-end.png).
-In landscape, the controls are beside the card, so the card uses the full height.
+In landscape, on a screen at least 560 pixels wide, this line and the controls are beside the card.
+The card then uses the full height.
 Scroll in the same direction from [Start](images/steps-long-landscape.png) to [Finish](images/steps-long-landscape-end.png).
 With a keyboard, use Tab to select the card. Then use Page Up.
 The tracing and the rows move together. Each glide stays next to its lobe.

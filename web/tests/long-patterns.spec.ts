@@ -56,17 +56,29 @@ for(const [name,kind,length] of [
 
 test('glides do not count and the summary follows the selected pass',async({page})=>{
  await page.setViewportSize({width:320,height:568});
- // Rockers keep the foot and the edge side: LFO → LBO → LFO. Sixteen Rockers end on LFO.
- await open(page,'S pattern',16,['Rocker'],'Same side');
- await expect(page.locator('article .glide:visible')).toHaveCount(16);
- for(const [locale,text] of [['de','16 Schritte · LFO → LFO'],['ru','16 шагов · LFO → LFO'],['en','16 steps · LFO → LFO']] as const){
-  await page.getByLabel('Language').selectOption(locale);
-  await expect(page.locator('.pass-summary')).toHaveText(text);
-  await checkText(page.locator('.edge-roles'));
+ // Rockers keep the foot and the edge side: LFO → LBO → LFO. Each pass of 16 Rockers returns to its start edge.
+ await page.route('**/api/v1/step-patterns',route=>{
+  const pass=(front:string,back:string)=>Array.from({length:17},(_,i)=>i%2?back:front);
+  return route.fulfill({json:{steps:Array(16).fill('Rocker'),states:pass('LFO','LBO'),repeat:pass('RFO','RBO'),placements:Array(16).fill('axis')}});
+ });
+ await open(page,'S pattern',16,['Rocker']);
+ for(const [pass,edge] of [['First pass','LFO'],['Repeat','RFO']] as const){
+  await page.getByRole('button',{name:pass,exact:true}).click();
+  await expect(page.locator('article .glide:visible')).toHaveCount(16);
+  for(const [locale,count] of [['de','16 Schritte'],['ru','16 шагов'],['en','16 steps']] as const){
+   await page.getByLabel('Language').selectOption(locale);
+   for(const part of positions){
+    await scrollTo(page,part);
+    await expect(page.locator('.pass-summary')).toHaveText(`${count} · ${edge} → ${edge}`);
+    await expect(page.locator('.pass-summary')).toBeInViewport({ratio:1});
+   }
+   await checkText(page.locator('.edge-roles'));
+  }
  }
  await page.getByRole('button',{name:'Tracing only',exact:true}).click();
  for(const part of positions){
   await scrollTo(page,part);
+  await expect(page.locator('.pass-summary')).toHaveText('16 steps · RFO → RFO');
   await expect(page.locator('.pass-summary')).toBeInViewport({ratio:1});
  }
 });
@@ -84,11 +96,10 @@ test('one step uses the singular in each language',async({page})=>{
 test('landscape gives the full height to the card and keeps the controls beside it',async({page})=>{
  await page.setViewportSize({width:844,height:390});
  await open(page,'S pattern',16,turns);
- for(const width of [844,667]){
-  await page.setViewportSize({width,height:width===844?390:375});
+ for(const [width,height] of [[844,390],[667,375],[568,320]] as const){
+  await page.setViewportSize({width,height});
   const stage=(await page.locator('.stage').boundingBox())!;
   const header=(await page.locator('header').first().boundingBox())!;
-  const height=page.viewportSize()!.height;
   expect(stage.height).toBeGreaterThan((height-header.height)*.9);
   for(const button of await page.locator('.trace-tools button,.actions button').all()){
    await checkTarget(button);

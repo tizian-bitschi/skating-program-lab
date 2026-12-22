@@ -161,14 +161,15 @@ const rows=computed(()=>{
 const edges=computed(()=>repeat.value?pattern.value?.repeat:pattern.value?.states);
 // Glides hold an edge between steps and do not count.
 const passSummary=computed(()=>{
- const count=pattern.value?.steps.length??0;
+ if(!pattern.value||!edges.value)return '';
+ const count=pattern.value.steps.length;
  const form=new Intl.PluralRules(props.locale).select(count);
  const noun={
   de:form==='one'?'Schritt':'Schritte',
   en:form==='one'?'step':'steps',
   ru:form==='one'?'шаг':form==='few'?'шага':'шагов'
  }[props.locale];
- return `${count} ${noun} · ${edges.value?.[0]} → ${edges.value?.at(-1)}`;
+ return `${count} ${noun} · ${edges.value[0]} → ${edges.value.at(-1)}`;
 });
 const fit=computed(()=>{
  const {width,height}=size.value;
@@ -512,12 +513,12 @@ small{display:inline-block;width:2em;font-size:.8rem}
  dialog button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:16px}
 }
 /* In landscape, the card uses the full height and the controls are beside it. */
-@media(max-height:500px) and (min-width:600px) and (max-width:1099px){
- .practice:has(.deck){display:grid;grid-template-columns:minmax(0,1fr) 288px;grid-template-rows:auto auto 1fr auto;gap:8px 16px;max-width:none}
+@media(max-height:500px) and (min-width:560px) and (max-width:1099px){
+ .practice:has(.deck){display:grid;grid-template-columns:minmax(0,1fr) min(288px,42vw);grid-template-rows:auto auto 1fr auto;gap:8px 16px;max-width:none}
  .deck{display:contents}
  .stage{grid-area:1/1/-1/2}
  .edge-roles,.trace-tools,.practice:has(.deck) .actions,.practice:has(.deck)>[role=alert]{grid-column:2}
- .edge-roles{flex-wrap:wrap}
+ .edge-roles,.trace-tools{flex-wrap:wrap}
  .practice:has(.deck) .actions{grid-row:4}
 }
 @media(min-height:740px) and (max-width:1099px){
@@ -526,6 +527,7 @@ small{display:inline-block;width:2em;font-size:.8rem}
  .settings label{font-size:1rem}
 }
 @media(max-width:360px){
+ .edge-roles{font-size:12px;letter-spacing:-.02em}
  .trace-tools{gap:4px}
  .trace-tools .tool{width:44px}
  .passes button{padding-inline:2px;font-size:14px}
