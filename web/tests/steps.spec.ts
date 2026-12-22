@@ -37,7 +37,7 @@ test('phone practice shows the entire pass from the bottom and keeps both action
  await expect(card.locator('text.code').first()).toBeVisible();
  await expect(card.locator('.mobile-table')).toBeHidden();
  await panel.getByRole('button',{name:'Spur und Schritte'}).click();
- await panel.getByRole('button',{name:'Hilfe'}).click();
+ await page.getByRole('button',{name:'Hilfe'}).click();
  await expect(panel.getByRole('dialog')).toBeVisible();
  await panel.getByRole('button',{name:'Schließen'}).click();
  const edit=panel.getByRole('button',{name:'Einstellungen ändern'});

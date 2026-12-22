@@ -27,7 +27,6 @@ const plannerOpened=ref(tool.value==='planner');
 const plannerLocale=ref(locale.value);
 const phone=matchMedia('(max-width:1099px)');
 const compact=ref(phone.matches);
-const generator=ref<InstanceType<typeof StepGenerator>>();
 const resize=()=>compact.value=phone.matches;
 phone.addEventListener('change',resize);
 document.documentElement.lang=locale.value;
@@ -76,11 +75,11 @@ onUnmounted(()=>{
    <button v-if="tool" class="home" data-testid="practice-home" :aria-label="ui.home" @click="home"><span aria-hidden="true">←</span> <span class="home-label">{{ui.home}}</span></button>
    <strong v-else>Skating Program Lab</strong>
    <div v-if="tool" id="practice-heading"></div>
-   <LanguageControl v-model="locale" :compact="compact && tool==='steps' && generator?.settingsOpen"/>
+   <LanguageControl v-model="locale" :compact="compact && tool==='steps'"/>
   </header>
   <main v-if="tool"><div class="workspace">
    <section id="area-steps" class="planning-panel" :aria-label="ui.steps">
-    <StepGenerator ref="generator" :compact="compact" :locale="locale"/>
+    <StepGenerator :compact="compact" :locale="locale"/>
    </section>
   </div></main>
   <main v-else>

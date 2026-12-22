@@ -8,7 +8,7 @@ It does not indicate difficulty, execution quality or a preference between progr
 
 ## Check the search settings
 
-In **My program**, select **Find suggestions**. The app opens **Suggestions** without a calculation.
+In **My program**, select **Go to suggestions**. The app opens **Suggestions** without a calculation.
 Select **Results** to open the last calculation again. Select a row with an arrow to check a setting.
 Select **Rules and sources** to check the [category requirements](categories.md).
 Select **Change category** to open the [category list](categories.md#read-the-rules-for-a-different-category).
@@ -39,10 +39,10 @@ Changes do not start a calculation.
 4. In **Suggestions**, select **Calculate suggestions**. Use the same button to repeat a search after a change.
 
 The [Results view](../evidence/234/results.png) opens when you start the calculation.
-Select **Search settings** or use the browser Back button to return to the settings.
+Select **Back to search settings** or use the browser Back button to return to the settings.
 Select **Results** or use Forward to return to the same calculation.
 These actions keep your filter and selection. They do not start a calculation.
-After a change in **Ability**, open **Suggestions**. If you see results, select **Search settings**.
+After a change in **Ability**, open **Suggestions**. If you see results, select **Back to search settings**.
 If required jumps repeat too often, **Suggestions** shows the conflict.
 Use the browser Back button to return to the previous panel.
 Each path uses your limits, rotation preference, exclusions and required elements.
@@ -227,7 +227,7 @@ The calculation, proof and selection stay the same.
    **Difference** identifies each different element. **Different credit** identifies a change in the credited BV.
    You can copy or adopt a suggestion.
 9. Select the program heading again to restore the short list.
-10. Select the back arrow (**Back to suggestions**). The app restores the page, the scroll position and keyboard focus on **Compare**.
+10. Select **Back to results**. The app restores the page, the scroll position and keyboard focus on **Compare**.
 
 For example, keep only `ChSq1` in Adult Bronze. Set only **Lutz** to **Off**.
 Calculate the suggestions. Select one suggestion and **Compare my program**.

@@ -2,7 +2,7 @@
 
 On the [start page](README.md#choose-a-task), select **Step generator**.
 You do not need a saved program. Select **Start page** to return to the list of tools.
-On a phone, select the back arrow in the settings header.
+On a phone, select the back arrow in the header. The settings, the result and the full tracing have the same [header](../evidence/253/after/practice-result-390.png).
 To see [**Start page** below the arrow](images/practice-back.png), move the pointer over the arrow or use Tab.
 The generator is independent of your category, program and ability settings.
 The category selector is hidden on this page. Your program keeps its category.

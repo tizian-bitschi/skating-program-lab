@@ -25,8 +25,11 @@ See [local service settings](../c2-repertoire.md) for a different port.
 
 On the [start page](images/tools.png), select **Program planner** or [**Step generator**](steps.md).
 You can change the language on this page and in each tool.
-In **My program**, select **Program planner** beside the back arrow to return to the start page.
-In the other planner areas, select **Start** on a [phone](images/tools-phone.png) or **Start page** on a computer.
+In the planner, select **Program planner** at the left of the header to return to the start page.
+All planner views have the same [header](../evidence/253/after/conditions-390.png).
+Results, the comparison, category rules, saved versions and the training sheet have one return action.
+Its text identifies the view that opens, for example **Back to program**.
+In these views, the header shows a [home symbol](../evidence/253/after/training-390.png) for the start page.
 In the generator, select **Start page**.
 The focus returns to the tool that you selected.
 
@@ -35,9 +38,9 @@ An empty program shows **No elements yet**.
 
 - To enter a plan in skating order, select **Add an element**.
 - To set your limits, open **Ability**.
-- Select **Find suggestions** to check the search settings for an empty program or a program with entries.
+- Select **Go to suggestions** to check the search settings for an empty program or a program with entries.
 
-On a short screen, scroll down to show **Find suggestions** above the navigation buttons.
+On a short screen, scroll down to show **Go to suggestions** above the navigation buttons.
 
 The default settings permit all elements in the category and one rotation direction in each connection.
 The [list in Ability](program.md#adjust-ability) shows the forms that the category permits.

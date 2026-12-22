@@ -3,6 +3,7 @@ import {computed,nextTick,onBeforeUnmount,onMounted,ref,watch} from 'vue';
 import {useRequiredCheck} from './required-check';
 import {conflictText} from './assessment-findings';
 import ActionIcon from './ActionIcon.vue';
+import {appText} from './app-text';
 import ResultList,{pageSize} from './ResultList.vue';
 import ProgramElements, {type ResultEntry,type ResultAssessment} from './ProgramElements.vue';
 import {connectionIdentity,connectionText,isJumpSequence} from './connection-text';
@@ -125,7 +126,7 @@ const current=computed<Result|undefined>(()=>{
 const participants=computed(()=>current.value?[...compared.value,current.value]:compared.value);
 const comparisonOpen=ref(false),openButton=ref<HTMLButtonElement>(),backButton=ref<HTMLButtonElement>();
 const commonLabel=computed(()=>({en:'Common elements',de:'Gemeinsame Elemente',ru:'Общие элементы'}[props.locale]));
-const comparisonLabels=computed(()=>({en:{back:'Back to suggestions',differences:'Differences',same:'Same whole-element composition'},de:{back:'Zurück zu Vorschlägen',differences:'Unterschiede',same:'Gleiche Zusammenstellung ganzer Elemente'},ru:{back:'Назад к вариантам',differences:'Различия',same:'Одинаковый состав целых элементов'}}[props.locale]));
+const comparisonLabels=computed(()=>({en:{differences:'Differences',same:'Same whole-element composition'},de:{differences:'Unterschiede',same:'Gleiche Zusammenstellung ganzer Elemente'},ru:{differences:'Различия',same:'Одинаковый состав целых элементов'}}[props.locale]));
 let browsingY=0;
 async function openComparison(){if(stale.value||comparisonOpen.value||participants.value.length<2)return;browsingY=window.scrollY;comparisonOpen.value=true;await nextTick();backButton.value?.focus({preventScroll:true});backButton.value?.scrollIntoView({block:'center'});}
 async function closeComparison(){if(!comparisonOpen.value)return;comparisonOpen.value=false;await nextTick();openButton.value?.focus({preventScroll:true});window.scrollTo(0,browsingY);}
@@ -197,7 +198,6 @@ const replaceable=computed(()=>props.entries.filter(entry=>!entry.retained).map(
 const resultsOpen=ref(false),cancelledBeforeStart=ref(false);
 const showingList=computed(()=>resultsOpen.value&&!comparisonOpen.value);
 const resultsTitle=computed(()=>({en:'Results',de:'Ergebnisse',ru:'Результаты'}[props.locale]));
-const conditionsTitle=computed(()=>({en:'Search settings',de:'Suchbedingungen',ru:'Условия поиска'}[props.locale]));
 const canReturn=computed(()=>!!(busy.value||cancelledBeforeStart.value||problem.value||update.value));
 let settingsY=0,fromExisting=false;
 const resultsButton=ref<HTMLButtonElement>();
@@ -336,7 +336,7 @@ defineExpose({resultsOpen,resultsTitle,showResults,stale,conflicts,invalidate,bu
  </div>
  </template>
  <div class="search-actions" v-show="!comparisonOpen||busy">
- <button v-if="showingList" data-testid="search-settings" @click="showResults(false,true)"><ActionIcon name="back"/> {{conditionsTitle}}</button>
+ <button v-if="showingList" class="return" data-testid="search-settings" @click="showResults(false,true)"><ActionIcon name="back"/>{{appText[locale].backToConditions}}</button>
  <button v-if="!resultsOpen&&canReturn" ref="resultsButton" data-testid="show-results" @click="showResults(true,true)">{{resultsTitle}}</button>
  <button v-show="!busy && (!resultsOpen || stale || problem || cancelledBeforeStart || update?.status!=='completed')" ref="calculateButton" :class="{primary:!hasResults||stale}" data-testid="calculate" :disabled="!context||busy||checking||hasBlockingConflict" @click="calculate">{{labels.calculate}}</button>
  <button v-if="resultsOpen&&busy" :disabled="cancelRequested||pendingControl?.action==='cancel'" @click="cancel">{{labels.cancel}}</button>
@@ -375,7 +375,7 @@ defineExpose({resultsOpen,resultsTitle,showResults,stale,conflicts,invalidate,bu
   </button>
  </div>
  <section v-if="comparedCount>1" v-show="resultsOpen&&comparisonOpen" :aria-label="labels.comparison" data-testid="program-comparison" :class="{'comparison-open':comparisonOpen}">
- <button ref="backButton" class="result-icon" :aria-label="comparisonLabels.back" data-testid="close-comparison" @click="closeComparison();emit('comparison',false)"><ActionIcon name="back"/></button>
+ <button ref="backButton" class="return" data-testid="close-comparison" @click="closeComparison();emit('comparison',false)"><ActionIcon name="back"/>{{appText[locale].backToResults}}</button>
  <h3>{{comparisonLabels.differences}}</h3>
  <ResultList :results="participants" :locale="locale" v-slot="{result}">
   <ProgramElements v-bind="detailProps"
@@ -443,7 +443,7 @@ defineExpose({resultsOpen,resultsTitle,showResults,stale,conflicts,invalidate,bu
 .planning-search [role=status] p{margin:4px 0}
 .planning-search .search-hints{font-size:.875rem;color:var(--muted);margin:6px 0}
 .planning-search button{max-width:100%;overflow-wrap:anywhere}
-.planning-search .search-actions button:not(.primary){background:var(--surface);color:inherit;border-color:var(--border)}
+.planning-search .search-actions button:not(.primary,.return){background:var(--surface);color:inherit;border-color:var(--border)}
 .planning-search button.primary{background:var(--accent);color:white;border-color:var(--accent);font-weight:600}
 .selection{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .selection button{min-width:44px}

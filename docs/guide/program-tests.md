@@ -8,6 +8,7 @@ Each link names a test in the selected file. Titles with variables cover several
 
 | Expected result | Test |
 | --- | --- |
+| The settings, the result and the full tracing have the same header. Practice stores only the language. | [`practice keeps one header from the settings to the tracing at ${width}px`](../../web/tests/headers.spec.ts) |
 | The eight step types each have three buttons. A tap or Space changes the selection directly. | [`each step condition changes with one tap or one key`](../../web/tests/step-conditions.spec.ts) |
 | The back arrow shows its name in three languages. The language selector shows the code and has a full name for each option. | [`the practice back arrow shows its local name on hover and keyboard focus`](../../web/tests/start.spec.ts) |
 | At 320 × 568, scroll to Choctaw. All three buttons and **Generate pattern** are visible together. | [`Choctaw choices and Generate stay in reach together at 320 × 568`](../../web/tests/step-conditions.spec.ts) |
@@ -234,6 +235,8 @@ Each link names a test in the selected file. Titles with variables cover several
 | Adult Silver and mixed directions return with version 1. Version 3 contains 1Lz and 1A. Version 2 keeps 1Lz and 1T. | [`Winter shows numbered versions and keeps later entries after an earlier edit`](../../web/tests/library.spec.ts) |
 | After a reload and a switch, Summer stays active. Winter keeps 1A in version 1 and adds 1T in version 2. | [`removing active Winter keeps both versions in the trash without recreating a program`](../../web/tests/library.spec.ts) |
 | The draft keeps 1T and 1S. The saved version keeps only 1T. | [`cancel and failed removal preserve Winter when ${key} is full`](../../web/tests/library.spec.ts) |
+| The header stays the same in all planner views. Nested views have one return action with the correct focus. Only **Calculate suggestions** starts a search. | [`all planner views have one header and one return action at ${width}px`](../../web/tests/headers.spec.ts) |
+| **Go to suggestions** opens the conditions in each language. | [`Go to suggestions has the same meaning in each language`](../../web/tests/headers.spec.ts) |
 | Back returns focus to Versions in all three languages. | [`version labels and Back at ${width}px`](../../web/tests/library.spec.ts) |
 | Read version 1 of Winter in Adult Bronze. There is no category selector. The draft, 5.70 BV and the version count stay the same. | [`reading Winter versions leaves the Bronze program unchanged after ${leave}`](../../web/tests/library.spec.ts) |
 | With versions open, the undo key does not change the draft. After storage recovery, the return action has focus. | [`version history keeps keyboard focus after storage recovery and ignores undo keys`](../../web/tests/library.spec.ts) |

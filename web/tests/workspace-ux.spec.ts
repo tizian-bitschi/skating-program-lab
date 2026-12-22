@@ -43,9 +43,9 @@ test.describe('entry controls', () => {
       await page.setViewportSize({width,height});
       await openPlanner(page);
       for (const [locale, empty, manual, find] of [
-        ['de','Noch keine Elemente','Element hinzufügen','Vorschläge suchen'],
-        ['ru','Пока нет элементов','Добавить элемент','Найти варианты'],
-        ['en','No elements yet','Add an element','Find suggestions']
+        ['de','Noch keine Elemente','Element hinzufügen','Zu den Vorschlägen'],
+        ['ru','Пока нет элементов','Добавить элемент','К вариантам'],
+        ['en','No elements yet','Add an element','Go to suggestions']
       ]) {
         await page.getByLabel('Language').selectOption(locale);
         await expect(page.getByText(empty)).toBeVisible();

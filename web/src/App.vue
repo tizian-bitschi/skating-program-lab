@@ -67,7 +67,10 @@ function destination(panel:Panel){
  return panel;
 }
 const activePanel=ref<Panel>('program'),search=ref<InstanceType<typeof PlanningSearch>>();
-const plannerHeader=computed(()=>activePanel.value==='program'||destination(activePanel.value)==='ability');
+// These views have their own return action. The header then shows the start page as a home symbol.
+const nestedView=computed(()=>activePanel.value==='training'||activePanel.value==='sources'
+ ||activePanel.value==='library'&&library.value?.readingVersions
+ ||activePanel.value==='suggestions'&&search.value?.resultsOpen);
 let categoryCaller:HTMLElement|undefined;
 function openCategories(event:Event){
  categoryCaller=event.currentTarget as HTMLElement;
@@ -201,14 +204,14 @@ const programMenu=ref<HTMLDialogElement>();
 const trainingHeading=ref<HTMLElement>();
 const menuTrigger=ref<HTMLButtonElement>();
 const menuText=computed(()=>({
- en:{menu:'Program menu',rename:'Rename',close:'Close',find:'Find suggestions'},
- de:{menu:'Kürmenü',rename:'Umbenennen',close:'Schließen',find:'Vorschläge suchen'},
- ru:{menu:'Меню программы',rename:'Переименовать',close:'Закрыть',find:'Найти варианты'}
+ en:{menu:'Program menu',rename:'Rename',close:'Close',find:'Go to suggestions'},
+ de:{menu:'Kürmenü',rename:'Umbenennen',close:'Schließen',find:'Zu den Vorschlägen'},
+ ru:{menu:'Меню программы',rename:'Переименовать',close:'Закрыть',find:'К вариантам'}
 }[locale.value]));
 function libraryHistory(state:{versions:string}|{naming:true}){
  history.pushState({...history.state,...state},'');
 }
-function libraryBack(){history.back();}
+function goBack(){history.back();}
 function openMenu(){
  history.pushState({...history.state,programMenu:true},'');
  programMenu.value?.showModal();
@@ -591,13 +594,13 @@ watch([selected,limits,allowMixedDirections],()=>{exclusionUndo.value=undefined;
 watch([selected,limits],refresh,{deep:true});onMounted(initialize);
 </script>
 <template>
- <div class="app-frame" :class="{'planner-header':plannerHeader}" :data-panel="activePanel">
+ <div class="app-frame planner-header" :data-panel="activePanel">
  <header v-if="visible" class="navbar">
-  <button class="home" data-testid="home" :aria-label="plannerHeader?ui.planner+' · '+ui.home:ui.home" @click="$emit('home')"><ActionIcon v-if="plannerHeader" name="previous"/><span v-else aria-hidden="true">←</span> <span>{{plannerHeader?ui.planner:narrow?ui.shortHome:ui.home}}</span></button>
+  <button class="home" data-testid="home" :aria-label="ui.planner+' · '+ui.home" @click="$emit('home')"><ActionIcon :name="nestedView?'home':'previous'"/> <span>{{ui.planner}}</span></button>
   <label v-if="activePanel!=='training' && !library?.readingVersions"><span>{{t('category')}} · 2026/27</span>
-   <button ref="categoryControl" data-testid="category" aria-haspopup="dialog" :aria-label="t('category')" :aria-description="profile && profileName(profile)" :value="selected" :disabled="loadingWorkspace" @click="openCategories">{{profile?profileName(profile):t('category')}} <ActionIcon v-if="plannerHeader" name="next"/><template v-else>▾</template></button>
+   <button ref="categoryControl" data-testid="category" aria-haspopup="dialog" :aria-label="t('category')" :aria-description="profile && profileName(profile)" :value="selected" :disabled="loadingWorkspace" @click="openCategories">{{profile?profileName(profile):t('category')}} <ActionIcon name="next"/></button>
   </label>
-  <LanguageControl v-model="locale" :compact="plannerHeader && narrow"/>
+  <LanguageControl v-model="locale" :compact="narrow"/>
  </header>
  <CategoryDialog ref="categories" v-model="selected" :profiles="profiles" :locale="locale" :name="profileName" @closed="(categoryCaller ?? categoryControl)?.focus()"/>
  <nav class="panel-navigation" :aria-label="panelLabels.navigation">
@@ -653,7 +656,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
  <div class="workspace" :aria-busy="loadingWorkspace">
   <section id="area-library" class="planning-panel" tabindex="-1" v-show="activePanel==='library'">
    <fieldset class="editor-guard" :disabled="loadingWorkspace">
-    <ProgramLibrary @versions="libraryHistory({versions:$event})" @naming="libraryHistory({naming:true})" @back="libraryBack"
+    <ProgramLibrary @versions="libraryHistory({versions:$event})" @naming="libraryHistory({naming:true})" @back="goBack"
      :visible="activePanel==='library'" :draft-check="editor?.libraryCheck" :draft-name="draftName" @name="draftName=$event" :profiles="profiles" :category-label="profileName" ref="library" :locale="locale" :workspace="currentWorkspace" :writable="ready" @open="openLibraryProgram" @resume="showPanel('program')"/>
    </fieldset>
   </section>
@@ -749,13 +752,14 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
   <section id="area-training" class="planning-panel" tabindex="-1" v-show="activePanel==='training'">
    <div class="page-heading">
     <h1 ref="trainingHeading" tabindex="-1">{{ui.training}}</h1>
-    <button @click="showPanel('program')"><span aria-hidden="true">←</span> {{ui.backToProgram}}</button>
+    <button class="return" @click="showPanel('program')"><ActionIcon name="back"/>{{ui.backToProgram}}</button>
    </div>
    <TrainingSheet :repertoire="repertoire" v-if="profile&&entries.length" :name="programName" :category="profileName(profile)" :locale="locale" :entries="entries" :check="editor?.libraryCheck"/>
    <p v-else>{{ui.emptyTraining}}</p>
   </section>
   <section id="area-sources" class="planning-panel" tabindex="-1" v-show="activePanel==='sources'">
    <h1 tabindex="-1">{{profile ? profileName(profile)+' · 2026/27' : ui.sources}}</h1>
+   <button class="return" @click="goBack"><ActionIcon name="back"/>{{ui.backToConditions}}</button>
    <button class="text-action" aria-haspopup="dialog" @click="openCategories">{{ui.changeCategory}}</button>
    <CategoryRules v-if="profile" :label="profile.label" :sources="profile.sources" :locale="locale"/>
   </section>

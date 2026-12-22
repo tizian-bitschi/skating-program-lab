@@ -110,7 +110,7 @@ The display language stays the same. The change ends the previous search and sta
 3. In the [version list](images/versions.png), check the number, date, time, category and codes.
    The first version in the list has the mark **Latest**.
 4. Select **Open version** for the applicable version.
-   To return without changes, select **← Library** or use the browser Back button.
+   To return without changes, select **Back to library** or use the browser Back button.
 
 The header has no category selector while you read versions. Each version shows its saved category.
 When you read versions, the open program, its edit history and the search results stay the same.

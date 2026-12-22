@@ -278,7 +278,7 @@ defineExpose({restoreVersions,readingVersions,activeId,activeName,isDirty,saveCu
   <div v-if="error" role="alert">{{labels[error]}} <button @click="load">{{labels.retry}}</button></div>
   <fieldset v-else :disabled="!writable||!workspace">
    <section v-if="selected">
-    <button ref="backButton" @click="emit('back')">← {{labels.title}}</button>
+    <button ref="backButton" class="return" @click="emit('back')"><ActionIcon name="back"/>{{appText[locale].backToLibrary}}</button>
     <ol>
      <li v-for="(v,i) in [...selected.versions].reverse()" :key="selected.versions.length-i">
       <strong>{{labels.version}} {{selected.versions.length-i}}{{i?'':' · '+labels.latest}}</strong>

@@ -246,7 +246,7 @@ test('a rejected command keeps the confirmed program and permits a fresh calcula
   await expect(area.getByRole('alert')).toHaveCount(0);
 });
 
-test('Find suggestions opens conditions without starting a calculation for a populated program',async({page})=>{
+test('Go to suggestions opens conditions without starting a calculation for a populated program',async({page})=>{
   await add(page,'1F');
   const starts:string[]=[];
   page.on('request',req=>{

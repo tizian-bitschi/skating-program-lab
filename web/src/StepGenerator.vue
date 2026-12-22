@@ -70,7 +70,6 @@ watch(layout,()=>{if(!validLength.value)length.value=4;});
 const diagram=ref<InstanceType<typeof StepTracing>>();
 const repeat=ref(false);
 const pattern=ref<Pattern>(),busy=ref(false),problem=ref<'none'|'error'>();
-defineExpose({settingsOpen:computed(()=>!pattern.value)});
 const help=ref<HTMLDialogElement>();
 function openHelp(event:MouseEvent){
  (event.currentTarget as HTMLButtonElement).focus({preventScroll:true});
@@ -229,7 +228,7 @@ function finish(e:PointerEvent){
 </script>
 
 <template>
- <Teleport v-if="!pattern" defer to="#practice-heading" :disabled="!compact">
+ <Teleport defer to="#practice-heading" :disabled="!compact">
   <div class="practice-title">
    <h1>{{appText[locale].steps}}</h1>
    <button class="tool" :aria-label="t.help" @click="openHelp">?</button>
@@ -295,7 +294,6 @@ function finish(e:PointerEvent){
       <path :d="expanded?'M9 3v6H3m18 0h-6V3M3 15h6v6m6 0v-6h6':'M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6'"/>
      </svg>
     </button>
-    <button class="tool" :aria-label="t.help" @click="openHelp">?</button>
     <button :class="{tool:compact}" :aria-label="t.download" @click="diagram?.download()">
      <ActionIcon v-if="compact" name="download"/>
      <span v-else>{{t.download}}</span>
@@ -399,7 +397,7 @@ small{display:inline-block;width:2em;font-size:.8rem}
  .practice-title{display:flex;align-items:center;justify-content:space-between}
  dialog{width:min(92vw,480px)}
  .practice:has(.deck) .main-action{order:-1}
- .practice:has(.deck){height:100%;display:flex;flex-direction:column}
+ .practice:has(.deck){width:100%;flex:1;min-height:0;display:flex;flex-direction:column}
  .deck{display:flex;flex-direction:column;min-height:0;flex:1}
  .stage{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr)}
  article{height:calc(var(--card) + 2px)}

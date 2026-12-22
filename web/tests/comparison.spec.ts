@@ -118,7 +118,7 @@ for(const width of [1280,390,360,320])test(`real comparison differences, exclusi
  for(const details of await comparison.locator('details').all())await details.locator('summary').click();
  await expect(comparison.getByText('Direct step into Axel assumed',{exact:true}).first()).toBeVisible();
  for(const locale of ['en','de','ru']){
-  await page.getByLabel('Language').selectOption(locale);const back=page.getByTestId('close-comparison');await expect(back).toHaveAccessibleName(locale==='de'?'Zurück zu Vorschlägen':locale==='ru'?'Назад к вариантам':'Back to suggestions');
+  await page.getByLabel('Language').selectOption(locale);const back=page.getByTestId('close-comparison');await expect(back).toHaveAccessibleName(locale==='de'?'Zu den Ergebnissen':locale==='ru'?'К результатам':'Back to results');
   for(const program of await comparison.getByTestId('result-details').all())await checkRows(program);
   await back.focus();await page.keyboard.press('Tab');await page.keyboard.press('Shift+Tab');await checkComparisonTarget(back);
   expect(await back.evaluate(el=>{const r=el.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===el;})).toBe(true);await expect(back).toBeFocused();await expect(back).toHaveCSS('outline-style','solid');

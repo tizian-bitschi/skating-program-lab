@@ -43,7 +43,7 @@ In a connection, `Eu` identifies the Euler. A count such as **3×** gives the nu
 The code `SSp1` specifies a sit spin at level 1. The 1 in `ChSq1` is part of the fixed code.
 
 Select **Add an element** below the list to continue with the next entry.
-Select **Find suggestions** below this button to check the search conditions.
+Select **Go to suggestions** below this button to check the search conditions.
 The app starts the calculation only when you select **Calculate suggestions**.
 To return to the start page, select **Program planner** in the header.
 
@@ -137,7 +137,7 @@ Select the arrow at the right end of a row. The controls for the previous row cl
 To see the action, position and code, move the pointer over an arrow or the trash can.
 You can also use Tab.
 Select the same arrow again to close the controls.
-Select **Find suggestions** below the [program list](images/phone-plan.png).
+Select **Go to suggestions** below the [program list](images/phone-plan.png).
 Check the [required entries](suggestions.md#check-the-required-entries) before you start the calculation.
 
 | Control | Effect |
