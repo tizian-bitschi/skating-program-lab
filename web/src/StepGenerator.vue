@@ -436,7 +436,7 @@ p{font-size:.92rem;margin:14px 0}
 article,.edge-roles{display:grid;grid-template-columns:var(--track) minmax(0,1fr);align-items:center}
 .edge-roles{color:var(--muted);font-size:14px;font-weight:600;line-height:1.3}
 .pass-summary{color:var(--ink);white-space:nowrap}
-h2 .pass-summary{display:block;font-size:.875rem;line-height:1.2;letter-spacing:0;color:var(--muted)}
+h2 .pass-summary{display:block;font-size:.875rem;line-height:1.4;letter-spacing:0;color:var(--muted)}
 .edge-roles>span:first-child{text-align:center}
 .edge-roles span:last-child:not(:first-child){justify-self:end;text-align:center;white-space:nowrap}
 #edge-legend{inset:0;margin:auto;width:max-content;max-width:min(92vw,360px);border:1px solid var(--border);border-radius:12px;padding:12px 16px;color:var(--ink);box-shadow:0 6px 24px #122c3e44}
