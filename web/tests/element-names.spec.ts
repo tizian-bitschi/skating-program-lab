@@ -125,13 +125,13 @@ test('Gold distinguishes rotation classes in codes and spells out Euler',async({
  for(const code of ['1T','2T'])await add(page,code);
  await openPicker(page);
  const dialog=page.getByRole('dialog');
- await dialog.getByText('Kombis & Sequenzen').click();
+ await page.getByTestId('open-connections').click();
  const next=(code:string)=>dialog.getByRole('button',{name:'Nächster Teil: '+code,exact:true});
- await expect(next('1T')).toHaveText('1T · Toeloop');
- await expect(next('2T')).toHaveText('2T · Toeloop');
- await expect(next('1Lz')).toHaveText('1Lz · Lutz');
+ await expect(next('1T')).toHaveText('1T Toeloop');
+ await expect(next('2T')).toHaveText('2T Toeloop');
+ await expect(next('1Lz')).toHaveText('1Lz Lutz');
  await next('1Lz').click();
- await expect(next('Eu')).toHaveText('Eu · Euler');
+ await expect(next('Eu')).toHaveText('Eu Euler');
  await next('Eu').click();
  await next('1F').click();
  await dialog.getByRole('button',{name:'Hinzufügen 1Lz+Eu+1F',exact:true}).click();

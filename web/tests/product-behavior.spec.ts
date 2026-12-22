@@ -231,12 +231,11 @@ test('reset a connection and save an Axel sequence as one required entry', async
   await selectCategory(page,'Adult Gold');
   await openPicker(page);
   const builder = page.getByTestId('program-connection-builder');
-  await builder.locator('summary').click();
+  await page.getByTestId('open-connections').click();
   const next = (code: string) => builder.getByRole('button', { name: 'Next part: ' + code, exact: true });
   await next('1F').click();
-  await builder.getByRole('button', { name: 'Undo last part' }).click();
-  await page.getByTestId('element-query').fill('Lutz');
-  await expect(next('1F')).toHaveCount(0);
+  await builder.getByRole('button', { name: 'Remove jump: 1 (1F)' }).click();
+  await expect(builder.locator('[data-prefix]')).toHaveCount(0);
   await next('1Lz').click();
   await next('1A').click();
   await expect(builder.getByText('Direct step into Axel assumed').first()).toBeVisible();
@@ -356,9 +355,11 @@ test('Bronze excess follows the component in skating order',async({page})=>{
   await page.screenshot({path:'test-results/connection-repetition.png',fullPage:true});
   const replace=rows.last().getByRole('button',{name:/Replace/});
   await replace.press('Enter');
-  await page.goBack();
+  await page.getByTestId('close-connections').click();
+  await page.getByTestId('close-element-picker').click();
   await expect(replace).toBeFocused();
   await replace.click();
+  await page.getByTestId('close-connections').click();
   await page.getByTestId('element-query').fill('1Lz+1Lo');
   await page.getByRole('button',{name:'Replace 1Lz+1Lo',exact:true}).click();
   await expect(rows.locator('code')).toHaveText(['1T','1T','1Lz+1Lo']);
@@ -572,6 +573,7 @@ test('replacing one affected connection keeps the other finding and all occurren
   await rows.nth(1).getByRole('checkbox').uncheck();
   await rows.nth(1).locator('.entry-line').click();
   await rows.nth(1).getByRole('button',{name:'Replace · 2 · 1Lz+1T',exact:true}).click();
+  await page.getByTestId('close-connections').click();
   await page.getByTestId('element-query').fill('1Lz+1Lo');
   await page.getByRole('button',{name:'Replace 1Lz+1Lo',exact:true}).click();
   await expect(rows.locator('code')).toHaveText(['1T','1Lz+1Lo','1T','SSp1','SSp1']);

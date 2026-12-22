@@ -13,7 +13,7 @@ test('exact exclusion preserves pair components and longer wholes, survives relo
  await exclusions.getByText('Add exclusion',{exact:true}).click();await expect(exclusions.getByRole('button',{name:'Next part: 1Lo',exact:true})).toBeVisible();
  await expect(exclusions.locator('[data-prefix]')).toHaveCount(0);
  await exclusions.getByRole('searchbox').fill('1Lz+1Lo');
- await expect(exclusions.locator('.completion')).toContainText('Restore connection 1Lz+1Lo');
+ await expect(exclusions.locator('.completion').getByRole('button',{name:'Restore connection 1Lz+1Lo',exact:true})).toBeEnabled();
  await expect(exclusions.getByRole('button',{name:'Exclude connection 1Lz+1Lo',exact:true})).toHaveCount(0);
  await exclusions.getByRole('searchbox').fill('1Lz+1Lo+1Lo');await expect(exclusions.getByRole('button',{name:'Exclude connection 1Lz+1Lo+1Lo',exact:true})).toBeVisible();
  await openPicker(page);await page.getByTestId('element-query').fill('1Lz');await expect(page.getByTestId('add-1Lz')).toBeVisible();await openPicker(page);await page.getByTestId('element-query').fill('1Lo');await expect(page.getByTestId('add-1Lo')).toBeVisible();await page.getByTestId('close-element-picker').click();
@@ -26,7 +26,7 @@ test('excluding a required pair blocks calculation until release and preserves t
  await openPlanner(page);await page.getByLabel('Language').selectOption('en');
  for(const code of ['CCSp1','CLSp1','ChSq1']){await openPicker(page);await page.getByTestId('element-query').fill(code);await page.getByTestId(`add-${code}`).click();await page.getByTestId('close-element-picker').click();await editProgram(page,-1);await page.getByTestId('program-entry').last().getByRole('checkbox').check();}
  for(const kind of ['T','S','Lz','W'])await setEnabled(page,`${kind}`,false);
- await openPicker(page);const builder=page.getByTestId('program-connection-builder');await builder.getByText('Combinations & sequences',{exact:true}).click();await builder.getByRole('button',{name:'Next part: 1F',exact:true}).click();await builder.getByRole('button',{name:'Next part: 1Lo',exact:true}).click();await builder.getByRole('button',{name:'Add connection 1F+1Lo',exact:true}).click();await page.getByTestId('close-element-picker').click();await editProgram(page,-1);await page.getByTestId('program-entry').last().getByRole('checkbox').check();
+ await openPicker(page);const builder=page.getByTestId('program-connection-builder');await page.getByTestId('open-connections').click();await builder.getByRole('button',{name:'Next part: 1F',exact:true}).click();await builder.getByRole('button',{name:'Next part: 1Lo',exact:true}).click();await builder.getByRole('button',{name:'Add connection 1F+1Lo',exact:true}).click();await page.getByTestId('close-element-picker').click();await editProgram(page,-1);await page.getByTestId('program-entry').last().getByRole('checkbox').check();
  await navigate(page,'exclusions');const exclusions=page.getByTestId('connection-exclusions');await exclusions.getByText('Add exclusion',{exact:true}).click();await exclusions.getByRole('button',{name:'Next part: 1F',exact:true}).click();await exclusions.getByRole('button',{name:'Next part: 1Lo',exact:true}).click();
  await navigate(page,'suggestions');await page.getByTestId('calculate').click();await expect(page.getByTestId('search-maximum')).toContainText('10.30',{timeout:30000});
  let mutations=0;page.on('request',r=>{if(r.url().match(/\/api\/v1\/searches(?:\/[^/]+(?:\/cancel)?)?$/)&&r.method()!=='GET')mutations++;});

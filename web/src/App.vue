@@ -44,7 +44,11 @@ function undoExclusion(undo:string){
  notify({kind:'exclusionUndone'},true);
 }
 const loadingWorkspace=ref(true),ready=ref(false),storageState=ref<'conflict'|'pending'|'saved'|'access'|'save'|'invalid'|'context'>();
-function onProgramChange(next:ProgramEntry[],fullyDescribed:boolean){entries.value=next;complete.value=fullyDescribed;}
+function onProgramChange(next:ProgramEntry[],fullyDescribed:boolean){
+ entries.value=next;complete.value=fullyDescribed;
+ const current=toast.value;
+ if(current?.kind==='added'&&!next.some(entry=>entry.id===current.id))dismissToast();
+}
 const locale=defineModel<Locale>({required:true});
 const props=defineProps<{visible:boolean,narrow:boolean,preferWorkspace:boolean}>();
 defineEmits<{home:[]}>();
@@ -109,7 +113,8 @@ const library=ref<InstanceType<typeof ProgramLibrary>>();
 const programName=computed(()=>library.value?.activeName||ui.value.unnamed);
 // All short messages use one toast. The keys keep the text in the current language.
 type Toast={kind:'text';text:string}|{kind:'excluded';key:string}|{kind:'adopted';position:number}
- |{kind:'exclusionUndone'|'abilityUndone'|'adoptionUndone'};
+ |{kind:'added';id:string;code:string}
+ |{kind:'exclusionUndone'|'abilityUndone'|'adoptionUndone'|'additionUndone'};
 const toast=ref<Toast>();
 const toastMessage=ref<HTMLElement>();
 const adoptionCopy={
@@ -117,8 +122,17 @@ const adoptionCopy={
  de:{adopted:'Kür übernommen.',undo:'Übernahme rückgängig machen',undone:'Vorherige Kür wiederhergestellt.'},
  ru:{adopted:'Программа принята.',undo:'Отменить принятие',undone:'Предыдущая программа восстановлена.'}
 };
+const additionCopy={
+ en:{added:'added.',undo:'Undo',undone:'Addition undone.'},
+ de:{added:'hinzugefügt.',undo:'Rückgängig',undone:'Hinzufügen rückgängig gemacht.'},
+ ru:{added:'добавлено.',undo:'Отменить',undone:'Добавление отменено.'}
+};
+function undoAddition(id:string){
+ notify({kind:'additionUndone'},true);
+ replaceProgram(entries.value.filter(entry=>entry.id!==id));
+}
 const toastView=computed(()=>{
- const current=toast.value,adoption=adoptionCopy[locale.value];
+ const current=toast.value,adoption=adoptionCopy[locale.value],addition=additionCopy[locale.value];
  switch(current?.kind){
   case 'text':return {id:'message-feedback',text:current.text};
   case 'excluded':return {id:'exclusion-feedback',text:exclusionLabels.value.excluded+': '+connectionCode(current.key)+'.',
@@ -127,6 +141,9 @@ const toastView=computed(()=>{
   case 'abilityUndone':return {id:'ability-feedback',text:abilityLabels.value.undone};
   case 'adopted':return {id:'adoption-feedback',text:ui.value.suggestion+' '+current.position+' · '+adoption.adopted,
    undo:{id:'undo-adoption',label:adoption.undo,run:undoAdoption}};
+  case 'added':return {id:'addition-feedback',text:current.code+' '+addition.added,
+   undo:{id:'undo-addition',label:addition.undo,run:()=>undoAddition(current.id)}};
+  case 'additionUndone':return {id:'addition-feedback',text:addition.undone};
   case 'adoptionUndone':return {id:'adoption-feedback',text:adoption.undone};
  }
 });
@@ -135,7 +152,7 @@ let toastTimer:ReturnType<typeof setTimeout>;
 function dismissToast(){
  clearTimeout(toastTimer);
  // Keep the keyboard position in the view when the focused message disappears.
- if(toastMessage.value?.parentElement?.contains(document.activeElement))document.getElementById('area-'+activePanel.value)?.focus({preventScroll:true});
+ if(toastMessage.value?.parentElement?.contains(document.activeElement))(toastMessage.value!.closest('dialog')??document.getElementById('area-'+activePanel.value))?.focus({preventScroll:true});
  toast.value=undefined;
 }
 function holdToast(){clearTimeout(toastTimer);}
@@ -668,10 +685,12 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
   <span v-if="activePanel==='program' && (storageState==='saved'||storageState==='pending')" data-testid="workspace-storage" :data-state="storageState">{{library?.error?'':library?.activeState}}</span>
  </div>
  <div class="toast-region" role="status">
+  <Teleport :to="editor?.toastTarget" :disabled="!editor?.toastTarget">
   <div v-if="toastView" class="app-toast">
    <p ref="toastMessage" tabindex="-1" :data-testid="toastView.id">{{toastView.text}}</p>
    <button v-if="toastView.undo" :data-testid="toastView.undo.id" @click="toastView.undo.run" @focus="holdToast" @blur="startToast" @mouseenter="holdToast" @mouseleave="startToast">{{toastView.undo.label}}</button>
   </div>
+  </Teleport>
  </div>
  <p v-if="failure" role="alert">{{t('failure')}} <button @click="profiles.length?refresh():initialize()">{{t('retry')}}</button></p>
  <p v-if="loadingError" role="alert">{{ui[loadingError]}}</p>
@@ -690,7 +709,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
    </fieldset>
   </section>
   <section id="area-program" class="planning-panel" tabindex="-1" v-show="activePanel==='program'" :aria-label="panelLabels.program">
-     <fieldset :disabled="loadingWorkspace" class="editor-guard"><ManualEditor :category="profile && profileName(profile)" :sources="profile?.sources" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" ref="editor" @change="onProgramChange" :context="profile?.context" :limits="limits" :repertoire="repertoire" :locale="locale">
+     <fieldset :disabled="loadingWorkspace" class="editor-guard"><ManualEditor :category="profile && profileName(profile)" :sources="profile?.sources" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" ref="editor" @added="(id,code)=>notify({kind:'added',id,code})" @change="onProgramChange" :context="profile?.context" :limits="limits" :repertoire="repertoire" :locale="locale">
       <button ref="findButton" data-testid="complete-program" :disabled="pending||!profile" @click="reviewConditions">{{menuText.find}}</button>
      </ManualEditor></fieldset>
   </section>

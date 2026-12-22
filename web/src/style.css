@@ -273,6 +273,7 @@ button:active{background:#c9e8e2}
  .planning-panel{border:0;padding:0;background:transparent}
  body,:root{background:white}
  .app-toast{bottom:calc(82px + env(safe-area-inset-bottom))}
+ #area-exclusions .connection-result{bottom:calc(76px + env(safe-area-inset-bottom))}
  .page-heading{margin:0 0 8px}
  .page-heading h1{font-size:1.4rem}
  .work-actions{gap:2px}

@@ -36,7 +36,7 @@ test('connection type and selected program survive language changes',async({page
    await page.getByLabel('Language').selectOption(locale);
    await openPicker(page);
    await page.getByTestId('element-query').fill(code);
-   const item=page.locator('.connection-builder div').filter({has:page.locator('.jump-kind'),hasText:code});
+   const item=page.locator('.element-picker .completion').filter({hasText:code});
    await expect(item.locator('.jump-kind')).toHaveText(label);
    if(locale==='ru')await item.locator('button').click();
    await page.keyboard.press('Escape');

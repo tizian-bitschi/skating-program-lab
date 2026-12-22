@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 import {checkSitSpinChoices,checkText,checkTarget} from './control-bounds';
 import {add,openPlanner,renameProgram} from './picker';
 
-test('Bronze catalog searches all groups and undoes only additions from this visit',async({page})=>{
+test('Bronze catalog searches all groups and undoes the last addition',async({page})=>{
  await openPlanner(page);
  const open=page.getByTestId('open-element-picker');
  await open.click();
@@ -21,16 +21,14 @@ test('Bronze catalog searches all groups and undoes only additions from this vis
  await expect(query).toBeFocused();
  await query.fill('1Lz+1Lo');
  await catalog.getByRole('button',{name:'Add connection 1Lz+1Lo'}).click();
- const undo=catalog.getByRole('button',{name:'Undo last addition'});
- await expect(catalog.getByRole('status')).toHaveText('3 elements · 1T → SSpB → 1Lz+1Lo');
- await undo.click();
- await expect(catalog.getByRole('status')).toHaveText('2 elements · 1T → SSpB');
- await undo.click();
- await expect(catalog.getByRole('status')).toHaveText('1 element · 1T');
- await expect(undo).toBeDisabled();
- await expect(query).toBeFocused();
- await catalog.getByRole('button',{name:'Back to program (1)'}).click();
- await expect(page.getByTestId('program-entry').locator('code')).toHaveText(['1T']);
+ const done=page.getByTestId('close-element-picker');
+ await expect(catalog.getByTestId('addition-feedback')).toHaveText('1Lz+1Lo added.');
+ await expect(done).toHaveText('Done (3)');
+ await catalog.getByTestId('undo-addition').click();
+ await expect(done).toHaveText('Done (2)');
+ await expect(catalog.getByTestId('undo-addition')).toHaveCount(0);
+ await done.click();
+ await expect(page.getByTestId('program-entry').locator('code')).toHaveText(['1T','SSpB']);
 });
 
 test('Bronze groups spins by type and replaces only the selected occurrence',async({page},info)=>{
@@ -80,12 +78,12 @@ test('Bronze groups spins by type and replaces only the selected occurrence',asy
 
 test.describe('catalog layout',()=>{
  test.use({hasTouch:true});
- test('all four catalog groups fit in three languages',async({page},info)=>{
+ test('the three groups and the connection entry fit in three languages',async({page},info)=>{
   await openPlanner(page);
   for(const [locale,...groups] of [
-   ['de','Sprünge','Pirouetten','Kombis & Sequenzen','Choreo & Schritte'],
-   ['en','Jumps','Spins','Combinations & sequences','Choreography & steps'],
-   ['ru','Прыжки','Вращения','Каскад или комбинация','Шаги и хореография']
+   ['de','Sprünge','Pirouetten','Kombi oder Sequenz bauen','Choreo & Schritte'],
+   ['en','Jumps','Spins','Build a combination or sequence','Choreography & steps'],
+   ['ru','Прыжки','Вращения','Собрать каскад или комбинацию','Шаги и хореография']
   ]){
    await page.getByLabel('Language').selectOption(locale);
    for(const [width,height] of [[320,568],[390,844],[844,390],[1280,800]] as const){
@@ -93,7 +91,7 @@ test.describe('catalog layout',()=>{
     await page.getByTestId('open-element-picker').tap();
     const dialog=page.getByRole('dialog');
     for(const name of groups){
-     const control=dialog.getByText(name,{exact:true});
+     const control=dialog.getByRole('button',{name,exact:true});
      await checkText(control);
      await checkTarget(control);
     }
@@ -121,22 +119,23 @@ test.describe('catalog layout',()=>{
  });
 });
 
-test('connection search keeps continuations and finds individual elements for addition and replacement',async({page},info)=>{
+test('the list finds individual elements after the connection builder for addition and replacement',async({page},info)=>{
  await page.setViewportSize({width:390,height:844});
  await openPlanner(page);
  await page.getByTestId('open-element-picker').click();
  const catalog=page.getByRole('dialog');
  const query=catalog.getByRole('searchbox');
- await catalog.getByText('Combinations & sequences').click();
+ await page.getByTestId('open-connections').click();
  await catalog.getByRole('button',{name:'Next part: 1Lz'}).click();
+ await page.getByTestId('close-connections').click();
  await query.fill('SSpB');
  await expect(page.getByTestId('add-SSpB')).toBeVisible();
- await query.fill('Loop');
- await expect(page.getByTestId('add-1Lo')).toBeVisible();
+ await query.fill('Lutz');
  await page.screenshot({path:info.outputPath('catalog-search.png')});
+ await page.getByTestId('open-connections').click();
+ await expect(catalog.locator('[data-prefix]')).toHaveText(['1Lz']);
  await catalog.getByRole('button',{name:'Next part: 1Lo'}).click();
  await catalog.getByRole('button',{name:'Add connection 1Lz+1Lo'}).click();
- await catalog.getByText('Combinations & sequences').click();
  await query.fill('Sit spin');
  await page.getByTestId('add-SSp1').click();
  await expect(catalog.getByRole('button',{name:'Next part: 1Lz'})).toBeHidden();
@@ -146,6 +145,7 @@ test('connection search keeps continuations and finds individual elements for ad
  await rows.first().locator('.entry-line').click();
  await rows.first().getByRole('button',{name:/Replace/}).click();
  await expect(catalog.getByRole('button',{name:'Next part: 1Lz'})).toBeVisible();
+ await page.getByTestId('close-connections').click();
  await query.fill('SSpB');
  await catalog.getByRole('button',{name:'Replace SSpB',exact:true}).click();
  await expect(catalog).toBeHidden();
@@ -176,8 +176,8 @@ test.describe('spin choices',()=>{
    await expect(choices.last()).toContainText(one);
   }
   await variants.first().getByRole('button').first().tap();
-  await expect(catalog.getByRole('status')).toContainText('1Lz → SSpB');
-  await catalog.getByRole('button',{name:'Undo last addition'}).tap();
+  await expect(catalog.getByTestId('addition-feedback')).toHaveText('SSpB added.');
+  await catalog.getByTestId('undo-addition').tap();
   await query.fill('SSp');
   await variants.first().getByRole('button').last().tap();
   await page.getByTestId('close-element-picker').tap();

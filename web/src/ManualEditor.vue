@@ -15,7 +15,7 @@ import {adultRepetition,conflictText,groupFindings} from './assessment-findings'
 import {editorText as copy,checkText} from './manual-text';
 const props=defineProps<{category?:string;sources?:Source[];context?:Context;limits:Limits;repertoire?:Repertoire;locale:Locale;excludedConnections?:string[];allowMixedDirections?:boolean}>();
 type Entry=ProgramEntry;
-const emit=defineEmits<{change:[entries:Entry[],complete:boolean]}>();
+const emit=defineEmits<{change:[entries:Entry[],complete:boolean];added:[id:string,code:string]}>();
 
 const labels=computed(()=>copy[props.locale]);const query=ref(''),entries=ref<Entry[]>([]),complete=ref(false);
 const picker=ref<HTMLDialogElement>(),pickerButton=ref<HTMLButtonElement>();
@@ -37,7 +37,7 @@ const searchInput=ref<HTMLInputElement>();
 // A touch keyboard would cover the choices. Only a skater who taps the field asks for it.
 const touch=matchMedia('(pointer:coarse)');
 function focusSearch(){
-  (touch.matches?order.value:searchInput.value)?.focus({preventScroll:true});
+  (touch.matches?picker.value:searchInput.value)?.focus({preventScroll:true});
 }
 function clearQuery(){
   query.value='';
@@ -69,24 +69,50 @@ function openPicker(){
   history.pushState({...history.state,picker:true},'');
   showPicker();
 }
+const connectionTitle=ref<HTMLElement>(),connectionEntry=ref<HTMLButtonElement>();
+// The browser reports Back later. A command in this interval waits for it.
+let returning=false,afterBack:(()=>void)|undefined;
+async function openConnections(first?:string){
+  if(returning){afterBack=()=>openConnections(first);return;}
+  history.pushState({...history.state,connections:true},'');
+  builder.value?.openBuilder(first);
+  await nextTick();
+  connectionTitle.value?.focus({preventScroll:true});
+}
+function closeConnections(){
+  if(returning||!history.state?.connections)return;
+  returning=true;
+  history.back();
+}
 function closePicker(){
   if(!pickerOpen.value)return;
+  if(returning){afterBack=closePicker;return;}
   if(history.state?.picker){
     picker.value?.close();
-    history.back();
+    history.go(history.state.connections?-2:-1);
   }
   else dismiss();
+}
+function leave(){
+  if(inConnections.value)closeConnections();
+  else closePicker();
 }
 function dismiss(){
   picker.value?.close();
   pickerOpen.value=false;
-
-  visitIds.value=[];
   if(replacing.value || connecting.value)resetFilter();
   replacing.value='';
 }
 function pickerHistory(event:PopStateEvent){
-  if(event.state?.picker)showPicker();
+  if(event.state?.picker){
+    returning=false;
+    if(!event.state.connections && connecting.value){
+      builder.value?.closeBuilder();
+      nextTick(()=>connectionEntry.value?.focus({preventScroll:true}));
+    }else if(event.state.connections && !connecting.value)builder.value?.openBuilder();
+    showPicker();
+    const next=afterBack;afterBack=undefined;next?.();
+  }
   else if(pickerOpen.value){
     // Let the page router see that Back belongs to the catalogue first.
     event.stopImmediatePropagation();
@@ -101,8 +127,8 @@ function swap(entry:Entry,event:MouseEvent) {
   replacing.value=entry.id;
   const item=props.repertoire?.elements.find(e=>e.code===entry.code);
   chooseGroup(item ? groupOf(item) : /^(Ch|StSq)/.test(entry.code) ? 'other' : entry.code.includes('Sp') ? 'spin' : 'jump');
-  if(entry.code.includes('+'))builder.value?.openBuilder();
   openPicker();
+  if(entry.code.includes('+'))void openConnections();
 }
 // The identity contains the level, the jump order and the direct step. A row can have a key from an earlier category.
 const isCurrent=(key:string)=>!!original.value&&connectionIdentity(original.value.elementKey)===connectionIdentity(key);
@@ -155,41 +181,20 @@ function entryName(entry:Entry,compact=false){
 }
 const assessment=ref<Assessment>(),checking=ref(false),failed=ref(false),inputFailure=ref(false);let revision=0,timer:ReturnType<typeof setTimeout>;
 const tools = computed(() => ({
-  en: {type:'Element type', jumps:'Jumps', spins:'Spins', other:'Choreography & steps', empty:'No match. Check the filter or search term.', edit:'Edit', undo:'Undo last addition'},
-  de: {type:'Elementart', jumps:'Sprünge', spins:'Pirouetten', other:'Choreo & Schritte', empty:'Kein Treffer. Filter oder Suchbegriff prüfen.', edit:'Bearbeiten', undo:'Letztes zurücknehmen'},
-  ru: {type:'Тип элемента', jumps:'Прыжки', spins:'Вращения', other:'Шаги и хореография', empty:'Нет совпадений. Проверьте фильтр или запрос.', edit:'Изменить', undo:'Отменить последнее добавление'}
+  en: {type:'Element type', jumps:'Jumps', spins:'Spins', other:'Choreography & steps', empty:'No match. Check the filter or search term.', edit:'Edit'},
+  de: {type:'Elementart', jumps:'Sprünge', spins:'Pirouetten', other:'Choreo & Schritte', empty:'Kein Treffer. Filter oder Suchbegriff prüfen.', edit:'Bearbeiten'},
+  ru: {type:'Тип элемента', jumps:'Прыжки', spins:'Вращения', other:'Шаги и хореография', empty:'Нет совпадений. Проверьте фильтр или запрос.', edit:'Изменить'}
 }[props.locale]));
 const typeFilter = ref<CatalogGroup|'all'>('all');
-const visitIds = ref<string[]>([]);
-const order = ref<HTMLElement>();
-const lastAddition = computed(()=>{
-  const remaining=new Set(entries.value.map(entry=>entry.id));
-  return [...visitIds.value].reverse().find(id=>remaining.has(id));
-});
-const multiple = computed(()=>!replacing.value);
-const receipt = computed(()=>{
-  const n=entries.value.length;
-  const plural=new Intl.PluralRules(props.locale).select(n);
-  const noun={
-    en:plural==='one'?'element':'elements',
-    de:plural==='one'?'Element':'Elemente',
-    ru:plural==='one'?'элемент':plural==='few'?'элемента':'элементов'
-  }[props.locale];
-  return n+' '+noun+(n?' · '+entries.value.map(entry=>entry.code).join(' → '):'');
-});
-const returnLabel = computed(()=>({en:'Back to program',de:'Zur Kür',ru:'К программе'}[props.locale])+' ('+entries.value.length+')');
-watch([receipt,pickerOpen,multiple],()=>{
-  if(order.value)order.value.scrollTop=order.value.scrollHeight;
-},{flush:'post'});
-async function undoAddition(){
-  const index=entries.value.findIndex(entry=>entry.id===lastAddition.value);
-  if(index<0)return;
-  entries.value.splice(index,1);
-  await nextTick();
-  if(!lastAddition.value)focusSearch();
-}
+const toastSlot=ref<HTMLElement>();
+const toastTarget=computed(()=>pickerOpen.value?toastSlot.value:undefined);
+const inConnections=computed(()=>connecting.value&&!builder.value?.typed);
+const connectionCopy=computed(()=>({
+  en:{title:'Combination or sequence',build:'Build a combination or sequence',start:'Start a combination with',back:'Back to elements'},
+  de:{title:'Kombi oder Sequenz',build:'Kombi oder Sequenz bauen',start:'Kombi beginnen mit',back:'Zurück zu den Elementen'},
+  ru:{title:'Каскад или комбинация',build:'Собрать каскад или комбинацию',start:'Начать каскад с',back:'Назад к элементам'}
+}[props.locale]));
 watch(query,()=>picker.value?.querySelector('.element-choices')?.scrollTo(0,0),{flush:'post'});
-watch(connecting,open=>{if(!open && query.value.includes('+'))query.value='';});
 watch(()=>entries.value.length,count=>{if(!count){complete.value=false;selected.value='';}});
 function groupOf(e:Element):CatalogGroup{
   if(e.form==='W' || e.family==='jump')return 'jump';
@@ -220,8 +225,18 @@ const notPermitted=computed(()=>{
     ru:`Не разрешено в категории ${props.category}.`
   }[props.locale]:'';
 });
-const showIndividualChoices=computed(()=>!connecting.value ||
-  (!!query.value.trim() && !query.value.includes('+') && matches.value.length>0));
+// A search for one jump offers a connection that starts with this jump.
+const firstJump=computed(()=>{
+  const text=query.value.trim().toLocaleLowerCase();
+  if(!text)return;
+  const jumps=matches.value.filter(e=>groupOf(e)==='jump');
+  const jump=jumps.find(e=>e.code.toLocaleLowerCase()===text)??(jumps.length===1?jumps[0]:undefined);
+  return jump&&builder.value?.starts?.includes(jump.code)?jump.code:undefined;
+});
+const offersConnection=computed(()=>{
+  const text=query.value.trim().toLocaleLowerCase();
+  return text?!!firstJump.value||connectionCopy.value.build.toLocaleLowerCase().includes(text):typeFilter.value==='all'||typeFilter.value==='jump';
+});
 const sections=computed(()=>{
   const byGroup=(group:CatalogGroup)=>matches.value.filter(e=>groupOf(e)===group);
   const spins=byGroup('spin');
@@ -254,7 +269,8 @@ async function add(e:Pick<Element,'key'|'code'>) {
   const hadQuery=!!query.value||e.code.includes('+');
   query.value = '';
 
-  visitIds.value.push(id);
+  emit('added',id,e.code);
+  closeConnections();
   await nextTick();
   if(hadQuery){
     focusSearch();
@@ -384,7 +400,7 @@ const libraryCheck=computed(()=>({
  plan:assessment.value,pending:checking.value,failed:failed.value&&!inputFailure.value
 }));
 const state=computed(()=>checkState(libraryCheck.value));
-defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpen,replaceEntries,editEntries,adoptEntries});
+defineExpose({toastTarget,libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpen,replaceEntries,editEntries,adoptEntries});
 </script>
 <template>
 <div class="manual-editor">
@@ -419,30 +435,32 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
  </template>
 </div>
 </section>
-<dialog ref="picker" class="element-picker" :aria-label="replacing ? actions.swap : pickerLabels.open" @cancel.prevent="closePicker" @keydown.esc.prevent="closePicker"><div class="picker-heading"><div><h2>{{replacing ? actions.swap : pickerLabels.open}}</h2>{{category}}</div><button data-testid="close-element-picker" @click="closePicker">{{multiple ? returnLabel : cancel}}</button></div>
+<dialog ref="picker" class="element-picker" tabindex="-1" :aria-label="inConnections ? connectionCopy.title : replacing ? actions.swap : pickerLabels.open" @cancel.prevent="leave" @keydown.esc.prevent="leave">
+<div v-if="inConnections" class="picker-heading connection-heading">
+ <button class="result-icon" data-testid="close-connections" :aria-label="connectionCopy.back" @click="closeConnections"><ActionIcon name="previous"/></button>
+ <h2 ref="connectionTitle" tabindex="-1">{{connectionCopy.title}}</h2>
+</div>
+<div v-else class="picker-heading"><h2>{{replacing ? actions.swap : pickerLabels.open}}</h2><span>{{category}}</span></div>
 <div v-if="original" class="original-entry">
  <strong>{{entries.indexOf(original)+1}}. {{original.code}}</strong> · {{entryName(original)}} · {{number(assessment?.elements.find(e=>e.entryId===original?.id)?.creditedHundredths)}}
 </div>
-<div v-if="multiple" class="picker-summary">
- <div ref="order" class="picker-order" role="status" tabindex="0">{{receipt}}</div>
- <button :disabled="!lastAddition" @click="undoAddition">{{tools.undo}}</button>
-</div>
-<div class="manual-search">
+<div v-show="!inConnections" class="manual-search">
  <label for="element-query">{{labels.search}}</label>
  <input id="element-query" ref="searchInput" data-testid="element-query" v-model="query" type="search">
  <button v-if="query" class="result-icon" :aria-label="actions.clear" @click="clearQuery"><ActionIcon name="close"/></button>
  <button v-if="query || typeFilter!=='all'" class="result-icon" :aria-label="actions.reset" @click="resetFilter(); focusSearch()"><ActionIcon name="resetFilters"/></button>
 </div>
-<div class="modes" role="group" :aria-label="tools.type">
- <button v-for="group in firstGroups" :key="group" :data-testid="'catalog-'+group" :aria-pressed="!connecting && !query && typeFilter===group" @click="chooseGroup(group)">{{group==='jump'?tools.jumps:tools.spins}}</button>
- <ConnectionBuilder ref="builder" class="catalog-builder" v-model:query="query" :replacement-label="replacing ? actions.swap : undefined" :current-key="original?.elementKey" :current-label="actions.current" @mode="connecting=$event" :context="context" :limits="limits" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @select="add" />
- <button :aria-pressed="!connecting && !query && typeFilter==='other'" @click="chooseGroup('other')">{{tools.other}}</button>
+<div v-show="!connecting" class="modes" role="group" :aria-label="tools.type">
+ <button v-for="group in firstGroups" :key="group" :data-testid="'catalog-'+group" :aria-pressed="!query && typeFilter===group" @click="chooseGroup(group)">{{group==='jump'?tools.jumps:tools.spins}}</button>
+ <button :aria-pressed="!query && typeFilter==='other'" @click="chooseGroup('other')">{{tools.other}}</button>
 </div>
+<ConnectionBuilder ref="builder" v-show="connecting" class="catalog-builder" v-model:query="query" :replacement-label="replacing ? actions.swap : undefined" :current-key="original?.elementKey" :current-label="actions.current" @mode="connecting=$event" :context="context" :limits="limits" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @select="add" />
 <div v-if="!connecting" class="picker-receipt">
  <span v-if="query.trim() ? matches.some(e=>groupOf(e)==='spin') : typeFilter==='spin'">{{spinHelp}}</span>
 </div>
-<p role="status" v-if="!connecting && repertoire && !matches.length">{{notPermitted||tools.empty}}</p>
-<div v-show="showIndividualChoices" class="element-choices" data-testid="repertoire">
+<p role="status" v-if="!connecting && repertoire && !matches.length && !offersConnection">{{notPermitted||tools.empty}}</p>
+<div v-show="!connecting" class="element-choices" data-testid="repertoire">
+<button v-if="offersConnection" ref="connectionEntry" class="connection-entry" data-testid="open-connections" @click="openConnections(firstJump)"><span>{{firstJump?connectionCopy.start+' '+firstJump:connectionCopy.build}}</span><ActionIcon name="next"/></button>
 <template v-for="section in sections" :key="section.form">
 <template v-if="'variants' in section">
 <h3>{{formName(locale,section.form)}}</h3>
@@ -466,6 +484,10 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
  <AddChoice v-else :data-testid="`add-${e.code}`" :label="labels.add+' '+e.code" @click="add(e)"/>
 </li></ul>
 </template></div>
+<div v-show="!inConnections" class="picker-footer">
+ <div v-show="!replacing" ref="toastSlot" class="picker-toast" role="status"></div>
+ <button data-testid="close-element-picker" :class="{primary:!replacing}" @click="closePicker">{{replacing ? cancel : pickerLabels.close+' ('+entries.length+')'}}</button>
+</div>
 </dialog>
 <ol v-if="entries.length" id="planned-elements" class="program-list">
   <li v-for="(entry,index) in entries" :key="entry.id" data-testid="program-entry" :data-entry-id="entry.id" draggable="true"
@@ -508,10 +530,18 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
 .picker-receipt{color:var(--muted);font-size:14px}
 .picker-receipt:empty{display:none}
 .picker-heading h2{margin:0}
-.picker-heading button{flex:none;max-width:50%}
-.picker-summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.picker-order{flex:1 1 14rem;line-height:1.5;max-height:4.5em;overflow:auto;overflow-wrap:anywhere;font-weight:600}
-.picker-summary button{font-size:.9rem}
+.connection-heading{justify-content:flex-start!important}
+.connection-heading h2:focus{outline:none}
+.connection-entry{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:56px;padding:8px 12px;border:1px solid var(--accent);border-radius:8px;background:var(--ice);color:var(--accent);font-weight:600;text-align:left}
+.connection-entry:focus-visible{outline-offset:-3px}
+.picker-footer{display:grid;gap:6px;margin-top:auto}
+.picker-toast{min-height:48px}
+.picker-footer .primary{background:var(--accent);color:white;border-color:var(--accent);font-weight:600}
+.picker-toast :deep(.app-toast){position:static;transform:none;width:100%;max-width:none;justify-content:space-between;padding:0 12px;min-height:48px}
+.picker-toast :deep(.app-toast p){margin:4px 0}
+.element-picker .catalog-builder{display:flex;flex-direction:column;flex:1 1 auto;min-height:200px}
+.element-picker :deep(.connection-builder){display:flex;flex-direction:column;flex:1;min-height:0}
+.element-picker :deep(.connection-options){flex:1 1 0;min-height:52px;overflow:auto;align-content:start;margin:4px 0;padding:3px}
 .element-choices ul{list-style:none;padding:0;margin:0}
 .element-choices h3{margin:0;padding:10px 0;color:var(--accent);font-size:1rem}
 .element-choices small{display:block;color:var(--muted);font-weight:600}
@@ -522,21 +552,16 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
 .element-picker[open] {display:flex;flex-direction:column;gap:12px}
 .element-picker[open] > * {flex-shrink:0}
 .element-picker .element-choices {max-height:none;overflow:auto;flex-shrink:1;min-height:min(200px,30dvh);margin:0}
-.modes {display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.modes > * {min-width:0}
+.modes {display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:8px;font-size:.9rem}
+.modes > button {min-width:0;font-size:inherit}
 .modes > button {transition:none}
-.modes :deep(summary),.modes > button {display:block;min-height:44px;text-align:center;padding:10px 6px;border-radius:4px;border:1px solid var(--border);overflow-wrap:anywhere}
-.modes :deep(details[open] summary),.modes > button[aria-pressed=true] {color:white;background:var(--accent)}
-.modes .catalog-builder,.modes :deep(details[open]) {display:contents}
-.modes :deep(details[open]::details-content),.modes :deep(details[open] > :not(summary)) {grid-column:1/-1}
-.modes > button:last-child {grid-column:2;grid-row:2}
+.modes > button {display:block;min-height:44px;text-align:center;padding:10px 6px;border-radius:4px;border:1px solid var(--border);overflow-wrap:anywhere}
+.modes > button[aria-pressed=true] {color:white;background:var(--accent)}
 .picker-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}
 @media(max-height:600px){
  .element-picker[open]{gap:6px;padding:8px}
  .picker-heading h2{font-size:1rem}
- .picker-order{max-height:3em}
- .picker-summary {flex-wrap:nowrap}
- .picker-summary button {max-width:52%}
+ .picker-footer{grid-template-columns:minmax(0,1fr) auto}
 }
 .program-list button.entry-line {width:100%;text-align:left;background:transparent;padding:10px 0;border:none;border-radius:0;cursor:pointer;color:inherit;font-weight:400}
 .entry-number {cursor:grab;white-space:nowrap}

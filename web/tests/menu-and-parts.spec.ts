@@ -107,7 +107,7 @@ test.describe('jump parts',()=>{
   await page.getByLabel('Language').selectOption('en');
   await openPicker(page);
   const dialog=page.locator('.element-picker'),search=page.getByTestId('element-query');
-  await dialog.getByText('Combinations & sequences').tap();
+  await page.getByTestId('open-connections').tap();
   const next=(code:string)=>dialog.getByRole('button',{name:'Next part: '+code,exact:true});
   for(const button of await dialog.locator('.connection-options button').all()){
    await checkTarget(button);
@@ -132,7 +132,7 @@ test.describe('jump parts',()=>{
   await page.getByTestId('close-element-picker').tap();
   await expect(entries(page)).toHaveText(['1Lz+1Lo','1Lz+1Lo']);
  });
- test('part buttons show focus and are disabled while the next parts load',async({page})=>{
+ test('part buttons show focus and keep a tap while the next parts load',async({page})=>{
   await openPlanner(page);
   await page.getByLabel('Language').selectOption('en');
   await navigate(page,'exclusions');
@@ -148,10 +148,16 @@ test.describe('jump parts',()=>{
   let release!:()=>void;const gate=new Promise<void>(resolve=>{release=resolve;});
   await page.route('**/api/v1/connections/options',async route=>{await gate;await route.continue();});
   await page.keyboard.press('Enter');
+  const selected=builder.locator('[data-prefix]');
+  await expect(selected).toHaveText(['1Lo']);
+  await expect(parts.nth(1)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(selected).toHaveText(['1Lo']);
+  release();
+  await expect(selected).toHaveText(['1Lo','1Lo']);
+  // Bronze permits two jumps. The other buttons keep their places but do nothing.
   await expect(parts.first()).toBeDisabled();
   expect(await parts.first().evaluate(el=>Number(getComputedStyle(el).opacity))).toBeLessThan(1);
   expect(await border(parts.first())).toBe(true);
-  release();
-  await expect(parts.first()).toBeEnabled();
  });
 });

@@ -43,7 +43,8 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Empty editor, program menu, rename without a new version, required entries and history | [Edit the plan](program.md#edit-the-plan) and [program menu](program-library.md#keep-a-version) | [Editor tests](program-tests.md#enter-and-assess-a-program) |
 | Reason, table value and percentage for the second identical Senior solo | [Senior rules](categories.md) | [Category tests](category-tests.md#repetitions-and-waltz) |
 | Jump classes in codes, spin levels, names and credited values | [Read a row](program.md#use-the-program-editor), [compare](suggestions.md#compare-the-alternatives) and [export](program-library.md#take-the-plan-to-training) | [Element names](program-tests.md#enter-and-assess-a-program) and [correction B](../237-element-names.md) |
-| Full program order, last addition from this visit and search controls | [Correct the last addition](program.md#correct-the-last-addition) | [Program entry tests](program-tests.md#enter-and-assess-a-program) |
+| [Connection builder with fixed jump buttons, removal of one jump and fast taps](program.md#connect-jumps) | Select the jumps in order. | [Program entry tests](program-tests.md#connect-jumps-and-exclude-exact-connections) |
+| Message after an addition, undo of the last addition and search controls | [Correct the last addition](program.md#correct-the-last-addition) | [Program entry tests](program-tests.md#enter-and-assess-a-program) |
 | Phone icons, current page, addition and replacement of one occurrence | [Use the picker](program.md#check-a-bronze-program) | [Navigation and entry tests](program-tests.md#choose-a-profile-and-use-the-workspace) |
 | Tool selection, language and keyboard return | [Start page](README.md#choose-a-task) | [Step patterns](program-tests.md#step-patterns) |
 | Back arrow label on hover and keyboard focus | [Practice settings](steps.md) | [Step patterns](program-tests.md#step-patterns) |
@@ -181,15 +182,14 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Exclusions](images/ability-exclusions.png) | The four buttons stay in view. **Exclusions** is selected. |
 | [Spin settings](images/spin.png) | Adult Bronze with CSSp off and SSp at level 1. |
 | [Ability](images/limits.png) | The eight eligible Bronze spins with Basic and level 1. |
-| [Element picker](images/picker.png) | Clear the search, reset the filters or select **+** beside the Lutz. |
-| [Connection search](../evidence/237/catalog-search.png) | Select the next jump or add an individual jump. |
+| [Element picker](images/picker.png) | Clear the search, reset the filters select **+** beside the Lutz or start a combination with it. |
 | [Replace an entry with a spin](images/replace-spin.png) | Each level button shows **Replace**, the code, table value and level. |
 | [Current choice](../evidence/258/after/spin-390.png) | SSp1 shows **Aktuell** and is disabled. SSpB is available. |
 | [Jump class](../evidence/258/after/jump-class-390.png) | The Axel has **Sprungklasse**. |
 | [Sit spin search](images/sit-spins.png) | Select one of the four Bronze sit spin codes. |
 | [Spin catalog](images/catalog-spins.png) | Compare Basic and level 1 with and without a change of foot. |
 | [Replacement](images/replace-element.png) | Select **Replace** with the two arrows beside the toe loop. |
-| [Multiple entries](images/adding.png) | Two toe loops, the return count, the undo button and the next search. |
+| [Multiple entries](images/adding.png) | The message for the second toe loop is above **Done (2)**. The first row opens the connection builder. |
 | [Bronze program](images/bronze.png) | A change from SSpB to SSp1 gives 5.70 BV. |
 | [Selected spin](images/edit.png) | Check 5.70 BV after the level change. Use the arrows to move an entry. |
 | [Phone program](images/phone-plan.png) | Check the values in skating order. |
@@ -209,9 +209,8 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Original sources](images/sources.png) and [German view](images/bronze-sources-de.png) | Five documents and the separate application assumption for Bronze. Page 11 occurs once with four topics. |
 | [Bronze repetition](../evidence/234/bronze-repetition.png) | Page 11 gives the repetition limit. Rule 612 gives the credit rule. |
 | [Search settings](../evidence/237/restrictions.png) | Gold excludes 1Lz+1Lo. The required 1F+1Lo stays in the program. |
-| [First parts in Bronze](images/jump-parts.png) | The builder shows five first jumps. Each part is a button with a border. Waltz is not in the list. |
-| [No possible connection](../evidence/249/after/no-toe-loop-or-loop-390.png) | Toe loop and loop are off. The message refers to **Ability**. |
-| [Gold connection](images/connection.png) | Check 1.10 for the pair. Select a third part or **Undo last part**. |
+| [First parts in Bronze](images/jump-parts.png) | The builder shows five first jumps. Each jump is a button with a border. Waltz is not in the list. |
+| [Gold connection](images/connection.png) | Check 1.10 for the pair. Select a third jump or remove one with the red **×**. |
 | [Sequence replacement](images/replace-connection.png) | Check the original row and the sequence value of 1.70. |
 | [Gold exclusions](images/phone-exclusion.png) | Check the separate lists and the direct step into the Axel. |
 | [Required Loop](../evidence/237/required-loop.png) | Only the first of two identical connections blocks the calculation. |

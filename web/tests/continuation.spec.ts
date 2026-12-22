@@ -54,7 +54,7 @@ for(const width of [1280,390,320])for(const path of ['discovery','required'] as 
  for(const summary of await comparison.locator('summary').all())await summary.click();
  await page.getByTestId('close-comparison').focus();await page.screenshot({path:test.info().outputPath(`${path}-comparison-${width}.png`)});
  await navigate(page,'program');
- await openPicker(page);const builder=page.getByTestId('program-connection-builder');await builder.locator('summary').click();
+ await openPicker(page);const builder=page.getByTestId('program-connection-builder');await page.getByTestId('open-connections').click();
  for(const part of ['1Lz','1Lo'])await builder.getByRole('button',{name:`Next part: ${part}`,exact:true}).click();
  await builder.getByRole('button',{name:'Add connection 1Lz+1Lo',exact:true}).click();
  await page.getByTestId('close-element-picker').click();

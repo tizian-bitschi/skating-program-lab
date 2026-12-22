@@ -16,11 +16,9 @@ test('pasting a combination uses the connection service and Back closes only the
   await expect(page.getByTestId('repertoire')).toBeHidden();
   const add=page.getByRole('button',{name:'Add connection 1Lz+1Lo',exact:true});
   await expect(page.getByRole('dialog')).toContainText('Table value 1.10');
-  await expect(add).toHaveText('');
+  await expect(add).toHaveText('Add connection');
   await expect(page.getByRole('dialog').getByText('1Lz+1Lo',{exact:true})).toBeVisible();
-  await add.hover();
-  await expect(page.getByRole('tooltip',{name:'Add connection 1Lz+1Lo'})).toBeVisible();
-  await add.locator('svg').click();
+  await add.click();
   await expect(search).toHaveValue('');
   await page.getByTestId('catalog-spin').click();
   await search.fill('Lutz');
@@ -34,6 +32,7 @@ test('pasting a combination uses the connection service and Back closes only the
   const entry=page.getByTestId('program-entry');
   await entry.getByRole('button').first().click();
   await entry.getByRole('button',{name:'Replace'}).click();
+  await page.getByTestId('close-connections').click();
   await search.fill('1Lz+1T');
   await page.getByRole('button',{name:'Replace 1Lz+1T',exact:true}).click();
   await expect(entry.locator('code')).toHaveText(['1Lz+1T']);
@@ -169,21 +168,21 @@ test('reading the plan hides row actions and single entry clears only a successf
   await expect(keep).not.toBeChecked();
 });
 
-test('pasted connection parts accept surrounding spaces and explain no match', async ({page}) => {
+test('a pasted connection accepts surrounding spaces and explains no match', async ({page}) => {
   await page.getByTestId('open-element-picker').click();
   const builder = page.getByTestId('program-connection-builder');
-  await builder.locator('summary').click();
   const query = page.getByTestId('element-query');
+  await query.fill('1Lz+xyz');
+  await expect(builder.getByText('These jumps do not fit together.')).toBeVisible();
   await query.fill('xyz');
-  await expect(builder.getByText('No match for this part.')).toBeVisible();
-  await query.fill('  1lz ');
-  await expect(builder.getByRole('button',{name:'Next part: 1Lz'})).toBeEnabled();
-  await builder.getByRole('button',{name:'Next part: 1Lz'}).click();
+  await expect(page.getByText('No match. Check the filter or search term.')).toBeVisible();
+  await query.fill('  1lz + ');
+  await expect(builder.getByRole('button',{name:'Next part: 1Lo'})).toBeEnabled();
   await builder.getByRole('button',{name:'Next part: 1Lo'}).click();
+  await expect(query).toBeVisible();
   await builder.getByRole('button',{name:'Add connection 1Lz+1Lo',exact:true}).click();
-  await expect(page.getByTestId('element-query')).toBeFocused();
-  await expect(builder.locator('details')).toHaveAttribute('open','');
-  await expect(builder.locator('[data-prefix]')).toHaveCount(0);
+  await expect(query).toBeFocused();
+  await expect(builder).toBeHidden();
   await expect(query).toHaveValue('');
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('program-entry').locator('code')).toHaveText('1Lz+1Lo');
@@ -214,29 +213,24 @@ test('editing shows which occurrences the next search keeps', async ({page}) => 
   await checkSummary('All entries can change');
 });
 
-test('undo keeps earlier occurrences and removes one whole connection per step',async({page})=>{
-  const open=page.getByTestId('open-element-picker');
-  const dialog=page.getByRole('dialog');
-  const query=page.getByTestId('element-query');
-  const undo=dialog.getByRole('button',{name:'Undo last addition'});
-  const rows=page.getByTestId('program-entry');
+test('undo removes one whole connection and keeps earlier occurrences',async({page})=>{
+  const open=page.getByTestId('open-element-picker'),dialog=page.getByRole('dialog'),query=page.getByTestId('element-query');
+  const undo=dialog.getByTestId('undo-addition'),done=page.getByTestId('close-element-picker'),rows=page.getByTestId('program-entry');
   await openPicker(page);
   await page.getByTestId('add-1T').click();
-  await page.getByTestId('close-element-picker').click();
+  await done.click();
   await expect(open).toBeFocused();
   const first=await rows.first().getAttribute('data-entry-id');
+  // The message stays after the catalog closes. Its command still removes only this addition.
+  await expect(page.getByTestId('addition-feedback')).toHaveText('1T added.');
   await open.press('Enter');
-  await page.getByTestId('add-1T').click();
-  await expect(dialog.getByRole('status')).toHaveText('2 elements · 1T → 1T');
   await query.fill('1Lz+1Lo');
   await dialog.getByRole('button',{name:'Add connection 1Lz+1Lo'}).click();
-  await expect(dialog.getByRole('status')).toHaveText('3 elements · 1T → 1T → 1Lz+1Lo');
+  await expect(done).toHaveText('Done (2)');
   await undo.press('Enter');
-  await expect(dialog.getByRole('status')).toHaveText('2 elements · 1T → 1T');
-  await undo.press('Enter');
-  await expect(dialog.getByRole('status')).toHaveText('1 element · 1T');
-  await expect(undo).toBeDisabled();
-  await expect(query).toBeFocused();
+  await expect(dialog.getByTestId('addition-feedback')).toBeFocused();
+  await expect(done).toHaveText('Done (1)');
+  await expect(undo).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(open).toBeFocused();
   await expect(rows).toHaveAttribute('data-entry-id',first!);
@@ -247,10 +241,10 @@ test('undo keeps earlier occurrences and removes one whole connection per step',
 
 test.describe('multiple entry',()=>{
   test.use({hasTouch:true});
-  for(const [locale,summary,undoName,returnName,clearName,resetName] of [
-    ['de','2 Elemente · 1T → 1T','Letztes zurücknehmen','Zur Kür (2)','Suchfeld leeren','Filter löschen'],
-    ['en','2 elements · 1T → 1T','Undo last addition','Back to program (2)','Clear search','Reset filters'],
-    ['ru','2 элемента · 1T → 1T','Отменить последнее добавление','К программе (2)','Очистить поиск','Сбросить фильтры']
+  for(const [locale,message,undoName,returnName,clearName,resetName] of [
+    ['de','1T hinzugefügt.','Rückgängig','Fertig (2)','Suchfeld leeren','Filter löschen'],
+    ['en','1T added.','Undo','Done (2)','Clear search','Reset filters'],
+    ['ru','1T добавлено.','Отменить','Готово (2)','Очистить поиск','Сбросить фильтры']
   ] as const){
     for(const [width,height] of [[320,800],[360,800],[390,844],[1280,800]] as const){
       test(`clear only the query and keep both toe loops ${locale} ${width}`,async({page})=>{
@@ -265,9 +259,9 @@ test.describe('multiple entry',()=>{
         const add=page.getByTestId('add-1T');
         await add.tap();
         await add.tap();
-        const order=dialog.getByRole('status');
-        await expect(order).toHaveText(summary);
-        await checkText(order);
+        const added=dialog.getByTestId('addition-feedback');
+        await expect(added).toHaveText(message);
+        await checkText(added);
         await query.fill(locale==='ru'?'Лутц':'Lutz');
         await expect(page.getByTestId('add-1Lz')).toBeVisible();
         const button=(name:string)=>dialog.getByRole('button',{name,exact:true});
@@ -283,32 +277,10 @@ test.describe('multiple entry',()=>{
         await expect(filter).toHaveAttribute('aria-pressed','true');
         await reset.press('Enter');
         await expect(filter).toHaveAttribute('aria-pressed','false');
-        await expect(order).toHaveText(summary);
         await back.tap();
-        await expect(open).toBeFocused();
-        await open.press('Enter');
-        await expect(undo).toBeDisabled();
-        await page.goBack();
         await expect(open).toBeFocused();
         await expect(page.getByTestId('program-entry').locator('code')).toHaveText(['1T','1T']);
       });
     }
   }
-});
-
-test('long picker order scrolls to the latest code and back to the first',async({page})=>{
-  await page.setViewportSize({width:320,height:800});
-  await page.getByTestId('open-element-picker').click();
-  const order=page.getByRole('dialog').getByRole('status');
-  const codes=['1Lz',...Array<string>(18).fill('SSp1'),'1T'];
-  for(const code of codes)await page.getByTestId('add-'+code).click();
-  await expect(order).toHaveText('20 elements · '+codes.join(' → '));
-  const edge=()=>order.evaluate(e=>e.scrollHeight-e.clientHeight-e.scrollTop);
-  expect(await edge()).toBeLessThanOrEqual(1);
-  await order.press('Home');
-  await expect.poll(()=>order.evaluate(e=>e.scrollTop)).toBe(0);
-  expect(await edge()).toBeGreaterThan(0);
-  await page.getByRole('button',{name:'Undo last addition'}).click();
-  await expect(order).toHaveText('19 elements · '+codes.slice(0,-1).join(' → '));
-  expect(await edge()).toBeLessThanOrEqual(1);
 });
