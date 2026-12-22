@@ -45,6 +45,41 @@ test('Senior credit follows the second solo 4T after a move', async ({ page }) =
   await checkCredit();
 });
 
+for(const category of ['Senior Women','Senior Men']){
+ test(`${category} explains the 80 percent credit only on the second solo 3A`,async({page},info)=>{
+  await selectCategory(page,category);
+  const codes=['3A','3A','CCoSp4','FSSp2','StSq4','ChSq1','ChSp1'];
+  for(const code of codes)await add(page,code);
+  const rows=page.getByTestId('program-entry');
+  const note=page.locator('.credit-note');
+  // Communication 2786. 8.00 + 6.40 + 4.20 + 2.80 + 4.10 + 3.50 + 3.50 = 32.50. Rule 612 gives 80% for the second solo.
+  await expect(page.getByTestId('assessment')).toContainText('32.50');
+  for(const [index,value] of ['8.00','6.40','4.20','2.80','4.10','3.50','3.50'].entries())
+   await expect(rows.nth(index).locator('.entry-line strong')).toHaveText(value);
+  for(const [locale,text] of [
+   ['de','Zweiter Solo-3A · 80 % von 8,00 = 6,40'],['ru','Второй сольный 3A · 80 % от 8,00 = 6,40'],['en','Second solo 3A · 80% of 8.00 = 6.40']
+  ]){
+   await page.getByLabel('Language').selectOption(locale);
+   await expect(note).toHaveText([text]);
+   await expect(rows.nth(1).locator('.credit-note')).toHaveText(text);
+  }
+  if(category==='Senior Women')await page.screenshot({path:info.outputPath('second-solo.png')});
+  // A connection with 3A does not use the rule for two solos, in either order.
+  await editProgram(page,1);
+  await rows.nth(1).getByRole('button',{name:/^Replace/}).click();
+  await page.getByTestId('element-query').fill('3A+1Lo');
+  await page.getByRole('button',{name:'Replace 3A+1Lo',exact:true}).click();
+  // 3A with 8.00 and 1Lo with 0.50.
+  await expect(page.getByTestId('assessment')).toContainText('34.60');
+  await expect(note).toHaveCount(0);
+  await editProgram(page,1);
+  await rows.nth(1).getByRole('button',{name:/^Move up/}).click();
+  await expect(rows.first().locator('.entry-line strong')).toHaveText('8.50');
+  await expect(rows.nth(1).locator('.entry-line strong')).toHaveText('8.00');
+  await expect(note).toHaveCount(0);
+ });
+}
+
 test('Bronze explains a duplicate spin and clears the finding after removal', async ({ page }) => {
   await selectCategory(page,'Adult Bronze');
   for (const code of ['1Lz', 'SSpB', 'ChSq1']) await add(page, code);
