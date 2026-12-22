@@ -3,7 +3,6 @@ import {computed,nextTick,onUnmounted,ref,watch} from 'vue';
 import Planner from './App.vue';
 import StepGenerator from './StepGenerator.vue';
 import ActionIcon from './ActionIcon.vue';
-import {plannerEntries,type PlannerState} from './planner-history';
 import {appText} from './app-text';
 import LanguageControl from './LanguageControl.vue';
 import {browserLocale,type Locale} from './i18n';
@@ -36,7 +35,6 @@ watch(locale,value=>{
  document.documentElement.lang=value;
  try{localStorage.setItem('skating-c2-language',value);}catch{/* Keep the session language. */}
 });
-let plannerState:PlannerState|undefined=history.state?.planningPanel?history.state:undefined;
 async function display(next?:Tool){
  const previous=tool.value;
  if(next===previous)return;
@@ -50,18 +48,14 @@ async function display(next?:Tool){
  document.querySelector<HTMLElement>(next?'.home':'#open-'+previous)?.focus();
 }
 function open(next:Tool){
- const entries=next==='steps'?[{practice:true}]:plannerEntries(plannerState??{planningPanel:'program'});
- for(const state of entries)history.pushState(state,'');
+ history.pushState(next==='steps'?{practice:true}:{planningPanel:'library'},'');
  void display(next);
 }
 function home(){
- if(tool.value==='planner')plannerState=history.state;
  history.pushState({},'');
  void display();
 }
 function back(){
- // The browser Back button can leave the planner from a view that Home did not save.
- if(history.state?.planningPanel)plannerState=history.state;
  void display(currentTool());
 }
 window.addEventListener('popstate',back);

@@ -59,8 +59,8 @@ defineEmits<{home:[]}>();
 const t=(key:TextKey)=>text(locale.value,key);
 const profiles=ref<Profile[]>([]),selected=ref(''),repertoire=ref<Repertoire>(),limits=ref(emptyLimits());
 const pending=ref(false),failure=ref(false);let revision=0;
-const primaryPanels=['program','ability','suggestions','library'] as const;
-const panels=[...primaryPanels,'training','exclusions','sources'] as const;
+const primaryPanels=['program','ability','suggestions'] as const;
+const panels=[...primaryPanels,'library','training','exclusions','sources'] as const;
 type Panel=typeof panels[number];
 function destination(panel:Panel){
  if(panel==='training')return 'program';
@@ -68,8 +68,8 @@ function destination(panel:Panel){
  if(panel==='sources')return 'suggestions';
  return panel;
 }
-const activePanel=ref<Panel>('program'),search=ref<InstanceType<typeof PlanningSearch>>();
-// These views have their own return action. The header then shows the start page as a home symbol.
+const activePanel=ref<Panel>('library'),search=ref<InstanceType<typeof PlanningSearch>>();
+// These views have their own return action. The header then shows its target as a symbol instead of a second arrow.
 const nestedView=computed(()=>activePanel.value==='training'||activePanel.value==='sources'
  ||activePanel.value==='library'&&library.value?.readingVersions
  ||activePanel.value==='suggestions'&&search.value?.resultsOpen);
@@ -83,19 +83,19 @@ const categories=ref<InstanceType<typeof CategoryDialog>>();
 const panelCopy={
  en:{
   mixed:'Allow mixed rotation directions within a connection',navigation:'Planning areas',
-  ability:'Ability',program:'My program',suggestions:'Suggestions',exclusions:'Exclusions',
+  ability:'Ability',program:'Program',suggestions:'Suggestions',exclusions:'Exclusions',
   paused:'Paused',
   same:'Combinations and sequences · same direction',both:'Combinations and sequences · mixed directions'
  },
  de:{
   mixed:'Gemischte Drehrichtungen erlauben',navigation:'Planungsbereiche',
-  ability:'Können',program:'Meine Kür',suggestions:'Vorschläge',exclusions:'Ausschlüsse',
+  ability:'Können',program:'Kür',suggestions:'Vorschläge',exclusions:'Ausschlüsse',
   paused:'Pausiert',
   same:'Kombis und Sequenzen · gleiche Drehrichtung',both:'Kombis und Sequenzen · gemischte Drehrichtungen'
  },
  ru:{
   mixed:'Разрешить разные направления вращения в каскадах и комбинациях',navigation:'Разделы планирования',
-  ability:'Навыки',program:'Моя программа',suggestions:'Варианты',exclusions:'Исключения',
+  ability:'Навыки',program:'Программа',suggestions:'Варианты',exclusions:'Исключения',
   paused:'Пауза',
   same:'Каскады и комбинации · одно направление',both:'Каскады и комбинации · разные направления'
  }
@@ -110,15 +110,11 @@ const keepSummary=computed(()=>{
  if(codes.length===entries.value.length)return copy[0];
  return codes.length?copy[2]+' · '+codes.join(' · '):copy[1];
 });
-const hasPlan=computed(()=>Boolean(entries.value.length || excludedConnections.value.length || allowMixedDirections.value
- || Object.keys(limits.value.jumps).length || Object.keys(limits.value.spins).length || limits.value.steps
- || Object.keys(limits.value.unlevelledElements).length));
-const draftName=ref('');
 const panelLabels=computed(()=>panelCopy[locale.value]);
 const readingPositions:Partial<Record<Panel,number>>={};
 const ui=computed(()=>appText[locale.value]);
 const library=ref<InstanceType<typeof ProgramLibrary>>();
-const programName=computed(()=>draftName.value.trim()||library.value?.activeName||ui.value.unnamed);
+const programName=computed(()=>library.value?.activeName||ui.value.unnamed);
 const toast=ref('');
 const notice=ref<HTMLElement>();
 watch(()=>library.value?.error,()=>{toast.value='';});
@@ -147,9 +143,12 @@ function comparisonChanged(open:boolean){
 }
 let panelPosition=history.state?.panelPosition??0;
 const originalRestoration=history.scrollRestoration;
-activePanel.value=savedPanel(history.state)??'program';
+activePanel.value=savedPanel(history.state)??'library';
 
+// Without readable storage, the skater can still edit the open entries.
+const programOpen=computed(()=>!!library.value?.activeId||!!library.value?.error||storageState.value==='access'||storageState.value==='save');
 async function showPanel(panel:Panel,source:'menu'|'history'='menu'){
+ if(!programOpen.value&&!loadingWorkspace.value)panel='library';
  toast.value='';
  if(source==='menu'&&panel==='suggestions')settingCaller=undefined;
  const returning=activePanel.value==='training'&&panel==='program';
@@ -167,7 +166,7 @@ async function showPanel(panel:Panel,source:'menu'|'history'='menu'){
  window.scrollTo(0,panel==='training'?0:changed?readingPositions[panel]??0:0);
  if(panel==='training'){trainingHeading.value?.focus({preventScroll:true});return;}
  if(returning){menuTrigger()?.focus({preventScroll:true});return;}
- document.getElementById('panel-'+destination(panel))?.focus({preventScroll:true});
+ document.getElementById(panel==='library'?'area-library':'panel-'+destination(panel))?.focus({preventScroll:true});
 }
 const activeGroupSelector='.group-selector [aria-pressed=true]';
 async function selectGroup(group:typeof activeGroup.value|'exclusions'){
@@ -272,7 +271,7 @@ onMounted(()=>{
  history.replaceState({planningPanel:activePanel.value,panelPosition},'');
  window.addEventListener('keydown',shortcuts);
  window.addEventListener('popstate',restorePanel);
- if(activePanel.value!=='program')void showPanel(activePanel.value,'history');
+ if(activePanel.value!=='library')void showPanel(activePanel.value,'history');
 });
 onUnmounted(()=>{
  window.removeEventListener('storage',workspaceChanged);
@@ -435,13 +434,6 @@ const currentWorkspace=computed<Workspace|undefined>(()=>profile.value?{
  excludedConnections:excludedConnections.value,allowMixedDirections:allowMixedDirections.value,locale:locale.value
 }:undefined);
 
-const draftStatus=computed(()=>{
- const t=workspaceText[locale.value];
- if(storageState.value!=='saved'||library.value?.error)return;
- const name=draftName.value.trim();
- const version=library.value?.activeId?(library.value.isDirty?t.changed:''):t.first;
- return [version,name&&name!==library.value?.activeName?t.name:''].filter(Boolean).join(' · ');
-});
 async function saveWorkspace(){
  const current=currentWorkspace.value;
  if(!current||loadingWorkspace.value&&!ready.value)return;
@@ -477,8 +469,7 @@ function moveHistory(redo:boolean){
  if(undoAdoption)adoptionState.value='undone';
 }
 async function saveVersion(){
- if(!library.value?.saveCurrent(draftName.value.trim()))return showPanel('library');
- draftName.value='';
+ if(!library.value?.saveCurrent())return showPanel('library');
  notify(ui.value.saved);
  await nextTick();
  const message=notice.value,trigger=menuTrigger();
@@ -491,7 +482,7 @@ async function saveVersion(){
 function saveVariant(next:ProgramEntry[],position:number){
  const w=currentWorkspace.value;
  const label=ui.value.suggestion+' '+position;
- const name=[draftName.value.trim()||library.value?.activeName,label].filter(Boolean).join(' · ');
+ const name=[library.value?.activeName,label].filter(Boolean).join(' · ');
  if(ready.value&&w)library.value?.copySuggestion({...w,entries:next,complete:true},label,name,()=>notify(label+' · '+ui.value.variant));
  else void showPanel('library');
 }
@@ -536,7 +527,7 @@ async function openLibraryProgram(w:Workspace,commit:()=>boolean,unchanged:()=>b
   if(!unchanged()){loadingError.value='switchCancelled';return;}
   if(!storeProgramSwitch(w,commit))return;
   ready.value=false;
-  session.value++;draftName.value='';
+  session.value++;
   timeline.reset();
   applyWorkspace(w);
   await nextTick();
@@ -544,17 +535,21 @@ async function openLibraryProgram(w:Workspace,commit:()=>boolean,unchanged:()=>b
   timeline.record(w);
   storageState.value='saved';
   readingPositions.program=0;
-  await showPanel('program');
+  await showPanel(library.value?.activeId?'program':'library');
  }catch{if(!cancelled)loadingError.value='error';}
  finally{stop();if(!cancelled)loadingWorkspace.value=false;}
 }
-// Ask for the category once. The stored workspace prevents a second question.
-const firstStart=ref(false);
-watch([firstStart,loadingWorkspace,()=>props.visible],([first,loading,visible])=>{
- if(!first||loading||!visible)return;
- firstStart.value=false;
- categories.value?.open();
+watch([programOpen,loadingWorkspace,()=>props.visible],([open,loading,visible])=>{
+ if(open||loading||!visible||activePanel.value==='library')return;
+ history.replaceState({planningPanel:'library',panelPosition},'');
+ void showPanel('library','history');
 },{flush:'post'});
+// The start page always opens the list of programs.
+watch(()=>props.visible,visible=>{
+ if(!visible||savedPanel(history.state)!=='library')return;
+ library.value?.restoreVersions(history.state?.versions);
+ if(activePanel.value!=='library')void showPanel('library','history');
+});
 async function restoreWorkspace(){
  ready.value=false;storageState.value=undefined;
  let raw:string|null;
@@ -566,18 +561,22 @@ async function restoreWorkspace(){
   applyWorkspace(saved);
  }else{
   selected.value=profiles.value[0]?.context.profile??'';
-  firstStart.value=true;
  }
  await nextTick();ready.value=true;timeline.reset();
  if(saved){
   timeline.record(saved);
   storageState.value='saved';
+  await nextTick();
+  library.value?.adoptDraft();
  }else await saveWorkspace();
 }
 async function replaceWorkspace(){
  // Only this explicit action replaces a rejected snapshot. setItem stays atomic on quota failure.
  selected.value=profiles.value[0]?.context.profile??'';limits.value=emptyLimits();excludedConnections.value=[];allowMixedDirections.value=false;editor.value?.replaceEntries([],false);
- await nextTick();ready.value=true;timeline.reset();await saveWorkspace();await focusAfterRecovery();
+ await nextTick();ready.value=true;timeline.reset();await saveWorkspace();
+ // The open program keeps its last stored state in the list.
+ library.value?.release();
+ await showPanel('library');
 }
 async function focusAfterRecovery(){await nextTick();if(storageState.value!=='saved')return;
  if(categoryControl.value)categoryControl.value.focus();
@@ -597,14 +596,12 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
 <template>
  <div class="app-frame planner-frame" :data-panel="activePanel">
  <header v-if="visible" class="navbar">
-  <button class="home" data-testid="home" :aria-label="ui.planner+' · '+ui.home" @click="$emit('home')"><ActionIcon :name="nestedView?'home':'previous'"/> <span>{{ui.planner}}</span></button>
-  <label v-if="activePanel!=='training' && !library?.readingVersions"><span>{{t('category')}} · 2026/27</span>
-   <button ref="categoryControl" data-testid="category" aria-haspopup="dialog" :aria-label="t('category')" :aria-description="profile && profileName(profile)" :value="selected" :disabled="loadingWorkspace" @click="openCategories">{{profile?profileName(profile):t('category')}} <ActionIcon name="next"/></button>
-  </label>
+  <button v-if="activePanel==='library'" class="home" data-testid="home" @click="$emit('home')"><ActionIcon :name="nestedView?'home':'previous'"/> <span>{{ui.home}}</span></button>
+  <button v-else class="home" data-testid="my-programs" @click="showPanel('library')"><ActionIcon :name="nestedView?'library':'previous'"/> <span>{{ui.library}}</span></button>
   <LanguageControl v-model="locale" :compact="narrow"/>
  </header>
- <CategoryDialog ref="categories" v-model="selected" :profiles="profiles" :locale="locale" :name="profileName" @closed="(categoryCaller ?? categoryControl)?.focus()"/>
- <nav class="panel-navigation" :aria-label="panelLabels.navigation">
+ <CategoryDialog ref="categories" v-model="selected" :filled="!!entries.length" @copy="library?.copyToCategory($event)" :profiles="profiles" :locale="locale" :name="profileName" @closed="(categoryCaller ?? categoryControl)?.focus()"/>
+ <nav v-if="programOpen && activePanel!=='library'" class="panel-navigation" :aria-label="panelLabels.navigation">
   <button v-for="panel in primaryPanels" :key="panel" :id="'panel-'+panel" :data-testid="'panel-'+panel"
    :aria-current="destination(activePanel)===panel?'page':undefined" :aria-controls="'area-'+panel" @click="showPanel(panel)">
    <ActionIcon :name="panel"/>
@@ -612,7 +609,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
   </button>
  </nav>
  <main>
- <div class="workbar" v-if="activePanel==='program' || activePanel==='ability'">
+ <div class="workbar" v-if="['program','ability','exclusions'].includes(activePanel)">
   <h1 v-if="activePanel==='program'" id="program" class="work-title" :class="{'long-title':programName.length>16}" tabindex="-1">{{programName}}</h1>
   <div class="work-actions">
    <span class="history-trigger">
@@ -629,17 +626,19 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
      <button data-testid="save-version" :disabled="!ready||loadingWorkspace" @click="close(saveVersion)"><ActionIcon name="save"/>{{ui.save}}</button>
      <button :disabled="!ready||loadingWorkspace" @click="close(()=>library?.copyProgram())"><ActionIcon name="copy"/>{{ui.copy}}</button>
      <button data-testid="open-training" :disabled="!entries.length" @click="close(()=>showPanel('training'))"><ActionIcon name="clipboard"/>{{ui.training}}</button>
-     <button :disabled="!ready||loadingWorkspace" @click="close(()=>library?.newProgram())"><ActionIcon name="add"/>{{ui.unnamed}}</button>
     </ActionMenu>
    </template>
   </div>
+ </div>
+ <div v-if="['program','ability','exclusions'].includes(activePanel)" class="program-line">
+  <button ref="categoryControl" data-testid="category" aria-haspopup="dialog" :aria-label="t('category')" :aria-description="profile && profileName(profile)" :value="selected" :disabled="loadingWorkspace" @click="openCategories">{{profile?profileName(profile):t('category')}} <ActionIcon name="next"/></button>
+  <span v-if="activePanel==='program' && (storageState==='saved'||storageState==='pending')" data-testid="workspace-storage" :data-state="storageState">{{library?.error?'':library?.activeState}}</span>
  </div>
  <p v-if="toast&&!library?.error&&ready" ref="notice" class="app-toast" role="status">{{toast}}</p>
  <p v-if="failure" role="alert">{{t('failure')}} <button @click="profiles.length?refresh():initialize()">{{t('retry')}}</button></p>
  <p v-if="loadingError" role="alert">{{ui[loadingError]}}</p>
  <p v-if="library?.problem && activePanel!=='library'" role="alert">{{library.problem}} <button @click="showPanel('library')">{{ui.library}}</button></p>
- <p v-if="storageState==='saved'||storageState==='pending'" v-show="draftStatus && (hasPlan||library?.activeName||draftName||canUndo) && ['program','ability'].includes(activePanel)" data-testid="workspace-storage" :data-state="storageState" class="storage-saved">{{draftStatus}}</p>
- <p v-else-if="storageState" data-testid="workspace-storage" role="alert">
+ <p v-if="storageState && storageState!=='saved' && storageState!=='pending'" data-testid="workspace-storage" role="alert">
   {{workspaceText[locale][storageState]}}
   <button @click="retryWorkspace">{{workspaceText[locale].retry}}</button>
   <button v-if="storageState!=='conflict'" @click="replaceWorkspace">{{workspaceText[locale].replace}}</button>
@@ -650,11 +649,11 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
   <section id="area-library" class="planning-panel" tabindex="-1" v-show="activePanel==='library'">
    <fieldset class="editor-guard" :disabled="loadingWorkspace">
     <ProgramLibrary @versions="libraryHistory({versions:$event})" @naming="libraryHistory({naming:true})" @back="goBack"
-     :visible="activePanel==='library'" :draft-check="editor?.libraryCheck" :draft-name="draftName" @name="draftName=$event" :profiles="profiles" :category-label="profileName" ref="library" :locale="locale" :workspace="currentWorkspace" :writable="ready" @open="openLibraryProgram" @resume="showPanel('program')"/>
+     :visible="activePanel==='library'" :draft-check="editor?.libraryCheck" :profiles="profiles" :category-label="profileName" ref="library" :locale="locale" :workspace="currentWorkspace" :writable="ready" @open="openLibraryProgram" @resume="showPanel('program')"/>
    </fieldset>
   </section>
   <section id="area-program" class="planning-panel" tabindex="-1" v-show="activePanel==='program'" :aria-label="panelLabels.program">
-     <fieldset :disabled="loadingWorkspace" class="editor-guard"><ManualEditor :adoption-state="adoptionState" :adopted-position="adoptedPosition" @undo-adoption="moveHistory(false)" :category="profile && profileName(profile)" :sources="profile?.sources" :saved-message="draftStatus" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" ref="editor" @change="onProgramChange" :context="profile?.context" :limits="limits" :repertoire="repertoire" :locale="locale">
+     <fieldset :disabled="loadingWorkspace" class="editor-guard"><ManualEditor :adoption-state="adoptionState" :adopted-position="adoptedPosition" @undo-adoption="moveHistory(false)" :category="profile && profileName(profile)" :sources="profile?.sources" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" ref="editor" @change="onProgramChange" :context="profile?.context" :limits="limits" :repertoire="repertoire" :locale="locale">
       <button ref="findButton" data-testid="complete-program" :disabled="pending||!profile" @click="reviewConditions">{{menuText.find}}</button>
      </ManualEditor></fieldset>
   </section>

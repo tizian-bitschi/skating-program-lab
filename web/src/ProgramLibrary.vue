@@ -6,39 +6,39 @@ import ActionIcon from './ActionIcon.vue';
 import {appText} from './app-text';
 import {computed,nextTick,ref,onUnmounted} from 'vue';
 import type {Profile} from './api';
-import {createProgram,differs,emptyLibrary,latest,libraryKey,parseLibrary,preserve,snapshot,type Library,type SavedProgram} from './library';
+import {createProgram,current as currentState,differs,emptyLibrary,keepDraft,latest,libraryKey,parseLibrary,saveVersion,snapshot,type Library,type SavedProgram} from './library';
 import type {Locale} from './i18n';
-import {workspaceText,type Workspace} from './workspace';
+import type {Workspace} from './workspace';
 
-const props=defineProps<{visible:boolean;draftCheck?:LibraryCheck;locale:Locale;draftName:string;workspace?:Workspace;writable:boolean;profiles:Profile[];categoryLabel:(profile:Profile)=>string}>();
-const emit=defineEmits<{versions:[id:string];naming:[];back:[];resume:[];name:[value:string];open:[workspace:Workspace,commit:()=>boolean,unchanged:()=>boolean]}>();
+const props=defineProps<{visible:boolean;draftCheck?:LibraryCheck;locale:Locale;workspace?:Workspace;writable:boolean;profiles:Profile[];categoryLabel:(profile:Profile)=>string}>();
+const emit=defineEmits<{versions:[id:string];naming:[];back:[];resume:[];open:[workspace:Workspace,commit:()=>boolean,unchanged:()=>boolean]}>();
 const labels=computed(()=>({
  de:{
-  version:'Version',latest:'Neueste',versionOpen:'Version öffnen',storage:'Deine Küren werden in diesem Browser gespeichert.',title:'Bibliothek',name:'Name der Kür',base:'Kür',copy:'Kopie',create:'Neue Kür',confirmCreate:'Anlegen',
+  version:'Version',latest:'Neueste',versionOpen:'Version öffnen',storage:'Deine Küren werden in diesem Browser gespeichert.',title:'Meine Küren',name:'Name der Kür',base:'Kür',copy:'Kopie',create:'Neue Kür',confirmCreate:'Anlegen',
   current:'Aktiv',rename:'Umbenennen',
   delete:'In den Papierkorb',confirm:'Diese Kür mit allen Versionen in den Papierkorb verschieben?',yes:'Verschieben',cancel:'Abbrechen',
   trash:'Papierkorb',restore:'Wiederherstellen',versions:'Versionen',favorite:'Favorit',empty:'Noch keine Kür gespeichert.',
   error:'Meine Küren lassen sich nicht lesen. Die gespeicherten Daten bleiben erhalten.',
   failed:'Speichern fehlgeschlagen. Prüfe den freien Browserspeicher.',conflict:'Die Sammlung hat sich in einem anderen Tab geändert.',retry:'Sammlung neu laden',
-  draft:'Entwurf',blank:'Ohne Elemente',updated:'Letzte Version'
+  category:'Kategorie',choose:'Kategorie wählen',changed:'geändert',noVersion:'Noch keine Version',unsaved:'Diese Kür hat Änderungen ohne Version. Die gewählte Version ersetzt sie.',saveFirst:'Erst Version speichern',replace:'Änderungen verwerfen',blank:'Ohne Elemente',updated:'Letzte Version'
  },
  en:{
-  version:'Version',latest:'Latest',versionOpen:'Open version',storage:'Your programs are saved in this browser.',title:'Library',name:'Program name',base:'Program',copy:'Copy',create:'New program',confirmCreate:'Create',
+  version:'Version',latest:'Latest',versionOpen:'Open version',storage:'Your programs are saved in this browser.',title:'My programs',name:'Program name',base:'Program',copy:'Copy',create:'New program',confirmCreate:'Create',
   current:'Active',rename:'Rename',
   delete:'Move to trash',confirm:'Move this program and all versions to the trash?',yes:'Move',cancel:'Cancel',
   trash:'Trash',restore:'Restore',versions:'Versions',favorite:'Favorite',empty:'No programs saved.',
   error:'Cannot read the program library. The saved data is unchanged.',
   failed:'Save failed. Check the available browser storage.',conflict:'The library changed in another tab.',retry:'Reload library',
-  draft:'Draft',blank:'No elements',updated:'Latest version'
+  category:'Category',choose:'Choose a category',changed:'changed',noVersion:'No version yet',unsaved:'This program has changes without a version. The selected version replaces them.',saveFirst:'Save version first',replace:'Discard changes',blank:'No elements',updated:'Latest version'
  },
  ru:{
-  version:'Версия',latest:'Последняя',versionOpen:'Открыть версию',storage:'Ваши программы сохраняются в этом браузере.',title:'Библиотека',name:'Название программы',base:'Программа',copy:'Копия',create:'Новая программа',confirmCreate:'Создать',
+  version:'Версия',latest:'Последняя',versionOpen:'Открыть версию',storage:'Ваши программы сохраняются в этом браузере.',title:'Мои программы',name:'Название программы',base:'Программа',copy:'Копия',create:'Новая программа',confirmCreate:'Создать',
   current:'Активна',rename:'Переименовать',
   delete:'В корзину',confirm:'Переместить программу со всеми версиями в корзину?',yes:'Переместить',cancel:'Отмена',
   trash:'Корзина',restore:'Восстановить',versions:'Версии',favorite:'Избранное',empty:'Нет сохранённых программ.',
   error:'Не удалось загрузить программы. Данные не изменены.',
   failed:'Не удалось сохранить. Проверьте свободное место в браузере.',conflict:'Список изменился в другой вкладке.',retry:'Обновить список',
-  draft:'Черновик',blank:'Нет элементов',updated:'Последняя версия'
+  category:'Категория',choose:'Выберите категорию',changed:'изменена',noVersion:'Версий пока нет',unsaved:'В программе есть изменения без версии. Выбранная версия заменит их.',saveFirst:'Сначала сохранить версию',replace:'Отменить изменения',blank:'Нет элементов',updated:'Последняя версия'
  }
 })[props.locale]);
 
@@ -67,14 +67,12 @@ const problem=computed(()=>error.value?labels.value[error.value]:undefined);
 const activeId=computed(()=>data.value.activeId);
 const current=computed(()=>data.value.programs.find(p=>p.id===activeId.value));
 const activeName=computed(()=>current.value?.name??'');
-const draftSource=computed(()=>[labels.value.draft,props.draftName.trim()||activeName.value].filter(Boolean).join(' · '));
 const live=computed(()=>data.value.programs.filter(p=>p.deletedAt===null)
- .sort((a,b)=>Number(b.favorite)-Number(a.favorite)||latest(b).at-latest(a).at));
+ .sort((a,b)=>Number(b.favorite)-Number(a.favorite)||Number(b.id===activeId.value)-Number(a.id===activeId.value)||currentState(b).at-currentState(a).at));
 const selected=computed(()=>live.value.find(p=>p.id===selectedId.value));
 const backButton=ref<HTMLButtonElement>();
 const menus=ref<InstanceType<typeof ActionMenu>[]>([]);
-const draftMenu=ref<InstanceType<typeof ActionMenu>>();
-function restoreMenu(){return !!draftMenu.value?.restore()||menus.value.some(menu=>menu.restore());}
+function restoreMenu(){return menus.value.some(menu=>menu.restore());}
 function focusMenu(id:string){document.getElementById('library-menu-'+id)?.focus();}
 function showVersions(id:string){
  emit('versions',id);
@@ -83,41 +81,33 @@ function showVersions(id:string){
 function restoreVersions(id?:string){
  const returning=!id&&props.visible?selected.value:undefined;
  selectedId.value=id;
+ replacing.value=undefined;
  if(selected.value){
   nextTick(()=>{window.scrollTo(0,0);backButton.value?.focus();});
  }else if(returning)nextTick(()=>focusMenu(returning.id));
 }
 const savedCheck=useLibraryChecks(()=>{
  if(!props.visible||!props.workspace||error.value)return new Map();
- return new Map(live.value.filter(p=>p.id!==activeId.value||selectedId.value===p.id).map(p=>[p.id,latest(p).workspace]));
+ return new Map(live.value.filter(p=>p.id!==activeId.value||selectedId.value===p.id).map(p=>[p.id,(selectedId.value===p.id&&latest(p)||currentState(p)).workspace]));
 });
 const trash=computed(()=>data.value.programs.filter(p=>p.deletedAt!==null));
-const isDirty=computed(()=>{
- const w=props.workspace;
- if(!w)return false;
- if(current.value)return !!props.draftName.trim()&&props.draftName.trim()!==activeName.value||differs(w,latest(current.value).workspace);
- if(props.draftName.trim())return true;
- const inherited=data.value.programs.find(p=>p.id===data.value.inheritedFrom);
- if(inherited)return differs(w,{...latest(inherited).workspace,entries:[],complete:false});
- const l=w.personalLimits;
- if(w.context.profile!==props.profiles[0]?.context.profile)return true;
- return !!(w.entries.length||w.complete||w.excludedConnections.length||w.allowMixedDirections||l.steps||
-  Object.keys(l.spins).length||Object.keys(l.jumps).length||Object.keys(l.unlevelledElements).length);
-});
-// Automatic storage of the draft does not create a version.
-const versionState=computed(()=>{
- const t=workspaceText[props.locale];
- if(!current.value)return t.first;
- if(isDirty.value)return t.changed;
- // A storage failure must not look like a successful save.
- return props.writable?t.stored:'';
-});
+function hasChanges(program:SavedProgram){
+ const version=latest(program);
+ return !version||differs(displayPlan(program),version.workspace);
+}
+function versionState(program:SavedProgram){
+ const count=program.versions.length;
+ if(!count)return labels.value.noVersion;
+ return labels.value.version+' '+count+(hasChanges(program)?', '+labels.value.changed:'');
+}
+const activeState=computed(()=>current.value?versionState(current.value):'');
 function write(mutate:(next:Library)=>void){
  if(!props.writable||!props.workspace||error.value)return false;
  try{
   if(localStorage.getItem(libraryKey)!==source){error.value='conflict';return false;}
   const next=source===null?emptyLibrary():parseLibrary(source);
   mutate(next);
+  delete next.inheritedFrom;
   const raw=JSON.stringify(next);
   const checked=parseLibrary(raw);
   localStorage.setItem(libraryKey,raw);
@@ -127,20 +117,18 @@ function write(mutate:(next:Library)=>void){
   return true;
  }catch{error.value='failed';return false;}
 }
-function keepDraft(next:Library,w:Workspace,requested:string){
- const active=next.programs.find(p=>p.id===next.activeId);
- if(active&&requested)active.name=requested;
- preserve(next,w,requested||labels.value.base);
-}
-function displayName(program:SavedProgram){
- return program.id===activeId.value&&props.draftName.trim()||program.name;
-}
-function saveCurrent(name?:string){
+function saveCurrent(){
  const w=props.workspace;
- if(!w)return false;
- const ok=write(next=>keepDraft(next,w,name||props.draftName.trim()));
- if(ok)emit('name','');
- return ok;
+ return !!w&&!!activeId.value&&write(next=>saveVersion(next.programs.find(p=>p.id===next.activeId)!,w));
+}
+/** Earlier releases could keep a draft without a program. Give it a row in the list. */
+function adoptDraft(){
+ const w=props.workspace;
+ if(w?.entries.length&&!activeId.value)write(next=>{next.activeId=createProgram(next,w,labels.value.base).id;});
+}
+/** Close the program without a change to its stored state. */
+function release(){
+ if(activeId.value)write(next=>{next.activeId=null;});
 }
 function copySuggestion(w:Workspace,label:string,automatic:string,saved:()=>void){
  requestName('copy',label,automatic,name=>{
@@ -150,13 +138,13 @@ function copySuggestion(w:Workspace,label:string,automatic:string,saved:()=>void
 const dialog=ref<HTMLDialogElement>();
 const field=ref<HTMLInputElement>();
 type NameAction='rename'|'copy'|'create';
-const action=ref<NameAction>(),origin=ref('');
+const action=ref<NameAction>(),origin=ref(''),category=ref('');
 const actionLabel=computed(()=>action.value==='copy'?appText[props.locale].copy:action.value&&labels.value[action.value]);
 const naming=computed(()=>!!action.value);
 let submitName:((name:string)=>void)|undefined;
 let accepted=false;
 let suspended:{kind:NameAction;source:string|null;draft:string;submit:(name:string)=>void}|undefined;
-function draftState(){return JSON.stringify([props.draftName,props.workspace]);}
+function draftState(){return JSON.stringify(props.workspace);}
 function restoreNaming(){
  if(!suspended||error.value||source!==suspended.source||draftState()!==suspended.draft)return false;
  action.value=suspended.kind;
@@ -168,6 +156,7 @@ async function requestName(kind:NameAction,from:string,initial:string,submit:(na
  action.value=kind;
  origin.value=from;
  title.value=initial;
+ category.value='';
  submitName=submit;
  accepted=false;
  emit('naming');
@@ -177,7 +166,8 @@ async function showNaming(){
  suspended=undefined;
  await nextTick();
  dialog.value?.showModal();
- field.value?.select();
+ if(action.value==='create')dialog.value?.querySelector('select')?.focus();
+ else field.value?.select();
 }
 function closeNaming(save=false){accepted=save;emit('back');}
 function finishNaming(){
@@ -197,28 +187,53 @@ function switchProgram(target:Workspace,select:(next:Library)=>string|null){
  const before=draftState();
  const library=data.value;
  emit('open',target,()=>write(next=>{
-  if(isDirty.value)keepDraft(next,draft,props.draftName.trim());
+  const open=next.programs.find(p=>p.id===next.activeId);
+  if(open)keepDraft(open,draft);
   next.activeId=select(next);
-  if(next.activeId)delete next.inheritedFrom;
  }),()=>data.value===library&&draftState()===before);
 }
 function copyProgram(program?:SavedProgram){
- const w=program?latest(program).workspace:props.workspace;
+ const w=program?displayPlan(program):props.workspace;
  if(!w)return;
  const target=snapshot({...w,locale:props.locale});
- const sourceName=program?.name||props.draftName.trim()||activeName.value;
+ const sourceName=program?.name||activeName.value;
  const automatic=[sourceName,labels.value.copy].filter(Boolean).join(' · ');
- requestName('copy',program?.name??draftSource.value,automatic,name=>{
+ requestName('copy',sourceName,automatic,name=>{
   switchProgram(target,next=>createProgram(next,target,name||automatic).id);
  });
 }
-function newProgram(){
+/** Copy the open program into another category and open the copy. The original stays the same. */
+function copyToCategory(profile:Profile){
  const w=props.workspace;
  if(!w)return;
- const fresh=snapshot({...w,entries:[],complete:false});
- requestName('create',contextName(w),labels.value.base,name=>{
+ const target=snapshot({...w,context:profile.context});
+ switchProgram(target,next=>createProgram(next,target,[activeName.value,props.categoryLabel(profile)].filter(Boolean).join(' · ')).id);
+}
+function newProgram(){
+ requestName('create','',labels.value.base,name=>{
+  const w=props.workspace,profile=props.profiles.find(p=>p.context.profile===category.value);
+  if(!w||!profile)return;
+  const fresh=snapshot({...w,context:profile.context,entries:[],complete:false});
   switchProgram(fresh,next=>createProgram(next,fresh,name||labels.value.base).id);
  });
+}
+// The index of the version that would replace changes without a version.
+const replacing=ref<number>();
+async function requestVersion(program:SavedProgram,index:number){
+ if(!hasChanges(program))return openVersion(program,program.versions[index]!.workspace);
+ replacing.value=index;
+ await nextTick();
+ document.getElementById('keep-changes')?.focus();
+}
+function saveAndOpen(program:SavedProgram,index:number){
+ const w=displayPlan(program),target=program.versions[index]!.workspace;
+ if(change(program,item=>saveVersion(item,w)))openVersion(program,target);
+}
+async function cancelReplacement(){
+ const index=replacing.value;
+ replacing.value=undefined;
+ await nextTick();
+ document.getElementById('open-version-'+index)?.focus();
 }
 function openVersion(program:SavedProgram,w:Workspace){
  switchProgram(snapshot({...w,locale:props.locale}),()=>program.id);
@@ -237,15 +252,8 @@ async function toggleFavorite(program:SavedProgram,event:MouseEvent){
   button.scrollIntoView({block:'nearest'});
  }
 }
-function renameProgram(program:SavedProgram,name:string){
- if(name && change(program,item=>item.name=name) && program.id===activeId.value)emit('name','');
-}
 function requestRename(program=current.value){
- const name=program?displayName(program):props.draftName.trim();
- requestName('rename',name||labels.value.draft,name,value=>{
-  if(program)renameProgram(program,value);
-  else emit('name',value);
- });
+ if(program)requestName('rename','',program.name,name=>{if(name)change(program,item=>item.name=name);});
 }
 const cancelButton=ref<HTMLButtonElement[]>([]);
 async function confirmRemoval(id:string){
@@ -267,7 +275,6 @@ function remove(program:SavedProgram){
  if(!props.workspace)return;
  switchProgram(snapshot({...props.workspace,entries:[],complete:false}),next=>{
   next.programs.find(p=>p.id===program.id)!.deletedAt=Date.now();
-  next.inheritedFrom=program.id;
   return null;
  });
 }
@@ -275,7 +282,7 @@ function formatDate(at:number){
  return new Date(at).toLocaleString(props.locale,{dateStyle:'medium',timeStyle:'short'});
 }
 function displayPlan(program:SavedProgram){
- return program.id===activeId.value&&props.workspace?props.workspace:latest(program).workspace;
+ return program.id===activeId.value&&props.workspace?props.workspace:currentState(program).workspace;
 }
 function contextName(w:Workspace){
  const profile=props.profiles.find(p=>p.context.profile===w.context.profile);
@@ -284,15 +291,17 @@ function contextName(w:Workspace){
 function codes(w:Workspace){return w.entries.map(e=>e.code).join(' · ')||labels.value.blank;}
 // A category control above saved versions would change the open draft instead.
 const readingVersions=computed(()=>!!selected.value);
-defineExpose({restoreMenu,restoreVersions,readingVersions,activeId,activeName,isDirty,saveCurrent,newProgram,requestRename,copySuggestion,copyProgram,naming,finishNaming,restoreNaming,error,problem});
+// Without a writable workspace, only the open program stays accessible.
+const blocked=computed(()=>!props.writable||!props.workspace);
+defineExpose({restoreMenu,restoreVersions,readingVersions,activeId,activeName,activeState,adoptDraft,release,saveCurrent,copyToCategory,requestRename,copySuggestion,copyProgram,naming,finishNaming,restoreNaming,error,problem});
 </script>
 
 <template>
  <div class="library">
-  <h2>{{selected?labels.versions+' · '+displayName(selected):labels.title}}</h2>
+  <h2>{{selected?labels.versions+' · '+selected.name:labels.title}}</h2>
   <p class="meta">{{labels.storage}}</p>
   <div v-if="error" role="alert">{{labels[error]}} <button @click="load">{{labels.retry}}</button></div>
-  <fieldset v-else :disabled="!writable||!workspace">
+  <div v-else>
    <section v-if="selected">
     <button ref="backButton" class="return" @click="emit('back')"><ActionIcon name="back"/>{{appText[locale].backToLibrary}}</button>
     <ol>
@@ -302,72 +311,78 @@ defineExpose({restoreMenu,restoreVersions,readingVersions,activeId,activeName,is
       <span>{{contextName(v.workspace)}}</span>
       <code>{{codes(v.workspace)}}</code>
       <LibraryAssessment v-if="!i" :locale="locale" :check="savedCheck(selected.id)"/>
-      <button data-testid="library-version" :aria-label="labels.versionOpen+' · '+(selected.versions.length-i)" @click="openVersion(selected,v.workspace)">{{labels.versionOpen}}</button>
+      <div v-if="replacing===selected.versions.length-1-i" class="row" role="group" :aria-label="labels.unsaved">
+       <strong>{{labels.unsaved}}</strong>
+       <button id="keep-changes" :disabled="blocked" data-testid="keep-changes" @click="saveAndOpen(selected,replacing)">{{labels.saveFirst}}</button>
+       <button class="danger" :disabled="blocked" data-testid="discard-changes" @click="openVersion(selected,v.workspace)">{{labels.replace}}</button>
+       <button @click="cancelReplacement">{{labels.cancel}}</button>
+      </div>
+      <button v-else :id="'open-version-'+(selected.versions.length-1-i)" :disabled="blocked" data-testid="library-version" :aria-label="labels.versionOpen+' · '+(selected.versions.length-i)" @click="requestVersion(selected,selected.versions.length-1-i)">{{labels.versionOpen}}</button>
      </li>
     </ol>
    </section>
    <div v-show="!selected">
-    <button class="primary create" data-testid="library-new" @click="newProgram">{{labels.create}}</button>
-   <p v-if="!live.length&&!isDirty">{{labels.empty}}</p>
+    <button :disabled="blocked" class="primary create" data-testid="library-new" @click="newProgram">{{labels.create}}</button>
+   <p v-if="!live.length">{{labels.empty}}</p>
    <article v-for="p in live" :key="p.id" data-testid="library-program" :class="{active:p.id===activeId}">
     <div class="row program-heading">
      <span class="icon-action">
-      <button class="star" :aria-pressed="p.favorite" :aria-label="labels.favorite+' · '+displayName(p)" @click="toggleFavorite(p,$event)">
+      <button :disabled="blocked" class="star" :aria-pressed="p.favorite" :aria-label="labels.favorite+' · '+p.name" @click="toggleFavorite(p,$event)">
        <ActionIcon name="star"/>
       </button>
       <span role="tooltip">{{labels.favorite}}</span>
      </span>
-     <button class="open" data-testid="library-open" :aria-current="p.id===activeId?'true':undefined" @click="p.id===activeId?emit('resume'):openVersion(p,latest(p).workspace)">
-      <strong>{{displayName(p)}}</strong>
-      <span v-if="p.id===activeId"><b class="current">{{labels.current}}</b><template v-if="versionState"> · <span data-testid="version-state">{{versionState}}</span></template></span>
+     <button class="open" :disabled="blocked&&p.id!==activeId" data-testid="library-open" :aria-current="p.id===activeId?'true':undefined" @click="p.id===activeId?emit('resume'):openVersion(p,currentState(p).workspace)">
+      <strong>{{p.name}}</strong>
       <span>{{contextName(displayPlan(p))}}</span>
+      <span><template v-if="p.id===activeId"><b class="current">{{labels.current}}</b> · </template><span data-testid="version-state">{{versionState(p)}}</span></span>
       <LibraryAssessment :locale="locale" :check="p.id===activeId?draftCheck:savedCheck(p.id)"/>
       <code>{{codes(displayPlan(p))}}</code>
-      <span class="meta">{{labels.updated}} · <time :datetime="new Date(latest(p).at).toISOString()">{{formatDate(latest(p).at)}}</time></span>
+      <span v-if="latest(p)" class="meta">{{labels.updated}} · <time :datetime="new Date(latest(p)!.at).toISOString()">{{formatDate(latest(p)!.at)}}</time></span>
      </button>
-     <ActionMenu ref="menus" :id="'library-menu-'+p.id" data-testid="library-menu" :name="'library-'+p.id" :locale="locale" :program="displayName(p)" v-slot="{close}">
-      <button data-testid="library-versions" @click="close(()=>showVersions(p.id))"><ActionIcon name="library"/>{{labels.versions}} ({{p.versions.length}})</button>
+     <ActionMenu ref="menus" :disabled="blocked" :id="'library-menu-'+p.id" data-testid="library-menu" :name="'library-'+p.id" :locale="locale" :program="p.name" v-slot="{close}">
+      <button v-if="p.versions.length" data-testid="library-versions" @click="close(()=>showVersions(p.id))"><ActionIcon name="library"/>{{labels.versions}} ({{p.versions.length}})</button>
       <button data-testid="library-rename" @click="close(()=>requestRename(p))"><ActionIcon name="rename"/>{{labels.rename}}</button>
       <button :data-testid="p.id===activeId?'library-variant':'library-duplicate'" @click="close(()=>copyProgram(p.id===activeId?undefined:p))"><ActionIcon name="copy"/>{{appText[locale].copy}}</button>
       <button class="danger" data-testid="library-delete" @click="close(()=>confirmRemoval(p.id))"><ActionIcon name="trash"/>{{labels.delete}}</button>
      </ActionMenu>
     </div>
     <div v-if="confirmId===p.id" class="row">
-     <strong>{{displayName(p)}} · {{labels.confirm}}</strong>
+     <strong>{{p.name}} · {{labels.confirm}}</strong>
      <button ref="cancelButton" class="cancel" @click="cancelRemoval">{{labels.cancel}}</button>
-     <button class="danger" data-testid="library-confirm" @click="remove(p)">{{labels.yes}}</button>
+     <button class="danger" :disabled="blocked" data-testid="library-confirm" @click="remove(p)">{{labels.yes}}</button>
     </div>
    </article>
    <details v-if="trash.length" class="trash">
     <summary>{{labels.trash}} ({{trash.length}})</summary>
-    <div class="row" v-for="p in trash" :key="p.id"><strong>{{p.name}}</strong><button data-testid="library-restore" @click="change(p,item=>item.deletedAt=null)">{{labels.restore}}</button></div>
+    <div class="row" v-for="p in trash" :key="p.id"><strong>{{p.name}}</strong><button :disabled="blocked" data-testid="library-restore" @click="change(p,item=>item.deletedAt=null)">{{labels.restore}}</button></div>
    </details>
    </div>
-  </fieldset>
-   <article v-if="workspace && (error || (!selected && !current && isDirty))">
-    <div class="row program-heading">
+  </div>
+   <article v-if="workspace && error">
     <button class="open" data-testid="library-draft" aria-current="true" @click="emit('resume')">
-     <strong>{{draftName.trim()||activeName||labels.draft}}</strong>
-     <span><b class="current">{{labels.current}}</b><template v-if="!error"> · <span data-testid="version-state">{{versionState}}</span></template></span>
+     <strong>{{activeName||labels.base}}</strong>
+     <span class="current">{{labels.current}}</span>
      <span>{{contextName(workspace)}}</span>
      <LibraryAssessment :locale="locale" :check="draftCheck"/>
      <code>{{codes(workspace)}}</code>
     </button>
-    <ActionMenu v-if="!error" ref="draftMenu" id="library-menu-draft" data-testid="library-menu" name="library-draft" :locale="locale" :program="draftSource" v-slot="{close}">
-     <button :disabled="!writable" @click="close(()=>requestRename())"><ActionIcon name="rename"/>{{labels.rename}}</button>
-     <button :disabled="!writable" data-testid="library-variant" @click="close(()=>copyProgram())"><ActionIcon name="copy"/>{{appText[locale].copy}}</button>
-    </ActionMenu>
-    </div>
    </article>
  </div>
  <Teleport to="body">
   <dialog v-if="naming" ref="dialog" class="naming" aria-labelledby="naming-action" @cancel.prevent="closeNaming()">
    <form @submit.prevent="closeNaming(true)">
     <h2 id="naming-action">{{actionLabel}}</h2>
-    <p>{{origin}}</p>
-    <label>{{labels.name}}<input ref="field" v-model="title" maxlength="100" autofocus></label>
+    <p v-if="origin">{{origin}}</p>
+    <label v-if="action==='create'">{{labels.category}}
+     <select v-model="category" data-testid="new-category" required>
+      <option value="" disabled>{{labels.choose}}</option>
+      <option v-for="p in profiles" :key="p.context.profile" :value="p.context.profile">{{categoryLabel(p)}}</option>
+     </select>
+    </label>
+    <label>{{labels.name}}<input ref="field" v-model="title" maxlength="100"></label>
     <div class="row">
-     <button class="primary" :disabled="action==='rename'&&!title.trim()">{{action==='create'?labels.confirmCreate:actionLabel}}</button>
+     <button class="primary" :disabled="action==='rename'&&!title.trim()||action==='create'&&!category">{{action==='create'?labels.confirmCreate:actionLabel}}</button>
      <button type="button" @click="closeNaming()">{{labels.cancel}}</button>
     </div>
    </form>
@@ -380,13 +395,12 @@ defineExpose({restoreMenu,restoreVersions,readingVersions,activeId,activeName,is
 .naming::backdrop{background:#122c3e66}
 .naming h2{margin:0}
 .naming p{background:#e2f5ef;padding:8px}
-.naming input{display:block;width:100%;margin:4px 0 16px}
+.naming :is(input,select){display:block;width:100%;margin:4px 0 16px}
 
 .library{overflow-wrap:anywhere;max-width:900px;margin-inline:auto}
-fieldset{min-width:0;border:0;margin:0;padding:0}
 .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .row span,.row strong{flex:1 1 10rem}
-input{max-width:100%;min-height:44px;background:white;border:1px solid var(--border);border-radius:6px;padding:8px}
+:is(input,select){font:inherit;max-width:100%;min-height:44px;background:white;border:1px solid var(--border);border-radius:6px;padding:8px}
 .create{margin-bottom:8px}
 article,.trash{border-top:1px solid var(--line);padding:12px 0}
 .meta{font-size:14px;color:var(--muted);margin:4px 0}

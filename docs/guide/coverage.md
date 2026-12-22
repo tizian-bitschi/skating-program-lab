@@ -39,7 +39,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Application assumption for Adult jumps and separate competition rules | [Read the rules](categories.md#read-the-rules-for-a-different-category) | [Source tests](program-tests.md#choose-a-profile-and-use-the-workspace) and [correction D](../239-sources.md) |
 | Sources for construction, recognition and credit by category and edition | [Read the rules](categories.md#read-the-rules-for-a-different-category) | [Source links](program-tests.md#choose-a-profile-and-use-the-workspace) and [findings](program-tests.md#enter-and-assess-a-program) |
 | Six categories, versioned rules, table, source links, three languages | [Start and inspect a plan](program.md) | [Choose a profile and use the workspace](program-tests.md#choose-a-profile-and-use-the-workspace) |
-| Four planner areas, one header, clear return actions, browser history and keyboard focus | [Start page](README.md#choose-a-task) and [workspace](program.md) | [Choose a profile and use the workspace](program-tests.md#choose-a-profile-and-use-the-workspace) |
+| List of programs, three planner areas, one header, clear return actions, browser history and keyboard focus | [Start page](README.md#choose-a-task) and [workspace](program.md) | [Choose a profile and use the workspace](program-tests.md#choose-a-profile-and-use-the-workspace) |
 | Empty editor, program menu, rename without a new version, required entries and history | [Edit the plan](program.md#edit-the-plan) and [program menu](program-library.md#keep-a-version) | [Editor tests](program-tests.md#enter-and-assess-a-program) |
 | Reason, table value and percentage for the second identical Senior solo | [Senior rules](categories.md) | [Category tests](category-tests.md#repetitions-and-waltz) |
 | Jump classes in codes, spin levels, names and credited values | [Read a row](program.md#use-the-program-editor), [compare](suggestions.md#compare-the-alternatives) and [export](program-library.md#take-the-plan-to-training) | [Element names](program-tests.md#enter-and-assess-a-program) and [correction B](../237-element-names.md) |
@@ -79,7 +79,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Adoption from the list or comparison, required occurrences, undo and redo in the program history | [Adoption](suggestions.md#use-a-program-and-undo-the-change) | [Adoption and undo](suggestion-tests.md#adoption-and-undo) |
 | Complete or improve the program | [Select a goal](suggestions.md#complete-or-improve-the-program) | [Search settings](suggestion-tests.md#search-settings) |
 | Reason for a blocked calculation beside the button | [Start a calculation](suggestions.md#start-a-calculation) | [Search settings](suggestion-tests.md#search-settings) |
-| Category question on the first visit | [Choose a task](README.md#choose-a-task) | [Workspace tests](program-tests.md#workspace-controls) |
+| Category for the first program | [Choose a task](README.md#choose-a-task) | [Workspace tests](program-tests.md#workspace-controls) |
 | Program menu symbols, dismissal and one execution for each action | [Program menu](program-library.md) | [Program library and history](program-tests.md#program-library-and-history) |
 | Active limits, exclusions and category rules | [Check the search settings](suggestions.md#check-the-search-settings) | [Search settings](suggestion-tests.md#search-settings) |
 | Check required entries, release a repeated jump and review search diagnostics | [Check the required entries](suggestions.md#check-the-required-entries) and [recovery](suggestions.md#recover-from-a-problem) | [Conflict recovery](suggestion-tests.md#conflict-recovery) |
@@ -91,11 +91,12 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Partial and final counts, common BV, delivery order and filter reset | [Calculation status](suggestions.md#read-the-calculation-status) and [filters](suggestions.md#compare-the-alternatives) | [Proof and collection](suggestion-tests.md#proof-and-collection) and [result controls](suggestion-tests.md#result-controls) |
 | Differences by row, code filter, selection, comparison history, single warning and restart | [Compare programs](suggestions.md#compare-the-alternatives) | [Result tests](suggestion-tests.md#result-controls) |
 | Changes to the draft or tool during a program switch | [Start or open a program](program-library.md#start-or-open-a-program) | [Program library and history](program-tests.md#program-library-and-history) |
-| Name dialogs and actions for a draft without a version | [Library](program-library.md#compare-programs-in-library) | [Program library and history](program-tests.md#program-library-and-history) and [checks for G](../evidence/243/README.md) |
+| Name dialogs and actions for a program without a version | [Library](program-library.md#compare-your-programs) | [Program library and history](program-tests.md#program-library-and-history) and [checks for G](../evidence/243/README.md) |
 | Names for new programs, copies and suggestions, automatic names, cancellation and Forward | [New program](program-library.md#start-or-open-a-program) and [suggestion copy](suggestions.md#use-a-program-and-undo-the-change) | [Program library and history](program-tests.md#program-library-and-history) |
-| Active program and its version state | [Compare programs](program-library.md#compare-programs-in-library) | [Program library and history](program-tests.md#program-library-and-history) |
+| Separate state for each program, category decision and earlier versions | [Change the category](program-library.md#change-the-category-of-a-program) and [ADR 0007](../adr/0007-program-state.md) | [Program library and history](program-tests.md#program-library-and-history) |
+| Active program and version states | [Compare programs](program-library.md#compare-your-programs) | [Program library and history](program-tests.md#program-library-and-history) |
 | Draft status, versions, independent copies, rename and changes in another tab | [Make a copy](program-library.md#make-a-copy) | [Program library and history](program-tests.md#program-library-and-history) |
-| Active row, return to the editor, latest versions, credited BV and separate counts | [Compare programs](program-library.md#compare-programs-in-library) | [Program checks](program-tests.md#program-library-and-history) |
+| Active row, return to the editor, latest versions, credited BV and separate counts | [Compare programs](program-library.md#compare-your-programs) | [Program checks](program-tests.md#program-library-and-history) |
 | Numbered versions, the saved category of each version, earlier settings and later changes | [Open an earlier version](program-library.md#open-an-earlier-version) | [Program library and history](program-tests.md#program-library-and-history) |
 | Removal, storage failure and recovery of all versions | [Remove and restore](program-library.md#remove-and-restore-a-program) | [Program library and history](program-tests.md#program-library-and-history) |
 | Saved programs, favorites, trash and library recovery | [Save programs](program-library.md) | [Program library and history](program-tests.md#program-library-and-history) |
@@ -132,7 +133,6 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | --- | --- |
 | [Start page](images/tools.png) | Select the planner or the generator. |
 | [Phone start page](images/tools-phone.png) | Change the language or select a tool. |
-| [First category](images/first-category.png) | Select a category on the first visit. |
 | [Goals](images/goals.png) | Select **Improve program** for a full Bronze program. |
 | [Desktop workspace](images/start.png) | Select the category name to read the rules or change the category. |
 | [Cancelled switch](images/switch-cancelled.png) | Check the message after a change to the draft. |
@@ -141,10 +141,10 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Long program title](images/long-title.png) | At 390 px, the title uses two lines beside the history controls. |
 | [Save after a scroll](images/save-scrolled.png) | After you save at row 16, check the message below the title. |
 | [Save confirmation](images/save-320.png) | Check the message below Winter on a 320 px screen. |
-| [Program menu](images/program-menu.png) | Each of the six actions has a symbol. The page behind the menu is dark. |
+| [Program menu](images/program-menu.png) | Each of the five actions has a symbol. The page behind the menu is dark. |
 | [Planner at 320 px](images/planner-320.png) | Both entry actions are above the navigation buttons. |
 | [Practice at 320 px](images/practice-320.png) | Both passes, the tracing control, the edge legend and the download button fit in one row. The help button is in the header. |
-| [Phone workspace](images/mobile.png) | Select **Program planner** to return to the list of tools. Check the category and four navigation buttons. |
+| [Phone workspace](images/mobile.png) | Select **My programs** to return to the list. Check the category below the title and three navigation buttons. |
 | [Ability at 1099 px](images/navigation-phone.png) and [1100 px](images/navigation-desktop.png) | The navigation buttons move from the bottom to the left. |
 | [Step generator](images/steps.png) | Select **Same side**. Under **Step types**, select **Required** for Three Turn, Bracket and Rocker. Use **−** and **+** to change the length. |
 | [Header of the conditions](../evidence/253/after/conditions-390.png) and [training sheet](../evidence/253/after/training-390.png) | Compare the back arrow with the home symbol. The training sheet has one return action. |
@@ -160,16 +160,17 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Long pattern](images/steps-long.png) and [finish](images/steps-long-end.png) | Scroll from the start of a 16-step pass to the last glide and Rocker. |
 | [Landscape start](images/steps-long-landscape.png) and [finish](images/steps-long-landscape-end.png) | Read the same pass with the phone horizontal. |
 | [Step tracing](images/step-tracing.png) | Compare the points on the two lobes. Download the SVG. |
-| [Empty library](images/library-empty.png) | Select New program to open the name dialog. |
-| [Draft](images/library-draft.png) and [Program menu](images/draft-menu.png) | The draft has 1T in Adult Silver. You can rename it or make a copy. |
-| [New program](images/new-program.png) | The category for Autumn is Adult Bronze. |
+| [Empty library](images/library-empty.png) | Select New program to select a category and enter a name. |
+| [Program without a version](images/library-draft.png) and [Program menu](images/draft-menu.png) | The program has 1T in Adult Silver. You can rename it or make a copy. |
+| [Change the category](images/change-category.png) | Make a copy in Adult Gold or change the program. |
+| [New program](images/new-program.png) | Autumn is the name. Adult Bronze is the selected category. |
 | [Rename](images/rename-program.png) | The old name is Winter. The new name is Spring. |
 | [Make a copy](images/copy-program.png) | Summer is a copy of the Winter draft. |
 | [Copy a suggestion](../evidence/234/copy-suggestion.png) | Final is a copy of Suggestion 1. |
-| [Versions](images/versions.png) | Winter has two versions with different categories. The latest contains 1Lz and 1T. The header has no category selector. |
+| [Versions](images/versions.png) | Winter has two versions with different categories. The latest contains 1Lz and 1T. |
 | [Remove a program](images/remove-program.png) | Check the name Winter before you move it to the trash. |
 | [Trash](images/trash.png) | Summer stays active when you restore Winter. |
-| [Library](images/library.png) | The list shows 0.40 BV for the favorite Summer and 0.80 BV for the active program Winter. The active row shows its version state. |
+| [Library](images/library.png) | The list shows 0.40 BV for the favorite Summer and 0.80 BV for the active program Winter. Each row shows its version state. |
 | [Ability with a program](images/ability-group.png) | Group controls and the undo symbol after a change to Loop. |
 | [Suggestion list](../evidence/261/after/closed-390.png) and [open suggestion](../evidence/261/after/open-390.png) | The arrow is beside **Alle Elemente anzeigen** and **Elemente ausblenden**. |
 | [Disabled Lutz in Winter](../evidence/251/after/personal-390.png) | The result stays green with 5.70 BV. The conflict and its cause are separate. |

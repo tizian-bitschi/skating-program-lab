@@ -13,12 +13,12 @@ test('Exclusions keeps all four groups accessible and Back restores focus',async
  await page.reload();
  await expect(page.getByTestId('form-Lz').getByRole('radio',{name:'Aus'})).toBeChecked();
  await page.evaluate(()=>window.scrollTo(0,0));
- await page.locator('#area-ability h1').click();
+ await page.mouse.click(4,400);
  await page.screenshot({path:test.info().outputPath('ability.png'),animations:'disabled'});
  for(const id of ['spin','other','jump']){
   await exclusions.tap();
   if(id==='spin'){
-   await page.locator('#area-ability h1').click();
+   await page.mouse.click(4,400);
    await page.screenshot({path:test.info().outputPath('exclusions.png'),animations:'disabled'});
   }
   await expect(exclusions).toBeInViewport();

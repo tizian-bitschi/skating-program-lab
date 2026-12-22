@@ -1,28 +1,41 @@
 import {selectCategory} from './category';
 import type {Page} from '@playwright/test';
 import {expect} from '@playwright/test';
-/** Enter the planner from the start page. The first visit asks for a category: keep Adult Bronze. */
+/** Select the category in the New program dialog. */
+export async function chooseNewCategory(page:Page,category='bronze'){
+ const choice=page.getByTestId('new-category');
+ await choice.selectOption((await choice.locator(`option[value*="${category}"]`).getAttribute('value'))!);
+}
+/** Create a program from the list. The name stays automatic if none is given. */
+export async function newProgram(page:Page,name?:string,category='bronze'){
+ await navigate(page,'library');
+ await page.getByTestId('library-new').click();
+ const dialog=page.getByRole('dialog');
+ await chooseNewCategory(page,category);
+ if(name)await dialog.getByRole('textbox').fill(name);
+ await dialog.locator('button.primary').click();
+ await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
+}
+/** Enter the planner from the start page. Open the last program or create an Adult Bronze program. */
 export async function startPlanner(page:Page){
- const first=await page.evaluate(()=>{
-  try{return localStorage.getItem('skating-c2-workspace')===null;}catch{return false;}
- });
  await page.locator('#open-planner').click();
- if(!first)return;
- const question=page.getByRole('dialog').getByTestId(/^select-.*bronze$/);
- // The question needs a service answer and readable storage.
- await expect(question.or(page.getByRole('alert')).first()).toBeVisible();
- if(!await question.isVisible())return;
- await question.click();
- await expect(page.getByRole('dialog')).toHaveCount(0);
+ const active=page.locator('.library .open[aria-current=true]');
+ const create=page.getByTestId('library-new');
+ await expect(active.or(create).or(page.getByRole('alert')).first()).toBeVisible();
+ await expect(page.locator('.workspace[aria-busy=true]')).toHaveCount(0);
+ if(await active.count())await active.click();
+ else if(await create.isVisible()&&await create.isEnabled())await newProgram(page);
 }
 export async function openPlanner(page:Page,url='/'){
  await page.goto(url);
  if(await page.locator('#open-planner').count())await startPlanner(page);
 }
 export async function navigate(page:Page,panel:string){
+ if(panel!=='library'&&await page.locator('#area-library').isVisible())await page.locator('.library .open[aria-current=true]').click();
  const area=page.locator('#area-'+panel);
  if(await area.isVisible())return;
- if(panel==='exclusions'){
+ if(panel==='library')await page.getByTestId('my-programs').click();
+ else if(panel==='exclusions'){
   await navigate(page,'ability');
   await page.getByTestId('ability-exclusions').click();
  }else if(panel==='training'){

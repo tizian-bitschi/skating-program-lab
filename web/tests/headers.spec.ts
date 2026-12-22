@@ -24,25 +24,29 @@ for(const [width,height] of sizes){
   await navigate(page,'program');
   await page.evaluate(()=>window.scrollTo(0,0));
   const expected=await header(page);
-  const home=page.getByTestId('home');
-  async function check(nested:boolean,category:boolean){
+  const home=page.locator('header .home');
+  async function check(nested:boolean,category:boolean,list=false){
    await page.evaluate(()=>window.scrollTo(0,0));
    const actual=await header(page);
-   expect(actual).toEqual(expected);
-   await expect(home).toHaveAccessibleName('Program planner · Start page');
+   // The return action has a shorter or longer name in the list. Its position and height stay the same.
+   if(list)expect({...actual,home:actual.home.toSpliced(2,1)}).toEqual({...expected,home:expected.home.toSpliced(2,1)});
+   else expect(actual).toEqual(expected);
+   await expect(home).toHaveAccessibleName(list?'Start page':'My programs');
    await checkTarget(home);
    await checkText(home);
    await expect(page.getByTestId('category')).toHaveCount(category?1:0);
    await expect(page.locator('.return:visible')).toHaveCount(nested?1:0);
   }
   await check(false,true);
-  for(const panel of ['ability','exclusions','library'])
+  for(const panel of ['ability','exclusions'])
    {await navigate(page,panel);await check(false,true);}
+  await navigate(page,'library');
+  await check(false,false,true);
   await page.getByTestId('library-program').getByTestId('library-menu').click();
   const versions=page.getByTestId('library-versions');
   await versions.click();
-  await check(true,false);
-  await page.getByRole('button',{name:'Back to library',exact:true}).click();
+  await check(true,false,true);
+  await page.getByRole('button',{name:'Back to my programs',exact:true}).click();
   await expect(page.getByTestId('library-menu')).toBeFocused();
 
   await navigate(page,'training');
@@ -54,10 +58,10 @@ for(const [width,height] of sizes){
 
   await page.getByRole('button',{name:'Go to suggestions',exact:true}).click();
   await expect(page.locator('#suggestions')).toBeFocused();
-  await check(false,true);
+  await check(false,false);
   const rules=page.getByRole('button',{name:/^Rules and sources/});
   await rules.click();
-  await check(true,true);
+  await check(true,false);
   await page.getByRole('button',{name:'Back to search settings',exact:true}).click();
   await expect(rules).toBeFocused();
   expect(starts).toEqual([]);
@@ -65,11 +69,11 @@ for(const [width,height] of sizes){
   const list=page.locator('.planning-search>.result-browser').getByRole('checkbox');
   await expect(page.getByText('All highest-value variants found.',{exact:true})).toBeVisible({timeout:20000});
   expect(starts).toHaveLength(1);
-  await check(true,true);
+  await check(true,false);
   await list.nth(0).check();
   await list.nth(1).check();
   await page.getByTestId('open-comparison').click();
-  await check(true,true);
+  await check(true,false);
   await page.getByRole('button',{name:'Back to results',exact:true}).click();
   await expect(page.getByTestId('open-comparison')).toBeFocused();
   await page.getByRole('button',{name:'Back to search settings',exact:true}).click();
@@ -130,54 +134,39 @@ test('Go to suggestions has the same meaning in each language',async({page})=>{
  }
 });
 
-test('return actions keep their destination after a visit to the start page',async({page})=>{
+test('the start page opens the list and keeps the views of the open program',async({page})=>{
  await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
  await add(page,'1Lz');
  await saveVersion(page,'Winter');
  async function visitStartPage(){
+  await navigate(page,'library');
   await page.getByTestId('home').click();
   await expect(page.locator('#open-planner')).toBeFocused();
   await page.locator('#open-planner').click();
+  await expect(page.getByTestId('library-new')).toBeVisible();
  }
  const action=(name:string)=>page.getByRole('button',{name,exact:true});
- await page.getByTestId('library-program').getByTestId('library-menu').click();
- await page.getByTestId('library-versions').click();
- await visitStartPage();
- await expect(page.getByTestId('library-version')).toBeVisible();
- await action('Back to library').click();
- await expect(page.getByTestId('library-new')).toBeVisible();
- // Leave with the browser Back button. The planner opens the library, not the versions from the earlier visit.
- await page.goBack();
- await page.locator('#open-planner').click();
- await expect(page.getByTestId('library-new')).toBeVisible();
  await page.getByTestId('library-menu').click();
  await page.getByTestId('library-versions').click();
- await action('Back to library').click();
+ await visitStartPage();
+ await page.getByTestId('library-menu').click();
+ await page.getByTestId('library-versions').click();
+ await action('Back to my programs').click();
  await expect(page.getByTestId('library-menu')).toBeFocused();
 
  await navigate(page,'suggestions');
- await page.getByRole('button',{name:/^Rules and sources/}).click();
- await visitStartPage();
- await action('Back to search settings').click();
- await expect(page.getByTestId('calculate')).toBeVisible();
-
  await page.getByTestId('calculate').click();
  const boxes=page.locator('.planning-search>.result-browser').getByRole('checkbox');
  await expect(page.getByText('All highest-value variants found.',{exact:true})).toBeVisible({timeout:20000});
- await visitStartPage();
  await boxes.nth(0).check();
+ await visitStartPage();
+ await navigate(page,'suggestions');
+ await expect(boxes.nth(0)).toBeChecked();
  await boxes.nth(1).check();
  await page.getByTestId('open-comparison').click();
- await visitStartPage();
  await action('Back to results').click();
- await expect(boxes.first()).toBeVisible();
  await expect(page.getByTestId('open-comparison')).toBeVisible();
- await action('Back to search settings').click();
- await expect(page.getByTestId('calculate')).toBeVisible();
-
- await navigate(page,'training');
- await visitStartPage();
- await action('Back to program').click();
+ await navigate(page,'program');
  await expect(page.getByTestId('program-entry')).toHaveCount(1);
 });

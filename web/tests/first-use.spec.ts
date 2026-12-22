@@ -1,4 +1,4 @@
-import {renameProgram} from './picker';
+import {newProgram,renameProgram} from './picker';
 import {selectCategory} from './category';
 import {openPlanner} from './picker';
 import {test, expect} from './search-fixture';
@@ -61,10 +61,7 @@ test('a coach can keep two named drafts and see the current category before savi
  await page.getByTestId('program-menu').click();
  await page.getByTestId('save-version').click();
  await navigate(page,'library');
- await page.getByTestId('library-new').click();
- await page.getByRole('dialog',{name:'New program'}).getByRole('textbox').fill('Second program');
- await page.getByRole('dialog',{name:'New program'}).getByRole('textbox').press('Enter');
- await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
+ await newProgram(page,'Second program');
  await selectCategory(page,'Adult Silver');
  await renameProgram(page,'Lea');
  await openPicker(page);

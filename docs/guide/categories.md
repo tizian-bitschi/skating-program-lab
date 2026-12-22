@@ -12,7 +12,7 @@ All six profiles use the Scale of Values in Communication 2786 of 2 June 2026.
 
 ## Read the rules for a different category
 
-1. Select the category name in the planner header.
+1. Select the category name below the program title.
    A check mark identifies the current category in the [category list](images/categories.png).
 2. Select **Rules** next to a category name.
    The [Silver example](images/silver-rules.png) shows the season, jump limits, spin requirements and sequences.

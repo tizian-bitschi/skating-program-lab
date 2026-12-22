@@ -13,7 +13,7 @@ import CheckResult from './CheckResult.vue';
 import {checkState} from './library-assessments';
 import {adultRepetition,conflictText,groupFindings} from './assessment-findings';
 import {editorText as copy,checkText} from './manual-text';
-const props=defineProps<{adoptionState?:'adopted'|'undone'|'edited';adoptedPosition?:number;category?:string;sources?:Source[];savedMessage?:string;context?:Context;limits:Limits;repertoire?:Repertoire;locale:Locale;excludedConnections?:string[];allowMixedDirections?:boolean}>();
+const props=defineProps<{adoptionState?:'adopted'|'undone'|'edited';adoptedPosition?:number;category?:string;sources?:Source[];context?:Context;limits:Limits;repertoire?:Repertoire;locale:Locale;excludedConnections?:string[];allowMixedDirections?:boolean}>();
 type Entry=ProgramEntry;
 const emit=defineEmits<{undoAdoption:[];change:[entries:Entry[],complete:boolean]}>();
 
@@ -397,7 +397,7 @@ const state=computed(()=>checkState(libraryCheck.value));
 defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpen,replaceEntries,editEntries,adoptEntries});
 </script>
 <template>
-<div class="manual-editor"><p data-testid="adoption-feedback" tabindex="-1" role="status" aria-live="polite"><template v-if="adoptionState==='adopted'"><template v-if="adoptedPosition">{{locale==='de'?'Vorschlag':locale==='ru'?'Вариант':'Suggestion'}} {{adoptedPosition}} · </template></template>{{adoptionState?adoptionLabels[adoptionState]:''}}<small v-if="adoptionState==='adopted' && savedMessage">{{savedMessage}}</small></p><button v-if="adoptionState==='adopted'" data-testid="undo-adoption" @click="undoAdoption">{{adoptionLabels.undo}}</button>
+<div class="manual-editor"><p data-testid="adoption-feedback" tabindex="-1" role="status" aria-live="polite"><template v-if="adoptionState==='adopted'"><template v-if="adoptedPosition">{{locale==='de'?'Vorschlag':locale==='ru'?'Вариант':'Suggestion'}} {{adoptedPosition}} · </template></template>{{adoptionState?adoptionLabels[adoptionState]:''}}</p><button v-if="adoptionState==='adopted'" data-testid="undo-adoption" @click="undoAdoption">{{adoptionLabels.undo}}</button>
 <section class="program-check" v-if="entries.length">
 <div data-testid="assessment">
  <div role="status" :data-check="state">

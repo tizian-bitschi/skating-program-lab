@@ -17,14 +17,14 @@ const border=(button:Locator)=>button.evaluate(el=>{
 });
 
 for(const [width,height] of [[320,568],[390,844],[844,390],[1280,900]] as const){
- test(`all six menu actions have a symbol beside the text at ${width} x ${height}`,async({page})=>{
+ test(`all five menu actions have a symbol beside the text at ${width} x ${height}`,async({page})=>{
   await page.setViewportSize({width,height});
   await winter(page);
   for(const locale of ['de','ru','en']){
    await page.getByLabel(/^(Language|Sprache|Язык)$/).selectOption(locale);
    await page.getByTestId('program-menu').click();
    const buttons=menu(page).getByRole('button');
-   await expect(buttons).toHaveCount(6);
+   await expect(buttons).toHaveCount(5);
    for(const button of await buttons.all()){
     await button.scrollIntoViewIfNeeded();
     await checkTarget(button);
@@ -79,7 +79,7 @@ test('each menu action runs one time',async({page})=>{
  // A second Back would leave the program view.
  await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
  await expect(entries(page)).toHaveText(['1Lz','SSp1','ChSq1','1T']);
- for(const [action,title,count] of [['Rename','Rename',1],['Make a copy','Make a copy',2],['New program','New program',3]] as const){
+ for(const [action,title,count] of [['Rename','Rename',1],['Make a copy','Make a copy',2]] as const){
   await open();
   await menu(page).getByRole('button',{name:action,exact:true}).dblclick();
   const dialog=page.getByRole('dialog',{name:title,exact:true});

@@ -1,18 +1,18 @@
-# Four planning areas (#165)
+# Planning areas (#165)
 
 Select **Program planner** on the [start page](guide/README.md#choose-a-task).
-The planner shows one area at a time. Below 1100 CSS pixels, the four buttons are at the bottom.
+The planner opens [**My programs**](guide/program-library.md). Open or create a program there.
+The open program has three areas and shows one at a time. Below 1100 CSS pixels, the three buttons are at the bottom.
 On wider screens, the buttons are on the left.
 
-- In [**My program**](guide/program.md), enter elements in skating order. The editor checks each change automatically.
+- In [**Program**](guide/program.md), enter elements in skating order. The editor checks each change automatically.
 - In [**Ability**](guide/program.md#adjust-ability), set personal limits, the rotation preference and exact connection exclusions.
 - In [**Suggestions**](guide/suggestions.md), check the conditions and select **Calculate suggestions** to start a search.
-- In [**Library**](guide/program-library.md), open a program or an earlier version.
 
-**Go to suggestions** in **My program** opens the search conditions without a calculation.
+**Go to suggestions** in **Program** opens the search conditions without a calculation.
 Each manual addition is required by default. Clear **Keep for suggestions** to release one occurrence.
 Duplicate occurrences have separate IDs. The service receives each required occurrence.
-[Adoption](c2-adoption.md) opens **My program** and preserves the required occurrences.
+[Adoption](c2-adoption.md) opens **Program** and preserves the required occurrences.
 The other entries are interchangeable. One undo operation restores the previous program.
 
 A change of area keeps the reading position, search, filters and comparison selection.

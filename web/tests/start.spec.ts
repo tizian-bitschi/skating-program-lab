@@ -60,14 +60,9 @@ test.describe('tool selection',()=>{
     await page.getByTestId('practice-home').tap();
     await expect(page.locator('#open-steps')).toBeFocused();
     await page.locator('#open-planner').press('Enter');
-    // Only the first visit asks for a category.
-    const question=page.getByRole('dialog');
-    if(width===320){
-     await expect(question).toBeVisible();
-     await page.goBack();
-     await expect(page.getByTestId('category')).toBeFocused();
-    }else await expect(page.getByTestId('home')).toBeFocused();
-    await expect(question).toHaveCount(0);
+    await expect(page.getByTestId('home')).toBeFocused();
+    await expect(page.getByTestId('library-new')).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
     await checkTarget(page.getByTestId('home'));
     await checkText(page.getByTestId('home'));
     await checkTarget(page.getByLabel('Language'));
@@ -89,6 +84,7 @@ test('the planner restores the old workspace language unless a language was sele
   localStorage.setItem(key,JSON.stringify({...workspace,locale:'ru'}));
   localStorage.removeItem('skating-c2-language');
  });
+ await page.getByTestId('my-programs').click();
  await page.getByTestId('home').click();
  await page.reload();
  await page.locator('#open-planner').click();
@@ -97,7 +93,7 @@ test('the planner restores the old workspace language unless a language was sele
  await page.getByLabel('Language').selectOption('de');
  await page.reload();
  await page.locator('#open-planner').click();
- await expect(page.getByLabel('Kategorie')).toBeEnabled();
+ await expect(page.getByTestId('library-new')).toHaveText('Neue Kür');
  await expect(page.getByLabel('Language')).toHaveValue('de');
 });
 
