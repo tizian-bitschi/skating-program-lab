@@ -54,8 +54,6 @@ jobs:
 
   solver-comparison:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
     env:
       # The z3-sys build script calls the GitHub API. Without a token, the shared runner IP can get HTTP 403.
       READ_ONLY_GITHUB_TOKEN: ${{ github.token }}
