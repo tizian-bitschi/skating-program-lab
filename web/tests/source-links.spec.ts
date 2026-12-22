@@ -1,5 +1,5 @@
 import {references,topic} from '../src/source-topics';
-import {selectCategory} from './category';
+import {openRules,selectCategory} from './category';
 import {add,openPicker,openPlanner} from './picker';
 import {navigate} from './picker';
 import {test,expect} from '@playwright/test';
@@ -42,7 +42,6 @@ const bronzeCases=[
  {
   locale:'en',
   stepLimit:'Not allowed: StSq, ChSp1.',
-  button:'Rules · Adult Bronze',
   title:'Application assumption',
   assumption:'Each listed jump has a positive rotation count.',
   limit:'p. 11 · Each listed jump can occur at most twice.',
@@ -58,7 +57,6 @@ const bronzeCases=[
  {
   locale:'de',
   stepLimit:'Nicht erlaubt: StSq, ChSp1.',
-  button:'Regeln · Adult Bronze',
   title:'Annahme der Anwendung',
   assumption:'Jeder gelistete Sprung hat mehr als null Umdrehungen.',
   limit:'S. 11 · Jeder gelistete Sprung ist höchstens zweimal erlaubt.',
@@ -74,7 +72,6 @@ const bronzeCases=[
  {
   locale:'ru',
   stepLimit:'Запрещены StSq и ChSp1.',
-  button:'Правила · Adult Бронза',
   title:'Допущение приложения',
   assumption:'Число оборотов каждого прыжка из списка больше нуля.',
   limit:'с. 11 · Каждый прыжок из списка разрешён не более двух раз.',
@@ -88,15 +85,12 @@ const bronzeCases=[
   }
  }
 ];
-for(const {locale,button,title,assumption,limit,credit,topics,stepLimit} of bronzeCases){
+for(const {locale,title,assumption,limit,credit,topics,stepLimit} of bronzeCases){
  test(`Bronze separates the application assumption, repetition limit and credit in ${locale}`,async({page},info)=>{
   await openPlanner(page);
   await page.getByLabel('Language').selectOption(locale);
   for(let i=0;i<3;i++)await add(page,'1T');
-  await page.getByTestId('category').tap();
-  const dialog=page.getByRole('dialog');
-  const rules=dialog.getByRole('button',{name:button});
-  await rules.tap();
+  const dialog=await openRules(page);
   await expect(dialog).toContainText(stepLimit);
   const sources=dialog.locator('.sources');
   const summary=sources.locator('summary');
@@ -137,8 +131,6 @@ for(const {locale,button,title,assumption,limit,credit,topics,stepLimit} of bron
   }
   if(locale==='de')await dialog.screenshot({path:info.outputPath('bronze-sources-de.png')});
   await page.goBack();
-  await expect(rules).toBeFocused();
-  await page.goBack();
   await expect(dialog).toBeHidden();
   const result=page.getByTestId('assessment');
   const finding=result.locator('details');
@@ -160,15 +152,14 @@ for(const {locale,button,title,assumption,limit,credit,topics,stepLimit} of bron
 test('each category cites the applicable editions and locations without deductions',async({page},info)=>{
  await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
- await page.getByTestId('category').tap();
  const dialog=page.getByRole('dialog');
  const list=dialog.locator('.sources');
  for(const [name,location] of [
   ['Adult Bronze','p. 11'],['Adult Silver','p. 10'],['Adult Gold','p. 9'],['Adult Masters','p. 8'],
   ['Senior Women','Rule 612, p. 70'],['Senior Men','Rule 612, p. 70']
  ]){
-  const button=dialog.getByRole('button',{name:'Rules · '+name});
-  await button.tap();
+  await selectCategory(page,name!);
+  await openRules(page);
   await expect(list.locator('ul')).toBeHidden();
   await list.locator('summary').tap();
   const senior=name.startsWith('Senior');
@@ -199,7 +190,7 @@ test('each category cites the applicable editions and locations without deductio
    await dialog.screenshot({path:info.outputPath(senior?'senior-sources.png':'sources.png')});
   }
   await page.goBack();
-  await expect(button).toBeFocused();
+  await expect(dialog).toHaveCount(0);
  }
 });
 

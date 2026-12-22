@@ -11,7 +11,7 @@ It does not indicate difficulty, execution quality or a preference between progr
 In **Program**, select **Go to suggestions**. The app opens **Suggestions** without a calculation.
 Select **Results** to open the last calculation again. Select a row with an arrow to check a setting.
 Select **Rules and sources** to check the [category requirements](categories.md).
-Select **Change category** to open the [category list](categories.md#read-the-rules-for-a-different-category).
+Select **Change category** to open the [category list](categories.md#read-the-rules-of-a-category).
 Use the browser Back button to return to **Suggestions**.
 
 - **Ability** shows **All permitted elements** until you set a lower limit.
@@ -107,7 +107,7 @@ A change to a requirement makes previous results outdated.
 Start the calculation when you finish the changes.
 
 If you release only the third jump, the search must keep the first two occurrences.
-After you [use a suggestion](#use-a-program-and-undo-the-change), select **Undo adoption** to restore the three jumps.
+After you [use a suggestion](#use-a-program-and-undo-the-change), select **Undo** to restore the three jumps.
 After you reload the page, the search can still replace the third jump.
 
 ### Example with a known result
@@ -312,7 +312,7 @@ Only the Salchow or the toe loop has the **Difference** label.
 ![Full lists with a label for each different jump](../evidence/234/bronze-full.png)
 
 To use the program with the toe loop, select its numbered adoption button.
-To restore the empty program, select **Undo adoption**.
+To restore the empty program, select **Undo**.
 
 The [Bronze rules](categories.md#jump-elements) permit four jump elements and one combination of two jumps.
 Thus, you can use five listed jumps. Two Flips and two Loops give 4 × 0.50 BV.
@@ -335,7 +335,7 @@ The highest permitted spins with different abbreviations are `CCSp1` and `CLSp1`
    Each matching occurrence stays in **Program** with its required status.
 3. Check the personal conflicts. Each required conflict prevents calculation.
 4. To keep the exclusion, clear **Keep for suggestions** for each affected occurrence.
-   To cancel the last exclusion, select **Undo exclusion**.
+   To cancel the last exclusion, select **Undo exclusion** in the [message](program.md#read-short-messages).
 5. To exclude more connections, open **Exclusions**.
 6. In **Suggestions**, select **Calculate suggestions**.
 
@@ -355,7 +355,7 @@ Language changes, changes to interchangeable entries and changes to the order le
 ## Use a program and undo the change
 
 To keep a proposal without changing the open program, expand it and select **Make a copy** with the suggestion number.
-Check the suggestion number in the [dialog](../evidence/234/copy-suggestion.png).
+Check the suggestion number in the [dialog](images/copy-suggestion.png).
 Keep the automatic name or enter a **Program name**. Select **Make a copy**.
 The open draft, search, selection and position in the results stay the same.
 Open [**My programs**](program-library.md#make-a-copy) to see the copy.
@@ -370,7 +370,8 @@ See the [adopted program](images/adoption.png).
 1. In the list or comparison, find the suggestion number.
 2. Select the numbered button below the summary. For example, select **Adopt suggestion 1** for **Suggestion 1**.
 3. In **Program**, check the order and the new assessment.
-4. Before the next edit, select **Undo adoption** or **Undo** to restore the previous program.
+4. To restore the previous program, select **Undo adoption** in the [message](program.md#read-short-messages).
+   After the message disappears, select **Undo** before the next edit.
 5. To restore the adopted program, select **Redo**.
 
 The editor shows the selected suggestion number. It replaces all interchangeable entries. Required occurrences keep their identity and required status.
@@ -378,17 +379,15 @@ The new entries are interchangeable. The editor marks the program as fully descr
 The editor also checks the program again if all entries and their order stay the same.
 The app saves the program after adoption, undo and redo.
 For example, start with three `1T` entries. Clear **Keep for suggestions** for the third entry.
-After adoption, select **Undo adoption**. The first two entries are still required. The third is interchangeable.
+After adoption, select **Undo**. The first two entries are still required. The third is interchangeable.
 After a successful save, reload the page to see these three entries again.
 
 Undo restores the previous entries, their order and their required status.
-If you started with an empty program, the [empty editor](../evidence/234/empty-redo.png) shows the message above the list.
+If you started with an empty program, the [empty editor](images/empty-redo.png) shows a message for a short time.
 If you adopt A and then B, one **Undo** restores A. A second **Undo** restores the original program.
-The next program or restriction change removes **Undo adoption**. Use **Undo** for each change in reverse order.
+The next program or restriction change removes the message. Use **Undo** for each change in reverse order.
 After undo, a new edit clears the redo list.
 Changes to the language and navigation do not change the [program history](program-library.md#undo-and-redo).
-
-[Original draft](../evidence/166/original-390.png) · [Program B](../evidence/166/adopted-390.png) · [Program A after undo](../evidence/166/restored-390.png)
 
 ## Recover from a problem
 

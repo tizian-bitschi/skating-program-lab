@@ -10,7 +10,7 @@ and [construction rules](../specs/planning-compliance.md).
 
 | Expected result | Test |
 | --- | --- |
-| Back returns to the Silver rules button. Escape returns to the Bronze header. | [`Silver rules return to the same button without selecting Silver`](../../web/tests/category-rules.spec.ts) |
+| The category list has only the six categories and **×**. The menu opens the Bronze rules. Back returns to the menu button. | [`the category rules open from the program menu and keep the category`](../../web/tests/category-rules.spec.ts) |
 | The six summaries show the applicable limits and roles. Bronze permits a change of foot and prohibits a flying entry. | [`six rule summaries distinguish required roles and category exceptions`](../../web/tests/category-rules.spec.ts) |
 | With a required `1F` and Lutz off, all eight suggestions at 10.70 BV stay available. Selection of Silver stops the search and disables comparison, exclusion, copying and adoption. The Flip keeps 0.50 BV. | [`reading during a Bronze search preserves the eight optima until Silver is selected`](../../web/tests/category-rules.spec.ts) |
 | The list and the Bronze rules fit four screen sizes in German, English and Russian. | [`rule actions fit and return on touch screens in all languages`](../../web/tests/category-rules.spec.ts) |

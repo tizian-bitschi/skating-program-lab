@@ -10,11 +10,13 @@ The four Adult profiles use the announcement of 16 July 2026.
 Senior Women and Senior Men use the same technical rules, effective 12 June 2026.
 All six profiles use the Scale of Values in Communication 2786 of 2 June 2026.
 
-## Read the rules for a different category
+## Read the rules of a category
 
 1. Select the category name below the program title.
    A check mark identifies the current category in the [category list](images/categories.png).
-2. Select **Rules** next to a category name.
+   To read the rules of a different category, select that category first.
+   If the program has elements, [make a copy or change the program](program-library.md#change-the-category-of-a-program).
+2. In **Program**, open **Program menu** and select **Category rules**.
    The [Silver example](images/silver-rules.png) shows the season, jump limits, spin requirements and sequences.
 3. Expand **Rules and scoring table** to see the sources for the category you selected.
    The [Bronze example](images/sources.png) shows the topic and page numbers for each published document.
@@ -28,10 +30,9 @@ All six profiles use the Scale of Values in Communication 2786 of 2 June 2026.
    The [Senior example](images/senior-sources.png) gives Rule 610 for combinations and Rule 612 for jump sequences.
    Select **Open original source** to open the document in a separate tab.
    If a reference has no link, use the title and topic.
-4. Select **Back** to return to the same **Rules** button.
-5. Select **Close** to return to the planner.
+4. To close the rules, select **×** or touch the page outside the dialog.
+   You can also use the browser Back button or press Escape.
 
-You can also use the browser Back button or press Escape for each step back.
 The open program, personal settings, search and results stay available.
 
 The list includes rules for construction, recognition and credit.

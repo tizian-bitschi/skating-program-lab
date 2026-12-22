@@ -30,7 +30,7 @@ test('releasing and adding requirements invalidates adoption and submits the new
  await showResult(page);await page.getByTestId('adopt-result').first().click();
  await page.locator(`[data-entry-id="${original[0]!.id}"] .entry-line`).click();await page.locator(`[data-entry-id="${original[0]!.id}"]`).getByRole('checkbox').uncheck();
  await expect(page.getByTestId('undo-adoption')).toHaveCount(0);
- await expect(page.getByTestId('adoption-feedback')).toContainText('no longer available');
+ await expect(page.getByTestId('adoption-feedback')).toHaveCount(0);
  await add(page,'1T');const changed=await program(page),required=changed.filter(e=>e.required);
  await navigate(page,'suggestions');await expect(page.getByTestId('search-stale')).toBeVisible();
  await expect(page.getByRole('checkbox',{name:'Compare my program'})).toBeDisabled();
@@ -73,7 +73,7 @@ for(const edit of ['remove','reorder','ability','category','exclusion','rotation
    await manager.getByRole('button',{name:'Next part: 1Lz',exact:true}).click();await manager.getByRole('button',{name:'Next part: 1Lo',exact:true}).click();
    await manager.getByRole('button',{name:'Exclude connection 1Lz+1Lo',exact:true}).click();
   }
-  await expect(page.getByTestId('undo-adoption')).toHaveCount(0);await expect(page.getByTestId('adoption-feedback')).toContainText('no longer available');
+  await expect(page.getByTestId('undo-adoption')).toHaveCount(0);await expect(page.getByTestId('adoption-feedback')).toHaveCount(0);
   if(edit==='remove')await expect(page.locator(`[data-entry-id="${id}"]`)).toHaveCount(0);
   if(edit==='reorder')expect((await program(page))[1]!.id).toBe(id);
  });

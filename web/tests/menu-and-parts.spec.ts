@@ -17,15 +17,16 @@ const border=(button:Locator)=>button.evaluate(el=>{
 });
 
 for(const [width,height] of [[320,568],[390,844],[844,390],[1280,900]] as const){
- test(`all five menu actions have a symbol beside the text at ${width} x ${height}`,async({page})=>{
+ test(`all menu actions have a symbol beside the text at ${width} x ${height}`,async({page})=>{
   await page.setViewportSize({width,height});
   await winter(page);
   for(const locale of ['de','ru','en']){
    await page.getByLabel(/^(Language|Sprache|Язык)$/).selectOption(locale);
    await page.getByTestId('program-menu').click();
    const buttons=menu(page).getByRole('button');
-   await expect(buttons).toHaveCount(5);
-   for(const button of await buttons.all()){
+   // Seven actions apply to the program. The first button closes the menu.
+   await expect(buttons).toHaveCount(8);
+   for(const button of (await buttons.all()).slice(1)){
     await button.scrollIntoViewIfNeeded();
     await checkTarget(button);
     await checkText(button);

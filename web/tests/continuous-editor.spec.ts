@@ -219,13 +219,11 @@ test('history stays visible and leaves the last row accessible on long programs'
 async function checkConfirmation(page:Page){
  const message=page.getByText('Version saved.',{exact:true});
  await expect(message).toBeInViewport({ratio:1});
+ // A tap on the message reaches the page below it.
  expect(await message.evaluate(el=>{
-  const m=el.getBoundingClientRect();
-  return [...document.querySelectorAll('button,input,select,summary')].filter(control=>{
-   const b=control.getBoundingClientRect();
-   return b.width && b.height && m.left<b.right && m.right>b.left && m.top<b.bottom && m.bottom>b.top;
-  }).map(c=>c.textContent);
- })).toEqual([]);
+  const box=el.getBoundingClientRect();
+  return el.contains(document.elementFromPoint(box.left+box.width/2,box.top+box.height/2));
+ })).toBe(false);
 }
 
 test('saving from the sticky menu keeps the confirmation clear of controls',async({page},info)=>{

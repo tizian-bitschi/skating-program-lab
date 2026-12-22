@@ -32,7 +32,7 @@ The title shows the new name. The browser saves the name immediately.
 **Rename** changes only the name. It does not create a version.
 In **My programs**, the [menu in each row](images/draft-menu.png) (three dots) has the same action.
 
-To close a name dialog without changes, select **Cancel**, press Escape or use the Back button.
+To close a name dialog without changes, select **Cancel** or **×**. You can also touch the page outside the dialog, press Escape or use the Back button.
 After Back, select Forward to open the dialog again with the text and category you entered.
 This works while the program and the list stay the same. Check the inputs before you confirm them.
 To see the [menu label](images/menu-label.png), move the pointer over the three dots or use Tab.
@@ -194,7 +194,7 @@ The history contains up to 100 changes. A new edit clears the redo list.
 A reload or program switch clears the history.
 Use **Restore** for a program in the trash. Use the version list for saved programs.
 
-Before the next edit, [**Undo adoption**](suggestions.md#use-a-program-and-undo-the-change) has the same effect as **Undo**.
+While the message is on the screen, [**Undo adoption**](suggestions.md#use-a-program-and-undo-the-change) has the same effect as **Undo**.
 Select **Redo** to restore the adopted program.
 The text fields and the open element catalog use their own keyboard controls.
 
@@ -231,7 +231,7 @@ If the service fails, the sheet shows **Assessment unavailable. Try again.**
 In both cases, the sheet and both exports keep the available element names.
 A dash replaces each unknown value.
 Return to **Program** to try again.
-The text download message identifies the requested file. Check the downloads in your browser.
+The text download [message](program.md#read-short-messages) identifies the requested file. Check the downloads in your browser.
 It gives the base values for planning. It cannot give an official score.
 
 [Training sheet](../evidence/237/training.png) · [Training on a phone](../evidence/237/phone-training.png)

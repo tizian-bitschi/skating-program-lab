@@ -24,32 +24,24 @@ import { type Locale,type TextKey,formName,formCode,text } from './i18n';
 import {parseWorkspace,serializeWorkspace,workspaceKey,workspaceText,type Workspace} from './workspace';
 const editor=ref<InstanceType<typeof ManualEditor>>(),entries=ref<ProgramEntry[]>([]),complete=ref(false),excludedConnections=ref<string[]>([]),allowMixedDirections=ref(false);
 const exclusionLabels=computed(()=>connectionText[locale.value]);
-const exclusionNotice=ref<{key:string}| 'undone'>();
-const exclusionFeedback=computed(()=>{
- const notice=exclusionNotice.value;if(!notice)return '';if(notice==='undone')return exclusionLabels.value.undone;
- return `${exclusionLabels.value.excluded}: ${connectionCode(notice.key)}.`;
-});
-const exclusionUndo=ref<string>();
 function replaceProgram(next:ProgramEntry[]){entries.value=next;editor.value?.editEntries(next);}
 function setRequired(ids:string[],required:boolean){
  replaceProgram(entries.value.map(entry=>ids.includes(entry.id)?{...entry,retained:required}:entry));
 }
 function changeExclusions(keys:string[]){
- abilityUndo.value=undefined;abilityNotice.value=undefined;
+ abilityUndo.value=undefined;
  const added=keys.find(key=>!excludedConnections.value.includes(key));
- exclusionUndo.value=added;
- exclusionNotice.value=added?{key:added}:undefined;
  excludedConnections.value=keys;
+ if(added)notify({kind:'excluded',key:added});
+ else dismissToast();
 }
 function excludeConnection(key:string){
  if(search.value?.stale)return;
  if(!excludedConnections.value.some(saved=>connectionIdentity(saved)===connectionIdentity(key)))changeExclusions([...excludedConnections.value,key]);
 }
-async function undoExclusion(){
- const undo=exclusionUndo.value;if(!undo)return;
+function undoExclusion(undo:string){
  excludedConnections.value=excludedConnections.value.filter(key=>key!==undo);
- exclusionUndo.value=undefined;exclusionNotice.value='undone';
- await nextTick();document.getElementById('exclusion-feedback')?.focus({preventScroll:true});
+ notify({kind:'exclusionUndone'},true);
 }
 const loadingWorkspace=ref(true),ready=ref(false),storageState=ref<'conflict'|'pending'|'saved'|'access'|'save'|'invalid'|'context'>();
 function onProgramChange(next:ProgramEntry[],fullyDescribed:boolean){entries.value=next;complete.value=fullyDescribed;}
@@ -115,14 +107,48 @@ const readingPositions:Partial<Record<Panel,number>>={};
 const ui=computed(()=>appText[locale.value]);
 const library=ref<InstanceType<typeof ProgramLibrary>>();
 const programName=computed(()=>library.value?.activeName||ui.value.unnamed);
-const toast=ref('');
-const notice=ref<HTMLElement>();
-watch(()=>library.value?.error,()=>{toast.value='';});
+// All short messages use one toast. The keys keep the text in the current language.
+type Toast={kind:'text';text:string}|{kind:'excluded';key:string}|{kind:'adopted';position:number}
+ |{kind:'exclusionUndone'|'abilityUndone'|'adoptionUndone'};
+const toast=ref<Toast>();
+const toastMessage=ref<HTMLElement>();
+const adoptionCopy={
+ en:{adopted:'Program adopted.',undo:'Undo adoption',undone:'Previous program restored.'},
+ de:{adopted:'Kür übernommen.',undo:'Übernahme rückgängig machen',undone:'Vorherige Kür wiederhergestellt.'},
+ ru:{adopted:'Программа принята.',undo:'Отменить принятие',undone:'Предыдущая программа восстановлена.'}
+};
+const toastView=computed(()=>{
+ const current=toast.value,adoption=adoptionCopy[locale.value];
+ switch(current?.kind){
+  case 'text':return {id:'message-feedback',text:current.text};
+  case 'excluded':return {id:'exclusion-feedback',text:exclusionLabels.value.excluded+': '+connectionCode(current.key)+'.',
+   undo:{id:'undo-exclusion',label:exclusionLabels.value.undo,run:()=>undoExclusion(current.key)}};
+  case 'exclusionUndone':return {id:'exclusion-feedback',text:exclusionLabels.value.undone};
+  case 'abilityUndone':return {id:'ability-feedback',text:abilityLabels.value.undone};
+  case 'adopted':return {id:'adoption-feedback',text:ui.value.suggestion+' '+current.position+' · '+adoption.adopted,
+   undo:{id:'undo-adoption',label:adoption.undo,run:undoAdoption}};
+  case 'adoptionUndone':return {id:'adoption-feedback',text:adoption.undone};
+ }
+});
+watch(()=>library.value?.error,()=>dismissToast());
 let toastTimer:ReturnType<typeof setTimeout>;
-function notify(text:string){
+function dismissToast(){
  clearTimeout(toastTimer);
- toast.value=text;
- toastTimer=setTimeout(()=>{toast.value='';},3500);
+ // Keep the keyboard position in the view when the focused message disappears.
+ if(toastMessage.value?.parentElement?.contains(document.activeElement))document.getElementById('area-'+activePanel.value)?.focus({preventScroll:true});
+ toast.value=undefined;
+}
+function holdToast(){clearTimeout(toastTimer);}
+function startToast(){
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(dismissToast,toastView.value?.undo?10000:3500);
+}
+async function notify(next:Toast,focus=false){
+ toast.value=next;
+ startToast();
+ if(!focus)return;
+ await nextTick();
+ toastMessage.value?.focus({preventScroll:true});
 }
 function savedPanel(state:unknown):Panel|undefined{
  const id=(state as {planningPanel?:unknown}|null)?.planningPanel;
@@ -149,7 +175,6 @@ activePanel.value=savedPanel(history.state)??'library';
 const programOpen=computed(()=>!!library.value?.activeId||!!library.value?.error||storageState.value==='access'||storageState.value==='save');
 async function showPanel(panel:Panel,source:'menu'|'history'='menu'){
  if(!programOpen.value&&!loadingWorkspace.value)panel='library';
- toast.value='';
  if(source==='menu'&&panel==='suggestions')settingCaller=undefined;
  const returning=activePanel.value==='training'&&panel==='program';
  const changed=panel!==activePanel.value;
@@ -205,9 +230,9 @@ const programMenu=ref<InstanceType<typeof ActionMenu>>();
 const trainingHeading=ref<HTMLElement>();
 function menuTrigger(){return document.getElementById('program-menu');}
 const menuText=computed(()=>({
- en:{rename:'Rename',find:'Go to suggestions'},
- de:{rename:'Umbenennen',find:'Zu den Vorschlägen'},
- ru:{rename:'Переименовать',find:'К вариантам'}
+ en:{rename:'Rename',rules:'Category rules',versions:'Versions',find:'Go to suggestions'},
+ de:{rename:'Umbenennen',rules:'Regeln der Kategorie',versions:'Versionen',find:'Zu den Vorschlägen'},
+ ru:{rename:'Переименовать',rules:'Правила категории',versions:'Версии',find:'К вариантам'}
 }[locale.value]));
 function libraryHistory(state:{versions:string}|{naming:true}){
  history.pushState({...history.state,...state},'');
@@ -263,7 +288,7 @@ function workspaceChanged(event:StorageEvent){
  if(!ready.value||event.storageArea!==localStorage||(event.key!==workspaceKey&&event.key!==null))return;
  ready.value=false;
  storageState.value='conflict';
- toast.value='';
+ dismissToast();
 }
 onMounted(()=>{
  window.addEventListener('storage',workspaceChanged);
@@ -288,17 +313,20 @@ async function reviewConditions(){
  await showPanel('suggestions');
  document.getElementById('suggestions')?.focus();
 }
-const adoptedPosition=ref<number>();
-const adoptionState=ref<'adopted'|'undone'|'edited'>();
+// The next undo returns to the program before the adoption.
+const adopted=ref(false);
 async function adoptProgram(next:ProgramEntry[],position:number){
- abilityUndo.value=undefined;abilityNotice.value=undefined;exclusionUndo.value=undefined;
+ abilityUndo.value=undefined;
  const current=currentWorkspace.value;
  if(!current||!editor.value)return;
  timeline.record({...current,entries:next,complete:true},'adoption');
- adoptedPosition.value=position;
- adoptionState.value='adopted';
+ adopted.value=true;
  editor.value.adoptEntries(next);readingPositions.program=0;await showPanel('program');
- document.querySelector<HTMLElement>('[data-testid=adoption-feedback]')?.focus({preventScroll:true});
+ await notify({kind:'adopted',position},true);
+}
+function undoAdoption(){
+ moveHistory(false);
+ document.querySelector<HTMLElement>('[data-testid=open-element-picker]')?.focus();
 }
 const profile=computed(()=>profiles.value.find(p=>p.context.profile===selected.value));
 
@@ -311,14 +339,12 @@ function setLimit(form:Form,value?:Limit){
  if(value)settings[form.id]=value;else delete settings[form.id];
 }
 const abilityUndo=ref<{form:Form;previous?:Limit}[]>();
-const abilityNotice=ref<'undone'>();
 const connectionHeading={de:'Sprungkombis und Sprungsequenzen',en:'Jump combinations and sequences',ru:'Каскады и комбинации прыжков'};
 const abilityLabels=computed(()=>abilityText[locale.value]);
 function commitAbility(form:Form,value:Limit){
  const previous=limit(form);if(JSON.stringify(previous)===JSON.stringify(value))return;
- exclusionNotice.value=undefined;
+ dismissToast();
  abilityUndo.value=[{form,previous}];
- abilityNotice.value=undefined;
  setLimit(form,value);
 }
 function selectJump(form:Form,enabled:boolean){
@@ -329,12 +355,11 @@ function selectJump(form:Form,enabled:boolean){
 // Ctrl+Z always reverses the last edit in the history.
 const undoesAbility=computed(()=>activePanel.value==='ability'&&!!abilityUndo.value);
 const undoLabel=computed(()=>undoesAbility.value?abilityLabels.value.undo:ui.value.undo);
-async function undoAbility(){
+function undoAbility(){
  const undo=abilityUndo.value;if(!undo)return;
  abilityUndo.value=undefined;
  for(const {form,previous} of undo)setLimit(form,previous);
- abilityNotice.value='undone';
- await nextTick();document.getElementById('ability-feedback')?.focus({preventScroll:true});
+ notify({kind:'abilityUndone'},true);
 }
 const faderPreview=ref<Record<string,number>>({});
 function faderStops(form:Form){return form.family==='unlevelled'?[0]:form.eligibleLevels;}
@@ -387,13 +412,12 @@ const mixerText=computed(()=>({
  ru:{on:'Включить все',off:'Отключить все'}
 })[locale.value]);
 const availableForms=computed(()=>formGroups(activeGroup.value).flatMap(part=>part.forms).filter(form=>form.available));
-watch([selected,excludedConnections,allowMixedDirections],()=>{abilityUndo.value=undefined;abilityNotice.value=undefined;},{flush:'sync'});
+watch([selected,excludedConnections,allowMixedDirections],()=>{abilityUndo.value=undefined;},{flush:'sync'});
 function changeGroup(enabled:boolean){
  if(pending.value||failure.value)return;
  const changes=availableForms.value.filter(form=>Boolean(faderValue(form))!==enabled);
  if(!changes.length)return;
- exclusionNotice.value=undefined;
- abilityNotice.value=undefined;
+ dismissToast();
  abilityUndo.value=changes.map(form=>({form,previous:limit(form)}));
  for(const form of changes)setLimit(form,{...limit(form),enabled});
 }
@@ -437,7 +461,10 @@ const currentWorkspace=computed<Workspace|undefined>(()=>profile.value?{
 async function saveWorkspace(){
  const current=currentWorkspace.value;
  if(!current||loadingWorkspace.value&&!ready.value)return;
- if(timeline.record(current))adoptionState.value=adoptionState.value==='adopted'?'edited':undefined;
+ if(timeline.record(current)&&adopted.value){
+  adopted.value=false;
+  if(toast.value?.kind==='adopted')dismissToast();
+ }
  if(!ready.value)return;
  storageState.value='pending';
  await nextTick();
@@ -446,11 +473,9 @@ async function saveWorkspace(){
  catch{storageState.value='save';ready.value=false;}
 }
 function applyWorkspace(w:Workspace){
- adoptionState.value=undefined;
+ adopted.value=false;
  abilityUndo.value=undefined;
- abilityNotice.value=undefined;
- exclusionUndo.value=undefined;
- exclusionNotice.value=undefined;
+ dismissToast();
  faderPreview.value={};
  selected.value=w.context.profile;
  limits.value=w.personalLimits;
@@ -464,26 +489,31 @@ function moveHistory(redo:boolean){
  if(loadingWorkspace.value||editor.value?.pickerOpen)return;
  const w=timeline.move(redo);
  if(!w)return;
- const undoAdoption=!redo&&adoptionState.value==='adopted';
+ const adoption=!redo&&adopted.value;
  applyWorkspace(w);
- if(undoAdoption)adoptionState.value='undone';
+ if(adoption)notify({kind:'adoptionUndone'});
 }
-async function saveVersion(){
+function saveVersion(){
  if(!library.value?.saveCurrent())return showPanel('library');
- notify(ui.value.saved);
- await nextTick();
- const message=notice.value,trigger=menuTrigger();
- if(!message||!trigger)return;
- // The sticky menu can hide the confirmation when the skater saves farther down the list.
- if(message.getBoundingClientRect().top<trigger.getBoundingClientRect().bottom){
-  message.scrollIntoView({block:'center'});
- }
+ notify({kind:'text',text:ui.value.saved});
+}
+async function openVersions(){
+ await showPanel('library');
+ if(library.value?.activeId)library.value.showVersions(library.value.activeId);
+}
+function changeCategory(){
+ categoryCaller=menuTrigger()??undefined;
+ categories.value?.open();
+}
+function openRules(){
+ categoryCaller=menuTrigger()??undefined;
+ categories.value?.open(profile.value);
 }
 function saveVariant(next:ProgramEntry[],position:number){
  const w=currentWorkspace.value;
  const label=ui.value.suggestion+' '+position;
  const name=[library.value?.activeName,label].filter(Boolean).join(' · ');
- if(ready.value&&w)library.value?.copySuggestion({...w,entries:next,complete:true},label,name,()=>notify(label+' · '+ui.value.variant));
+ if(ready.value&&w)library.value?.copySuggestion({...w,entries:next,complete:true},label,name,()=>notify({kind:'text',text:label+' · '+ui.value.variant}));
  else void showPanel('library');
 }
 async function validateWorkspace(saved:Workspace){
@@ -590,7 +620,7 @@ async function retryWorkspace(){
 async function initialize(){loadingWorkspace.value=true;failure.value=false;try{profiles.value=await fetchJson<Profile[]>('/api/v1/profiles');await restoreWorkspace();}catch{failure.value=true;}finally{loadingWorkspace.value=false;}}
 watch([selected,limits,entries,complete,excludedConnections,allowMixedDirections,locale],saveWorkspace,{deep:true});
 watch(selected,()=>{faderPreview.value={};});
-watch([selected,limits,allowMixedDirections],()=>{exclusionUndo.value=undefined;},{deep:true});
+watch([selected,limits,allowMixedDirections],()=>{if(toast.value?.kind==='excluded')dismissToast();},{deep:true});
 watch([selected,limits],refresh,{deep:true});onMounted(initialize);
 </script>
 <template>
@@ -623,7 +653,10 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
    <template v-if="activePanel==='program'">
     <ActionMenu ref="programMenu" id="program-menu" data-testid="program-menu" name="program" :locale="locale" v-slot="{close}">
      <button @click="close(()=>library?.requestRename())"><ActionIcon name="rename"/>{{menuText.rename}}</button>
+     <button data-testid="menu-category" :disabled="loadingWorkspace" @click="close(changeCategory)"><ActionIcon name="replace"/>{{ui.changeCategory}}</button>
+     <button data-testid="menu-rules" :disabled="!profile" @click="close(openRules)"><ActionIcon name="info"/>{{menuText.rules}}</button>
      <button data-testid="save-version" :disabled="!ready||loadingWorkspace" @click="close(saveVersion)"><ActionIcon name="save"/>{{ui.save}}</button>
+     <button v-if="library?.versionCount" data-testid="menu-versions" @click="close(openVersions)"><ActionIcon name="library"/>{{menuText.versions}} ({{library.versionCount}})</button>
      <button :disabled="!ready||loadingWorkspace" @click="close(()=>library?.copyProgram())"><ActionIcon name="copy"/>{{ui.copy}}</button>
      <button data-testid="open-training" :disabled="!entries.length" @click="close(()=>showPanel('training'))"><ActionIcon name="clipboard"/>{{ui.training}}</button>
     </ActionMenu>
@@ -634,7 +667,12 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
   <button ref="categoryControl" data-testid="category" aria-haspopup="dialog" :aria-label="t('category')" :aria-description="profile && profileName(profile)" :value="selected" :disabled="loadingWorkspace" @click="openCategories">{{profile?profileName(profile):t('category')}} <ActionIcon name="next"/></button>
   <span v-if="activePanel==='program' && (storageState==='saved'||storageState==='pending')" data-testid="workspace-storage" :data-state="storageState">{{library?.error?'':library?.activeState}}</span>
  </div>
- <p v-if="toast&&!library?.error&&ready" ref="notice" class="app-toast" role="status">{{toast}}</p>
+ <div class="toast-region" role="status">
+  <div v-if="toastView" class="app-toast">
+   <p ref="toastMessage" tabindex="-1" :data-testid="toastView.id">{{toastView.text}}</p>
+   <button v-if="toastView.undo" :data-testid="toastView.undo.id" @click="toastView.undo.run" @focus="holdToast" @blur="startToast" @mouseenter="holdToast" @mouseleave="startToast">{{toastView.undo.label}}</button>
+  </div>
+ </div>
  <p v-if="failure" role="alert">{{t('failure')}} <button @click="profiles.length?refresh():initialize()">{{t('retry')}}</button></p>
  <p v-if="loadingError" role="alert">{{ui[loadingError]}}</p>
  <p v-if="library?.problem && activePanel!=='library'" role="alert">{{library.problem}} <button @click="showPanel('library')">{{ui.library}}</button></p>
@@ -643,7 +681,6 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
   <button @click="retryWorkspace">{{workspaceText[locale].retry}}</button>
   <button v-if="storageState!=='conflict'" @click="replaceWorkspace">{{workspaceText[locale].replace}}</button>
  </p>
- <div v-if="exclusionFeedback" v-show="activePanel==='exclusions'||activePanel==='suggestions'||activePanel==='program'" class="exclusion-feedback"><p id="exclusion-feedback" tabindex="-1" data-testid="exclusion-feedback" role="status">{{exclusionFeedback}}</p><button v-if="exclusionUndo" data-testid="undo-exclusion" @click="undoExclusion">{{exclusionLabels.undo}}</button></div>
 
  <div class="workspace" :aria-busy="loadingWorkspace">
   <section id="area-library" class="planning-panel" tabindex="-1" v-show="activePanel==='library'">
@@ -653,13 +690,12 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
    </fieldset>
   </section>
   <section id="area-program" class="planning-panel" tabindex="-1" v-show="activePanel==='program'" :aria-label="panelLabels.program">
-     <fieldset :disabled="loadingWorkspace" class="editor-guard"><ManualEditor :adoption-state="adoptionState" :adopted-position="adoptedPosition" @undo-adoption="moveHistory(false)" :category="profile && profileName(profile)" :sources="profile?.sources" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" ref="editor" @change="onProgramChange" :context="profile?.context" :limits="limits" :repertoire="repertoire" :locale="locale">
+     <fieldset :disabled="loadingWorkspace" class="editor-guard"><ManualEditor :category="profile && profileName(profile)" :sources="profile?.sources" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" ref="editor" @change="onProgramChange" :context="profile?.context" :limits="limits" :repertoire="repertoire" :locale="locale">
       <button ref="findButton" data-testid="complete-program" :disabled="pending||!profile" @click="reviewConditions">{{menuText.find}}</button>
      </ManualEditor></fieldset>
   </section>
   <section id="area-ability" class="mixer planning-panel" tabindex="-1" v-show="destination(activePanel)==='ability'" :aria-label="panelLabels.ability" :aria-busy="pending">
    <h1>{{panelLabels.ability}}</h1>
-   <div v-if="abilityNotice && activePanel==='ability'" class="ability-feedback quiet"><p id="ability-feedback" tabindex="-1" data-testid="ability-feedback" role="status">{{abilityLabels.undone}}</p></div>
    <fieldset id="mixer-controls" :disabled="loadingWorkspace" class="workspace-guard">
     <div class="group-selector" role="group" :aria-label="panelLabels.ability">
      <button v-for="[group,title] in groups" :key="group" :aria-pressed="activePanel==='ability'&&activeGroup===group"
@@ -747,7 +783,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
     <h1 ref="trainingHeading" tabindex="-1">{{ui.training}}</h1>
     <button class="return" @click="showPanel('program')"><ActionIcon name="back"/>{{ui.backToProgram}}</button>
    </div>
-   <TrainingSheet :repertoire="repertoire" v-if="profile&&entries.length" :name="programName" :category="profileName(profile)" :locale="locale" :entries="entries" :check="editor?.libraryCheck"/>
+   <TrainingSheet @notify="notify({kind:'text',text:$event})" :repertoire="repertoire" v-if="profile&&entries.length" :name="programName" :category="profileName(profile)" :locale="locale" :entries="entries" :check="editor?.libraryCheck"/>
    <p v-else>{{ui.emptyTraining}}</p>
   </section>
   <section id="area-sources" class="planning-panel" tabindex="-1" v-show="activePanel==='sources'">

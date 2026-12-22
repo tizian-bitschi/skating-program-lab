@@ -1,18 +1,20 @@
 <script setup lang="ts">
 import {computed,ref} from 'vue';
 import ActionIcon from './ActionIcon.vue';
+import BottomSheet from './BottomSheet.vue';
 import type {Locale} from './i18n';
 
 // The name identifies this menu in the browser history. Attributes apply to the trigger.
 defineOptions({inheritAttrs:false});
 const props=defineProps<{name:string;locale:Locale;program?:string}>();
 const text=computed(()=>({
- en:{menu:'Program menu',close:'Close'},
- de:{menu:'Kürmenü',close:'Schließen'},
- ru:{menu:'Меню программы',close:'Закрыть'}
+ en:'Program menu',
+ de:'Kürmenü',
+ ru:'Меню программы'
 }[props.locale]));
-const label=computed(()=>[text.value.menu,props.program].filter(Boolean).join(' · '));
-const dialog=ref<HTMLDialogElement>();
+const label=computed(()=>[text.value,props.program].filter(Boolean).join(' · '));
+const sheet=ref<InstanceType<typeof BottomSheet>>();
+const dialog=computed(()=>sheet.value?.dialog);
 // Back closes the menu later. A second click before that must not leave the view.
 let closing=false;
 let action:(()=>void)|undefined;
@@ -49,11 +51,9 @@ defineExpose({restore});
 <template>
  <span class="menu-trigger">
   <button v-bind="$attrs" :aria-label="label" aria-haspopup="dialog" @click="open"><ActionIcon name="more"/></button>
-  <span role="tooltip">{{text.menu}}</span>
+  <span role="tooltip">{{text}}</span>
  </span>
- <dialog ref="dialog" class="program-menu" :aria-label="label" @cancel.prevent="close()">
-  <strong>{{label}}</strong>
+ <BottomSheet ref="sheet" class="program-menu" :title="label" :locale="locale" @close="close()">
   <slot :close="close"/>
-  <button type="button" @click="close()"><ActionIcon name="close"/>{{text.close}}</button>
- </dialog>
+ </BottomSheet>
 </template>
