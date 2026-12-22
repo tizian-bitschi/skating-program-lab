@@ -162,7 +162,7 @@ for(const destination of ['planner','help']){
    await startPlanner(page);
    release();
    await aborted;
-   await expect(page.getByTestId('home')).toBeVisible();
+   await expect(page.getByTestId('my-programs')).toBeVisible();
   }else{
    await page.getByRole('button',{name:'Help'}).click();
    release();

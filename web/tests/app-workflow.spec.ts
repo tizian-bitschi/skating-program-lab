@@ -71,11 +71,12 @@ test('a saved suggestion leaves the current draft unchanged and training exports
  expect(await page.evaluate(()=>scrollY)).toBe(position);
  expect(await draft()).toBe(original);
  await navigate(page,'library');
- await expect(page.getByTestId('library-program')).toHaveCount(1);
- await expect(page.getByTestId('library-program')).toContainText('Final');
- await expect(page.getByTestId('library-program')).toContainText('Credited BV: 10.20');
- await expect(page.getByTestId('library-program')).not.toContainText('Personal conflicts');
- await expect(page.getByTestId('library-draft')).toContainText('1Lz · SSp1');
+ const final=page.getByTestId('library-program').filter({hasText:'Final'});
+ await expect(page.getByTestId('library-program')).toHaveCount(2);
+ await expect(final).toContainText('No version yet');
+ await expect(page.getByTestId('library-program').filter({hasText:'Final'})).toContainText('Credited BV: 10.20');
+ await expect(page.getByTestId('library-program').filter({hasText:'Final'})).not.toContainText('Personal conflicts');
+ await expect(page.getByTestId('library-program').filter({hasText:'Active'})).toContainText('1Lz · SSp1');
  await expect(page.getByText('Credited BV: 2.20',{exact:true})).toBeVisible();
  await page.mouse.move(0,0);
  await page.screenshot({animations:'disabled',path:info.outputPath('variant.png'),fullPage:true});
@@ -89,6 +90,7 @@ test('a saved suggestion leaves the current draft unchanged and training exports
  expect(text).toMatch(/1Lz[\s\S]*SSp1[\s\S]*2\.20/);
  const saved=()=>page.evaluate(()=>({...localStorage}));
  const before=await saved();
+ await navigate(page,'library');
  await page.getByTestId('home').click();
  await page.locator('#open-steps').click();
  await page.getByRole('button',{name:'Generate pattern'}).click();
@@ -96,6 +98,7 @@ test('a saved suggestion leaves the current draft unchanged and training exports
  expect(svg.suggestedFilename()).toMatch(/\.svg$/);
  await page.getByTestId('practice-home').click();
  await page.locator('#open-planner').click();
+ await navigate(page,'training');
  await expect(page.locator('.sheet code')).toHaveText(['1Lz','SSp1']);
  const [again]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download text'}).click()]);
  expect(again.suggestedFilename()).toMatch(/\.txt$/);
@@ -104,7 +107,7 @@ test('a saved suggestion leaves the current draft unchanged and training exports
  await navigate(page,'suggestions');
  await expect(first).toBeVisible();
  await navigate(page,'library');
- await page.getByTestId('library-open').click();
+ await final.getByTestId('library-open').click();
  await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
  await expect(page.getByTestId('assessment')).toContainText('Construction complies');
  await expect(page.getByTestId('undo')).toBeDisabled();

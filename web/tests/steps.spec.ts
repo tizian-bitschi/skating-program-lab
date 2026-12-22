@@ -281,6 +281,7 @@ test('the mirrored repeat of glide, Choctaw and Three Turn starts on the other f
  for(const name of ['Three Turn','Choctaw'])await selectStepCondition(panel,name,'Required');
  await panel.getByRole('button',{name:/Generate .*pattern/}).click();
  const card=panel.getByRole('article');
+ await expect(card).toBeVisible();
  // The generator can also select the Three Turn for the first lobe.
  await expect(async()=>{
   if(await card.locator('.glide').count()===0){

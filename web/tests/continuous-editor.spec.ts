@@ -1,6 +1,6 @@
 import {checkText} from './control-bounds';
 import {test, expect, type Page} from '@playwright/test';
-import {openPlanner,renameProgram} from './picker';
+import {newProgram,openPlanner,renameProgram} from './picker';
 
 async function addElements(page:Page,codes:string[]){
  await page.getByTestId('open-element-picker').click();
@@ -25,9 +25,9 @@ test('continuous editor keeps the title and returns focus after Back and Rename'
  await dialog.getByRole('button',{name:'Cancel'}).click();
  await expect(menu).toBeFocused();
  const title=page.getByRole('heading',{level:1});
- await expect(title).toHaveText('New program');
+ await expect(title).toHaveText('Program');
  await page.setViewportSize({width:320,height:568});
- await expect(page.getByTestId('home')).toHaveAccessibleName('Program planner · Start page');
+ await expect(page.getByTestId('my-programs')).toHaveAccessibleName('My programs');
  await checkText(title);
  await renameProgram(page,'Winter'.repeat(16));
  await checkText(title);
@@ -134,11 +134,9 @@ test('program menu copies the draft and starts a new program without losing the 
  await expect(dialog.getByRole('textbox')).toHaveValue('Winter · Copy');
  await dialog.getByRole('textbox').press('Enter');
  await expect(page.getByRole('heading',{level:1})).toHaveText('Winter · Copy');
- await menu.click();
- await page.getByRole('button',{name:'New program'}).click();
- await page.getByRole('dialog',{name:'New program'}).getByRole('textbox').press('Enter');
+ await newProgram(page);
  await expect(page.getByText('No elements yet')).toBeVisible();
- await page.getByTestId('panel-library').click();
+ await page.getByTestId('my-programs').click();
  const rows=page.getByTestId('library-program');
  await expect(rows).toHaveCount(3);
  await expect(rows.filter({hasText:'Winter'}).filter({hasText:'1T'})).toHaveCount(2);
@@ -166,7 +164,7 @@ test('program menu label is visible on hover and keyboard focus in all languages
    await expect(tip).toBeInViewport({ratio:1});
    if(width===390&&locale==='en')await page.screenshot({path:info.outputPath('menu-label.png')});
    await page.mouse.move(0,0);
-   await page.getByTestId('open-element-picker').press('Shift+Tab');
+   await page.getByTestId('category').press('Shift+Tab');
    await expect(button).toBeFocused();
    await expect(tip).toBeInViewport({ratio:1});
   }
@@ -184,7 +182,7 @@ test('Enter renames an active program without saving a changed draft as a versio
  await addElements(page,['1S']);
  await renameProgram(page,'Summer');
  await page.reload();
- await page.getByTestId('panel-library').click();
+ await page.getByTestId('my-programs').click();
  const program=page.getByTestId('library-program');
  await expect(program).toContainText('Summer');
  await expect(program.getByTestId('library-versions')).toHaveText('Versions (1)');
@@ -317,7 +315,7 @@ test('Winter shows one title, credited points and ordered actions clear of confi
   await page.getByLabel('Language').selectOption(locale);
   for(const [width,height] of [[390,844],[320,568],[844,390],[1280,800]]){
    await page.setViewportSize({width,height});
-   await checkText(page.getByTestId('home'));
+   await checkText(page.getByTestId('my-programs'));
    await checkText(page.getByTestId('category'));
    const list=(await rows.first().boundingBox())!;
    const a=(await add.boundingBox())!,b=(await search.boundingBox())!;
@@ -337,6 +335,6 @@ test('Winter shows one title, credited points and ordered actions clear of confi
  await page.getByRole('dialog').getByRole('textbox').fill('Summer');
  await page.keyboard.press('Escape');
  await expect(title).toHaveText('Winter');
- await page.getByTestId('panel-library').click();
+ await page.getByTestId('my-programs').click();
  await expect(page.getByTestId('library-versions')).toHaveText('Versions (1)');
 });

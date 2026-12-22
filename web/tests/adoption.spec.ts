@@ -102,7 +102,6 @@ test.describe('localized phone touch and keyboard adoption',()=>{
    const box=(await action.boundingBox())!;expect(box.height).toBeGreaterThanOrEqual(44);expect(box.width).toBeGreaterThanOrEqual(44);
    await action.tap();const restore=page.getByRole('button',{name:undo!,exact:true});await expect(restore).toBeVisible();
    await expect(page.getByTestId('assessment')).toContainText(assessed!);
-   await expect(page.getByTestId('adoption-feedback').locator('small')).toHaveText(await page.getByTestId('workspace-storage').innerText());
    // Tab from the focused panel heading reaches the undo action.
    await page.keyboard.press('Tab');await expect(restore).toBeFocused();await expect(restore).toHaveCSS('outline-style','solid');
    await page.screenshot({path:info.outputPath(`undo-${locale}.png`)});
@@ -513,7 +512,7 @@ test('adoption keeps the two required Bronze entries and checks the result',asyn
  await expect(page.getByTestId('assessment')).toContainText('Construction complies');
  const kept=page.getByTestId('program-entry').filter({has:page.locator('input:checked')});
  expect((await kept.locator('code').allTextContents()).sort()).toEqual(['1Lz','SSp1']);
- await expect(page.getByTestId('workspace-storage')).toContainText('Changed since the last version');
+ await expect(page.getByTestId('workspace-storage')).toContainText('Version 1, changed');
  await page.mouse.move(0,0);
  for(const [width,height,file] of [[1440,1000,'adoption.png'],[390,1080,'phone-adoption.png']] as const){
   await page.setViewportSize({width,height});

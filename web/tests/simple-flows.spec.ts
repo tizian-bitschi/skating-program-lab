@@ -1,5 +1,5 @@
 import {expect,test,type Page} from '@playwright/test';
-import {add,editProgram,navigate,openPicker,openPlanner,renameProgram,saveVersion} from './picker';
+import {newProgram,add,editProgram,navigate,openPicker,openPlanner,renameProgram,saveVersion} from './picker';
 import {selectCategory} from './category';
 
 const bronze=['1Lz','1F','1Lo','1T','SSp1','USp1','ChSq1'];
@@ -10,12 +10,13 @@ async function start(page:Page){
 const retained=(page:Page)=>page.evaluate(()=>
  JSON.parse(localStorage.getItem('skating-c2-workspace')!).entries.map((entry:{retained:boolean})=>entry.retained));
 
-test('the first visit asks for a category once',async({page})=>{
+test('the first program asks for a category and a reload keeps it',async({page})=>{
  await page.goto('/');
  await page.getByLabel('Language').selectOption('en');
  await page.locator('#open-planner').click();
- const question=page.getByRole('dialog',{name:'Category'});
- await question.getByRole('button',{name:'Select · Adult Gold'}).click();
+ const question=page.getByRole('dialog');
+ await expect(question).toHaveCount(0);
+ await newProgram(page,undefined,'gold');
  await expect(question).toHaveCount(0);
  await expect(page.getByTestId('category')).toContainText('Adult Gold');
  await page.reload();

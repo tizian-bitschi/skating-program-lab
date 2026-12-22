@@ -161,7 +161,7 @@ The [solver comparison](docs/solver-comparison.md) has separate checks. Licensed
 The [alternative adoption workflow](docs/c2-adoption.md) replaces interchangeable
 content and keeps required occurrences. Each adoption uses one step in the program history.
 On the [start page](docs/guide/README.md#choose-a-task), select **Program planner** or **Step generator**.
-The [four planning areas](docs/c2-panels.md) are **My program**, **Ability**, **Suggestions** and **Library**.
+The planner opens **My programs**. The [planning areas](docs/c2-panels.md) of a program are **Program**, **Ability** and **Suggestions**.
 Open **Ability** to change limits or exclusions. In **Suggestions**, check the settings before you start a calculation.
 
 The Vue/TypeScript application and native Axum/Tokio service now expose real

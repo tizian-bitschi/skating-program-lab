@@ -8,7 +8,7 @@ It does not indicate difficulty, execution quality or a preference between progr
 
 ## Check the search settings
 
-In **My program**, select **Go to suggestions**. The app opens **Suggestions** without a calculation.
+In **Program**, select **Go to suggestions**. The app opens **Suggestions** without a calculation.
 Select **Results** to open the last calculation again. Select a row with an arrow to check a setting.
 Select **Rules and sources** to check the [category requirements](categories.md).
 Select **Change category** to open the [category list](categories.md#read-the-rules-for-a-different-category).
@@ -24,7 +24,7 @@ Use the browser Back button to return to **Suggestions**.
 
 For example, select **Adult Gold**. Set **Toe loop** to **Single**.
 Exclude `1Lz+1Lo`. The two solo jumps stay available.
-Add `1F+1Lo` to **My program**. Keep the connection for suggestions.
+Add `1F+1Lo` to **Program**. Keep the connection for suggestions.
 Check the [settings and required connection](../evidence/237/restrictions.png).
 A lower limit keeps the whole connection in your program.
 If a required entry exceeds a limit, the [warning](../evidence/237/required-loop.png) shows its position, code and reason.
@@ -35,7 +35,7 @@ Changes do not start a calculation.
 ## Start a calculation
 
 1. Select the category. Check your limits in **Ability**.
-2. To keep specific elements, add them in **My program**. Select the applicable row. Check **Keep for suggestions** for each occurrence to keep.
+2. To keep specific elements, add them in **Program**. Select the applicable row. Check **Keep for suggestions** for each occurrence to keep.
 3. To let the search choose all elements, clear all the **Keep for suggestions** boxes or start with an empty program.
 4. In **Suggestions**, select **Calculate suggestions**. Use the same button to repeat a search after a change.
 
@@ -72,7 +72,7 @@ To keep only some elements, use the check boxes below the two buttons. Then no g
 The app checks the required entries with the current category and personal limits.
 If all entries are required, the app uses the current program check.
 Otherwise, the service checks only the required entries.
-The check also applies when you open **Suggestions** from **My program**.
+The check also applies when you open **Suggestions** from **Program**.
 
 The [Adult rules](../rules/isu-adult-2026-27.md) permit each listed jump twice.
 For example, two solo `1T` entries and `1Lz+1T` give three toe loops.
@@ -98,7 +98,7 @@ You can still use the confirmed programs.
 ![Three toe loops with only the first two required](../evidence/237/requirements.png)
 
 To require the third jump again, select its row again. With the keyboard, focus the check box and press Space.
-The **Keep for suggestions** box shows the same setting in **My program** and **Suggestions**.
+The **Keep for suggestions** box shows the same setting in **Program** and **Suggestions**.
 For a connection, this setting applies to all jumps in the connection together.
 If you move an entry, its setting moves with it.
 
@@ -115,7 +115,7 @@ After you reload the page, the search can still replace the third jump.
 Start with an empty Adult Bronze program and the default settings.
 
 1. In **Ability**, set **Toe loop**, **Salchow**, **Lutz** and **Waltz jump** to **Off**.
-2. In **My program**, add `CCSp1`.
+2. In **Program**, add `CCSp1`.
 3. Add `CLSp1`.
 4. Add `ChSq1`.
 5. Keep all three entries required.
@@ -332,7 +332,7 @@ The highest permitted spins with different abbreviations are `CCSp1` and `CLSp1`
 
 1. Expand a program in the list or comparison.
 2. Select **Exclude combination** or **Exclude sequence** with the correct code.
-   Each matching occurrence stays in **My program** with its required status.
+   Each matching occurrence stays in **Program** with its required status.
 3. Check the personal conflicts. Each required conflict prevents calculation.
 4. To keep the exclusion, clear **Keep for suggestions** for each affected occurrence.
    To cancel the last exclusion, select **Undo exclusion**.
@@ -358,7 +358,7 @@ To keep a proposal without changing the open program, expand it and select **Mak
 Check the suggestion number in the [dialog](../evidence/234/copy-suggestion.png).
 Keep the automatic name or enter a **Program name**. Select **Make a copy**.
 The open draft, search, selection and position in the results stay the same.
-Open [**Library**](program-library.md#make-a-copy) to see the copy.
+Open [**My programs**](program-library.md#make-a-copy) to see the copy.
 
 Expand **Adoption and exclusions** for the effects of these actions.
 To see the codes of interchangeable entries, expand a program and read **Replaces**.
@@ -369,7 +369,7 @@ See the [adopted program](images/adoption.png).
 
 1. In the list or comparison, find the suggestion number.
 2. Select the numbered button below the summary. For example, select **Adopt suggestion 1** for **Suggestion 1**.
-3. In **My program**, check the order and the new assessment.
+3. In **Program**, check the order and the new assessment.
 4. Before the next edit, select **Undo adoption** or **Undo** to restore the previous program.
 5. To restore the adopted program, select **Redo**.
 

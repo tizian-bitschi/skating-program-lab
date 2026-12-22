@@ -44,7 +44,7 @@ test('phone navigation exposes full panels with keyboard focus and bottom cleara
  await page.setViewportSize({width:390,height:844});await openPlanner(page);await page.getByLabel('Language').selectOption('en');
  await expect(page.getByTestId('open-element-picker')).toBeInViewport();await expect(page.getByTestId('complete-program')).toBeInViewport();
  await expect(page.locator('[data-family=spin]')).toHaveCount(8);
- for(const panel of ['program','suggestions','library','ability']){
+ for(const panel of ['program','suggestions','ability']){
   const button=page.getByTestId(`panel-${panel}`);await button.focus();await page.keyboard.press('Enter');
   await expect(button).toHaveAttribute('aria-current','page');await expect(button).toBeFocused();
   await expect(page.locator(`#area-${panel}`)).toBeVisible();

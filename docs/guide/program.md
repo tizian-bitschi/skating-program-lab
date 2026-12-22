@@ -8,13 +8,16 @@ The start page first uses the saved language, then a supported browser language.
 If you have no separate language setting, the planner uses the language of your saved workspace.
 Element codes stay the same. Names, messages and number formats follow the selected language.
 
-Select **My program**, **Ability**, **Suggestions** or **Library**.
+The planner opens [**My programs**](program-library.md#compare-your-programs).
+Select a program or [create one](program-library.md#start-or-open-a-program).
+In the open program, select **Program**, **Ability** or **Suggestions**.
+To return to the list, select **My programs** in the header.
 Below 1100 CSS pixels, these buttons are at the bottom of the screen.
 On wider screens, the buttons are on the left. The green background identifies the current area.
 
-- To read the [rules](categories.md), select the category name in the header.
+- To read the [rules](categories.md), select the category name below the program title.
 - To change [exclusions](#exclude-or-restore-a-connection), select **Ability**, then **Exclusions**.
-- To open the [training sheet](program-library.md#take-the-plan-to-training), select **Program menu** in **My program**.
+- To open the [training sheet](program-library.md#take-the-plan-to-training), select **Program menu** in **Program**.
 - To practise steps, return to the start page and select [**Step generator**](steps.md).
 
 Each area keeps its reading position, the open program and the active search.
@@ -31,7 +34,8 @@ The title shows the name of the open program.
 On a narrow screen, a long name can use more than one line.
 At 390 px, the buttons stay beside the [long title](images/long-title.png).
 On narrower screens, the buttons move below names with more than 16 characters.
-To change it, select **Program menu**, then [**Rename**](program-library.md#keep-a-version).
+To change it, select **Program menu**, then [**Rename**](program-library.md#change-the-program-name).
+The line below the title shows the category and the [version state](program-library.md#keep-a-version).
 Select **Cancel** to keep the name and all saved versions.
 Use **Undo** and **Redo** beside the title to change the entries.
 
@@ -45,15 +49,14 @@ The code `SSp1` specifies a sit spin at level 1. The 1 in `ChSq1` is part of the
 Select **Add an element** below the list to continue with the next entry.
 Select **Go to suggestions** below this button to check the search conditions.
 The app starts the calculation only when you select **Calculate suggestions**.
-To return to the start page, select **Program planner** in the header.
+To return to the start page, select **My programs**, then **Start page** in the header.
 
 ## Check a Bronze program
 
-Use an empty workspace with the default limits for this example.
-To keep an existing plan, [save a version and start a new program](program-library.md).
+Use the default limits for this example. Your other programs stay the same.
 
-1. Open the [category list](categories.md#read-the-rules-for-a-different-category) in the header. Select **Adult Bronze**.
-2. Select **My program**.
+1. In **My programs**, select **New program**.
+2. Select **Adult Bronze**. Select **Create**.
 3. Select **Add an element**.
 4. Enter `Lutz` in **Find an element by name or code**.
 5. On the `1Lz` row, select **+**.
@@ -96,7 +99,7 @@ A finding for the program as a whole does not mark a row.
 
 Check that the total returns to **5.70** and the construction complies.
 
-Select the category name in the header. Select **Rules** for the applicable category.
+Select the category name below the program title. Select **Rules** for the applicable category.
 Check the season, category, jumps, spins and sequences. Expand **Rules and scoring table**.
 Select **Open original source** to open the document in a separate tab.
 Compare the rule edition, table date and source locations with the event requirements.
@@ -343,7 +346,7 @@ See [jump rules and Euler examples](categories.md#combinations-and-jump-sequence
 
 For this example, select **Adult Gold** with Lutz and Loop enabled.
 
-1. In **My program**, select **Add an element**.
+1. In **Program**, select **Add an element**.
 2. Select **Combinations & sequences**. The parts replace the list of individual elements.
 3. In the search field, enter `Lutz`. Select `1Lz`.
 4. Select `1Lo`. Check **Table value 1.10**.
@@ -390,7 +393,7 @@ The solo jumps and `1Lz+1Lo+1Lo` stay available.
 Exclude `1Lz+1A+SEQ` separately. **Jump sequences** shows the direct step into the Axel.
 The exclusion applies only to the same jump order and direct step assumption.
 
-Each matching row stays in **My program** with its required status and a personal conflict.
+Each matching row stays in **Program** with its required status and a personal conflict.
 To calculate [new suggestions](suggestions.md#exclude-a-connection-and-calculate-again), clear **Keep for suggestions** for each affected row.
 To permit the connection again, select **Restore connection**.
 This also works after a change to the category or limits.
@@ -399,17 +402,14 @@ Neither action adds rows.
 
 ## Save and recover a workspace
 
-The browser saves the draft automatically after each change. Only a failure gives a message.
+The browser saves the open program automatically after each change. Only a failure gives a message.
 When you select **Save version**, the [confirmation](images/save-320.png) appears for a short time.
 If the menu hides the message, the page scrolls to the [confirmation](images/save-scrolled.png).
-Use the same browser profile and site to open the draft again.
+Use the same browser profile and site to open the program again.
 
-**No version yet** identifies a draft without a saved version.
-**Changed since the last version** means that the open program differs from its latest version.
-The [library](program-library.md#compare-programs-in-library) also shows **Saved** when both are the same.
-For a new draft, select **Save version** to keep the name after a reload.
-For a saved program, select **Rename** in **Program menu** to [change only the name](program-library.md#keep-a-version).
-For named versions, use the [local library](program-library.md). A different browser profile, host or port uses separate storage.
+The line below the title shows if the program differs from its [latest version](program-library.md#keep-a-version).
+A program keeps its changes and its name without a version.
+A different browser profile, host or port uses separate storage.
 
 | After reload | What to expect |
 | --- | --- |
@@ -425,5 +425,6 @@ If loading fails, retry loads the saved copy again. This can replace edits made 
 Check access to the service and the availability of the saved category and editions.
 The app does not silently substitute another category.
 
-**Replace saved workspace with a new empty workspace** clears the current plan and restrictions.
+**Replace saved workspace with a new empty workspace** removes the damaged data and opens **My programs**.
+A program in the list keeps its last stored state. Changes in the damaged data are not available.
 Use it only if you want to discard the saved workspace. A successful save replaces the previous copy.

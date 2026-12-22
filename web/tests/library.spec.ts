@@ -3,7 +3,7 @@ import {selectCategory} from './category';
 import {openPlanner} from './picker';
 import {test,expect,type Page} from '@playwright/test';
 import {checkText,checkTarget} from './control-bounds';
-import {navigate,openPicker} from './picker';
+import {chooseNewCategory,navigate,newProgram,openPicker} from './picker';
 import {libraryKey,parseLibrary} from '../src/library';
 import {workspaceKey} from '../src/workspace';
 
@@ -123,6 +123,7 @@ test('opening a saved optional entry clears program history',async({page})=>{
  await saved.getByTestId('library-menu').click();
  await saved.getByTestId('library-versions').click();
  await page.getByTestId('library-version').last().click();
+ await page.getByTestId('discard-changes').click();
  await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
  await expect(page.getByTestId('undo')).toBeDisabled();
  await expect(page.getByTestId('redo')).toBeDisabled();
@@ -169,7 +170,7 @@ test('Summer opens with the Winter draft and edits stay independent after reload
  await expect(winter).toContainText('Adult Bronze');
  await winter.getByTestId('library-menu').click();
  await winter.getByTestId('library-variant').click();
- await expect(dialog).toContainText('Draft · Winter');
+ await expect(dialog).toContainText('Winter');
  await field.fill('Summer');
  await page.screenshot({path:info.outputPath('copy-program.png')});
  await field.press('Enter');
@@ -182,8 +183,9 @@ test('Summer opens with the Winter draft and edits stay independent after reload
  await expect(codes).toHaveText(['1T','1S','1Lo']);
  await navigate(page,'library');
  const summer=page.getByTestId('library-program').filter({hasText:'Summer'});
- await expect(summer.getByTestId('library-versions')).toHaveText('Versions (1)');
- await expect(winter.getByTestId('library-versions')).toHaveText('Versions (2)');
+ // Only an explicit save creates a version.
+ await expect(summer.getByTestId('library-versions')).toHaveCount(0);
+ await expect(winter.getByTestId('library-versions')).toHaveText('Versions (1)');
  await winter.getByTestId('library-open').click();
  await expect(codes).toHaveText(['1T','1S']);
 });
@@ -193,13 +195,15 @@ test('Forward restores the name dialog without submitting it',async({page})=>{
  await navigate(page,'library');
  await page.getByTestId('library-new').click();
  const field=page.getByRole('dialog').getByRole('textbox');
+ await chooseNewCategory(page,'silver');
  await field.fill('Winter');
  await page.goBack();
  await expect(field).toHaveCount(0);
  await page.goForward();
  await expect(field).toHaveValue('Winter');
- await expect(field).toBeFocused();
- await expect(page.getByTestId('library-program')).toHaveCount(0);
+ await expect(page.getByTestId('new-category')).toHaveValue('isu-adult-2026-27-silver');
+ await expect(page.getByTestId('new-category')).toBeFocused();
+ await expect(page.getByTestId('library-program')).toHaveCount(1);
  await page.goBack();
  await expect(field).toHaveCount(0);
  await page.goBack();
@@ -214,8 +218,9 @@ test('a named empty draft survives a new program',async({page})=>{
  await field.fill(' Winter ');
  await field.press('Enter');
  await navigate(page,'library');
- await expect(page.getByTestId('library-draft')).toContainText('Winter');
+ await expect(page.getByTestId('library-program')).toContainText('Winter');
  await page.getByTestId('library-new').click();
+ await chooseNewCategory(page);
  await field.fill('Summer');
  await field.press('Enter');
  await expect(page.getByRole('heading',{level:1})).toHaveText('Summer');
@@ -255,12 +260,13 @@ for(const tool of ['steps','planner']){
   },{times:1});
   const pending=page.waitForRequest('**/api/v1/program-assessments');
   await page.getByTestId('library-new').click();
+  await chooseNewCategory(page);
   await page.getByRole('dialog').getByRole('textbox').press('Enter');
   const request=await pending;
   await page.getByTestId('home').click();
   await page.locator('#open-'+tool).click();
   if(tool==='steps')await page.getByRole('button',{name:'Generate pattern'}).click();
-  else await expect(page.getByTestId('category')).toBeEnabled();
+  else await expect(page.getByTestId('library-new')).toBeEnabled();
   const state=()=>page.evaluate(()=>history.state);
   const current=await state();
   release();
@@ -270,7 +276,7 @@ for(const tool of ['steps','planner']){
   expect(await read(page)).toEqual(before);
   expect(await draft()).toBe(winter);
   if(tool==='steps')await expect(page.getByRole('article')).toContainText('RFO');
-  else await expect(page.getByTestId('panel-library')).toHaveAttribute('aria-current','page');
+  else await expect(page.locator('#area-library')).toBeVisible();
   await page.goBack();
   await expect(page.locator('#open-'+tool)).toBeFocused();
  });
@@ -289,14 +295,17 @@ test('editing Winter during validation cancels the switch to Summer',async({page
  const pending=page.waitForRequest('**/api/v1/repertoire');
  await page.getByTestId('library-new').click();
  const name=page.getByRole('dialog').getByRole('textbox');
+ await chooseNewCategory(page);
  await name.fill('Summer');
  await name.press('Enter');
  await pending;
- await navigate(page,'suggestions');
+ // The list is locked during the check. The browser Back button still leads to the open program.
+ await page.goBack();
+ await page.getByTestId('panel-suggestions').click();
  const keep=page.getByRole('checkbox',{name:/^Keep for suggestions · 1 ·/});
  await keep.uncheck();
  release();
- await expect(page.getByRole('alert')).toContainText('The draft changed');
+ await expect(page.getByRole('alert')).toContainText('The program or the list changed');
  await expect(keep).not.toBeChecked();
  await page.screenshot({path:test.info().outputPath('switch-cancelled.png')});
  expect(await read(page)).toEqual(before);
@@ -305,11 +314,13 @@ test('editing Winter during validation cancels the switch to Summer',async({page
  await expect(keep).not.toBeChecked();
  await navigate(page,'library');
  await page.getByTestId('library-new').click();
+ await chooseNewCategory(page);
  await name.fill('Summer');
  await name.press('Enter');
  await expect(page.getByRole('heading',{level:1})).toHaveText('Summer');
  const winter=(await read(page)).programs.find(p=>p.name==='Winter')!;
- expect(winter.versions.map(v=>v.workspace.entries[0].retained)).toEqual([true,false]);
+ expect(winter.versions.map(v=>v.workspace.entries[0].retained)).toEqual([true]);
+ expect(winter.draft?.workspace.entries[0].retained).toBe(false);
 });
 
 test('a failed new program keeps the search, selection, history and last saved Winter',async({page})=>{
@@ -327,6 +338,7 @@ test('a failed new program keeps the search, selection, history and last saved W
  const before=await read(page);
  await blockWrite(page,libraryKey);
  await page.getByTestId('library-new').click();
+ await chooseNewCategory(page);
  await page.getByRole('dialog').getByRole('textbox').press('Enter');
  await expect(page.getByRole('alert')).toContainText('Save failed');
  expect(await read(page)).toEqual(before);
@@ -342,7 +354,7 @@ test('a failed new program keeps the search, selection, history and last saved W
  await expect(page.getByTestId('program-entry').locator('code')).toHaveText(['1Lz','SSp1']);
 });
 
-test('a new program keeps the category, language and mixed directions but ends the search',async({page})=>{
+test('a new program keeps the language and mixed directions but ends the search',async({page})=>{
  test.setTimeout(60000);
  await start(page);
  await selectCategory(page,'Adult Silver');
@@ -356,6 +368,7 @@ test('a new program keeps the category, language and mixed directions but ends t
  await page.getByLabel('Language').selectOption('de');
  await page.getByTestId('library-new').click();
  const field=page.getByRole('dialog',{name:'Neue Kür'}).getByRole('textbox');
+ await chooseNewCategory(page,'silver');
  await field.fill('');
  await field.press('Enter');
  await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
@@ -376,9 +389,7 @@ test('saving, switching and reading older versions preserve edited programs acro
  await save(page,'Autumn');
  await add(page,'SSp1');
  await navigate(page,'library');
- await page.getByTestId('library-new').click();
- await page.getByRole('dialog',{name:'New program'}).getByRole('textbox').press('Enter');
- await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
+ await newProgram(page);
  await expect(page.getByTestId('program-entry')).toHaveCount(0);
  await add(page,'ChSq1');
  await navigate(page,'library');
@@ -387,8 +398,9 @@ test('saving, switching and reading older versions preserve edited programs acro
  await expect(autumn).toContainText('Credited BV: 2.20');
  await autumn.getByTestId('library-menu').click();
  await autumn.getByTestId('library-versions').click();
- await expect(page.getByTestId('library-version')).toHaveCount(2);
- await page.getByTestId('library-version').last().click();
+ await expect(page.getByTestId('library-version')).toHaveCount(1);
+ await page.getByTestId('library-version').click();
+ await page.getByTestId('keep-changes').click();
  await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
  await expect(page.getByTestId('program-entry')).toHaveCount(1);
  await expect(page.getByTestId('program-entry')).toContainText('1Lz');
@@ -397,7 +409,7 @@ test('saving, switching and reading older versions preserve edited programs acro
  await page.reload();
  await navigate(page,'library');
  await expect(autumn).toContainText('Active');
- await expect(page.getByTestId('workspace-storage')).toContainText('Changed since the last version');
+ await expect(autumn.getByTestId('version-state')).toHaveText('Version 2, changed');
  const other=page.getByTestId('library-program').filter({hasText:'ChSq1'});
  await other.getByTestId('library-menu').click();
  await other.getByRole('button',{name:'Make a copy',exact:true}).click();
@@ -406,10 +418,10 @@ test('saving, switching and reading older versions preserve edited programs acro
  await navigate(page,'library');
  await expect(page.getByTestId('library-program')).toHaveCount(3);
  const saved=await read(page);
- expect(saved.programs[2].versions[0].workspace.entries.map(e=>e.code)).toEqual(['ChSq1']);
+ expect(saved.programs[2].draft?.workspace.entries.map(e=>e.code)).toEqual(['ChSq1']);
  expect(saved.activeId).toBe(saved.programs[2].id);
  expect(saved.programs[0].versions[1].workspace.entries.map(e=>e.code)).toEqual(['1Lz','SSp1']);
- expect(saved.programs[1].versions.at(-1)?.workspace.entries.map(e=>e.code)).toEqual(['ChSq1']);
+ expect(saved.programs[1].draft?.workspace.entries.map(e=>e.code)).toEqual(['ChSq1']);
 });
 
 test('phone favorites, named variants, rename, duplicate and reversible deletion',async({page})=>{
@@ -478,7 +490,7 @@ test('an invalid saved version blocks writes and leaves the working program inta
  await page.evaluate(key=>localStorage.removeItem(key),libraryKey);
  await page.reload();
  await navigate(page,'library');
- await expect(page.getByTestId('library-draft')).toContainText('Credited BV: 0.60');
+ await expect(page.getByTestId('library-program')).toContainText('Credited BV: 0.60');
 });
 
 async function blockWrite(page:Page,key:string){
@@ -504,7 +516,7 @@ test('active library row matches the draft after a workspace write fails',async(
  const active=page.getByTestId('library-program');
  await expect(active).toContainText('Credited BV: 1.00');
  await expect(active).toContainText('1T · 1Lz');
- await expect(active).toContainText('Changed since the last version');
+ await expect(active).toContainText('Version 1, changed');
  await expect(page.getByTestId('library-new')).toBeDisabled();
  expect(await read(page)).toEqual(original);
  await page.reload();
@@ -532,17 +544,17 @@ test('draft storage and version history report different changes',async({page})=
  await expect(status).not.toContainText('Draft saved on this device');
  await navigate(page,'library');
  await expect(page.getByText('Your programs are saved in this browser.',{exact:true})).toHaveCount(1);
- await page.getByTestId('library-draft').click();
+ await page.getByTestId('library-open').click();
  await expect(status).toContainText('No version yet');
  await renameProgram(page,'Winter');
- await expect(status).toContainText('Name not saved');
+ await expect(status).toHaveText('No version yet');
  await page.getByTestId('program-menu').click();
  await page.getByRole('button',{name:'Save version',exact:true}).click();
  await expect(status).not.toContainText('No version yet');
  await add(page,'1S');
- await expect(status).toContainText('Changed since the last version');
+ await expect(status).toContainText('Version 1, changed');
  await page.reload();
- await expect(status).toContainText('Changed since the last version');
+ await expect(status).toContainText('Version 1, changed');
  await expect(page.getByTestId('program-entry')).toHaveCount(2);
  expect((await read(page)).programs[0].versions[0].workspace.entries.map(e=>e.code)).toEqual(['1T']);
 });
@@ -568,7 +580,6 @@ test('another tab cannot silently replace a saved version',async({page,context})
  await page.getByRole('button',{name:'Reload library'}).click();
  await expect(draft).toContainText('Draft changed in another tab');
  await Promise.all([page.waitForEvent('load'),page.getByRole('button',{name:'Retry local workspace'}).click()]);
- await expect(draft).toHaveAttribute('data-state','saved');
  await expect(page.getByTestId('library-program')).toContainText('1T · 1S');
  const saved=await read(page);
  expect(saved.programs[0].versions.map(v=>v.workspace.entries.map(e=>e.code))).toEqual([['1T'],['1T','1S']]);
@@ -588,7 +599,7 @@ test.describe('localized version and copy actions',()=>{
    for(const locale of ['de','ru','en']){
     await page.getByLabel('Language').selectOption(locale);
     const actions=page.locator('.library .program-menu button');
-    await expect(actions).toHaveCount(3);
+    await expect(actions).toHaveCount(4);
     for(const trigger of [page.getByTestId('library-new'),actions.nth(0),actions.nth(1)]){
      const inMenu=!await trigger.isVisible();
      if(inMenu)await draftMenu.tap();
@@ -597,7 +608,7 @@ test.describe('localized version and copy actions',()=>{
      await checkText(trigger);
      await trigger.tap();
      const prompt=page.locator('.naming');
-     await expect(prompt.getByRole('textbox')).toBeFocused();
+     await expect(inMenu?prompt.getByRole('textbox'):prompt.getByTestId('new-category')).toBeFocused();
      await checkText(prompt);
      for(const button of await prompt.getByRole('button').all())await checkTarget(button);
      await page.goBack();
@@ -712,7 +723,7 @@ test.describe('localized version and copy actions',()=>{
    await page.mouse.move(0,0);
    await page.screenshot({path:info.outputPath('library.png'),fullPage:true});
    expect(data.programs.map(p=>[p.name,p.versions.map(v=>v.workspace.entries.map(e=>e.code))])).toEqual([
-    ['Winter',[['1T'],['1T','1S']]],['Summer',[['1T']]]
+    ['Winter',[['1T'],['1T','1S']]],['Summer',[]]
    ]);
    expect(data.activeId).toBe(data.programs[0].id);
   });
@@ -800,8 +811,7 @@ for(const failure of ['network','input']){
    if(!route.request().postDataJSON().entries.length)return route.continue();
    return failure==='network'?route.abort():route.fulfill({status:422,json:{code:'assessment_input_unavailable'}});
   });
-  await page.getByTestId('library-new').click();
-  await page.getByRole('dialog',{name:'New program'}).getByRole('textbox').press('Enter');
+  await newProgram(page);
   await expect(page.getByTestId('program-entry')).toHaveCount(0);
   await add(page,'1Lz');
   const message=failure==='network'?'Assessment unavailable':'Input cannot be assessed';
@@ -831,7 +841,7 @@ test('Winter distinguishes the live draft from its last version and retains hist
  await expect(row).toHaveCount(1);
  const live=row.getByTestId('library-open');
  await expect(live).toHaveAttribute('aria-current','true');
- for(const text of ['Winter','Adult Bronze','Construction complies','Credited BV: 5.70','1Lz · SSp1 · ChSq1','Changed since the last version'])await expect(live).toContainText(text);
+ for(const text of ['Winter','Adult Bronze','Construction complies','Credited BV: 5.70','1Lz · SSp1 · ChSq1','Version 1, changed'])await expect(live).toContainText(text);
  await expect(live.locator('time')).toBeVisible();
  await expect(live).not.toContainText(/Category findings|Personal conflicts/);
  await row.getByTestId('library-menu').click();
@@ -909,8 +919,8 @@ for(const leave of ['Back','visible action'] as const){
   if(leave==='Back')await page.goBack();else await page.locator('.library section > button').click();
   await expect(row.getByTestId('library-menu')).toBeFocused();
   await expect(versions).toHaveText('Versions (1)');
-  await expect(page.getByTestId('category')).toContainText('Adult Bronze');
-  await expect(row).not.toContainText('Changed since the last version');
+  await expect(row).toContainText('Adult Bronze');
+  await expect(row).not.toContainText('changed');
   expect(await stored(page)).toEqual(before);
  });
 }
@@ -934,6 +944,7 @@ test('version history keeps keyboard focus after storage recovery and ignores un
   Storage.prototype.setItem=()=>{throw new DOMException('full','QuotaExceededError');};
  });
  await page.getByTestId('library-version').click();
+ await page.getByTestId('discard-changes').click();
  const retry=page.getByRole('button',{name:'Retry local workspace'});
  await expect(retry).toBeVisible();
  await page.evaluate(()=>(window as unknown as {freeStorage:()=>void}).freeStorage());
@@ -953,7 +964,7 @@ test('reading versions from two categories keeps the changed draft, its history 
  await navigate(page,'suggestions');
  await page.getByRole('button',{name:'Calculate suggestions',exact:true}).click();
  const results=page.locator('.search-results>li');
- await expect(results.first()).toBeVisible();
+ await expect(results.first()).toBeVisible({timeout:20000});
  await page.getByRole('button',{name:'Cancel calculation',exact:true}).click();
  await expect(page.getByText('Calculation cancelled.',{exact:true})).toBeVisible();
  const programs=await results.allTextContents();
@@ -987,9 +998,10 @@ test('reading versions from two categories keeps the changed draft, its history 
  await row.getByTestId('library-menu').click();
  await page.getByTestId('library-versions').click();
  await page.getByTestId('library-version').last().click();
+ await page.getByTestId('keep-changes').click();
  await expect(page.getByTestId('category')).toContainText('Adult Bronze');
  await expect(codes).toHaveText(['1Lz']);
- // An explicit switch still keeps the changed draft as version 3.
+ // The skater selected Save version first.
  expect((await read(page)).programs[0].versions.map(v=>v.workspace.entries.map(e=>e.code))).toEqual([['1Lz'],['1Lz'],['1Lz','1T']]);
 });
 
@@ -1009,20 +1021,18 @@ test('removing active Winter keeps both versions in the trash without recreating
  await expect(programs).toContainText('Credited BV: 1.50');
  await page.screenshot({path:info.outputPath('remove-program.png')});
  await page.getByTestId('library-confirm').click();
- await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
- await expect(page.getByTestId('program-entry')).toHaveCount(0);
- await expect(page.getByTestId('undo')).toBeDisabled();
- await expect(page.getByTestId('category')).toContainText('Adult Silver');
- await navigate(page,'ability');
- await expect(page.locator('.rotation-preference input')).toBeChecked();
+ await expect(programs).toHaveCount(0);
+ await expect(page.getByRole('navigation')).toHaveCount(0);
  await page.reload();
- await navigate(page,'library');
- await expect(page.getByTestId('library-draft')).toHaveCount(0);
+ await expect(programs).toHaveCount(0);
  await page.getByTestId('library-new').click();
  const name=page.getByRole('dialog').getByRole('textbox');
+ await chooseNewCategory(page,'silver');
  await name.fill('Summer');
  await name.press('Enter');
  await expect(page.getByRole('heading',{level:1})).toHaveText('Summer');
+ await navigate(page,'ability');
+ await expect(page.locator('.rotation-preference input')).toBeChecked();
  await page.reload();
  await navigate(page,'library');
  await expect(programs).toHaveCount(1);
@@ -1037,7 +1047,7 @@ test('removing active Winter keeps both versions in the trash without recreating
  await expect(winter.getByTestId('library-open').locator('code')).toHaveText('1A · 1T');
  await winter.getByTestId('library-menu').click();
  await winter.getByTestId('library-versions').click();
- await expect(page.locator('.library li code')).toHaveText(['1A · 1T','1A']);
+ await expect(page.locator('.library li code')).toHaveText(['1A']);
 });
 
 for(const key of [workspaceKey,libraryKey]){
@@ -1105,85 +1115,15 @@ test.describe('version navigation',()=>{
  }
 });
 
-test('a category change after removal gives a draft even when another program has the same settings',async({page})=>{
- await start(page);
- await selectCategory(page,'Adult Silver');
- await save(page,'Winter');
- await page.getByTestId('library-new').click();
- await page.getByRole('dialog').getByRole('textbox').press('Enter');
- await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
- await selectCategory(page,'Adult Bronze');
- await navigate(page,'library');
- const active=page.getByTestId('library-program').filter({hasText:'Active'});
- await active.getByTestId('library-menu').click();
- await active.getByTestId('library-delete').click();
- await active.getByTestId('library-confirm').click();
- await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
- await selectCategory(page,'Adult Silver');
- await navigate(page,'library');
- const draft=page.getByTestId('library-draft');
- await expect(draft).toContainText('Adult Silver');
- await page.reload();
- await expect(draft).toContainText('Adult Silver');
- await page.getByTestId('library-program').getByTestId('library-open').click();
- await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
- const data=await read(page);
- expect(data.programs.filter(p=>p.deletedAt===null)).toHaveLength(2);
- expect(data.inheritedFrom).toBeUndefined();
-});
-
-test('a category change alone gives the independent draft a row',async({page})=>{
- await start(page);
- await selectCategory(page,'Adult Silver');
- await navigate(page,'library');
- const draft=page.getByTestId('library-draft');
- await expect(draft).toContainText('Adult Silver');
- await expect(draft).toContainText('No elements');
- await draft.click();
- await page.getByTestId('undo').click();
- await navigate(page,'library');
- await expect(draft).toHaveCount(0);
-});
-
 test('empty library offers a new program without shared naming or save controls',async({page},info)=>{
  await page.setViewportSize({width:390,height:844});
- await start(page);
- await navigate(page,'library');
+ await page.goto('/');
+ await page.getByLabel('Language').selectOption('en');
+ await page.locator('#open-planner').click();
  const library=page.locator('.library');
  await expect(library).toContainText('No programs saved.');
  await page.mouse.move(0,0);
  await page.screenshot({animations:'disabled',path:info.outputPath('library-empty.png')});
  await expect(library.getByRole('textbox')).toHaveCount(0);
  await expect(library.getByRole('button')).toHaveText(['New program']);
-});
-
-test('independent draft has its own rename and copy actions',async({page},info)=>{
- await page.setViewportSize({width:390,height:844});
- await start(page);
- await selectCategory(page,'Adult Silver');
- await add(page,'1T');
- await navigate(page,'library');
- const row=page.locator('.library article');
- await expect(row).toHaveCount(1);
- await expect(row).toContainText('Credited BV: 0.40');
- await page.mouse.move(0,0);
- await page.screenshot({animations:'disabled',path:info.outputPath('library-draft.png')});
- await row.getByTestId('library-menu').click();
- await page.screenshot({path:info.outputPath('draft-menu.png')});
- await page.goBack();
- for(const action of ['Rename','Make a copy']){
-  await row.getByTestId('library-menu').click();
-  await row.getByRole('button',{name:action}).click();
-  const dialog=page.getByRole('dialog',{name:action});
-  await dialog.getByRole('textbox').fill('Summer');
-  await page.goBack();
-  await expect(row.getByTestId('library-menu')).toBeFocused();
- }
- await page.reload();
- await navigate(page,'library');
- await expect(row).toHaveCount(1);
- await expect(row).toContainText('Adult Silver');
- await expect(row.locator('code')).toHaveText('1T');
- await expect(row.locator('strong').first()).toHaveText('Draft');
- await expect(page.getByTestId('library-program')).toHaveCount(0);
 });

@@ -213,7 +213,8 @@ Each link names a test in the selected file. Titles with variables cover several
 | A category change preserves the saved connection, rotation setting and requirement. | [`exact connection exclusions and rotation preference survive category changes`](../../web/tests/workspace.spec.ts) |
 | Both workflows preserve saved program content after adoption, removals and undo. Reload starts no calculation. | [`${path} continuation journey at ${width}px`](../../web/tests/continuation.spec.ts) |
 | The saved record contains only workspace inputs. | [`snapshot allowlist contains only bounded workspace inputs`](../../web/tests/workspace.spec.ts) |
-| A damaged record stays intact until the user explicitly replaces it with an empty workspace. | [`corrupt snapshot stays intact until explicit replacement`](../../web/tests/workspace.spec.ts) |
+| A damaged record stays intact until the user explicitly replaces it. Then **My programs** opens. | [`corrupt snapshot stays intact until explicit replacement`](../../web/tests/workspace.spec.ts) |
+| After the replacement of a damaged record, Winter keeps its last stored state with 1T. | [`replacing a damaged workspace keeps the last stored state of the program`](../../web/tests/my-programs.spec.ts) |
 | An unsupported format, unknown context or invalid element key cannot overwrite the saved plan. | [`unsupported schema and missing context never fall back or overwrite`](../../web/tests/workspace.spec.ts) |
 | A failed save preserves the old copy. Retry saves the current edits for reload. | [`quota failure preserves previous save and explicit retry saves current edits`](../../web/tests/workspace.spec.ts) |
 | If storage access fails, the user sees the error and the saved record stays intact. | [`inaccessible storage reports failure and retains its snapshot`](../../web/tests/workspace.spec.ts) |
@@ -222,7 +223,7 @@ Each link names a test in the selected file. Titles with variables cover several
 
 | Expected result | Test |
 | --- | --- |
-| The first visit asks for a category. A reload does not ask again. | [`the first visit asks for a category once`](../../web/tests/simple-flows.spec.ts) |
+| The first program needs a category. A reload keeps it. | [`the first program asks for a category and a reload keeps it`](../../web/tests/simple-flows.spec.ts) |
 | **Level** shows SSp1 after a change to Adult Silver and a reload. You can then select SSp2. | [`the level choice shows the element code after a category change and a reload`](../../web/tests/simple-flows.spec.ts) |
 | On a touch screen, the picker opens without the keyboard. A tap does not leave a label on the screen. | [`the picker does not open the keyboard and a tap does not leave a name on the screen`](../../web/tests/simple-flows.spec.ts) |
 | Back and Forward keep the search and restore the active area. | [`phone history restores focus and reading position without restarting the search`](../../web/tests/workspace-ux.spec.ts) |
@@ -263,19 +264,19 @@ Each link names a test in the selected file. Titles with variables cover several
 | Expected result | Test |
 | --- | --- |
 | A version without elements shows **Empty** and no BV. | [`an empty version shows Empty instead of a compliant result`](../../web/tests/simple-flows.spec.ts) |
-| A new draft shows **Active** and **No version yet**, also after a reload. | [`an active draft has no version before the first save`](../../web/tests/program-states.spec.ts) |
-| Winter has 5.70 BV and **Saved**. SSpB gives 5.40 BV, **Changed since the last version** and still one version. A second save gives two versions and **Saved**. | [`automatic storage keeps the version count and a new version removes the changed state`](../../web/tests/program-states.spec.ts) |
-| Undo restores 5.70 BV and **Saved** without a new version. | [`Undo to the content of the latest version shows the saved state`](../../web/tests/program-states.spec.ts) |
-| With Winter and Summer, only the active Summer row shows a version state. | [`only the active program shows a version state`](../../web/tests/program-states.spec.ts) |
-| When the browser cannot store SSpB, the row does not show **Saved**. The message stays. | [`a storage failure does not show the saved state`](../../web/tests/program-states.spec.ts) |
-| A change in another tab shows its message. The row does not show **Saved**. | [`a change in another tab keeps its own message and does not show the saved state`](../../web/tests/program-states.spec.ts) |
+| A new program shows **Active** and **No version yet**, also after a reload. | [`an active draft has no version before the first save`](../../web/tests/program-states.spec.ts) |
+| Winter has 5.70 BV and **Version 1**. SSpB gives 5.40 BV and **Version 1, changed**. A second save gives **Version 2**. | [`automatic storage keeps the version count and a new version removes the changed state`](../../web/tests/program-states.spec.ts) |
+| Undo restores 5.70 BV and **Version 1** without a new version. | [`Undo to the content of the latest version shows the saved state`](../../web/tests/program-states.spec.ts) |
+| Winter shows **Version 1**. Summer shows **Active** and **No version yet**. | [`each program shows its version state and one is active`](../../web/tests/program-states.spec.ts) |
+| When the browser cannot store SSpB, the row shows **Version 1, changed**. The message stays. | [`a storage failure does not show the saved state`](../../web/tests/program-states.spec.ts) |
+| A change in another tab shows its message in place of the version state. | [`a change in another tab keeps its own message and does not show the saved state`](../../web/tests/program-states.spec.ts) |
 | **New program** is the dialog title and **Create** is the button. | [`the creation dialog has a title and a different confirmation in each language`](../../web/tests/program-states.spec.ts) |
 | At 320 px, the check symbol is beside its text and the language code is complete. | [`at 320 px the status symbol is beside its text and the language code is complete`](../../web/tests/narrow-status.spec.ts) |
 | After **Save version** at 320 × 568, the message and the check result are visible together. | [`the save message and the status are visible together at 320 px`](../../web/tests/narrow-status.spec.ts) |
-| Each of the six menu actions has a symbol beside its text in each language. | [`all six menu actions have a symbol beside the text at ${width} x ${height}`](../../web/tests/menu-and-parts.spec.ts) |
+| Each of the five menu actions has a symbol beside its text in each language. | [`all five menu actions have a symbol beside the text at ${width} x ${height}`](../../web/tests/menu-and-parts.spec.ts) |
 | Escape, **Close** and Back close the menu. Winter, its versions and 5.70 BV stay the same. The menu button gets the focus. | [`the menu backdrop is dark and dismissal leaves Winter unchanged`](../../web/tests/menu-and-parts.spec.ts) |
-| A double click on **Rename**, **Save version**, **Make a copy**, **New program** or **Training sheet** runs the action one time. | [`each menu action runs one time`](../../web/tests/menu-and-parts.spec.ts) |
-| After Back, Forward shows Winter in the name field. The library stays empty. | [`Forward restores the name dialog without submitting it`](../../web/tests/library.spec.ts) |
+| A double click on **Rename**, **Save version**, **Make a copy** or **Training sheet** runs the action one time. | [`each menu action runs one time`](../../web/tests/menu-and-parts.spec.ts) |
+| After Back, Forward shows Winter and Adult Silver in the dialog. The list does not get a new program. | [`Forward restores the name dialog without submitting it`](../../web/tests/library.spec.ts) |
 | The empty draft Winter stays in the library when Summer opens. | [`a named empty draft survives a new program`](../../web/tests/library.spec.ts) |
 | The Undo and Redo labels fit on a 320 × 480 screen. | [`toolbar labels follow keyboard focus and hover on a short phone`](../../web/tests/library.spec.ts) |
 | Each latest version has the [guide total](categories.md) and both counts are zero. | [`${category} shows the guide example with the correct credit for each entry`](../../web/tests/product-behavior.spec.ts) |
@@ -285,26 +286,34 @@ Each link names a test in the selected file. Titles with variables cover several
 | Two checks can run together. A failed check shows unknown values. A late result cannot replace 5.10 BV. | [`library checks limit requests and discard late values after a version change`](../../web/tests/library.spec.ts) |
 | A personal conflict does not change 5.70 BV or add a category finding. | [`a restored personal conflict preserves Bronze compliance and credit`](../../web/tests/product-behavior.spec.ts) |
 | An empty library has only the New program button. | [`empty library offers a new program without shared naming or save controls`](../../web/tests/library.spec.ts) |
-| Cancel Rename and Make a copy. After a reload, the draft still has 1T in Adult Silver. | [`independent draft has its own rename and copy actions`](../../web/tests/library.spec.ts) |
+| **Rename** keeps the name after a reload without a version. | [`rename keeps the name without a version`](../../web/tests/my-programs.spec.ts) |
 | A copy uses the current draft. Winter keeps 1T and 1S. Summer also has 1Lo after an edit and a reload. | [`Summer opens with the Winter draft and edits stay independent after reload`](../../web/tests/library.spec.ts) |
 | Leave the planner during a switch. Winter stays open. Back returns from either tool to the start page. | [`leaving the planner cancels a late switch after opening ${tool}`](../../web/tests/library.spec.ts) |
 | Clear Keep for suggestions during a switch. Winter stays open. After a reload, the box is still clear. | [`editing Winter during validation cancels the switch to Summer`](../../web/tests/library.spec.ts) |
 | A full library prevents a switch. Winter keeps 1Lz and SSp1. The search stays open. You can adopt the selected suggestion. | [`a failed new program keeps the search, selection, history and last saved Winter`](../../web/tests/library.spec.ts) |
-| An empty program keeps Adult Silver, German and mixed directions. The search results and edit history are empty. | [`a new program keeps the category, language and mixed directions but ends the search`](../../web/tests/library.spec.ts) |
+| A new program keeps German and mixed directions. The search results and edit history are empty. | [`a new program keeps the language and mixed directions but ends the search`](../../web/tests/library.spec.ts) |
 | Adult Silver and mixed directions return with version 1. Version 3 contains 1Lz and 1A. Version 2 keeps 1Lz and 1T. | [`Winter shows numbered versions and keeps later entries after an earlier edit`](../../web/tests/library.spec.ts) |
-| After a reload and a switch, Summer stays active. Winter keeps 1A in version 1 and adds 1T in version 2. | [`removing active Winter keeps both versions in the trash without recreating a program`](../../web/tests/library.spec.ts) |
+| Winter with 1A in version 1 and an unsaved 1T goes to the trash. **Restore** returns 1A and 1T with one version. | [`removing active Winter keeps both versions in the trash without recreating a program`](../../web/tests/library.spec.ts) |
 | The draft keeps 1T and 1S. The saved version keeps only 1T. | [`cancel and failed removal preserve Winter when ${key} is full`](../../web/tests/library.spec.ts) |
-| The header stays the same in all planner views. Nested views have one return action with the correct focus. Only **Calculate suggestions** starts a search. | [`all planner views have one header and one return action at ${width}px`](../../web/tests/headers.spec.ts) |
-| Go to the start page and open the planner again. The return actions of versions, rules, results, comparison and training keep their destination. | [`return actions keep their destination after a visit to the start page`](../../web/tests/headers.spec.ts) |
+| The header stays the same in all views of a program. The list shows **Start page**. Nested views have one return action with the correct focus. Only **Calculate suggestions** starts a search. | [`all planner views have one header and one return action at ${width}px`](../../web/tests/headers.spec.ts) |
+| Go to the start page and open the planner again. **My programs** opens. The search and the selection of the open program stay available. | [`the start page opens the list and keeps the views of the open program`](../../web/tests/headers.spec.ts) |
 | **Go to suggestions** opens the conditions in each language. | [`Go to suggestions has the same meaning in each language`](../../web/tests/headers.spec.ts) |
 | Back returns focus to Versions in all three languages. | [`version labels and Back at ${width}px`](../../web/tests/library.spec.ts) |
 | Read version 1 of Winter in Adult Bronze. There is no category selector. The draft, 5.70 BV and the version count stay the same. | [`reading Winter versions leaves the Bronze program unchanged after ${leave}`](../../web/tests/library.spec.ts) |
 | With versions open, the undo key does not change the draft. After storage recovery, the return action has focus. | [`version history keeps keyboard focus after storage recovery and ignores undo keys`](../../web/tests/library.spec.ts) |
 | Read an Adult Silver and an Adult Bronze version. The changed draft, undo, redo and the search results stay the same. | [`reading versions from two categories keeps the changed draft, its history and the search`](../../web/tests/library.spec.ts) |
-| An earlier version opens without loss of changes. | [`saving, switching and reading older versions preserve edited programs across reloads`](../../web/tests/library.spec.ts) |
+| **Save version first** keeps SSp1 in version 2 before version 1 opens. All programs stay the same after a reload. | [`saving, switching and reading older versions preserve edited programs across reloads`](../../web/tests/library.spec.ts) |
 | Favorites, copies and restored programs remain available on a phone. | [`phone favorites, named variants, rename, duplicate and reversible deletion`](../../web/tests/library.spec.ts) |
-| After removal, a change to Adult Silver gives a separate draft with the same settings as Winter. | [`a category change after removal gives a draft even when another program has the same settings`](../../web/tests/library.spec.ts) |
-| Adult Silver alone gives an empty draft a row. Undo removes the row. | [`a category change alone gives the independent draft a row`](../../web/tests/library.spec.ts) |
+| *26/27* in Adult Silver keeps its elements and category when you create a Gold program. | [`a new Gold program leaves the saved Silver program unchanged`](../../web/tests/my-programs.spec.ts) |
+| This also applies to a Silver program without a version. | [`a program without a version survives a new Gold program`](../../web/tests/my-programs.spec.ts) |
+| The list, its return action and the dialog fit at 390 and 320 px. | [`the list, its return action and the new program dialog fit`](../../web/tests/my-programs.spec.ts) |
+| Changes stay in a program after a switch and a reload. The version count stays the same. | [`changes stay in the program without a new version`](../../web/tests/my-programs.spec.ts) |
+| A category change of a program with elements can make a copy, convert the program or change nothing. | [`a category change of a filled program copies, converts or cancels`](../../web/tests/my-programs.spec.ts) |
+| An empty program changes its category without a question. | [`an empty program changes its category without a question`](../../web/tests/my-programs.spec.ts) |
+| An earlier version replaces unsaved changes only after a decision. | [`an earlier version replaces unsaved changes only after a decision`](../../web/tests/my-programs.spec.ts) |
+| Programs, versions, trash and the draft of an earlier release stay available. | [`data from the earlier release keeps programs, versions, trash and the draft`](../../web/tests/my-programs.spec.ts) |
+| Full storage keeps the open program and creates no program. | [`full storage keeps the open program and creates nothing`](../../web/tests/my-programs.spec.ts) |
+| Remove the open program. The list opens. **Restore** returns the unsaved changes. | [`removing the open program returns to the list and restore brings its changes back`](../../web/tests/my-programs.spec.ts) |
 | Invalid data prevents writes to the library. The draft still shows 1Lz and 0.60 BV. | [`an invalid saved version blocks writes and leaves the working program intact`](../../web/tests/library.spec.ts) |
 | A local save keeps both entries after a reload. The first version still contains only 1T. | [`draft storage and version history report different changes`](../../web/tests/library.spec.ts) |
 | The star keeps focus after a change of order. The copy keeps 1T and 0.40 BV. The original adds 1S for 0.80 BV. | [`save, copy and rename only the target at ${width}px`](../../web/tests/library.spec.ts) |

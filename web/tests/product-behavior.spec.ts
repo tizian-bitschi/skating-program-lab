@@ -1,4 +1,4 @@
-import {renameProgram,saveVersion} from './picker';
+import {newProgram,renameProgram,saveVersion} from './picker';
 import {selectCategory} from './category';
 import {openPlanner} from './picker';
 import {readFile} from 'node:fs/promises';
@@ -315,9 +315,7 @@ for (const { category, codes, credit, total } of examples) {
       await expect(rows.nth(index).getByText(value, { exact: true })).toBeVisible();
     }
     await saveVersion(page,'Example');
-    await page.getByTestId('library-new').click();
-    await page.getByRole('dialog',{name:'New program'}).getByRole('textbox').press('Enter');
-    await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
+    await newProgram(page);
     await navigate(page,'library');
     const saved=page.getByTestId('library-program').filter({hasText:'Example'});
     await expect(saved).toContainText(category);
@@ -390,7 +388,7 @@ test('Bronze reports one repetition for three toe loops after navigation', async
   await expect(result).toContainText('Construction breaks');
   await expect(result).not.toContainText(/Draft|complies|No additional/);
   await navigate(page,'library');
-  await expect(page.getByTestId('library-draft').getByText('Adult Bronze')).toBeVisible();
+  await expect(page.getByTestId('library-program').getByText('Adult Bronze')).toBeVisible();
   await navigate(page,'program');
   await expect(explanation).toBeVisible();
   await expect(page.getByLabel('Check as a complete program')).toHaveCount(0);
@@ -453,7 +451,7 @@ test('a restored personal conflict preserves Bronze compliance and credit',async
   await expect(result).not.toContainText('Category findings');
   await navigate(page,'library');
   await expect(page.getByText('Personal conflicts: 1',{exact:true})).toBeVisible();
-  await expect(page.getByTestId('library-draft')).not.toContainText('Category findings');
+  await expect(page.getByTestId('library-program')).not.toContainText('Category findings');
   await expect(page.getByText('Credited BV: 5.70',{exact:true})).toBeVisible();
 });
 
@@ -638,7 +636,6 @@ for(const complete of [false,true]){
       const library=JSON.parse(localStorage['skating-c2-library']);
       w.complete=complete;
       library.programs[0].versions[0].workspace.complete=complete;
-      library.activeId=null;
       localStorage['skating-c2-workspace']=JSON.stringify(w,null,2);
       localStorage['skating-c2-library']=JSON.stringify(library,null,2);
     },complete);

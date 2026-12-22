@@ -99,7 +99,7 @@ for(const width of [1280,390,320]){
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   if(width<1100){
    const nav=await page.getByRole('navigation',{name:'Planning areas'}).boundingBox();
-   for(const name of ['library','program','suggestions','ability']){const button=page.getByTestId(`panel-${name}`);const box=(await button.boundingBox())!;expect(box.height).toBeGreaterThanOrEqual(44);expect(box.width).toBeGreaterThanOrEqual(44);}
+   for(const name of ['program','suggestions','ability']){const button=page.getByTestId(`panel-${name}`);const box=(await button.boundingBox())!;expect(box.height).toBeGreaterThanOrEqual(44);expect(box.width).toBeGreaterThanOrEqual(44);}
    await expect(entryAction(page,'complete-program')).toBeEnabled({timeout:30000});
    await entryAction(page,'complete-program').focus();
    const box=(await entryAction(page,'complete-program').boundingBox())!;expect(box.y+box.height).toBeLessThan(nav!.y);

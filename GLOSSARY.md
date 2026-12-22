@@ -4,6 +4,20 @@ Vocabulary for technical program planning under a selected competition profile.
 
 ## Language
 
+**Program**:
+A named plan with one category, its elements in skating order, personal settings and versions.
+**My programs** lists all programs.
+_Avoid_: Library entry
+
+**Program state**:
+The current content of a program, with all changes. The browser stores it automatically.
+Each program has its own state.
+_Avoid_: Draft without a program
+
+**Version**:
+A numbered copy of a program state that the skater saves with **Save version**.
+A later change to the program does not change it.
+
 **Step pattern**:
 An ordered list of practice steps. The exit foot, direction and edge of each step give the entry state of the next step.
 The final state permits a repeat on the same side or, as a mirror image, on the opposite foot in the same direction and on the same edge.

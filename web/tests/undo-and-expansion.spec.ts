@@ -9,7 +9,9 @@ async function start(page:Page){
  await page.getByLabel('Language').selectOption('en');
 }
 async function levelWithTitle(page:Page){
- const title=(await page.locator('#area-ability h1').boundingBox())!,symbol=(await undo(page).boundingBox())!;
+ // A narrow phone shows the category in place of the title.
+ const narrow=page.viewportSize()!.width<=600;
+ const title=(await (narrow?page.getByTestId('category'):page.locator('#area-ability h1')).boundingBox())!,symbol=(await undo(page).boundingBox())!;
  expect(Math.abs(title.y+title.height/2-symbol.y-symbol.height/2)).toBeLessThan(6);
 }
 async function adoptFirst(page:Page){
