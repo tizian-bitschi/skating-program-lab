@@ -19,6 +19,7 @@ Browser tests use the local service unless the row describes a simulated respons
 
 | Expected result | Test |
 | --- | --- |
+| A full Bronze program gives one suggestion without filters. **Improve program** releases all elements. **Complete program** keeps them. | [`improve releases a full program and complete keeps it`](../../web/tests/simple-flows.spec.ts) |
 | Lutz is off and 1Lz is required. The reason and the disabled button are visible on entry. When you clear 1Lz, the row stays, calculation is available and no search starts. | [`a personal conflict and the disabled calculation are visible on entry at ${width} x ${height}`](../../web/tests/narrow-status.spec.ts) |
 | Three required 1T show **Extra jump · 3 · 1T** and the rows 1, 2 and 3 in each language. When you clear one row, calculation is available. | [`a jump repetition shows its rows with the disabled calculation until one row is free`](../../web/tests/narrow-status.spec.ts) |
 | With one, two or three conflicts, the row with the focus is above the panel in each language. | [`more reasons do not cover the row with the focus at ${width} x ${height}`](../../web/tests/narrow-status.spec.ts) |

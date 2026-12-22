@@ -52,6 +52,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | S patterns, free patterns, required steps, repeat sides and length controls with button names | [Step generator](steps.md) | [Step patterns](program-tests.md#step-patterns) |
 | Entry and exit edge labels and the edge legend | [Read the tracing](steps.md#read-and-save-the-step-tracing) | [Step patterns](program-tests.md#step-patterns) |
 | Step count, start edge and end edge of the selected pass | [Practise on a phone](steps.md#practise-on-a-phone) | [Step patterns](program-tests.md#step-patterns) |
+| Previous pattern, stored settings and pattern | [Change a pattern](steps.md#change-a-pattern) | [Step patterns](program-tests.md#step-patterns) |
 | Next pattern, instructions for the input device, swipe to the left, cancellation and service failure | [Change a pattern](steps.md#change-a-pattern) | [Step patterns](program-tests.md#step-patterns) |
 | Phone practice, full tracing, pass selection and return from settings | [Practise on a phone](steps.md#practise-on-a-phone) | [Step patterns](program-tests.md#step-patterns) |
 | Full semicircles without a step, held edges and step count | [Glide on a lobe](steps.md#glide-on-a-lobe) | [Step patterns](program-tests.md#step-patterns) |
@@ -76,7 +77,9 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | All codes in each summary, comparison button above navigation, visible actions after each selection, selection across pages and filters, removal of hidden selections and keyboard focus | [Comparison](suggestions.md#compare-the-alternatives) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
 | Exclusion from results, outdated values and recalculation | [Calculate suggestions](suggestions.md#exclude-a-connection-and-calculate-again) | [Exclusion and recalculation](suggestion-tests.md#exclusion-and-recalculation) |
 | Adoption from the list or comparison, required occurrences, undo and redo in the program history | [Adoption](suggestions.md#use-a-program-and-undo-the-change) | [Adoption and undo](suggestion-tests.md#adoption-and-undo) |
+| Complete or improve the program | [Select a goal](suggestions.md#complete-or-improve-the-program) | [Search settings](suggestion-tests.md#search-settings) |
 | Reason for a blocked calculation beside the button | [Start a calculation](suggestions.md#start-a-calculation) | [Search settings](suggestion-tests.md#search-settings) |
+| Category question on the first visit | [Choose a task](README.md#choose-a-task) | [Workspace tests](program-tests.md#workspace-controls) |
 | Program menu symbols, dismissal and one execution for each action | [Program menu](program-library.md) | [Program library and history](program-tests.md#program-library-and-history) |
 | Active limits, exclusions and category rules | [Check the search settings](suggestions.md#check-the-search-settings) | [Search settings](suggestion-tests.md#search-settings) |
 | Check required entries, release a repeated jump and review search diagnostics | [Check the required entries](suggestions.md#check-the-required-entries) and [recovery](suggestions.md#recover-from-a-problem) | [Conflict recovery](suggestion-tests.md#conflict-recovery) |
@@ -129,6 +132,8 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | --- | --- |
 | [Start page](images/tools.png) | Select the planner or the generator. |
 | [Phone start page](images/tools-phone.png) | Change the language or select a tool. |
+| [First category](images/first-category.png) | Select a category on the first visit. |
+| [Goals](images/goals.png) | Select **Improve program** for a full Bronze program. |
 | [Desktop workspace](images/start.png) | Select the category name to read the rules or change the category. |
 | [Cancelled switch](images/switch-cancelled.png) | Check the message after a change to the draft. |
 | [History controls](images/editor-history.png) | Check the last row of a long program. Undo and Redo stay in view. The pointer shows the Undo label. |
@@ -156,7 +161,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Landscape start](images/steps-long-landscape.png) and [finish](images/steps-long-landscape-end.png) | Read the same pass with the phone horizontal. |
 | [Step tracing](images/step-tracing.png) | Compare the points on the two lobes. Download the SVG. |
 | [Empty library](images/library-empty.png) | Select New program to open the name dialog. |
-| [Draft](images/library-draft.png) and [Edit](images/draft-menu.png) | The draft has 1T in Adult Silver. You can rename it or make a copy. |
+| [Draft](images/library-draft.png) and [Program menu](images/draft-menu.png) | The draft has 1T in Adult Silver. You can rename it or make a copy. |
 | [New program](images/new-program.png) | The category for Autumn is Adult Bronze. |
 | [Rename](images/rename-program.png) | The old name is Winter. The new name is Spring. |
 | [Make a copy](images/copy-program.png) | Summer is a copy of the Winter draft. |

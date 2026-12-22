@@ -14,8 +14,8 @@ A change to the open program does not change a saved version.
 5. Open **Program menu** again.
 6. Select **Save version**.
 
-In **Library**, expand **Edit** in the applicable row.
-For a saved program, select the pencil. For a [draft without a version](images/draft-menu.png), select **Rename**.
+In **Library**, open **Program menu** (three dots) in the applicable row. Select **Rename**.
+A [draft without a version](images/draft-menu.png) has the same action.
 To save a version from the list, select the active row. Then use **Program menu** in the editor.
 To close a name dialog without changes, select **Cancel**, press Escape or use the Back button.
 After Back, select Forward to open the dialog again with the text you entered.
@@ -41,7 +41,7 @@ To keep the name before a reload, select **Save version**. The draft can show **
 ## Compare programs in Library
 
 Select **Library**. In an [empty library](images/library-empty.png), select **New program** to enter a name.
-If you have a [draft without a version](images/library-draft.png), use **Edit** in its row to rename or copy it.
+If you have a [draft without a version](images/library-draft.png), use **Program menu** in its row to rename or copy it.
 The app shows the name field only after you select an action.
 
 Favorites come first. The most recent version comes first in each group.
@@ -73,11 +73,12 @@ For example, save the [six complete programs](categories.md) with the default li
 Bronze has 5.40 BV, Silver 8.90, Gold 14.30 and Masters 15.70.
 Senior Women and Senior Men each have 32.50 BV.
 The app hides each count that is zero.
+A version without elements shows **Empty** and no BV.
 
 For example, save *Winter* in Adult Bronze with 1Lz, SSpB and ChSq1.
 Change SSpB to SSp1. Open **Library**.
 The active row shows 5.70 BV and **Changed since the last version**.
-Expand **Edit**. Select **Versions**. The latest version still shows SSpB and 5.40 BV.
+Open **Program menu** in the row. Select **Versions**. The latest version still shows SSpB and 5.40 BV.
 
 The app checks up to two saved programs at a time.
 **Assessing…** means that the result is pending.
@@ -115,7 +116,7 @@ The display language stays the same. The change ends the previous search and sta
 
 ## Open an earlier version
 
-1. In **Library**, expand **Edit** for the program.
+1. In **Library**, open **Program menu** in the row of the program.
 2. Select **Versions**. The number in parentheses gives the number of saved versions.
 3. In the [version list](images/versions.png), check the number, date, time, category and codes.
    The first version in the list has the mark **Latest**.
@@ -136,7 +137,7 @@ If you save version 3 again without changes, the list still has three versions.
 ## Make a copy
 
 1. In **Program menu**, select **Make a copy**.
-   In **Library**, expand **Edit** for the draft or a saved program. Select **Make a copy**.
+   In **Library**, open **Program menu** in the row of the draft or a saved program. Select **Make a copy**.
 2. Check the source in the [dialog](images/copy-program.png).
    **Draft** identifies the open program with its current entries and settings.
    For a different program, the app uses the latest version.
@@ -159,7 +160,7 @@ The focus stays on the same program.
 
 ## Remove and restore a program
 
-1. In **Library**, expand **Edit** for the program.
+1. In **Library**, open **Program menu** in the row of the program.
 2. Select **Move to trash**.
 3. Check the name in the [confirmation](images/remove-program.png).
 4. Select **Move**. To keep the program in the list, select **Cancel**.

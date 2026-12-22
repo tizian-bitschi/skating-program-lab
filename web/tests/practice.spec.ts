@@ -1,3 +1,4 @@
+import {startPlanner} from './picker';
 import {selectStepCondition} from './step-condition';
 import {tapUncovered,useWideText} from './control-bounds';
 import {test,expect} from '@playwright/test';
@@ -158,7 +159,7 @@ for(const destination of ['planner','help']){
   if(destination==='planner'){
    const aborted=page.waitForEvent('requestfailed',{predicate:r=>r===request,timeout:5000});
    await page.getByTestId('practice-home').click();
-   await page.locator('#open-planner').click();
+   await startPlanner(page);
    release();
    await aborted;
    await expect(page.getByTestId('home')).toBeVisible();

@@ -80,7 +80,7 @@ test('Gold opens choreography for the missing ChSp1',async({page})=>{
   await page.getByTestId('close-element-picker').click();
   await expect(page.getByTestId('program-entry').locator('code')).toHaveText(['1T','ChSp1']);
   await expect(assessment).toContainText('Incomplete');
-  await expect(assessment).not.toContainText('Add ChSp1.');
+  await expect(assessment).not.toContainText('ChSp1 is missing.');
 });
 
 test('Silver prompts for its required spin after each edit', async ({page}) => {
@@ -100,7 +100,7 @@ test('Silver prompts for its required spin after each edit', async ({page}) => {
   const statusBox = await draft.boundingBox();
   const addBox = await page.getByTestId('open-element-picker').boundingBox();
   expect(statusBox!.y + statusBox!.height).toBeLessThanOrEqual(addBox!.y);
-  await expect(draft.getByText('Add a spin in one position without a flying entry.',{exact:false})).toBeVisible();
+  await expect(draft.getByText('Spin in one position without a flying entry is missing.')).toBeVisible();
   await expect(draft).not.toContainText('No additional findings.');
   expect(checks).toContain('complete');
   await expect(page.getByLabel('Check as a complete program')).toHaveCount(0);
@@ -121,6 +121,11 @@ test('filter and paste several codes without reopening the picker', async ({page
   await expect(page.getByTestId('add-1Lz')).toBeVisible();
   await query.fill('xyz');
   await expect(page.getByText('No match. Check the filter or search term.')).toBeVisible();
+  // Adult Bronze has no Axel, no double jump and no spin above level 1.
+  for (const text of ['Axel','2T','SSp3']) {
+    await query.fill(text);
+    await expect(page.getByText('Not permitted in Adult Bronze.')).toBeVisible();
+  }
   for (const code of ['1Lz','SSp1','ChSq1','SSp1']) {
     await query.fill(' '+code.toLowerCase()+' ');
     await page.getByTestId('add-'+code).click();
@@ -130,8 +135,8 @@ test('filter and paste several codes without reopening the picker', async ({page
   await page.getByTestId('close-element-picker').click();
   const rows = page.getByTestId('program-entry');
   await expect(rows.locator('code')).toHaveText(['1Lz','SSp1','ChSq1','SSp1']);
-  await expect(rows.last()).toContainText('Check this category rule');
-  await expect(rows.nth(1)).toContainText('Check this category rule');
+  await expect(rows.last()).toContainText('This spin type repeats');
+  await expect(rows.nth(1)).toContainText('This spin type repeats');
   await expect(page.getByTestId('assessment')).toContainText('7.30');
 });
 
@@ -177,8 +182,7 @@ test('pasted connection parts accept surrounding spaces and explain no match', a
   await builder.getByRole('button',{name:'Next part: 1Lo'}).click();
   await builder.getByRole('button',{name:'Add connection 1Lz+1Lo',exact:true}).click();
   await expect(page.getByTestId('element-query')).toBeFocused();
-  await expect(builder.locator('details')).not.toHaveAttribute('open','');
-  await builder.locator('summary').click();
+  await expect(builder.locator('details')).toHaveAttribute('open','');
   await expect(builder.locator('[data-prefix]')).toHaveCount(0);
   await expect(query).toHaveValue('');
   await page.keyboard.press('Escape');

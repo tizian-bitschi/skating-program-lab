@@ -11,7 +11,7 @@ const labels=computed(()=>editorText[props.locale]);
 const unknown=computed(()=>({en:'Unknown',de:'Unbekannt',ru:'Нет данных'})[props.locale]);
 const state=computed(()=>checkState(props.check));
 const plan=computed(()=>props.check?.plan?.construction==='input_unavailable'?undefined:props.check?.plan);
-const findings=computed(()=>groupFindings(plan.value,props.locale,()=>'').length);
+const findings=computed(()=>groupFindings(plan.value,props.locale).length);
 const total=computed(()=>{
  const value=plan.value?.totalHundredths;
  return value==null?unknown.value:(value/100).toLocaleString(props.locale,{minimumFractionDigits:2});
@@ -21,7 +21,7 @@ const total=computed(()=>{
 <template>
  <span class="assessment" :data-check="state">
   <CheckResult v-if="check" :state="state">{{labels[state]}}</CheckResult>
-  <template v-if="!check?.pending">
+  <template v-if="!check?.pending&&state!=='empty'">
    <strong>{{labels.total}}: {{total}}</strong>
    <span v-if="!plan||findings">{{labels.category}}: {{plan?findings:unknown}}</span>
   </template>

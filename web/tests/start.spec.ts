@@ -1,5 +1,6 @@
 import {checkTarget,checkText,tapUncovered,useWideText} from './control-bounds';
 import {test,expect} from '@playwright/test';
+import {startPlanner} from './picker';
 
 test('practice starts without a planner or library and Back restores focus',async({page})=>{
  const requests:string[]=[];
@@ -59,7 +60,14 @@ test.describe('tool selection',()=>{
     await page.getByTestId('practice-home').tap();
     await expect(page.locator('#open-steps')).toBeFocused();
     await page.locator('#open-planner').press('Enter');
-    await expect(page.getByTestId('home')).toBeFocused();
+    // Only the first visit asks for a category.
+    const question=page.getByRole('dialog');
+    if(width===320){
+     await expect(question).toBeVisible();
+     await page.goBack();
+     await expect(page.getByTestId('category')).toBeFocused();
+    }else await expect(page.getByTestId('home')).toBeFocused();
+    await expect(question).toHaveCount(0);
     await checkTarget(page.getByTestId('home'));
     await checkText(page.getByTestId('home'));
     await checkTarget(page.getByLabel('Language'));
@@ -73,7 +81,7 @@ test.describe('tool selection',()=>{
 
 test('the planner restores the old workspace language unless a language was selected',async({page})=>{
  await page.goto('/');
- await page.locator('#open-planner').click();
+ await startPlanner(page);
  await expect(page.getByTestId('workspace-storage')).toHaveAttribute('data-state','saved');
  await page.evaluate(()=>{
   const key='skating-c2-workspace';

@@ -12,7 +12,7 @@ function repetitions(plan:Assessment){
   if(!part?.code||!finding.entryId)continue;
   const conflict=conflicts.get(part.code);
   if(conflict)conflict.excessIds.push(finding.entryId);
-  else conflicts.set(part.code,{code:part.code,ids:jumpOccurrences(plan,part.code),excessIds:[finding.entryId]});
+  else conflicts.set(part.code,{code:part.code,ids:jumpOccurrences(plan,'code',part.code),excessIds:[finding.entryId]});
  }
  return [...conflicts.values()];
 }

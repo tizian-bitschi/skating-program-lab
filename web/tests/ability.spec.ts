@@ -194,7 +194,7 @@ test('all search paths count the toe loop inside a required connection',async({p
  await openPlanner(page);await page.getByLabel('Language').selectOption('en');
  await setEnabled(page,'W',false);
  await add(page,'1T');await add(page,'1T');await pair(page,'1Lz','1T');
- await expect(page.getByTestId('assessment')).toContainText('occurs 3 times');
+ await expect(page.getByTestId('assessment')).toContainText('3 jumps, maximum 2');
  const before=await workspace(page);
  const calls:string[]=[];
  page.on('request',r=>{if(/api\/v1\/(searches|program-assessments)/.test(r.url()))calls.push(r.url());});

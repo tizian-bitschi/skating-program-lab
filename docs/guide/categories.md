@@ -43,7 +43,7 @@ To change the category, select its name in the list. The planner keeps the entri
 It checks the program again and stops the previous search. You cannot use the old results.
 Start a new search when you are ready.
 
-For example, enter `1A` in Silver and select Bronze. Expand **Rule and source**.
+For example, enter `1A` in Silver and select Bronze. Select **Rule and source**.
 The [Axel finding](../evidence/234/bronze-axel.png) gives the Bronze jump restriction on page 11.
 
 For example, enter `1F` in Bronze. Set Lutz to **Off**. Start a search.
@@ -108,7 +108,7 @@ For example, `1T`, `1T`, `2T` and `2T` exceed the limit in Gold.
   The Adult Technical Announcement of 16 July 2026 gives the applicable rules on page 4 and category limits on pages 8–11.
   The Sports Rules of 12 June 2026, Rule 612, page 71, give the credit rule for extra jumps.
   Count in skating order. Only the extra jump loses its value.
-  In Bronze, enter `1T` three times. Expand **Rule and source**.
+  In Bronze, enter `1T` three times. Select **Rule and source**.
   The [two sources](../evidence/234/bronze-repetition.png) give the limit on page 11 and the credit rule on page 71.
   The third jump gets 0.00. The total stays at 0.80.
   For example, Communication 2786 of 2 June 2026, page 2, gives 0.60 for `1Lz` and 0.40 for `1T`.

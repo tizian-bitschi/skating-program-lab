@@ -52,6 +52,8 @@ Select **Repeat** (on a phone, **2 · RBO**) to go from RBO to LFO.
 
 Select **Next pattern** to use the same settings again. With a touch screen, you can also swipe the card left.
 The instructions mention the swipe only if your device has a touch screen.
+Select the left arrow (**Previous pattern**) to return to the pattern before it, with its settings.
+You can go back to each pattern since you opened the generator.
 The same pattern can occur again. A swipe to the right has no effect.
 
 1. Select **Change settings** (**Settings** on a phone) to [edit your selection](images/step-settings.png).
@@ -61,8 +63,9 @@ The same pattern can occur again. A swipe to the right has no effect.
    You return to the same pattern and pass, also after a failed request.
 
 If you open **Help** during generation, the dialog stays open until you close it.
-When you leave the generator or reload the page, the browser clears the card.
-Download the SVG before you leave. You cannot open or change a training note from an earlier release.
+The browser keeps the last pattern and its settings. They return after a reload or a visit to the start page.
+It does not keep settings that you change without a new pattern, or the list of previous patterns.
+To keep a tracing, download the SVG. You cannot open or change a training note from an earlier release.
 The browser keeps these notes unchanged.
 
 ## Practise on a phone

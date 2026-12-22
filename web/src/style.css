@@ -242,7 +242,8 @@ button:active{background:#c9e8e2}
 #area-program .entry-line code,.suggestion-elements code{color:var(--accent)}
 #area-program .entry-line strong{font-variant-numeric:tabular-nums}
 #area-program .entry-actions .remove{margin-left:auto}
-#area-program .entry-controls{background:#f3f7f9;padding:6px 12px 12px}
+#area-program .entry-controls{padding:0 12px 8px}
+#area-program .entry-controls.expanded{background:#f3f7f9;padding:6px 12px 12px}
 #area-program .entry-controls label{flex-basis:auto}
 #area-program .entry-line[aria-expanded=true]{background:#f3f7f9}
 #area-program .entry-controls .entry-actions{flex-basis:100%}
@@ -252,7 +253,9 @@ button:active{background:#c9e8e2}
 .result-pages{display:grid;grid-template-columns:44px auto 1fr 44px;column-gap:6px;font-size:14px;padding-block:4px}
 .result-icon{position:relative;display:grid;place-items:center;min-width:44px;padding:0}
 .result-icon svg{pointer-events:none}
-.result-icon:is(:hover,:focus-visible)::after{content:attr(aria-label);position:absolute;bottom:calc(100% + 4px);left:0;z-index:4;width:max-content;max-width:65vw;padding:5px 8px;border-radius:4px;background:#122c3e;color:white;font-size:14px;pointer-events:none}
+.result-icon::after{display:none;content:attr(aria-label);position:absolute;bottom:calc(100% + 4px);left:0;z-index:4;width:max-content;max-width:65vw;padding:5px 8px;border-radius:4px;background:#122c3e;color:white;font-size:14px;pointer-events:none}
+.result-icon:focus-visible::after{display:block}
+@media(hover:hover){.result-icon:hover::after{display:block}}
 .result-pages .result-icon:last-child::after{left:auto;right:0}
 .result-pages label{padding:0;gap:0}
 .result-pages>span{text-align:center;color:var(--muted)}
@@ -467,17 +470,20 @@ html:has([data-panel=suggestions] .compare-bar){scroll-padding-bottom:var(--comp
 .program-menu[open]{display:grid;border:1px solid var(--border);border-radius:8px;gap:6px;max-width:min(95vw,24rem);max-height:90dvh;overflow:auto}
 .program-menu::backdrop{background:#122c3e99}
 /* The panel gives other toolbar buttons a grid. */
-[data-panel=program] .program-menu button{display:flex;align-items:center;gap:10px}
+.program-menu[open] button{display:flex;align-items:center;gap:10px}
 .program-menu svg{flex:none}
 .program-menu button{min-height:44px;justify-content:flex-start;overflow-wrap:anywhere}
-[data-testid=program-menu]{width:44px;padding:4px}
+.menu-trigger button{width:44px;padding:4px;border:0;color:var(--ink)}
+.menu-trigger{flex:none}
 .empty-program{padding:18px 0;border-block:1px solid var(--line);color:var(--muted)}
 
 .history-trigger,.menu-trigger{position:relative}
 .history-trigger [role=tooltip],
 .menu-trigger [role=tooltip]{display:none;position:absolute;right:0;top:100%;width:max-content;max-width:60vw;padding:4px 8px;background:var(--ink);color:white;pointer-events:none;z-index:2}
-.history-trigger button:is(:hover,:focus-visible)+[role=tooltip],
-.menu-trigger button:is(:hover,:focus-visible)+[role=tooltip]{display:block}
+.history-trigger button:focus-visible+[role=tooltip],
+.menu-trigger button:focus-visible+[role=tooltip]{display:block}
+@media(hover:hover){.history-trigger button:hover+[role=tooltip],
+.menu-trigger button:hover+[role=tooltip]{display:block}}
 @media(max-width:480px){
  [data-panel=program] .work-actions{position:relative}
  [data-panel=program] .history-trigger{position:static}

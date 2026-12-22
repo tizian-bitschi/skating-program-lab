@@ -2,6 +2,7 @@
 import {spinGroups} from './spin-groups';
 import LanguageControl from './LanguageControl.vue';
 import ActionIcon from './ActionIcon.vue';
+import ActionMenu from './ActionMenu.vue';
 import {assessmentInput} from './library-assessments';
 import ProgramLibrary from './ProgramLibrary.vue';
 import TrainingSheet from './TrainingSheet.vue';
@@ -30,8 +31,8 @@ const exclusionFeedback=computed(()=>{
 });
 const exclusionUndo=ref<string>();
 function replaceProgram(next:ProgramEntry[]){entries.value=next;editor.value?.editEntries(next);}
-function setRequired(id:string,required:boolean){
- replaceProgram(entries.value.map(entry=>entry.id===id?{...entry,retained:required}:entry));
+function setRequired(ids:string[],required:boolean){
+ replaceProgram(entries.value.map(entry=>ids.includes(entry.id)?{...entry,retained:required}:entry));
 }
 function changeExclusions(keys:string[]){
  abilityUndo.value=undefined;abilityNotice.value=undefined;
@@ -165,7 +166,7 @@ async function showPanel(panel:Panel,source:'menu'|'history'='menu'){
  await nextTick();
  window.scrollTo(0,panel==='training'?0:changed?readingPositions[panel]??0:0);
  if(panel==='training'){trainingHeading.value?.focus({preventScroll:true});return;}
- if(returning){menuTrigger.value?.focus({preventScroll:true});return;}
+ if(returning){menuTrigger()?.focus({preventScroll:true});return;}
  document.getElementById('panel-'+destination(panel))?.focus({preventScroll:true});
 }
 const activeGroupSelector='.group-selector [aria-pressed=true]';
@@ -201,48 +202,25 @@ async function reviewSetting(panel:'program'|'ability'|'exclusions'|'sources',ev
  control?.focus();
  control?.scrollIntoView({block:'center'});
 }
-const programMenu=ref<HTMLDialogElement>();
+const programMenu=ref<InstanceType<typeof ActionMenu>>();
 const trainingHeading=ref<HTMLElement>();
-const menuTrigger=ref<HTMLButtonElement>();
+function menuTrigger(){return document.getElementById('program-menu');}
 const menuText=computed(()=>({
- en:{menu:'Program menu',rename:'Rename',close:'Close',find:'Go to suggestions'},
- de:{menu:'Kürmenü',rename:'Umbenennen',close:'Schließen',find:'Zu den Vorschlägen'},
- ru:{menu:'Меню программы',rename:'Переименовать',close:'Закрыть',find:'К вариантам'}
+ en:{rename:'Rename',find:'Go to suggestions'},
+ de:{rename:'Umbenennen',find:'Zu den Vorschlägen'},
+ ru:{rename:'Переименовать',find:'К вариантам'}
 }[locale.value]));
 function libraryHistory(state:{versions:string}|{naming:true}){
  history.pushState({...history.state,...state},'');
 }
 function goBack(){history.back();}
-function openMenu(){
- history.pushState({...history.state,programMenu:true},'');
- showMenu();
-}
-// Back closes the menu later. A second click before that must not leave the program view.
-let menuClosing=false;
-function showMenu(){
- menuClosing=false;
- programMenu.value?.showModal();
-}
-let menuAction:(()=>void)|undefined;
-function closeMenu(action?:()=>void){
- if(menuClosing)return;
- menuClosing=true;
- menuAction=action;
- history.back();
-}
 async function restorePanel(event:PopStateEvent){
  if(library.value?.finishNaming())return;
  if(event.state?.naming){
   if(!library.value?.restoreNaming())history.back();
   return;
  }
- if(event.state?.programMenu){showMenu();return;}
- if(programMenu.value?.open){
-  programMenu.value.close();
-  menuAction?.();
-  menuAction=undefined;
-  return;
- }
+ if(programMenu.value?.restore()||library.value?.restoreMenu())return;
  if(categories.value?.restore())return;
  if(event.state?.picker||editor.value?.pickerOpen)return;
  const panel=savedPanel(event.state);
@@ -273,7 +251,7 @@ async function restorePanel(event:PopStateEvent){
  }
 }
 function shortcuts(event:KeyboardEvent){
- if(!props.visible||programMenu.value?.open||categories.value?.opened||library.value?.naming||library.value?.readingVersions)return;
+ if(!props.visible||document.querySelector('.program-menu[open]')||categories.value?.opened||library.value?.naming||library.value?.readingVersions)return;
  if(activePanel.value==='training'||event.defaultPrevented||event.altKey||!(event.ctrlKey||event.metaKey)||editor.value?.pickerOpen)return;
  if(event.target instanceof HTMLElement&&event.target.closest('input:not([type=checkbox],[type=range],[type=radio]), textarea, [contenteditable]'))return;
  const key=event.key.toLowerCase();
@@ -503,10 +481,10 @@ async function saveVersion(){
  draftName.value='';
  notify(ui.value.saved);
  await nextTick();
- const message=notice.value;
- if(!message||!menuTrigger.value)return;
+ const message=notice.value,trigger=menuTrigger();
+ if(!message||!trigger)return;
  // The sticky menu can hide the confirmation when the skater saves farther down the list.
- if(message.getBoundingClientRect().top<menuTrigger.value.getBoundingClientRect().bottom){
+ if(message.getBoundingClientRect().top<trigger.getBoundingClientRect().bottom){
   message.scrollIntoView({block:'center'});
  }
 }
@@ -570,6 +548,13 @@ async function openLibraryProgram(w:Workspace,commit:()=>boolean,unchanged:()=>b
  }catch{if(!cancelled)loadingError.value='error';}
  finally{stop();if(!cancelled)loadingWorkspace.value=false;}
 }
+// Ask for the category once. The stored workspace prevents a second question.
+const firstStart=ref(false);
+watch([firstStart,loadingWorkspace,()=>props.visible],([first,loading,visible])=>{
+ if(!first||loading||!visible)return;
+ firstStart.value=false;
+ categories.value?.open();
+},{flush:'post'});
 async function restoreWorkspace(){
  ready.value=false;storageState.value=undefined;
  let raw:string|null;
@@ -579,7 +564,10 @@ async function restoreWorkspace(){
  if(saved){
   try{await validateWorkspace(saved);}catch{storageState.value='context';return;}
   applyWorkspace(saved);
- }else selected.value=profiles.value[0]?.context.profile??'';
+ }else{
+  selected.value=profiles.value[0]?.context.profile??'';
+  firstStart.value=true;
+ }
  await nextTick();ready.value=true;timeline.reset();
  if(saved){
   timeline.record(saved);
@@ -636,19 +624,13 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
     <span role="tooltip">{{ui.redo}}</span>
    </span>
    <template v-if="activePanel==='program'">
-    <span class="menu-trigger">
-     <button ref="menuTrigger" data-testid="program-menu" :aria-label="menuText.menu" aria-haspopup="dialog" @click="openMenu"><ActionIcon name="more"/></button>
-     <span role="tooltip">{{menuText.menu}}</span>
-    </span>
-    <dialog ref="programMenu" class="program-menu" :aria-label="menuText.menu" @cancel.prevent="closeMenu()">
-     <strong>{{menuText.menu}}</strong>
-     <button @click="closeMenu(()=>library?.requestRename())"><ActionIcon name="rename"/>{{menuText.rename}}</button>
-     <button data-testid="save-version" :disabled="!ready||loadingWorkspace" @click="closeMenu(saveVersion)"><ActionIcon name="save"/>{{ui.save}}</button>
-     <button :disabled="!ready||loadingWorkspace" @click="closeMenu(()=>library?.copyProgram())"><ActionIcon name="copy"/>{{ui.copy}}</button>
-     <button data-testid="open-training" :disabled="!entries.length" @click="closeMenu(()=>showPanel('training'))"><ActionIcon name="clipboard"/>{{ui.training}}</button>
-     <button :disabled="!ready||loadingWorkspace" @click="closeMenu(()=>library?.newProgram())"><ActionIcon name="add"/>{{ui.unnamed}}</button>
-     <button @click="closeMenu()"><ActionIcon name="close"/>{{menuText.close}}</button>
-    </dialog>
+    <ActionMenu ref="programMenu" id="program-menu" data-testid="program-menu" name="program" :locale="locale" v-slot="{close}">
+     <button @click="close(()=>library?.requestRename())"><ActionIcon name="rename"/>{{menuText.rename}}</button>
+     <button data-testid="save-version" :disabled="!ready||loadingWorkspace" @click="close(saveVersion)"><ActionIcon name="save"/>{{ui.save}}</button>
+     <button :disabled="!ready||loadingWorkspace" @click="close(()=>library?.copyProgram())"><ActionIcon name="copy"/>{{ui.copy}}</button>
+     <button data-testid="open-training" :disabled="!entries.length" @click="close(()=>showPanel('training'))"><ActionIcon name="clipboard"/>{{ui.training}}</button>
+     <button :disabled="!ready||loadingWorkspace" @click="close(()=>library?.newProgram())"><ActionIcon name="add"/>{{ui.unnamed}}</button>
+    </ActionMenu>
    </template>
   </div>
  </div>

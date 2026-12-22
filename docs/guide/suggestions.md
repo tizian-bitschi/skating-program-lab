@@ -57,6 +57,16 @@ Each entry that you add manually is required by default. To keep two identical e
 The calculation can move required entries. It keeps the order of jumps inside each connection.
 It can replace all interchangeable entries. Removing an entry from the editor does not exclude it from suggestions.
 
+### Complete or improve the program
+
+At the top of **Suggestions**, select a [goal](images/goals.png) for the calculation:
+
+- **Complete program** keeps all elements and fills the unused places. This is the initial setting for new elements.
+- **Improve program** permits the calculation to replace all elements.
+
+If a program has no unused place, **Complete program** gives only this program. Select **Improve program** to find a higher BV.
+To keep only some elements, use the check boxes below the two buttons. Then no goal is selected.
+
 ### Check the required entries
 
 The app checks the required entries with the current category and personal limits.
@@ -186,6 +196,8 @@ If the program is empty or its BV is unknown, the list and the comparison omit t
 **Retained** identifies a required occurrence.
 If your program has entries, **Added** identifies each element that the calculation added.
 For a sequence, check **Direct step into Axel assumed**.
+
+The search field, **Filters** and **Sort** appear when the list has six or more suggestions.
 
 Use **Filter by code** to find a code or part of a code.
 Separate alternatives with commas. A program can match any one of these codes.

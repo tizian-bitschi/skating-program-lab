@@ -80,7 +80,7 @@ test('compliant, incomplete and noncompliant programs have different text, symbo
  // A violation has priority over the missing Silver spin.
  await selectCategory(page,'Adult Silber');
  await expect(check(page)).toContainText('Regelverstoß');
- await expect(page.getByTestId('assessment')).toContainText('Ergänze eine Pirouette in einer Position ohne Einsprung.');
+ await expect(page.getByTestId('assessment')).toContainText('Pirouette in einer Position ohne Einsprung fehlt.');
 });
 
 test('a personal conflict keeps the compliant result and names its cause in each language',async({page})=>{
@@ -141,12 +141,14 @@ test('the same extra jump has one name in the editor and the search settings',as
  await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
  for(let n=0;n<3;n++)await add(page,'1T');
- for(const [locale,name] of [['de','Überzähliger Sprung · 3 · 1T'],['ru','Лишний прыжок · 3 · 1T'],['en','Extra jump · 3 · 1T']] as const){
+ for(const [locale,name,cause] of [
+  ['de','Überzähliger Sprung','maximal'],['ru','Лишний прыжок','максимум'],['en','Extra jump','maximum']
+ ] as const){
   await page.getByLabel('Language').selectOption(locale);
   await navigate(page,'program');
-  await expect(page.getByTestId('assessment').getByText(name)).toBeVisible();
+  await expect(page.getByTestId('program-entry').last().locator('.entry-finding')).toHaveText(`${name}: ${cause} 2 × 1T`);
   await navigate(page,'suggestions');
-  await expect(page.locator('.requirements li').last()).toContainText(name);
+  await expect(page.locator('.requirements li').last()).toContainText(name+' · 3 · 1T');
  }
 });
 
@@ -156,7 +158,7 @@ test('a called Waltz has the code 1A in both repetition findings',async({page})=
  await selectCategory(page,'Adult Silver');
  // The announcement calls W as a downgraded 1A. It is the third occurrence.
  for(const code of ['1A','1A','W'])await add(page,code);
- await expect(page.getByTestId('assessment').getByText('Extra jump · 3 · 1A')).toBeVisible();
+ await expect(page.getByTestId('program-entry').last().locator('.entry-finding')).toHaveText('Extra jump: maximum 2 × 1A');
  await navigate(page,'suggestions');
  await expect(page.locator('.requirements li').last()).toContainText('Extra jump · 3 · 1A');
 });

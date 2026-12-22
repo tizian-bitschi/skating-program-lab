@@ -48,7 +48,6 @@ function choiceLabel(whole:Whole){
 async function select(whole:Whole){if(props.purpose!=='exclude'){
   query.value='';
   selected.value=[];
-  root.value?.querySelector('details')?.removeAttribute('open');
   emit('select',whole);
   return;
  }

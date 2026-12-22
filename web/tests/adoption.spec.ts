@@ -293,7 +293,7 @@ test.describe('Suggestion requirements',()=>{
    const box=list.getByRole('checkbox',{name:keep+' · 3 · 1T'});
    const row=list.getByRole('listitem').last().locator('label');
    await expect(page.getByTestId('calculate')).toBeDisabled();
-   await expect(list.getByRole('button')).toHaveCount(0);
+   await expect(list.getByRole('button')).toHaveCount(2);
    await expect(row).toContainText(excess);
    await expect(page.getByTestId('calculate')).toHaveText(calculate);
    await expect(page.locator('.planning-search [role=alert]')).toContainText('3 · 1T');
@@ -337,9 +337,9 @@ for(const [category,codes] of [
   expect(assessment.elements.map((e:{parts:{code:string}[]})=>e.parts[0].code)).toEqual(codes);
   expect(assessment.categoryFindings.some((f:{ruleId:string})=>f.ruleId.endsWith('jump-repetition'))).toBe(true);
   const result=page.getByTestId('assessment');
-  await expect(result).toContainText('Axel (1A) occurs 3 times');
+  await expect(result).toContainText('Axel (1A): 3 jumps, maximum 2. Replace 1.');
   await expect(result).toContainText('Rows 1, 2, 3');
-  await expect(page.getByTestId('program-entry').getByText('Check this category rule')).toHaveCount(1);
+  await expect(page.getByTestId('program-entry').getByText('Extra jump: maximum 2 × 1A')).toHaveCount(1);
   await navigate(page,'suggestions');
   await expect(page.getByRole('alert')).toContainText('Extra jump · 3 · 1A');
   await expect(page.getByRole('alert')).toContainText('1, 2, 3');
@@ -367,7 +367,7 @@ test('called Waltz shares the Axel kind across rotations',async({page})=>{
  await selectCategory(page,'Senior Women');
  for(const code of ['W(1A<<)','1A','2A','3A'])await add(page,code);
  const result=page.getByTestId('assessment');
- await expect(result).toContainText('Replace one jump of this kind (Axel)');
+ await expect(result).toContainText('Axel (all jump classes): 4 jumps, maximum 3. Replace 1.');
  await expect(result).toContainText('Rows 1, 2, 3, 4');
 });
 
@@ -416,7 +416,7 @@ test('the required subset counts three toe loops without the optional Lutz',asyn
 test('a late subset check cannot clear a restored conflict',async({page})=>{
  await openPlanner(page);await page.getByLabel('Language').selectOption('en');
  for(let i=0;i<3;i++)await add(page,'1T');
- await expect(page.getByTestId('assessment')).toContainText('occurs 3 times');
+ await expect(page.getByTestId('assessment')).toContainText('3 jumps, maximum 2');
  await navigate(page,'suggestions');
  let resume!:()=>void;
  const wait=new Promise<void>(resolve=>resume=resolve);
@@ -437,7 +437,7 @@ test('a late subset check cannot clear a restored conflict',async({page})=>{
 test('retry a failed subset check or start normal service validation',async({page})=>{
  await openPlanner(page);await page.getByLabel('Language').selectOption('en');
  for(let i=0;i<3;i++)await add(page,'1T');
- await expect(page.getByTestId('assessment')).toContainText('occurs 3 times');
+ await expect(page.getByTestId('assessment')).toContainText('3 jumps, maximum 2');
  await navigate(page,'suggestions');
  await page.route('**/api/v1/program-assessments',route=>route.abort(),{times:2});
  await page.getByRole('checkbox',{name:'Keep for suggestions · 1 · 1T'}).click();

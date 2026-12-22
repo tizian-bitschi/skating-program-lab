@@ -125,8 +125,9 @@ onUnmounted(()=>{
  .tool-bar:has(#practice-heading:not(:empty)) .home{position:relative;width:44px;font-size:20px;border:0}
  .tool-bar:has(#practice-heading:not(:empty)) .home:focus-visible{outline:none}
  .tool-bar:has(#practice-heading:not(:empty)) .home:focus-visible svg{outline:2px solid white;border-radius:4px}
- .tool-bar:has(#practice-heading:not(:empty)) .home-label{display:none}
- .tool-bar:has(#practice-heading:not(:empty)) .home:is(:hover,:focus-visible) .home-label{display:block;position:absolute;left:0;bottom:-8px;font-size:14px;line-height:18px;pointer-events:none}
+ .tool-bar:has(#practice-heading:not(:empty)) .home .home-label{display:none;position:absolute;left:0;bottom:-8px;font-size:14px;line-height:18px;pointer-events:none}
+ .tool-bar:has(#practice-heading:not(:empty)) .home:focus-visible .home-label{display:block}
+@media(hover:hover){ .tool-bar:has(#practice-heading:not(:empty)) .home:hover .home-label{display:block}}
  #practice-heading:not(:empty)+label span{display:none}
  #practice-heading:not(:empty)+label select{width:44px;padding:0 0 0 2px;border:0;font:inherit;font-weight:700;--language-divider:linear-gradient(#759197,#759197) left center/1px 22px no-repeat}
  #practice-heading:not(:empty)+label:focus-within{outline:2px solid white}

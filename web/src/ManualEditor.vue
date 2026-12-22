@@ -11,8 +11,8 @@ import {type Source,type Context,type Limits,type Repertoire,type Element,type P
 import {keepForSuggestions,type Locale,formName,partLabel,baseValueFormatter} from './i18n';
 import CheckResult from './CheckResult.vue';
 import {checkState} from './library-assessments';
-import {findingPart,adultRepetition,conflictText,groupFindings} from './assessment-findings';
-import {excessJump,guidance,editorText as copy,checkText} from './manual-text';
+import {adultRepetition,conflictText,groupFindings} from './assessment-findings';
+import {editorText as copy,checkText} from './manual-text';
 const props=defineProps<{adoptionState?:'adopted'|'undone'|'edited';adoptedPosition?:number;category?:string;sources?:Source[];savedMessage?:string;context?:Context;limits:Limits;repertoire?:Repertoire;locale:Locale;excludedConnections?:string[];allowMixedDirections?:boolean}>();
 type Entry=ProgramEntry;
 const emit=defineEmits<{undoAdoption:[];change:[entries:Entry[],complete:boolean]}>();
@@ -40,6 +40,11 @@ const actions = computed(() => ({
   ru:{clear:'Очистить поиск',reset:'Сбросить фильтры',swap:'Заменить',current:'Сейчас выбрано',level:'Уровень',jumpClass:'Класс прыжка',edit:'Изменить элемент'}
 }[props.locale]));
 const searchInput=ref<HTMLInputElement>();
+// A touch keyboard would cover the choices. Only a skater who taps the field asks for it.
+const touch=matchMedia('(pointer:coarse)');
+function focusSearch(){
+  (touch.matches?order.value:searchInput.value)?.focus({preventScroll:true});
+}
 function clearQuery(){
   query.value='';
   searchInput.value?.focus();
@@ -60,7 +65,7 @@ function showPicker(){
   if(!picker.value || picker.value.open)return;
   pickerOpen.value=true;
   picker.value.showModal();
-  searchInput.value?.focus();
+  focusSearch();
 }
 function openPicker(){
   if(pickerOpen.value){
@@ -121,8 +126,8 @@ function variants(entry:Entry) {
   return item && item.level!=null ? elements.filter(e=>e.form===item.form && e.level!=null) : [];
 }
 function changeLevel(entry:Entry,event:Event) {
-  const value=(event.target as HTMLSelectElement).value;
-  const item=variants(entry).find(e=>e.key===value);
+  const code=(event.target as HTMLSelectElement).value;
+  const item=variants(entry).find(e=>e.code===code);
   if(item) Object.assign(entry,{elementKey:item.key,code:item.code});
 }
 function startDrag(entry:Entry,event:DragEvent){
@@ -148,9 +153,6 @@ const spinHelp=computed(()=>({
  en:'B is the basic level. Level 1 needs a recognized feature such as a difficult variation.',
  ru:'B — базовый уровень. Для уровня 1 нужна зачтённая черта сложности, например сложная вариация.'
 }[props.locale]));
-function message(key?:string){
- if(key==='required_spin' && props.context?.profile.endsWith('-silver'))return correction.value.silver;
- return guidance[props.locale][key as keyof typeof guidance.en]??labels.value.violation;}
 function entryName(entry:Entry,compact=false){
  const parts=assessment.value?.elements.find(e=>e.entryId===entry.id)?.parts;
  if(parts)return parts.map(part=>partLabel(props.locale,compact?{...part,level:null}:part)).join(' + ');
@@ -190,7 +192,7 @@ async function undoAddition(){
   if(index<0)return;
   entries.value.splice(index,1);
   await nextTick();
-  if(!lastAddition.value)searchInput.value?.focus();
+  if(!lastAddition.value)focusSearch();
 }
 watch(query,()=>picker.value?.querySelector('.element-choices')?.scrollTo(0,0),{flush:'post'});
 watch(connecting,open=>{if(!open && query.value.includes('+'))query.value='';});
@@ -206,6 +208,23 @@ const matches = computed(() => {
     return (text || typeFilter.value === 'all' || typeFilter.value === group)
       && `${e.code} ${formName(props.locale,e.form)}`.toLocaleLowerCase().includes(text);
   }) ?? [];
+});
+// Explain an empty result for a form such as "Axel" or a level such as "2T" and "SSp4".
+const notPermitted=computed(()=>{
+  const text=query.value.trim().toLocaleLowerCase();
+  const [,turns,id,level]=/^([1-5]?)(.*?)([b1-4]?)$/.exec(text)!;
+  const value=turns?Number(turns):level==='b'?0:level?Number(level):undefined;
+  const excluded=!!text && props.repertoire?.forms.some(form=>{
+    const exact=form.id.toLocaleLowerCase()===id;
+    return form.available
+      ?exact && value!==undefined && form.eligibleLevels.length>0 && !form.eligibleLevels.includes(value)
+      :exact || formName(props.locale,form.id).toLocaleLowerCase().includes(text);
+  });
+  return excluded?{
+    en:`Not permitted in ${props.category}.`,
+    de:`In ${props.category} nicht erlaubt.`,
+    ru:`Не разрешено в категории ${props.category}.`
+  }[props.locale]:'';
 });
 const showIndividualChoices=computed(()=>!connecting.value ||
   (!!query.value.trim() && !query.value.includes('+') && matches.value.length>0));
@@ -236,7 +255,6 @@ async function add(e:Pick<Element,'key'|'code'>) {
     }
     return;
   }
-  if(connecting.value)builder.value?.closeBuilder();
   const id=crypto.randomUUID();
   entries.value.push({id,elementKey:e.key,code:e.code,retained:true});
   const hadQuery=!!query.value||e.code.includes('+');
@@ -245,7 +263,7 @@ async function add(e:Pick<Element,'key'|'code'>) {
   visitIds.value.push(id);
   await nextTick();
   if(hadQuery){
-    searchInput.value?.focus({preventScroll:true});
+    focusSearch();
     picker.value?.querySelector('.element-choices')?.scrollTo(0,0);
   }
 }
@@ -289,9 +307,9 @@ async function assess(own:number) {
 }
 
 const correction = computed(()=>({
- en:{choreographicSpin:'Choose ChSp1',spin:'Choose a spin',step:'Choose a sequence',jump:'Choose an Axel',silver:'Add a spin in one position without a flying entry.'},
- de:{choreographicSpin:'ChSp1 auswählen',spin:'Pirouette auswählen',step:'Schrittfolge auswählen',jump:'Axel auswählen',silver:'Ergänze eine Pirouette in einer Position ohne Einsprung.'},
- ru:{choreographicSpin:'Выбрать ChSp1',spin:'Выбрать вращение',step:'Выбрать дорожку',jump:'Выбрать аксель',silver:'Добавьте вращение в одной позиции без входа прыжком.'}
+ en:{choose:'Choose',choreographicSpin:'Choose ChSp1',spin:'Choose a spin',step:'Choose a sequence',jump:'Choose an Axel'},
+ de:{choose:'Auswählen',choreographicSpin:'ChSp1 auswählen',spin:'Pirouette auswählen',step:'Schrittfolge auswählen',jump:'Axel auswählen'},
+ ru:{choose:'Выбрать',choreographicSpin:'Выбрать ChSp1',spin:'Выбрать вращение',step:'Выбрать дорожку',jump:'Выбрать аксель'}
 }[props.locale]));
 function correctionType(key?:string){
  if(key==='required_choreographic_spin')return 'choreographicSpin';
@@ -327,7 +345,7 @@ async function undoAdoption(){
  emit('undoAdoption');
  await nextTick();pickerButton.value?.focus();
 }
-const categoryGroups=computed(()=>groupFindings(assessment.value,props.locale,message));
+const categoryGroups=computed(()=>groupFindings(assessment.value,props.locale));
 const excess=computed(()=>categoryGroups.value.flatMap(group=>group.excess));
 function extra(id:string,index:number){
  return excess.value.some(f=>f.entryId===id && (f.componentIndex??0)===index);
@@ -342,10 +360,11 @@ const creditSource=computed(()=>{
  }[props.locale]
  };
 });
-const limit=computed(()=>({
- en:'Maximum',de:'Maximal',ru:'Максимум'
-}[props.locale]));
-const categoryIds=computed(()=>new Set(categoryGroups.value.flatMap(group=>group.excess.length?group.excess.map(f=>f.entryId):group.entryIds)));
+// Only the extra jump gets the cause. The other rows of the group stay replaceable.
+function categoryReasons(entry:Entry){
+ return categoryGroups.value.filter(({excess,entryIds})=>
+  excess.length?excess.some(f=>f.entryId===entry.id):entryIds.includes(entry.id)).map(group=>group.reason);
+}
 const replaceableIds=computed(()=>new Set(categoryGroups.value.flatMap(group=>group.entryIds)));
 function personalConflicts(entry:Entry){
  return assessment.value?.personalConflicts.filter(f=>f.entryId===entry.id)??[];
@@ -391,17 +410,11 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
  <template v-if="assessment">
   <template v-if="categoryGroups.length">
    <h3>{{labels.category}} ({{categoryGroups.length}})</h3>
-   <ul><li v-for="({finding,sources,entryIds,text,excess:targets},i) in categoryGroups" :key="i">
-    <p>{{text}}</p>
-    <small v-if="entryIds.length">{{checkLabels.positions}} {{positions(entryIds)}}</small>
-    <small v-if="finding.translationKey==='jump_exact' || finding.translationKey==='jump_kind'">{{limit}} {{finding.translationKey==='jump_kind'?3:2}}</small>
-    <span v-for="target in targets" :key="target.entryId+'-'+target.componentIndex" class="extra">
-     {{excessJump[locale]}} · {{positions([target.entryId!])}} · {{assessment && findingPart(assessment,target)?.code}}
-    </span>
-    <button v-if="correctionType(finding.translationKey)" class="fix-requirement" @click="fixRequirement(correctionType(finding.translationKey)!)">{{correction[correctionType(finding.translationKey)!]}}</button>
+   <ul class="category-findings"><li v-for="({finding,sources,entryIds,text},i) in categoryGroups" :key="i">
+    <p>{{text}}<small v-if="entryIds.length">{{checkLabels.positions}} {{positions(entryIds)}}</small></p>
+    <button v-if="correctionType(finding.translationKey)" :aria-label="correction[correctionType(finding.translationKey)!]" @click="fixRequirement(correctionType(finding.translationKey)!)">{{correction.choose}}</button>
     <details>
-     <summary>{{checkLabels.source}}</summary>
-     <small v-if="finding.entryId">{{entries.find(e=>e.id===finding.entryId)?.code}}</small>
+     <summary :aria-label="checkLabels.source"><ActionIcon name="info"/></summary>
      <small v-for="(source,index) in sources" :key="index"><SourceReference :source="{...source,location:topic(source,locale,finding.translationKey)??source.location}" :locale="locale"/></small>
      <small v-if="creditSource && adultRepetition(finding.ruleId)"><SourceReference :source="creditSource" :locale="locale"/></small>
     </details>
@@ -428,7 +441,7 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
  <label for="element-query">{{labels.search}}</label>
  <input id="element-query" ref="searchInput" data-testid="element-query" v-model="query" type="search">
  <button v-if="query" class="result-icon" :aria-label="actions.clear" @click="clearQuery"><ActionIcon name="close"/></button>
- <button v-if="query || typeFilter!=='all'" class="result-icon" :aria-label="actions.reset" @click="resetFilter(); searchInput?.focus()"><ActionIcon name="resetFilters"/></button>
+ <button v-if="query || typeFilter!=='all'" class="result-icon" :aria-label="actions.reset" @click="resetFilter(); focusSearch()"><ActionIcon name="resetFilters"/></button>
 </div>
 <div class="modes" role="group" :aria-label="tools.type">
  <button v-for="group in firstGroups" :key="group" :data-testid="'catalog-'+group" :aria-pressed="!connecting && !query && typeFilter===group" @click="chooseGroup(group)">{{group==='jump'?tools.jumps:tools.spins}}</button>
@@ -438,7 +451,7 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
 <div v-if="!connecting" class="picker-receipt">
  <span v-if="query.trim() ? matches.some(e=>groupOf(e)==='spin') : typeFilter==='spin'">{{spinHelp}}</span>
 </div>
-<p role="status" v-if="!connecting && repertoire && !matches.length">{{tools.empty}}</p>
+<p role="status" v-if="!connecting && repertoire && !matches.length">{{notPermitted||tools.empty}}</p>
 <div v-show="showIndividualChoices" class="element-choices" data-testid="repertoire">
 <template v-for="section in sections" :key="section.form">
 <template v-if="'variants' in section">
@@ -476,21 +489,19 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
       <span class="expand-arrow" aria-hidden="true"></span>
     </button>
     <p v-if="creditNote(entry)" class="credit-note">{{creditNote(entry)}}</p>
-    <div v-show="expanded(entry)" class="entry-controls">
-      <label><input type="checkbox" v-model="entry.retained">{{keepForSuggestions[locale]}}</label>
-      <label v-if="variants(entry).length>1"><span>{{variantLabel(entry)}}</span><select :aria-label="variantLabel(entry)" :value="entry.elementKey" @change="changeLevel(entry,$event)">
-        <option v-for="item in variants(entry)" :value="item.key" :key="item.key">{{item.code}}</option>
+    <p v-for="reason in categoryReasons(entry)" :key="reason" class="entry-finding">{{reason}}</p>
+    <p v-for="(conflict,i) in personalConflicts(entry)" :key="i" class="entry-finding personal">{{labels.conflict}} · {{conflictText(conflict,locale)}}</p>
+    <div v-show="expanded(entry) || replaceableIds.has(entry.id) || personalConflicts(entry).length" class="entry-controls" :class="{expanded:expanded(entry)}">
+      <label v-show="expanded(entry)"><input type="checkbox" v-model="entry.retained">{{keepForSuggestions[locale]}}</label>
+      <label v-if="variants(entry).length>1" v-show="expanded(entry)"><span>{{variantLabel(entry)}}</span><select :aria-label="variantLabel(entry)" :value="entry.code" @change="changeLevel(entry,$event)">
+        <option v-for="item in variants(entry)" :value="item.code" :key="item.key">{{item.code}}</option>
       </select></label>
       <div class="entry-actions">
-        <button class="result-icon" :disabled="index===0" :aria-label="actionLabel(labels.up,index,entry)" @click="edit(index,-1,$event)"><ActionIcon name="up"/></button>
-        <button class="result-icon" :disabled="index===entries.length-1" :aria-label="actionLabel(labels.down,index,entry)" @click="edit(index,1,$event)"><ActionIcon name="down"/></button>
-        <button class="result-icon remove" :aria-label="actionLabel(labels.remove,index,entry)" @click="edit(index,0,$event)"><ActionIcon name="trash"/></button>
+        <button v-show="expanded(entry)" class="result-icon" :disabled="index===0" :aria-label="actionLabel(labels.up,index,entry)" @click="edit(index,-1,$event)"><ActionIcon name="up"/></button>
+        <button v-show="expanded(entry)" class="result-icon" :disabled="index===entries.length-1" :aria-label="actionLabel(labels.down,index,entry)" @click="edit(index,1,$event)"><ActionIcon name="down"/></button>
+        <button class="swap" :aria-label="actionLabel(actions.swap,index,entry)" @click="swap(entry,$event)"><ActionIcon name="replace"/>{{actions.swap}}</button>
+        <button v-show="expanded(entry)" class="result-icon remove" :aria-label="actionLabel(labels.remove,index,entry)" @click="edit(index,0,$event)"><ActionIcon name="trash"/></button>
       </div>
-    </div>
-    <div v-if="expanded(entry) || replaceableIds.has(entry.id) || personalConflicts(entry).length" class="correction">
-      <div class="entry-finding" v-if="categoryIds.has(entry.id)">{{labels.violation}}</div>
-      <div class="entry-finding personal" v-for="(conflict,i) in personalConflicts(entry)" :key="i">{{labels.conflict}} · {{conflictText(conflict,locale)}}</div>
-      <button class="swap" :aria-label="actionLabel(actions.swap,index,entry)" @click="swap(entry,$event)"><ActionIcon name="replace"/>{{actions.swap}}</button>
     </div>
   </li>
 </ol>
@@ -542,7 +553,6 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
 .program-list button.entry-line:hover,.program-list button.entry-line[aria-expanded=true] {background:var(--ice)}
 @media(max-width:700px){.element-picker {width:100%;padding:12px}}
 
-.fix-requirement{display:block;margin-top:6px}
 .entry-controls {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .entry-controls {justify-content:space-between;margin-top:8px}
 .element-picker .manual-search label{flex-basis:100%}
@@ -574,10 +584,16 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
 .program-check h3 {margin:8px 0 4px;font-size:1rem}
 .program-check ul {margin:0}
 .program-check small {display:block}
-.extra {font-weight:600;display:block;overflow-wrap:anywhere;color:#882a10;margin:4px 0 10px}
 .program-check details {overflow-wrap:anywhere}
 .program-check summary {color:var(--accent)}
-.program-check details[open] > summary {margin-bottom:10px}
+.program-check .category-findings {list-style:none;padding:0}
+.category-findings li {display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:0 6px;padding:4px 0;border-bottom:1px solid var(--line)}
+.category-findings details,.category-findings summary {grid-column:3}
+.category-findings details[open] {display:contents}
+.category-findings details[open]::details-content {grid-column:1/-1}
+.category-findings summary {display:grid;place-items:center;list-style:none;width:44px;height:44px;cursor:pointer}
+.category-findings details[open] summary {margin-bottom:8px}
+.category-findings summary::-webkit-details-marker {display:none}
 
 .manual-editor [data-testid=assessment] p {margin:0;overflow-wrap:anywhere}
 .program-list {margin:12px 0 0;font-variant-numeric:tabular-nums}
@@ -595,11 +611,10 @@ mark {background:#fee4d7;color:#882a10;text-decoration:underline double;text-und
 .entry-actions {flex:1;align-items:center;min-width:min(100%,225px)}
 .entry-actions .remove {color:#963114;margin-left:auto;border-color:transparent}
 .program-tools .result-icon::after,.entry-actions .remove::after {left:auto;right:0}
-.correction,.swap {display:flex;align-items:center;gap:6px}
-.correction {flex-wrap:wrap;margin:6px 0}
-.correction .swap {margin-left:auto}
+.swap {display:flex;align-items:center;gap:6px}
+.entry-controls:not(.expanded) .swap {margin-left:auto}
 .credit-note {margin:0 0 10px;padding-left:calc(1.1rem + 8px);color:var(--muted);font-size:.875rem;overflow-wrap:anywhere}
-.entry-finding {color:#963114;font-size:.925rem;margin-top:6px;overflow-wrap:anywhere}
+.entry-finding {color:#963114;font-size:.925rem;margin:0 0 6px;padding-left:calc(1.1rem + 8px);overflow-wrap:anywhere}
 @media(max-width:600px){
   .entry-line {font-size:.925rem;gap:8px}
   .entry-actions button {padding:6px}

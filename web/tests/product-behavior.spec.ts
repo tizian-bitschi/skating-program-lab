@@ -110,7 +110,7 @@ test('Bronze explains a duplicate spin and clears the finding after removal', as
   const findings = verdict.getByText(/Category findings/);
   await expect(verdict.getByText(/This spin type repeats/)).toBeVisible();
   await page.screenshot({path:test.info().outputPath('error.png')});
-  await verdict.getByText('Rule and source').click();
+  await verdict.getByLabel('Rule and source').click();
   await expect(verdict).not.toContainText('spin-distinct-abbreviation');
   await expect(verdict).toContainText('p. 11 · Spin types and levels');
   await expect(verdict.getByRole('link', { name: /Open original source/ })).toBeVisible();
@@ -217,7 +217,7 @@ test('Silver automatically reports a missing spin without losing credit', async 
   await expect(verdict).toContainText('Incomplete');
   await expect(verdict).toContainText('Credited BV 0.60');
   await page.screenshot({path:test.info().outputPath('draft.png')});
-  await expect(verdict).toContainText('Add a spin in one position without a flying entry.');
+  await expect(verdict).toContainText('Spin in one position without a flying entry is missing.');
   await expect(page.getByTestId('program-entry').getByRole('button',{name:/Replace/})).toHaveCount(0);
   await add(page, 'SSpB');
   await expect(verdict).toContainText('Construction complies with category rules');
@@ -343,7 +343,7 @@ test('Bronze excess follows the component in skating order',async({page})=>{
   await expect(result).toContainText('1.40');
   await expect(rows.locator('.entry-finding')).toHaveCount(1);
   await expect(rows.last().locator('mark')).toHaveText('1T');
-  const source=result.getByText('Rule and source');
+  const source=result.getByLabel('Rule and source');
   await source.press('Enter');
   await expect(source).toBeFocused();
   expect(await source.evaluate(summary=>{
@@ -351,7 +351,7 @@ test('Bronze excess follows the component in skating order',async({page})=>{
     const outline=summary.getBoundingClientRect().bottom+parseFloat(style.outlineOffset)+parseFloat(style.outlineWidth);
     return summary.nextElementSibling!.getBoundingClientRect().top-outline;
   })).toBeGreaterThan(0);
-  await expect(result).toContainText('Extra jump · 3 · 1T');
+  await expect(rows.last().locator('.entry-finding')).toHaveText('Extra jump: maximum 2 × 1T');
   await expect(result).toContainText('Rule 612');
   await expect(result).toContainText('16 July 2026');
   await expect(result.getByRole('link').last()).toHaveAttribute('href',/2026-FS/);
@@ -379,7 +379,7 @@ test('Bronze reports one repetition for three toe loops after navigation', async
   await expect(result).not.toContainText('Category findings');
   await add(page,'1T');
   await expect(result).toContainText('Category findings (1)');
-  const explanation=page.getByText('Toe loop (1T) occurs 3 times. Replace a repeated jump.');
+  const explanation=page.getByText('Toe loop (1T): 3 jumps, maximum 2. Replace 1.');
   await expect(explanation).toBeVisible();
   const rows=page.getByTestId('program-entry');
   await expect(rows.locator('mark')).toHaveCount(1);
@@ -394,9 +394,9 @@ test('Bronze reports one repetition for three toe loops after navigation', async
   await navigate(page,'program');
   await expect(explanation).toBeVisible();
   await expect(page.getByLabel('Check as a complete program')).toHaveCount(0);
-  await result.getByText('Rule and source').click();
+  await result.getByLabel('Rule and source').click();
   await expect(result).not.toContainText('jump-repetition');
-  await expect(result).toContainText('Maximum 2');
+  await expect(result).toContainText('maximum 2');
   const reference=result.locator('details');
   for(const [lang,date,location,creditDate,credit] of [
     ['en','16 July 2026','p. 11 · Each listed jump can occur at most twice.','12 June 2026','Rule 612, p. 71'],
@@ -463,12 +463,12 @@ test.describe('phone checks',()=>{
     for(const code of ['1T','1T','1T','1T'])await add(page,code);
     const result=page.getByTestId('assessment');
     // Four 1T entries also exceed Rule 612 (pp. 70–71): three jumps of one kind.
-    await expect(result).toContainText('Category findings (2)');
+    // One finding covers both limits, because all four jumps have the same code.
+    await expect(result).toContainText('Category findings (1)');
     await navigate(page,'library');
-    await expect(page.getByText('Category findings: 2',{exact:true})).toBeVisible();
+    await expect(page.getByText('Category findings: 1',{exact:true})).toBeVisible();
     await navigate(page,'program');
-    await expect(result).toContainText('Maximum 3');
-    await expect(result.getByText(/Toe loop .* occurs 4 times/)).toBeVisible();
+    await expect(result).toContainText('Toe loop (1T): 4 jumps, maximum 2. Replace 2.');
     await page.getByLabel('Language').selectOption('de');
     await page.setViewportSize({width:360,height:800});
     for(const [lang,mode,details,label,jump] of [
@@ -478,12 +478,8 @@ test.describe('phone checks',()=>{
     ] as const){
       await page.getByLabel('Language').selectOption(lang);
       await expect(result).toContainText(mode);
-      for(const maximum of [2,3]){
-        const label={en:'Maximum',de:'Maximal',ru:'Максимум'}[lang];
-        await expect(result.getByText(label+' '+maximum,{exact:true})).toBeVisible();
-      }
       await expect(result).toContainText(jump+' (1T)');
-      const source=result.getByText(details,{exact:true}).first();
+      const source=result.getByLabel(details,{exact:true}).first();
       await source.tap();
       const link=result.getByRole('link',{name:new RegExp('^'+label+': ')}).first();
       await expect(link).toBeVisible();
@@ -513,10 +509,10 @@ test('Gold counts three jumps of one kind across rotation classes',async({page})
   await expect(rows.locator('mark')).toHaveCount(1);
   await expect(rows.last().locator('mark')).toHaveText('2T');
   const result=page.getByTestId('assessment');
-  await expect(result).toContainText('Maximum 3');
-  await expect(result).toContainText('Extra jump · 4 · 2T');
-  const rule=result.getByRole('listitem').filter({hasText:'Maximum 3'});
-  await rule.getByText('Rule and source').click();
+  await expect(result).toContainText('maximum 3');
+  await expect(rows.last().locator('.entry-finding')).toHaveText('Extra jump: maximum 3 × Toe loop');
+  const rule=result.getByRole('listitem').filter({hasText:'maximum 3'});
+  await rule.getByLabel('Rule and source').click();
   await expect(rule).toContainText('Rule 612');
   await expect(rule).not.toContainText('isu-sports');
   await page.screenshot({path:'test-results/gold-repetition.png',fullPage:true});
@@ -530,7 +526,7 @@ test('Senior marks the second execution of the third repeated triple',async({pag
   await expect(rows.locator('mark')).toHaveCount(1);
   await expect(rows.last().locator('mark')).toHaveText('3S');
   const result=page.getByTestId('assessment');
-  await expect(result).toContainText('Extra jump · 6 · 3S');
+  await expect(rows.last().locator('.entry-finding')).toContainText('Only two different triples');
   await expect(result).toContainText('Only two different triples, quads or quints can repeat');
   await expect(result).not.toContainText('occurs 2 times');
   await page.screenshot({path:'test-results/senior-repetition.png',fullPage:true});
@@ -546,21 +542,21 @@ test('Senior keeps exact and same-kind repetitions on the same jump distinct',as
   expect(repetitions).toHaveLength(2);
   expect(repetitions[0].entryId).toBe(repetitions[1].entryId);
   const result=page.getByTestId('assessment');
-  await expect(result.getByText('Toe loop (3T) occurs 3 times. Replace a repeated jump.')).toBeVisible();
+  await expect(result.getByText('Toe loop (3T): 3 jumps, maximum 2. Replace 1.')).toBeVisible();
   await expect(result.getByText('Rows 2, 3, 4',{exact:true})).toBeVisible();
-  await expect(result.getByText('Replace one jump of this kind (Toe loop). All rotation counts contribute to this limit.')).toBeVisible();
+  await expect(result.getByText('Toe loop (all jump classes): 4 jumps, maximum 3. Replace 1.')).toBeVisible();
   await expect(result.getByText('Rows 1, 2, 3, 4',{exact:true})).toBeVisible();
   await expect(result).toContainText('Construction breaks');
   await expect(result).toContainText('Axel-type jump');
-  await expect(result.getByText('Add ChSp1.',{exact:true})).toHaveCount(1);
+  await expect(result.getByText('ChSp1 is missing.',{exact:true})).toHaveCount(1);
   await expect(result.getByRole('button',{name:'Choose ChSp1'})).toHaveCount(1);
-  await expect(result).toContainText('Add a combination spin.');
-  await expect(result).toContainText('Add a flying spin.');
+  await expect(result).toContainText('Combination spin is missing.');
+  await expect(result).toContainText('Flying spin is missing.');
   await expect(result.getByRole('listitem').first()).toContainText('Toe loop');
-  await expect(result.getByRole('listitem').filter({hasText:'Rows 2, 3, 4'})).toContainText('Maximum 2');
+  await expect(result.getByRole('listitem').filter({hasText:'Rows 2, 3, 4'})).toContainText('maximum 2');
   await expect(result).not.toContainText('senior-repetition');
-  const kind=result.getByRole('listitem').filter({hasText:'Maximum 3'});
-  await kind.getByText('Rule and source').click();
+  const kind=result.getByRole('listitem').filter({hasText:'maximum 3'});
+  await kind.getByLabel('Rule and source').click();
   await expect(kind.getByRole('link')).toHaveAttribute('href',/2026-FS/);
   await expect(result).toContainText('compounds, Euler and repetitions');
 });
@@ -572,7 +568,7 @@ test('replacing one affected connection keeps the other finding and all occurren
   const ids=()=>rows.evaluateAll(items=>items.map(row=>row.dataset.entryId));
   const before=await ids();
   const result=page.getByTestId('assessment');
-  await expect(result).toContainText('Toe loop (1T) occurs 3 times');
+  await expect(result).toContainText('Toe loop (1T): 3 jumps, maximum 2');
   await expect(result).toContainText('This spin type repeats');
   await editProgram(page,1);
   await rows.nth(1).getByRole('checkbox').uncheck();
@@ -599,8 +595,8 @@ for(const {category,codes,total} of examples){
     const rows=page.getByTestId('program-entry');
     await expect(verdict.locator('strong')).toHaveText(total);
     const roles:Record<string,string>={
-      CCoSp3:'combination spin',CCoSp4:'combination spin',FSSp2:'flying spin',
-      ChSp1:'ChSp1',SSpB:'spin in one position',StSq4:'step sequence',ChSq1:'ChSq1',
+      CCoSp3:'Combination spin',CCoSp4:'Combination spin',FSSp2:'Flying spin',
+      ChSp1:'ChSp1',SSpB:'Spin in one position',StSq4:'Step sequence',ChSq1:'ChSq1',
       '1A':'Axel-type jump','3A':'Axel-type jump'
     };
     const senior=category.startsWith('Senior');
