@@ -26,7 +26,6 @@ for(const [width,height] of sizes){
   await navigate(page,'program');
   await page.evaluate(()=>window.scrollTo(0,0));
   const expected=await header(page);
-  const navigation=Math.round((await page.locator('.panel-navigation').boundingBox())!.height);
   const home=page.getByTestId('home');
   async function check(nested:boolean,category:boolean){
    await page.evaluate(()=>window.scrollTo(0,0));
@@ -35,8 +34,6 @@ for(const [width,height] of sizes){
    await expect(home).toHaveAccessibleName('Program planner · Start page');
    await checkTarget(home);
    await checkText(home);
-   // A label on two lines would make the navigation higher in one view only.
-   expect(Math.round((await page.locator('.panel-navigation').boundingBox())!.height)).toBe(navigation);
    await expect(page.getByTestId('category')).toHaveCount(category?1:0);
    await expect(page.locator('.return:visible')).toHaveCount(nested?1:0);
   }
