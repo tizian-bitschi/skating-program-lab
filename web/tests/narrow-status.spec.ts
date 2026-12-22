@@ -76,6 +76,9 @@ for(const [width,height] of [[320,568],[390,844],[844,390],[1280,900]] as const)
   await expect(reason(page)).toBeVisible();
   await expect(calculate(page)).toBeDisabled();
   // The panel must not cover the row with the focus.
+  // The scroll distance uses the measured panel height.
+  await expect.poll(()=>page.locator('.planning-search').evaluate(el=>
+   parseFloat(document.documentElement.style.getPropertyValue('--pinned-height'))===(el.classList.contains('pinned')?(el as HTMLElement).offsetHeight:0))).toBe(true);
   await rows.last().getByRole('checkbox').focus();
   const row=(await rows.last().boundingBox())!,panel=(await page.locator('.planning-search').boundingBox())!;
   expect(row.y+row.height).toBeLessThanOrEqual(panel.y+1);
