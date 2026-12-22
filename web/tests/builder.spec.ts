@@ -11,21 +11,19 @@ test('Gold corrections preserve the prefix and leave the program intact until re
   const dialog = page.getByRole('dialog');
   const search = dialog.getByRole('searchbox');
   const next = (code:string) => dialog.getByRole('button',{name:'Next part: '+code,exact:true});
-  await dialog.getByText('Combinations & sequences').click();
-  await expect(search).toHaveCount(1);
-  await search.fill('Lutz');
+  await page.getByTestId('open-connections').click();
+  await expect(search).toBeHidden();
   await next('1Lz').click();
   await expect(next('Eu')).toBeEnabled();
-  await expect(next('1F')).toHaveCount(0);
-  await search.fill('Euler');
+  await expect(next('1F')).toBeDisabled();
   await next('Eu').click();
   await expect(next('1F')).toBeEnabled();
   await expect(dialog.getByText(/Table value/)).toHaveCount(0);
-  await expect(next('Eu')).toHaveCount(0);
+  await expect(next('Eu')).toBeDisabled();
   await next('1F').click();
   await expect(dialog).toContainText('Table value 1.10');
-  await dialog.getByRole('button',{name:'Undo last part'}).press('Enter');
   const parts = dialog.locator('[data-prefix]');
+  await parts.last().press('Enter');
   await expect(parts).toHaveText(['1Lz','Eu']);
   await expect(parts.last()).toBeFocused();
   await next('1F').click();
@@ -40,17 +38,19 @@ test('Gold corrections preserve the prefix and leave the program intact until re
   await expect(parts).toHaveCount(0);
   await page.goBack();
   const row = page.getByTestId('program-entry');
-  await expect(row.locator('code')).toHaveText(['1Lz+1Lo']);
+  await expect(row.locator('.entry-line code')).toHaveText(['1Lz+1Lo']);
   await row.getByRole('button').first().click();
   const replace = row.getByRole('button',{name:'Replace'});
   await replace.click();
   await expect(dialog).toContainText('1. 1Lz+1Lo');
+  await page.getByTestId('close-connections').click();
   await search.fill('1Lz+1F');
-  await expect(dialog).toContainText('No matching connection');
+  await expect(dialog).toContainText('These jumps do not fit together');
   await expect(dialog.getByText(/Table value/)).toHaveCount(0);
   await page.goBack();
   await expect(row.locator('code')).toHaveText(['1Lz+1Lo']);
   await replace.click();
+  await page.getByTestId('close-connections').click();
   await search.fill('1Lz+1A+SEQ');
   await expect(dialog).toContainText('Direct step into Axel assumed');
   await expect(dialog).toContainText('Table value 1.70');
@@ -66,9 +66,7 @@ test.describe('Connection layout', () => {
     await openPlanner(page);
     await page.getByLabel('Language').selectOption('en');
     await selectCategory(page,'Adult Gold');
-    for(const [locale,undoLabel] of Object.entries({
-      de:'Letzten Teil zurücknehmen', en:'Undo last part', ru:'Отменить последнюю часть'
-    })){
+    for(const locale of ['de','en','ru']){
       await page.getByLabel('Language').selectOption(locale);
       for(const [width,height] of [[320,568],[390,844],[844,390],[1280,800]] as const){
         await page.setViewportSize({width,height});
@@ -77,9 +75,7 @@ test.describe('Connection layout', () => {
         await dialog.getByRole('searchbox').fill('1Lz+1A+SEQ');
         const choice=dialog.locator('.completion');
         await expect(choice).toContainText(locale==='en'?'1.70':'1,70');
-        const undo=dialog.getByRole('button',{name:undoLabel,exact:true});
-        await expect(undo).toHaveText(undoLabel);
-        await expect(undo).toBeInViewport({ratio:1});
+        for(const part of await dialog.locator('[data-prefix]').all())await expect(part).toBeInViewport({ratio:1});
         const button=choice.getByRole('button');
         await expect(button).toBeInViewport({ratio:1});
         expect((await choice.boundingBox())!.width).toBeGreaterThan(width<600?width*0.8:480);
@@ -108,9 +104,10 @@ test.describe('connection parts in Bronze',()=>{
   const none='No jump combination or sequence is possible with these settings. Check the jumps and the rotation direction in Ability.';
   // Adult announcement, p. 9. Bronze permits single jumps except Axel.
   const all=['1F','1Lo','1Lz','1S','1T'];
-  await entry.getByText('Combinations & sequences',{exact:true}).tap();
+  await page.getByTestId('open-connections').tap();
   await expect(parts(entry)).toHaveCount(all.length);
   for(const code of all)await expect(entry.getByRole('button',{name:'Next part: '+code,exact:true})).toBeVisible();
+  await page.getByTestId('close-connections').tap();
   await page.getByTestId('close-element-picker').tap();
   await navigate(page,'exclusions');
   await exclusions.getByText('Add exclusion',{exact:true}).tap();
@@ -124,19 +121,20 @@ test.describe('connection parts in Bronze',()=>{
   await expect(parts(exclusions)).toHaveCount(0);
   await expect(exclusions.locator('[data-prefix]')).toHaveCount(0);
   await openPicker(page);
-  await entry.getByText('Combinations & sequences',{exact:true}).tap();
+  await page.getByTestId('open-connections').tap();
   await expect(entry.getByText(none,{exact:true})).toBeVisible();
   await expect(parts(entry)).toHaveCount(0);
+  await page.getByTestId('close-connections').tap();
   await page.getByTestId('close-element-picker').tap();
   await setEnabled(page,'Lo',true);
   await openPicker(page);
-  await entry.getByText('Combinations & sequences',{exact:true}).tap();
+  await page.getByTestId('open-connections').tap();
   await entry.getByRole('button',{name:'Next part: 1Lz',exact:true}).tap();
-  await expect(parts(entry)).toHaveCount(1);
+  await expect(parts(entry).and(page.locator('[aria-disabled=false]'))).toHaveCount(1);
   await entry.getByRole('button',{name:'Next part: 1Lo',exact:true}).tap();
   // Communication 2786. 0.60 + 0.50 = 1.10.
   await expect(entry.locator('.completion')).toContainText('1.10');
-  await expect(parts(entry)).toHaveCount(0);
+  await expect(parts(entry).and(page.locator('[aria-disabled=false]'))).toHaveCount(0);
  });
 });
 
@@ -152,9 +150,10 @@ test('Silver keeps W+1T until Axel is off and Gold keeps the triple after its pa
  await page.getByTestId('close-element-picker').click();
  await setEnabled(page,'A',false);
  await openPicker(page);
- await entry.getByText('Combinations & sequences',{exact:true}).click();
+ await page.getByTestId('open-connections').click();
  await expect(entry.getByRole('button',{name:'Next part: 1Lz',exact:true})).toBeVisible();
  for(const code of ['W','1A'])await expect(entry.getByRole('button',{name:'Next part: '+code,exact:true})).toHaveCount(0);
+ await page.getByTestId('close-connections').click();
  await page.getByTestId('close-element-picker').click();
  await setEnabled(page,'A',true);
  await selectCategory(page,'Adult Gold');

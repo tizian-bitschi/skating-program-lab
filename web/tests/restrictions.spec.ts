@@ -82,7 +82,7 @@ test('named limits and exact exclusions preserve required connections and undo',
  await openPicker(page);
  for(const code of ['1Lz','1Lo'])await expect(page.getByTestId('add-'+code)).toBeVisible();
  const builder=page.getByTestId('program-connection-builder');
- await builder.locator('summary').click();
+ await page.getByTestId('open-connections').click();
  for(const code of ['1F','1Lo'])await builder.getByRole('button',{name:'Next part: '+code,exact:true}).click();
  await builder.getByRole('button',{name:'Add connection 1F+1Lo',exact:true}).click();
  await page.getByTestId('close-element-picker').click();

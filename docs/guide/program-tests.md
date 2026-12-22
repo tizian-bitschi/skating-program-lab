@@ -183,7 +183,12 @@ Each link names a test in the selected file. Titles with variables cover several
 | Expected result | Test |
 | --- | --- |
 | In Bronze, tap 1Lz and 1Lo. The value is 1.10 and the search field is empty. Direct entry of 1Lz+1Lo gives the same value. | [`1Lz and 1Lo by touch give 1.10 and an empty search field`](../../web/tests/menu-and-parts.spec.ts) |
-| Part buttons have a border and a focus outline. They are disabled during a request. | [`part buttons show focus and are disabled while the next parts load`](../../web/tests/menu-and-parts.spec.ts) |
+| Jump buttons have a border and a focus outline. A tap during a request waits for the answer. A jump that cannot follow is disabled. | [`part buttons show focus and keep a tap while the next parts load`](../../web/tests/menu-and-parts.spec.ts) |
+| The full list, **Jumps** and a search lead to the builder. A search for `1F` starts it with `1F`. | [`the full list, Jumps and a jump search lead to the connection builder`](../../web/tests/connection-builder.spec.ts) |
+| At 390 px and 320 px, tap `1F` and then `1Lo` two times without a pause. The slow service gives `1F+1Lo+1Lo`. No button moves. | [`two fast taps on 1Lo after 1F give 1F+1Lo+1Lo and no button moves`](../../web/tests/connection-builder.spec.ts) |
+| Remove the second of three jumps. The first and third jumps stay. Jumps that do not fit give a message and no addition. | [`the x removes exactly one jump and explains jumps that do not fit`](../../web/tests/connection-builder.spec.ts) |
+| Back, Escape and the arrow return from the builder to the list. The next Back closes the list. | [`Back leaves the builder first, then the list`](../../web/tests/connection-builder.spec.ts) |
+| **Done** immediately after an addition closes the picker. The page stays in **Program**. | [`Done directly after an added connection returns to the program`](../../web/tests/connection-builder.spec.ts) |
 | A pair can end or take a third jump. Keyboard entry and reordering preserve the selected codes. | [`optional pair and third jump, translated names, keyboard reorder and reflow`](../../web/tests/manual.spec.ts) |
 | The Gold pair gives 110 hundredths. A third Loop remains available. The Axel sequence gives 170 hundredths. | [`optional_pair_completion_third_jump_and_exact_exclusion_are_independent`](../../service/tests/manual.rs), [`sequence_assumption_is_preserved_and_malformed_transport_is_typed`](../../service/tests/manual.rs) |
 | The builder shows a value only for a complete choice. Check the Euler, correction, cancellation and replacement. | [`Gold corrections preserve the prefix and leave the program intact until replacement`](../../web/tests/builder.spec.ts) |
@@ -192,7 +197,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | In Bronze, each offered part leads to one of the permitted pairs. | [`bronze_parts_lead_only_to_the_permitted_pairs`](../../service/tests/manual.rs) |
 | In Silver, the offered parts lead to all 366 permitted connections and to no others. | [`silver_parts_lead_to_every_permitted_connection`](../../service/tests/manual.rs) |
 | In Silver and Gold, each offered part leads to a complete connection. Axel off removes all Axel and Waltz parts. | [`waltz_and_axel_limits_control_silver_and_gold_parts`](../../service/tests/manual.rs) |
-| The sequence action and the **Undo last part** label stay in view in all three languages. | [`Gold sequence action stays accessible in all three languages`](../../web/tests/builder.spec.ts) |
+| The sequence action and the selected jumps stay in view in all three languages. | [`Gold sequence action stays accessible in all three languages`](../../web/tests/builder.spec.ts) |
 | After a reset, searching by part name selects a new connection. The direct step into Axel gives one required sequence worth 1.70 BV after reload. | [`reset a connection and save an Axel sequence as one required entry`](../../web/tests/product-behavior.spec.ts) |
 | An excluded pair leaves the solo jumps and a longer connection available. Restoration works even with an unavailable component. | [`exact exclusion preserves pair components and longer wholes, survives reload and unavailable limits`](../../web/tests/exclusions.spec.ts) |
 | Editing a part keeps the prefix. Restoring a pair leaves the separate sequence exclusion in place. | [`sequence keys, change-from-position controls and translated touch-sized restore survive categories`](../../web/tests/exclusions.spec.ts) |
@@ -231,8 +236,9 @@ Each link names a test in the selected file. Titles with variables cover several
 | The phone shows four groups. Back returns from exclusions. | [`phone offers both paths and a shortcut to edit limits before calculation`](../../web/tests/workspace-ux.spec.ts) |
 | In Gold, **Choose ChSp1** opens **Choreography & steps**. Add the spin to clear the finding. | [`Gold opens choreography for the missing ChSp1`](../../web/tests/editor-ux.spec.ts) |
 | The Silver check gives direct access to the spin list. | [`Silver prompts for its required spin after each edit`](../../web/tests/editor-ux.spec.ts) |
-| The first toe loop stays after you remove the connection and the second toe loop. A reload keeps the first ID. | [`undo keeps earlier occurrences and removes one whole connection per step`](../../web/tests/editor-ux.spec.ts) |
-| Start with `1T`. Add `SSpB` and `1Lz+1Lo`. Two undo actions leave only the original `1T`. | [`Bronze catalog searches all groups and undoes only additions from this visit`](../../web/tests/catalog-entry.spec.ts) |
+| **Undo** removes the connection. The first toe loop stays. A reload keeps its ID. | [`undo removes one whole connection and keeps earlier occurrences`](../../web/tests/editor-ux.spec.ts) |
+| Add `1F+1Lo+1Lo`, `1T` and `ChSq1`. The message has its own space. **Undo** removes only `ChSq1`. | [`three additions show one message, keep the list in place and undo only the last one`](../../web/tests/connection-builder.spec.ts) |
+| Start with `1T`. Add `SSpB` and `1Lz+1Lo`. **Undo** leaves `1T` and `SSpB`. | [`Bronze catalog searches all groups and undoes the last addition`](../../web/tests/catalog-entry.spec.ts) |
 | In Winter, SSp1 shows **Current** and does not respond to a tap, a click or the keyboard. History and versions stay the same. SSpB gives 5.40 BV in the same row. | [`the current spin cannot replace itself and SSpB keeps the position and the required flag`](../../web/tests/replacement.spec.ts) |
 | For CSSp1, only CSSp1 is current. SSp1 is available. | [`each spin form and level is a different choice`](../../web/tests/replacement.spec.ts) |
 | A solo jump and ChSq1 show **Current** in the list. | [`a jump and a choreographic sequence are current in the list view`](../../web/tests/replacement.spec.ts) |
@@ -245,12 +251,11 @@ Each link names a test in the selected file. Titles with variables cover several
 | **Ability** shows ChSq1 and ChSp1 and stores the form ChSq. | [`Ability shows the codes of the choreographic elements and keeps the forms`](../../web/tests/replacement.spec.ts) |
 | [Select a level](program.md#edit-the-plan) in the SSp or CSSp group. Replace the required SSp1 in Winter and check 5.40 BV. | [`Winter offers each Bronze sit spin level directly and replaces only the selected spin`](../../web/tests/catalog-entry.spec.ts) · [Results and images](../issue-236/README.md) |
 | Check the sit spin values against [ISU 2786, pages 6 and 8](../../tests/fixtures/isu-2786-2026-06-02-source-values.tsv). Replace `SSp1` after `1Lz` with `1T`. Check 1.00, the same occurrence and the cleared check box. | [`Bronze groups spins by type and replaces only the selected occurrence`](../../web/tests/catalog-entry.spec.ts) |
-| Search for `Loop` after `1Lz`. Select the next jump. Find a sit spin to add or replace an element. | [`connection search keeps continuations and finds individual elements for addition and replacement`](../../web/tests/catalog-entry.spec.ts) |
-| Check the group controls at phone, landscape and desktop sizes. | [`all four catalog groups fit in three languages`](../../web/tests/catalog-entry.spec.ts) |
-| The list shows the last of 20 codes. Home returns to the first code. | [`long picker order scrolls to the latest code and back to the first`](../../web/tests/editor-ux.spec.ts) |
+| Search for `Lutz` and start a connection with `1Lz`. Then find a sit spin to add or replace an element. | [`the list finds individual elements after the connection builder for addition and replacement`](../../web/tests/catalog-entry.spec.ts) |
+| Check the three groups and the connection row at phone, landscape and desktop sizes. | [`the three groups and the connection entry fit in three languages`](../../web/tests/catalog-entry.spec.ts) |
 | Clear search keeps the type. Reset filters shows all types. Both actions keep two entries. A new visit disables undo. | [`clear only the query and keep both toe loops ${locale} ${width}`](../../web/tests/editor-ux.spec.ts) |
 | The picker accepts spaces and stays open for more entries. | [`filter and paste several codes without reopening the picker`](../../web/tests/editor-ux.spec.ts) |
-| The search for a connection part accepts spaces and reports an empty result. | [`pasted connection parts accept surrounding spaces and explain no match`](../../web/tests/editor-ux.spec.ts) |
+| A pasted connection accepts spaces. Unknown jumps give a message. | [`a pasted connection accepts surrounding spaces and explains no match`](../../web/tests/editor-ux.spec.ts) |
 | Group changes preserve stored maxima. Group controls stay available with entries. | [`group controls preserve maxima, undo restores individual settings with existing entries`](../../web/tests/mixer.spec.ts) |
 | Select a row to show its controls. An addition clears the query. Escape keeps unused text. | [`reading the plan hides row actions and single entry clears only a successful query`](../../web/tests/editor-ux.spec.ts) |
 | The summary identifies the entries to keep. | [`editing shows which occurrences the next search keeps`](../../web/tests/editor-ux.spec.ts) |

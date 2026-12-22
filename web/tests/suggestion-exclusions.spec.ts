@@ -45,12 +45,12 @@ test('block outdated cards and refresh the Silver search after two exclusions',a
 test('comparison exclusion preserves both occurrences and undo keeps later edits',async({page})=>{
  test.setTimeout(90000);await start(page);
  await openPicker(page);await page.getByTestId('element-query').fill('1T');await page.getByTestId('add-1T').click();await page.getByTestId('close-element-picker').click();
- await openPicker(page);const builder=page.getByTestId('program-connection-builder');await builder.locator('summary').click();
+ await openPicker(page);const builder=page.getByTestId('program-connection-builder');await page.getByTestId('open-connections').click();
  for(const part of ['1Lz','1Lo'])await builder.getByRole('button',{name:`Next part: ${part}`,exact:true}).click();
  await builder.getByRole('button',{name:'Add connection 1Lz+1Lo',exact:true}).click();
  await page.getByTestId('close-element-picker').click();
  await openPicker(page);await page.getByTestId('element-query').fill('1F');await page.getByTestId('add-1F').click();await page.getByTestId('close-element-picker').click();
- await openPicker(page);await builder.locator('summary').click();
+ await openPicker(page);await page.getByTestId('open-connections').click();
  for(const part of ['1Lz','1Lo'])await builder.getByRole('button',{name:'Next part: '+part,exact:true}).click();
  await builder.getByRole('button',{name:'Add connection 1Lz+1Lo',exact:true}).click();
  await page.getByTestId('close-element-picker').click();
@@ -65,7 +65,8 @@ test('comparison exclusion preserves both occurrences and undo keeps later edits
  await editProgram(page);await page.getByTestId('program-entry').first().getByRole('checkbox').uncheck();before.entries[0].retained=false;
  await openPicker(page);await page.getByTestId('element-query').fill('1S');await page.getByTestId('add-1S').click();await page.getByTestId('close-element-picker').click();
  const added=(await workspace(page)).entries.at(-1);
- await page.getByTestId('undo-exclusion').click();
+ // The message for the addition replaced the message for the exclusion.
+ await navigate(page,'exclusions');await page.locator('[data-restore]').click();
  const after=await workspace(page);expect(after.entries).toEqual([...before.entries,added]);expect(after.excludedConnections).toEqual(before.excludedConnections);
 });
 

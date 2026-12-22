@@ -69,7 +69,7 @@ Use the default limits for this example. Your other programs stay the same.
 6. Enter `SSpB` in the empty search field.
 7. Under `SSp`, select **SSpB** (1.30).
 8. Enter `ChSq1`. Select **+** beside the code.
-9. Select **Back to program (3)**.
+9. Select **Done (3)** at the bottom.
 
 The assessment shows **Construction complies with category rules** and **5.40**.
 Select row 2. Under **Level**, select `SSp1`. The app checks the program again.
@@ -129,14 +129,14 @@ The catalog opens the group of the original entry. You can select a different gr
 After one replacement, the catalog closes and the app checks the program again.
 To cancel, select **Cancel** or press Escape. Focus returns to **Replace**. The program stays the same.
 Check the position, code, name and credited value of the original entry.
-For a connection, select the complete replacement. See [a sequence replacement](images/replace-connection.png).
+For a connection, the builder opens. Select the complete replacement. To select an individual element, select the arrow at the top. See [a sequence replacement](images/replace-connection.png).
 For example, enter `1T`, `1Lz+1T` and `1T` in Adult Bronze.
 Row 3 has the excess `1T`. The row values are 0.40, 1.00 and 0.00.
 Move row 2 down one position.
 The [excess mark](images/connection-repetition.png) moves to the second jump in `1Lz+1T`.
 The row values are now 0.40, 0.40 and 0.60. The total stays at 1.40.
 Open **Rule and source** to check the [limit and the credit rule](categories.md#repetitions).
-Select **Replace** on row 3. Enter `1Lz+1Lo` and select **Replace 1Lz+1Lo**.
+Select **Replace** on row 3. In the builder, select `1Lz`, then `1Lo`. Select **Replace**.
 Only the two solo toe loops remain in the repetition count. The total increases to 1.90.
 The app checks the program again. Other violations stay in the list.
 To change the order, drag the row to another position or use the arrow buttons.
@@ -169,15 +169,15 @@ Back closes the catalog before it changes the page.
 Use **×** (**Clear search**) to clear only the search field. The selected type and the program stay the same.
 Use the filter symbol with a cross (**Reset filters**) to clear the search and show all types.
 For a spin with levels, select the level to add one occurrence. For other elements, select **+**. To see the action and code, move the pointer over **+** or use Tab.
-The picker stays open after each addition.
-After you add a connection, **Combinations & sequences** stays open for the next connection.
+The picker stays open after each addition. After you add a connection, the list opens again.
 On a touch screen, the keyboard opens only when you select the search field.
 If the category does not permit an element, the search gives the reason.
 For example, enter `Axel` in Adult Bronze. The picker shows **Not permitted in Adult Bronze.**
 Each addition clears the search text. Escape closes the picker and keeps any unused search text.
-Check the category at the top. Select **Jumps**, **Spins**, **Combinations & sequences** or **Choreography & steps**.
-A name or code finds individual elements in all groups. In **Combinations & sequences**, the field also finds the next jump.
-For example, after `1Lz`, [enter `Loop`](../evidence/237/catalog-search.png). Select `1Lo` as the next part or select **+** beside the individual jump.
+Check the category at the top. Select **Jumps**, **Spins** or **Choreography & steps**.
+A name or code finds individual elements in all groups.
+The full list and **Jumps** start with [**Build a combination or sequence**](images/adding.png). See [Connect jumps](#connect-jumps).
+If you enter one jump that can start a connection, the row shows [**Start a combination with 1Lz**](images/picker.png).
 You can also enter a complete connection, for example `1Lz+1A+SEQ`.
 The [spin list](images/catalog-spins.png) groups upright, sit, camel, layback and combination spins by type.
 The category and your limits control which forms and levels you can select.
@@ -192,23 +192,23 @@ The search field ignores spaces at the start and end of the text.
 When you change the search text, the list starts at the first result.
 If you add an element from the list without a query, the list keeps its position.
 After a search, the field clears for the next code.
-Select **Back to program** or press Escape to close the catalog.
+Select **Done** or press Escape to close the catalog.
 
 ### Correct the last addition
 
-Read the count and codes in program order.
-The count includes entries from earlier visits. The last code stays in view.
-To see earlier codes in a long list, scroll up in the list or select the list and press Home.
+After each addition, a [message](#read-short-messages) above **Done** shows the code.
+The message has its own space. The list and the buttons keep their positions.
+The number on **Done** is the number of elements in the program.
 
 1. In an empty program, select **+** beside `1T` twice.
-2. Check [the two entries](images/adding.png). The picker shows **2 elements · 1T → 1T**.
-3. If the second entry was an error, select **Undo last addition**.
-4. Check for **1 element · 1T**.
-5. Select **Back to program (1)**.
+2. Check [**1T added.** and **Done (2)**](images/adding.png).
+3. If the second entry was an error, select **Undo**.
+4. Check for **Done (1)**.
+5. Select **Done (1)**.
 
-Each use of **Undo last addition** removes one entry from this visit, starting with the last.
-A connection counts as one entry. When no additions from this visit remain, the button is disabled.
-If you close the picker and open it again, you cannot remove earlier entries with this button.
+**Undo** removes only the last addition. A connection counts as one addition.
+If you close the picker, the message stays in **Program** until its time ends.
+To remove an earlier entry, use the trash can in its row.
 
 ### Read the assessment
 
@@ -350,32 +350,35 @@ See [jump rules and Euler examples](categories.md#combinations-and-jump-sequence
 For this example, select **Adult Gold** with Lutz and Loop enabled.
 
 1. In **Program**, select **Add an element**.
-2. Select **Combinations & sequences**. The parts replace the list of individual elements.
-3. In the search field, enter `Lutz`. Select `1Lz`.
-4. Select `1Lo`. Check **Table value 1.10**.
-5. To finish the pair, select **+** beside `1Lz+1Lo`.
-   To replace an entry, select **Replace 1Lz+1Lo**.
-6. After an addition, select **Back to program**. To add another connection, open the builder again and select the parts.
+2. Select **Build a combination or sequence**. The builder replaces the list.
+3. Select `1Lz`, then `1Lo`. The top row shows the selected jumps in order.
+4. At the bottom, check `1Lz+1Lo` and **Table value 1.10**.
+5. Select **Add connection**. To replace an entry, select **Replace**.
+   The list opens again.
+6. Select **Done**.
 
-![The builder offers the pair and also shows possible next parts](images/connection.png)
+![The builder shows the pair, the jumps that can follow and the add button](images/connection.png)
 
-You can also paste `1Lz+1Lo` in the element search field.
-Check the parts and select the available connection. Select **Jumps** to return to individual jumps.
+You can also paste `1Lz+1Lo` in the element search field and select **Add connection**.
 
 For a three-jump combination, select another `1Lo` before you add the connection.
-To change a part, select its code in the top row. This removes that part and all later parts.
-To remove only the last part, select **Undo last part**.
+The jump buttons and the add button keep their places. You can tap `1Lo` two times in quick succession.
+If the service is slow, the builder uses the second tap when the next jumps are available.
+A jump that cannot follow is pale and does nothing.
+To remove one jump, select its button with the red **×** in the top row. The other jumps stay.
+If the other jumps do not fit together, the builder tells you to remove a jump. You cannot add them.
 For example, select `1Lz`, then `Eu`. The Euler requires another jump. No table value appears.
 Select `1F` to complete the combination. The table value is 1.10.
+To return to the list without a new entry, select the arrow at the top, press Escape or use Back.
 
-The builder and **Exclusions** show only [parts](images/jump-parts.png) that lead to a complete connection.
+The builder and **Exclusions** offer only [jumps](images/jump-parts.png) that lead to a complete connection.
 They use the category, the jumps in **Ability** and the rotation preference.
 For example, Adult Bronze permits only pairs with **1T** or **1Lo** as the second jump in the same direction.
 Waltz stays in **Jumps** with a value of 0.00, but it is not a connection part in Bronze.
 If you disable toe loop and loop in Bronze, no pair in the same direction is possible.
-The builder then has [no parts](../evidence/249/after/no-toe-loop-or-loop-390.png) and tells you to check **Ability**.
-If you change a setting and the selected parts are no longer possible, the builder clears them.
-An exact exclusion does not remove a part. The assessment shows a personal conflict if you add the excluded connection.
+The builder then has no jumps and tells you to check **Ability**.
+If you change a setting and the selected jumps in **Exclusions** are no longer possible, the builder clears them.
+An exact exclusion does not remove a jump. The assessment shows a personal conflict if you add the excluded connection.
 
 For a sequence, select `1Lz` followed by `1A`. Check the code `1Lz+1A+SEQ` and **Table value 1.70**.
 You can also enter the full code in the search field.
@@ -407,6 +410,7 @@ Neither action adds rows.
 
 A short message confirms an action. It appears [above the navigation buttons](images/save-scrolled.png).
 The other controls keep their positions. A touch on the text operates the control below it.
+In the element picker, the message is above **Done**.
 During a selection for comparison, the message is at the top of the screen.
 
 - A message without a button disappears after 3.5 seconds.
@@ -418,6 +422,7 @@ After the message disappears, you can still undo the action:
 | Action | How to undo it later |
 | --- | --- |
 | Adopt a suggestion | In **Program**, select **Undo** before the next edit. |
+| Add an element | In **Program**, open the row and select the trash can. |
 | Exclude a connection | In **Exclusions**, select **Restore connection**. |
 
 An error that needs an action stays on the page.

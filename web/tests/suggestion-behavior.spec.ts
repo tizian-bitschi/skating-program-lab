@@ -123,7 +123,7 @@ test('a rotation conflict identifies the required connection and permits correct
   await mixed.check();
   await openPicker(page);
   const builder = page.getByTestId('program-connection-builder');
-  await builder.locator('summary').click();
+  await page.getByTestId('open-connections').click();
   for (const code of ['1Lo', '1F']) {
     await builder.getByRole('button', { name: 'Next part: ' + code, exact: true }).click();
   }

@@ -101,6 +101,7 @@ test('only the same connection in the same order is current',async({page})=>{
  await start(page,'Adult Gold');
  await addConnection(page,'1Lz+1Lo');
  await replace(page,0);
+ await page.getByTestId('close-connections').click();
  const search=page.getByTestId('element-query');
  await search.fill('1Lz+1Lo');
  await expect(dialog(page).getByRole('button',{name:'Current 1Lz+1Lo',exact:true})).toBeDisabled();
@@ -112,6 +113,7 @@ test('only the same connection in the same order is current',async({page})=>{
  await dialog(page).getByRole('button',{name:'Replace 1T+1Lo',exact:true}).click();
  await expect(entries(page).locator('.entry-line code')).toHaveText('1T+1Lo');
  await replace(page,0);
+ await page.getByTestId('close-connections').click();
  await search.fill('1Lo+1T');
  const opposite=dialog(page).getByRole('button',{name:'Replace 1Lo+1T',exact:true});
  await expect(opposite).toBeEnabled();
@@ -127,6 +129,7 @@ test('the current connection and its direct step cannot replace themselves',asyn
  await navigate(page,'program');
  const id=await entries(page).first().getAttribute('data-entry-id');
  await replace(page,0);
+ await page.getByTestId('close-connections').click();
  await page.getByTestId('element-query').fill('1F+1A+SEQ');
  const current=dialog(page).getByRole('button',{name:'Current 1F+1A+SEQ',exact:true});
  await expect(current).toBeDisabled();
@@ -143,6 +146,7 @@ test('the current connection and its direct step cannot replace themselves',asyn
  const versions=await page.evaluate(key=>localStorage.getItem(key)!,libraryKey);
  expect(parseLibrary(versions).programs[0]!.versions).toHaveLength(1);
  await replace(page,0);
+ await page.getByTestId('close-connections').click();
  await page.getByTestId('element-query').fill('1Lz+1Lo');
  await dialog(page).getByRole('button',{name:'Replace 1Lz+1Lo',exact:true}).press('Enter');
  await expect(entries(page).locator('.entry-line code')).toHaveText(['1Lz+1Lo','1Lz']);
@@ -160,6 +164,7 @@ test('the current choice stays current after a change of category',async({page})
  await expect(dialog(page).getByRole('button',{name:'Current SSp1',exact:true})).toBeDisabled();
  await page.getByTestId('close-element-picker').click();
  await replace(page,1);
+ await page.getByTestId('close-connections').click();
  await page.getByTestId('element-query').fill('1Lz+1Lo');
  await expect(dialog(page).getByRole('button',{name:'Current 1Lz+1Lo',exact:true})).toBeDisabled();
 });
