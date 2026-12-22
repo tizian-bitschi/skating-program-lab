@@ -153,7 +153,7 @@ npm test --prefix web -- --workers=1
 Find fresh browser captures in `web/test-results/`. The guide keeps the
 [historical screenshots](docs/guide/coverage.md#screenshots) separately.
 
-The [solver comparison](docs/solver-comparison.md) has separate checks. Licensed under the [MIT License](LICENSE).
+The [solver comparison](docs/solver-comparison.md) has separate checks. Licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE). Commercial use is not permitted.
 
 
 ## C2 browser application
