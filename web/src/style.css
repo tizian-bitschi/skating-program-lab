@@ -398,8 +398,6 @@ html:has([data-panel=suggestions] .compare-bar){scroll-padding-bottom:var(--comp
 #area-program [data-testid=adoption-feedback]:focus{outline:none}
 .app-frame[data-panel=ability] .workbar{float:right;margin:0 0 0 8px;position:relative;z-index:1}
 @media(min-width:1100px){.app-frame[data-panel=ability] .workbar{margin:33px 20px 0 8px}}
-.app-frame[data-panel=ability] .ability-feedback.quiet{clear:right}
-.app-frame[data-panel=ability] .ability-feedback.quiet+.workspace #area-ability h1{margin-top:0}
 .app-frame[data-panel=ability] .storage-saved{position:absolute;width:1px;overflow:hidden;height:1px;clip-path:inset(50%)}
 @media(max-width:600px){
  .panel-navigation button{font-size:12px}

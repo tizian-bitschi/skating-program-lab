@@ -648,7 +648,6 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
   <button v-if="storageState!=='conflict'" @click="replaceWorkspace">{{workspaceText[locale].replace}}</button>
  </p>
  <div v-if="exclusionFeedback" v-show="activePanel==='exclusions'||activePanel==='suggestions'||activePanel==='program'" class="exclusion-feedback"><p id="exclusion-feedback" tabindex="-1" data-testid="exclusion-feedback" role="status">{{exclusionFeedback}}</p><button v-if="exclusionUndo" data-testid="undo-exclusion" @click="undoExclusion">{{exclusionLabels.undo}}</button></div>
- <div v-if="abilityNotice && activePanel==='ability'" class="ability-feedback quiet"><p id="ability-feedback" tabindex="-1" data-testid="ability-feedback" role="status">{{abilityLabels.undone}}</p></div>
 
  <div class="workspace" :aria-busy="loadingWorkspace">
   <section id="area-library" class="planning-panel" tabindex="-1" v-show="activePanel==='library'">
@@ -664,6 +663,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
   </section>
   <section id="area-ability" class="mixer planning-panel" tabindex="-1" v-show="destination(activePanel)==='ability'" :aria-label="panelLabels.ability" :aria-busy="pending">
    <h1>{{panelLabels.ability}}</h1>
+   <div v-if="abilityNotice && activePanel==='ability'" class="ability-feedback quiet"><p id="ability-feedback" tabindex="-1" data-testid="ability-feedback" role="status">{{abilityLabels.undone}}</p></div>
    <fieldset id="mixer-controls" :disabled="loadingWorkspace" class="workspace-guard">
     <div class="group-selector" role="group" :aria-label="panelLabels.ability">
      <button v-for="[group,title] in groups" :key="group" :aria-pressed="activePanel==='ability'&&activeGroup===group"

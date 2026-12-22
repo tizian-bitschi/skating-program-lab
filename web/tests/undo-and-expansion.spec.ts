@@ -8,6 +8,10 @@ async function start(page:Page){
  await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
 }
+async function levelWithTitle(page:Page){
+ const title=(await page.locator('#area-ability h1').boundingBox())!,symbol=(await undo(page).boundingBox())!;
+ expect(Math.abs(title.y+title.height/2-symbol.y-symbol.height/2)).toBeLessThan(6);
+}
 async function adoptFirst(page:Page){
  await navigate(page,'suggestions');
  await page.getByTestId('calculate').click();
@@ -41,6 +45,7 @@ for(const [width,height] of [[320,568],[390,844],[844,390],[1280,900]] as const)
   await expect(redo(page)).toBeDisabled();
   await undo(page).press('Enter');
   await expect(page.getByTestId('ability-feedback')).toHaveText('Ability change undone.');
+  await levelWithTitle(page);
   await expect(page.getByTestId('fader-Lz')).not.toHaveValue('0');
   await expect(undo(page)).toHaveAccessibleName('Undo');
   await expect(undo(page)).toHaveAttribute('aria-keyshortcuts','Control+z Meta+z');
@@ -48,8 +53,7 @@ for(const [width,height] of [[320,568],[390,844],[844,390],[1280,900]] as const)
   // The restored limit is the last edit in the history.
   await undo(page).click();
   await expect(page.getByTestId('fader-Lz')).toHaveValue('0');
-  const title=(await page.locator('#area-ability h1').boundingBox())!,symbol=(await undo(page).boundingBox())!;
-  expect(Math.abs(title.y+title.height/2-symbol.y-symbol.height/2)).toBeLessThan(6);
+  await levelWithTitle(page);
  });
 }
 

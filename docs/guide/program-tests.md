@@ -149,7 +149,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | Loop Off keeps both connections. Release the required connection to permit calculation. | [`Loop Off keeps both connections and blocks only the required occurrence`](../../web/tests/ability.spec.ts) |
 | A lower limit identifies only the jumps and spins above it. | [`lowering jump and spin ceilings marks only the unavailable occurrences`](../../web/tests/ability.spec.ts) |
 | Step and choreography limits keep all entries. | [`step and choreography changes keep whole entries`](../../web/tests/ability.spec.ts) |
-| Turn Lutz off and add 1T. The undo symbol in **Ability** restores Lutz and keeps 1T. Ctrl+Z removes 1T. | [`the Ability undo keeps later edits and Ctrl+Z reverses the last edit`](../../web/tests/undo-and-expansion.spec.ts) |
+| Turn Lutz off and add 1T. The undo symbol in **Ability** restores Lutz and keeps 1T. Turn Lutz off again and add 1S. Ctrl+Z removes 1S. Lutz stays off. | [`the Ability undo keeps later edits and Ctrl+Z reverses the last edit`](../../web/tests/undo-and-expansion.spec.ts) |
 | Labels, values and focus in **Ability** are readable in each language. | [`ability labels, values and focus remain readable at ${width}px`](../../web/tests/ability.spec.ts) |
 | After several changes, undo reverses only the last limit. A reload keeps both connections and their required flags. | [`rapid changes keep all occurrences and undo only the latest limit`](../../web/tests/ability.spec.ts) |
 | A late assessment cannot restore a conflict. | [`late ability assessment cannot restore a conflict after undo`](../../web/tests/ability.spec.ts) |
