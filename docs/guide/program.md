@@ -15,7 +15,7 @@ To return to the list, select **My programs** in the header.
 Below 1100 CSS pixels, these buttons are at the bottom of the screen.
 On wider screens, the buttons are on the left. The green background identifies the current area.
 
-- To read the [rules](categories.md), select the category name below the program title.
+- To read the [rules](categories.md), select **Program menu** in **Program**, then **Category rules**.
 - To change [exclusions](#exclude-or-restore-a-connection), select **Ability**, then **Exclusions**.
 - To open the [training sheet](program-library.md#take-the-plan-to-training), select **Program menu** in **Program**.
 - To practise steps, return to the start page and select [**Step generator**](steps.md).
@@ -24,6 +24,9 @@ Each area keeps its reading position, the open program and the active search.
 The planner keeps your filters and selections. A change of area does not start a search.
 Use the browser Back and Forward buttons to return to a page.
 If a dialog is open, Back closes it first. Focus returns to the button that opened it.
+The **×** button and a touch outside the dialog have the same effect as Back.
+This applies to the program menu, the category list, the rules and the name dialogs.
+On a phone, these dialogs open at the bottom edge of the screen.
 A reload keeps the page and saved inputs. It ends access to the live search.
 
 [Desktop workspace](images/start.png) · [Phone controls](images/mobile.png) · [Phone program](images/phone-plan.png)
@@ -99,7 +102,7 @@ A finding for the program as a whole does not mark a row.
 
 Check that the total returns to **5.70** and the construction complies.
 
-Select the category name below the program title. Select **Rules** for the applicable category.
+Open **Program menu** and select **Category rules**.
 Check the season, category, jumps, spins and sequences. Expand **Rules and scoring table**.
 Select **Open original source** to open the document in a separate tab.
 Compare the rule edition, table date and source locations with the event requirements.
@@ -385,7 +388,7 @@ The planner assumes a direct step into the Axel. Adding two separate rows does n
 2. Select **Add exclusion**.
 3. Select the jumps in order or enter the complete code.
 4. Select **Exclude connection** for that code.
-5. Check the [list of exclusions](../evidence/234/phone-exclusion.png).
+5. Check the [list of exclusions](images/phone-exclusion.png).
    The builder clears the parts and closes. Focus moves to **Restore connection**.
 
 In Adult Gold, exclude `1Lz+1Lo` under **Jump combinations**.
@@ -397,14 +400,32 @@ Each matching row stays in **Program** with its required status and a personal c
 To calculate [new suggestions](suggestions.md#exclude-a-connection-and-calculate-again), clear **Keep for suggestions** for each affected row.
 To permit the connection again, select **Restore connection**.
 This also works after a change to the category or limits.
-To cancel the last exclusion, select **Undo exclusion**.
+To cancel the last exclusion, select **Undo exclusion** in the [message](#read-short-messages).
 Neither action adds rows.
+
+## Read short messages
+
+A short message confirms an action. It appears [above the navigation buttons](images/save-scrolled.png).
+The other controls keep their positions. A touch on the text operates the control below it.
+During a selection for comparison, the message is at the top of the screen.
+
+- A message without a button disappears after 3.5 seconds.
+- A message with an undo button disappears after 10 seconds.
+  It stays while the undo button has the keyboard focus or the pointer is on it.
+
+After the message disappears, you can still undo the action:
+
+| Action | How to undo it later |
+| --- | --- |
+| Adopt a suggestion | In **Program**, select **Undo** before the next edit. |
+| Exclude a connection | In **Exclusions**, select **Restore connection**. |
+
+An error that needs an action stays on the page.
 
 ## Save and recover a workspace
 
 The browser saves the open program automatically after each change. Only a failure gives a message.
-When you select **Save version**, the [confirmation](images/save-320.png) appears for a short time.
-If the menu hides the message, the page scrolls to the [confirmation](images/save-scrolled.png).
+When you select **Save version**, the [confirmation](images/save-320.png) appears as a [short message](#read-short-messages).
 Use the same browser profile and site to open the program again.
 
 The line below the title shows if the program differs from its [latest version](program-library.md#keep-a-version).

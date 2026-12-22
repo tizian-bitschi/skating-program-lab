@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed,ref,watch} from 'vue';
+import {computed} from 'vue';
 import ActionIcon from './ActionIcon.vue';
 import CheckResult from './CheckResult.vue';
 import {checkState,type LibraryCheck} from './library-assessments';
@@ -12,6 +12,7 @@ const props=defineProps<{
  name:string; category:string; locale:Locale; entries:ProgramEntry[];
  check?:LibraryCheck; repertoire?:Repertoire;
 }>();
+const emit=defineEmits<{notify:[text:string]}>();
 const ui=computed(()=>appText[props.locale]);
 const value=(n?:number|null)=>n==null?'—':(n/100).toLocaleString(props.locale,{minimumFractionDigits:2,maximumFractionDigits:2});
 const rows=computed(()=>props.entries.map((entry,i)=>{
@@ -24,8 +25,6 @@ const rows=computed(()=>props.entries.map((entry,i)=>{
 const state=computed(()=>checkState(props.check));
 // The sheet uses the short names of the results.
 const status=computed(()=>({...editorText[props.locale],...ui.value})[state.value]);
-const receipt=ref('');
-watch(()=>[props.name,props.locale,props.entries,props.check],()=>{receipt.value='';});
 function download(){
  const data=[props.name,props.category+' · 2026/27',status.value,'',
   ...rows.value.map(row=>[row.order+'.',row.code,row.label,row.bv].join('  ')),
@@ -35,11 +34,11 @@ function download(){
  a.href=url;
  a.download=props.name.replace(/[^\p{L}\p{N} _-]/gu,'_').slice(0,90)+'.txt';
  a.click();
- receipt.value={en:'Download requested',de:'Download gestartet',ru:'Запрошена загрузка'}[props.locale]+' · '+a.download;
+ emit('notify',{en:'Download requested',de:'Download gestartet',ru:'Запрошена загрузка'}[props.locale]+' · '+a.download);
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function print(){
- receipt.value={de:'Wähle im Druckfenster deinen Drucker oder „Als PDF speichern“.',en:'Print requested. Choose Save as PDF for a file.',ru:'Запрошена печать. Для файла выберите сохранение в PDF.'}[props.locale];
+ emit('notify',{de:'Wähle im Druckfenster deinen Drucker oder „Als PDF speichern“.',en:'Print requested. Choose Save as PDF for a file.',ru:'Запрошена печать. Для файла выберите сохранение в PDF.'}[props.locale]);
  window.print();
 }
 </script>
@@ -60,7 +59,6 @@ function print(){
   <div class="sheet-actions">
    <button class="main-action" @click="print"><ActionIcon name="printer"/>{{ui.print}}</button>
    <button data-testid="download-plan" @click="download"><ActionIcon name="download"/>{{ui.download}}</button>
-   <span role="status">{{receipt}}</span>
   </div>
  </article>
 </template>

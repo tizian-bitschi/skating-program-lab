@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import ActionMenu from './ActionMenu.vue';
+import BottomSheet from './BottomSheet.vue';
 import LibraryAssessment from './LibraryAssessment.vue';
 import {useLibraryChecks,type LibraryCheck} from './library-assessments';
 import ActionIcon from './ActionIcon.vue';
@@ -100,6 +101,7 @@ function versionState(program:SavedProgram){
  if(!count)return labels.value.noVersion;
  return labels.value.version+' '+count+(hasChanges(program)?', '+labels.value.changed:'');
 }
+const versionCount=computed(()=>current.value?.versions.length??0);
 const activeState=computed(()=>current.value?versionState(current.value):'');
 function write(mutate:(next:Library)=>void){
  if(!props.writable||!props.workspace||error.value)return false;
@@ -135,7 +137,8 @@ function copySuggestion(w:Workspace,label:string,automatic:string,saved:()=>void
   if(write(next=>createProgram(next,w,name||automatic)))saved();
  });
 }
-const dialog=ref<HTMLDialogElement>();
+const sheet=ref<InstanceType<typeof BottomSheet>>();
+const dialog=computed(()=>sheet.value?.dialog);
 const field=ref<HTMLInputElement>();
 type NameAction='rename'|'copy'|'create';
 const action=ref<NameAction>(),origin=ref(''),category=ref('');
@@ -293,7 +296,7 @@ function codes(w:Workspace){return w.entries.map(e=>e.code).join(' · ')||labels
 const readingVersions=computed(()=>!!selected.value);
 // Without a writable workspace, only the open program stays accessible.
 const blocked=computed(()=>!props.writable||!props.workspace);
-defineExpose({restoreMenu,restoreVersions,readingVersions,activeId,activeName,activeState,adoptDraft,release,saveCurrent,copyToCategory,requestRename,copySuggestion,copyProgram,naming,finishNaming,restoreNaming,error,problem});
+defineExpose({restoreMenu,restoreVersions,showVersions,versionCount,readingVersions,activeId,activeName,activeState,adoptDraft,release,saveCurrent,copyToCategory,requestRename,copySuggestion,copyProgram,naming,finishNaming,restoreNaming,error,problem});
 </script>
 
 <template>
@@ -370,9 +373,8 @@ defineExpose({restoreMenu,restoreVersions,readingVersions,activeId,activeName,ac
    </article>
  </div>
  <Teleport to="body">
-  <dialog v-if="naming" ref="dialog" class="naming" aria-labelledby="naming-action" @cancel.prevent="closeNaming()">
+  <BottomSheet v-if="naming" ref="sheet" class="naming" :title="actionLabel??''" :locale="locale" @close="closeNaming()">
    <form @submit.prevent="closeNaming(true)">
-    <h2 id="naming-action">{{actionLabel}}</h2>
     <p v-if="origin">{{origin}}</p>
     <label v-if="action==='create'">{{labels.category}}
      <select v-model="category" data-testid="new-category" required>
@@ -386,14 +388,11 @@ defineExpose({restoreMenu,restoreVersions,readingVersions,activeId,activeName,ac
      <button type="button" @click="closeNaming()">{{labels.cancel}}</button>
     </div>
    </form>
-  </dialog>
+  </BottomSheet>
  </Teleport>
 </template>
 
 <style scoped>
-.naming{width:min(26rem,94vw);padding:16px;border:1px solid var(--line);border-radius:8px;color:var(--ink);overflow-wrap:anywhere}
-.naming::backdrop{background:#122c3e66}
-.naming h2{margin:0}
 .naming p{background:#e2f5ef;padding:8px}
 .naming :is(input,select){display:block;width:100%;margin:4px 0 16px}
 

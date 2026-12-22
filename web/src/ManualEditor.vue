@@ -13,17 +13,11 @@ import CheckResult from './CheckResult.vue';
 import {checkState} from './library-assessments';
 import {adultRepetition,conflictText,groupFindings} from './assessment-findings';
 import {editorText as copy,checkText} from './manual-text';
-const props=defineProps<{adoptionState?:'adopted'|'undone'|'edited';adoptedPosition?:number;category?:string;sources?:Source[];context?:Context;limits:Limits;repertoire?:Repertoire;locale:Locale;excludedConnections?:string[];allowMixedDirections?:boolean}>();
+const props=defineProps<{category?:string;sources?:Source[];context?:Context;limits:Limits;repertoire?:Repertoire;locale:Locale;excludedConnections?:string[];allowMixedDirections?:boolean}>();
 type Entry=ProgramEntry;
-const emit=defineEmits<{undoAdoption:[];change:[entries:Entry[],complete:boolean]}>();
+const emit=defineEmits<{change:[entries:Entry[],complete:boolean]}>();
 
 const labels=computed(()=>copy[props.locale]);const query=ref(''),entries=ref<Entry[]>([]),complete=ref(false);
-const adoptionCopy={
- en:{adopted:'Program adopted.',undo:'Undo adoption',undone:'Previous program restored.',edited:'Undo adoption is no longer available. Use ↶ for recent edits.'},
- de:{adopted:'Kür übernommen.',undo:'Übernahme rückgängig machen',undone:'Vorherige Kür wiederhergestellt.',edited:'Weitere Änderungen kannst du oben mit ↶ zurücknehmen.'},
- ru:{adopted:'Программа принята.',undo:'Отменить принятие',undone:'Предыдущая программа восстановлена.',edited:'Используйте ↶ для отмены последних изменений.'}
-};
-const adoptionLabels=computed(()=>adoptionCopy[props.locale]);
 const picker=ref<HTMLDialogElement>(),pickerButton=ref<HTMLButtonElement>();
 const pickerLabels=computed(()=>({en:{open:'Add an element',close:'Done'},de:{open:'Element hinzufügen',close:'Fertig'},ru:{open:'Добавить элемент',close:'Готово'}}[props.locale]));
 const pickerOpen = ref(false);
@@ -341,10 +335,6 @@ function adoptEntries(next:ProgramEntry[]){
  adoptionRevision.value++;
  replaceEntries(next,true);
 }
-async function undoAdoption(){
- emit('undoAdoption');
- await nextTick();pickerButton.value?.focus();
-}
 const categoryGroups=computed(()=>groupFindings(assessment.value,props.locale));
 const excess=computed(()=>categoryGroups.value.flatMap(group=>group.excess));
 function extra(id:string,index:number){
@@ -397,7 +387,7 @@ const state=computed(()=>checkState(libraryCheck.value));
 defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpen,replaceEntries,editEntries,adoptEntries});
 </script>
 <template>
-<div class="manual-editor"><p data-testid="adoption-feedback" tabindex="-1" role="status" aria-live="polite"><template v-if="adoptionState==='adopted'"><template v-if="adoptedPosition">{{locale==='de'?'Vorschlag':locale==='ru'?'Вариант':'Suggestion'}} {{adoptedPosition}} · </template></template>{{adoptionState?adoptionLabels[adoptionState]:''}}</p><button v-if="adoptionState==='adopted'" data-testid="undo-adoption" @click="undoAdoption">{{adoptionLabels.undo}}</button>
+<div class="manual-editor">
 <section class="program-check" v-if="entries.length">
 <div data-testid="assessment">
  <div role="status" :data-check="state">

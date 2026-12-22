@@ -35,9 +35,9 @@ Use the reports for the conditions of each test. Use the guide for the current w
 
 | Feature and boundary | Instructions | Verification |
 | --- | --- | --- |
-| [Read the rules or change the category](categories.md#read-the-rules-for-a-different-category) | Keep the current search when you read another category. | [Category tests](category-tests.md#read-and-select-a-category) |
-| Application assumption for Adult jumps and separate competition rules | [Read the rules](categories.md#read-the-rules-for-a-different-category) | [Source tests](program-tests.md#choose-a-profile-and-use-the-workspace) and [correction D](../239-sources.md) |
-| Sources for construction, recognition and credit by category and edition | [Read the rules](categories.md#read-the-rules-for-a-different-category) | [Source links](program-tests.md#choose-a-profile-and-use-the-workspace) and [findings](program-tests.md#enter-and-assess-a-program) |
+| [Read the rules or change the category](categories.md#read-the-rules-of-a-category) | Keep the current search when you read the rules. | [Category tests](category-tests.md#read-and-select-a-category) |
+| Application assumption for Adult jumps and separate competition rules | [Read the rules](categories.md#read-the-rules-of-a-category) | [Source tests](program-tests.md#choose-a-profile-and-use-the-workspace) and [correction D](../239-sources.md) |
+| Sources for construction, recognition and credit by category and edition | [Read the rules](categories.md#read-the-rules-of-a-category) | [Source links](program-tests.md#choose-a-profile-and-use-the-workspace) and [findings](program-tests.md#enter-and-assess-a-program) |
 | Six categories, versioned rules, table, source links, three languages | [Start and inspect a plan](program.md) | [Choose a profile and use the workspace](program-tests.md#choose-a-profile-and-use-the-workspace) |
 | List of programs, three planner areas, one header, clear return actions, browser history and keyboard focus | [Start page](README.md#choose-a-task) and [workspace](program.md) | [Choose a profile and use the workspace](program-tests.md#choose-a-profile-and-use-the-workspace) |
 | Empty editor, program menu, rename without a new version, required entries and history | [Edit the plan](program.md#edit-the-plan) and [program menu](program-library.md#keep-a-version) | [Editor tests](program-tests.md#enter-and-assess-a-program) |
@@ -62,6 +62,8 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Four group buttons, direct Bronze jump selection and rotation below the jump limits | [Adjust ability](program.md#adjust-ability) | [Group selection and Bronze jumps](program-tests.md#set-personal-limits) |
 | Category limits, separate spin variants, jump classes, rotation preference, steps, choreography, group changes, personal conflicts and undo | [Ability](program.md#adjust-ability) | [Set personal limits](program-tests.md#set-personal-limits) |
 | Program title, credited value, check result, entry actions and save confirmation | [Program editor](program.md#use-the-program-editor) | [Winter and the program menu](program-tests.md#enter-and-assess-a-program) |
+| Dialogs at the bottom edge of a phone, close button and touch outside | [Move between the areas](program.md) | [Dialogs](program-tests.md#program-library-and-history) |
+| Short messages with undo that move no control | [Read short messages](program.md#read-short-messages) | [Messages](program-tests.md#program-library-and-history) |
 | Direct replacement of an affected occurrence or whole connection, movement, removal and undo | [Correct a violation](program.md#correct-a-violation) | [Occurrence tests](program-tests.md#enter-and-assess-a-program) |
 | Automatic checks with a symbol, text and color for each result, missing requirements and violations, grouped findings, personal conflicts and original sources | [Read the result](program.md#read-the-assessment) | [Assessment tests](program-tests.md#enter-and-assess-a-program) |
 | Element lookup, duplicates, requirements, order, draft, complete plan, credited values and findings | [Editor](program.md#edit-the-plan) | [Enter and assess a program](program-tests.md#enter-and-assess-a-program) |
@@ -135,14 +137,14 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Start page](images/tools.png) | Select the planner or the generator. |
 | [Phone start page](images/tools-phone.png) | Change the language or select a tool. |
 | [Goals](images/goals.png) | Select **Improve program** for a full Bronze program. |
-| [Desktop workspace](images/start.png) | Select the category name to read the rules or change the category. |
+| [Desktop workspace](images/start.png) | Select the category name to change the category. |
 | [Cancelled switch](images/switch-cancelled.png) | Check the message after a change to the draft. |
 | [History controls](images/editor-history.png) | Check the last row of a long program. Undo and Redo stay in view. The pointer shows the Undo label. |
 | [Menu label](images/menu-label.png) | Use Tab or move the pointer over the three dots. |
 | [Long program title](images/long-title.png) | At 390 px, the title uses two lines beside the history controls. |
-| [Save after a scroll](images/save-scrolled.png) | After you save at row 16, check the message below the title. |
-| [Save confirmation](images/save-320.png) | Check the message below Winter on a 320 px screen. |
-| [Program menu](images/program-menu.png) | Each of the five actions has a symbol. The page behind the menu is dark. |
+| [Save after a scroll](images/save-scrolled.png) | After you save at row 16, check the message above the navigation buttons. |
+| [Save confirmation](images/save-320.png) | Check the message above the navigation buttons on a 320 px screen. |
+| [Program menu](images/program-menu.png) | Each action has a symbol. The close button is at the top right. The page behind the menu is dark. |
 | [Planner at 320 px](images/planner-320.png) | Both entry actions are above the navigation buttons. |
 | [Practice at 320 px](images/practice-320.png) | Both passes, the tracing control, the edge legend and the download button fit in one row. The help button is in the header. |
 | [Phone workspace](images/mobile.png) | Select **My programs** to return to the list. Check the category below the title and three navigation buttons. |
@@ -165,10 +167,10 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Empty library](images/library-empty.png) | Select New program to select a category and enter a name. |
 | [Program without a version](images/library-draft.png) and [Program menu](images/draft-menu.png) | The program has 1T in Adult Silver. You can rename it or make a copy. |
 | [Change the category](images/change-category.png) | Make a copy in Adult Gold or change the program. |
-| [New program](images/new-program.png) | Autumn is the name. Adult Bronze is the selected category. |
+| [New program](images/new-program.png) | Autumn is the name. **Create** is available after you select a category. |
 | [Rename](images/rename-program.png) | The old name is Winter. The new name is Spring. |
 | [Make a copy](images/copy-program.png) | Summer is a copy of the Winter draft. |
-| [Copy a suggestion](../evidence/234/copy-suggestion.png) | Final is a copy of Suggestion 1. |
+| [Copy a suggestion](images/copy-suggestion.png) | Final is a copy of Suggestion 1. |
 | [Versions](images/versions.png) | Winter has two versions with different categories. The latest contains 1Lz and 1T. |
 | [Remove a program](images/remove-program.png) | Check the name Winter before you move it to the trash. |
 | [Trash](images/trash.png) | Summer stays active when you restore Winter. |
@@ -202,7 +204,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Second solo Axel](../evidence/252/after/second-solo-390.png) | German view. Row 2 has 6.40 BV and the reason below the code. The total is 32.50. |
 | [Duplicate spin](images/error.png) | Find **Replace** on rows 2 and 4. |
 | [Category findings](images/findings.png) | Check the spin rule on page 11 of the Adult announcement. |
-| [Category list](images/categories.png) | Select a name to change the category or select **Rules** to read the requirements. |
+| [Category list](images/categories.png) | Select a name to change the category. A check mark shows the current category. |
 | [Silver rules](images/silver-rules.png) | Check the jump limits, spin requirements and sequences. |
 | [Senior sources](images/senior-sources.png) | Check Rules 610 and 612 for jump combinations and sequences. |
 | [Bronze Axel](../evidence/234/bronze-axel.png) | Check the jump restriction after a change from Silver. |
@@ -213,7 +215,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [No possible connection](../evidence/249/after/no-toe-loop-or-loop-390.png) | Toe loop and loop are off. The message refers to **Ability**. |
 | [Gold connection](images/connection.png) | Check 1.10 for the pair. Select a third part or **Undo last part**. |
 | [Sequence replacement](images/replace-connection.png) | Check the original row and the sequence value of 1.70. |
-| [Gold exclusions](../evidence/234/phone-exclusion.png) | Check the separate lists and the direct step into the Axel. |
+| [Gold exclusions](images/phone-exclusion.png) | Check the separate lists and the direct step into the Axel. |
 | [Required Loop](../evidence/237/required-loop.png) | Only the first of two identical connections blocks the calculation. |
 | [Blocked calculation](../evidence/257/after/blocked-390.png) | Lutz is off and 1Lz is required. Check the reason and the disabled button above the navigation. |
 | [Repeated jump](../evidence/247/after/repeated-1280.png) | Three required toe loops in Adult Bronze. The third row and the reason show **Überzähliger Sprung · 3 · 1T**. |
@@ -235,9 +237,9 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Long sequence](../evidence/234/phone-sequence.png) | Check the complete code and credited BV on a narrow screen. |
 | [Full program](../evidence/234/detail.png) | The first match for 1F+1Lo shows element names, values and the exact combination to exclude. |
 | [Saved suggestion](images/variant.png) | The draft has 2.20 BV. The saved suggestion has 10.20 BV. |
-| [Adoption](images/adoption.png) | The app checks Winter after adoption. Check the version status and the undo button. |
+| [Adoption](images/adoption.png) | The app checks Winter after adoption. Check the version status and the message with the undo button. |
 | [Adopted program on a phone](images/phone-adoption.png) | Check the credited BV and the two required elements, 1Lz and SSp1. |
-| [Empty editor after undo](../evidence/234/empty-redo.png) | Check the message above the empty list and the available **Redo** button. |
+| [Empty editor after undo](images/empty-redo.png) | Check the message above the navigation buttons and the available **Redo** button. |
 | [Outdated results](../evidence/234/stale.png) | After you disable the toe loop, all codes stay visible. You cannot compare, copy or adopt these programs or exclude their connections. |
 | [Search status and suggestion cards](../240-results.md) | Compare collection, cancellation and all eight Bronze summaries before and after the change. |
 | [Partial filter count](../evidence/234/pending-filter.png) | Two of eight confirmed suggestions are available. Both match the filter. |

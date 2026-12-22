@@ -1,6 +1,6 @@
 import {expect,test,type Page} from './search-fixture';
 import {checkTarget} from './control-bounds';
-import {add,navigate,openAbility,openPlanner,setEnabled} from './picker';
+import {adoptFirst,add,navigate,openAbility,openPlanner,setEnabled} from './picker';
 
 const undo=(page:Page)=>page.getByTestId('undo'),redo=(page:Page)=>page.getByTestId('redo');
 const entries=(page:Page)=>page.getByTestId('program-entry').locator('.entry-line code');
@@ -13,12 +13,6 @@ async function levelWithTitle(page:Page){
  const narrow=page.viewportSize()!.width<=600;
  const title=(await (narrow?page.getByTestId('category'):page.locator('#area-ability h1')).boundingBox())!,symbol=(await undo(page).boundingBox())!;
  expect(Math.abs(title.y+title.height/2-symbol.y-symbol.height/2)).toBeLessThan(6);
-}
-async function adoptFirst(page:Page){
- await navigate(page,'suggestions');
- await page.getByTestId('calculate').click();
- await page.getByTestId('adopt-result').first().click({timeout:20000});
- await expect(entries(page).first()).toBeVisible();
 }
 
 for(const [width,height] of [[320,568],[390,844],[844,390],[1280,900]] as const){

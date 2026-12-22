@@ -62,7 +62,7 @@ test('Winter exports the edited Bronze draft in skating order',async({page},info
    await page.setViewportSize({width:1280,height:800});
   }
   await page.getByRole('button',{name:'Print / PDF'}).press('Enter');
-  await expect(sheet).toContainText('Print requested');
+  await expect(page.locator('.app-toast')).toContainText('Print requested');
   await page.emulateMedia({media:'print'});
   await expect(page.getByRole('button')).toHaveCount(0);
   await expect(page.getByRole('navigation')).toHaveCount(0);

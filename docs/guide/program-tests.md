@@ -98,7 +98,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | A saved language takes priority. An unsupported browser language gives English. | [`saved locale wins over browser locale; unsupported browser falls back to English`](../../web/tests/workspace.spec.ts) |
 | The program, suggestions and exclusions have separate pages in each language. | [`desktop gives the program, suggestions and exclusions separate pages with one scroll`](../../web/tests/layout.spec.ts) |
 | The four buttons have the same order, icons and focus behavior in all three languages. | [`labelled destinations and current child ${locale} ${width}`](../../web/tests/icons.spec.ts) |
-| Back returns focus to **Exclusions** or the applicable **Rules** button. Practice opens from the start page. | [`return to the caller from exclusions and rules at ${width}px`](../../web/tests/icons.spec.ts) |
+| Back returns focus to **Exclusions**. After the rules, Back returns focus to the program menu. Practice opens from the start page. | [`return to the caller from exclusions and rules at ${width}px`](../../web/tests/icons.spec.ts) |
 | Each selection adds one entry. Replace changes only the second of two identical entries. | [`add once and replace only the selected entry ${locale} ${width}`](../../web/tests/icons.spec.ts) |
 | Keyboard navigation opens the selected phone area without hiding active controls. | [`phone navigation exposes full panels with keyboard focus and bottom clearance`](../../web/tests/layout.spec.ts) |
 | Switching areas preserves the element query and the active search. | [`phone panel changes preserve an in-flight real search and editor query`](../../web/tests/panels.spec.ts) |
@@ -117,7 +117,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | The new name stays after a reload. The version count stays at one. | [`Enter renames an active program without saving a changed draft as a version`](../../web/tests/continuous-editor.spec.ts) |
 | Hover and keyboard focus show the menu label in each language. | [`program menu label is visible on hover and keyboard focus in all languages`](../../web/tests/continuous-editor.spec.ts) |
 | At row 16, the confirmation stays in view and the menu keeps the focus. | [`saving from the sticky menu keeps the confirmation clear of controls`](../../web/tests/continuous-editor.spec.ts) |
-| Winter shows 5.70 above three rows. The confirmation does not cover a control. | [`Winter shows one title, credited points and ordered actions clear of confirmation`](../../web/tests/continuous-editor.spec.ts) |
+| Winter shows 5.70 above three rows. A touch on the confirmation reaches the page below it. | [`Winter shows one title, credited points and ordered actions clear of confirmation`](../../web/tests/continuous-editor.spec.ts) |
 | The search conditions show the change to a required entry. | [`row requirement changes the search conditions`](../../web/tests/continuous-editor.spec.ts) |
 | Undo and Redo stay in view when you change row 16. | [`history stays visible and leaves the last row accessible on long programs`](../../web/tests/continuous-editor.spec.ts) |
 | The menu closes on Back. Rename selects the name field. | [`continuous editor keeps the title and returns focus after Back and Rename`](../../web/tests/continuous-editor.spec.ts) |
@@ -273,7 +273,13 @@ Each link names a test in the selected file. Titles with variables cover several
 | **New program** is the dialog title and **Create** is the button. | [`the creation dialog has a title and a different confirmation in each language`](../../web/tests/program-states.spec.ts) |
 | At 320 px, the check symbol is beside its text and the language code is complete. | [`at 320 px the status symbol is beside its text and the language code is complete`](../../web/tests/narrow-status.spec.ts) |
 | After **Save version** at 320 × 568, the message and the check result are visible together. | [`the save message and the status are visible together at 320 px`](../../web/tests/narrow-status.spec.ts) |
-| Each of the five menu actions has a symbol beside its text in each language. | [`all five menu actions have a symbol beside the text at ${width} x ${height}`](../../web/tests/menu-and-parts.spec.ts) |
+| On a phone, the menu, category list, rules and name dialog use the full width at the bottom edge. The close button, a touch outside and Back close each dialog. The program stays the same. | [`${name} opens at the bottom edge and closes in three ways at ${width}px`](../../web/tests/dialogs-and-toasts.spec.ts) |
+| A text selection from the name field to the page behind it keeps the dialog open. | [`a text selection that ends outside does not close the name dialog`](../../web/tests/dialogs-and-toasts.spec.ts) |
+| The menu opens the category list and the versions. **Versions** is absent before the first version. | [`the program menu changes the category and opens the versions`](../../web/tests/dialogs-and-toasts.spec.ts) |
+| The save message appears and disappears. All controls keep their positions. | [`a saved version shows a message that moves no control and disappears`](../../web/tests/dialogs-and-toasts.spec.ts) |
+| The adoption message disappears. **Undo** then restores the three Winter elements. | [`the adoption message disappears and the undo symbol still restores the program`](../../web/tests/dialogs-and-toasts.spec.ts) |
+| The undo button stays for 11 seconds with the keyboard focus. | [`the undo action stays while it has the keyboard focus`](../../web/tests/dialogs-and-toasts.spec.ts) |
+| Each of the seven menu actions has a symbol beside its text in each language. | [`all menu actions have a symbol beside the text at ${width} x ${height}`](../../web/tests/menu-and-parts.spec.ts) |
 | Escape, **Close** and Back close the menu. Winter, its versions and 5.70 BV stay the same. The menu button gets the focus. | [`the menu backdrop is dark and dismissal leaves Winter unchanged`](../../web/tests/menu-and-parts.spec.ts) |
 | A double click on **Rename**, **Save version**, **Make a copy** or **Training sheet** runs the action one time. | [`each menu action runs one time`](../../web/tests/menu-and-parts.spec.ts) |
 | After Back, Forward shows Winter and Adult Silver in the dialog. The list does not get a new program. | [`Forward restores the name dialog without submitting it`](../../web/tests/library.spec.ts) |

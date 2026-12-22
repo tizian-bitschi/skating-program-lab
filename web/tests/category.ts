@@ -19,3 +19,13 @@ export async function selectCategory(page:Page,category:string|{id:string}){
  await expect(dialog).toHaveCount(0);
  if(area)await page.getByTestId('panel-'+area).click();
 }
+
+/** Open the rules of the category of the open program from the program menu. */
+export async function openRules(page:Page){
+ if(!await page.locator('#area-program').isVisible())await page.getByTestId('panel-program').click();
+ await page.getByTestId('program-menu').click();
+ await page.getByTestId('menu-rules').click();
+ const dialog=page.getByRole('dialog');
+ await expect(dialog).toContainText('2026/27');
+ return dialog;
+}

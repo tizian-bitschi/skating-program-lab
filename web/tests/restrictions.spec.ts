@@ -1,4 +1,4 @@
-import {selectCategory} from './category';
+import {openRules,selectCategory} from './category';
 import {openPlanner} from './picker';
 import {test,expect} from '@playwright/test';
 import {navigate,openPicker,setEnabled,setMaximum} from './picker';
@@ -55,12 +55,11 @@ test('six category summaries give the season and the jump, spin and sequence req
   ['Adult Masters','5 jump elements','Required: Axel','flying spin without change of foot','Optional: StSq through level 4'],
   ['Senior Women',...senior],['Senior Men',...senior]
  ]){
-  await change.click();
-  await rules.getByRole('button',{name:'Rules · '+category}).click();
+  await selectCategory(page,category!);
+  await openRules(page);
   await expect(rules.getByRole('heading',{level:1})).toContainText(category+' · 2026/27');
   for(const fact of facts)await expect(rules).toContainText(fact);
   if(category==='Adult Bronze')await page.screenshot({path:info.outputPath('sources.png'),fullPage:true});
-  await rules.getByRole('button',{name:'Back'}).click();
   await rules.getByRole('button',{name:'Close'}).click();
  }
 });
