@@ -109,6 +109,7 @@ onUnmounted(()=>{
 .tool-bar label{display:flex;gap:10px;align-items:center}
 .tool-bar select,.navbar .home,.tool-bar .home{min-height:44px;background:#122c3e;color:white;border:1px solid #759197;padding:4px 8px;white-space:nowrap}
 .navbar .home{margin-right:auto;min-width:44px}
+.tool-bar .home{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 @media(max-width:600px){.navbar .home{padding:4px;font-size:14px;gap:2px}}
 .start main{max-width:880px;padding:clamp(24px,6vw,72px) 16px}
 .start h1{font-size:1.55rem;margin:0 0 16px}
