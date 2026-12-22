@@ -11,8 +11,8 @@ The change includes the check symbols from [#251](../251/README.md) and the head
 | J, P07 | Winter after **Save version** | [`the save message and the status are visible together at 320 px`](../../../web/tests/narrow-status.spec.ts) | Failed. The test cannot find the new status element. The message was visible. |
 | J, P10, P11 | Lutz is off and 1Lz is required | [`a personal conflict and the disabled calculation are visible on entry at ${width} x ${height}`](../../../web/tests/narrow-status.spec.ts) | Failed at 320, 390 and 844 px. Passed at 1280 px. |
 | J | Three required 1T | [`a jump repetition shows its rows with the disabled calculation until one row is free`](../../../web/tests/narrow-status.spec.ts) | Failed. The reason was not beside the button. |
-| J | One, two and three jumps are off, 320 and 390 px | [`more reasons do not cover the row with the focus at ${width} x ${height}`](../../../web/tests/narrow-status.spec.ts) | Failed. The reasons and the button were below the first screen. |
-| J | Four jumps are off, 320 × 568 | [`all reasons of a long conflict list stay in the scroll area of the page`](../../../web/tests/narrow-status.spec.ts) | Control case. Passed. |
+| J | One, two and three jumps are off, 320, 390 and 844 px | [`more reasons do not cover the row with the focus at ${width} x ${height}`](../../../web/tests/narrow-status.spec.ts) | Failed. The reasons and the button were below the first screen. |
+| J | Five jumps and SSp are off, 320 × 568 | [`all reasons of a long conflict list stay in the scroll area of the page`](../../../web/tests/narrow-status.spec.ts) | Control case. Passed. |
 
 All tests pass with the correction, also with a wide system font (DejaVu Sans).
 The entry tests check the scroll position 0 before each measurement.

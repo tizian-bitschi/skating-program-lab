@@ -260,7 +260,10 @@ const personalBlocks=computed(()=>plan.value?.personalConflicts.flatMap(finding=
 })??[]);
 // Keep the reasons and the button in view, but only when the page above them stays usable.
 const root=ref<HTMLElement>(),panelHeight=ref(0),screenHeight=ref(window.innerHeight);
-const pinReasons=computed(()=>!resultsOpen.value&&blockReasons.value.length>0&&panelHeight.value<=screenHeight.value-256);
+const showReasons=computed(()=>!resultsOpen.value&&blockReasons.value.length>0);
+// The navigation and two rows of the page.
+const reservedHeight=200;
+const pinReasons=computed(()=>showReasons.value&&panelHeight.value<=screenHeight.value-reservedHeight);
 watch(root,(el,_,onCleanup)=>{
  if(!el)return;
  const measure=()=>{panelHeight.value=el.offsetHeight;screenHeight.value=window.innerHeight;};
@@ -347,7 +350,7 @@ const comparedCount=computed(()=>participants.value.length);
 defineExpose({resultsOpen,resultsTitle,showResults,stale,conflicts,invalidate,busy,paused,hasResults,comparedCount,comparisonOpen,openComparison,closeComparison});
 </script>
 <template>
-<div ref="root" class="planning-search" :class="{populated:resultsOpen&&hasResults,finished:resultsOpen&&update?.status==='completed',comparing:comparisonOpen,pinned:pinReasons}">
+<div ref="root" class="planning-search" :class="{populated:resultsOpen&&hasResults,finished:resultsOpen&&update?.status==='completed',comparing:comparisonOpen,reasons:showReasons,pinned:pinReasons}">
 
  <template v-if="!resultsOpen">
  <p v-if="checking" role="status">{{checkText.checking}}</p>

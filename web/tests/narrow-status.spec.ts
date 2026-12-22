@@ -97,7 +97,7 @@ test('a jump repetition shows its rows with the disabled calculation until one r
  await expect(calculate(page)).toBeEnabled();
 });
 
-for(const [width,height] of [[320,568],[390,844]] as const){
+for(const [width,height] of [[320,568],[390,844],[844,390]] as const){
  test(`more reasons do not cover the row with the focus at ${width} x ${height}`,async({page})=>{
   await page.setViewportSize({width,height});
   await openPlanner(page);
@@ -107,11 +107,10 @@ for(const [width,height] of [[320,568],[390,844]] as const){
    await setEnabled(page,id,false);
    await navigate(page,'suggestions');
    await expect(reason(page).getByRole('listitem')).toHaveCount(count);
-   // On the small phone, three reasons are higher than the space for the page.
-   if(count<3||width===390)await checkFirstView(page);
    for(const locale of ['de','ru','en']){
     await page.getByLabel(/^(Language|Sprache|Язык)$/).selectOption(locale);
     await page.evaluate(()=>window.scrollTo(0,0));
+    await checkFirstView(page);
     const boxes=page.locator('.requirements').getByRole('checkbox');
     for(const box of await boxes.all()){
      await box.focus();
@@ -125,16 +124,30 @@ for(const [width,height] of [[320,568],[390,844]] as const){
  });
 }
 
+test('the reason stays in view after a return from earlier results',async({page})=>{
+ await page.setViewportSize({width:844,height:390});
+ await winter(page);
+ await navigate(page,'suggestions');
+ await calculate(page).click();
+ await expect(page.locator('.search-results>li').first()).toBeVisible({timeout:20000});
+ await setEnabled(page,'Lz',false);
+ await navigate(page,'suggestions');
+ await page.getByTestId('search-settings').click();
+ await expect(reason(page)).toContainText('1 · 1Lz');
+ await page.evaluate(()=>window.scrollTo(0,0));
+ await checkFirstView(page);
+});
+
 test('all reasons of a long conflict list stay in the scroll area of the page',async({page})=>{
  await page.setViewportSize({width:320,height:568});
  await openPlanner(page);
  await page.getByLabel('Language').selectOption('en');
- for(const code of ['1Lz','1F','1Lo','1S'])await add(page,code);
+ for(const code of ['1Lz','1F','1Lo','1S','1T','SSpB'])await add(page,code);
  await openAbility(page,'Lz');
- for(const id of ['Lz','F','Lo','S'])await setEnabled(page,id,false);
+ for(const id of ['Lz','F','Lo','S','T','SSp'])await setEnabled(page,id,false);
  await navigate(page,'suggestions');
  const reasons=reason(page).getByRole('listitem');
- await expect(reasons).toHaveCount(4);
+ await expect(reasons).toHaveCount(6);
  await reasons.first().scrollIntoViewIfNeeded();
  await expect(reasons.first()).toBeInViewport({ratio:1});
  await calculate(page).scrollIntoViewIfNeeded();

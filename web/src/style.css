@@ -312,9 +312,11 @@ button:active{background:#c9e8e2}
 #area-suggestions .search-actions{margin:0 0 12px}
 #area-suggestions .search-context button{overflow-wrap:break-word}
 /* The reason and the disabled button stay in view above the end of the page. */
-#area-suggestions .pinned{position:sticky;bottom:0;z-index:4;background:white;padding-top:8px}
-#area-suggestions .pinned [role=alert]{padding:8px 12px;margin:0 0 8px}
-#area-suggestions .pinned ul{margin:4px 0 0;padding-left:20px}
+#area-suggestions .pinned{position:sticky;bottom:0;z-index:4;background:white}
+/* The spacing must be the same without the pin, because the height controls the pin. */
+#area-suggestions .reasons{padding-top:8px}
+#area-suggestions .reasons [role=alert]{padding:8px 12px;margin:0 0 8px}
+#area-suggestions .reasons ul{margin:4px 0 0;padding-left:20px}
 html:has(#area-suggestions .pinned){scroll-padding-bottom:calc(var(--pinned-height) + 32px)}
 #area-suggestions .filters{gap:4px 12px;align-items:center;clear:both}
 #area-suggestions .filters>.code-filter{flex:1 1 11rem;min-width:0;margin:0}
