@@ -212,12 +212,12 @@ test('jumps have a class and spins have a level in each language',async({page})=
 test('Ability shows the codes of the choreographic elements and keeps the forms',async({page})=>{
  await start(page);
  await openAbility(page,'ChSq');
- for(const [category,form] of [['Adult Bronze','ChSq'],['Adult Gold','ChSp']] as const){
-  await selectCategory(page,category);
-  await expect(page.locator(`label[for=fader-${form}]`)).toContainText(form+'1');
- }
  const control=page.getByTestId('fader-ChSq');
  await control.press('Home');
  await expect(control).toHaveValue('0');
  await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('skating-c2-workspace')!).personalLimits.unlevelledElements)).toEqual({ChSq:false});
+ for(const [category,form] of [['Adult Bronze','ChSq'],['Adult Gold','ChSp']] as const){
+  await selectCategory(page,category);
+  await expect(page.locator(`label[for=fader-${form}]`)).toContainText(form+'1');
+ }
 });
