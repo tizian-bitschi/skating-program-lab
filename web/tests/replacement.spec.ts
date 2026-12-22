@@ -119,6 +119,70 @@ test('only the same connection in the same order is current',async({page})=>{
  await expect(dialog(page).getByRole('button',{name:'Current 1T+1Lo',exact:true})).toBeDisabled();
 });
 
+test('the current connection and its direct step cannot replace themselves',async({page})=>{
+ await start(page,'Adult Gold');
+ await addConnection(page,'1F+1A+SEQ');
+ await add(page,'1Lz');
+ await saveVersion(page,'Winter');
+ await navigate(page,'program');
+ const id=await entries(page).first().getAttribute('data-entry-id');
+ await replace(page,0);
+ await page.getByTestId('element-query').fill('1F+1A+SEQ');
+ const current=dialog(page).getByRole('button',{name:'Current 1F+1A+SEQ',exact:true});
+ await expect(current).toBeDisabled();
+ const box=(await current.boundingBox())!;
+ await page.mouse.click(box.x+box.width/2,box.y+box.height/2);
+ await current.evaluate((el:HTMLButtonElement)=>{el.focus();el.click();});
+ await page.keyboard.press('Enter');
+ await expect(dialog(page)).toBeVisible();
+ await page.getByTestId('close-element-picker').click();
+ // The last history entry is still the added Lutz.
+ await page.getByTestId('undo').click();
+ await expect(entries(page).locator('.entry-line code')).toHaveText('1F+1A+SEQ');
+ await page.getByTestId('redo').click();
+ const versions=await page.evaluate(key=>localStorage.getItem(key)!,libraryKey);
+ expect(parseLibrary(versions).programs[0]!.versions).toHaveLength(1);
+ await replace(page,0);
+ await page.getByTestId('element-query').fill('1Lz+1Lo');
+ await dialog(page).getByRole('button',{name:'Replace 1Lz+1Lo',exact:true}).press('Enter');
+ await expect(entries(page).locator('.entry-line code')).toHaveText(['1Lz+1Lo','1Lz']);
+ expect(await entries(page).first().getAttribute('data-entry-id')).toBe(id);
+ await navigate(page,'suggestions');
+ await expect(page.locator('.requirements').getByRole('checkbox').first()).toBeChecked();
+});
+
+test('the current choice stays current after a change of category',async({page})=>{
+ await start(page);
+ await add(page,'SSp1');
+ await addConnection(page,'1Lz+1Lo');
+ await selectCategory(page,'Adult Silver');
+ await replace(page,0);
+ await expect(dialog(page).getByRole('button',{name:'Current SSp1',exact:true})).toBeDisabled();
+ await page.getByTestId('close-element-picker').click();
+ await replace(page,1);
+ await page.getByTestId('element-query').fill('1Lz+1Lo');
+ await expect(dialog(page).getByRole('button',{name:'Current 1Lz+1Lo',exact:true})).toBeDisabled();
+});
+
+test('the current label fits in each language at 320 px',async({page})=>{
+ await page.setViewportSize({width:320,height:568});
+ await start(page);
+ for(const code of ['1Lz','SSp1'])await add(page,code);
+ for(const [locale,text] of [['de','Aktuell'],['ru','Сейчас выбрано'],['en','Current']] as const){
+  await page.getByLabel(/^(Language|Sprache|Язык)$/).selectOption(locale);
+  for(const [index,code] of [[0,'1Lz'],[1,'SSp1']] as const){
+   const row=entries(page).nth(index);
+   if(!await row.locator('button.swap').isVisible())await row.locator('.entry-line').click();
+   await row.locator('button.swap').click();
+   const current=page.getByTestId('add-'+code);
+   await expect(current).toContainText(text);
+   await current.evaluate(el=>el.scrollIntoView({block:'center'}));
+   await checkText(current);
+   await page.getByTestId('close-element-picker').click();
+  }
+ }
+});
+
 test('ordinary addition permits the same element and connection again',async({page})=>{
  await start(page,'Adult Gold');
  for(let i=0;i<2;i++)await add(page,'CCoSp1');

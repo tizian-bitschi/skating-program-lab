@@ -108,12 +108,12 @@ Compare the rule edition, table date and source locations with the event require
 Each row represents one occurrence of a whole element. Two identical rows are separate occurrences.
 Select an element to open [its controls](images/row.png).
 If other levels are available for a spin or step sequence, use [**Level**](images/edit.png) to change the level.
-For a jump, [**Jump class**](../evidence/258/after/jump-class-390.png) changes the number of rotations, for example from 1A to 2A.
+For a jump, [**Jump class**](../evidence/258/after/jump-class-390.png) changes the listed rotation class, for example from 1A to 2A.
 For example, change `SSp1` to `SSpB`. The Bronze total decreases from 5.70 to 5.40.
 `ChSq1` has no level control.
 To change the element, select **Replace**. For a spin with levels, [select **Replace** on the new level button](images/replace-spin.png).
 For other elements, select **Replace** beside the new element.
-The element in the row shows **Current**. You cannot select it. For a connection, this applies to the same jumps in the same order.
+The element in the row shows [**Current**](../evidence/258/after/spin-390.png). You cannot select it. For a connection, this applies to the same jumps in the same order.
 For example, SSp1 shows **Current**, but you can select SSpB or CSSp1.
 For example, to replace `SSp1`, change from **Spins** to **Jumps**.
 Select **Replace** beside [`1T`](images/replace-element.png) to change the sit spin to a toe loop.
@@ -282,7 +282,7 @@ If you open a setting from **Suggestions**, use Back to return to that setting i
 | --- | --- |
 | **Jumps** | Set the maximum jump class for each jump. Use the switch for the Waltz jump. Select the [rotation preference](#connect-jumps) here. |
 | **Spins** | Set each abbreviation separately. The list groups upright, sit, camel, layback and combination spins by type. |
-| **Steps & choreography** | Set the step sequence level. Use the switches for the choreographic sequence and the choreographic spin. |
+| **Steps & choreography** | Set the step sequence level. Use the switches for the choreographic sequence (ChSq1) and the choreographic spin (ChSp1). |
 | **Exclusions** | Open the [connection controls](#exclude-or-restore-a-connection). |
 
 The list shows only forms that the category permits. Forms that you switch off stay in the list.

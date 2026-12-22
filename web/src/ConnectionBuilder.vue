@@ -40,6 +40,11 @@ async function restore(key:string){
  await nextTick();
  (restoreButton(keys[index+1]??keys[index-1]??'')??builder.value?.querySelector('summary'))?.focus();
 }
+const isCurrent=(whole:Whole)=>!!props.currentKey&&connectionIdentity(props.currentKey)===connectionIdentity(whole.key);
+function choiceLabel(whole:Whole){
+ if(props.purpose==='exclude')return whole.excluded?labels.value.restore:labels.value.exclude;
+ return isCurrent(whole)?props.currentLabel:props.replacementLabel;
+}
 async function select(whole:Whole){if(props.purpose!=='exclude'){
   query.value='';
   selected.value=[];
@@ -122,9 +127,9 @@ watch([prefix,()=>props.context,()=>props.limits,()=>props.excludedConnections,(
  <strong class="jump-kind">{{jumpKind(locale,whole.directTransitionsAssumed)}}</strong>
  <strong class="table-value">{{tableLabel}} {{formatValue(whole.baseHundredths)}}</strong>
  <div class="connection-choice">
-  <button v-if="purpose==='exclude'||replacementLabel" :disabled="pending||whole.key===currentKey" :class="{'current-choice':whole.key===currentKey}" @click="select(whole)">
-   <ActionIcon v-if="replacementLabel&&whole.key!==currentKey" name="replace"/>
-   {{purpose==='exclude'?(whole.excluded?labels.restore:labels.exclude):whole.key===currentKey?currentLabel:replacementLabel}} {{whole.code}}
+  <button v-if="purpose==='exclude'||replacementLabel" :disabled="pending||isCurrent(whole)" :class="{'current-choice':isCurrent(whole)}" @click="select(whole)">
+   <ActionIcon v-if="replacementLabel&&!isCurrent(whole)" name="replace"/>
+   {{choiceLabel(whole)}} {{whole.code}}
   </button>
   <span><code v-if="purpose!=='exclude'&&!replacementLabel">{{whole.code}}</code>{{name(whole.parts)}}</span>
   <AddChoice v-if="purpose!=='exclude'&&!replacementLabel" :label="labels.add+' '+whole.code" :disabled="pending" @click="select(whole)"/>

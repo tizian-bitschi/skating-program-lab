@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {spinGroups} from './spin-groups';
+import {connectionIdentity} from './connection-text';
 import AddChoice from './AddChoice.vue';
 import ActionIcon from './ActionIcon.vue';
 import {isSportsRules2026,topic} from './source-topics';
@@ -102,12 +103,12 @@ function swap(entry:Entry,event:MouseEvent) {
   if(entry.code.includes('+'))builder.value?.openBuilder();
   openPicker();
 }
-// The key identifies the whole element: level, jump order and direct step.
-const isCurrent=(key:string)=>original.value?.elementKey===key;
+// The identity contains the level, the jump order and the direct step. A row can have a key from an earlier category.
+const isCurrent=(key:string)=>!!original.value&&connectionIdentity(original.value.elementKey)===connectionIdentity(key);
 function choiceLabel(key:string){
   return !replacing.value?labels.value.add:isCurrent(key)?actions.value.current:actions.value.swap;
 }
-// A jump has a class from 1 to 4. Only spins and step sequences have a level.
+// A jump has a listed rotation class. Only spins and step sequences have a level.
 function variantLabel(entry:Entry){
   const item=props.repertoire?.elements.find(e=>e.code===entry.code);
   return item?.family==='jump'?actions.value.jumpClass:actions.value.level;

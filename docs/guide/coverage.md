@@ -92,6 +92,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Saved programs, favorites, trash and library recovery | [Save programs](program-library.md) | [Program library and history](program-tests.md#program-library-and-history) |
 | Current training sheet, print view, text download and return to the editor | [Training sheet](program-library.md#take-the-plan-to-training) | [Training tests](program-tests.md#first-use) |
 | Undo and redo, arrow labels and keyboard shortcuts | [Undo and redo](program-library.md#undo-and-redo) | [Program library and history](program-tests.md#program-library-and-history) |
+| Codes of the choreographic elements in **Ability** | [Adjust ability](program.md#adjust-ability) | [Workspace controls](program-tests.md#workspace-controls) |
 | Current element during a replacement, jump class and spin level | [Edit a program](program.md#edit-the-plan) | [Workspace controls](program-tests.md#workspace-controls) |
 | Catalog groups, direct selection of a level for each spin variant, pasted connections, row replacement, level and drag controls | [Edit a program](program.md#edit-the-plan) | [Workspace controls](program-tests.md#workspace-controls) |
 | Jump and spin filters, similarity after a category change or removal of the last entry, BV difference and saved proposals | [Compare programs](suggestions.md#compare-the-alternatives) | [Result controls](suggestion-tests.md#result-controls) |
@@ -162,7 +163,8 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Ability](images/limits.png) | The eight eligible Bronze spins with Basic and level 1. |
 | [Element picker](images/picker.png) | Clear the search, reset the filters or select **+** beside the Lutz. |
 | [Connection search](../evidence/237/catalog-search.png) | Select the next jump or add an individual jump. |
-| [Replace an entry with a spin](images/replace-spin.png) | Each level button shows **Replace** or **Current**, the code, table value and level. |
+| [Replace an entry with a spin](images/replace-spin.png) | Each level button shows **Replace**, the code, table value and level. |
+| [Current choice](../evidence/258/after/spin-390.png) | SSp1 shows **Aktuell** and is disabled. SSpB is available. |
 | [Jump class](../evidence/258/after/jump-class-390.png) | The Axel has **Sprungklasse**. |
 | [Sit spin search](images/sit-spins.png) | Select one of the four Bronze sit spin codes. |
 | [Spin catalog](images/catalog-spins.png) | Compare Basic and level 1 with and without a change of foot. |

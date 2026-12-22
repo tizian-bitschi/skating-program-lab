@@ -24,6 +24,8 @@ export function formName(locale:Locale,id:string):string {
 }
 
 // Jump codes already give the rotation class. Only spins and steps have levels.
+// The two choreographic elements have one value. Their code always ends in 1.
+export const formCode=(form:string)=>form==='ChSq'||form==='ChSp'?form+'1':form;
 export function partLabel(locale:Locale,part:{form:string;level:number|null}):string {
  const {form,level}=part;
  const name=form==='Eu'?(locale==='ru'?'Ойлер':'Euler'):formName(locale,form);

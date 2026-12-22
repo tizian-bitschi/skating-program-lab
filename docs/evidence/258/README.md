@@ -15,7 +15,7 @@
 | W1 | **Ability** in Adult Bronze | [`Ability shows ChSq1 for the choreographic sequence and keeps the form`](../../../web/tests/replacement.spec.ts) | Failed. The code was ChSq. |
 
 All tests pass with the correction. The values come from Communication 2786: 1Lz 0.60, SSp1 1.60, SSpB 1.30 and ChSq1 3.50.
-The app compares the full element key. It contains the level, the jump order and the direct step into an Axel.
+The app compares the level, the jump order and the direct step into an Axel. It ignores the category of the stored key.
 
 ## Screenshots
 

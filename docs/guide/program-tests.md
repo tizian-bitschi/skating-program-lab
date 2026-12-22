@@ -208,6 +208,9 @@ Each link names a test in the selected file. Titles with variables cover several
 | For CSSp1, only CSSp1 is current. SSp1 is available. | [`each spin form and level is a different choice`](../../web/tests/replacement.spec.ts) |
 | A solo jump and ChSq1 show **Current** in the list. | [`a jump and a choreographic sequence are current in the list view`](../../web/tests/replacement.spec.ts) |
 | For 1T+1Lo, the connection 1Lo+1T is available. | [`only the same connection in the same order is current`](../../web/tests/replacement.spec.ts) |
+| The current 1F+1A+SEQ does not respond. 1Lz+1Lo replaces it in the same row and stays required. | [`the current connection and its direct step cannot replace themselves`](../../web/tests/replacement.spec.ts) |
+| After a change from Bronze to Silver, SSp1 and 1Lz+1Lo are still current. | [`the current choice stays current after a change of category`](../../web/tests/replacement.spec.ts) |
+| At 320 px, the label for the current choice fits in each language. | [`the current label fits in each language at 320 px`](../../web/tests/replacement.spec.ts) |
 | In add mode, you can add CCoSp1 and 1Lz+1Lo two times. | [`ordinary addition permits the same element and connection again`](../../web/tests/replacement.spec.ts) |
 | 1A has **Jump class**. CCoSp1 and StSq1 have **Level**. | [`jumps have a class and spins have a level in each language`](../../web/tests/replacement.spec.ts) |
 | **Ability** shows ChSq1 and stores the form ChSq. | [`Ability shows ChSq1 for the choreographic sequence and keeps the form`](../../web/tests/replacement.spec.ts) |
