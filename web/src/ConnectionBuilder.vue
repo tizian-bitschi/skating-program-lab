@@ -5,7 +5,7 @@ import {computed,nextTick,ref,watch} from 'vue';
 import {type Context,type Limits,fetchJson} from './api';
 import {jumpKind,connectionCode,connectionIdentity,isJumpSequence,connectionText} from './connection-text';
 import {type Locale,partLabel,baseValueFormatter} from './i18n';
-const props=defineProps<{context?:Context;limits:Limits;locale:Locale;excludedConnections?:string[];allowMixedDirections?:boolean;replacementLabel?:string;purpose?:'add'|'exclude'}>();
+const props=defineProps<{context?:Context;limits:Limits;locale:Locale;excludedConnections?:string[];allowMixedDirections?:boolean;replacementLabel?:string;currentKey?:string;currentLabel?:string;purpose?:'add'|'exclude'}>();
 const emit=defineEmits<{mode:[open:boolean];select:[whole:{key:string;code:string}];change:[keys:string[]]}>();
 const copy={en:{title:'Add exclusion',combinations:'Jump combinations',sequences:'Jump sequences',build:'Combinations & sequences',next:'Next part',add:'Add connection',exclude:'Exclude connection',restore:'Restore connection',edit:'Change from this part',undo:'Undo last part',sequence:'Direct step into Axel assumed',failed:'Connection choices unavailable. Try again.',retry:'Try again',empty:'No connections excluded.',none:'No jump combination or sequence is possible with these settings. Check the jumps and the rotation direction in Ability.',change:'No matching connection. Change a jump.'},de:{title:'Ausschluss hinzufügen',combinations:'Sprungkombinationen',sequences:'Sprungsequenzen',build:'Kombis & Sequenzen',next:'Nächster Teil',add:'Hinzufügen',exclude:'Ausschließen',restore:'Wieder zulassen',edit:'Ab diesem Teil ändern',undo:'Letzten Teil zurücknehmen',sequence:'Direkter Schritt in den Axel angenommen',failed:'Sprungauswahl nicht verfügbar. Erneut versuchen.',retry:'Erneut versuchen',empty:'Keine Sprungkombinationen oder Sprungsequenzen ausgeschlossen.',none:'Mit diesen Vorgaben ist keine Sprungkombination oder Sprungsequenz möglich. Prüfe die Sprünge und die Drehrichtung unter „Können“.',change:'Diese Sprünge passen nicht zusammen. Ändere einen Sprung.'},ru:{title:'Добавить исключение',combinations:'Каскады прыжков',sequences:'Комбинации прыжков',build:'Каскад или комбинация',next:'Следующая часть',add:'Добавить',exclude:'Исключить',restore:'Восстановить',edit:'Изменить с этой части',undo:'Отменить последнюю часть',sequence:'Предполагается прямой шаг в аксель',failed:'Варианты прыжков недоступны. Повторите попытку.',retry:'Повторить',empty:'Нет исключённых каскадов и комбинаций.',none:'С этими настройками каскад или комбинация невозможны. Проверьте прыжки и направление вращения в разделе «Навыки».',change:'Нет соединений. Измените прыжок.'}};
 const labels=computed(()=>copy[props.locale]),selected=ref<string[]>([]),failed=ref(false),pending=ref(false),root=ref<HTMLElement>();
@@ -122,9 +122,9 @@ watch([prefix,()=>props.context,()=>props.limits,()=>props.excludedConnections,(
  <strong class="jump-kind">{{jumpKind(locale,whole.directTransitionsAssumed)}}</strong>
  <strong class="table-value">{{tableLabel}} {{formatValue(whole.baseHundredths)}}</strong>
  <div class="connection-choice">
-  <button v-if="purpose==='exclude'||replacementLabel" :disabled="pending" @click="select(whole)">
-   <ActionIcon v-if="replacementLabel" name="replace"/>
-   {{purpose==='exclude'?(whole.excluded?labels.restore:labels.exclude):replacementLabel}} {{whole.code}}
+  <button v-if="purpose==='exclude'||replacementLabel" :disabled="pending||whole.key===currentKey" :class="{'current-choice':whole.key===currentKey}" @click="select(whole)">
+   <ActionIcon v-if="replacementLabel&&whole.key!==currentKey" name="replace"/>
+   {{purpose==='exclude'?(whole.excluded?labels.restore:labels.exclude):whole.key===currentKey?currentLabel:replacementLabel}} {{whole.code}}
   </button>
   <span><code v-if="purpose!=='exclude'&&!replacementLabel">{{whole.code}}</code>{{name(whole.parts)}}</span>
   <AddChoice v-if="purpose!=='exclude'&&!replacementLabel" :label="labels.add+' '+whole.code" :disabled="pending" @click="select(whole)"/>

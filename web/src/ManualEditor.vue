@@ -32,9 +32,9 @@ const replacing = ref('');
 const original = computed(()=>entries.value.find(entry=>entry.id===replacing.value));
 const dragging = ref('');
 const actions = computed(() => ({
-  en:{clear:'Clear search',reset:'Reset filters',swap:'Replace',level:'Level',edit:'Edit element'},
-  de:{clear:'Suchfeld leeren',reset:'Filter löschen',swap:'Ersetzen',level:'Level',edit:'Element bearbeiten'},
-  ru:{clear:'Очистить поиск',reset:'Сбросить фильтры',swap:'Заменить',level:'Уровень',edit:'Изменить элемент'}
+  en:{clear:'Clear search',reset:'Reset filters',swap:'Replace',current:'Current',level:'Level',jumpClass:'Jump class',edit:'Edit element'},
+  de:{clear:'Suchfeld leeren',reset:'Filter löschen',swap:'Ersetzen',current:'Aktuell',level:'Level',jumpClass:'Sprungklasse',edit:'Element bearbeiten'},
+  ru:{clear:'Очистить поиск',reset:'Сбросить фильтры',swap:'Заменить',current:'Сейчас выбрано',level:'Уровень',jumpClass:'Класс прыжка',edit:'Изменить элемент'}
 }[props.locale]));
 const searchInput=ref<HTMLInputElement>();
 function clearQuery(){
@@ -101,6 +101,16 @@ function swap(entry:Entry,event:MouseEvent) {
   chooseGroup(item ? groupOf(item) : /^(Ch|StSq)/.test(entry.code) ? 'other' : entry.code.includes('Sp') ? 'spin' : 'jump');
   if(entry.code.includes('+'))builder.value?.openBuilder();
   openPicker();
+}
+// The key identifies the whole element: level, jump order and direct step.
+const isCurrent=(key:string)=>original.value?.elementKey===key;
+function choiceLabel(key:string){
+  return !replacing.value?labels.value.add:isCurrent(key)?actions.value.current:actions.value.swap;
+}
+// A jump has a class from 1 to 4. Only spins and step sequences have a level.
+function variantLabel(entry:Entry){
+  const item=props.repertoire?.elements.find(e=>e.code===entry.code);
+  return item?.family==='jump'?actions.value.jumpClass:actions.value.level;
 }
 function variants(entry:Entry) {
   const elements=props.repertoire?.elements??[];
@@ -408,7 +418,7 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
 </div>
 <div class="modes" role="group" :aria-label="tools.type">
  <button v-for="group in firstGroups" :key="group" :data-testid="'catalog-'+group" :aria-pressed="!connecting && !query && typeFilter===group" @click="chooseGroup(group)">{{group==='jump'?tools.jumps:tools.spins}}</button>
- <ConnectionBuilder ref="builder" class="catalog-builder" v-model:query="query" :replacement-label="replacing ? actions.swap : undefined" @mode="connecting=$event" :context="context" :limits="limits" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @select="add" />
+ <ConnectionBuilder ref="builder" class="catalog-builder" v-model:query="query" :replacement-label="replacing ? actions.swap : undefined" :current-key="original?.elementKey" :current-label="actions.current" @mode="connecting=$event" :context="context" :limits="limits" :locale="locale" :excluded-connections="excludedConnections" :allow-mixed-directions="allowMixedDirections" @select="add" />
  <button :aria-pressed="!connecting && !query && typeFilter==='other'" @click="chooseGroup('other')">{{tools.other}}</button>
 </div>
 <div v-if="!connecting" class="picker-receipt">
@@ -425,8 +435,8 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
   <div class="spin-levels">
    <button v-for="e in variant.levels" :key="e.key" :data-testid="`add-${e.code}`"
      :aria-description="e.level!=null ? levelLabel(e.level)+' · '+number(e.baseHundredths) : undefined"
-     :aria-label="(replacing ? actions.swap : labels.add)+' '+e.code" @click="add(e)">
-    <small v-if="replacing">{{actions.swap}}</small>
+     :aria-label="choiceLabel(e.key)+' '+e.code" :disabled="isCurrent(e.key)" :class="{'current-choice':isCurrent(e.key)}" @click="add(e)">
+    <small v-if="replacing">{{choiceLabel(e.key)}}</small>
     <code>{{e.code}}</code><strong>{{number(e.baseHundredths)}}</strong>
     <small v-if="e.level!=null">{{levelLabel(e.level)}}</small>
    </button>
@@ -435,7 +445,7 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
 </ul>
 </template>
 <ul v-else><li v-for="e in section.items" :key="e.key"><code>{{e.code}}</code><span>{{formName(locale,e.form)}}<small v-if="e.level!=null && (e.family==='spin'||e.family==='step')">{{levelLabel(e.level)}}</small></span><span>{{number(e.baseHundredths)}}</span>
- <button v-if="replacing" :data-testid="`add-${e.code}`" :aria-label="actions.swap+' '+e.code" @click="add(e)" class="swap"><ActionIcon name="replace"/>{{actions.swap}}</button>
+ <button v-if="replacing" :data-testid="`add-${e.code}`" :aria-label="choiceLabel(e.key)+' '+e.code" :disabled="isCurrent(e.key)" @click="add(e)" class="swap" :class="{'current-choice':isCurrent(e.key)}"><ActionIcon v-if="!isCurrent(e.key)" name="replace"/>{{choiceLabel(e.key)}}</button>
  <AddChoice v-else :data-testid="`add-${e.code}`" :label="labels.add+' '+e.code" @click="add(e)"/>
 </li></ul>
 </template></div>
@@ -453,7 +463,7 @@ defineExpose({libraryCheck,entryName,assessment,openPicker,closePicker,pickerOpe
     </button>
     <div v-show="expanded(entry)" class="entry-controls">
       <label><input type="checkbox" v-model="entry.retained">{{keepForSuggestions[locale]}}</label>
-      <label v-if="variants(entry).length>1"><span>{{actions.level}}</span><select :aria-label="actions.level" :value="entry.elementKey" @change="changeLevel(entry,$event)">
+      <label v-if="variants(entry).length>1"><span>{{variantLabel(entry)}}</span><select :aria-label="variantLabel(entry)" :value="entry.elementKey" @change="changeLevel(entry,$event)">
         <option v-for="item in variants(entry)" :value="item.key" :key="item.key">{{item.code}}</option>
       </select></label>
       <div class="entry-actions">

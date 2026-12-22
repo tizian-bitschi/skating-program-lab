@@ -19,6 +19,7 @@ button,summary{cursor:pointer;font-weight:600;color:var(--accent)}
 button:hover{background:#e8f3ff}
 button:active{background:#d6eafa}
 button:disabled{opacity:.55;cursor:default}
+.current-choice:disabled{opacity:1;background:var(--ice);color:var(--ink);border-style:dashed}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);flex-shrink:0}
 :focus-visible{outline:3px solid #02729c;outline-offset:3px}
 h1,h2{font-size:1.35rem;letter-spacing:-.02em;line-height:1.25;margin:0 0 12px}
