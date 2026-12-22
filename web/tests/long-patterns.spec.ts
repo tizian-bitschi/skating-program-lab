@@ -56,21 +56,27 @@ for(const [name,kind,length] of [
 
 test('glides do not count and the summary follows the selected pass',async({page})=>{
  await page.setViewportSize({width:320,height:568});
- // Rockers keep the foot and the edge side: LFO → LBO → LFO. Each pass of 16 Rockers returns to its start edge.
- await page.route('**/api/v1/step-patterns',route=>{
-  const pass=(front:string,back:string)=>Array.from({length:17},(_,i)=>i%2?back:front);
-  return route.fulfill({json:{steps:Array(16).fill('Rocker'),states:pass('LFO','LBO'),repeat:pass('RFO','RBO'),placements:Array(16).fill('axis')}});
- });
- await open(page,'S pattern',16,['Rocker']);
- for(const [pass,edge] of [['First pass','LFO'],['Repeat','RFO']] as const){
+ await open(page,'S pattern',16,['Rocker','Loop','Mohawk']);
+ // Two steps in sequence on the axis have a glide between them. The service selects the positions.
+ const glides=page.locator('article .glide:visible');
+ await expect(async()=>{
+  const next=page.getByRole('button',{name:'Next pattern',exact:true});
+  await Promise.all([page.waitForResponse('**/api/v1/step-patterns'),next.click()]);
+  await expect(next).toBeEnabled();
+  expect(await glides.count()).toBeGreaterThan(0);
+ }).toPass();
+ const count=await glides.count();
+ const summary=page.locator('.pass-summary');
+ for(const [pass,edges] of passes){
   await page.getByRole('button',{name:pass,exact:true}).click();
-  await expect(page.locator('article .glide:visible')).toHaveCount(16);
-  for(const [locale,count] of [['de','16 Schritte'],['ru','16 шагов'],['en','16 steps']] as const){
+  await expect(glides).toHaveCount(count);
+  await expect(page.locator('.step-mark')).toHaveCount(16);
+  for(const [locale,steps] of [['de','16 Schritte'],['ru','16 шагов'],['en','16 steps']] as const){
    await page.getByLabel('Language').selectOption(locale);
    for(const part of positions){
     await scrollTo(page,part);
-    await expect(page.locator('.pass-summary')).toHaveText(`${count} · ${edge} → ${edge}`);
-    await expect(page.locator('.pass-summary')).toBeInViewport({ratio:1});
+    await expect(summary).toHaveText(`${steps} · ${edges}`);
+    await expect(summary).toBeInViewport({ratio:1});
    }
    await checkText(page.locator('.edge-roles'));
   }
@@ -78,8 +84,8 @@ test('glides do not count and the summary follows the selected pass',async({page
  await page.getByRole('button',{name:'Tracing only',exact:true}).click();
  for(const part of positions){
   await scrollTo(page,part);
-  await expect(page.locator('.pass-summary')).toHaveText('16 steps · RFO → RFO');
-  await expect(page.locator('.pass-summary')).toBeInViewport({ratio:1});
+  await expect(summary).toHaveText('16 steps · RBO → LFO');
+  await expect(summary).toBeInViewport({ratio:1});
  }
 });
 
@@ -101,10 +107,31 @@ test('landscape gives the full height to the card and keeps the controls beside 
   const stage=(await page.locator('.stage').boundingBox())!;
   const header=(await page.locator('header').first().boundingBox())!;
   expect(stage.height).toBeGreaterThan((height-header.height)*.9);
-  for(const button of await page.locator('.trace-tools button,.actions button').all()){
-   await checkTarget(button);
-   await expect(button).toBeInViewport({ratio:1});
-   expect((await button.boundingBox())!.x).toBeGreaterThanOrEqual(stage.x+stage.width);
+  for(const failed of [false,true]){
+   if(failed){
+    await page.route('**/api/v1/step-patterns',route=>route.abort(),{times:1});
+    await page.locator('.actions .main-action').click();
+    await expect(page.locator('.practice>[role=alert]')).toBeVisible();
+   }
+   for(const locale of ['de','ru','en']){
+    await page.getByLabel('Language').selectOption(locale);
+    for(const text of await page.locator('.edge-roles,.actions button,.practice>[role=alert]').all()){
+     await checkText(text);
+     await expect(text).toBeInViewport({ratio:1});
+    }
+    const buttons=page.locator('.trace-tools button');
+    const tops=await buttons.evaluateAll(all=>all.map(el=>Math.round(el.getBoundingClientRect().y)));
+    expect(new Set(tops).size).toBe(1);
+    for(const button of await page.locator('.trace-tools button,.actions button').all()){
+     await checkTarget(button);
+     await expect(button).toBeInViewport({ratio:1});
+     expect((await button.boundingBox())!.x).toBeGreaterThanOrEqual(stage.x+stage.width);
+    }
+    // The summary must stay above the controls.
+    const summary=(await page.locator('.edge-roles').boundingBox())!;
+    expect(summary.y+summary.height).toBeLessThanOrEqual(tops[0]!);
+   }
   }
+  if(width===568)await page.screenshot({path:test.info().outputPath('landscape-568.png')});
  }
 });

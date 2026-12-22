@@ -514,12 +514,15 @@ small{display:inline-block;width:2em;font-size:.8rem}
 }
 /* In landscape, the card uses the full height and the controls are beside it. */
 @media(max-height:500px) and (min-width:560px) and (max-width:1099px){
- .practice:has(.deck){display:grid;grid-template-columns:minmax(0,1fr) min(288px,42vw);grid-template-rows:auto auto 1fr auto;gap:8px 16px;max-width:none}
+ .practice:has(.deck){display:grid;grid-template-columns:minmax(0,1fr) min(288px,48vw);grid-template-rows:auto auto 1fr auto;gap:8px 16px;max-width:none}
  .deck{display:contents}
  .stage{grid-area:1/1/-1/2}
  .edge-roles,.trace-tools,.practice:has(.deck) .actions,.practice:has(.deck)>[role=alert]{grid-column:2}
- .edge-roles,.trace-tools{flex-wrap:wrap}
+ .edge-roles{flex-wrap:wrap}
+ .practice:has(.deck)>[role=alert]{align-self:start}
  .practice:has(.deck) .actions{grid-row:4}
+ .practice:has(.deck) .actions button{padding-inline:4px;font-size:14px;overflow-wrap:normal}
+ .passes button{padding-inline:2px;font-size:14px}
 }
 @media(min-height:740px) and (max-width:1099px){
  .actions button,.tool,.passes button{min-height:52px}
