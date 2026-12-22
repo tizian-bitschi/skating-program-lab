@@ -172,6 +172,7 @@ Use an icon alone only when the target and action are clear. Use the external li
 [plannerEntries](../web/src/planner-history.ts) lists the parent views when [Tools](../web/src/Tools.vue) opens the planner again.
 [AddChoice](../web/src/AddChoice.vue) supplies the plus button and tooltip for individual elements and connections.
 [ManualEditor](../web/src/ManualEditor.vue) controls the picker and supplies the replacement action to the connection builder.
-Keep the labels on navigation buttons and on actions for replacement, release, search, adoption and undo.
+Keep the labels on navigation buttons and on actions for replacement, release, search, adoption and undo of an adoption.
+The undo and redo symbols of the history have an accessible name and a tooltip. Undo in **Ability** uses the same symbol.
 The views for exclusions, versions, copies and exports keep their own text labels and behavior.
 The step generator controls the tracing and its tools.

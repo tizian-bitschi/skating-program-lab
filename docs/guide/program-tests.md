@@ -146,6 +146,7 @@ Each link names a test in the selected file. Titles with variables cover several
 
 | Expected result | Test |
 | --- | --- |
+| After Lutz is off, the undo symbol stays in its position. Its name is **Undo ability change**. The program stays the same. The next undo applies the limit again. | [`the undo symbol keeps its position and names the Ability change at ${width} x ${height}`](../../web/tests/undo-and-expansion.spec.ts) |
 | Back restores focus to the button that opened the group. Forward moves focus to the selected group. | [`Forward restores Spins and focus after two visits to Ability`](../../web/tests/ability-groups.spec.ts) |
 | In Exclusions, select any other group directly. Back restores focus. | [`Exclusions keeps all four groups accessible and Back restores focus`](../../web/tests/ability-groups.spec.ts) |
 | The rotation switch follows the jump limits. Select Off or Single for each listed Bronze jump. | [`Bronze jump choices precede rotation and support touch and keyboard in ${locale}`](../../web/tests/ability-groups.spec.ts) |
@@ -160,7 +161,8 @@ Each link names a test in the selected file. Titles with variables cover several
 | Loop Off keeps both connections. Release the required connection to permit calculation. | [`Loop Off keeps both connections and blocks only the required occurrence`](../../web/tests/ability.spec.ts) |
 | A lower limit identifies only the jumps and spins above it. | [`lowering jump and spin ceilings marks only the unavailable occurrences`](../../web/tests/ability.spec.ts) |
 | Step and choreography limits keep all entries. | [`step and choreography changes keep whole entries`](../../web/tests/ability.spec.ts) |
-| The undo button shows its full name in each language. | [`ability labels, values and focus remain readable at ${width}px`](../../web/tests/ability.spec.ts) |
+| Turn Lutz off and add 1T. The undo symbol in **Ability** restores Lutz and keeps 1T. Turn Lutz off again and add 1S. Ctrl+Z removes 1S. Lutz stays off. | [`the Ability undo keeps later edits and Ctrl+Z reverses the last edit`](../../web/tests/undo-and-expansion.spec.ts) |
+| Labels, values and focus in **Ability** are readable in each language. | [`ability labels, values and focus remain readable at ${width}px`](../../web/tests/ability.spec.ts) |
 | After several changes, undo reverses only the last limit. A reload keeps both connections and their required flags. | [`rapid changes keep all occurrences and undo only the latest limit`](../../web/tests/ability.spec.ts) |
 | A late assessment cannot restore a conflict. | [`late ability assessment cannot restore a conflict after undo`](../../web/tests/ability.spec.ts) |
 | Axel Off causes a personal conflict for the called Waltz. | [`called Waltz stays in the program with an Axel Off conflict until undo`](../../web/tests/search.spec.ts) |

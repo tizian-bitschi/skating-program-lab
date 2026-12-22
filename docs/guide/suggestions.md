@@ -166,7 +166,8 @@ The app keeps your selection and moves the focus to **Filter by code**.
 Read the maximum BV above the list. All confirmed programs have this BV.
 Each row shows the suggestion number and all element codes in order.
 A repeated element has one code for each occurrence.
-Select **Show all elements** to see names, credited values, jump counts and connections.
+Select [**Show all elements**](../evidence/261/after/closed-390.png) to see names, credited values, jump counts and connections.
+The text and its arrow are one control. Select [**Hide elements**](../evidence/261/after/open-390.png) to close the list.
 Read the jump class in the code, as in the [program editor](program.md#use-the-program-editor).
 In the comparison, each value beside an element is its credited base value. The total has a separate label.
 In [German](../evidence/234/current.png), **Basiswert** identifies the current total and **Differenz** gives the change.

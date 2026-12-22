@@ -340,6 +340,10 @@ function selectJump(form:Form,enabled:boolean){
  commitAbility(form,{...limit(form),enabled});
  document.getElementById((enabled?'fader-':'off-')+form.id)?.focus();
 }
+// In Ability, the undo symbol restores the last limits and keeps later program edits.
+// Ctrl+Z always reverses the last edit in the history.
+const undoesAbility=computed(()=>activePanel.value==='ability'&&!!abilityUndo.value);
+const undoLabel=computed(()=>undoesAbility.value?abilityLabels.value.undo:ui.value.undo);
 async function undoAbility(){
  const undo=abilityUndo.value;if(!undo)return;
  abilityUndo.value=undefined;
@@ -615,10 +619,9 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
  <div class="workbar" v-if="activePanel==='program' || activePanel==='ability'">
   <h1 v-if="activePanel==='program'" id="program" class="work-title" :class="{'long-title':programName.length>16}" tabindex="-1">{{programName}}</h1>
   <div class="work-actions">
-   <button v-if="activePanel==='ability' && abilityUndo" data-testid="undo-ability" @click="undoAbility">{{abilityLabels.undo}}</button>
-   <span class="history-trigger" v-show="activePanel!=='ability'||!abilityUndo">
-    <button data-testid="undo" aria-keyshortcuts="Control+z Meta+z" :aria-label="ui.undo" :title="historyHint(false)" :disabled="!canUndo||loadingWorkspace" @click="moveHistory(false)"><ActionIcon name="undo"/></button>
-    <span role="tooltip">{{ui.undo}}</span>
+   <span class="history-trigger">
+    <button data-testid="undo" :aria-keyshortcuts="undoesAbility?undefined:'Control+z Meta+z'" :aria-label="undoLabel" :title="undoesAbility?undefined:historyHint(false)" :disabled="!canUndo||loadingWorkspace" @click="undoesAbility?undoAbility():moveHistory(false)"><ActionIcon name="undo"/></button>
+    <span role="tooltip">{{undoLabel}}</span>
    </span>
    <span class="history-trigger">
     <button data-testid="redo" aria-keyshortcuts="Control+y Meta+Shift+z" :aria-label="ui.redo" :title="historyHint(true)" :disabled="!canRedo||loadingWorkspace" @click="moveHistory(true)"><ActionIcon name="redo"/></button>
@@ -652,7 +655,6 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
   <button v-if="storageState!=='conflict'" @click="replaceWorkspace">{{workspaceText[locale].replace}}</button>
  </p>
  <div v-if="exclusionFeedback" v-show="activePanel==='exclusions'||activePanel==='suggestions'||activePanel==='program'" class="exclusion-feedback"><p id="exclusion-feedback" tabindex="-1" data-testid="exclusion-feedback" role="status">{{exclusionFeedback}}</p><button v-if="exclusionUndo" data-testid="undo-exclusion" @click="undoExclusion">{{exclusionLabels.undo}}</button></div>
- <div v-if="abilityNotice && activePanel==='ability'" class="ability-feedback quiet"><p id="ability-feedback" tabindex="-1" data-testid="ability-feedback" role="status">{{abilityLabels.undone}}</p></div>
 
  <div class="workspace" :aria-busy="loadingWorkspace">
   <section id="area-library" class="planning-panel" tabindex="-1" v-show="activePanel==='library'">
@@ -668,6 +670,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
   </section>
   <section id="area-ability" class="mixer planning-panel" tabindex="-1" v-show="destination(activePanel)==='ability'" :aria-label="panelLabels.ability" :aria-busy="pending">
    <h1>{{panelLabels.ability}}</h1>
+   <div v-if="abilityNotice && activePanel==='ability'" class="ability-feedback quiet"><p id="ability-feedback" tabindex="-1" data-testid="ability-feedback" role="status">{{abilityLabels.undone}}</p></div>
    <fieldset id="mixer-controls" :disabled="loadingWorkspace" class="workspace-guard">
     <div class="group-selector" role="group" :aria-label="panelLabels.ability">
      <button v-for="[group,title] in groups" :key="group" :aria-pressed="activePanel==='ability'&&activeGroup===group"

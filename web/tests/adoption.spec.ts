@@ -84,7 +84,7 @@ test.describe('localized phone touch and keyboard adoption',()=>{
  for(const [width,height] of [[320,568],[390,844],[844,390],[1280,800]] as const)
  for(const [locale,adopt,undo,restored,assessed] of [
   ['en','Adopt suggestion 1','Undo adoption','Previous program restored.','Construction complies'],
-  ['de','Vorschlag 1 übernehmen','Übernahme rückgängig machen','Vorheriges Programm wiederhergestellt.','Regelkonform'],
+  ['de','Vorschlag 1 übernehmen','Übernahme rückgängig machen','Vorherige Kür wiederhergestellt.','Regelkonform'],
   ['ru','Принять вариант 1','Отменить принятие','Предыдущая программа восстановлена.','Построение соответствует']
  ]){
   test(`${locale} labels, touch targets and keyboard focus at ${width}px`,async({page},info)=>{

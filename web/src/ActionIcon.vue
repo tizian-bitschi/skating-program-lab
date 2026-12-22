@@ -7,6 +7,7 @@ const paths={
  edit:'M4 16 16 4a2.8 2.8 0 0 1 4 4L8 20l-5 1ZM14 6l4 4',
  replace:'M3 7h17l-4-4M21 17H4l4 4',
  up:'M12 20V4m-7 7 7-7 7 7',
+ expand:'M5 9l7 7 7-7',
  down:'M12 4v16m-7-7 7 7 7-7',
  trash:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
  save:'M4 3h13l4 4v14H3V3ZM8 3v6h8V3M7 21v-8h10v8',

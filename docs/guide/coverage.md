@@ -95,6 +95,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Removal, storage failure and recovery of all versions | [Remove and restore](program-library.md#remove-and-restore-a-program) | [Program library and history](program-tests.md#program-library-and-history) |
 | Saved programs, favorites, trash and library recovery | [Save programs](program-library.md) | [Program library and history](program-tests.md#program-library-and-history) |
 | Current training sheet, print view, text download and return to the editor | [Training sheet](program-library.md#take-the-plan-to-training) | [Training tests](program-tests.md#first-use) |
+| One expansion control for each suggestion | [Compare the alternatives](suggestions.md#compare-the-alternatives) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
 | Undo and redo, arrow labels and keyboard shortcuts | [Undo and redo](program-library.md#undo-and-redo) | [Program library and history](program-tests.md#program-library-and-history) |
 | Catalog groups, direct selection of a level for each spin variant, pasted connections, row replacement, level and drag controls | [Edit a program](program.md#edit-the-plan) | [Workspace controls](program-tests.md#workspace-controls) |
 | Jump and spin filters, similarity after a category change or removal of the last entry, BV difference and saved proposals | [Compare programs](suggestions.md#compare-the-alternatives) | [Result controls](suggestion-tests.md#result-controls) |
@@ -159,7 +160,8 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Remove a program](images/remove-program.png) | Check the name Winter before you move it to the trash. |
 | [Trash](images/trash.png) | Summer stays active when you restore Winter. |
 | [Library](images/library.png) | The list shows 0.40 BV for the favorite Summer and 0.80 BV for the active program Winter. The active row shows its version state. |
-| [Ability with a program](images/ability-group.png) | Group controls and **Undo ability change** after a change to Loop. |
+| [Ability with a program](images/ability-group.png) | Group controls and the undo symbol after a change to Loop. |
+| [Suggestion list](../evidence/261/after/closed-390.png) and [open suggestion](../evidence/261/after/open-390.png) | The arrow is beside **Alle Elemente anzeigen** and **Elemente ausblenden**. |
 | [Personal conflict](images/ability-conflict.png) | The program panel shows the personal conflict and the full 1.10 BV for the connection. |
 | [Jumps](images/jumps.png) and [three languages at four sizes](../evidence/238/README.md) | Bronze with Lutz off. The rotation switch is below the jump limits. |
 | [Exclusions](images/ability-exclusions.png) | The four buttons stay in view. **Exclusions** is selected. |
