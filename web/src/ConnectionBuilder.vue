@@ -160,8 +160,8 @@ watch([prefix,()=>props.context,()=>props.limits,()=>props.excludedConnections,(
 .selected-parts button{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:6px;gap:4px}
 .selected-parts button:last-child{margin-left:auto}
 .selected-parts [data-prefix] svg{width:14px}
-.connection-options{gap:0}
-.connection-options button{flex:1 0 9em;border:0;border-bottom:1px solid var(--border);text-align:left;border-radius:0}
+.connection-options{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5em,1fr))}
+.connection-options button{text-align:left}
 .completion{position:sticky;top:0;z-index:1}
 .connection-choice button{min-height:44px}
 </style>

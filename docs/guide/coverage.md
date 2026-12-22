@@ -73,6 +73,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | All codes in each summary, comparison button above navigation, selection across pages and filters, removal of hidden selections and keyboard focus | [Comparison](suggestions.md#compare-the-alternatives) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
 | Exclusion from results, outdated values and recalculation | [Calculate suggestions](suggestions.md#exclude-a-connection-and-calculate-again) | [Exclusion and recalculation](suggestion-tests.md#exclusion-and-recalculation) |
 | Adoption from the list or comparison, required occurrences, undo and redo in the program history | [Adoption](suggestions.md#use-a-program-and-undo-the-change) | [Adoption and undo](suggestion-tests.md#adoption-and-undo) |
+| Program menu symbols, dismissal and one execution for each action | [Program menu](program-library.md) | [Program library and history](program-tests.md#program-library-and-history) |
 | Active limits, exclusions and category rules | [Check the search settings](suggestions.md#check-the-search-settings) | [Search settings](suggestion-tests.md#search-settings) |
 | Check required entries, release a repeated jump and review search diagnostics | [Check the required entries](suggestions.md#check-the-required-entries) and [recovery](suggestions.md#recover-from-a-problem) | [Conflict recovery](suggestion-tests.md#conflict-recovery) |
 | Check settings before calculation and select one occurrence or a whole connection | [Release one occurrence](suggestions.md#release-one-occurrence) | [Release and undo](suggestion-tests.md#release-and-undo) |
@@ -128,7 +129,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Long program title](images/long-title.png) | At 390 px, the title uses two lines beside the history controls. |
 | [Save after a scroll](images/save-scrolled.png) | After you save at row 16, check the message below the title. |
 | [Save confirmation](images/save-320.png) | Check the message below Winter on a 320 px screen. |
-| [Program menu](images/program-menu.png) | Select an action for the open draft. |
+| [Program menu](images/program-menu.png) | Each of the six actions has a symbol. The page behind the menu is dark. |
 | [Planner at 320 px](images/planner-320.png) | Both entry actions are above the navigation buttons. |
 | [Practice at 320 px](images/practice-320.png) | Both passes, the tracing control, help and the download button fit in one row. |
 | [Phone workspace](images/mobile.png) | Select **Program planner** to return to the list of tools. Check the category and four navigation buttons. |
@@ -190,7 +191,8 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Search settings](../evidence/237/restrictions.png) | Gold excludes 1Lz+1Lo. The required 1F+1Lo stays in the program. |
 | [First parts in Bronze](../evidence/249/after/bronze-parts-390.png) | The builder shows five first jumps. Waltz is not in the list. |
 | [No possible connection](../evidence/249/after/no-toe-loop-or-loop-390.png) | Toe loop and loop are off. The message refers to **Ability**. |
-| [Gold connection](../evidence/237/connection.png) | Check 1.10 for the pair. Select a third part or **Undo last part**. |
+| [Jump parts](../evidence/260/after/parts-390.png) | Each part is a button with a border. |
+| [Gold connection](images/connection.png) | Check 1.10 for the pair. Select a third part or **Undo last part**. |
 | [Sequence replacement](../evidence/237/replace-connection.png) | Check the original row and the sequence value of 1.70. |
 | [Gold exclusions](../evidence/234/phone-exclusion.png) | Check the separate lists and the direct step into the Axel. |
 | [Required Loop](../evidence/237/required-loop.png) | Only the first of two identical connections blocks the calculation. |

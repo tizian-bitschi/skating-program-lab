@@ -159,6 +159,8 @@ Each link names a test in the selected file. Titles with variables cover several
 
 | Expected result | Test |
 | --- | --- |
+| In Bronze, tap 1Lz and 1Lo. The value is 1.10 and the search field is empty. Direct entry of 1Lz+1Lo gives the same value. | [`1Lz and 1Lo by touch give 1.10 and an empty search field`](../../web/tests/menu-and-parts.spec.ts) |
+| Part buttons have a border and a focus outline. They are disabled during a request. | [`part buttons show focus and are disabled while the next parts load`](../../web/tests/menu-and-parts.spec.ts) |
 | A pair can end or take a third jump. Keyboard entry and reordering preserve the selected codes. | [`optional pair and third jump, translated names, keyboard reorder and reflow`](../../web/tests/manual.spec.ts) |
 | The Gold pair gives 110 hundredths. A third Loop remains available. The Axel sequence gives 170 hundredths. | [`optional_pair_completion_third_jump_and_exact_exclusion_are_independent`](../../service/tests/manual.rs), [`sequence_assumption_is_preserved_and_malformed_transport_is_typed`](../../service/tests/manual.rs) |
 | The builder shows a value only for a complete choice. Check the Euler, correction, cancellation and replacement. | [`Gold corrections preserve the prefix and leave the program intact until replacement`](../../web/tests/builder.spec.ts) |
@@ -230,6 +232,9 @@ Each link names a test in the selected file. Titles with variables cover several
 
 | Expected result | Test |
 | --- | --- |
+| Each of the six menu actions has a symbol beside its text in each language. | [`all six menu actions have a symbol beside the text at ${width} x ${height}`](../../web/tests/menu-and-parts.spec.ts) |
+| Escape, **Close** and Back close the menu. Winter, its versions and 5.70 BV stay the same. The menu button gets the focus. | [`the menu backdrop is dark and dismissal leaves Winter unchanged`](../../web/tests/menu-and-parts.spec.ts) |
+| A double click on **Save version** creates one version and stays in the program. | [`each menu action runs one time`](../../web/tests/menu-and-parts.spec.ts) |
 | After Back, Forward shows Winter in the name field. The library stays empty. | [`Forward restores the name dialog without submitting it`](../../web/tests/library.spec.ts) |
 | The empty draft Winter stays in the library when Summer opens. | [`a named empty draft survives a new program`](../../web/tests/library.spec.ts) |
 | The Undo and Redo labels fit on a 320 × 480 screen. | [`toolbar labels follow keyboard focus and hover on a short phone`](../../web/tests/library.spec.ts) |

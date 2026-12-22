@@ -338,7 +338,9 @@ For this example, select **Adult Gold** with Lutz and Loop enabled.
    To replace an entry, select **Replace 1Lz+1Lo**.
 6. After an addition, select **Back to program**. To add another connection, open the builder again and select the parts.
 
-![The builder offers the pair and also shows possible next parts](../evidence/237/connection.png)
+[Buttons for the first part](../evidence/260/after/parts-390.png)
+
+![The builder offers the pair and also shows possible next parts](images/connection.png)
 
 You can also paste `1Lz+1Lo` in the element search field.
 Check the parts and select the available connection. Select **Jumps** to return to individual jumps.
