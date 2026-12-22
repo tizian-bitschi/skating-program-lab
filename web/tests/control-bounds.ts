@@ -25,6 +25,17 @@ export async function checkText(container:Locator){
  expect(clipped).toBeNull();
 }
 
+/** The longest given text must fit in the visible part of the list control. */
+export async function checkSelectText(select:Locator,texts:string[]){
+ const missing=await select.evaluate((el:HTMLSelectElement,texts)=>{
+  const style=getComputedStyle(el),canvas=document.createElement('canvas').getContext('2d')!;
+  canvas.font=style.font;
+  const width=Math.max(...texts.map(text=>canvas.measureText(text).width));
+  return width-(el.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight));
+ },texts);
+ expect(missing).toBeLessThanOrEqual(0);
+}
+
 export async function checkSitSpinChoices(choice:(code:string)=>Locator,checkAction:(level:Locator,code:string)=>Promise<void>){
  for(const code of ['SSpB','SSp1','CSSpB','CSSp1']){
   const level=choice(code);

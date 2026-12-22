@@ -276,7 +276,7 @@ button:active{background:#c9e8e2}
  .navbar label span,.navbar strong span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
  .navbar select{font-size:15px;min-height:44px;width:100%;padding:5px 6px}
  .panel-navigation{background:#fff;padding-inline:5px}
- .panel-navigation button{padding:4px 2px;font-size:13px;min-height:52px;color:var(--muted)}
+ .panel-navigation button{padding:4px 2px;color:var(--muted)}
  .panel-navigation button[aria-current]{color:#005a4c;background:var(--ice)}
  .panel-navigation button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
  .panel-navigation button svg{display:block;margin:0 auto 2px}
@@ -395,7 +395,7 @@ html:has([data-panel=suggestions] .compare-bar){scroll-padding-bottom:var(--comp
  .planner-frame .navbar :is(button,select){border:none;background:transparent;color:white;font-weight:650}
  .planner-frame .navbar select.compact-language,.tool-bar select.compact-language{appearance:none;min-width:44px;text-align:center;border-radius:0;background:var(--language-divider,linear-gradient(#547180,#547180) left center/1px 20px no-repeat)}
  .compact-language option{color:var(--ink);background:white}
- .planner-frame .navbar .home{max-width:43%;white-space:normal;overflow-wrap:anywhere;display:flex;align-items:center;gap:10px;text-align:left;font-size:15px;font-weight:600}
+ .planner-frame .navbar .home{max-width:43%;white-space:normal;overflow-wrap:anywhere;gap:10px;text-align:left;font-size:15px;font-weight:600}
  .planner-frame .navbar .home svg{flex:none}
  .planner-frame .navbar [data-testid=category]{text-align:right}
  .planner-frame .panel-navigation{padding:10px 4px calc(10px + env(safe-area-inset-bottom))}
@@ -411,7 +411,6 @@ html:has([data-panel=suggestions] .compare-bar){scroll-padding-bottom:var(--comp
 @media(min-width:1100px){.app-frame[data-panel=ability] .workbar{margin:33px 20px 0 8px}}
 .app-frame[data-panel=ability] .storage-saved{position:absolute;width:1px;overflow:hidden;height:1px;clip-path:inset(50%)}
 @media(max-width:600px){
- .panel-navigation button{font-size:12px}
  #area-suggestions .search-results .suggestion-elements li{padding:5px 0}
  #area-suggestions .filters .code-filter{margin:0}
  #area-suggestions .search-results>li details[open] .suggestion-elements li{display:grid;grid-template-columns:1fr auto;gap:2px 6px}

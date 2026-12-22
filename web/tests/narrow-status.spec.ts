@@ -1,12 +1,7 @@
 import {expect,test,type Page} from '@playwright/test';
-import {checkText} from './control-bounds';
-import {add,navigate,openAbility,openPlanner,saveVersion,setEnabled} from './picker';
+import {checkSelectText,checkText} from './control-bounds';
+import {add,enterWinter,navigate,openAbility,openPlanner,saveVersion,setEnabled} from './picker';
 
-async function winter(page:Page){
- await openPlanner(page);
- await page.getByLabel('Language').selectOption('en');
- for(const code of ['1Lz','SSp1','ChSq1'])await add(page,code);
-}
 const reason=(page:Page)=>page.locator('.planning-search [role=alert]');
 const calculate=(page:Page)=>page.getByTestId('calculate');
 // The first state after the view opens. No scrolling is permitted before this check.
@@ -22,7 +17,7 @@ async function checkFirstView(page:Page){
 
 test('at 320 px the status symbol is beside its text and the language code is complete',async({page})=>{
  await page.setViewportSize({width:320,height:568});
- await winter(page);
+ await enterWinter(page);
  await saveVersion(page,'Winter');
  await navigate(page,'program');
  for(const locale of ['de','ru','en']){
@@ -35,18 +30,14 @@ test('at 320 px the status symbol is beside its text and the language code is co
   await checkText(state);
   const language=page.getByLabel(/^(Language|Sprache|Язык)$/);
   await expect(language).toBeInViewport({ratio:1});
-  // The selected option shows the code. Its text must fit in the control.
-  expect(await language.evaluate((el:HTMLSelectElement)=>{
-   const style=getComputedStyle(el),canvas=document.createElement('canvas').getContext('2d')!;
-   canvas.font=style.font;
-   return canvas.measureText(el.value.toUpperCase()).width<=el.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
-  })).toBe(true);
+  // The selected option shows the code.
+  await checkSelectText(language,[(await language.inputValue()).toUpperCase()]);
  }
 });
 
 test('the save message and the status are visible together at 320 px',async({page})=>{
  await page.setViewportSize({width:320,height:568});
- await winter(page);
+ await enterWinter(page);
  await page.getByTestId('program-menu').click();
  await page.getByTestId('save-version').click();
  await expect(page.locator('.app-toast')).toHaveText('Version saved.');
@@ -57,7 +48,7 @@ test('the save message and the status are visible together at 320 px',async({pag
 for(const [width,height] of [[320,568],[390,844],[844,390],[1280,900]] as const){
  test(`a personal conflict and the disabled calculation are visible on entry at ${width} x ${height}`,async({page})=>{
   await page.setViewportSize({width,height});
-  await winter(page);
+  await enterWinter(page);
   await setEnabled(page,'Lz',false);
   const searches:string[]=[];
   page.on('request',request=>{if(request.url().includes('/searches'))searches.push(request.url());});
@@ -93,8 +84,12 @@ test('a jump repetition shows its rows with the disabled calculation until one r
  // A single jump can occur two times in the free program of an adult.
  for(let i=0;i<3;i++)await add(page,'1T');
  await navigate(page,'suggestions');
- await expect(reason(page)).toContainText('1T · 3× · Repeated too often in rows 1, 2, 3');
+ await expect(reason(page)).toContainText('Extra jump · 3 · 1T · Rows 1, 2, 3');
  await checkFirstView(page);
+ for(const [locale,text] of [['de','Überzähliger Sprung · 3 · 1T · Zeilen 1, 2, 3'],['ru','Лишний прыжок · 3 · 1T · Строки 1, 2, 3'],['en','Extra jump · 3 · 1T · Rows 1, 2, 3']] as const){
+  await page.getByLabel(/^(Language|Sprache|Язык)$/).selectOption(locale);
+  await expect(reason(page)).toContainText(text);
+ }
  await page.locator('.requirements').getByRole('checkbox').last().uncheck();
  await expect(reason(page)).toHaveCount(0);
  await expect(calculate(page)).toBeEnabled();
@@ -127,14 +122,18 @@ for(const [width,height] of [[320,568],[390,844],[844,390]] as const){
  });
 }
 
-test('the reason stays in view after a return from earlier results',async({page})=>{
+test('outdated results and the search settings show the reason for the disabled calculation',async({page})=>{
  await page.setViewportSize({width:844,height:390});
- await winter(page);
+ await enterWinter(page);
  await navigate(page,'suggestions');
  await calculate(page).click();
  await expect(page.locator('.search-results>li').first()).toBeVisible({timeout:20000});
  await setEnabled(page,'Lz',false);
  await navigate(page,'suggestions');
+ await expect(page.getByTestId('search-stale')).toBeVisible();
+ await expect(calculate(page)).toBeDisabled();
+ await expect(reason(page)).toContainText('1 · 1Lz');
+ await checkFirstView(page);
  await page.getByTestId('search-settings').click();
  await expect(reason(page)).toContainText('1 · 1Lz');
  await page.evaluate(()=>window.scrollTo(0,0));

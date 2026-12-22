@@ -1,6 +1,6 @@
 import type {Page} from '@playwright/test';
 import {checkTarget,checkText} from './control-bounds';
-import {add,navigate,openPlanner,saveVersion} from './picker';
+import {add,enterWinter,navigate,openPlanner,saveVersion} from './picker';
 import {expect,test} from './search-fixture';
 
 // The header must not move or change its controls between the views of one tool.
@@ -15,9 +15,7 @@ const sizes=[[320,568],[390,844],[844,390],[1280,900]] as const;
 for(const [width,height] of sizes){
  test(`all planner views have one header and one return action at ${width}px`,async({page})=>{
   await page.setViewportSize({width,height});
-  await openPlanner(page);
-  await page.getByLabel('Language').selectOption('en');
-  for(const code of ['1Lz','SSp1','ChSq1'])await add(page,code);
+  await enterWinter(page);
   await saveVersion(page,'Winter');
   const starts:string[]=[];
   page.on('request',request=>{

@@ -2,6 +2,7 @@
 import {computed,nextTick,onBeforeUnmount,onMounted,ref,watch} from 'vue';
 import {useRequiredCheck} from './required-check';
 import {conflictText} from './assessment-findings';
+import {excessJump} from './manual-text';
 import ActionIcon from './ActionIcon.vue';
 import {appText} from './app-text';
 import ResultList,{pageSize} from './ResultList.vue';
@@ -264,15 +265,15 @@ watch(signature,()=>{
 const invalidRequest=computed(()=>['invalid_cursor','creation_conflict','invalid_entry_id','malformed_json','request_invalid'].includes(problem.value));
 const needsReview=computed(()=>invalidRequest.value||(!stale.value&&update.value?.status==='infeasible'));
 const reviewText=computed(()=>({
- en:{help:'Check your requirements and restrictions.',limits:'Review ability',excluded:'Review exclusions',personal:'Personal conflict',rows:'Repeated too often in rows',spinCount:'Too many required spins',spinType:'The spin type repeats'},
- de:{help:'Prüfe deine Vorgaben und Einschränkungen.',limits:'Können prüfen',excluded:'Ausschlüsse prüfen',personal:'Persönlicher Konflikt',rows:'Zu oft in den Zeilen',spinCount:'Zu viele Pirouetten festgelegt',spinType:'Die Pirouettenart wiederholt sich'},
- ru:{help:'Проверьте обязательные элементы и ограничения.',limits:'Проверить навыки',excluded:'Проверить исключения',personal:'Личное ограничение',rows:'Слишком много повторов в строках',spinCount:'Слишком много обязательных вращений',spinType:'Тип вращения повторяется'}
+ en:{help:'Check your requirements and restrictions.',limits:'Review ability',excluded:'Review exclusions',personal:'Personal conflict',rows:'Rows',spinCount:'Too many required spins',spinType:'The spin type repeats'},
+ de:{help:'Prüfe deine Vorgaben und Einschränkungen.',limits:'Können prüfen',excluded:'Ausschlüsse prüfen',personal:'Persönlicher Konflikt',rows:'Zeilen',spinCount:'Zu viele Pirouetten festgelegt',spinType:'Die Pirouettenart wiederholt sich'},
+ ru:{help:'Проверьте обязательные элементы и ограничения.',limits:'Проверить навыки',excluded:'Проверить исключения',personal:'Личное ограничение',rows:'Строки',spinCount:'Слишком много обязательных вращений',spinType:'Тип вращения повторяется'}
 }[props.locale]));
 // Each reason that disables the calculation. It stays with the disabled button.
 const blockReasons=computed(()=>[
- ...conflicts.value.map(({code,ids})=>{
-  const rows=props.entries.flatMap((entry,i)=>ids.includes(entry.id)?[i+1]:[]).join(', ');
-  return `${code} · ${ids.length}× · ${reviewText.value.rows} ${rows}`;
+ ...conflicts.value.map(({code,ids,excessIds})=>{
+  const rows=(list:string[])=>props.entries.flatMap((entry,i)=>list.includes(entry.id)?[i+1]:[]).join(', ');
+  return `${excessJump[props.locale]} · ${rows(excessIds)} · ${code} · ${reviewText.value.rows} ${rows(ids)}`;
  }),
  ...personalBlocks.value
 ]);
@@ -281,7 +282,7 @@ const personalBlocks=computed(()=>plan.value?.personalConflicts.flatMap(finding=
  if(index<0)return [];
  return [reviewText.value.personal+' · '+(index+1)+' · '+props.entries[index]!.code+' — '+conflictText(finding,props.locale)];
 })??[]);
-// Keep the reasons and the button in view, but only when the page above them stays usable.
+// Outdated results show the reasons at the top. The search settings keep them at the bottom, if the page above stays usable.
 const root=ref<HTMLElement>(),panelHeight=ref(0),screenHeight=ref(window.innerHeight);
 const showReasons=computed(()=>!resultsOpen.value&&blockReasons.value.length>0);
 // The navigation and two rows of the page.
@@ -378,11 +379,11 @@ defineExpose({resultsOpen,resultsTitle,showResults,stale,conflicts,invalidate,bu
  <template v-if="!resultsOpen">
  <p v-if="checking" role="status">{{checkText.checking}}</p>
  <p v-else-if="checkFailed && !busy" role="alert">{{checkText.failed}} <button @click="check">{{checkText.retry}}</button></p>
- <div v-if="blockReasons.length" role="alert">
+ </template>
+ <div v-if="blockReasons.length&&(!resultsOpen||stale&&!comparisonOpen)" role="alert">
   {{labels.request_invalid}}
   <ul><li v-for="(reason,index) in blockReasons" :key="index">{{reason}}</li></ul>
  </div>
- </template>
  <div class="search-actions" v-show="!comparisonOpen||busy">
  <button v-if="showingList" class="return" data-testid="search-settings" @click="showResults(false,true)"><ActionIcon name="back"/>{{appText[locale].backToConditions}}</button>
  <button v-if="!resultsOpen&&canReturn" ref="resultsButton" data-testid="show-results" @click="showResults(true,true)">{{resultsTitle}}</button>

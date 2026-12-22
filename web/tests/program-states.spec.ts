@@ -1,7 +1,7 @@
 import {expect,test,type Page} from '@playwright/test';
 import {libraryKey,parseLibrary} from '../src/library';
 import {workspaceKey} from '../src/workspace';
-import {add,navigate,openPlanner,saveVersion} from './picker';
+import {add,enterWinter,navigate,openPlanner,saveVersion} from './picker';
 
 const first='No version yet',stored='Saved',changed='Changed since the last version';
 const state=(page:Page)=>page.getByTestId('version-state');
@@ -13,8 +13,7 @@ async function start(page:Page){
 }
 // Adult Bronze 2026/27, Communication 2786: 1Lz 0.60, SSp1 1.60, SSpB 1.30, ChSq1 3.50.
 async function winter(page:Page){
- await start(page);
- for(const code of ['1Lz','SSp1','ChSq1'])await add(page,code);
+ await enterWinter(page);
  await saveVersion(page,'Winter');
  await navigate(page,'library');
  await expect(row(page)).toContainText('5.70');

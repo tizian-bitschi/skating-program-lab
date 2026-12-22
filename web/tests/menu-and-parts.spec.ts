@@ -1,14 +1,12 @@
 import {expect,test,type Locator,type Page} from '@playwright/test';
 import {libraryKey,parseLibrary} from '../src/library';
 import {checkTarget,checkText} from './control-bounds';
-import {add,navigate,openPicker,openPlanner,saveVersion} from './picker';
+import {add,enterWinter,navigate,openPicker,openPlanner,saveVersion} from './picker';
 
 const entries=(page:Page)=>page.getByTestId('program-entry').locator('.entry-line code');
 const menu=(page:Page)=>page.locator('.program-menu');
 async function winter(page:Page){
- await openPlanner(page);
- await page.getByLabel('Language').selectOption('en');
- for(const code of ['1Lz','SSp1','ChSq1'])await add(page,code);
+ await enterWinter(page);
  await saveVersion(page,'Winter');
  await navigate(page,'program');
 }

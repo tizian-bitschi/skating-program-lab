@@ -1,5 +1,5 @@
 import {selectCategory} from './category';
-import {checkText} from './control-bounds';
+import {checkSelectText,checkText} from './control-bounds';
 import {add,editProgram,navigate,openPlanner,setEnabled} from './picker';
 import {bronzeLayouts,expect,test,type Page} from './search-fixture';
 
@@ -96,12 +96,7 @@ test('zero matches show the scope and the reset in each language',async({page})=
   await checkText(output);
   await expect(page.getByRole('button',{name:reset,exact:true})).toBeVisible();
   // The longest option must fit in the list control.
-  expect(await sort(page).evaluate((el:HTMLSelectElement)=>{
-   const style=getComputedStyle(el),canvas=document.createElement('canvas').getContext('2d')!;
-   canvas.font=style.font;
-   const text=Math.max(...Array.from(el.options,option=>canvas.measureText(option.text).width));
-   return text<=el.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
-  })).toBe(true);
+  await checkSelectText(sort(page),await sort(page).locator('option').allTextContents());
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
  }
  await expect(page.getByTestId('search-maximum')).toContainText('10.70');

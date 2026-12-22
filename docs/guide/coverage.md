@@ -138,7 +138,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Save confirmation](images/save-320.png) | Check the message below Winter on a 320 px screen. |
 | [Program menu](images/program-menu.png) | Each of the six actions has a symbol. The page behind the menu is dark. |
 | [Planner at 320 px](images/planner-320.png) | Both entry actions are above the navigation buttons. |
-| [Practice at 320 px](images/practice-320.png) | Both passes, the tracing control and the download button fit in one row. The help button is in the header. |
+| [Practice at 320 px](images/practice-320.png) | Both passes, the tracing control, the edge legend and the download button fit in one row. The help button is in the header. |
 | [Phone workspace](images/mobile.png) | Select **Program planner** to return to the list of tools. Check the category and four navigation buttons. |
 | [Ability at 1099 px](images/navigation-phone.png) and [1100 px](images/navigation-desktop.png) | The navigation buttons move from the bottom to the left. |
 | [Step generator](images/steps.png) | Select **Same side**. Under **Step types**, select **Required** for Three Turn, Bracket and Rocker. Use **−** and **+** to change the length. |

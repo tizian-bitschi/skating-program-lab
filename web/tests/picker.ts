@@ -32,6 +32,12 @@ export async function add(page:Page,code:string){
  await page.getByTestId('add-'+code).click();
  await page.getByTestId('close-element-picker').click();
 }
+/** Open an English planner with 1Lz, SSp1 and ChSq1. Adult Bronze gives 5.70 BV. */
+export async function enterWinter(page:Page){
+ await openPlanner(page);
+ await page.getByLabel('Language').selectOption('en');
+ for(const code of ['1Lz','SSp1','ChSq1'])await add(page,code);
+}
 export async function editProgram(page:Page,index=0){
  await navigate(page,'program');
  const toggle=page.getByTestId('program-entry').nth(index).locator('.entry-line');

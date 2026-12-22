@@ -1,7 +1,7 @@
 import {expect,test,type Locator,type Page} from '@playwright/test';
 import {selectCategory} from './category';
 import {checkText} from './control-bounds';
-import {add,navigate,openPicker,openPlanner,saveVersion,setEnabled,setMaximum} from './picker';
+import {add,enterWinter,navigate,openPicker,openPlanner,saveVersion,setEnabled,setMaximum} from './picker';
 import {editorText} from '../src/manual-text';
 
 const check=(page:Page)=>page.getByTestId('assessment').getByRole('status');
@@ -84,9 +84,7 @@ test('compliant, incomplete and noncompliant programs have different text, symbo
 });
 
 test('a personal conflict keeps the compliant result and names its cause in each language',async({page})=>{
- await openPlanner(page);
- await page.getByLabel('Language').selectOption('en');
- for(const code of ['1Lz','SSp1','ChSq1'])await add(page,code);
+ await enterWinter(page);
  await saveVersion(page,'Winter');
  await setEnabled(page,'Lz',false);
  await navigate(page,'program');
@@ -164,9 +162,7 @@ test('a called Waltz has the code 1A in both repetition findings',async({page})=
 });
 
 test('pending and failed checks stay neutral and a late reply cannot replace the current result',async({page})=>{
- await openPlanner(page);
- await page.getByLabel('Language').selectOption('en');
- for(const code of ['1Lz','SSp1','ChSq1'])await add(page,code);
+ await enterWinter(page);
  await expect(check(page)).toHaveAttribute('data-check','compliant');
  let release!:()=>void,replied!:()=>void;
  const gate=new Promise<void>(resolve=>{release=resolve;});
