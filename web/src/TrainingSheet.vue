@@ -71,7 +71,7 @@ function print(){
 <style scoped>
 .sheet{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .sheet h2{font-size:1.6rem;margin-bottom:4px}
-.sheet p{margin:0 0 16px}
+.sheet p{margin:0 0 12px}
 .summary{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;background:var(--ice);padding:12px;font-size:1.125rem}
 .total{font-size:1.25rem}
 .sheet ol{padding:0;margin:0 0 16px}
