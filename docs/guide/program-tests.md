@@ -226,6 +226,13 @@ Each link names a test in the selected file. Titles with variables cover several
 
 | Expected result | Test |
 | --- | --- |
+| A new draft shows **Active** and **No version yet**, also after a reload. | [`an active draft has no version before the first save`](../../web/tests/program-states.spec.ts) |
+| Winter has 5.70 BV and **Saved**. SSpB gives 5.40 BV, **Changed since the last version** and still one version. A second save gives two versions and **Saved**. | [`automatic storage keeps the version count and a new version removes the changed state`](../../web/tests/program-states.spec.ts) |
+| Undo restores 5.70 BV and **Saved** without a new version. | [`Undo to the content of the latest version shows the saved state`](../../web/tests/program-states.spec.ts) |
+| With Winter and Summer, only the active Summer row shows a version state. | [`only the active program shows a version state`](../../web/tests/program-states.spec.ts) |
+| When the browser cannot store SSpB, the row does not show **Saved**. The message stays. | [`a storage failure does not show the saved state`](../../web/tests/program-states.spec.ts) |
+| A change in another tab shows its message. The row does not show **Saved**. | [`a change in another tab keeps its own message and does not show the saved state`](../../web/tests/program-states.spec.ts) |
+| **New program** is the dialog title and **Create** is the button. | [`the creation dialog has a title and a different confirmation in each language`](../../web/tests/program-states.spec.ts) |
 | After Back, Forward shows Winter in the name field. The library stays empty. | [`Forward restores the name dialog without submitting it`](../../web/tests/library.spec.ts) |
 | The empty draft Winter stays in the library when Summer opens. | [`a named empty draft survives a new program`](../../web/tests/library.spec.ts) |
 | The Undo and Redo labels fit on a 320 × 480 screen. | [`toolbar labels follow keyboard focus and hover on a short phone`](../../web/tests/library.spec.ts) |

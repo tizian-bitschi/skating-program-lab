@@ -382,6 +382,7 @@ Use the same browser profile and site to open the draft again.
 
 **No version yet** identifies a draft without a saved version.
 **Changed since the last version** means that the open program differs from its latest version.
+The [library](program-library.md#compare-programs-in-library) also shows **Saved** when both are the same.
 For a new draft, select **Save version** to keep the name after a reload.
 For a saved program, select **Rename** in **Program menu** to [change only the name](program-library.md#keep-a-version).
 For named versions, use the [local library](program-library.md). A different browser profile, host or port uses separate storage.

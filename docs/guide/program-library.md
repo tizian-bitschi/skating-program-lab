@@ -46,8 +46,16 @@ The app shows the name field only after you select an action.
 
 Favorites come first. The most recent version comes first in each group.
 Each row shows the name, category, **Credited BV**, check result and element codes.
-**Last saved** gives the date and time of the latest version.
-**Active** identifies the open draft. A changed draft without a version has a separate row.
+**Latest version** gives the date and time of the last explicit save.
+**Active** identifies the open program. The text after **Active** compares it with its latest version:
+
+- **No version yet**: you did not save a version of this draft. The draft has a separate row.
+- **Saved**: the open program is the same as its latest version.
+- **Changed since the last version**: the open program is different. The browser keeps the changes, but they are not in a version.
+
+Automatic storage does not create a version. To create one, select **Save version** in **Program menu**.
+If the browser cannot store the draft, the row does not show **Saved**. Read the message above the page.
+
 For example, select Adult Silver in an empty Adult Bronze draft. The row shows Adult Silver.
 Select the active row to return to the editor. Your search and edit history stay available.
 The active row uses the current [assessment](program.md#read-the-assessment).
@@ -79,14 +87,14 @@ For other programs, leave **Library** and return to it.
 Until you reload the page, the app uses previous results for unchanged inputs.
 These checks do not open a program or change versions, edit history or search results.
 
-![A favorite and the active draft](images/library.png)
+![A favorite and the active program with its version state](images/library.png)
 
 ## Start or open a program
 
 1. In **Library** or **Program menu**, select **New program**.
 2. Check the category in the [dialog](images/new-program.png).
 3. Keep the automatic name or enter a **Program name**.
-4. Select **New program**.
+4. Select **Create**.
 
 The empty program opens immediately. It keeps the category, limits, rotation preference and exclusions.
 
