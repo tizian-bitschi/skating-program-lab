@@ -85,7 +85,7 @@ Use **Open original source** to check the cited document where a link is availab
 ![The duplicate sit spin causes a violation. The finding identifies the code and the source page.](images/findings.png)
 
 Each [affected row](images/error.png) shows **Check this category rule** and **Replace**.
-A personal conflict shows **Conflicts with your limits** on the applicable row.
+A personal conflict shows **Conflicts with your limits** and the cause on the applicable row.
 A finding for the program as a whole does not mark a row.
 
 1. On row 4, select **Replace** (two opposite arrows).
@@ -206,22 +206,28 @@ The app checks all entries after a change to the program, category or personal s
 The check does not start a search. **Keep for suggestions** has no effect on this check.
 Read the result and **Credited BV** above the list.
 
-- **Construction complies with category rules** means that the plan meets the category requirements.
-- **Incomplete** means that required elements are missing.
+Each result has a symbol, a text and a color. The text and the symbol also identify the result without color.
+
+- **Construction complies with category rules** (green, check mark) means that the plan meets the category requirements.
+- **Incomplete** (amber, circle with a line) means that required elements are missing.
   In [Adult Silver](images/draft.png), `1Lz` alone gives 0.60 BV.
   Select **Choose a spin**. Add `SSpB`. The plan now complies and has 1.90 BV.
   In Adult Gold, select **Choose ChSp1** for a missing choreographic spin.
   Under **Choreography & steps**, select **+** beside `ChSp1`.
   In Senior, the app shows one correction for a missing ChSp1.
   Open **Rule and source** to see all applicable references.
-- **Construction breaks category rules** means the complete plan has a violation.
+- **Construction breaks category rules** (red, warning triangle) means the complete plan has a violation.
   If required elements are also missing, the app shows the violation first.
   Read **Category findings** above **Add an element**.
   Each finding shows the applicable rows if available.
   Expand **Rule and source** for the document edition and the location of the rule.
   **Open original source** appears only if the app has a link for that edition.
 - **Personal conflicts** identify a limit or preference. They do not change the category result or the BV.
+  They are below the result and have a vertical line at the left. The row also gives the cause.
+  For example, disable Lutz. The row shows **Conflicts with your limits · Off in “Ability” · Lutz**.
+  A maximum or an exact exclusion has its own cause.
 - **Input cannot be assessed** gives no verdict. Check the category and the selected codes.
+- A check in progress, a failed check and an input without a verdict have a gray area and no symbol.
 - If assessment or repertoire loading fails, check the service. Select **Try again**.
 
 For example, enter two `1T` jumps in a new Adult Bronze program.
@@ -301,7 +307,7 @@ Select **Undo ability change** above **Ability** to reverse the last group chang
 You can use the [group controls](images/ability-group.png) with entries in your program.
 To start a calculation, open **Suggestions**.
 
-[Jump settings](images/jumps.png) · [Personal conflict](images/ability-conflict.png)
+[Jump settings](images/jumps.png) · [Personal conflict](../evidence/251/after/personal-390.png)
 
 A change to a limit, a group or the rotation preference keeps each entry in its position.
 The app shows **Conflicts with your limits** on each affected row.

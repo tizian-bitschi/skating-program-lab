@@ -162,7 +162,9 @@ The Training page uses the editor assessment. It does not calculate scores. See
 
 ## Browser icons and controls
 
-[ActionIcon](../web/src/ActionIcon.vue) supplies the SVG paths for navigation and element entry.
+[ActionIcon](../web/src/ActionIcon.vue) supplies the SVG paths for navigation, element entry and check results.
+[checkState](../web/src/library-assessments.ts) gives the check result for the editor, the library and the training sheet.
+[CheckResult](../web/src/CheckResult.vue) shows its symbol and text. The `data-check` attribute sets the color.
 Use the 24 × 24 view box, rounded strokes and `currentColor`. Hide the SVG from assistive technology.
 Keep the event handler, keyboard focus and state on the button. Give the button at least 44 × 44 CSS pixels.
 For an icon without text, give the button a local name and show it on hover and keyboard focus.

@@ -58,7 +58,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Category limits, separate spin variants, jump classes, rotation preference, steps, choreography, group changes, personal conflicts and undo | [Ability](program.md#adjust-ability) | [Set personal limits](program-tests.md#set-personal-limits) |
 | Program title, credited value, check result, entry actions and save confirmation | [Program editor](program.md#use-the-program-editor) | [Winter and the program menu](program-tests.md#enter-and-assess-a-program) |
 | Direct replacement of an affected occurrence or whole connection, movement, removal and undo | [Correct a violation](program.md#correct-a-violation) | [Occurrence tests](program-tests.md#enter-and-assess-a-program) |
-| Automatic checks for missing requirements and violations, grouped findings, personal conflicts and original sources | [Read the result](program.md#read-the-assessment) | [Assessment tests](program-tests.md#enter-and-assess-a-program) |
+| Automatic checks with a symbol, text and color for each result, missing requirements and violations, grouped findings, personal conflicts and original sources | [Read the result](program.md#read-the-assessment) | [Assessment tests](program-tests.md#enter-and-assess-a-program) |
 | Element lookup, duplicates, requirements, order, draft, complete plan, credited values and findings | [Editor](program.md#edit-the-plan) | [Enter and assess a program](program-tests.md#enter-and-assess-a-program) |
 | Table values, part removal, undo and replacement of a connection | [Connect jumps](program.md#connect-jumps) | [Builder tests](program-tests.md#connect-jumps-and-exclude-exact-connections) |
 | Separate lists for combinations and sequences, required conflicts, release and undo | [Exclude or restore](program.md#exclude-or-restore-a-connection) | [Exact exclusions](program-tests.md#connect-jumps-and-exclude-exact-connections) |
@@ -155,7 +155,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Trash](images/trash.png) | Summer stays active when you restore Winter. |
 | [Library](images/library.png) | The list shows 0.40 BV for the favorite Summer and 0.80 BV for the active program Winter. |
 | [Ability with a program](images/ability-group.png) | Group controls and **Undo ability change** after a change to Loop. |
-| [Personal conflict](images/ability-conflict.png) | The program panel shows the personal conflict and the full 1.10 BV for the connection. |
+| [Disabled Lutz in Winter](../evidence/251/after/personal-390.png) | The result stays green with 5.70 BV. The conflict and its cause are separate. |
 | [Jumps](images/jumps.png) and [three languages at four sizes](../evidence/238/README.md) | Bronze with Lutz off. The rotation switch is below the jump limits. |
 | [Exclusions](images/ability-exclusions.png) | The four buttons stay in view. **Exclusions** is selected. |
 | [Spin settings](images/spin.png) | Adult Bronze with CSSp off and SSp at level 1. |
@@ -171,8 +171,8 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Selected spin](images/edit.png) | Check 5.70 BV after the level change. Use the arrows to move an entry. |
 | [Phone program](images/phone-plan.png) | Check the values in skating order. |
 | [Element controls](images/row.png) | Replace the sit spin or change its level. |
-| [Silver draft](images/draft.png) | **Incomplete** for a missing spin with 0.60 BV. |
-| [Three toe loops](images/toe-repetition.png) | One finding. Only row 3 has an excess mark. |
+| [Silver draft](images/draft.png) | Amber area with **Incomplete** for a missing spin with 0.60 BV. |
+| [Three toe loops](images/toe-repetition.png) | Red area with one finding. Only row 3 has an excess mark. |
 | [Four toe loops in Gold](images/gold-repetition.png) | Two singles and two doubles exceed the limit of three toe loops. |
 | [Third repeated triple](images/senior-repetition.png) | The second triple Salchow exceeds the Senior limit on row 6. |
 | [Extra jump in a connection](images/connection-repetition.png) | Row 3 keeps the Lutz value. The expanded finding shows both sources. The focus outline stays clear of the code. |
@@ -189,7 +189,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Sequence replacement](../evidence/237/replace-connection.png) | Check the original row and the sequence value of 1.70. |
 | [Gold exclusions](../evidence/234/phone-exclusion.png) | Check the separate lists and the direct step into the Axel. |
 | [Required Loop](../evidence/237/required-loop.png) | Only the first of two identical connections blocks the calculation. |
-| [Repeated jump](../evidence/237/search-conflict.png) | Three required toe loops in Adult Bronze. The third row shows the excess repetition. |
+| [Repeated jump](../evidence/251/after/conditions-390.png) | Three required toe loops in Adult Bronze. The third row shows **Überzähliger Sprung · 3 · 1T**. |
 | [Search diagnostics](images/search-diagnostics.png) | Reasons and positions for three required spins. |
 | [Required entries on a phone](../evidence/237/requirements.png) | One check box per occurrence. Only the first two toe loops are required. |
 | [Results](../evidence/234/results.png) | Check the maximum of 10.70 BV and the count of eight suggestions. |
