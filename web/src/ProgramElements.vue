@@ -58,8 +58,8 @@ const counts=computed(()=>{
    </span>
   </template>
   <span v-else class="codes">{{summaryCodes.join(' · ')}}</span>
-  <small class="counts">{{counts}}</small>
   <span class="expansion"><template v-if="!comparison"><span class="show">{{expansion.show}}</span><span class="hide">{{expansion.hide}}</span></template><ActionIcon name="expand"/></span>
+  <small class="counts">{{counts}}</small>
  </summary>
 <ol class="suggestion-elements">
  <li v-for="(_,index) in entries" :key="index" :class="{variable:variable?.includes(index)}">

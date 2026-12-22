@@ -37,14 +37,37 @@ for(const [width,height] of [[320,568],[390,844],[844,390],[1280,900]] as const)
    await expect(page.getByRole('tooltip',{name,exact:true})).toBeInViewport({ratio:1});
    await page.mouse.move(0,height-1);
   }
+  await expect(undo(page)).not.toHaveAttribute('aria-keyshortcuts');
   await expect(redo(page)).toBeDisabled();
   await undo(page).press('Enter');
   await expect(page.getByTestId('ability-feedback')).toHaveText('Ability change undone.');
   await expect(page.getByTestId('fader-Lz')).not.toHaveValue('0');
   await expect(undo(page)).toHaveAccessibleName('Undo');
+  await expect(undo(page)).toHaveAttribute('aria-keyshortcuts','Control+z Meta+z');
   await expect(entries(page)).toHaveText(['1T']);
+  // The restored limit is the last edit in the history.
+  await undo(page).click();
+  await expect(page.getByTestId('fader-Lz')).toHaveValue('0');
+  const title=(await page.locator('#area-ability h1').boundingBox())!,symbol=(await undo(page).boundingBox())!;
+  expect(Math.abs(title.y+title.height/2-symbol.y-symbol.height/2)).toBeLessThan(6);
  });
 }
+
+test('the Ability undo keeps later edits and Ctrl+Z reverses the last edit',async({page})=>{
+ await start(page);
+ await setEnabled(page,'Lz',false);
+ await add(page,'1T');
+ await openAbility(page,'Lz');
+ await undo(page).click();
+ await expect(page.getByTestId('fader-Lz')).not.toHaveValue('0');
+ await expect(entries(page)).toHaveText(['1T']);
+ await setEnabled(page,'Lz',false);
+ await add(page,'1S');
+ await openAbility(page,'Lz');
+ await page.keyboard.press('Control+z');
+ await expect(entries(page)).toHaveText(['1T']);
+ await expect(page.getByTestId('fader-Lz')).toHaveValue('0');
+});
 
 test('undo of the first adoption leaves only redo',async({page})=>{
  await start(page);
@@ -106,9 +129,13 @@ test.describe('expansion',()=>{
   const text=(await summary.locator('.show').boundingBox())!,arrow=(await summary.locator('svg').boundingBox())!;
   expect(arrow.x-text.x-text.width).toBeLessThan(12);
   expect(Math.abs(arrow.y+arrow.height/2-text.y-text.height/2)).toBeLessThan(4);
+  const closed=(await summary.locator('.expansion').boundingBox())!;
   await summary.locator('svg').tap();
   await expect(details).toHaveJSProperty('open',true);
   await expect(summary).toContainText('Hide elements');
+  const open=(await summary.locator('.expansion').boundingBox())!,box=(await summary.boundingBox())!;
+  expect(open.y).toBeLessThanOrEqual(closed.y+16);
+  expect(open.y).toBeGreaterThan(box.y);
   await summary.getByText('Hide elements').tap();
   await expect(details).toHaveJSProperty('open',false);
   for(const [key,open] of [['Enter',true],['Space',false]] as const){
@@ -116,8 +143,10 @@ test.describe('expansion',()=>{
    await expect(details).toHaveJSProperty('open',open);
   }
   await summary.press('Enter');
-  // Two solo Flips are two rows.
-  const codes=await card.locator('.suggestion-elements code').allTextContents();
-  expect(codes).toHaveLength((await summary.locator('.codes').innerText()).split(' · ').length);
+  await expect(summary.locator('.expansion')).toBeVisible();
+  // #208, Test 7: two suggestions have two solo Flips and 1Lo+1Lo.
+  const pair=cards.filter({hasText:'1Lo+1Lo'}).first();
+  await pair.locator('summary').press('Enter');
+  await expect(pair.locator('.suggestion-elements code').filter({hasText:/^1F$/})).toHaveCount(2);
  });
 });

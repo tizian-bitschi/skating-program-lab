@@ -337,6 +337,7 @@ function selectJump(form:Form,enabled:boolean){
  document.getElementById((enabled?'fader-':'off-')+form.id)?.focus();
 }
 // In Ability, the undo symbol restores the last limits and keeps later program edits.
+// Ctrl+Z always reverses the last edit in the history.
 const undoesAbility=computed(()=>activePanel.value==='ability'&&!!abilityUndo.value);
 const undoLabel=computed(()=>undoesAbility.value?abilityLabels.value.undo:ui.value.undo);
 async function undoAbility(){
@@ -612,7 +613,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
   <h1 v-if="activePanel==='program'" id="program" class="work-title" :class="{'long-title':programName.length>16}" tabindex="-1">{{programName}}</h1>
   <div class="work-actions">
    <span class="history-trigger">
-    <button data-testid="undo" aria-keyshortcuts="Control+z Meta+z" :aria-label="undoLabel" :title="undoesAbility?undefined:historyHint(false)" :disabled="!canUndo||loadingWorkspace" @click="undoesAbility?undoAbility():moveHistory(false)"><ActionIcon name="undo"/></button>
+    <button data-testid="undo" :aria-keyshortcuts="undoesAbility?undefined:'Control+z Meta+z'" :aria-label="undoLabel" :title="undoesAbility?undefined:historyHint(false)" :disabled="!canUndo||loadingWorkspace" @click="undoesAbility?undoAbility():moveHistory(false)"><ActionIcon name="undo"/></button>
     <span role="tooltip">{{undoLabel}}</span>
    </span>
    <span class="history-trigger">

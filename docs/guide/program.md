@@ -316,6 +316,7 @@ In Silver and Gold, **Off** for Axel also prevents selection of the downgraded W
 The same symbol restores an individual limit.
 Later edits to the program stay in effect. The next limit change replaces this undo.
 A change to the category, rotation preference or exclusions clears this undo.
+After this undo, the symbol is **Undo** again. If you select it again, the app applies the limit again.
 
 ## Connect jumps
 

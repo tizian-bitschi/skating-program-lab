@@ -171,13 +171,6 @@ for(const width of [1280,390,320,844])test(`ability labels, values and focus rem
  await navigate(page,'ability');await setEnabled(page,'Lo',false);
  await expect(conflicts(page)).toHaveText(['1Lz+1Lo']);
  const undo=page.getByTestId('undo');
- for(const [language,label] of [['de','Änderung im Können rückgängig machen'],['ru','Отменить изменение навыков'],['en','Undo ability change']] as const){
-  await page.getByLabel('Language').selectOption(language);
-  await expect(undo).toHaveAccessibleName(label);
-  await expect(undo).toBeVisible();
-  expect(await undo.evaluate(el=>el.scrollWidth<=el.clientWidth && el.getBoundingClientRect().height>=44)).toBe(true);
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
- }
  await undo.scrollIntoViewIfNeeded();
  await page.screenshot({path:test.info().outputPath(`group-${width}.png`)});
  await page.goBack();

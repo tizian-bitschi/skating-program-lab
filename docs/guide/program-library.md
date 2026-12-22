@@ -171,6 +171,7 @@ Select **Undo** (Ctrl+Z) or **Redo** (Ctrl+Y or Ctrl+Shift+Z).
 On macOS, use Command instead of Ctrl.
 The buttons apply to the open workspace. They include changes to the category, limits, exclusions and program.
 A limit change keeps all entries. Undo restores the previous limit.
+In **Ability**, the undo symbol has the name [**Undo ability change**](program.md#adjust-ability) after a limit change. It keeps later program edits. Ctrl+Z always reverses the last edit.
 The history contains up to 100 changes. A new edit clears the redo list.
 A reload or program switch clears the history.
 Use **Restore** for a program in the trash. Use the version list for saved programs.
