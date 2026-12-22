@@ -12,7 +12,7 @@
 | K | 1Lz+1Lo and 1T+1Lo in Adult Gold | [`only the same connection in the same order is current`](../../../web/tests/replacement.spec.ts) | Failed. The same connection was available. |
 | K | Add mode | [`ordinary addition permits the same element and connection again`](../../../web/tests/replacement.spec.ts) | Control case. Passed. |
 | W6 | 1A, CCoSp1 and StSq1 in Adult Masters | [`jumps have a class and spins have a level in each language`](../../../web/tests/replacement.spec.ts) | Failed. The jump had **Level**. |
-| W1 | **Ability** in Adult Bronze | [`Ability shows ChSq1 for the choreographic sequence and keeps the form`](../../../web/tests/replacement.spec.ts) | Failed. The code was ChSq. |
+| W1 | **Ability** in Adult Bronze | [`Ability shows the codes of the choreographic elements and keeps the forms`](../../../web/tests/replacement.spec.ts) | Failed. The code was ChSq. |
 
 All tests pass with the correction. The values come from Communication 2786: 1Lz 0.60, SSp1 1.60, SSpB 1.30 and ChSq1 3.50.
 The app compares the level, the jump order and the direct step into an Axel. It ignores the category of the stored key.
