@@ -42,11 +42,14 @@ test('compliant, incomplete and noncompliant programs have different text, symbo
     await page.setViewportSize({width,height});
     await check(page).evaluate(el=>el.scrollIntoView({block:'center'}));
     await checkText(check(page));
-    const icon=(await check(page).locator('svg').boundingBox())!;
-    const text=(await check(page).locator('.check-state>span').boundingBox())!;
-    const area=(await check(page).boundingBox())!;
-    expect(area.x+area.width-text.x-text.width).toBeGreaterThanOrEqual(15);
-    expect(Math.abs(icon.y+icon.height/2-text.y-text.height/2)).toBeLessThan(3);
+    // One call reads all positions from the same layout.
+    const {edge,offset}=await check(page).evaluate(el=>{
+     const area=el.getBoundingClientRect(),icon=el.querySelector('svg')!.getBoundingClientRect();
+     const text=el.querySelector('.check-state>span')!.getBoundingClientRect();
+     return {edge:area.right-text.right,offset:Math.abs(icon.top+icon.height/2-text.top-text.height/2)};
+    });
+    expect(edge).toBeGreaterThanOrEqual(15);
+    expect(offset).toBeLessThan(3);
    }
   }
   await navigate(page,'library');
