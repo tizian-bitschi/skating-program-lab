@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const paths={
  steps:'M5 21c16 0 16-9 7-9S3 3 19 3m-4 4 4-4-4-2',
+ info:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 11v6M12 7h.01',
  home:'M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10',
  star:'M12 2l3 6.5 7 1-5 5 1.2 7L12 18l-6.2 3.5 1.2-7-5-5 7-1Z',
  edit:'M4 16 16 4a2.8 2.8 0 0 1 4 4L8 20l-5 1ZM14 6l4 4',

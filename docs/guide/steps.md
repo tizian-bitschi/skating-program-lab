@@ -50,7 +50,8 @@ Select **Repeat** (on a phone, **2 · RBO**) to go from RBO to LFO.
 
 ## Change a pattern
 
-Swipe the card left or select **Next pattern** to use the same settings again.
+Select **Next pattern** to use the same settings again. With a touch screen, you can also swipe the card left.
+The instructions mention the swipe only if your device has a touch screen.
 The same pattern can occur again. A swipe to the right has no effect.
 
 1. Select **Change settings** (**Settings** on a phone) to [edit your selection](images/step-settings.png).
@@ -75,7 +76,9 @@ The browser keeps these notes unchanged.
    Each button shows the starting edge of that pass. See the [controls on a 320 px phone](images/practice-320.png).
 4. Select the four corners to see the [tracing with step codes](images/steps-full.png).
    Select the corners again to show the step names.
-5. To save the complete SVG of the selected pass, select the download icon.
+5. Select the **i** symbol (**Edge legend**) to see the meaning of the edge letters.
+   The [legend](../evidence/254/after/legend-390.png) is available beside the steps and in the full tracing. Press Escape or tap outside to close it.
+6. To save the complete SVG of the selected pass, select the download icon.
 
 For a short pattern, the card increases the size of the tracing and keeps the shape of the lobes.
 In an S pattern, each numbered step has a position (**Lobe** or **Axis**). Glides have no position label.
@@ -85,7 +88,7 @@ For a long pattern, scroll up from [Start](images/steps-long.png) to [Finish](im
 In landscape, scroll in the same direction from [Start](images/steps-long-landscape.png) to [Finish](images/steps-long-landscape-end.png).
 With a keyboard, use Tab to select the card. Then use Page Up.
 The tracing and the rows move together. Each glide stays next to its lobe.
-If space is limited, each numbered row shows the step name and exit edge.
+If space is limited, each numbered row shows the step name and, after an arrow, the exit edge.
 The exit edge is the entry edge for the next step.
 
 ## Glide on a lobe
@@ -101,6 +104,9 @@ You finish on LFO. Both lobes have the same size as lobes with a step.
 ## Read and save the step tracing
 
 The [desktop card](images/step-tracing.png) shows the tracing next to the table.
+The tracing shows the **Entry edge** of each step. The table shows its **Exit edge**.
+For example, the first Three Turn from LFO has LFO in the tracing and LBI in the table. The next step starts on LBI.
+**Start** and **Finish** show the edges of the full pass.
 On a [phone](#practise-on-a-phone), select the four corners to show all the labels.
 The arrow above the start dot points up. Follow the numbers to the arrow at the end of the blade path.
 The dashed line marks the axis of an S pattern.

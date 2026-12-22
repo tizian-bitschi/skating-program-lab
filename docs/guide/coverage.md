@@ -49,7 +49,8 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Practice without a program, help and preservation of old notes | [Step generator](steps.md) | [Step patterns](program-tests.md#step-patterns) |
 | One tap or one key to select a step condition | [Step types](steps.md) | [Step patterns](program-tests.md#step-patterns) |
 | S patterns, free patterns, required steps, repeat sides and length controls with button names | [Step generator](steps.md) | [Step patterns](program-tests.md#step-patterns) |
-| Next pattern, swipe to the left, cancellation and service failure | [Change a pattern](steps.md#change-a-pattern) | [Step patterns](program-tests.md#step-patterns) |
+| Entry and exit edge labels and the edge legend | [Read the tracing](steps.md#read-and-save-the-step-tracing) | [Step patterns](program-tests.md#step-patterns) |
+| Next pattern, instructions for the input device, swipe to the left, cancellation and service failure | [Change a pattern](steps.md#change-a-pattern) | [Step patterns](program-tests.md#step-patterns) |
 | Phone practice, full tracing, pass selection and return from settings | [Practise on a phone](steps.md#practise-on-a-phone) | [Step patterns](program-tests.md#step-patterns) |
 | Full semicircles without a step, held edges and step count | [Glide on a lobe](steps.md#glide-on-a-lobe) | [Step patterns](program-tests.md#step-patterns) |
 | Start arrow, size of short tracings, Three Turn and Bracket points, step codes in each language and long patterns | [Read the tracing](steps.md#read-and-save-the-step-tracing) | [Step patterns](program-tests.md#step-patterns) |
@@ -140,6 +141,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Change settings on a phone](images/step-settings.png) | Select **Generate new pattern** or **Cancel**. |
 | [Help](images/step-help.png) | Check the edge codes and the step codes. |
 | [Practice card](images/pattern.png) | Read the steps from the bottom. Compare the Bracket and the Three Turn. |
+| [Edge legend](../evidence/254/after/legend-390.png) | Read the three letters of an edge code. |
 | [Tracing only](images/steps-full.png) | Read all the step codes on the selected pass. |
 | [Long pattern](images/steps-long.png) and [finish](images/steps-long-end.png) | Scroll from the start of a 16-step pass to the last glide and Rocker. |
 | [Landscape start](images/steps-long-landscape.png) and [finish](images/steps-long-landscape-end.png) | Read the same pass with the phone horizontal. |
