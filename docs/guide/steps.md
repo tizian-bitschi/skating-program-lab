@@ -85,7 +85,8 @@ In an S pattern, each numbered step has a position (**Lobe** or **Axis**). Glide
 If the card has sufficient width and height, the position label is below the edge codes.
 
 For a long pattern, scroll up from [Start](images/steps-long.png) to [Finish](images/steps-long-end.png).
-In landscape, scroll in the same direction from [Start](images/steps-long-landscape.png) to [Finish](images/steps-long-landscape-end.png).
+In landscape, the label above the card is hidden to save space. The edge legend gives the same information.
+Scroll in the same direction from [Start](images/steps-long-landscape.png) to [Finish](images/steps-long-landscape-end.png).
 With a keyboard, use Tab to select the card. Then use Page Up.
 The tracing and the rows move together. Each glide stays next to its lobe.
 If space is limited, each numbered row shows the step name and, after an arrow, the exit edge.
@@ -105,6 +106,7 @@ You finish on LFO. Both lobes have the same size as lobes with a step.
 
 The [desktop card](images/step-tracing.png) shows the tracing next to the table.
 The tracing shows the **Entry edge** of each step. The table shows its **Exit edge**.
+Select the **i** symbol (**Edge legend**) for the meaning of the letters.
 For example, the first Three Turn from LFO has LFO in the tracing and LBI in the table. The next step starts on LBI.
 **Start** and **Finish** show the edges of the full pass.
 On a [phone](#practise-on-a-phone), select the four corners to show all the labels.

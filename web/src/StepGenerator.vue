@@ -19,7 +19,7 @@ const copy={
   combined:'Startkante und Schritte',start:'Startkante',length:'Schritte am Stück',side:'Wiederholung',same:'Gleiche Seite',alternate:'Seitenwechsel',
   off:'Aus',allowed:'Erlaubt',required:'Pflicht',hint:'Pflichtschritte kommen mindestens einmal vor. Alle Schritte dürfen sich wiederholen.',
   create:'Folge erzeugen',edit:'Einstellungen ändern',next:'Nächste Folge',swipe:'Wische nach links oder wähle „Nächste Folge“ für ein neues Muster.',select:'Wähle „Nächste Folge“ für ein neues Muster.',
-  legend:'Kantenlegende',entry:'Einlaufkante',exit:'Auslaufkante',roles:'Einlauf → Auslauf',
+  legend:'Kantenlegende',list:'Schritte',entry:'Einlaufkante',exit:'Auslaufkante',roles:'Einlauf → Auslauf',
   first:'Start',again:'Wiederholung',empty:'Wähle mindestens einen Schritt aus.',none:'Keine passende Folge. Ändere die Länge, die Pflichtschritte oder die Seite.',
   error:'Die Verbindung zum Dienst ist fehlgeschlagen. Versuche es erneut.',
   key:'L/R = links/rechts · F/B = vorwärts/rückwärts · O/I = außen/innen',
@@ -36,7 +36,7 @@ const copy={
   combined:'Starting edge and length',start:'Starting edge',length:'Length',side:'Repeat on',same:'Same side',alternate:'Alternate sides',
   off:'Off',allowed:'Allowed',required:'Required',hint:'Each required step occurs at least once. Any step can occur more than once.',
   create:'Generate pattern',edit:'Change settings',next:'Next pattern',swipe:'Swipe left or select “Next pattern” for a new pattern.',select:'Select “Next pattern” for a new pattern.',
-  legend:'Edge legend',entry:'Entry edge',exit:'Exit edge',roles:'Entry → exit',
+  legend:'Edge legend',list:'Steps',entry:'Entry edge',exit:'Exit edge',roles:'Entry → exit',
   first:'Start',again:'Repeat',empty:'Select at least one step.',none:'No pattern fits. Change the length, required steps or side.',
   error:'Cannot reach the service. Try again.',
   key:'L/R = left/right · F/B = forward/backward · O/I = outside/inside',
@@ -53,7 +53,7 @@ const copy={
   combined:'Ребро и длина',start:'Начальное ребро',length:'Число шагов',side:'Повтор',same:'Та же сторона',alternate:'Смена стороны',
   off:'Выкл.',allowed:'Можно',required:'Обязательно',hint:'Каждый обязательный шаг встречается хотя бы один раз. Шаги могут повторяться.',
   create:'Составить связку',edit:'Изменить настройки',next:'Следующая связка',swipe:'Смахните влево или выберите «Следующая связка».',select:'Выберите «Следующая связка» для нового рисунка.',
-  legend:'Обозначения рёбер',entry:'Ребро входа',exit:'Ребро выхода',roles:'Вход → выход',
+  legend:'Обозначения рёбер',list:'Шаги',entry:'Ребро входа',exit:'Ребро выхода',roles:'Вход → выход',
   first:'Старт',again:'Повтор',empty:'Выберите хотя бы один шаг.',none:'Нет подходящей связки. Измените длину, обязательные шаги или сторону.',
   error:'Нет связи с сервером. Повторите попытку.',
   key:'L/R = левая/правая · F/B = вперёд/назад · O/I = наружу/внутрь',
@@ -303,17 +303,15 @@ function finish(e:PointerEvent){
       <path :d="expanded?'M9 3v6H3m18 0h-6V3M3 15h6v6m6 0v-6h6':'M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6'"/>
      </svg>
     </button>
-    <button :class="{tool:compact}" :aria-label="t.legend" popovertarget="edge-legend">
-     <ActionIcon v-if="compact" name="info"/>
-     <span v-else>{{t.legend}}</span>
-    </button>
+    <button class="tool" :aria-label="t.legend" popovertarget="edge-legend"><ActionIcon name="info"/></button>
     <button :class="{tool:compact}" :aria-label="t.download" @click="diagram?.download()">
      <ActionIcon v-if="compact" name="download"/>
      <span v-else>{{t.download}}</span>
     </button>
    </div>
    <div id="edge-legend" popover>
-    <p>{{t.entry}} → {{t.exit}}</p>
+    <p>{{t.tracing}}: <b>{{t.entry}}</b></p>
+    <p>{{t.list}}: <b><template v-if="compact">{{t.entry}} → </template>{{t.exit}}</b></p>
     <p v-for="part in t.key.split(' · ')" :key="part">{{part}}</p>
    </div>
    <div class="edge-roles" :class="{expanded:compact&&expanded,single:side!=='alternate'}" :style="fit.style">
@@ -374,7 +372,7 @@ function finish(e:PointerEvent){
 </template>
 
 <style scoped>
-.practice{max-width:760px}
+.practice{max-width:760px;--pass:21%;--repeat:30%;--single:32%}
 .practice:has(form){max-width:100%}
 fieldset{border:0;padding:0;margin:0;min-width:0}
 .settings,.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 24px}
@@ -398,15 +396,14 @@ article,.edge-roles{display:grid;grid-template-columns:var(--track) minmax(0,1fr
 .edge-roles span:last-child:not(:first-child){justify-self:end;text-align:center;white-space:nowrap}
 #edge-legend{inset:0;margin:auto;width:max-content;max-width:min(92vw,360px);border:1px solid var(--border);border-radius:12px;padding:12px 16px;color:var(--ink);box-shadow:0 6px 24px #122c3e44}
 #edge-legend p{margin:4px 0;color:inherit}
-#edge-legend p:first-child{font-weight:700}
 article svg{width:100%;height:auto;display:block;margin:auto}
 .passes-table{display:flex;flex-direction:column-reverse;justify-content:flex-start;align-self:stretch;border-left:1px solid var(--line)}
 .passes-table .row{min-height:0;flex:1}
 .clip{display:flex;flex-direction:column-reverse;overflow-y:auto;overflow-x:hidden;scroll-padding-block:1rem;min-height:0;background:var(--ice);border-radius:12px;touch-action:pan-y pinch-zoom;user-select:none;cursor:grab}
 article{flex:none;margin-block:auto;background:white;border:1px solid var(--border);border-radius:12px;overflow:hidden}
 .clip:active{cursor:grabbing}
-.row{display:grid;grid-template-columns:minmax(0,1fr) 21% 30%;align-items:center;min-height:54px;font-size:1.15rem;border-top:1px solid var(--line)}
-.row:not(:has(b+b)){grid-template-columns:1fr 32%}
+.row{display:grid;grid-template-columns:minmax(0,1fr) var(--pass) var(--repeat);align-items:center;min-height:54px;font-size:1.15rem;border-top:1px solid var(--line)}
+.row:not(:has(b+b)){grid-template-columns:1fr var(--single)}
 .row span{padding-left:12px;font-weight:600}
 .step-name{display:grid;grid-template-columns:1.35rem 1fr;align-items:baseline;overflow-wrap:anywhere}
 .placement{grid-column:2;font-size:.85rem;color:var(--muted);font-weight:500}
@@ -419,12 +416,12 @@ small{display:inline-block;width:2em;font-size:.8rem}
 .row.glide{background:#f3f7f8;color:var(--muted);font-size:.92rem}
 .glide span{padding-left:calc(12px + 1.35rem);overflow-wrap:anywhere}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
-.tool{position:relative;width:44px;height:44px}
+.tool{position:relative;width:44px;height:44px;padding:0;display:grid;place-items:center}
 .tool:is(:hover,:focus-visible)::after{content:attr(aria-label);position:absolute;right:0;bottom:100%;z-index:2;background:#122c3e;color:white;font-size:14px;padding:5px 8px;border-radius:4px;width:max-content;pointer-events:none}
 @media(max-height:500px) and (max-width:1099px){.edge-roles{display:none}}
 @media(min-width:1100px){
- .edge-roles span:last-child:not(:first-child){width:51%}
- .edge-roles.single span:last-child{width:32%}
+ .edge-roles span:last-child:not(:first-child){width:calc(var(--pass) + var(--repeat))}
+ .edge-roles.single span:last-child{width:var(--single)}
  .practice-title{display:flex;align-items:center;justify-content:space-between}
  dialog{width:min(92vw,480px)}
  .practice:has(.deck) .main-action{order:-1}
@@ -438,7 +435,7 @@ small{display:inline-block;width:2em;font-size:.8rem}
  .dense .placement{grid-column:3}
 }
 @media(min-width:1100px) and (max-height:820px){
- .deck p{display:none}
+ .deck>p{display:none}
  .actions{margin-top:12px}
  form p,[role=alert]{margin-block:6px;padding-block:6px}
  .practice-title h1{margin-bottom:8px}
@@ -460,7 +457,7 @@ small{display:inline-block;width:2em;font-size:.8rem}
  .passes button:first-child{border-radius:8px 0 0 8px}
  .passes button:last-child{border-radius:0 8px 8px 0}
  .clip{background:white;flex:1}
- article{height:calc(var(--card) + 2px);border-color:var(--line)}
+ article{height:calc(var(--card) + 2px);border-color:var(--line);margin-top:0}
  article svg{height:var(--card);max-width:none}
  article :deep(.annotation){display:none}
  .mobile-table{min-width:0;border-left:1px solid var(--line);align-self:start}

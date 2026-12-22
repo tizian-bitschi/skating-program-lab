@@ -39,9 +39,23 @@ test('a Three Turn from LFO shows LBI as its exit and the entry of the next step
  await page.screenshot({path:info.outputPath('edge-roles.png')});
  await page.setViewportSize({width:390,height:844});
  await expect(page.locator('.edge-roles')).toHaveText('Entry → exit');
+ const caption=(await page.locator('.edge-roles').boundingBox())!;
+ await expect.poll(async()=>(await page.locator('article').boundingBox())!.y-caption.y-caption.height).toBeLessThan(16);
  await expect(page.locator('.mobile-table .edge-pair')).toHaveText(['LFO → LBI','LBI → LFO','LFO → LBI','LBI → LFO']);
  await page.getByRole('button',{name:'Tracing only',exact:true}).click();
  await expect(page.locator('.edge-roles')).toHaveText('Entry edge');
+});
+
+test('the exit edge label is centered above the two pass columns',async({page})=>{
+ await page.setViewportSize({width:1280,height:900});
+ await page.goto('/');
+ await page.locator('#open-steps').click();
+ await page.locator('.actions .main-action').click();
+ const codes=page.locator('.passes-table .finish b');
+ await expect(codes).toHaveCount(2);
+ const label=(await page.locator('.edge-roles span').last().boundingBox())!;
+ const [first,second]=await codes.evaluateAll(all=>all.map(el=>el.getBoundingClientRect().toJSON()));
+ expect(Math.abs(label.x+label.width/2-(first.left+second.right)/2)).toBeLessThan(3);
 });
 
 for(const [width,height] of [[320,568],[390,844],[844,390],[1280,900],[1280,720]] as const){
@@ -52,7 +66,7 @@ for(const [width,height] of [[320,568],[390,844],[844,390],[1280,900],[1280,720]
   for(const view of views){
    if(view==='Tracing only')await page.getByRole('button',{name:view,exact:true}).click();
    for(const [locale,name,text] of [
-    ['de','Kantenlegende','L/R = links/rechts'],['ru','Обозначения рёбер','L/R = левая/правая'],['en','Edge legend','L/R = left/right']
+    ['de','Kantenlegende',['Spurenbild: Einlaufkante','L/R = links/rechts']],['ru','Обозначения рёбер',['Рисунок следа: Ребро входа','L/R = левая/правая']],['en','Edge legend',['Step tracing: Entry edge','L/R = left/right']]
    ] as const){
     await page.getByLabel('Language').selectOption(locale);
     const before=await page.locator('article').boundingBox();
@@ -61,7 +75,7 @@ for(const [width,height] of [[320,568],[390,844],[844,390],[1280,900],[1280,720]
     await button.press('Enter');
     const legend=page.locator('#edge-legend');
     await expect(legend).toBeInViewport({ratio:1});
-    await expect(legend).toContainText(text);
+    for(const line of text)await expect(legend.locator('p').filter({hasText:line})).toBeVisible();
     await checkText(legend);
     // The legend is above the page and leaves the tracing in place.
     expect(await page.locator('article').boundingBox()).toEqual(before);

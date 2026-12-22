@@ -30,5 +30,6 @@ The sizes are 320 × 568, 390 × 844, 844 × 390 and 1280 × 900.
 
 ## Differences from the previous layout
 
-- One line above the card names the edges. In landscape, this line is hidden to keep the tracing large. The arrow and the legend identify the exit edge.
+- One line above the card names the edges. In landscape, this line is hidden to keep the tracing large. The legend names the edge in the tracing and in the step list.
 - The legend button is in the place of the help button. The help button is in the header.
+- On a phone, a short card starts below the label. It is no longer in the middle of the free space.
