@@ -50,6 +50,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | One tap or one key to select a step condition | [Step types](steps.md) | [Step patterns](program-tests.md#step-patterns) |
 | S patterns, free patterns, required steps, repeat sides and length controls with button names | [Step generator](steps.md) | [Step patterns](program-tests.md#step-patterns) |
 | Entry and exit edge labels and the edge legend | [Read the tracing](steps.md#read-and-save-the-step-tracing) | [Step patterns](program-tests.md#step-patterns) |
+| Step count, start edge and end edge of the selected pass | [Practise on a phone](steps.md#practise-on-a-phone) | [Step patterns](program-tests.md#step-patterns) |
 | Next pattern, instructions for the input device, swipe to the left, cancellation and service failure | [Change a pattern](steps.md#change-a-pattern) | [Step patterns](program-tests.md#step-patterns) |
 | Phone practice, full tracing, pass selection and return from settings | [Practise on a phone](steps.md#practise-on-a-phone) | [Step patterns](program-tests.md#step-patterns) |
 | Full semicircles without a step, held edges and step count | [Glide on a lobe](steps.md#glide-on-a-lobe) | [Step patterns](program-tests.md#step-patterns) |

@@ -159,6 +159,17 @@ const rows=computed(()=>{
  });
 });
 const edges=computed(()=>repeat.value?pattern.value?.repeat:pattern.value?.states);
+// Glides hold an edge between steps and do not count.
+const passSummary=computed(()=>{
+ const count=pattern.value?.steps.length??0;
+ const form=new Intl.PluralRules(props.locale).select(count);
+ const noun={
+  de:form==='one'?'Schritt':'Schritte',
+  en:form==='one'?'step':'steps',
+  ru:form==='one'?'шаг':form==='few'?'шага':'шагов'
+ }[props.locale];
+ return `${count} ${noun} · ${edges.value?.[0]} → ${edges.value?.at(-1)}`;
+});
 const fit=computed(()=>{
  const {width,height}=size.value;
  const count=rows.value.length+2;
@@ -294,7 +305,7 @@ function finish(e:PointerEvent){
   </form>
   <div v-else class="deck">
    <div class="trace-tools">
-    <h2 v-if="!compact">{{t.tracing}}</h2>
+    <h2 v-if="!compact">{{t.tracing}} <span class="pass-summary">{{passSummary}}</span></h2>
     <div v-if="side==='alternate'" class="passes">
      <button :aria-label="t.pass" :aria-pressed="!repeat" @click="repeat=false">{{compact?'1 · '+pattern.states[0]:t.pass}}</button>
      <button :aria-label="t.again" :aria-pressed="repeat" @click="repeat=true">{{compact?'2 · '+pattern.repeat[0]:t.again}}</button>
@@ -316,9 +327,10 @@ function finish(e:PointerEvent){
     <p>{{t.list}}: <b><template v-if="showsEntry">{{t.entry}} → </template>{{t.exit}}</b></p>
     <p v-for="part in t.key.split(' · ')" :key="part">{{part}}</p>
    </div>
-   <div class="edge-roles" :class="{expanded:compact&&expanded,single:side!=='alternate'}" :style="fit.style">
-    <span>{{compact&&!expanded?'':t.entry}}</span>
-    <span v-if="!compact||!expanded">{{showsEntry?t.roles:t.exit}}</span>
+   <div class="edge-roles" :class="{single:side!=='alternate'}" :style="fit.style">
+    <strong v-if="compact" class="pass-summary">{{passSummary}}</strong>
+    <span v-else>{{t.entry}}</span>
+    <span>{{compact&&expanded?t.entry:showsEntry?t.roles:t.exit}}</span>
    </div>
    <div ref="stage" class="stage">
    <div ref="clip" class="clip" tabindex="0" aria-live="polite"
@@ -393,8 +405,9 @@ p{font-size:.92rem;margin:14px 0}
 .passes [aria-pressed=true]{background:var(--ink);color:white}
 article,.edge-roles{display:grid;grid-template-columns:var(--track) minmax(0,1fr);align-items:center}
 .edge-roles{color:var(--muted);font-size:14px;font-weight:600;line-height:1.3}
-.edge-roles.expanded{grid-template-columns:1fr}
-.edge-roles span:first-child{text-align:center}
+.pass-summary{color:var(--ink);white-space:nowrap}
+h2 .pass-summary{display:block;font-size:.875rem;line-height:1.2;letter-spacing:0;color:var(--muted)}
+.edge-roles>span:first-child{text-align:center}
 .edge-roles span:last-child:not(:first-child){justify-self:end;text-align:center;white-space:nowrap}
 #edge-legend{inset:0;margin:auto;width:max-content;max-width:min(92vw,360px);border:1px solid var(--border);border-radius:12px;padding:12px 16px;color:var(--ink);box-shadow:0 6px 24px #122c3e44}
 #edge-legend p{margin:4px 0;color:inherit}
@@ -420,7 +433,6 @@ small{display:inline-block;width:2em;font-size:.8rem}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 .tool{position:relative;width:44px;height:44px;padding:0;display:grid;place-items:center}
 .tool:is(:hover,:focus-visible)::after{content:attr(aria-label);position:absolute;right:0;bottom:100%;z-index:2;background:#122c3e;color:white;font-size:14px;padding:5px 8px;border-radius:4px;width:max-content;pointer-events:none}
-@media(max-height:500px) and (max-width:1099px){.edge-roles{display:none}}
 @media(min-width:1100px){
  .edge-roles span:last-child:not(:first-child){width:calc(var(--pass) + var(--repeat))}
  .edge-roles.single span:last-child{width:var(--single)}
@@ -451,7 +463,7 @@ small{display:inline-block;width:2em;font-size:.8rem}
  .tool{flex:none;font-size:1.2rem;border-color:var(--line)}
  .practice-title .tool::after{top:100%;bottom:auto}
  .stage{order:-1}
- .edge-roles{order:-2;min-height:18px}
+ .edge-roles{order:-2;display:flex;justify-content:space-between;gap:8px;min-height:18px}
  .trace-tools{margin:0;flex-wrap:nowrap;gap:6px}
  .trace-tools strong,.passes{flex:1;margin:0}
  .passes{flex-wrap:nowrap;gap:0}
@@ -498,6 +510,15 @@ small{display:inline-block;width:2em;font-size:.8rem}
  dialog{border:0;border-radius:16px;padding:20px;width:min(92vw,400px);color:var(--ink)}
  dialog::backdrop{background:#122c3e99}
  dialog button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:16px}
+}
+/* In landscape, the card uses the full height and the controls are beside it. */
+@media(max-height:500px) and (min-width:600px) and (max-width:1099px){
+ .practice:has(.deck){display:grid;grid-template-columns:minmax(0,1fr) 288px;grid-template-rows:auto auto 1fr auto;gap:8px 16px;max-width:none}
+ .deck{display:contents}
+ .stage{grid-area:1/1/-1/2}
+ .edge-roles,.trace-tools,.practice:has(.deck) .actions,.practice:has(.deck)>[role=alert]{grid-column:2}
+ .edge-roles{flex-wrap:wrap}
+ .practice:has(.deck) .actions{grid-row:4}
 }
 @media(min-height:740px) and (max-width:1099px){
  .actions button,.tool,.passes button{min-height:52px}

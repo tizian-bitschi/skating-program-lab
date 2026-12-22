@@ -38,12 +38,12 @@ test('a Three Turn from LFO shows LBI as its exit and the entry of the next step
  expect(Math.abs(right!-column.x-column.width/2)).toBeLessThan(3);
  await page.screenshot({path:info.outputPath('edge-roles.png')});
  await page.setViewportSize({width:390,height:844});
- await expect(page.locator('.edge-roles')).toHaveText('Entry → exit');
+ await expect(page.locator('.edge-roles>span')).toHaveText('Entry → exit');
  const caption=(await page.locator('.edge-roles').boundingBox())!;
  await expect.poll(async()=>(await page.locator('article').boundingBox())!.y-caption.y-caption.height).toBeLessThan(16);
  await expect(page.locator('.mobile-table .edge-pair')).toHaveText(['LFO → LBI','LBI → LFO','LFO → LBI','LBI → LFO']);
  await page.getByRole('button',{name:'Tracing only',exact:true}).click();
- await expect(page.locator('.edge-roles')).toHaveText('Entry edge');
+ await expect(page.locator('.edge-roles>span')).toHaveText('Entry edge');
 });
 
 test('the exit edge label is centered above the two pass columns',async({page})=>{
@@ -91,7 +91,7 @@ test('the legend names the edges that the step rows show',async({page})=>{
  await page.setViewportSize({width:390,height:844});
  await threeTurns(page);
  for(const [width,height,roles,first] of [
-  [390,844,'Entry edge → Exit edge','LFO → LBI'],[844,390,'Exit edge','LBI'],[1280,900,'Exit edge','LBI']
+  [390,844,'Entry edge → Exit edge','LFO → LBI'],[568,320,'Exit edge','LBI'],[1280,900,'Exit edge','LBI']
  ] as const){
   await page.setViewportSize({width,height});
   await expect(page.locator('.row:not(.heading,.finish):visible').first().locator('.edge-pair,b').first()).toHaveText(first);
