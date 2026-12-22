@@ -446,7 +446,7 @@ const draftStatus=computed(()=>{
  if(storageState.value!=='saved'||library.value?.error)return;
  const name=draftName.value.trim();
  const version=library.value?.activeId?(library.value.isDirty?t.changed:''):t.first;
- return [version,name&&name!==library.value?.activeName?t.name:''].filter(Boolean).join(' ');
+ return [version,name&&name!==library.value?.activeName?t.name:''].filter(Boolean).join(' · ');
 });
 async function saveWorkspace(){
  const current=currentWorkspace.value;
