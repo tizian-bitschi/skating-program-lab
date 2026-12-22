@@ -67,7 +67,7 @@ fieldset{min-inline-size:0}
 .element-choices{list-style:none;padding:0;margin:12px 0;max-height:45dvh;overflow:auto}
 .element-choices li{display:flex;align-items:center;gap:8px;padding:6px 0}
 .element-choices li span:first-of-type{flex:1}
-.connection-options{display:flex;gap:8px;flex-wrap:wrap}
+.connection-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(10.5em,calc(50% - 4px)),1fr));gap:8px;margin:12px 0}
 .connection-options button{min-width:44px}
 .connection-options input,.connection-builder input{max-width:100%;min-height:44px}
 .program-list{padding-left:0;list-style:none;margin:16px 0}
@@ -373,8 +373,6 @@ html:has([data-panel=suggestions] .compare-bar){scroll-padding-bottom:var(--comp
 #area-program [data-testid=complete-program]{font-weight:500}
 [data-panel=program] .work-actions{gap:0;flex-wrap:nowrap;margin-right:-10px}
 [data-panel=program] .work-actions button{display:grid;place-items:center}
-[data-panel=program] .program-menu button{display:flex;align-items:center;gap:10px}
-.program-menu svg{flex:none}
 [data-panel=program] .work-actions button[aria-keyshortcuts]{width:44px}
 .planner-header .navbar [data-testid=category] svg{vertical-align:middle;transform:rotate(90deg)}
 .planner-header .navbar .home{display:flex;align-items:center}
@@ -463,6 +461,9 @@ html:has([data-panel=suggestions] .compare-bar){scroll-padding-bottom:var(--comp
 }
 .program-menu[open]{display:grid;border:1px solid var(--border);border-radius:8px;gap:6px;max-width:min(95vw,24rem);max-height:90dvh;overflow:auto}
 .program-menu::backdrop{background:#122c3e99}
+/* The panel gives other toolbar buttons a grid. */
+[data-panel=program] .program-menu button{display:flex;align-items:center;gap:10px}
+.program-menu svg{flex:none}
 .program-menu button{min-height:44px;justify-content:flex-start;overflow-wrap:anywhere}
 [data-testid=program-menu]{width:44px;padding:4px}
 .empty-program{padding:18px 0;border-block:1px solid var(--line);color:var(--muted)}

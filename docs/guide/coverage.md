@@ -189,11 +189,10 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Original sources](images/sources.png) and [German view](images/bronze-sources-de.png) | Five documents and the separate application assumption for Bronze. |
 | [Bronze repetition](../evidence/234/bronze-repetition.png) | Page 11 gives the repetition limit. Rule 612 gives the credit rule. |
 | [Search settings](../evidence/237/restrictions.png) | Gold excludes 1Lz+1Lo. The required 1F+1Lo stays in the program. |
-| [First parts in Bronze](../evidence/249/after/bronze-parts-390.png) | The builder shows five first jumps. Waltz is not in the list. |
+| [First parts in Bronze](images/jump-parts.png) | The builder shows five first jumps. Each part is a button with a border. Waltz is not in the list. |
 | [No possible connection](../evidence/249/after/no-toe-loop-or-loop-390.png) | Toe loop and loop are off. The message refers to **Ability**. |
-| [Jump parts](../evidence/260/after/parts-390.png) | Each part is a button with a border. |
 | [Gold connection](images/connection.png) | Check 1.10 for the pair. Select a third part or **Undo last part**. |
-| [Sequence replacement](../evidence/237/replace-connection.png) | Check the original row and the sequence value of 1.70. |
+| [Sequence replacement](images/replace-connection.png) | Check the original row and the sequence value of 1.70. |
 | [Gold exclusions](../evidence/234/phone-exclusion.png) | Check the separate lists and the direct step into the Axel. |
 | [Required Loop](../evidence/237/required-loop.png) | Only the first of two identical connections blocks the calculation. |
 | [Repeated jump](../evidence/237/search-conflict.png) | Three required toe loops in Adult Bronze. The third row shows the excess repetition. |

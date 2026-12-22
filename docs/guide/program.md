@@ -123,7 +123,7 @@ The catalog opens the group of the original entry. You can select a different gr
 After one replacement, the catalog closes and the app checks the program again.
 To cancel, select **Cancel** or press Escape. Focus returns to **Replace**. The program stays the same.
 Check the position, code, name and credited value of the original entry.
-For a connection, select the complete replacement. See [a sequence replacement](../evidence/237/replace-connection.png).
+For a connection, select the complete replacement. See [a sequence replacement](images/replace-connection.png).
 For example, enter `1T`, `1Lz+1T` and `1T` in Adult Bronze.
 Row 3 has the excess `1T`. The row values are 0.40, 1.00 and 0.00.
 Move row 2 down one position.
@@ -338,8 +338,6 @@ For this example, select **Adult Gold** with Lutz and Loop enabled.
    To replace an entry, select **Replace 1Lz+1Lo**.
 6. After an addition, select **Back to program**. To add another connection, open the builder again and select the parts.
 
-[Buttons for the first part](../evidence/260/after/parts-390.png)
-
 ![The builder offers the pair and also shows possible next parts](images/connection.png)
 
 You can also paste `1Lz+1Lo` in the element search field.
@@ -351,7 +349,7 @@ To remove only the last part, select **Undo last part**.
 For example, select `1Lz`, then `Eu`. The Euler requires another jump. No table value appears.
 Select `1F` to complete the combination. The table value is 1.10.
 
-The builder and **Exclusions** show only [parts](../evidence/249/after/bronze-parts-390.png) that lead to a complete connection.
+The builder and **Exclusions** show only [parts](images/jump-parts.png) that lead to a complete connection.
 They use the category, the jumps in **Ability** and the rotation preference.
 For example, Adult Bronze permits only pairs with **1T** or **1Lo** as the second jump in the same direction.
 Waltz stays in **Jumps** with a value of 0.00, but it is not a connection part in Bronze.

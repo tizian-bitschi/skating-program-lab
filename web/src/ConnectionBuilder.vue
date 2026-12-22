@@ -152,7 +152,6 @@ watch([prefix,()=>props.context,()=>props.limits,()=>props.excludedConnections,(
 .connection-choice span {flex:1 1 9em;overflow-wrap:anywhere}
 .completion{background:#e2f5ef;color:#122c3e;padding:8px;font-variant-numeric:tabular-nums}
 .table-value{display:block;margin-bottom:6px}
-.connection-options {margin:12px 0}
 .connection-builder label {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .connection-builder label input {min-width:0;flex:1 1 11em}
 .connection-builder button {max-width:100%;overflow-wrap:anywhere}
@@ -160,7 +159,6 @@ watch([prefix,()=>props.context,()=>props.limits,()=>props.excludedConnections,(
 .selected-parts button{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:6px;gap:4px}
 .selected-parts button:last-child{margin-left:auto}
 .selected-parts [data-prefix] svg{width:14px}
-.connection-options{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5em,1fr))}
 .connection-options button{text-align:left}
 .completion{position:sticky;top:0;z-index:1}
 .connection-choice button{min-height:44px}

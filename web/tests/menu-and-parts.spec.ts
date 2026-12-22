@@ -1,7 +1,7 @@
 import {expect,test,type Locator,type Page} from '@playwright/test';
 import {libraryKey,parseLibrary} from '../src/library';
 import {checkTarget,checkText} from './control-bounds';
-import {add,navigate,openPicker,openPlanner,renameProgram,saveVersion} from './picker';
+import {add,navigate,openPicker,openPlanner,saveVersion} from './picker';
 
 const entries=(page:Page)=>page.getByTestId('program-entry').locator('.entry-line code');
 const menu=(page:Page)=>page.locator('.program-menu');
@@ -81,16 +81,24 @@ test('each menu action runs one time',async({page})=>{
  // A second Back would leave the program view.
  await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
  await expect(entries(page)).toHaveText(['1Lz','SSp1','ChSq1','1T']);
- await renameProgram(page,'Autumn');
- await expect(page.getByRole('heading',{level:1})).toHaveText('Autumn');
+ for(const [action,title,count] of [['Rename','Rename',1],['Make a copy','Make a copy',2],['New program','New program',3]] as const){
+  await open();
+  await menu(page).getByRole('button',{name:action,exact:true}).dblclick();
+  const dialog=page.getByRole('dialog',{name:title,exact:true});
+  await expect(dialog).toHaveCount(1);
+  await dialog.getByRole('textbox').fill('After '+action);
+  await dialog.getByRole('textbox').press('Enter');
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByTestId('panel-program')).toHaveAttribute('aria-current','page');
+  await expect(page.getByRole('heading',{level:1})).toHaveText('After '+action);
+  await expect.poll(async()=>(await library(page)).programs.length).toBe(count);
+ }
+ await add(page,'1T');
  await open();
- await menu(page).getByRole('button',{name:'Make a copy',exact:true}).click();
- await page.getByRole('dialog',{name:'Make a copy'}).getByRole('textbox').press('Enter');
- await expect.poll(async()=>(await library(page)).programs.length).toBe(2);
- await open();
- await menu(page).getByRole('button',{name:'New program',exact:true}).click();
- await page.getByRole('dialog',{name:'New program'}).getByRole('textbox').press('Enter');
- await expect.poll(async()=>(await library(page)).programs.length).toBe(3);
+ await menu(page).getByRole('button',{name:'Training sheet',exact:true}).dblclick();
+ await expect(page.getByRole('article')).toBeVisible();
+ await page.goBack();
+ await expect(page.getByTestId('program-menu')).toBeFocused();
 });
 
 test.describe('jump parts',()=>{
@@ -107,6 +115,7 @@ test.describe('jump parts',()=>{
    await checkText(button);
    expect(await border(button)).toBe(true);
   }
+  await page.screenshot({path:test.info().outputPath('jump-parts.png')});
   await next('1Lz').tap();
   const selected=dialog.locator('[data-prefix]');
   await expect(selected).toHaveText('1Lz');

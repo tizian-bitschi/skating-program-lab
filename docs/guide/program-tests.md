@@ -234,7 +234,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | --- | --- |
 | Each of the six menu actions has a symbol beside its text in each language. | [`all six menu actions have a symbol beside the text at ${width} x ${height}`](../../web/tests/menu-and-parts.spec.ts) |
 | Escape, **Close** and Back close the menu. Winter, its versions and 5.70 BV stay the same. The menu button gets the focus. | [`the menu backdrop is dark and dismissal leaves Winter unchanged`](../../web/tests/menu-and-parts.spec.ts) |
-| A double click on **Save version** creates one version and stays in the program. | [`each menu action runs one time`](../../web/tests/menu-and-parts.spec.ts) |
+| A double click on **Rename**, **Save version**, **Make a copy**, **New program** or **Training sheet** runs the action one time. | [`each menu action runs one time`](../../web/tests/menu-and-parts.spec.ts) |
 | After Back, Forward shows Winter in the name field. The library stays empty. | [`Forward restores the name dialog without submitting it`](../../web/tests/library.spec.ts) |
 | The empty draft Winter stays in the library when Summer opens. | [`a named empty draft survives a new program`](../../web/tests/library.spec.ts) |
 | The Undo and Redo labels fit on a 320 × 480 screen. | [`toolbar labels follow keyboard focus and hover on a short phone`](../../web/tests/library.spec.ts) |
