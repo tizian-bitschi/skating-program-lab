@@ -19,6 +19,11 @@ Browser tests use the local service unless the row describes a simulated respons
 
 | Expected result | Test |
 | --- | --- |
+| Lutz is off and 1Lz is required. The reason and the disabled button are visible on entry. When you clear 1Lz, the row stays, calculation is available and no search starts. | [`a personal conflict and the disabled calculation are visible on entry at ${width} x ${height}`](../../web/tests/narrow-status.spec.ts) |
+| Three required 1T show **1T · 3×** and the rows 1, 2 and 3. When you clear one row, calculation is available. | [`a jump repetition shows its rows with the disabled calculation until one row is free`](../../web/tests/narrow-status.spec.ts) |
+| With one, two or three conflicts, the row with the focus is above the panel in each language. | [`more reasons do not cover the row with the focus at ${width} x ${height}`](../../web/tests/narrow-status.spec.ts) |
+| After a calculation, turn Lutz off. The reason and the button are visible in the search settings at 844 × 390. | [`the reason stays in view after a return from earlier results`](../../web/tests/narrow-status.spec.ts) |
+| With six conflicts at 320 × 568, each reason and the button are in the same scroll area. | [`all reasons of a long conflict list stay in the scroll area of the page`](../../web/tests/narrow-status.spec.ts) |
 | Each control opens its destination. Back restores focus. | [`each search setting opens its control and Back restores the caller`](../../web/tests/restrictions.spec.ts) |
 | The six summaries agree with the [Adult announcement](../rules/isu-adult-2026-27.md) and [Senior Rule 612](../rules/isu-senior-2026-27.md). | [`six category summaries give the season and the jump, spin and sequence requirements`](../../web/tests/restrictions.spec.ts) |
 | The Gold example keeps the two solo jumps. The source opens at the correct address. The test intercepts the external request. | [`named limits and exact exclusions preserve required connections and undo`](../../web/tests/restrictions.spec.ts) |

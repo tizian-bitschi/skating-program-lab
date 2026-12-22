@@ -241,16 +241,41 @@ watch(signature,()=>{
 const invalidRequest=computed(()=>['invalid_cursor','creation_conflict','invalid_entry_id','malformed_json','request_invalid'].includes(problem.value));
 const needsReview=computed(()=>invalidRequest.value||(!stale.value&&update.value?.status==='infeasible'));
 const reviewText=computed(()=>({
- en:{help:'Check your requirements and restrictions.',limits:'Review ability',excluded:'Review exclusions',personal:'Personal conflict',spinCount:'Too many required spins',spinType:'The spin type repeats'},
- de:{help:'Prüfe deine Vorgaben und Einschränkungen.',limits:'Können prüfen',excluded:'Ausschlüsse prüfen',personal:'Persönlicher Konflikt',spinCount:'Zu viele Pirouetten festgelegt',spinType:'Die Pirouettenart wiederholt sich'},
- ru:{help:'Проверьте обязательные элементы и ограничения.',limits:'Проверить навыки',excluded:'Проверить исключения',personal:'Личное ограничение',spinCount:'Слишком много обязательных вращений',spinType:'Тип вращения повторяется'}
+ en:{help:'Check your requirements and restrictions.',limits:'Review ability',excluded:'Review exclusions',personal:'Personal conflict',rows:'Repeated too often in rows',spinCount:'Too many required spins',spinType:'The spin type repeats'},
+ de:{help:'Prüfe deine Vorgaben und Einschränkungen.',limits:'Können prüfen',excluded:'Ausschlüsse prüfen',personal:'Persönlicher Konflikt',rows:'Zu oft in den Zeilen',spinCount:'Zu viele Pirouetten festgelegt',spinType:'Die Pirouettenart wiederholt sich'},
+ ru:{help:'Проверьте обязательные элементы и ограничения.',limits:'Проверить навыки',excluded:'Проверить исключения',personal:'Личное ограничение',rows:'Слишком много повторов в строках',spinCount:'Слишком много обязательных вращений',spinType:'Тип вращения повторяется'}
 }[props.locale]));
-const hasBlockingConflict=computed(()=>conflicts.value.length>0 || personalBlocks.value.length>0);
+// Each reason that disables the calculation. It stays with the disabled button.
+const blockReasons=computed(()=>[
+ ...conflicts.value.map(({code,ids})=>{
+  const rows=props.entries.flatMap((entry,i)=>ids.includes(entry.id)?[i+1]:[]).join(', ');
+  return `${code} · ${ids.length}× · ${reviewText.value.rows} ${rows}`;
+ }),
+ ...personalBlocks.value
+]);
 const personalBlocks=computed(()=>plan.value?.personalConflicts.flatMap(finding=>{
  const index=props.entries.findIndex(entry=>entry.id===finding.entryId && entry.retained);
  if(index<0)return [];
  return [reviewText.value.personal+' · '+(index+1)+' · '+props.entries[index]!.code+' — '+conflictText(finding,props.locale)];
 })??[]);
+// Keep the reasons and the button in view, but only when the page above them stays usable.
+const root=ref<HTMLElement>(),panelHeight=ref(0),screenHeight=ref(window.innerHeight);
+const showReasons=computed(()=>!resultsOpen.value&&blockReasons.value.length>0);
+// The navigation and two rows of the page.
+const reservedHeight=200;
+const pinReasons=computed(()=>showReasons.value&&panelHeight.value<=screenHeight.value-reservedHeight);
+watch(root,(el,_,onCleanup)=>{
+ if(!el)return;
+ const measure=()=>{panelHeight.value=el.offsetHeight;screenHeight.value=window.innerHeight;};
+ const observer=new ResizeObserver(measure);
+ observer.observe(el);
+ window.addEventListener('resize',measure);
+ onCleanup(()=>{observer.disconnect();window.removeEventListener('resize',measure);});
+},{immediate:true,flush:'post'});
+// The browser must not scroll a focused row behind the panel.
+watch([pinReasons,panelHeight],([pinned,height])=>{
+ document.documentElement.style.setProperty('--pinned-height',pinned?height+'px':'0px');
+});
 const diagnostics=computed(()=>{
  const report=update.value;
  if(!report||stale.value)return [];
@@ -286,7 +311,7 @@ async function poll(own:number){if(!identity||own!==generation)return;stopPollin
 async function submit(){if(!creation)return;const current=creation;busy.value=true;connection.value=false;problem.value='';try{const owner=await request<Identity>('/api/v1/searches','POST',current.body);if(current.generation!==generation){void release(owner);return;}if(creation!==current)return;identity=owner;creation=undefined;results.value=[];selected.value=[];includeCurrent.value=false;resetFilters();comparisonOpen.value=false;update.value=undefined;stale.value=false;cursor=0;void poll(generation);}catch(error){if(current.generation===generation){busy.value=false;failed(error);}}}
 async function calculate(){
  const before=generation;
- if(!await ready()||before!==generation||!props.active||busy.value||hasBlockingConflict.value)return;
+ if(!await ready()||before!==generation||!props.active||busy.value||blockReasons.value.length)return;
  invalidate();if(!props.context)return;if(!stale.value)update.value=undefined;const own=generation;const input=JSON.parse(JSON.stringify({context:props.context,personalLimits:props.limits,requiredElements:required.value,allowMixedDirections:props.allowMixedDirections,excludedConnections:props.excludedConnections}));busy.value=true;problem.value='';void showResults(true,true);try{const namespace=await request<{creationNamespace:string}>('/api/v1/searches/identity');if(own!==generation)return;const bytes=crypto.getRandomValues(new Uint8Array(32));const retryKey=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');creation={generation:own,body:JSON.parse(JSON.stringify({creationKey:`${namespace.creationNamespace}:${retryKey}`,requestId:crypto.randomUUID(),revision:own,...input}))};await submit();}catch(error){if(own===generation){busy.value=false;failed(error);}}}
 async function retry(){if(pendingControl.value)await sendControl();else if(creation)await submit();else if(identity)await poll(generation);else await calculate();}
 function cancel(){
@@ -325,20 +350,20 @@ const comparedCount=computed(()=>participants.value.length);
 defineExpose({resultsOpen,resultsTitle,showResults,stale,conflicts,invalidate,busy,paused,hasResults,comparedCount,comparisonOpen,openComparison,closeComparison});
 </script>
 <template>
-<div class="planning-search" :class="{populated:resultsOpen&&hasResults,finished:resultsOpen&&update?.status==='completed',comparing:comparisonOpen}">
+<div ref="root" class="planning-search" :class="{populated:resultsOpen&&hasResults,finished:resultsOpen&&update?.status==='completed',comparing:comparisonOpen,reasons:showReasons,pinned:pinReasons}">
 
  <template v-if="!resultsOpen">
  <p v-if="checking" role="status">{{checkText.checking}}</p>
  <p v-else-if="checkFailed && !busy" role="alert">{{checkText.failed}} <button @click="check">{{checkText.retry}}</button></p>
- <div v-if="personalBlocks.length" role="alert">
+ <div v-if="blockReasons.length" role="alert">
   {{labels.request_invalid}}
-  <ul><li v-for="(reason,index) in personalBlocks" :key="index">{{reason}}</li></ul>
+  <ul><li v-for="(reason,index) in blockReasons" :key="index">{{reason}}</li></ul>
  </div>
  </template>
  <div class="search-actions" v-show="!comparisonOpen||busy">
  <button v-if="showingList" class="return" data-testid="search-settings" @click="showResults(false,true)"><ActionIcon name="back"/>{{appText[locale].backToConditions}}</button>
  <button v-if="!resultsOpen&&canReturn" ref="resultsButton" data-testid="show-results" @click="showResults(true,true)">{{resultsTitle}}</button>
- <button v-show="!busy && (!resultsOpen || stale || problem || cancelledBeforeStart || update?.status!=='completed')" ref="calculateButton" :class="{primary:!hasResults||stale}" data-testid="calculate" :disabled="!context||busy||checking||hasBlockingConflict" @click="calculate">{{labels.calculate}}</button>
+ <button v-show="!busy && (!resultsOpen || stale || problem || cancelledBeforeStart || update?.status!=='completed')" ref="calculateButton" :class="{primary:!hasResults||stale}" data-testid="calculate" :disabled="!context||busy||checking||!!blockReasons.length" @click="calculate">{{labels.calculate}}</button>
  <button v-if="resultsOpen&&busy" :disabled="cancelRequested||pendingControl?.action==='cancel'" @click="cancel">{{labels.cancel}}</button>
  <button v-if="resultsOpen&&update?.phase==='collecting'&&busy&&!stale" data-testid="collection-control" :aria-disabled="!!pendingControl||!!update.controlRequested"
   class="labelled" @click="control(paused?'continue':'pause')">

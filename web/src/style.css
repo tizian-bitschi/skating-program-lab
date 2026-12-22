@@ -232,6 +232,11 @@ button:active{background:#c9e8e2}
 .ability-feedback.quiet{display:flex;justify-content:space-between;align-items:center;gap:10px;background:transparent;padding:0;border:0;font-size:14px;color:var(--muted)}
 .ability-feedback.quiet button{background:none;border:none;font-size:14px}
 .ability-feedback.quiet p{margin:0}
+/* Pending, failed and unavailable checks stay neutral. */
+[data-check]{background:#edf3f5;color:var(--ink)}
+[data-check=compliant]{background:var(--ice);color:var(--accent)}
+[data-check=incomplete]{background:#fff0cf;color:#6b4200}
+[data-check=noncompliant]{background:#fde8e3;color:#8f2110}
 .program-check ul{padding-inline-start:16px}
 #area-program .entry-line code,.suggestion-elements code{color:var(--accent)}
 #area-program .entry-line strong{font-variant-numeric:tabular-nums}
@@ -305,6 +310,14 @@ button:active{background:#c9e8e2}
 #area-suggestions [data-testid=search-maximum] strong{font-size:1.55rem;font-weight:700;letter-spacing:-.03em}
 #area-suggestions .confirmed{color:var(--muted)}
 #area-suggestions .search-actions{margin:0 0 12px}
+#area-suggestions .search-context button{overflow-wrap:break-word}
+/* The reason and the disabled button stay in view above the end of the page. */
+#area-suggestions .pinned{position:sticky;bottom:0;z-index:4;background:white}
+/* The spacing must be the same without the pin, because the height controls the pin. */
+#area-suggestions .reasons{padding-top:8px}
+#area-suggestions .reasons [role=alert]{padding:8px 12px;margin:0 0 8px}
+#area-suggestions .reasons ul{margin:4px 0 0;padding-left:20px}
+html:has(#area-suggestions .pinned){scroll-padding-bottom:calc(var(--pinned-height) + 32px)}
 #area-suggestions .filters{gap:4px 12px;align-items:center;clear:both}
 #area-suggestions .filters>.code-filter{flex:1 1 11rem;min-width:0;margin:0}
 #area-suggestions .filters .code-filter input{width:100%;font-size:16px;min-width:0}
@@ -316,6 +329,8 @@ html:has([data-panel=suggestions] .compare-bar){scroll-padding-bottom:var(--comp
 #area-suggestions:has(.compare-bar){padding-bottom:var(--compare-clearance)}
 @media(max-width:1099px){
  .panel-navigation{anchor-name:--panels}
+ #area-suggestions .pinned{bottom:var(--nav-clearance);box-shadow:0 16px white}
+ html:has(#area-suggestions .pinned){scroll-padding-bottom:calc(var(--nav-clearance) + var(--pinned-height) + 32px)}
  #area-suggestions .compare-bar{bottom:var(--nav-clearance);bottom:anchor(--panels top)}
  html:has([data-panel=suggestions] .compare-bar){scroll-padding-bottom:calc(var(--nav-clearance) + var(--compare-clearance))}
 }

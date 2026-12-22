@@ -125,6 +125,12 @@ Each link names a test in the selected file. Titles with variables cover several
 | Two toe loops in Bronze pass the repetition check. Three give one finding after a page change. | [`Bronze reports one repetition for three toe loops after navigation`](../../web/tests/product-behavior.spec.ts) |
 | [Move the connection](program.md#edit-the-plan). The excess mark moves to its second jump. The total stays at 1.40 until replacement. | [`Bronze excess follows the component in skating order`](../../web/tests/product-behavior.spec.ts) |
 | The current draft keeps its BV when an earlier complete check finishes. | [`a late complete response cannot replace the edited draft`](../../web/tests/product-behavior.spec.ts) |
+| Winter gives a green check mark and 5.70. Silver with 1Lz gives amber and 0.60. Three 1T in Bronze give red and 0.80. The library and the training sheet agree. A violation has priority over a missing spin. | [`compliant, incomplete and noncompliant programs have different text, symbols and colors in each view`](../../web/tests/check-states.spec.ts) |
+| Lutz off keeps 5.70 and the compliant result. The row and the conflict list give the cause in each language. | [`a personal conflict keeps the compliant result and names its cause in each language`](../../web/tests/check-states.spec.ts) |
+| A maximum and an exact exclusion give a different cause in each language. | [`a maximum and an exact exclusion give their own cause`](../../web/tests/check-states.spec.ts) |
+| A third 1A as a called Waltz has the code 1A in both views. | [`a called Waltz has the code 1A in both repetition findings`](../../web/tests/check-states.spec.ts) |
+| The third 1T has the name **Extra jump · 3 · 1T** in the editor and in the search settings. | [`the same extra jump has one name in the editor and the search settings`](../../web/tests/check-states.spec.ts) |
+| Pending and failed checks stay gray. A late reply does not replace the failed check. **Try again** gives 0.60. | [`pending and failed checks stay neutral and a late reply cannot replace the current result`](../../web/tests/check-states.spec.ts) |
 | A disabled Lutz in a saved program gives one personal conflict. The compliant program keeps 5.70 BV. | [`a restored personal conflict preserves Bronze compliance and credit`](../../web/tests/product-behavior.spec.ts) |
 | The [called Waltz](../specs/waltz-planning.md) and three Axels with different rotations count as four jumps of one kind. | [`called Waltz shares the Axel kind across rotations`](../../web/tests/adoption.spec.ts) |
 | After two triple Axels and two triple toe loops, only the second triple Salchow has an excess mark. | [`Senior marks the second execution of the third repeated triple`](../../web/tests/product-behavior.spec.ts) |
@@ -236,6 +242,8 @@ Each link names a test in the selected file. Titles with variables cover several
 | When the browser cannot store SSpB, the row does not show **Saved**. The message stays. | [`a storage failure does not show the saved state`](../../web/tests/program-states.spec.ts) |
 | A change in another tab shows its message. The row does not show **Saved**. | [`a change in another tab keeps its own message and does not show the saved state`](../../web/tests/program-states.spec.ts) |
 | **New program** is the dialog title and **Create** is the button. | [`the creation dialog has a title and a different confirmation in each language`](../../web/tests/program-states.spec.ts) |
+| At 320 px, the check symbol is beside its text and the language code is complete. | [`at 320 px the status symbol is beside its text and the language code is complete`](../../web/tests/narrow-status.spec.ts) |
+| After **Save version** at 320 × 568, the message and the check result are visible together. | [`the save message and the status are visible together at 320 px`](../../web/tests/narrow-status.spec.ts) |
 | After Back, Forward shows Winter in the name field. The library stays empty. | [`Forward restores the name dialog without submitting it`](../../web/tests/library.spec.ts) |
 | The empty draft Winter stays in the library when Summer opens. | [`a named empty draft survives a new program`](../../web/tests/library.spec.ts) |
 | The Undo and Redo labels fit on a 320 × 480 screen. | [`toolbar labels follow keyboard focus and hover on a short phone`](../../web/tests/library.spec.ts) |

@@ -44,6 +44,11 @@ Select **Results** or use Forward to return to the same calculation.
 These actions keep your filter and selection. They do not start a calculation.
 After a change in **Ability**, open **Suggestions**. If you see results, select **Back to search settings**.
 If required jumps repeat too often, **Suggestions** shows the conflict.
+The conflicts stay at the bottom of the screen with the disabled **Calculate suggestions** button, also when you scroll.
+On a narrow screen, they are above the navigation.
+If the list of conflicts is too high for the screen, scroll to the end of the page to read it.
+For example, disable Lutz with a required 1Lz. The [reason and the button](../evidence/257/after/blocked-390.png) are visible immediately.
+Clear the check box of 1Lz. The row stays and you can calculate. The app does not start a search.
 Use the browser Back button to return to the previous panel.
 Each path uses your limits, rotation preference, exclusions and required elements.
 
@@ -73,11 +78,11 @@ You can still use the confirmed programs.
 
 1. In **Adult Bronze**, add three separate `1T` entries to an empty program.
 2. Open **Suggestions**.
-3. Select the third row, marked **Excess repetition**. This clears its check box.
+3. Select the third row, marked **Extra jump · 3 · 1T**. This clears its check box.
 4. Make sure that only positions 1 and 2 have a check mark.
 5. To keep the first two jumps, select **Calculate suggestions**.
 
-[Three required toe loops before release](../evidence/237/search-conflict.png)
+[Three required toe loops before release](../evidence/257/after/repeated-390.png)
 
 ![Three toe loops with only the first two required](../evidence/237/requirements.png)
 

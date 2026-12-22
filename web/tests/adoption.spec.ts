@@ -277,9 +277,9 @@ test.describe('Suggestion requirements',()=>{
  test.use({hasTouch:true});
  for(const [width,height] of [[320,568],[390,844],[844,390],[1280,800]] as const)
  for(const [locale,jump,keep,excess,calculate] of [
-  ['de','Toeloop','Für Vorschläge behalten','Zu oft wiederholt','Vorschläge berechnen'],
-  ['ru','Тулуп','Оставить в вариантах','Лишний повтор','Рассчитать варианты'],
-  ['en','Toe loop','Keep for suggestions','Excess repetition','Calculate suggestions']
+  ['de','Toeloop','Für Vorschläge behalten','Überzähliger Sprung','Vorschläge berechnen'],
+  ['ru','Тулуп','Оставить в вариантах','Лишний прыжок','Рассчитать варианты'],
+  ['en','Toe loop','Keep for suggestions','Extra jump','Calculate suggestions']
  ] as const){
   test(`release keeps the draft assessment at ${width}px in ${locale}`,async({page},info)=>{
    await page.setViewportSize({width,height});
@@ -296,8 +296,8 @@ test.describe('Suggestion requirements',()=>{
    await expect(list.getByRole('button')).toHaveCount(0);
    await expect(row).toContainText(excess);
    await expect(page.getByTestId('calculate')).toHaveText(calculate);
-   await expect(list.getByRole('alert')).toContainText('1T · 3×');
-   await expect(list.getByRole('alert')).toContainText('1, 2, 3');
+   await expect(page.locator('.planning-search [role=alert]')).toContainText('1T · 3×');
+   await expect(page.locator('.planning-search [role=alert]')).toContainText('1, 2, 3');
    const target=await checkSearchBounds(row,width,height);
    expect(Math.min(target.width,target.height)).toBeGreaterThanOrEqual(44);
    await page.screenshot({path:info.outputPath('conflict.png')});
@@ -397,7 +397,7 @@ test('Senior singles do not trigger the Adult repetition check',async({page})=>{
  await expect(page.getByTestId('assessment').locator('strong')).toBeVisible();
  await navigate(page,'suggestions');
  await expect(page.getByTestId('calculate')).toBeEnabled();
- await expect(page.getByRole('region',{name:'Keep for suggestions'}).getByRole('alert')).toHaveCount(0);
+ await expect(page.locator('.planning-search [role=alert]')).toHaveCount(0);
 });
 
 test('the required subset counts three toe loops without the optional Lutz',async({page})=>{
@@ -407,7 +407,7 @@ test('the required subset counts three toe loops without the optional Lutz',asyn
  await page.getByTestId('program-entry').nth(1).getByRole('checkbox').uncheck();
  await navigate(page,'suggestions');
  await expect(page.getByRole('alert')).toContainText('1, 3, 4');
- await expect(page.getByRole('listitem').filter({hasText:'Excess repetition'})).toContainText('4 · Toe loop');
+ await expect(page.getByRole('listitem').filter({hasText:'Extra jump'})).toContainText('4 · Toe loop');
  await page.getByRole('checkbox',{name:'Keep for suggestions · 4 · 1T'}).click();
  await expect(page.getByTestId('calculate')).toBeEnabled();
  expect((await program(page)).map(e=>e.required)).toEqual([true,false,true,false]);

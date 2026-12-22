@@ -61,6 +61,8 @@ Select the active row to return to the editor. Your search and edit history stay
 The active row uses the current [assessment](program.md#read-the-assessment).
 For each other program, the app checks the latest saved version.
 
+The library and the training sheet use the same [symbols and colors](program.md#read-the-assessment) as the editor.
+
 - **Category findings** gives the number of problems with category rules.
   The same repetition can affect more than one row and count as one finding.
   The check includes missing requirements in drafts and versions from both earlier modes.
