@@ -19,6 +19,7 @@ button,summary{cursor:pointer;font-weight:600;color:var(--accent)}
 button:hover{background:#e8f3ff}
 button:active{background:#d6eafa}
 button:disabled{opacity:.55;cursor:default}
+.current-choice:disabled{opacity:1;background:var(--ice);color:var(--ink);border-style:dashed}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);flex-shrink:0}
 :focus-visible{outline:3px solid #02729c;outline-offset:3px}
 h1,h2{font-size:1.35rem;letter-spacing:-.02em;line-height:1.25;margin:0 0 12px}
@@ -66,7 +67,7 @@ fieldset{min-inline-size:0}
 .element-choices{list-style:none;padding:0;margin:12px 0;max-height:45dvh;overflow:auto}
 .element-choices li{display:flex;align-items:center;gap:8px;padding:6px 0}
 .element-choices li span:first-of-type{flex:1}
-.connection-options{display:flex;gap:8px;flex-wrap:wrap}
+.connection-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(10.5em,calc(50% - 4px)),1fr));gap:8px;margin:12px 0}
 .connection-options button{min-width:44px}
 .connection-options input,.connection-builder input{max-width:100%;min-height:44px}
 .program-list{padding-left:0;list-style:none;margin:16px 0}
@@ -465,6 +466,10 @@ html:has([data-panel=suggestions] .compare-bar){scroll-padding-bottom:var(--comp
  [data-panel=steps] #area-steps{height:100%;display:flex;flex-direction:column;padding:6px 12px 10px}
 }
 .program-menu[open]{display:grid;border:1px solid var(--border);border-radius:8px;gap:6px;max-width:min(95vw,24rem);max-height:90dvh;overflow:auto}
+.program-menu::backdrop{background:#122c3e99}
+/* The panel gives other toolbar buttons a grid. */
+[data-panel=program] .program-menu button{display:flex;align-items:center;gap:10px}
+.program-menu svg{flex:none}
 .program-menu button{min-height:44px;justify-content:flex-start;overflow-wrap:anywhere}
 [data-testid=program-menu]{width:44px;padding:4px}
 .empty-program{padding:18px 0;border-block:1px solid var(--line);color:var(--muted)}

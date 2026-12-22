@@ -107,11 +107,14 @@ Compare the rule edition, table date and source locations with the event require
 
 Each row represents one occurrence of a whole element. Two identical rows are separate occurrences.
 Select an element to open [its controls](images/row.png).
-If other levels are available, use [**Level**](images/edit.png) to change the level.
+If other levels are available for a spin or step sequence, use [**Level**](images/edit.png) to change the level.
+For a jump, [**Jump class**](../evidence/258/after/jump-class-390.png) changes the listed rotation class, for example from 1A to 2A.
 For example, change `SSp1` to `SSpB`. The Bronze total decreases from 5.70 to 5.40.
 `ChSq1` has no level control.
 To change the element, select **Replace**. For a spin with levels, [select **Replace** on the new level button](images/replace-spin.png).
 For other elements, select **Replace** beside the new element.
+The element in the row shows [**Current**](../evidence/258/after/spin-390.png). You cannot select it. For a connection, this applies to the same jumps in the same order.
+For example, SSp1 shows **Current**, but you can select SSpB or CSSp1.
 For example, to replace `SSp1`, change from **Spins** to **Jumps**.
 Select **Replace** beside [`1T`](images/replace-element.png) to change the sit spin to a toe loop.
 The number of entries stays the same.
@@ -120,7 +123,7 @@ The catalog opens the group of the original entry. You can select a different gr
 After one replacement, the catalog closes and the app checks the program again.
 To cancel, select **Cancel** or press Escape. Focus returns to **Replace**. The program stays the same.
 Check the position, code, name and credited value of the original entry.
-For a connection, select the complete replacement. See [a sequence replacement](../evidence/237/replace-connection.png).
+For a connection, select the complete replacement. See [a sequence replacement](images/replace-connection.png).
 For example, enter `1T`, `1Lz+1T` and `1T` in Adult Bronze.
 Row 3 has the excess `1T`. The row values are 0.40, 1.00 and 0.00.
 Move row 2 down one position.
@@ -285,7 +288,7 @@ If you open a setting from **Suggestions**, use Back to return to that setting i
 | --- | --- |
 | **Jumps** | Set the maximum jump class for each jump. Use the switch for the Waltz jump. Select the [rotation preference](#connect-jumps) here. |
 | **Spins** | Set each abbreviation separately. The list groups upright, sit, camel, layback and combination spins by type. |
-| **Steps & choreography** | Set the step sequence level. Use the switches for the choreographic sequence and the choreographic spin. |
+| **Steps & choreography** | Set the step sequence level. Use the switches for the choreographic sequence (ChSq1) and the choreographic spin (ChSp1). |
 | **Exclusions** | Open the [connection controls](#exclude-or-restore-a-connection). |
 
 The list shows only forms that the category permits. Forms that you switch off stay in the list.
@@ -343,7 +346,7 @@ For this example, select **Adult Gold** with Lutz and Loop enabled.
    To replace an entry, select **Replace 1Lz+1Lo**.
 6. After an addition, select **Back to program**. To add another connection, open the builder again and select the parts.
 
-![The builder offers the pair and also shows possible next parts](../evidence/237/connection.png)
+![The builder offers the pair and also shows possible next parts](images/connection.png)
 
 You can also paste `1Lz+1Lo` in the element search field.
 Check the parts and select the available connection. Select **Jumps** to return to individual jumps.
@@ -353,7 +356,15 @@ To change a part, select its code in the top row. This removes that part and all
 To remove only the last part, select **Undo last part**.
 For example, select `1Lz`, then `Eu`. The Euler requires another jump. No table value appears.
 Select `1F` to complete the combination. The table value is 1.10.
-The category, personal limits and rotation preference control the available parts.
+
+The builder and **Exclusions** show only [parts](images/jump-parts.png) that lead to a complete connection.
+They use the category, the jumps in **Ability** and the rotation preference.
+For example, Adult Bronze permits only pairs with **1T** or **1Lo** as the second jump in the same direction.
+Waltz stays in **Jumps** with a value of 0.00, but it is not a connection part in Bronze.
+If you disable toe loop and loop in Bronze, no pair in the same direction is possible.
+The builder then has [no parts](../evidence/249/after/no-toe-loop-or-loop-390.png) and tells you to check **Ability**.
+If you change a setting and the selected parts are no longer possible, the builder clears them.
+An exact exclusion does not remove a part. The assessment shows a personal conflict if you add the excluded connection.
 
 For a sequence, select `1Lz` followed by `1A`. Check the code `1Lz+1A+SEQ` and **Table value 1.70**.
 You can also enter the full code in the search field.

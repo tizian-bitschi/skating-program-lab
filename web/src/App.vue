@@ -19,7 +19,7 @@ import RestrictionList from './RestrictionList.vue';
 import SearchRequirements from './SearchRequirements.vue';
 import PlanningSearch from './PlanningSearch.vue';
 import { type ProgramEntry,type Form,type Profile,type Repertoire,type Limit,emptyLimits,fetchJson,assessProgram } from './api';
-import { type Locale,type TextKey,formName,text } from './i18n';
+import { type Locale,type TextKey,formName,formCode,text } from './i18n';
 import {parseWorkspace,serializeWorkspace,workspaceKey,workspaceText,type Workspace} from './workspace';
 const editor=ref<InstanceType<typeof ManualEditor>>(),entries=ref<ProgramEntry[]>([]),complete=ref(false),excludedConnections=ref<string[]>([]),allowMixedDirections=ref(false);
 const exclusionLabels=computed(()=>connectionText[locale.value]);
@@ -215,10 +215,18 @@ function libraryHistory(state:{versions:string}|{naming:true}){
 function goBack(){history.back();}
 function openMenu(){
  history.pushState({...history.state,programMenu:true},'');
+ showMenu();
+}
+// Back closes the menu later. A second click before that must not leave the program view.
+let menuClosing=false;
+function showMenu(){
+ menuClosing=false;
  programMenu.value?.showModal();
 }
 let menuAction:(()=>void)|undefined;
 function closeMenu(action?:()=>void){
+ if(menuClosing)return;
+ menuClosing=true;
  menuAction=action;
  history.back();
 }
@@ -228,7 +236,7 @@ async function restorePanel(event:PopStateEvent){
   if(!library.value?.restoreNaming())history.back();
   return;
  }
- if(event.state?.programMenu){programMenu.value?.showModal();return;}
+ if(event.state?.programMenu){showMenu();return;}
  if(programMenu.value?.open){
   programMenu.value.close();
   menuAction?.();
@@ -634,12 +642,12 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
     </span>
     <dialog ref="programMenu" class="program-menu" :aria-label="menuText.menu" @cancel.prevent="closeMenu()">
      <strong>{{menuText.menu}}</strong>
-     <button @click="closeMenu(()=>library?.requestRename())">{{menuText.rename}}</button>
+     <button @click="closeMenu(()=>library?.requestRename())"><ActionIcon name="rename"/>{{menuText.rename}}</button>
      <button data-testid="save-version" :disabled="!ready||loadingWorkspace" @click="closeMenu(saveVersion)"><ActionIcon name="save"/>{{ui.save}}</button>
-     <button :disabled="!ready||loadingWorkspace" @click="closeMenu(()=>library?.copyProgram())">{{ui.copy}}</button>
+     <button :disabled="!ready||loadingWorkspace" @click="closeMenu(()=>library?.copyProgram())"><ActionIcon name="copy"/>{{ui.copy}}</button>
      <button data-testid="open-training" :disabled="!entries.length" @click="closeMenu(()=>showPanel('training'))"><ActionIcon name="clipboard"/>{{ui.training}}</button>
-     <button :disabled="!ready||loadingWorkspace" @click="closeMenu(()=>library?.newProgram())">{{ui.unnamed}}</button>
-     <button @click="closeMenu()">{{menuText.close}}</button>
+     <button :disabled="!ready||loadingWorkspace" @click="closeMenu(()=>library?.newProgram())"><ActionIcon name="add"/>{{ui.unnamed}}</button>
+     <button @click="closeMenu()"><ActionIcon name="close"/>{{menuText.close}}</button>
     </dialog>
    </template>
   </div>
@@ -701,7 +709,7 @@ watch([selected,limits],refresh,{deep:true});onMounted(initialize);
          </div>
         </template>
         <template v-else>
-         <label class="form-name" :for="`fader-${form.id}`" :title="formName(locale,form.id)">{{formName(locale,form.id)}}<span v-if="form.id!=='W'">{{form.id}}</span><span v-if="form.family==='jump'&&faderValue(form)">{{stopText(form,faderStops(form)[faderValue(form)-1]!)}}</span></label>
+         <label class="form-name" :for="`fader-${form.id}`" :title="formName(locale,form.id)">{{formName(locale,form.id)}}<span v-if="form.id!=='W'">{{formCode(form.id)}}</span><span v-if="form.family==='jump'&&faderValue(form)">{{stopText(form,faderStops(form)[faderValue(form)-1]!)}}</span></label>
          <input v-if="faderStops(form).length===1" type="checkbox" role="switch" class="toggle" :id="`fader-${form.id}`"
            :data-testid="`fader-${form.id}`" :aria-label="formName(locale,form.id)" :value="faderValue(form)" :checked="!!faderValue(form)"
            :disabled="repertoire?.context.profile!==profile?.context.profile"

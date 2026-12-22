@@ -179,9 +179,16 @@ Each link names a test in the selected file. Titles with variables cover several
 
 | Expected result | Test |
 | --- | --- |
+| In Bronze, tap 1Lz and 1Lo. The value is 1.10 and the search field is empty. Direct entry of 1Lz+1Lo gives the same value. | [`1Lz and 1Lo by touch give 1.10 and an empty search field`](../../web/tests/menu-and-parts.spec.ts) |
+| Part buttons have a border and a focus outline. They are disabled during a request. | [`part buttons show focus and are disabled while the next parts load`](../../web/tests/menu-and-parts.spec.ts) |
 | A pair can end or take a third jump. Keyboard entry and reordering preserve the selected codes. | [`optional pair and third jump, translated names, keyboard reorder and reflow`](../../web/tests/manual.spec.ts) |
 | The Gold pair gives 110 hundredths. A third Loop remains available. The Axel sequence gives 170 hundredths. | [`optional_pair_completion_third_jump_and_exact_exclusion_are_independent`](../../service/tests/manual.rs), [`sequence_assumption_is_preserved_and_malformed_transport_is_typed`](../../service/tests/manual.rs) |
 | The builder shows a value only for a complete choice. Check the Euler, correction, cancellation and replacement. | [`Gold corrections preserve the prefix and leave the program intact until replacement`](../../web/tests/builder.spec.ts) |
+| Bronze offers five first jumps and no Waltz. With 1T and 1Lo off, both builders explain the empty list. With 1Lo on, 1Lz+1Lo gives 1.10. | [`both builders offer only first jumps that permit a pair and explain when none exists`](../../web/tests/builder.spec.ts) |
+| W+1T gives 0.40 in Silver. Axel off removes W and 1A as first parts. An excluded Gold pair keeps the longer connection and both solo jumps. | [`Silver keeps W+1T until Axel is off and Gold keeps the triple after its pair is excluded`](../../web/tests/builder.spec.ts) |
+| In Bronze, each offered part leads to one of the permitted pairs. | [`bronze_parts_lead_only_to_the_permitted_pairs`](../../service/tests/manual.rs) |
+| In Silver, the offered parts lead to all 366 permitted connections and to no others. | [`silver_parts_lead_to_every_permitted_connection`](../../service/tests/manual.rs) |
+| In Silver and Gold, each offered part leads to a complete connection. Axel off removes all Axel and Waltz parts. | [`waltz_and_axel_limits_control_silver_and_gold_parts`](../../service/tests/manual.rs) |
 | The sequence action and the **Undo last part** label stay in view in all three languages. | [`Gold sequence action stays accessible in all three languages`](../../web/tests/builder.spec.ts) |
 | After a reset, searching by part name selects a new connection. The direct step into Axel gives one required sequence worth 1.70 BV after reload. | [`reset a connection and save an Axel sequence as one required entry`](../../web/tests/product-behavior.spec.ts) |
 | An excluded pair leaves the solo jumps and a longer connection available. Restoration works even with an unavailable component. | [`exact exclusion preserves pair components and longer wholes, survives reload and unavailable limits`](../../web/tests/exclusions.spec.ts) |
@@ -219,6 +226,16 @@ Each link names a test in the selected file. Titles with variables cover several
 | The Silver check gives direct access to the spin list. | [`Silver prompts for its required spin after each edit`](../../web/tests/editor-ux.spec.ts) |
 | The first toe loop stays after you remove the connection and the second toe loop. A reload keeps the first ID. | [`undo keeps earlier occurrences and removes one whole connection per step`](../../web/tests/editor-ux.spec.ts) |
 | Start with `1T`. Add `SSpB` and `1Lz+1Lo`. Two undo actions leave only the original `1T`. | [`Bronze catalog searches all groups and undoes only additions from this visit`](../../web/tests/catalog-entry.spec.ts) |
+| In Winter, SSp1 shows **Current** and does not respond to a tap, a click or the keyboard. History and versions stay the same. SSpB gives 5.40 BV in the same row. | [`the current spin cannot replace itself and SSpB keeps the position and the required flag`](../../web/tests/replacement.spec.ts) |
+| For CSSp1, only CSSp1 is current. SSp1 is available. | [`each spin form and level is a different choice`](../../web/tests/replacement.spec.ts) |
+| A solo jump and ChSq1 show **Current** in the list. | [`a jump and a choreographic sequence are current in the list view`](../../web/tests/replacement.spec.ts) |
+| For 1T+1Lo, the connection 1Lo+1T is available. | [`only the same connection in the same order is current`](../../web/tests/replacement.spec.ts) |
+| The current 1F+1A+SEQ does not respond. 1Lz+1Lo replaces it in the same row and stays required. | [`the current connection and its direct step cannot replace themselves`](../../web/tests/replacement.spec.ts) |
+| After a change from Bronze to Silver, SSp1 and 1Lz+1Lo are still current. | [`the current choice stays current after a change of category`](../../web/tests/replacement.spec.ts) |
+| At 320 px, the label for the current choice fits in each language. | [`the current label fits in each language at 320 px`](../../web/tests/replacement.spec.ts) |
+| In add mode, you can add CCoSp1 and 1Lz+1Lo two times. | [`ordinary addition permits the same element and connection again`](../../web/tests/replacement.spec.ts) |
+| 1A has **Jump class**. CCoSp1 and StSq1 have **Level**. | [`jumps have a class and spins have a level in each language`](../../web/tests/replacement.spec.ts) |
+| **Ability** shows ChSq1 and ChSp1 and stores the form ChSq. | [`Ability shows the codes of the choreographic elements and keeps the forms`](../../web/tests/replacement.spec.ts) |
 | [Select a level](program.md#edit-the-plan) in the SSp or CSSp group. Replace the required SSp1 in Winter and check 5.40 BV. | [`Winter offers each Bronze sit spin level directly and replaces only the selected spin`](../../web/tests/catalog-entry.spec.ts) · [Results and images](../issue-236/README.md) |
 | Check the sit spin values against [ISU 2786, pages 6 and 8](../../tests/fixtures/isu-2786-2026-06-02-source-values.tsv). Replace `SSp1` after `1Lz` with `1T`. Check 1.00, the same occurrence and the cleared check box. | [`Bronze groups spins by type and replaces only the selected occurrence`](../../web/tests/catalog-entry.spec.ts) |
 | Search for `Loop` after `1Lz`. Select the next jump. Find a sit spin to add or replace an element. | [`connection search keeps continuations and finds individual elements for addition and replacement`](../../web/tests/catalog-entry.spec.ts) |
@@ -244,6 +261,9 @@ Each link names a test in the selected file. Titles with variables cover several
 | **New program** is the dialog title and **Create** is the button. | [`the creation dialog has a title and a different confirmation in each language`](../../web/tests/program-states.spec.ts) |
 | At 320 px, the check symbol is beside its text and the language code is complete. | [`at 320 px the status symbol is beside its text and the language code is complete`](../../web/tests/narrow-status.spec.ts) |
 | After **Save version** at 320 × 568, the message and the check result are visible together. | [`the save message and the status are visible together at 320 px`](../../web/tests/narrow-status.spec.ts) |
+| Each of the six menu actions has a symbol beside its text in each language. | [`all six menu actions have a symbol beside the text at ${width} x ${height}`](../../web/tests/menu-and-parts.spec.ts) |
+| Escape, **Close** and Back close the menu. Winter, its versions and 5.70 BV stay the same. The menu button gets the focus. | [`the menu backdrop is dark and dismissal leaves Winter unchanged`](../../web/tests/menu-and-parts.spec.ts) |
+| A double click on **Rename**, **Save version**, **Make a copy**, **New program** or **Training sheet** runs the action one time. | [`each menu action runs one time`](../../web/tests/menu-and-parts.spec.ts) |
 | After Back, Forward shows Winter in the name field. The library stays empty. | [`Forward restores the name dialog without submitting it`](../../web/tests/library.spec.ts) |
 | The empty draft Winter stays in the library when Summer opens. | [`a named empty draft survives a new program`](../../web/tests/library.spec.ts) |
 | The Undo and Redo labels fit on a 320 × 480 screen. | [`toolbar labels follow keyboard focus and hover on a short phone`](../../web/tests/library.spec.ts) |

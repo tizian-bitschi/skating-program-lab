@@ -20,7 +20,7 @@ The assessment identifies each affected row and keeps its credited value.
 `POST /api/v1/connections/options` takes the repertoire envelope (`requestId`,
 `revision`, exact `context`, `personalLimits`) plus `prefix: string[]`, optional
 `excludedConnections: string[]`, and optional `allowMixedDirections: boolean`.
-`next` contains permitted next code parts; `nextParts` provides translated-name
+`next` contains the next code parts that lead to at least one complete connection; `nextParts` provides translated-name
 metadata. `completions` provides complete keys, codes, parts, direct-step flags
 and exact exclusion flags. Each completion includes `baseHundredths`, the integer
 table value for the selected context. A partial choice has no completion value.

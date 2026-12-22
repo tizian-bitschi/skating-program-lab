@@ -63,7 +63,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Direct replacement of an affected occurrence or whole connection, movement, removal and undo | [Correct a violation](program.md#correct-a-violation) | [Occurrence tests](program-tests.md#enter-and-assess-a-program) |
 | Automatic checks with a symbol, text and color for each result, missing requirements and violations, grouped findings, personal conflicts and original sources | [Read the result](program.md#read-the-assessment) | [Assessment tests](program-tests.md#enter-and-assess-a-program) |
 | Element lookup, duplicates, requirements, order, draft, complete plan, credited values and findings | [Editor](program.md#edit-the-plan) | [Enter and assess a program](program-tests.md#enter-and-assess-a-program) |
-| Table values, part removal, undo and replacement of a connection | [Connect jumps](program.md#connect-jumps) | [Builder tests](program-tests.md#connect-jumps-and-exclude-exact-connections) |
+| Only parts with a complete connection, table values, part removal, undo and replacement of a connection | [Connect jumps](program.md#connect-jumps) | [Builder tests](program-tests.md#connect-jumps-and-exclude-exact-connections) |
 | Separate lists for combinations and sequences, required conflicts, release and undo | [Exclude or restore](program.md#exclude-or-restore-a-connection) | [Exact exclusions](program-tests.md#connect-jumps-and-exclude-exact-connections) |
 | Rotation direction, combinations, sequences, Euler and exact exclusions | [Connections](program.md#connect-jumps) | [Connect jumps and exclude exact connections](program-tests.md#connect-jumps-and-exclude-exact-connections) |
 | [Correct an extra jump](program.md#edit-the-plan) | [Adult credit](categories.md#repetitions) | [Browser](program-tests.md#enter-and-assess-a-program) and [library](category-tests.md#repetitions-and-waltz) |
@@ -77,6 +77,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Exclusion from results, outdated values and recalculation | [Calculate suggestions](suggestions.md#exclude-a-connection-and-calculate-again) | [Exclusion and recalculation](suggestion-tests.md#exclusion-and-recalculation) |
 | Adoption from the list or comparison, required occurrences, undo and redo in the program history | [Adoption](suggestions.md#use-a-program-and-undo-the-change) | [Adoption and undo](suggestion-tests.md#adoption-and-undo) |
 | Reason for a blocked calculation beside the button | [Start a calculation](suggestions.md#start-a-calculation) | [Search settings](suggestion-tests.md#search-settings) |
+| Program menu symbols, dismissal and one execution for each action | [Program menu](program-library.md) | [Program library and history](program-tests.md#program-library-and-history) |
 | Active limits, exclusions and category rules | [Check the search settings](suggestions.md#check-the-search-settings) | [Search settings](suggestion-tests.md#search-settings) |
 | Check required entries, release a repeated jump and review search diagnostics | [Check the required entries](suggestions.md#check-the-required-entries) and [recovery](suggestions.md#recover-from-a-problem) | [Conflict recovery](suggestion-tests.md#conflict-recovery) |
 | Check settings before calculation and select one occurrence or a whole connection | [Release one occurrence](suggestions.md#release-one-occurrence) | [Release and undo](suggestion-tests.md#release-and-undo) |
@@ -98,6 +99,8 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Current training sheet, print view, text download and return to the editor | [Training sheet](program-library.md#take-the-plan-to-training) | [Training tests](program-tests.md#first-use) |
 | One expansion control for each suggestion | [Compare the alternatives](suggestions.md#compare-the-alternatives) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
 | Undo and redo, arrow labels and keyboard shortcuts | [Undo and redo](program-library.md#undo-and-redo) | [Program library and history](program-tests.md#program-library-and-history) |
+| Codes of the choreographic elements in **Ability** | [Adjust ability](program.md#adjust-ability) | [Workspace controls](program-tests.md#workspace-controls) |
+| Current element during a replacement, jump class and spin level | [Edit a program](program.md#edit-the-plan) | [Workspace controls](program-tests.md#workspace-controls) |
 | Catalog groups, direct selection of a level for each spin variant, pasted connections, row replacement, level and drag controls | [Edit a program](program.md#edit-the-plan) | [Workspace controls](program-tests.md#workspace-controls) |
 | Jump and spin filters, similarity after a category change or removal of the last entry, BV difference and saved proposals | [Compare programs](suggestions.md#compare-the-alternatives) | [Result controls](suggestion-tests.md#result-controls) |
 | Independent combination and sequence filters, count and reset | [Connection filters](suggestions.md#filter-by-connection-type) | [Result controls](suggestion-tests.md#result-controls) |
@@ -132,7 +135,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Long program title](images/long-title.png) | At 390 px, the title uses two lines beside the history controls. |
 | [Save after a scroll](images/save-scrolled.png) | After you save at row 16, check the message below the title. |
 | [Save confirmation](images/save-320.png) | Check the message below Winter on a 320 px screen. |
-| [Program menu](images/program-menu.png) | Select an action for the open draft. |
+| [Program menu](images/program-menu.png) | Each of the six actions has a symbol. The page behind the menu is dark. |
 | [Planner at 320 px](images/planner-320.png) | Both entry actions are above the navigation buttons. |
 | [Practice at 320 px](images/practice-320.png) | Both passes, the tracing control and the download button fit in one row. The help button is in the header. |
 | [Phone workspace](images/mobile.png) | Select **Program planner** to return to the list of tools. Check the category and four navigation buttons. |
@@ -171,6 +174,8 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Element picker](images/picker.png) | Clear the search, reset the filters or select **+** beside the Lutz. |
 | [Connection search](../evidence/237/catalog-search.png) | Select the next jump or add an individual jump. |
 | [Replace an entry with a spin](images/replace-spin.png) | Each level button shows **Replace**, the code, table value and level. |
+| [Current choice](../evidence/258/after/spin-390.png) | SSp1 shows **Aktuell** and is disabled. SSpB is available. |
+| [Jump class](../evidence/258/after/jump-class-390.png) | The Axel has **Sprungklasse**. |
 | [Sit spin search](images/sit-spins.png) | Select one of the four Bronze sit spin codes. |
 | [Spin catalog](images/catalog-spins.png) | Compare Basic and level 1 with and without a change of foot. |
 | [Replacement](images/replace-element.png) | Select **Replace** with the two arrows beside the toe loop. |
@@ -194,8 +199,10 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Original sources](images/sources.png) and [German view](images/bronze-sources-de.png) | Five documents and the separate application assumption for Bronze. Page 11 occurs once with four topics. |
 | [Bronze repetition](../evidence/234/bronze-repetition.png) | Page 11 gives the repetition limit. Rule 612 gives the credit rule. |
 | [Search settings](../evidence/237/restrictions.png) | Gold excludes 1Lz+1Lo. The required 1F+1Lo stays in the program. |
-| [Gold connection](../evidence/237/connection.png) | Check 1.10 for the pair. Select a third part or **Undo last part**. |
-| [Sequence replacement](../evidence/237/replace-connection.png) | Check the original row and the sequence value of 1.70. |
+| [First parts in Bronze](images/jump-parts.png) | The builder shows five first jumps. Each part is a button with a border. Waltz is not in the list. |
+| [No possible connection](../evidence/249/after/no-toe-loop-or-loop-390.png) | Toe loop and loop are off. The message refers to **Ability**. |
+| [Gold connection](images/connection.png) | Check 1.10 for the pair. Select a third part or **Undo last part**. |
+| [Sequence replacement](images/replace-connection.png) | Check the original row and the sequence value of 1.70. |
 | [Gold exclusions](../evidence/234/phone-exclusion.png) | Check the separate lists and the direct step into the Axel. |
 | [Required Loop](../evidence/237/required-loop.png) | Only the first of two identical connections blocks the calculation. |
 | [Blocked calculation](../evidence/257/after/blocked-390.png) | Lutz is off and 1Lz is required. Check the reason and the disabled button above the navigation. |

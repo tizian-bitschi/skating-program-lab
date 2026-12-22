@@ -17,7 +17,10 @@ pub use search::{SearchClock, SearchServiceOptions};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use skating_program_lab::*;
-use std::{collections::BTreeMap, sync::Arc};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    sync::Arc,
+};
 use tower_http::services::ServeDir;
 
 pub const TABLE: ScoringTableId = ScoringTableId::Isu2786June2_2026;
@@ -655,7 +658,7 @@ pub fn assessment_response(catalog: &Catalog, r: &AssessmentRequest) -> Result<V
     validate_limits(request)?;
     let profile = resolve_context(catalog, &request.context)
         .map_err(|_| envelope_error(request, "context_unavailable"))?;
-    let mut ids = std::collections::BTreeSet::new();
+    let mut ids = BTreeSet::new();
     if r.entries
         .iter()
         .any(|e| e.id.is_empty() || !ids.insert(&e.id))
@@ -778,6 +781,15 @@ pub fn assessment_response(catalog: &Catalog, r: &AssessmentRequest) -> Result<V
         json!({"requestId":request.request_id,"revision":request.revision,"context":request.context,"construction":construction,"elements":rows,"totalHundredths":assessment.total.exact_hundredths,"resolvedHundredths":assessment.total.resolved_hundredths,"categoryFindings":findings,"personalConflicts":conflicts}),
     )
 }
+fn called_code(code: &str) -> String {
+    code.split('+')
+        .map(|part| match part {
+            "W" | "W(1A<<)" => "1A",
+            part => part,
+        })
+        .collect::<Vec<_>>()
+        .join("+")
+}
 pub fn connection_response(catalog: &Catalog, r: &ConnectionRequest) -> Result<Value, ApiError> {
     let request = &r.repertoire;
     validate_limits(request)?;
@@ -807,10 +819,13 @@ pub fn connection_response(catalog: &Catalog, r: &ConnectionRequest) -> Result<V
             })
         })
         .collect::<Result<Vec<_>, _>>()?;
+    let codes: BTreeSet<&str> = all.iter().map(|a| a.code.as_str()).collect();
     let permitted = |a: &&AssumedRecognition| {
-        disabled_settings(profile, &request.personal_limits, &choices, &a.code).is_empty()
+        // A called Waltz uses an occurrence of 1A. Offer it only where 1A fits the repetition limit.
+        codes.contains(called_code(&a.code).as_str())
+            && disabled_settings(profile, &request.personal_limits, &choices, &a.code).is_empty()
     };
-    let mut next = std::collections::BTreeSet::new();
+    let mut next = BTreeSet::new();
     let mut completions = Vec::new();
     for a in all.iter().filter(permitted) {
         let parts = a
@@ -818,12 +833,15 @@ pub fn connection_response(catalog: &Catalog, r: &ConnectionRequest) -> Result<V
             .split('+')
             .filter(|p| *p != "SEQ")
             .collect::<Vec<_>>();
-        if !parts.starts_with(&r.prefix.iter().map(String::as_str).collect::<Vec<_>>()) {
+        // A solo jump is not a connection, so it must not make its code a first part.
+        if parts.len() < 2
+            || !parts.starts_with(&r.prefix.iter().map(String::as_str).collect::<Vec<_>>())
+        {
             continue;
         }
         if let Some(part) = parts.get(r.prefix.len()) {
             next.insert(part.to_string());
-        } else if parts.len() >= 2 {
+        } else {
             let assessment = assess_manual_bv(
                 &catalog.registry,
                 &ManualBvRequest {
