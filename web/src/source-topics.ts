@@ -38,7 +38,7 @@ export function topic(source:Source,locale:Locale,finding?:string){
      if(finding)return page+' · '+tr('Jump requirements','Sprungregeln','Требования к прыжкам');
      return page+' · '+tr('Jumps and repetitions','Sprünge und Wiederholungen','Прыжки и повторы');
     case 'p. '+n+', Free Skating, spins and level cap; p. 4, precedence':
-     return page+' · '+tr('Spin types and levels','Pirouettenarten und Level','Виды и уровни вращений')+' · '+pages('4')+' '+tr('Rule precedence','Regelvorrang','Приоритет правил');
+     return page+' · '+tr('Spin types and levels','Pirouettenarten und Level','Виды и уровни вращений')+' · '+pages('4')+' · '+tr('Rule precedence','Regelvorrang','Приоритет правил');
     case 'p. '+n+', Free Skating, step sequence eligibility, movement requirements and level cap; p. 4, precedence':
      return page+' · '+tr('Step sequence','Schrittfolge','Дорожка шагов');
     case 'p. '+n+', Free Skating, choreographic spin and sequence eligibility and counts; p. 4, precedence':
@@ -104,8 +104,20 @@ export function topic(source:Source,locale:Locale,finding?:string){
  return location;
 }
 
+// A location starts with a page or a rule with a page. The parts after it are topics.
+const pageLabel=/^((Rule|Regel|Правило) \d+, )?(pp?|S|с)\. \d/;
+function addTopics(pages:Map<string,Set<string>>,location:string){
+ let topics:Set<string>|undefined;
+ for(const part of location.split(' · ')){
+  if(topics&&!pageLabel.test(part)){topics.add(part);continue;}
+  topics=pages.get(part)??new Set();
+  pages.set(part,topics);
+ }
+}
+
+// One entry for each edition of a document. Each page occurs once, on its own line, with all its topics.
 export function references(sources:Source[],locale:Locale){
- const groups=new Map<string,{source:Source;locations:Set<string>}>();
+ const groups=new Map<string,{source:Source;pages:Map<string,Set<string>>}>();
  for(const original of sources){
   if(isApplicationSource(original))continue;
   const document=original.document==='ISU '+handbook?handbook:original.document;
@@ -113,9 +125,11 @@ export function references(sources:Source[],locale:Locale){
   const location=topic(source,locale);
   if(!location)continue;
   const key=JSON.stringify([document,source.version]);
-  const group=groups.get(key);
-  if(group)group.locations.add(location);
-  else groups.set(key,{source,locations:new Set([location])});
+  const group=groups.get(key)??{source,pages:new Map()};
+  groups.set(key,group);
+  addTopics(group.pages,location);
  }
- return [...groups.values()].map(({source,locations})=>({...source,location:[...locations].join(' · ')}));
+ return [...groups.values()].map(({source,pages})=>({
+  ...source,location:[...pages].map(([page,topics])=>[page,...topics].join(' · ')).join('\n')
+ }));
 }
