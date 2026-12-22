@@ -9,6 +9,7 @@
  --surface:#fff;
  --muted:#465e74;
  --compare-clearance:72px;
+ --block-clearance:210px;
  --nav-clearance:calc(94px + env(safe-area-inset-bottom,0px));
 }
 *{box-sizing:border-box}
@@ -310,6 +311,11 @@ button:active{background:#c9e8e2}
 #area-suggestions [data-testid=search-maximum] strong{font-size:1.55rem;font-weight:700;letter-spacing:-.03em}
 #area-suggestions .confirmed{color:var(--muted)}
 #area-suggestions .search-actions{margin:0 0 12px}
+/* The reason and the disabled button stay in view above the end of the page. */
+#area-suggestions .blocked{position:sticky;bottom:0;z-index:4;background:white;border-top:1px solid var(--line);padding-top:8px}
+#area-suggestions .blocked [role=alert]{padding:8px 12px;margin:0 0 8px}
+#area-suggestions .blocked ul{margin:4px 0 0;padding-left:20px}
+html:has(#area-suggestions .blocked){scroll-padding-bottom:var(--block-clearance)}
 #area-suggestions .filters{gap:4px 12px;align-items:center;clear:both}
 #area-suggestions .filters>.code-filter{flex:1 1 11rem;min-width:0;margin:0}
 #area-suggestions .filters .code-filter input{width:100%;font-size:16px;min-width:0}
@@ -321,6 +327,8 @@ html:has([data-panel=suggestions] .compare-bar){scroll-padding-bottom:var(--comp
 #area-suggestions:has(.compare-bar){padding-bottom:var(--compare-clearance)}
 @media(max-width:1099px){
  .panel-navigation{anchor-name:--panels}
+ #area-suggestions .blocked{bottom:var(--nav-clearance);box-shadow:0 16px white}
+ html:has(#area-suggestions .blocked){scroll-padding-bottom:calc(var(--nav-clearance) + var(--block-clearance))}
  #area-suggestions .compare-bar{bottom:var(--nav-clearance);bottom:anchor(--panels top)}
  html:has([data-panel=suggestions] .compare-bar){scroll-padding-bottom:calc(var(--nav-clearance) + var(--compare-clearance))}
 }

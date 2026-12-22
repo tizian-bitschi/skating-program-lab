@@ -44,6 +44,10 @@ Select **Results** or use Forward to return to the same calculation.
 These actions keep your filter and selection. They do not start a calculation.
 After a change in **Ability**, open **Suggestions**. If you see results, select **Back to search settings**.
 If required jumps repeat too often, **Suggestions** shows the conflict.
+One or two conflicts stay above the navigation with the disabled **Calculate suggestions** button, also when you scroll.
+With more conflicts, scroll to the end of the page to read them.
+For example, disable Lutz with a required 1Lz. The [reason and the button](../evidence/257/after/blocked-390.png) are visible immediately.
+Clear the check box of 1Lz. The row stays and you can calculate. The app does not start a search.
 Use the browser Back button to return to the previous panel.
 Each path uses your limits, rotation preference, exclusions and required elements.
 

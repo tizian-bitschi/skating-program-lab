@@ -241,11 +241,20 @@ watch(signature,()=>{
 const invalidRequest=computed(()=>['invalid_cursor','creation_conflict','invalid_entry_id','malformed_json','request_invalid'].includes(problem.value));
 const needsReview=computed(()=>invalidRequest.value||(!stale.value&&update.value?.status==='infeasible'));
 const reviewText=computed(()=>({
- en:{help:'Check your requirements and restrictions.',limits:'Review ability',excluded:'Review exclusions',personal:'Personal conflict',spinCount:'Too many required spins',spinType:'The spin type repeats'},
- de:{help:'Prüfe deine Vorgaben und Einschränkungen.',limits:'Können prüfen',excluded:'Ausschlüsse prüfen',personal:'Persönlicher Konflikt',spinCount:'Zu viele Pirouetten festgelegt',spinType:'Die Pirouettenart wiederholt sich'},
- ru:{help:'Проверьте обязательные элементы и ограничения.',limits:'Проверить навыки',excluded:'Проверить исключения',personal:'Личное ограничение',spinCount:'Слишком много обязательных вращений',spinType:'Тип вращения повторяется'}
+ en:{help:'Check your requirements and restrictions.',limits:'Review ability',excluded:'Review exclusions',personal:'Personal conflict',rows:'Repeated too often in rows',spinCount:'Too many required spins',spinType:'The spin type repeats'},
+ de:{help:'Prüfe deine Vorgaben und Einschränkungen.',limits:'Können prüfen',excluded:'Ausschlüsse prüfen',personal:'Persönlicher Konflikt',rows:'Zu oft in den Zeilen',spinCount:'Zu viele Pirouetten festgelegt',spinType:'Die Pirouettenart wiederholt sich'},
+ ru:{help:'Проверьте обязательные элементы и ограничения.',limits:'Проверить навыки',excluded:'Проверить исключения',personal:'Личное ограничение',rows:'Слишком много повторов в строках',spinCount:'Слишком много обязательных вращений',spinType:'Тип вращения повторяется'}
 }[props.locale]));
-const hasBlockingConflict=computed(()=>conflicts.value.length>0 || personalBlocks.value.length>0);
+// Each reason that disables the calculation. It stays with the disabled button.
+const blocks=computed(()=>[
+ ...conflicts.value.map(({code,ids})=>{
+  const rows=props.entries.flatMap((entry,i)=>ids.includes(entry.id)?[i+1]:[]).join(', ');
+  return `${code} · ${ids.length}× · ${reviewText.value.rows} ${rows}`;
+ }),
+ ...personalBlocks.value
+]);
+// A long list of reasons can be higher than the screen. Then it stays at its place in the page.
+const blocked=computed(()=>!resultsOpen.value&&blocks.value.length>0&&blocks.value.length<3);
 const personalBlocks=computed(()=>plan.value?.personalConflicts.flatMap(finding=>{
  const index=props.entries.findIndex(entry=>entry.id===finding.entryId && entry.retained);
  if(index<0)return [];
@@ -286,7 +295,7 @@ async function poll(own:number){if(!identity||own!==generation)return;stopPollin
 async function submit(){if(!creation)return;const current=creation;busy.value=true;connection.value=false;problem.value='';try{const owner=await request<Identity>('/api/v1/searches','POST',current.body);if(current.generation!==generation){void release(owner);return;}if(creation!==current)return;identity=owner;creation=undefined;results.value=[];selected.value=[];includeCurrent.value=false;resetFilters();comparisonOpen.value=false;update.value=undefined;stale.value=false;cursor=0;void poll(generation);}catch(error){if(current.generation===generation){busy.value=false;failed(error);}}}
 async function calculate(){
  const before=generation;
- if(!await ready()||before!==generation||!props.active||busy.value||hasBlockingConflict.value)return;
+ if(!await ready()||before!==generation||!props.active||busy.value||blocks.value.length)return;
  invalidate();if(!props.context)return;if(!stale.value)update.value=undefined;const own=generation;const input=JSON.parse(JSON.stringify({context:props.context,personalLimits:props.limits,requiredElements:required.value,allowMixedDirections:props.allowMixedDirections,excludedConnections:props.excludedConnections}));busy.value=true;problem.value='';void showResults(true,true);try{const namespace=await request<{creationNamespace:string}>('/api/v1/searches/identity');if(own!==generation)return;const bytes=crypto.getRandomValues(new Uint8Array(32));const retryKey=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');creation={generation:own,body:JSON.parse(JSON.stringify({creationKey:`${namespace.creationNamespace}:${retryKey}`,requestId:crypto.randomUUID(),revision:own,...input}))};await submit();}catch(error){if(own===generation){busy.value=false;failed(error);}}}
 async function retry(){if(pendingControl.value)await sendControl();else if(creation)await submit();else if(identity)await poll(generation);else await calculate();}
 function cancel(){
@@ -325,20 +334,20 @@ const comparedCount=computed(()=>participants.value.length);
 defineExpose({resultsOpen,resultsTitle,showResults,stale,conflicts,invalidate,busy,paused,hasResults,comparedCount,comparisonOpen,openComparison,closeComparison});
 </script>
 <template>
-<div class="planning-search" :class="{populated:resultsOpen&&hasResults,finished:resultsOpen&&update?.status==='completed',comparing:comparisonOpen}">
+<div class="planning-search" :class="{populated:resultsOpen&&hasResults,finished:resultsOpen&&update?.status==='completed',comparing:comparisonOpen,blocked}">
 
  <template v-if="!resultsOpen">
  <p v-if="checking" role="status">{{checkText.checking}}</p>
  <p v-else-if="checkFailed && !busy" role="alert">{{checkText.failed}} <button @click="check">{{checkText.retry}}</button></p>
- <div v-if="personalBlocks.length" role="alert">
+ <div v-if="blocks.length" role="alert">
   {{labels.request_invalid}}
-  <ul><li v-for="(reason,index) in personalBlocks" :key="index">{{reason}}</li></ul>
+  <ul><li v-for="(reason,index) in blocks" :key="index">{{reason}}</li></ul>
  </div>
  </template>
  <div class="search-actions" v-show="!comparisonOpen||busy">
  <button v-if="showingList" class="return" data-testid="search-settings" @click="showResults(false,true)"><ActionIcon name="back"/>{{appText[locale].backToConditions}}</button>
  <button v-if="!resultsOpen&&canReturn" ref="resultsButton" data-testid="show-results" @click="showResults(true,true)">{{resultsTitle}}</button>
- <button v-show="!busy && (!resultsOpen || stale || problem || cancelledBeforeStart || update?.status!=='completed')" ref="calculateButton" :class="{primary:!hasResults||stale}" data-testid="calculate" :disabled="!context||busy||checking||hasBlockingConflict" @click="calculate">{{labels.calculate}}</button>
+ <button v-show="!busy && (!resultsOpen || stale || problem || cancelledBeforeStart || update?.status!=='completed')" ref="calculateButton" :class="{primary:!hasResults||stale}" data-testid="calculate" :disabled="!context||busy||checking||!!blocks.length" @click="calculate">{{labels.calculate}}</button>
  <button v-if="resultsOpen&&busy" :disabled="cancelRequested||pendingControl?.action==='cancel'" @click="cancel">{{labels.cancel}}</button>
  <button v-if="resultsOpen&&update?.phase==='collecting'&&busy&&!stale" data-testid="collection-control" :aria-disabled="!!pendingControl||!!update.controlRequested"
   class="labelled" @click="control(paused?'continue':'pause')">
