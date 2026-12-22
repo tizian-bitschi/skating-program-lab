@@ -81,5 +81,6 @@ function print(){
 }
 .sheet-actions{display:flex;flex-wrap:wrap;gap:8px}
 .sheet-actions button{display:flex;align-items:center;gap:8px}
+@media(max-width:600px){.summary{font-size:1rem}}
 @media print{.sheet-actions{display:none}}
 </style>
