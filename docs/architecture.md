@@ -169,6 +169,7 @@ For an icon without text, give the button a local name and show it on hover and 
 Use an icon alone only when the target and action are clear. Use the external link symbol only for external links.
 
 [App](../web/src/App.vue) controls the menu and page history.
+[plannerEntries](../web/src/planner-history.ts) lists the parent views when [Tools](../web/src/Tools.vue) opens the planner again.
 [AddChoice](../web/src/AddChoice.vue) supplies the plus button and tooltip for individual elements and connections.
 [ManualEditor](../web/src/ManualEditor.vue) controls the picker and supplies the replacement action to the connection builder.
 Keep the labels on navigation buttons and on actions for replacement, release, search, adoption and undo.

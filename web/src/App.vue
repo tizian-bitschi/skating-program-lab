@@ -7,6 +7,7 @@ import ProgramLibrary from './ProgramLibrary.vue';
 import TrainingSheet from './TrainingSheet.vue';
 import CategoryRules from './CategoryRules.vue';
 import CategoryDialog from './CategoryDialog.vue';
+import {comparisonEntry,resultsEntry} from './planner-history';
 import {appText} from './app-text';
 import {usePlanHistory} from './plan-history';
 import {abilityText} from './ability-text';
@@ -131,13 +132,13 @@ function savedPanel(state:unknown):Panel|undefined{
  return panels.find(panel=>panel===id);
 }
 function resultsChanged(open:boolean){
- if(open)history.pushState({planningPanel:'suggestions',results:true,fromConditions:true},'');
+ if(open)history.pushState(resultsEntry(),'');
  else if(history.state?.fromConditions)history.back();
  else history.replaceState({planningPanel:'suggestions'},'');
 }
 function comparisonChanged(open:boolean){
  if(open&&!history.state?.comparison){
-  history.pushState({planningPanel:'suggestions',results:true,comparison:true,fromList:true},'');
+  history.pushState(comparisonEntry(),'');
  }else if(!open&&history.state?.comparison){
   if(history.state.fromList)history.back();
   else history.replaceState({planningPanel:'suggestions',results:true},'');

@@ -3,12 +3,12 @@ import {computed,nextTick,onUnmounted,ref,watch} from 'vue';
 import Planner from './App.vue';
 import StepGenerator from './StepGenerator.vue';
 import ActionIcon from './ActionIcon.vue';
+import {plannerEntries,type PlannerState} from './planner-history';
 import {appText} from './app-text';
 import LanguageControl from './LanguageControl.vue';
 import {browserLocale,type Locale} from './i18n';
 
 type Tool='planner'|'steps';
-type PlannerState={planningPanel:string;comparison?:boolean;results?:boolean;versions?:string;[key:string]:unknown};
 function currentTool():Tool|undefined{
  if(history.state?.planningPanel)return 'planner';
  if(history.state?.practice)return 'steps';
@@ -37,13 +37,6 @@ watch(locale,value=>{
  try{localStorage.setItem('skating-c2-language',value);}catch{/* Keep the session language. */}
 });
 let plannerState:PlannerState|undefined=history.state?.planningPanel?history.state:undefined;
-// A return action goes back one entry. Restore the parent views below the view that was open.
-function plannerEntries({comparison,results,versions,...state}:PlannerState):PlannerState[]{
- if(comparison)return [...plannerEntries({...state,results:true}),{...state,results:true,comparison,fromList:true}];
- if(results)return [...plannerEntries(state),{...state,results,fromConditions:true}];
- if(versions)return [state,{...state,versions}];
- return state.planningPanel==='sources'?[{...state,planningPanel:'suggestions'},state]:[state];
-}
 async function display(next?:Tool){
  const previous=tool.value;
  if(next===previous)return;
@@ -67,6 +60,8 @@ function home(){
  void display();
 }
 function back(){
+ // The browser Back button can leave the planner from a view that Home did not save.
+ if(history.state?.planningPanel)plannerState=history.state;
  void display(currentTool());
 }
 window.addEventListener('popstate',back);

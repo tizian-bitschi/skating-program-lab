@@ -152,6 +152,13 @@ test('return actions keep their destination after a visit to the start page',asy
  await expect(page.getByTestId('library-version')).toBeVisible();
  await action('Back to library').click();
  await expect(page.getByTestId('library-new')).toBeVisible();
+ // Leave with the browser Back button. The planner opens the library, not the versions from the earlier visit.
+ await page.goBack();
+ await page.locator('#open-planner').click();
+ await expect(page.getByTestId('library-new')).toBeVisible();
+ await page.getByTestId('library-versions').click();
+ await action('Back to library').click();
+ await expect(page.getByTestId('library-versions')).toBeFocused();
 
  await navigate(page,'suggestions');
  await page.getByRole('button',{name:/^Rules and sources/}).click();
