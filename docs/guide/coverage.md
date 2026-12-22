@@ -188,7 +188,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Silver rules](images/silver-rules.png) | Check the jump limits, spin requirements and sequences. |
 | [Senior sources](images/senior-sources.png) | Check Rules 610 and 612 for jump combinations and sequences. |
 | [Bronze Axel](../evidence/234/bronze-axel.png) | Check the jump restriction after a change from Silver. |
-| [Original sources](images/sources.png) and [German view](images/bronze-sources-de.png) | Five documents and the separate application assumption for Bronze. |
+| [Original sources](images/sources.png) and [German view](images/bronze-sources-de.png) | Five documents and the separate application assumption for Bronze. Page 11 occurs once with four topics. |
 | [Bronze repetition](../evidence/234/bronze-repetition.png) | Page 11 gives the repetition limit. Rule 612 gives the credit rule. |
 | [Search settings](../evidence/237/restrictions.png) | Gold excludes 1Lz+1Lo. The required 1F+1Lo stays in the program. |
 | [Gold connection](../evidence/237/connection.png) | Check 1.10 for the pair. Select a third part or **Undo last part**. |
