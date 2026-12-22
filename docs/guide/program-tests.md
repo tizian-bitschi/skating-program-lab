@@ -236,6 +236,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | After a reload and a switch, Summer stays active. Winter keeps 1A in version 1 and adds 1T in version 2. | [`removing active Winter keeps both versions in the trash without recreating a program`](../../web/tests/library.spec.ts) |
 | The draft keeps 1T and 1S. The saved version keeps only 1T. | [`cancel and failed removal preserve Winter when ${key} is full`](../../web/tests/library.spec.ts) |
 | The header stays the same in all planner views. Nested views have one return action with the correct focus. Only **Calculate suggestions** starts a search. | [`all planner views have one header and one return action at ${width}px`](../../web/tests/headers.spec.ts) |
+| Go to the start page and open the planner again. The return actions of versions, rules, results, comparison and training keep their destination. | [`return actions keep their destination after a visit to the start page`](../../web/tests/headers.spec.ts) |
 | **Go to suggestions** opens the conditions in each language. | [`Go to suggestions has the same meaning in each language`](../../web/tests/headers.spec.ts) |
 | Back returns focus to Versions in all three languages. | [`version labels and Back at ${width}px`](../../web/tests/library.spec.ts) |
 | Read version 1 of Winter in Adult Bronze. There is no category selector. The draft, 5.70 BV and the version count stay the same. | [`reading Winter versions leaves the Bronze program unchanged after ${leave}`](../../web/tests/library.spec.ts) |

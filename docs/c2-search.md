@@ -1,7 +1,7 @@
 # C2 proved program adoption (#157)
 
 In [**Suggestions**](guide/suggestions.md#start-a-calculation), select **Calculate suggestions** to start optimization.
-**Find suggestions** in **My program** opens the conditions without a calculation.
+**Go to suggestions** in **My program** opens the conditions without a calculation.
 The browser submits one immutable context, personal maxima and enabled settings, retained
 occurrences, rotation preference and exact connection exclusions. Changing a
 calculation constraint cancels/disposes the previous search and marks shown

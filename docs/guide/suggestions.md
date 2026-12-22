@@ -264,7 +264,7 @@ For repeated elements, compare the first occurrence in each program, then the se
 
 ![Differences and common elements in selected programs](../evidence/234/compare.png)
 
-[Phone comparison](../evidence/234/phone-compare.png) · [Long connection on a narrow screen](../evidence/234/phone-sequence.png)
+[Phone comparison](images/phone-compare.png) · [Long connection on a narrow screen](../evidence/234/phone-sequence.png)
 
 ### Example with eight Bronze programs
 

@@ -128,7 +128,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Save confirmation](images/save-320.png) | Check the message below Winter on a 320 px screen. |
 | [Program menu](images/program-menu.png) | Select an action for the open draft. |
 | [Planner at 320 px](images/planner-320.png) | Both entry actions are above the navigation buttons. |
-| [Practice at 320 px](images/practice-320.png) | Both passes, the tracing control, help and the download button fit in one row. |
+| [Practice at 320 px](images/practice-320.png) | Both passes, the tracing control and the download button fit in one row. The help button is in the header. |
 | [Phone workspace](images/mobile.png) | Select **Program planner** to return to the list of tools. Check the category and four navigation buttons. |
 | [Ability at 1099 px](images/navigation-phone.png) and [1100 px](images/navigation-desktop.png) | The navigation buttons move from the bottom to the left. |
 | [Step generator](images/steps.png) | Select **Same side**. Under **Step types**, select **Required** for Three Turn, Bracket and Rocker. Use **−** and **+** to change the length. |
@@ -203,7 +203,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Current program](../evidence/234/current-comparison.png) | Check the change of +7.20 BV and the common `ChSq1`. |
 | [Bronze comparison](../evidence/234/bronze-comparison.png) | Check the six common elements and the two jumps at 0.40 BV each. |
 | [Full Bronze lists](../evidence/234/bronze-full.png) | Find the **Difference** label on the Salchow and the toe loop. |
-| [Phone comparison](../evidence/234/phone-compare.png) | Read the differences. Select the back arrow to return to the suggestions. |
+| [Phone comparison](images/phone-compare.png) | Read the differences. Select **Back to results** to return. |
 | [Long sequence](../evidence/234/phone-sequence.png) | Check the complete code and credited BV on a narrow screen. |
 | [Full program](../evidence/234/detail.png) | The first match for 1F+1Lo shows element names, values and the exact combination to exclude. |
 | [Saved suggestion](images/variant.png) | The draft has 2.20 BV. The saved suggestion has 10.20 BV. |

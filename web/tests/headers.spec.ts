@@ -134,3 +134,47 @@ test('Go to suggestions has the same meaning in each language',async({page})=>{
   await expect(page.getByTestId('complete-program')).toBeFocused();
  }
 });
+
+test('return actions keep their destination after a visit to the start page',async({page})=>{
+ await openPlanner(page);
+ await page.getByLabel('Language').selectOption('en');
+ await add(page,'1Lz');
+ await saveVersion(page,'Winter');
+ async function visitStartPage(){
+  await page.getByTestId('home').click();
+  await expect(page.locator('#open-planner')).toBeFocused();
+  await page.locator('#open-planner').click();
+ }
+ const action=(name:string)=>page.getByRole('button',{name,exact:true});
+ await page.getByTestId('library-program').locator('summary').click();
+ await page.getByTestId('library-versions').click();
+ await visitStartPage();
+ await expect(page.getByTestId('library-version')).toBeVisible();
+ await action('Back to library').click();
+ await expect(page.getByTestId('library-new')).toBeVisible();
+
+ await navigate(page,'suggestions');
+ await page.getByRole('button',{name:/^Rules and sources/}).click();
+ await visitStartPage();
+ await action('Back to search settings').click();
+ await expect(page.getByTestId('calculate')).toBeVisible();
+
+ await page.getByTestId('calculate').click();
+ const boxes=page.locator('.planning-search>.result-browser').getByRole('checkbox');
+ await expect(page.getByText('All highest-value variants found.',{exact:true})).toBeVisible({timeout:20000});
+ await visitStartPage();
+ await boxes.nth(0).check();
+ await boxes.nth(1).check();
+ await page.getByTestId('open-comparison').click();
+ await visitStartPage();
+ await action('Back to results').click();
+ await expect(boxes.first()).toBeVisible();
+ await expect(page.getByTestId('open-comparison')).toBeVisible();
+ await action('Back to search settings').click();
+ await expect(page.getByTestId('calculate')).toBeVisible();
+
+ await navigate(page,'training');
+ await visitStartPage();
+ await action('Back to program').click();
+ await expect(page.getByTestId('program-entry')).toHaveCount(1);
+});

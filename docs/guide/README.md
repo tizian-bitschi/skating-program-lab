@@ -30,6 +30,7 @@ All planner views have the same [header](../evidence/253/after/conditions-390.pn
 Results, the comparison, category rules, saved versions and the training sheet have one return action.
 Its text identifies the view that opens, for example **Back to program**.
 In these views, the header shows a [home symbol](../evidence/253/after/training-390.png) for the start page.
+If you go to the start page and open the planner again, the same view opens. Its return action keeps the same destination.
 In the generator, select **Start page**.
 The focus returns to the tool that you selected.
 

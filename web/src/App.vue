@@ -594,7 +594,7 @@ watch([selected,limits,allowMixedDirections],()=>{exclusionUndo.value=undefined;
 watch([selected,limits],refresh,{deep:true});onMounted(initialize);
 </script>
 <template>
- <div class="app-frame planner-header" :data-panel="activePanel">
+ <div class="app-frame planner-frame" :data-panel="activePanel">
  <header v-if="visible" class="navbar">
   <button class="home" data-testid="home" :aria-label="ui.planner+' · '+ui.home" @click="$emit('home')"><ActionIcon :name="nestedView?'home':'previous'"/> <span>{{ui.planner}}</span></button>
   <label v-if="activePanel!=='training' && !library?.readingVersions"><span>{{t('category')}} · 2026/27</span>

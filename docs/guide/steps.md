@@ -6,7 +6,7 @@ On a phone, select the back arrow in the header. The settings, the result and th
 To see [**Start page** below the arrow](images/practice-back.png), move the pointer over the arrow or use Tab.
 The generator is independent of your category, program and ability settings.
 The category selector is hidden on this page. Your program keeps its category.
-Use the language selector at the top. On a phone, the settings show **DE**, **EN** or **RU**. Select **?** for edge codes and [instructions](images/step-help.png).
+Use the language selector at the top. On a phone, the header shows **DE**, **EN** or **RU**. Select **?** for edge codes and [instructions](images/step-help.png).
 On a computer, move the pointer over **?** or use Tab to see **Help**.
 Select **× Close** to return to **?**.
 

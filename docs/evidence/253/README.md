@@ -8,6 +8,7 @@ The change includes the correction for [version history](../248/README.md).
 | ID | Initial state | Test | Result at 7a3a393 |
 | --- | --- | --- | --- |
 | F, planner, US-11 | Winter in Adult Bronze with a saved version | [`all planner views have one header and one return action at ${width}px`](../../../web/tests/headers.spec.ts) | Failed. Conditions, results, comparison, library, versions and training had a different header. |
+| F, start page, US-11 | Versions, rules, results, comparison and training | [`return actions keep their destination after a visit to the start page`](../../../web/tests/headers.spec.ts) | Failed. The return action opened the start page. |
 | F, practice, US-11 | Practice without a program | [`practice keeps one header from the settings to the tracing at ${width}px`](../../../web/tests/headers.spec.ts) | Failed on phones and on a desktop. The title and the help button changed their position. |
 | W2, US-22 | Empty program and a program with 1F | [`Go to suggestions has the same meaning in each language`](../../../web/tests/headers.spec.ts) and [`Go to suggestions opens conditions without starting a calculation for a populated program`](../../../web/tests/suggestion-behavior.spec.ts) | Failed. The text was **Vorschläge suchen**. |
 | ADR 0005 | A stored program with an old note | [`practice leaves the old note, draft, settings and versions untouched`](../../../web/tests/library.spec.ts) | Control case. Passed. |

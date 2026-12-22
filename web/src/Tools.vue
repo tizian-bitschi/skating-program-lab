@@ -8,6 +8,7 @@ import LanguageControl from './LanguageControl.vue';
 import {browserLocale,type Locale} from './i18n';
 
 type Tool='planner'|'steps';
+type PlannerState={planningPanel:string;comparison?:boolean;results?:boolean;versions?:string;[key:string]:unknown};
 function currentTool():Tool|undefined{
  if(history.state?.planningPanel)return 'planner';
  if(history.state?.practice)return 'steps';
@@ -35,7 +36,14 @@ watch(locale,value=>{
  document.documentElement.lang=value;
  try{localStorage.setItem('skating-c2-language',value);}catch{/* Keep the session language. */}
 });
-let plannerState=history.state?.planningPanel?history.state:undefined;
+let plannerState:PlannerState|undefined=history.state?.planningPanel?history.state:undefined;
+// A return action goes back one entry. Restore the parent views below the view that was open.
+function plannerEntries({comparison,results,versions,...state}:PlannerState):PlannerState[]{
+ if(comparison)return [...plannerEntries({...state,results:true}),{...state,results:true,comparison,fromList:true}];
+ if(results)return [...plannerEntries(state),{...state,results,fromConditions:true}];
+ if(versions)return [state,{...state,versions}];
+ return state.planningPanel==='sources'?[{...state,planningPanel:'suggestions'},state]:[state];
+}
 async function display(next?:Tool){
  const previous=tool.value;
  if(next===previous)return;
@@ -49,7 +57,8 @@ async function display(next?:Tool){
  document.querySelector<HTMLElement>(next?'.home':'#open-'+previous)?.focus();
 }
 function open(next:Tool){
- history.pushState(next==='steps'?{practice:true}:plannerState??{planningPanel:'program'},'');
+ const entries=next==='steps'?[{practice:true}]:plannerEntries(plannerState??{planningPanel:'program'});
+ for(const state of entries)history.pushState(state,'');
  void display(next);
 }
 function home(){
@@ -72,7 +81,7 @@ onUnmounted(()=>{
   v-model="plannerLocale" @update:model-value="locale=$event" @home="home"/>
  <div v-if="tool!=='planner'" :class="tool?'app-frame practice-frame':'start'" :data-panel="tool">
   <header class="tool-bar">
-   <button v-if="tool" class="home" data-testid="practice-home" :aria-label="ui.home" @click="home"><span aria-hidden="true">←</span> <span class="home-label">{{ui.home}}</span></button>
+   <button v-if="tool" class="home" data-testid="practice-home" :aria-label="ui.home" @click="home"><ActionIcon name="back"/><span class="home-label">{{ui.home}}</span></button>
    <strong v-else>Skating Program Lab</strong>
    <div v-if="tool" id="practice-heading"></div>
    <LanguageControl v-model="locale" :compact="compact && tool==='steps'"/>
@@ -119,7 +128,7 @@ onUnmounted(()=>{
  #practice-heading:not(:empty){display:flex;align-items:center;justify-content:space-between;flex:1}
  .tool-bar:has(#practice-heading:not(:empty)) .home{position:relative;width:44px;font-size:20px;border:0}
  .tool-bar:has(#practice-heading:not(:empty)) .home:focus-visible{outline:none}
- .tool-bar:has(#practice-heading:not(:empty)) .home:focus-visible [aria-hidden]{display:block;line-height:20px;outline:2px solid white;border-radius:4px}
+ .tool-bar:has(#practice-heading:not(:empty)) .home:focus-visible svg{outline:2px solid white;border-radius:4px}
  .tool-bar:has(#practice-heading:not(:empty)) .home-label{display:none}
  .tool-bar:has(#practice-heading:not(:empty)) .home:is(:hover,:focus-visible) .home-label{display:block;position:absolute;left:0;bottom:-8px;font-size:14px;line-height:18px;pointer-events:none}
  #practice-heading:not(:empty)+label span{display:none}

@@ -9,7 +9,7 @@ On wider screens, the buttons are on the left.
 - In [**Suggestions**](guide/suggestions.md), check the conditions and select **Calculate suggestions** to start a search.
 - In [**Library**](guide/program-library.md), open a program or an earlier version.
 
-**Find suggestions** in **My program** opens the search conditions without a calculation.
+**Go to suggestions** in **My program** opens the search conditions without a calculation.
 Each manual addition is required by default. Clear **Keep for suggestions** to release one occurrence.
 Duplicate occurrences have separate IDs. The service receives each required occurrence.
 [Adoption](c2-adoption.md) opens **My program** and preserves the required occurrences.
