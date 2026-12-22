@@ -178,6 +178,8 @@ const fit=computed(()=>{
   style:{'--track':props.compact?unit*compactWidth/pitch+'px':desktopTrackPercent+'%','--card':unit*count+'px','--full':count*50+'px'}
  };
 });
+// Dense phone rows and the desktop columns show the exit edge only.
+const showsEntry=computed(()=>props.compact&&!fit.value.dense);
 async function generate(animation?:Animation){
  if(busy.value||!validLength.value||!allowed.value.length)return;
  const controller=new AbortController();
@@ -311,12 +313,12 @@ function finish(e:PointerEvent){
    </div>
    <div id="edge-legend" popover>
     <p>{{t.tracing}}: <b>{{t.entry}}</b></p>
-    <p>{{t.list}}: <b><template v-if="compact">{{t.entry}} → </template>{{t.exit}}</b></p>
+    <p>{{t.list}}: <b><template v-if="showsEntry">{{t.entry}} → </template>{{t.exit}}</b></p>
     <p v-for="part in t.key.split(' · ')" :key="part">{{part}}</p>
    </div>
    <div class="edge-roles" :class="{expanded:compact&&expanded,single:side!=='alternate'}" :style="fit.style">
     <span>{{compact&&!expanded?'':t.entry}}</span>
-    <span v-if="!compact||!expanded">{{compact&&!fit.dense?t.roles:t.exit}}</span>
+    <span v-if="!compact||!expanded">{{showsEntry?t.roles:t.exit}}</span>
    </div>
    <div ref="stage" class="stage">
    <div ref="clip" class="clip" tabindex="0" aria-live="polite"
@@ -446,7 +448,7 @@ small{display:inline-block;width:2em;font-size:.8rem}
  .practice-title h1{font-size:1.2rem;margin:0}
  .practice,.deck,.stage{display:flex;flex-direction:column;min-height:0;flex:1}
  .deck,.practice{gap:8px}
- .tool{flex:none;padding:0;display:grid;place-items:center;font-size:1.2rem;border-color:var(--line)}
+ .tool{flex:none;font-size:1.2rem;border-color:var(--line)}
  .practice-title .tool::after{top:100%;bottom:auto}
  .stage{order:-1}
  .edge-roles{order:-2;min-height:18px}

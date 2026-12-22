@@ -10,6 +10,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | --- | --- |
 | Four Three Turns from LFO have the entries LFO, LBI, LFO, LBI and the exits LBI, LFO, LBI, LFO. The labels are above their columns. | [`a Three Turn from LFO shows LBI as its exit and the entry of the next step`](../../web/tests/edge-roles.spec.ts) |
 | The edge legend opens in each language with one action. The tracing does not move. | [`the edge legend opens directly in each result view at ${width} x ${height}`](../../web/tests/edge-roles.spec.ts) |
+| The legend names both edges for rows such as LFO → LBI. It names only the exit edge for rows with one edge. | [`the legend names the edges that the step rows show`](../../web/tests/edge-roles.spec.ts) |
 | Without a touch screen, the instructions name **Next pattern** only. The mouse and the keyboard request a new pattern. | [`mouse users read how to select the next pattern and get it with the mouse and the keyboard`](../../web/tests/edge-roles.spec.ts) |
 | With a touch screen, the instructions also name the swipe. | [`touch users read about the swipe and can use the button`](../../web/tests/edge-roles.spec.ts) |
 | Each pass, settings and SVG action has the same name on a phone and on a desktop. | [`pass, settings and SVG actions have the same names on a phone and on a desktop`](../../web/tests/edge-roles.spec.ts) |

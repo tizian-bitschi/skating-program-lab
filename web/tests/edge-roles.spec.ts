@@ -87,6 +87,20 @@ for(const [width,height] of [[320,568],[390,844],[844,390],[1280,900],[1280,720]
  });
 }
 
+test('the legend names the edges that the step rows show',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await threeTurns(page);
+ for(const [width,height,roles,first] of [
+  [390,844,'Entry edge → Exit edge','LFO → LBI'],[844,390,'Exit edge','LBI'],[1280,900,'Exit edge','LBI']
+ ] as const){
+  await page.setViewportSize({width,height});
+  await expect(page.locator('.row:not(.heading,.finish):visible').first().locator('.edge-pair,b').first()).toHaveText(first);
+  await page.getByRole('button',{name:'Edge legend',exact:true}).click();
+  await expect(page.locator('#edge-legend p').nth(1)).toHaveText(`Steps: ${roles}`);
+  await page.keyboard.press('Escape');
+ }
+});
+
 test('mouse users read how to select the next pattern and get it with the mouse and the keyboard',async({page})=>{
  await page.setViewportSize({width:1280,height:900});
  await threeTurns(page);
