@@ -284,10 +284,10 @@ const personalBlocks=computed(()=>plan.value?.personalConflicts.flatMap(finding=
 })??[]);
 // Outdated results show the reasons at the top. The search settings keep them at the bottom, if the page above stays usable.
 const root=ref<HTMLElement>(),panelHeight=ref(0),screenHeight=ref(window.innerHeight);
-const showReasons=computed(()=>!resultsOpen.value&&blockReasons.value.length>0);
+const showReasons=computed(()=>blockReasons.value.length>0&&(!resultsOpen.value||stale.value&&!comparisonOpen.value));
 // The navigation and two rows of the page.
 const reservedHeight=200;
-const pinReasons=computed(()=>showReasons.value&&panelHeight.value<=screenHeight.value-reservedHeight);
+const pinReasons=computed(()=>showReasons.value&&!resultsOpen.value&&panelHeight.value<=screenHeight.value-reservedHeight);
 watch(root,(el,_,onCleanup)=>{
  if(!el)return;
  const measure=()=>{panelHeight.value=el.offsetHeight;screenHeight.value=window.innerHeight;};
@@ -380,7 +380,7 @@ defineExpose({resultsOpen,resultsTitle,showResults,stale,conflicts,invalidate,bu
  <p v-if="checking" role="status">{{checkText.checking}}</p>
  <p v-else-if="checkFailed && !busy" role="alert">{{checkText.failed}} <button @click="check">{{checkText.retry}}</button></p>
  </template>
- <div v-if="blockReasons.length&&(!resultsOpen||stale&&!comparisonOpen)" role="alert">
+ <div v-if="showReasons" role="alert">
   {{labels.request_invalid}}
   <ul><li v-for="(reason,index) in blockReasons" :key="index">{{reason}}</li></ul>
  </div>

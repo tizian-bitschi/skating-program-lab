@@ -208,7 +208,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Gold exclusions](../evidence/234/phone-exclusion.png) | Check the separate lists and the direct step into the Axel. |
 | [Required Loop](../evidence/237/required-loop.png) | Only the first of two identical connections blocks the calculation. |
 | [Blocked calculation](../evidence/257/after/blocked-390.png) | Lutz is off and 1Lz is required. Check the reason and the disabled button above the navigation. |
-| [Repeated jump](../evidence/257/after/repeated-390.png) | Three required toe loops in Adult Bronze. The third row shows **Überzähliger Sprung · 3 · 1T**. |
+| [Repeated jump](../evidence/247/after/repeated-390.png) | Three required toe loops in Adult Bronze. The third row and the reason show **Überzähliger Sprung · 3 · 1T**. |
 | [Search diagnostics](images/search-diagnostics.png) | Reasons and positions for three required spins. |
 | [Required entries on a phone](../evidence/237/requirements.png) | One check box per occurrence. Only the first two toe loops are required. |
 | [Results](../evidence/259/after/results-390.png) | Check the maximum of 10.70 BV and the count of eight suggestions. |

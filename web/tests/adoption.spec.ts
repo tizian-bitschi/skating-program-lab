@@ -296,7 +296,7 @@ test.describe('Suggestion requirements',()=>{
    await expect(list.getByRole('button')).toHaveCount(0);
    await expect(row).toContainText(excess);
    await expect(page.getByTestId('calculate')).toHaveText(calculate);
-   await expect(page.locator('.planning-search [role=alert]')).toContainText('1T · 3×');
+   await expect(page.locator('.planning-search [role=alert]')).toContainText('3 · 1T');
    await expect(page.locator('.planning-search [role=alert]')).toContainText('1, 2, 3');
    const target=await checkSearchBounds(row,width,height);
    expect(Math.min(target.width,target.height)).toBeGreaterThanOrEqual(44);
@@ -341,7 +341,7 @@ for(const [category,codes] of [
   await expect(result).toContainText('Rows 1, 2, 3');
   await expect(page.getByTestId('program-entry').getByText('Check this category rule')).toHaveCount(1);
   await navigate(page,'suggestions');
-  await expect(page.getByRole('alert')).toContainText('1A · 3×');
+  await expect(page.getByRole('alert')).toContainText('Extra jump · 3 · 1A');
   await expect(page.getByRole('alert')).toContainText('1, 2, 3');
   const index=codes.findIndex(code=>code.startsWith('W'));
   await page.getByRole('checkbox',{name:'Keep for suggestions · '+(index+1)+' · '+codes[index]}).click();
@@ -407,7 +407,7 @@ test('the required subset counts three toe loops without the optional Lutz',asyn
  await page.getByTestId('program-entry').nth(1).getByRole('checkbox').uncheck();
  await navigate(page,'suggestions');
  await expect(page.getByRole('alert')).toContainText('1, 3, 4');
- await expect(page.getByRole('listitem').filter({hasText:'Extra jump'})).toContainText('4 · Toe loop');
+ await expect(page.locator('.requirements').getByRole('listitem').filter({hasText:'Extra jump'})).toContainText('4 · Toe loop');
  await page.getByRole('checkbox',{name:'Keep for suggestions · 4 · 1T'}).click();
  await expect(page.getByTestId('calculate')).toBeEnabled();
  expect((await program(page)).map(e=>e.required)).toEqual([true,false,true,false]);

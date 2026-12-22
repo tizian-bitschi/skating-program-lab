@@ -83,7 +83,7 @@ You can still use the confirmed programs.
 4. Make sure that only positions 1 and 2 have a check mark.
 5. To keep the first two jumps, select **Calculate suggestions**.
 
-[Three required toe loops before release](../evidence/257/after/repeated-390.png)
+[Three required toe loops before release](../evidence/247/after/repeated-390.png)
 
 ![Three toe loops with only the first two required](../evidence/237/requirements.png)
 
@@ -332,6 +332,7 @@ To allow a connection again, use **Exclusions**. See [exact connection exclusion
 
 A change to the category, ability, required occurrences, rotation preference or exclusions stops the old search.
 The **Outdated** label beside the maximum applies to all results.
+If a conflict blocks a new calculation, its reason is above the outdated results with the disabled button.
 You can read the programs and an open comparison.
 You cannot select, compare, copy or adopt these programs or exclude a connection from them.
 Even after you undo an exclusion, start the calculation again.
