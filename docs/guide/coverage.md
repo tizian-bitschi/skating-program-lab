@@ -73,7 +73,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Maximum proof, alternatives, pause, continue, cancel, retry and session loss | [Calculation](suggestions.md) | [Proof and collection](suggestion-tests.md#proof-and-collection) |
 | Compare one or more suggestions with your current program | [Select your program](suggestions.md#compare-the-alternatives) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
 | Short and full lists with each difference once, including repeated elements and changes in credit | [Eight Bronze programs](suggestions.md#example-with-eight-bronze-programs) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
-| All codes in each summary, comparison button above navigation, selection across pages and filters, removal of hidden selections and keyboard focus | [Comparison](suggestions.md#compare-the-alternatives) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
+| All codes in each summary, comparison button above navigation, visible actions after each selection, selection across pages and filters, removal of hidden selections and keyboard focus | [Comparison](suggestions.md#compare-the-alternatives) | [Cards and comparison](suggestion-tests.md#cards-and-comparison) |
 | Exclusion from results, outdated values and recalculation | [Calculate suggestions](suggestions.md#exclude-a-connection-and-calculate-again) | [Exclusion and recalculation](suggestion-tests.md#exclusion-and-recalculation) |
 | Adoption from the list or comparison, required occurrences, undo and redo in the program history | [Adoption](suggestions.md#use-a-program-and-undo-the-change) | [Adoption and undo](suggestion-tests.md#adoption-and-undo) |
 | Reason for a blocked calculation beside the button | [Start a calculation](suggestions.md#start-a-calculation) | [Search settings](suggestion-tests.md#search-settings) |
@@ -102,6 +102,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Codes of the choreographic elements in **Ability** | [Adjust ability](program.md#adjust-ability) | [Workspace controls](program-tests.md#workspace-controls) |
 | Current element during a replacement, jump class and spin level | [Edit a program](program.md#edit-the-plan) | [Workspace controls](program-tests.md#workspace-controls) |
 | Catalog groups, direct selection of a level for each spin variant, pasted connections, row replacement, level and drag controls | [Edit a program](program.md#edit-the-plan) | [Workspace controls](program-tests.md#workspace-controls) |
+| Sort order for received suggestions | [Compare programs](suggestions.md#compare-the-alternatives) | [Result controls](suggestion-tests.md#result-controls) |
 | Jump and spin filters, similarity after a category change or removal of the last entry, BV difference and saved proposals | [Compare programs](suggestions.md#compare-the-alternatives) | [Result controls](suggestion-tests.md#result-controls) |
 | Independent combination and sequence filters, count and reset | [Connection filters](suggestions.md#filter-by-connection-type) | [Result controls](suggestion-tests.md#result-controls) |
 | Level names, catalog position, language changes, current library data and live checks on the training sheet | [Edit a program](program.md#edit-the-plan) and [Library](program-library.md) | [First use](program-tests.md#first-use) |
@@ -168,6 +169,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Suggestion list](../evidence/261/after/closed-390.png) and [open suggestion](../evidence/261/after/open-390.png) | The arrow is beside **Alle Elemente anzeigen** and **Elemente ausblenden**. |
 | [Disabled Lutz in Winter](../evidence/251/after/personal-390.png) | The result stays green with 5.70 BV. The conflict and its cause are separate. |
 | [Jumps](images/jumps.png) and [three languages at four sizes](../evidence/238/README.md) | Bronze with Lutz off. The rotation switch is below the jump limits. |
+| [Second selection](../evidence/250/after/second-tap-390.png) | Both suggestions are selected. The last action is above the comparison button. |
 | [Exclusions](images/ability-exclusions.png) | The four buttons stay in view. **Exclusions** is selected. |
 | [Spin settings](images/spin.png) | Adult Bronze with CSSp off and SSp at level 1. |
 | [Ability](images/limits.png) | The eight eligible Bronze spins with Basic and level 1. |
@@ -209,10 +211,11 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Repeated jump](../evidence/257/after/repeated-390.png) | Three required toe loops in Adult Bronze. The third row shows **Überzähliger Sprung · 3 · 1T**. |
 | [Search diagnostics](images/search-diagnostics.png) | Reasons and positions for three required spins. |
 | [Required entries on a phone](../evidence/237/requirements.png) | One check box per occurrence. Only the first two toe loops are required. |
-| [Results](../evidence/234/results.png) | Check the maximum of 10.70 BV and the count of eight suggestions. |
+| [Results](../evidence/259/after/results-390.png) | Check the maximum of 10.70 BV and the count of eight suggestions. |
 | [Code filter](../evidence/234/overview.png) | Restrict the list to a connection. |
-| [Filters](../evidence/234/filters.png) | Hide jump combinations in Silver. The first result still has a sequence. |
-| [Empty list](../evidence/234/empty-filter.png) | The filter hides all eight programs. Suggestion 8 stays selected. |
+| [Filters](../evidence/259/after/filters-390.png) | In Bronze, the examples are Lz, 1T and SSp1. |
+| [Sort order](../evidence/259/after/sorted-390.png) | Suggestion 4 is first. Its number stays the same. |
+| [Empty list](../evidence/259/after/empty-390.png) | The filter hides all eight programs. The text explains the scope. |
 | [One selection](../evidence/234/one.png) | **Compare (1)** stays disabled until you select a second program. |
 | [Phone selection](../evidence/234/en-390.png) | Check **Compare (2)** above the navigation buttons. You can adopt suggestion 8. |
 | [Selection states](../evidence/241/README.md) | Check the first selection and the last action in three languages. |
@@ -230,8 +233,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Outdated results](../evidence/234/stale.png) | After you disable the toe loop, all codes stay visible. You cannot compare, copy or adopt these programs or exclude their connections. |
 | [Search status and suggestion cards](../240-results.md) | Compare collection, cancellation and all eight Bronze summaries before and after the change. |
 | [Partial filter count](../evidence/234/pending-filter.png) | Two of eight confirmed suggestions are available. Both match the filter. |
-| [Partial count](../evidence/234/partial.png) | Check the maximum while collection continues. |
-| [Paused collection](../evidence/234/pause-desktop.png) | Check the partial count and select **Continue collection**. |
+| [Partial count](../evidence/259/after/partial-390.png) and [paused collection](../evidence/259/after/partial-1280.png) | Check the partial count and select **Continue collection**. |
 | [Phone navigation](../evidence/234/paused.png) | A pause stays visible in another area. |
 | [Print view](../evidence/237/training-print.png) | Program data without controls. |
 | [Winter in the editor](../evidence/237/editor.png) and [on the sheet](../evidence/237/sheet.png) | Check the same three codes and the total of 5.70. |

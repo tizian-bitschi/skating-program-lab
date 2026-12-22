@@ -160,7 +160,7 @@ test('Bronze mixed directions add two compositions at the same maximum', async (
     const area = page.locator('.planning-search');
     await expect(area).toContainText('All highest-value variants found.', { timeout: 30000 });
     await expect(page.getByTestId('search-maximum')).toContainText('10.30');
-    await expect(area.getByText('Confirmed programs: ' + expected.length, {exact:true})).toBeVisible();
+    await expect(area.getByText('Suggestions found: ' + expected.length, {exact:true})).toBeVisible();
     await expect(area.getByText('Numbered in order of arrival. All have the same BV.')).toHaveCount(0);
     await expect(page.getByTestId('search-maximum')).toContainText('+2.00 BV vs. Winter (8.30 BV)');
     const cards = area.locator('[data-result-id]');

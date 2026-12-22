@@ -322,7 +322,7 @@ html:has(#area-suggestions .pinned){scroll-padding-bottom:calc(var(--pinned-heig
 #area-suggestions .filters{gap:4px 12px;align-items:center;clear:both}
 #area-suggestions .filters>.code-filter{flex:1 1 11rem;min-width:0;margin:0}
 #area-suggestions .filters .code-filter input{width:100%;font-size:16px;min-width:0}
-#area-suggestions .filters details[open]{background:#e2f5ef;padding:0 14px;min-width:0}
+#area-suggestions .filters details[open]{background:#e2f5ef;padding:0 14px 12px;min-width:0}
 #area-suggestions .selection{max-height:108px;overflow:auto}
 #area-suggestions .compare-bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,480px);background:white;z-index:5;padding:8px 16px;box-shadow:0 -6px 12px -10px #0f304c88}
 [data-panel=suggestions]:has(.compare-bar) .app-toast{top:8px;bottom:auto}

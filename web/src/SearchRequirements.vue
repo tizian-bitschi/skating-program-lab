@@ -14,9 +14,9 @@ const props=defineProps<{
 }>();
 defineEmits<{change:[id:string,required:boolean]}>();
 const help=computed(()=>({
- en:'Required elements can move. Each connection stays together in the same jump order.',
- de:'Markierte Elemente können den Platz wechseln. Jede Verbindung bleibt mit derselben Sprungfolge erhalten.',
- ru:'Отмеченные элементы могут менять место. Каждый каскад и каждая комбинация сохраняют состав и порядок прыжков.'
+ en:'The jump order stays the same in required combinations and sequences. Whole elements can change position.',
+ de:'In markierten Kombis und Sequenzen bleibt die Sprungreihenfolge gleich. Ganze Elemente können den Platz wechseln.',
+ ru:'В отмеченных каскадах и комбинациях порядок прыжков не меняется. Целые элементы могут менять место.'
 }[props.locale]));
 </script>
 <template>

@@ -34,7 +34,7 @@ test('synthetic 10000 HTTP records append without moving focus or losing selecti
  await sample(100);
  const scroll=await list.locator('.search-results').evaluate(el=>{el.scrollTop=70;return el.scrollTop;});
  release();await expect.poll(()=>delivered).toBe(10000);
- await expect(page.locator('.planning-search>[role=status]')).toContainText('Confirmed programs: 10000');
+ await expect(page.locator('.planning-search>[role=status]')).toContainText('Suggestions found: 10000');
  await expect(checkbox).toBeFocused();await expect(checkbox).toBeChecked();
  expect(await list.locator('.search-results').evaluate(el=>el.scrollTop)).toBe(scroll);
  await expect(list.locator('.search-results>li')).toHaveCount(20);
