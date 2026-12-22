@@ -39,7 +39,7 @@ The green area shows **Credited BV** and the result of the category check.
 Read the findings and personal conflicts below this area.
 Each row shows the position, code, name and credited value.
 Read the jump class in the code. For example, `1T` and `2T` both have the name **Toe loop**.
-In a connection, `Eu` identifies the Euler. A count such as **3×** gives the number of occurrences.
+In a connection, `Eu` identifies the Euler.
 The code `SSp1` specifies a sit spin at level 1. The 1 in `ChSq1` is part of the fixed code.
 
 Select **Add an element** below the list to continue with the next entry.
