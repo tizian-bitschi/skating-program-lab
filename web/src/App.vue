@@ -155,6 +155,10 @@ function dismissToast(){
  if(toastMessage.value?.parentElement?.contains(document.activeElement))(toastMessage.value!.closest('dialog')??document.getElementById('area-'+activePanel.value))?.focus({preventScroll:true});
  toast.value=undefined;
 }
+// The catalog closes: the program and its Undo button now show the addition.
+watch(()=>editor.value?.toastTarget,target=>{
+ if(!target&&(toast.value?.kind==='added'||toast.value?.kind==='additionUndone'))dismissToast();
+});
 function holdToast(){clearTimeout(toastTimer);}
 function startToast(){
  clearTimeout(toastTimer);

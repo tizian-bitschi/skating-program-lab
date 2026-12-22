@@ -43,7 +43,9 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Empty editor, program menu, rename without a new version, required entries and history | [Edit the plan](program.md#edit-the-plan) and [program menu](program-library.md#keep-a-version) | [Editor tests](program-tests.md#enter-and-assess-a-program) |
 | Reason, table value and percentage for the second identical Senior solo | [Senior rules](categories.md) | [Category tests](category-tests.md#repetitions-and-waltz) |
 | Jump classes in codes, spin levels, names and credited values | [Read a row](program.md#use-the-program-editor), [compare](suggestions.md#compare-the-alternatives) and [export](program-library.md#take-the-plan-to-training) | [Element names](program-tests.md#enter-and-assess-a-program) and [correction B](../237-element-names.md) |
-| [Connection builder with fixed jump buttons, removal of one jump and fast taps](program.md#connect-jumps) | Select the jumps in order. | [Program entry tests](program-tests.md#connect-jumps-and-exclude-exact-connections) |
+| Connection builder with fixed jump buttons, removal of one jump and fast taps | [Connect jumps](program.md#connect-jumps) | [Program entry tests](program-tests.md#connect-jumps-and-exclude-exact-connections) |
+| Calculation button in view with a long program, and calculation commands in one row | [Start a calculation](suggestions.md#start-a-calculation) | [Suggestion tests](suggestion-tests.md#search-settings) |
+| First free name for a new program | [Check a Bronze program](program.md#check-a-bronze-program) | [Program library tests](program-tests.md#program-library-and-history) |
 | Message after an addition, undo of the last addition and search controls | [Correct the last addition](program.md#correct-the-last-addition) | [Program entry tests](program-tests.md#enter-and-assess-a-program) |
 | Phone icons, current page, addition and replacement of one occurrence | [Use the picker](program.md#check-a-bronze-program) | [Navigation and entry tests](program-tests.md#choose-a-profile-and-use-the-workspace) |
 | Tool selection, language and keyboard return | [Start page](README.md#choose-a-task) | [Step patterns](program-tests.md#step-patterns) |
@@ -230,6 +232,8 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Current program](../evidence/234/current-comparison.png) | Check the change of +7.20 BV and the common `ChSq1`. |
 | [Bronze comparison](../evidence/234/bronze-comparison.png) | Check the six common elements and the two jumps at 0.40 BV each. |
 | [Full Bronze lists](../evidence/234/bronze-full.png) | Find the **Difference** label on the Salchow and the toe loop. |
+| [Search settings with a long program](images/calculate.png) | Select **Calculate suggestions**. The button stays in view. |
+| [Commands during a calculation](images/calculation-commands.png) | Select **Pause collection** or **Cancel calculation**. |
 | [Phone comparison](images/phone-compare.png) | Read the differences. Select **Back to results** to return. |
 | [Long sequence](../evidence/234/phone-sequence.png) | Check the complete code and credited BV on a narrow screen. |
 | [Full program](../evidence/234/detail.png) | The first match for 1F+1Lo shows element names, values and the exact combination to exclude. |

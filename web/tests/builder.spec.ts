@@ -27,7 +27,10 @@ test('Gold corrections preserve the prefix and leave the program intact until re
   await expect(parts).toHaveText(['1Lz','Eu']);
   await expect(parts.last()).toBeFocused();
   await next('1F').click();
+  await expect(parts).toHaveText(['1Lz','Eu','1F']);
   await parts.nth(1).click();
+  await expect(parts).toHaveText(['1Lz','1F']);
+  await parts.last().click();
   await expect(parts).toHaveText(['1Lz']);
   await next('1Lo').click();
   await expect(next('1Lo')).toBeEnabled();

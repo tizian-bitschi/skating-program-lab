@@ -284,12 +284,12 @@ const personalBlocks=computed(()=>plan.value?.personalConflicts.flatMap(finding=
  if(index<0)return [];
  return [reviewText.value.personal+' · '+(index+1)+' · '+props.entries[index]!.code+' — '+conflictText(finding,props.locale)];
 })??[]);
-// Outdated results show the reasons at the top. The search settings keep them at the bottom, if the page above stays usable.
+// Outdated results show the reasons at the top. The search settings keep them and the calculation button at the bottom, if the page above stays usable.
 const root=ref<HTMLElement>(),panelHeight=ref(0),screenHeight=ref(window.innerHeight);
 const showReasons=computed(()=>blockReasons.value.length>0&&(!resultsOpen.value||stale.value&&!comparisonOpen.value));
 // The navigation and two rows of the page.
 const reservedHeight=200;
-const pinReasons=computed(()=>showReasons.value&&!resultsOpen.value&&panelHeight.value<=screenHeight.value-reservedHeight);
+const pinned=computed(()=>!resultsOpen.value&&panelHeight.value<=screenHeight.value-reservedHeight);
 watch(root,(el,_,onCleanup)=>{
  if(!el)return;
  const measure=()=>{panelHeight.value=el.offsetHeight;screenHeight.value=window.innerHeight;};
@@ -299,8 +299,8 @@ watch(root,(el,_,onCleanup)=>{
  onCleanup(()=>{observer.disconnect();window.removeEventListener('resize',measure);});
 },{immediate:true,flush:'post'});
 // The browser must not scroll a focused row behind the panel.
-watch([pinReasons,panelHeight],([pinned,height])=>{
- document.documentElement.style.setProperty('--pinned-height',pinned?height+'px':'0px');
+watch([pinned,panelHeight],([isPinned,height])=>{
+ document.documentElement.style.setProperty('--pinned-height',isPinned?height+'px':'0px');
 });
 const diagnostics=computed(()=>{
  const report=update.value;
@@ -376,7 +376,7 @@ const comparedCount=computed(()=>participants.value.length);
 defineExpose({resultsOpen,resultsTitle,showResults,stale,conflicts,invalidate,busy,paused,hasResults,comparedCount,comparisonOpen,openComparison,closeComparison});
 </script>
 <template>
-<div ref="root" class="planning-search" :class="{populated:resultsOpen&&hasResults,finished:resultsOpen&&update?.status==='completed',comparing:comparisonOpen,reasons:showReasons,pinned:pinReasons}">
+<div ref="root" class="planning-search" :class="{populated:resultsOpen&&hasResults,finished:resultsOpen&&update?.status==='completed',comparing:comparisonOpen,reasons:showReasons,pinned}">
 
  <template v-if="!resultsOpen">
  <p v-if="checking" role="status">{{checkText.checking}}</p>

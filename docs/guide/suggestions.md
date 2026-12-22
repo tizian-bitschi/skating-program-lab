@@ -38,6 +38,7 @@ Changes do not start a calculation.
 2. To keep specific elements, add them in **Program**. Select the applicable row. Check **Keep for suggestions** for each occurrence to keep.
 3. To let the search choose all elements, clear all the **Keep for suggestions** boxes or start with an empty program.
 4. In **Suggestions**, select **Calculate suggestions**. Use the same button to repeat a search after a change.
+   The button stays [above the navigation](images/calculate.png) while you scroll through the elements.
 
 The [Results view](../evidence/259/after/results-390.png) opens when you start the calculation.
 Select **Back to search settings** or use the browser Back button to return to the settings.
@@ -152,6 +153,7 @@ Only **All highest-value variants found.** gives a final total under **Suggestio
 The list keeps its suggestion numbers when you pause, continue or filter the results.
 
 To stop collection temporarily, select **Pause collection** after proof.
+On a phone, **Pause collection** is [beside **Cancel calculation**](images/calculation-commands.png).
 See the [maximum and partial count during a pause](../evidence/259/after/partial-1280.png).
 To end the calculation, select **Cancel calculation**. This action also works during a pause.
 On a phone, the **Suggestions** button shows **Paused** during a pause. See the [paused search](../evidence/234/paused.png).

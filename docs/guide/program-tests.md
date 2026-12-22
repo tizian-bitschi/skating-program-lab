@@ -238,6 +238,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | The Silver check gives direct access to the spin list. | [`Silver prompts for its required spin after each edit`](../../web/tests/editor-ux.spec.ts) |
 | **Undo** removes the connection. The first toe loop stays. A reload keeps its ID. | [`undo removes one whole connection and keeps earlier occurrences`](../../web/tests/editor-ux.spec.ts) |
 | Add `1F+1Lo+1Lo`, `1T` and `ChSq1`. The message has its own space. **Undo** removes only `ChSq1`. | [`three additions show one message, keep the list in place and undo only the last one`](../../web/tests/connection-builder.spec.ts) |
+| Add `1F` and select **Done**. The message disappears. **Undo** in **Program** removes `1F`. | [`Done ends the message about an addition, and Undo still removes the element`](../../web/tests/daily-use.spec.ts) |
 | Start with `1T`. Add `SSpB` and `1Lz+1Lo`. **Undo** leaves `1T` and `SSpB`. | [`Bronze catalog searches all groups and undoes the last addition`](../../web/tests/catalog-entry.spec.ts) |
 | In Winter, SSp1 shows **Current** and does not respond to a tap, a click or the keyboard. History and versions stay the same. SSpB gives 5.40 BV in the same row. | [`the current spin cannot replace itself and SSpB keeps the position and the required flag`](../../web/tests/replacement.spec.ts) |
 | For CSSp1, only CSSp1 is current. SSp1 is available. | [`each spin form and level is a different choice`](../../web/tests/replacement.spec.ts) |
@@ -272,6 +273,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | When the browser cannot store SSpB, the row shows **Version 1, changed**. The message stays. | [`a storage failure does not show the saved state`](../../web/tests/program-states.spec.ts) |
 | A change in another tab shows its message in place of the version state. | [`a change in another tab keeps its own message and does not show the saved state`](../../web/tests/program-states.spec.ts) |
 | **New program** is the dialog title and **Create** is the button. | [`the creation dialog has a title and a different confirmation in each language`](../../web/tests/program-states.spec.ts) |
+| Three programs without a given name get `Program`, `Program 2` and `Program 3`. | [`each new program gets the first free name`](../../web/tests/daily-use.spec.ts) |
 | At 320 px, the check symbol is beside its text and the language code is complete. | [`at 320 px the status symbol is beside its text and the language code is complete`](../../web/tests/narrow-status.spec.ts) |
 | After **Save version** at 320 × 568, the message and the check result are visible together. | [`the save message and the status are visible together at 320 px`](../../web/tests/narrow-status.spec.ts) |
 | On a phone, the menu, category list, rules and name dialog use the full width at the bottom edge. The close button, a touch outside and Back close each dialog. The program stays the same. | [`${name} opens at the bottom edge and closes in three ways at ${width}px`](../../web/tests/dialogs-and-toasts.spec.ts) |

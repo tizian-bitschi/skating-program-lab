@@ -60,6 +60,7 @@ Use the default limits for this example. Your other programs stay the same.
 
 1. In **My programs**, select **New program**.
 2. Select **Adult Bronze**. Select **Create**.
+   If you do not enter a name, the program gets the first free name: `Program`, `Program 2`, `Program 3`.
 3. Select **Add an element**.
 4. Enter `Lutz` in **Find an element by name or code**.
 5. On the `1Lz` row, select **+**.
@@ -207,7 +208,7 @@ The number on **Done** is the number of elements in the program.
 5. Select **Done (1)**.
 
 **Undo** removes only the last addition. A connection counts as one addition.
-If you close the picker, the message stays in **Program** until its time ends.
+If you close the picker, the message disappears. **Undo** at the top of **Program** then cancels the addition.
 To remove an earlier entry, use the trash can in its row.
 
 ### Read the assessment
@@ -411,6 +412,7 @@ Neither action adds rows.
 A short message confirms an action. It appears [above the navigation buttons](images/save-scrolled.png).
 The other controls keep their positions. A touch on the text operates the control below it.
 In the element picker, the message is above **Done**.
+In the search settings, the message is above **Calculate suggestions**.
 During a selection for comparison, the message is at the top of the screen.
 
 - A message without a button disappears after 3.5 seconds.
@@ -422,7 +424,7 @@ After the message disappears, you can still undo the action:
 | Action | How to undo it later |
 | --- | --- |
 | Adopt a suggestion | In **Program**, select **Undo** before the next edit. |
-| Add an element | In **Program**, open the row and select the trash can. |
+| Add an element | In **Program**, select **Undo** before the next edit, or open the row and select the trash can. |
 | Exclude a connection | In **Exclusions**, select **Restore connection**. |
 
 An error that needs an action stays on the page.
