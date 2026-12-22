@@ -193,7 +193,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Repeated jump](../evidence/237/search-conflict.png) | Three required toe loops in Adult Bronze. The third row shows the excess repetition. |
 | [Search diagnostics](images/search-diagnostics.png) | Reasons and positions for three required spins. |
 | [Required entries on a phone](../evidence/237/requirements.png) | One check box per occurrence. Only the first two toe loops are required. |
-| [Results](../evidence/234/results.png) | Check the maximum of 10.70 BV and the count of eight suggestions. |
+| [Results](../evidence/259/after/results-390.png) | Check the maximum of 10.70 BV and the count of eight suggestions. |
 | [Code filter](../evidence/234/overview.png) | Restrict the list to a connection. |
 | [Filters](../evidence/259/after/filters-390.png) | In Bronze, the examples are Lz, 1T and SSp1. |
 | [Sort order](../evidence/259/after/sorted-390.png) | Suggestion 4 is first. Its number stays the same. |
@@ -215,8 +215,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Outdated results](../evidence/234/stale.png) | After you disable the toe loop, all codes stay visible. You cannot compare, copy or adopt these programs or exclude their connections. |
 | [Search status and suggestion cards](../240-results.md) | Compare collection, cancellation and all eight Bronze summaries before and after the change. |
 | [Partial filter count](../evidence/234/pending-filter.png) | Two of eight confirmed suggestions are available. Both match the filter. |
-| [Partial count](../evidence/234/partial.png) | Check the maximum while collection continues. |
-| [Paused collection](../evidence/234/pause-desktop.png) | Check the partial count and select **Continue collection**. |
+| [Partial count](../evidence/259/after/partial-390.png) and [paused collection](../evidence/259/after/partial-1280.png) | Check the partial count and select **Continue collection**. |
 | [Phone navigation](../evidence/234/paused.png) | A pause stays visible in another area. |
 | [Print view](../evidence/237/training-print.png) | Program data without controls. |
 | [Winter in the editor](../evidence/237/editor.png) and [on the sheet](../evidence/237/sheet.png) | Check the same three codes and the total of 5.70. |

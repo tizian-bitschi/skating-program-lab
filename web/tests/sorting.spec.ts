@@ -63,6 +63,19 @@ test('sorting by similarity keeps every suggestion, its number and its selection
  expect(starts).toHaveLength(1);
 });
 
+test('a new calculation keeps the sort order',async({page})=>{
+ await calculate(page,['1F','1F','1T']);
+ await sort(page).selectOption('nearest');
+ const first=(await readRows(page))[0]!.codes;
+ await page.goBack();
+ // A change of the required entries needs a new calculation.
+ await page.locator('.requirements').getByRole('checkbox').first().check();
+ await page.getByTestId('calculate').click();
+ await expect(page.getByText('All highest-value variants found.')).toBeVisible({timeout:20000});
+ await expect(sort(page)).toHaveValue('nearest');
+ expect((await readRows(page))[0]!.codes).toEqual(first);
+});
+
 test('zero matches show the scope and the reset in each language',async({page})=>{
  await page.setViewportSize({width:320,height:568});
  const starts=startCounter(page);
@@ -82,6 +95,14 @@ test('zero matches show the scope and the reset in each language',async({page})=
   await output.scrollIntoViewIfNeeded();
   await checkText(output);
   await expect(page.getByRole('button',{name:reset,exact:true})).toBeVisible();
+  // The longest option must fit in the list control.
+  expect(await sort(page).evaluate((el:HTMLSelectElement)=>{
+   const style=getComputedStyle(el),canvas=document.createElement('canvas').getContext('2d')!;
+   canvas.font=style.font;
+   const text=Math.max(...Array.from(el.options,option=>canvas.measureText(option.text).width));
+   return text<=el.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
+  })).toBe(true);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
  }
  await expect(page.getByTestId('search-maximum')).toContainText('10.70');
  await page.getByTestId('filter-reset').click();
@@ -96,6 +117,13 @@ test('the filter examples are available in the category',async({page})=>{
  await expect(avoid).toHaveAttribute('placeholder','Lz, 1T');
  await expect(page.getByTestId('filter-spin')).toHaveAttribute('placeholder','SSp1');
  await expect(sort(page).locator('option').last()).toBeDisabled();
+ await page.goBack();
+ // Adult Gold permits 1A. Each spin has a flying entry or more than one position.
+ await selectCategory(page,'Adult Gold');
+ await page.getByTestId('calculate').click();
+ await page.getByTestId('more-filters').locator('summary').click({timeout:20000});
+ await expect(avoid).toHaveAttribute('placeholder','Lz, 1A');
+ await expect(page.getByTestId('filter-spin')).toHaveAttribute('placeholder','CCoSp1');
 });
 
 test('count, rotation scope and jump order have clear names in each language',async({page})=>{

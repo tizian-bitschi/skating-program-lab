@@ -109,7 +109,7 @@ const sorted=computed(()=>{
  return matches.value.map(result=>({result,distance:props.entries.length+result.entries.length-2*overlap(result).length}))
   .sort((a,b)=>a.distance-b.distance).map(pair=>pair.result);
 });
-// Examples must be available in the category.
+// Bronze does not permit an Axel or a combination spin. All other categories permit one of the listed codes.
 const examples=computed(()=>{
  const codes=(props.repertoire?.elements??[]).map(element=>element.code);
  return {jumps:'Lz, '+(codes.includes('1A')?'1A':'1T'),spin:['SSp1','CCoSp1'].find(code=>codes.includes(code))};
@@ -464,8 +464,7 @@ defineExpose({resultsOpen,resultsTitle,showResults,stale,conflicts,invalidate,bu
 .filters,.filters label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .filters details[open]{flex-basis:100%}
 .filters label{min-height:44px}
-.filters .sort{flex-wrap:nowrap;min-width:0}
-.sort select{min-width:0;flex:1}
+.sort select{flex:1 0 auto;max-width:100%;font-size:15px;padding-inline:6px}
 .compare-toggle{display:flex;align-items:center;justify-content:center;min-height:44px;width:44px;cursor:pointer}
 .code-filter{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
 .code-filter input{min-height:44px;width:9rem;max-width:100%;padding:6px;border:1px solid var(--border);border-radius:4px}
