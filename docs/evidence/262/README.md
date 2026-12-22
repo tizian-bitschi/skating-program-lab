@@ -1,6 +1,6 @@
 # W12 · Repeated pages in the sources (#262)
 
-#247 W12, US-23. See the N05 image in #262.
+#247 W12, US-22. See the N05 image in #262.
 
 ## Browser checks
 
@@ -26,4 +26,4 @@ The images use German. The sizes are 320 × 568, 390 × 844, 844 × 390 and 1280
 
 ## Differences from the previous layout
 
-- Each page or rule starts on a new line. Its topics follow on the same line.
+- Each page or rule starts on a new line. Its topics follow the page number.
