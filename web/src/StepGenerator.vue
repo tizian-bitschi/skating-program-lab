@@ -12,14 +12,14 @@ const copy={
  de:{
   codes:{ThreeTurn:'3',Bracket:'Gd',Rocker:'W',Counter:'Gw',Loop:'Schl',Twizzle:'Tw',Mohawk:'Mo',Choctaw:'Cho'},
   details:'Eine freie Folge hat keine festen Positionen. Auf derselben Seite endest du auf der Startkante. Beim Seitenwechsel ändert sich nur der Fuß. Die Wiederholung ist gespiegelt.',
-  help:'Hilfe',close:'Schließen',settings:'Einstellungen',end:'Ende',zoom:'Nur Spurenbild',both:'Spur und Schritte',cancel:'Abbrechen',replace:'Neue Folge erzeugen',minus:'Länge verringern',plus:'Länge erhöhen',read:'Lies von unten nach oben. 1 und 2 wechseln zwischen den Durchgängen.',
+  help:'Hilfe',close:'Schließen',settings:'Einstellungen',end:'Ende',zoom:'Nur Spurenbild',both:'Spur und Schritte',cancel:'Abbrechen',replace:'Neue Folge erzeugen',minus:'Länge verringern',plus:'Länge erhöhen',read:'Lies von unten nach oben. Über der Karte wählst du den ersten Durchgang oder die Wiederholung.',
   tracing:'Spurenbild',download:'SVG speichern',pass:'Erster Durchgang',note:'Schematische Spur mit Einlaufkante und Schrittkürzel.',
   lobe:'Bogen',axis:'Linie',
   types:'Schrittarten',type:'Spurmuster',serpentine:'S-Muster',free:'Frei',
   glide:'Gleiten',guide:'Auf jedem Halbkreis machst du einen Schritt oder gleitest auf derselben Kante. Gleiten zählt nicht als Schritt. An der Linie wechselst du mit Wende, Gegenwende oder Choctaw den Bogen.',
   combined:'Startkante und Schritte',start:'Startkante',length:'Schritte am Stück',side:'Wiederholung',same:'Gleiche Seite',alternate:'Seitenwechsel',
   off:'Aus',allowed:'Erlaubt',required:'Pflicht',hint:'Pflichtschritte kommen mindestens einmal vor. Alle Schritte dürfen sich wiederholen.',
-  create:'Folge erzeugen',earlier:'Vorherige Folge',edit:'Einstellungen ändern',next:'Nächste Folge',swipe:'Wische nach links oder wähle „Nächste Folge“ für ein neues Muster.',select:'Wähle „Nächste Folge“ für ein neues Muster.',only:'Mit diesen Einstellungen gibt es nur diese Folge.',position:'Folge {n} von {total}',noneShort:'Keine passende Folge',possible:{one:'mögliche Folge',other:'mögliche Folgen'},
+  create:'Folge erzeugen',earlier:'Vorherige Folge',edit:'Einstellungen ändern',next:'Nächste Folge',swipe:'Wische nach links oder wähle „Nächste Folge“ für ein neues Muster.',select:'Wähle „Nächste Folge“ für ein neues Muster.',only:'Mit diesen Einstellungen gibt es nur diese Folge.',position:'Folge {n} von {total}',more:'Weitere Aktionen',noneShort:'Keine passende Folge',possible:{one:'mögliche Folge',other:'mögliche Folgen'},
   legend:'Kantenlegende',list:'Schritte',entry:'Einlaufkante',exit:'Auslaufkante',roles:'Einlauf → Auslauf',
   first:'Start',again:'Wiederholung',empty:'Wähle mindestens einen Schritt aus.',none:'Keine passende Folge. Ändere die Länge, die Pflichtschritte oder die Seite.',
   error:'Die Verbindung zum Dienst ist fehlgeschlagen. Versuche es erneut.',
@@ -29,14 +29,14 @@ const copy={
  en:{
   codes:{ThreeTurn:'3',Bracket:'Br',Rocker:'Rk',Counter:'Ctr',Loop:'Loop',Twizzle:'Tw',Mohawk:'Mo',Choctaw:'Cho'},
   details:'A free pattern has no fixed positions. On the same side, finish on the starting edge. To alternate sides, change only the foot. The repeat is a mirror image.',
-  help:'Help',close:'Close',settings:'Settings',end:'Finish',zoom:'Tracing only',both:'Tracing and steps',cancel:'Cancel',replace:'Generate new pattern',minus:'Decrease length',plus:'Increase length',read:'Read from bottom to top. Use 1 and 2 to switch passes.',
+  help:'Help',close:'Close',settings:'Settings',end:'Finish',zoom:'Tracing only',both:'Tracing and steps',cancel:'Cancel',replace:'Generate new pattern',minus:'Decrease length',plus:'Increase length',read:'Read from bottom to top. Select the first pass or the repeat above the card.',
   tracing:'Step tracing',download:'Download SVG',pass:'First pass',note:'Schematic tracing with entry edges and step codes.',
   lobe:'Lobe',axis:'Axis',
   types:'Step types',type:'Pattern type',serpentine:'S pattern',free:'Free pattern',
   glide:'Glide',guide:'On each lobe, do one step or glide on the same edge. A glide does not count as a step. At the axis, use a Rocker, Counter or Choctaw.',
   combined:'Starting edge and length',start:'Starting edge',length:'Length',side:'Repeat on',same:'Same side',alternate:'Alternate sides',
   off:'Off',allowed:'Allowed',required:'Required',hint:'Each required step occurs at least once. Any step can occur more than once.',
-  create:'Generate pattern',earlier:'Previous pattern',edit:'Change settings',next:'Next pattern',swipe:'Swipe left or select “Next pattern” for a new pattern.',select:'Select “Next pattern” for a new pattern.',only:'This is the only pattern for these settings.',position:'Pattern {n} of {total}',noneShort:'No pattern fits',possible:{one:'possible pattern',other:'possible patterns'},
+  create:'Generate pattern',earlier:'Previous pattern',edit:'Change settings',next:'Next pattern',swipe:'Swipe left or select “Next pattern” for a new pattern.',select:'Select “Next pattern” for a new pattern.',only:'This is the only pattern for these settings.',position:'Pattern {n} of {total}',more:'More actions',noneShort:'No pattern fits',possible:{one:'possible pattern',other:'possible patterns'},
   legend:'Edge legend',list:'Steps',entry:'Entry edge',exit:'Exit edge',roles:'Entry → exit',
   first:'Start',again:'Repeat',empty:'Select at least one step.',none:'No pattern fits. Change the length, required steps or side.',
   error:'Cannot reach the service. Try again.',
@@ -46,14 +46,14 @@ const copy={
  ru:{
   codes:{ThreeTurn:'3',Bracket:'Ск',Rocker:'Кр',Counter:'Вкр',Loop:'Пт',Twizzle:'Тв',Mohawk:'Мо',Choctaw:'Чо'},
   details:'В свободном рисунке нет заданных позиций. На той же стороне проход заканчивается на начальном ребре. При смене стороны меняется только нога. Повтор зеркальный.',
-  help:'Справка',close:'Закрыть',settings:'Настройки',end:'Финиш',zoom:'Только рисунок',both:'Рисунок и шаги',cancel:'Отмена',replace:'Создать новую связку',minus:'Уменьшить длину',plus:'Увеличить длину',read:'Читайте снизу вверх. Нажмите 1 или 2 для выбора прохода.',
+  help:'Справка',close:'Закрыть',settings:'Настройки',end:'Финиш',zoom:'Только рисунок',both:'Рисунок и шаги',cancel:'Отмена',replace:'Создать новую связку',minus:'Уменьшить длину',plus:'Увеличить длину',read:'Читайте снизу вверх. Над карточкой выберите первый проход или повтор.',
   tracing:'Рисунок следа',download:'Скачать SVG',pass:'Первый проход',note:'Схема следа с указанием входного ребра и обозначения шага.',
   lobe:'Дуга',axis:'Ось',
   types:'Типы шагов',type:'Рисунок',serpentine:'По змейке',free:'Свободный',
   glide:'Скольжение',guide:'На каждой дуге выполните один шаг или скользите на том же ребре. Скольжение не считается шагом. На оси выполните крюк, выкрюк или чоктау.',
   combined:'Ребро и длина',start:'Начальное ребро',length:'Число шагов',side:'Повтор',same:'Та же сторона',alternate:'Смена стороны',
   off:'Выкл.',allowed:'Можно',required:'Обязательно',hint:'Каждый обязательный шаг встречается хотя бы один раз. Шаги могут повторяться.',
-  create:'Составить связку',earlier:'Предыдущая связка',edit:'Изменить настройки',next:'Следующая связка',swipe:'Смахните влево или выберите «Следующая связка».',select:'Выберите «Следующая связка» для нового рисунка.',only:'Для этих настроек есть только одна связка.',position:'Связка {n} из {total}',noneShort:'Нет подходящей связки',possible:{one:'возможная связка',few:'возможные связки',other:'возможных связок'},
+  create:'Составить связку',earlier:'Предыдущая связка',edit:'Изменить настройки',next:'Следующая связка',swipe:'Смахните влево или выберите «Следующая связка».',select:'Выберите «Следующая связка» для нового рисунка.',only:'Для этих настроек есть только одна связка.',position:'Связка {n} из {total}',more:'Другие действия',noneShort:'Нет подходящей связки',possible:{one:'возможная связка',few:'возможные связки',other:'возможных связок'},
   legend:'Обозначения рёбер',list:'Шаги',entry:'Ребро входа',exit:'Ребро выхода',roles:'Вход → выход',
   first:'Старт',again:'Повтор',empty:'Выберите хотя бы один шаг.',none:'Нет подходящей связки. Измените длину, обязательные шаги или сторону.',
   error:'Нет связи с сервером. Повторите попытку.',
@@ -126,6 +126,11 @@ const stage=ref<HTMLElement>();
 const clip=ref<HTMLElement>();
 const size=ref({width:tracingWidth,height:440});
 const expanded=ref(false);
+const tools=ref<HTMLElement>(),legend=ref<HTMLElement>();
+function useTool(action:()=>void){
+ tools.value?.hidePopover();
+ action();
+}
 const conditions=computed(()=>({start:start.value,length:length.value,alternate:side.value==='alternate',serpentine:serpentine.value,
  allowed:allowed.value,required:kinds.filter((_,i)=>modes.value[i]==='required')}));
 const possible=ref<number>();
@@ -392,25 +397,28 @@ function finish(e:PointerEvent){
    </fieldset>
   </form>
   <div v-else class="deck">
+   <div v-if="compact" class="pattern-bar">
+    <p class="position" role="status">{{position}}</p>
+    <button ref="editButton" :disabled="busy" :aria-label="t.edit" @click="edit">{{t.settings}}</button>
+    <button class="tool" data-testid="pattern-tools" :aria-label="t.more" popovertarget="pattern-tools"><ActionIcon name="more"/></button>
+   </div>
+   <div v-if="compact" id="pattern-tools" ref="tools" popover>
+    <button @click="useTool(()=>expanded=!expanded)"><ActionIcon :name="expanded?'program':'steps'"/>{{expanded?t.both:t.zoom}}</button>
+    <button @click="useTool(()=>legend?.showPopover())"><ActionIcon name="info"/>{{t.legend}}</button>
+    <button @click="useTool(()=>diagram?.download())"><ActionIcon name="download"/>{{t.download}}</button>
+   </div>
    <div class="trace-tools">
     <h2 v-if="!compact">{{t.tracing}} <span class="pass-summary">{{passSummary}}</span></h2>
     <div v-if="side==='alternate'" class="passes">
-     <button :aria-label="t.pass" :aria-pressed="!repeat" @click="repeat=false">{{compact?'1 · '+pattern.states[0]:t.pass}}</button>
-     <button :aria-label="t.again" :aria-pressed="repeat" @click="repeat=true">{{compact?'2 · '+pattern.repeat[0]:t.again}}</button>
+     <button :aria-pressed="!repeat" @click="repeat=false">{{t.pass}}</button>
+     <button :aria-pressed="repeat" @click="repeat=true">{{t.again}}</button>
     </div>
-    <strong v-else-if="compact">{{t.first}} · {{pattern.states[0]}}</strong>
-    <button v-if="compact" class="tool" :aria-label="expanded?t.both:t.zoom" @click="expanded=!expanded">
-     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path :d="expanded?'M9 3v6H3m18 0h-6V3M3 15h6v6m6 0v-6h6':'M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6'"/>
-     </svg>
-    </button>
-    <button class="tool" :aria-label="t.legend" popovertarget="edge-legend"><ActionIcon name="info"/></button>
-    <button :class="{tool:compact}" :aria-label="t.download" @click="diagram?.download()">
-     <ActionIcon v-if="compact" name="download"/>
-     <span v-else>{{t.download}}</span>
-    </button>
+    <template v-if="!compact">
+     <button class="tool" :aria-label="t.legend" popovertarget="edge-legend"><ActionIcon name="info"/></button>
+     <button @click="diagram?.download()">{{t.download}}</button>
+    </template>
    </div>
-   <div id="edge-legend" popover>
+   <div id="edge-legend" ref="legend" popover>
     <p>{{t.tracing}}: <b>{{t.entry}}</b></p>
     <p>{{t.list}}: <b><template v-if="showsEntry">{{t.entry}} → </template>{{t.exit}}</b></p>
     <p v-for="part in t.key.split(' · ')" :key="part">{{part}}</p>
@@ -459,12 +467,13 @@ function finish(e:PointerEvent){
    <p v-if="!compact&&!only">{{nextHint}}</p>
    <p v-if="!compact">{{t.note}} {{t.key}}</p>
   </div>
-  <p v-if="only||position" id="pattern-position" class="position" role="status">{{only?t.only:position}}</p>
+  <p v-if="!compact&&position" class="position" role="status">{{position}}</p>
+  <p v-if="only" id="only-pattern" class="only">{{t.only}}</p>
   <div class="actions">
    <template v-if="pattern">
-    <button ref="editButton" :disabled="busy" :aria-label="t.edit" @click="edit">{{compact?t.settings:t.edit}}</button>
+    <button v-if="!compact" ref="editButton" :disabled="busy" @click="edit">{{t.edit}}</button>
     <button class="earlier" data-testid="earlier-pattern" :disabled="busy||!earlier.length" :aria-label="t.earlier" @click="showEarlier"><ActionIcon name="previous"/></button>
-    <button ref="mainAction" class="main-action" :disabled="busy||only" :aria-describedby="only?'pattern-position':undefined" @click="showNext">{{t.next}}</button>
+    <button ref="mainAction" class="main-action" :disabled="busy||only" :aria-describedby="only?'only-pattern':undefined" @click="showNext">{{t.next}}</button>
    </template>
    <template v-else>
     <button v-if="previous" type="button" @click="cancel">{{t.cancel}}</button>
@@ -499,6 +508,10 @@ article,.edge-roles{display:grid;grid-template-columns:var(--track) minmax(0,1fr
 h2 .pass-summary{display:block;font-size:.875rem;line-height:1.4;letter-spacing:0;color:var(--muted)}
 .edge-roles>span:first-child{text-align:center}
 .edge-roles span:last-child:not(:first-child){justify-self:end;text-align:center;white-space:nowrap}
+#pattern-tools{inset:auto 0 0;margin:0 auto;width:min(100%,480px);border:0;border-radius:16px 16px 0 0;padding:12px 12px max(12px,env(safe-area-inset-bottom));color:var(--ink)}
+#pattern-tools::backdrop{background:#122c3e99}
+#pattern-tools button{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;border:0;padding:4px 10px;text-align:left}
+#pattern-tools button+button{border-top:1px solid var(--line);border-radius:0}
 #edge-legend{inset:0;margin:auto;width:max-content;max-width:min(92vw,360px);border:1px solid var(--border);border-radius:12px;padding:12px 16px;color:var(--ink);box-shadow:0 6px 24px #122c3e44}
 #edge-legend p{margin:4px 0;color:inherit}
 article svg{width:100%;height:auto;display:block;margin:auto}
@@ -548,16 +561,19 @@ small{display:inline-block;width:2em;font-size:.8rem}
 }
 @media(max-width:1099px){
  .practice,.practice-title{width:100%;max-width:640px;margin-inline:auto}
- .practice-title,.trace-tools,.boundary{display:flex;align-items:center;justify-content:space-between}
+ .practice-title,.pattern-bar,.trace-tools,.boundary{display:flex;align-items:center;justify-content:space-between}
  .practice-title h1{font-size:1.2rem;margin:0}
  .practice,.deck,.stage{display:flex;flex-direction:column;min-height:0;flex:1}
  .deck,.practice{gap:8px}
  .tool{flex:none;font-size:1.2rem;border-color:var(--line)}
  .practice-title .tool::after{top:100%;bottom:auto}
- .stage{order:-1}
- .edge-roles{order:-2;display:flex;justify-content:space-between;gap:8px;min-height:18px}
- .trace-tools{margin:0;flex-wrap:nowrap;gap:6px}
- .trace-tools strong,.passes{flex:1;margin:0}
+ .edge-roles{display:flex;justify-content:space-between;gap:8px;min-height:18px}
+ .pattern-bar{gap:8px}
+ .pattern-bar .position{flex:1;padding:0;color:var(--ink);font-weight:600}
+ .pattern-bar button:not(.tool){min-height:44px;padding:4px 14px}
+ .trace-tools{margin:0}
+ .trace-tools:empty{display:none}
+ .passes{flex:1;margin:0}
  .passes{flex-wrap:nowrap;gap:0}
  .passes button{flex:1;padding:5px;font-size:1rem;white-space:nowrap}
  .passes button:first-child{border-radius:8px 0 0 8px}
@@ -599,35 +615,34 @@ small{display:inline-block;width:2em;font-size:.8rem}
  form{min-height:0;flex:1;overflow:auto;scroll-padding:5px}
  .settings label{grid-template-columns:1fr;gap:3px;padding:0;border:0;font-size:.9rem;line-height:1.15;min-width:0}
  select{font-size:16px;min-height:44px;padding:5px 6px}
- form p,.position,[role=alert]{margin:0;font-size:14px;padding:5px}
+ form p,.position,.only,[role=alert]{margin:0;font-size:14px;padding:5px}
  dialog{border:0;border-radius:16px;padding:20px;width:min(92vw,400px);color:var(--ink)}
  dialog::backdrop{background:#122c3e99}
  dialog button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:16px}
 }
 /* In landscape, the card uses the full height and the controls are beside it. */
 @media(max-height:500px) and (min-width:560px) and (max-width:1099px){
- .practice:has(.deck){display:grid;grid-template-columns:minmax(0,1fr) min(288px,48vw);grid-template-rows:auto auto 1fr auto;gap:6px 16px;max-width:none}
+ .practice:has(.deck){display:grid;grid-template-columns:minmax(0,1fr) min(288px,48vw);grid-template-rows:auto auto auto 1fr auto;gap:4px 16px;max-width:none}
  .deck{display:contents}
  .stage{grid-area:1/1/-1/2}
- .edge-roles,.trace-tools,.practice:has(.deck) .actions,.practice:has(.deck)>:is([role=alert],.position){grid-column:2}
- .edge-roles{flex-wrap:wrap;font-size:13px}
- .practice:has(.deck)>:is([role=alert],.position){font-size:13px;line-height:1.3;padding:2px}
- .practice:has(.deck)>:is([role=alert],.position){align-self:start}
- .practice:has(.deck) .actions{grid-row:4}
+ .pattern-bar,.edge-roles,.trace-tools,.practice:has(.deck) .actions,.practice:has(.deck)>:is([role=alert],.only){grid-column:2}
+ .edge-roles{flex-wrap:wrap;font-size:12px}
+ .practice:has(.deck)>:is([role=alert],.only){align-self:start}
+ .practice:has(.deck)>:is([role=alert],.only){font-size:13px;line-height:1.3;padding:2px}
+ .pattern-bar .position{font-size:13px;line-height:1.2}
+ .pattern-bar button:not(.tool){padding-inline:6px;font-size:14px}
+ .practice:has(.deck) .actions{grid-row:5}
  .practice:has(.deck) .actions button{padding-inline:4px;font-size:14px;overflow-wrap:normal}
- /* The settings label is one word. The main label can wrap. */
- .practice:has(.deck) .actions button:first-child{min-width:max-content}
  .passes button{padding-inline:2px;font-size:14px}
 }
 @media(min-height:740px) and (max-width:1099px){
  .actions button,.tool,.passes button{min-height:52px}
- .tool{width:48px}
+ .tool{width:52px}
+ .pattern-bar button:not(.tool){min-height:52px}
  .settings label{font-size:1rem}
 }
 @media(max-width:360px){
  .edge-roles{font-size:12px;letter-spacing:-.02em}
- .trace-tools{gap:4px}
- .trace-tools .tool{width:44px}
  .passes button{padding-inline:2px;font-size:14px}
 }
 @media(max-height:700px) and (max-width:1099px){

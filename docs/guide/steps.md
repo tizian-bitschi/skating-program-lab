@@ -50,7 +50,7 @@ Do a Three Turn on the second lobe and a Rocker on the axis.
 You finish at LFO. The Bracket and Three Turn can also occur in the opposite order.
 
 With the initial settings and **Alternate sides**, a pass from LFO ends at RFO.
-Select **Repeat** (on a phone, **2 · RFO**) to go from RFO to LFO.
+Select **Repeat** to go from RFO to LFO.
 
 ## Repeat on the other side
 
@@ -61,7 +61,7 @@ Use this procedure for the exercise with a lobe, a Choctaw and a Three Turn.
 3. If the pattern starts with the Three Turn, select **Next pattern** until it starts with a glide.
 4. Read the [first pass](images/mirrored.png). Glide on LFO to the axis. Do the Choctaw to RBI.
    Do the Three Turn on the second lobe. You finish at RFO.
-5. Select **2 · RFO** (on a computer, **Repeat**) to see the [mirrored pass](images/mirrored-repeat.png).
+5. Select **Repeat** to see the [mirrored pass](images/mirrored-repeat.png).
    Glide on RFO to the axis. Do the Choctaw to LBI and the Three Turn to LFO.
 
 When a pass ends with a step on a lobe, stay on that lobe. It is also the first lobe of the repeat.
@@ -79,7 +79,7 @@ The next pattern is always different from the current pattern.
 If the settings permit 200 patterns or fewer, you see each pattern once before a pattern occurs again.
 For example, select **S pattern**, a length of 2 and **Alternate sides**. Set Twizzle and Choctaw to **Off**.
 These settings give four patterns: a Mohawk with a Rocker or a Counter, in both orders.
-The line above the buttons shows your position, for example **Pattern 2 of 4**. After the last pattern, it starts again at 1.
+On a phone, the line at the top shows your position, for example **Pattern 2 of 4**. On a computer, this line is above the buttons. After the last pattern, it starts again at 1.
 If you select **Previous pattern**, the line shows the position of that pattern.
 If you reload the page or change the settings, a new sequence starts.
 If only one pattern fits, **Next pattern** is not available. The [message](images/only-pattern.png) gives the reason.
@@ -105,13 +105,13 @@ The browser keeps these notes unchanged.
    Scroll to see all eight step types. Select **Generate pattern** at the bottom.
 2. Read the [practice card](images/pattern.png) from the dot at the bottom to the arrow at the top.
    The step names are beside the tracing. An arrow between two edge codes shows the change from entry to exit.
-3. If you selected **Alternate sides**, use **1** or **2** to select the pass.
-   Each button shows the starting edge of that pass. See the [controls on a 320 px phone](images/practice-320.png).
-4. Select the four corners to see the [tracing with step codes](images/steps-full.png).
-   Select the corners again to show the step names.
-5. Select the **i** symbol (**Edge legend**) to see the meaning of the edge letters.
-   The [legend](../evidence/254/after/legend-390.png) is available beside the steps and in the full tracing. Press Escape or tap outside to close it.
-6. To save the complete SVG of the selected pass, select the download icon.
+3. If you selected **Alternate sides**, select **First pass** or **Repeat** above the card.
+   See the [controls on a 320 px phone](images/practice-320.png).
+4. Select the three dots (**More actions**) to open the [menu](images/pattern-menu.png). Press Escape or tap outside to close it.
+   - Select **Tracing only** to see the [tracing with step codes](images/steps-full.png). To show the step names again, select **Tracing and steps**.
+   - Select **Edge legend** to see the meaning of the edge letters.
+   - Select **Download SVG** to save the complete tracing of the selected pass.
+5. At the bottom, select **Next pattern** or the left arrow (**Previous pattern**).
 
 For a short pattern, the card increases the size of the tracing and keeps the shape of the lobes.
 In an S pattern, each numbered step has a position (**Lobe** or **Axis**). Glides have no position label.
@@ -121,7 +121,7 @@ The line above the card shows the number of steps, the start edge and the end ed
 It stays in view when you scroll. Glides do not count.
 
 For a long pattern, scroll up from [Start](images/steps-long.png) to [Finish](images/steps-long-end.png).
-In landscape, on a screen at least 560 pixels wide, this line and the controls are beside the card.
+In landscape, on a screen at least 560 pixels wide, all the controls are beside the card.
 The card then uses the full height.
 Scroll in the same direction from [Start](images/steps-long-landscape.png) to [Finish](images/steps-long-landscape-end.png).
 With a keyboard, use Tab to select the card. Then use Page Up.
@@ -144,10 +144,10 @@ You finish on LFO. Both lobes have the same size as lobes with a step.
 
 The [desktop card](images/step-tracing.png) shows the tracing next to the table.
 The tracing shows the **Entry edge** of each step. The table shows its **Exit edge**.
-Select the **i** symbol (**Edge legend**) for the meaning of the letters.
+On a computer, select the **i** symbol (**Edge legend**) for the meaning of the letters.
 For example, the first Three Turn from LFO has LFO in the tracing and LBI in the table. The next step starts on LBI.
 **Start** and **Finish** show the edges of the full pass. The heading shows the number of steps and the same edges for the selected pass.
-On a [phone](#practise-on-a-phone), select the four corners to show all the labels.
+On a [phone](#practise-on-a-phone), select **Tracing only** in the menu to show all the labels.
 The arrow above the start dot points up. Follow the numbers to the arrow at the end of the blade path.
 The dashed line marks the axis of an S pattern.
 Each lobe follows a semicircle with its centre on the axis. The circular arcs approach the axis

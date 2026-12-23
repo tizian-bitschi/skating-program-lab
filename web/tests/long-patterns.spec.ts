@@ -1,3 +1,4 @@
+import {openPatternTools} from './pattern-tools';
 import {expect,test,type Page} from '@playwright/test';
 import {checkTarget,checkText} from './control-bounds';
 import {selectStepCondition} from './step-condition';
@@ -81,6 +82,7 @@ test('glides do not count and the summary follows the selected pass',async({page
    await checkText(page.locator('.edge-roles'));
   }
  }
+ await openPatternTools(page);
  await page.getByRole('button',{name:'Tracing only',exact:true}).click();
  for(const part of positions){
   await scrollTo(page,part);
@@ -115,21 +117,22 @@ test('landscape gives the full height to the card and keeps the controls beside 
    }
    for(const locale of ['de','ru','en']){
     await page.getByLabel('Language').selectOption(locale);
-    for(const text of await page.locator('.edge-roles,.actions button,.practice>[role=alert]').all()){
+    for(const text of await page.locator('.pattern-bar .position,.edge-roles,.passes button,.actions button,.practice>[role=alert]').all()){
      await checkText(text);
      await expect(text).toBeInViewport({ratio:1});
     }
-    const buttons=page.locator('.trace-tools button');
+    const buttons=page.locator('.passes button');
     const tops=await buttons.evaluateAll(all=>all.map(el=>Math.round(el.getBoundingClientRect().y)));
     expect(new Set(tops).size).toBe(1);
-    for(const button of await page.locator('.trace-tools button,.actions button').all()){
+    for(const button of await page.locator('.pattern-bar button,.passes button,.actions button').all()){
      await checkTarget(button);
      await expect(button).toBeInViewport({ratio:1});
      expect((await button.boundingBox())!.x).toBeGreaterThanOrEqual(stage.x+stage.width);
     }
-    // The summary must stay above the controls.
+    // The summary stays between the pass selection and the actions.
     const summary=(await page.locator('.edge-roles').boundingBox())!;
-    expect(summary.y+summary.height).toBeLessThanOrEqual(tops[0]!);
+    expect(summary.y).toBeGreaterThan(tops[0]!);
+    expect(summary.y+summary.height).toBeLessThanOrEqual((await page.locator('.actions').boundingBox())!.y);
    }
   }
   if(width===568)await page.screenshot({path:test.info().outputPath('landscape-568.png')});
