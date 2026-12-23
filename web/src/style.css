@@ -300,8 +300,8 @@ button:active{background:#c9e8e2}
 #area-suggestions .confirmed{color:var(--muted)}
 #area-suggestions .search-actions{margin:0 0 12px}
 #area-suggestions .search-context button{overflow-wrap:break-word}
-/* The reason and the disabled button stay in view above the end of the page. */
-#area-suggestions .pinned{position:sticky;bottom:0;z-index:4;background:white}
+/* The calculation button and the reasons that disable it stay in view above the end of the page. */
+#area-suggestions .pinned{position:sticky;bottom:0;z-index:4;background:white;box-shadow:0 -8px white}
 /* The spacing must be the same without the pin, because the height controls the pin. */
 #area-suggestions .reasons{padding-top:8px}
 #area-suggestions .reasons [role=alert]{padding:8px 12px;margin:0 0 8px}
@@ -318,7 +318,8 @@ html:has([data-panel=suggestions] .compare-bar){scroll-padding-bottom:var(--comp
 #area-suggestions:has(.compare-bar){padding-bottom:var(--compare-clearance)}
 @media(max-width:1099px){
  .panel-navigation{anchor-name:--panels}
- #area-suggestions .pinned{bottom:var(--nav-clearance);box-shadow:0 16px white}
+ #area-suggestions .pinned{bottom:var(--nav-clearance);box-shadow:0 16px white,0 -8px white}
+ [data-panel=suggestions]:has(.pinned) .app-toast{bottom:calc(var(--nav-clearance) + var(--pinned-height) + 8px)}
  html:has(#area-suggestions .pinned){scroll-padding-bottom:calc(var(--nav-clearance) + var(--pinned-height) + 32px)}
  #area-suggestions .compare-bar{bottom:var(--nav-clearance);bottom:anchor(--panels top)}
  html:has([data-panel=suggestions] .compare-bar){scroll-padding-bottom:calc(var(--nav-clearance) + var(--compare-clearance))}
@@ -347,6 +348,10 @@ html:has([data-panel=suggestions] .compare-bar){scroll-padding-bottom:var(--comp
  #area-suggestions .filters{gap:6px}
 }
 @media(max-width:480px){
+ /* Return has its own row. The calculation commands share one row. */
+ #area-suggestions .populated .search-actions:not([style*=none]){display:grid;grid-template-columns:1fr 1fr}
+ #area-suggestions .populated .search-actions button:not(.return){justify-content:center;padding-inline:6px}
+ #area-suggestions .populated .search-actions .return{grid-column:1/-1;justify-self:start}
  #area-suggestions .search-status{font-size:13px}
  #area-suggestions .search-results>li:has(details[open]) .suggestion-elements button{grid-column:1/-1}
 }

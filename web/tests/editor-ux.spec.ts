@@ -221,8 +221,8 @@ test('undo removes one whole connection and keeps earlier occurrences',async({pa
   await done.click();
   await expect(open).toBeFocused();
   const first=await rows.first().getAttribute('data-entry-id');
-  // The message stays after the catalog closes. Its command still removes only this addition.
-  await expect(page.getByTestId('addition-feedback')).toHaveText('1T added.');
+  // The message ends with the catalog. It must not cover the buttons of the program.
+  await expect(page.locator('.app-toast')).toHaveCount(0);
   await open.press('Enter');
   await query.fill('1Lz+1Lo');
   await dialog.getByRole('button',{name:'Add connection 1Lz+1Lo'}).click();

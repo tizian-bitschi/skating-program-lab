@@ -212,12 +212,21 @@ function copyToCategory(profile:Profile){
  const target=snapshot({...w,context:profile.context});
  switchProgram(target,next=>createProgram(next,target,[activeName.value,props.categoryLabel(profile)].filter(Boolean).join(' · ')).id);
 }
+/** The first free name: Program, Program 2, Program 3. */
+function freeName(){
+ const base=labels.value.base,used=new Set(data.value?.programs.map(p=>p.name));
+ for(let i=1;;i++){
+  const name=i===1?base:base+' '+i;
+  if(!used.has(name))return name;
+ }
+}
 function newProgram(){
- requestName('create','',labels.value.base,name=>{
+ const automatic=freeName();
+ requestName('create','',automatic,name=>{
   const w=props.workspace,profile=props.profiles.find(p=>p.context.profile===category.value);
   if(!w||!profile)return;
   const fresh=snapshot({...w,context:profile.context,entries:[],complete:false});
-  switchProgram(fresh,next=>createProgram(next,fresh,name||labels.value.base).id);
+  switchProgram(fresh,next=>createProgram(next,fresh,name||automatic).id);
  });
 }
 // The index of the version that would replace changes without a version.
