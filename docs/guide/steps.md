@@ -35,7 +35,7 @@ The initial settings are **S pattern**, **LFO**, four steps and **Alternate side
    It changes with each setting. From one million, the number is rounded. **No pattern fits** means that you must change the settings.
 6. Select **Generate pattern**. If no pattern fits, change the length, step selection or side.
    For example, four steps in an S pattern on the **Same side** give at most two places for steps on a lobe.
-   With **Alternate sides**, four steps give one place. An S pattern of three steps is not possible.
+   With **Alternate sides**, four steps give one place and three steps give two places.
    In a free pattern, a Mohawk and a Rocker change sides. Two consecutive Mohawks return to the starting state.
 
 For the [example settings](images/steps.png), select **Same side**.
@@ -66,6 +66,10 @@ Use this procedure for the exercise with a lobe, a Choctaw and a Three Turn.
 
 When a pass ends with a step on a lobe, stay on that lobe. It is also the first lobe of the repeat.
 Thus the tracing of each pass shows this lobe.
+If the pattern also starts with a step on a lobe, this lobe has two steps: the last step of the pass and the first step of the repeat.
+For example, do a Three Turn, a Choctaw and a Loop from LFO. You finish at RFO.
+Stay on the lobe of the Loop and start the [repeat](images/three-steps.png) with the Three Turn from RFO.
+Three steps with **Alternate sides** always have two steps on this lobe.
 
 ## Change a pattern
 
@@ -220,9 +224,10 @@ It assumes that you can continue on the exit edge without an intermediate step.
 When space permits, the card shows **Lobe** or **Axis** for each step of an S pattern.
 Each crossing reverses the curve. **Same side** needs the original curvature at the end
 and thus an even number of crossings. **Alternate sides** needs the opposite curvature
-and thus an odd number of crossings. Each lobe has one step or a glide, also between two passes.
+and thus an odd number of crossings. In a pass, each lobe has one step or a glide.
 On the **Same side**, each pass ends with a step on the axis.
-With **Alternate sides**, a pass can also start with a glide and end with a step on a lobe.
+With **Alternate sides**, a pass can also end with a step on a lobe.
+The repeat then starts on that lobe with a glide or with a second step.
 The generator selects a combination that also meets the length, required steps and repeat conditions.
 Each combination has the same probability.
 For example, a four-step pass with **Alternate sides** has three crossings and one step on a lobe.

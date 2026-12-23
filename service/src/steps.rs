@@ -250,7 +250,6 @@ struct Position {
     left: usize,
     change: usize,
     missing: u8,
-    first_on_lobe: Option<bool>,
     on_lobe: bool,
 }
 
@@ -258,6 +257,7 @@ struct Position {
 struct Patterns {
     allowed: Vec<Step>,
     serpentine: bool,
+    ends_on_axis: bool,
     known: HashMap<Position, u64>,
 }
 
@@ -281,15 +281,16 @@ impl Patterns {
         let patterns = Self {
             allowed: allowed.clone(),
             serpentine: settings.serpentine,
+            // On the same side, each pass starts on a new lobe, so it cannot end on one.
+            // A mirrored pass can end on a lobe. The repeat then starts on that lobe,
+            // which can have one step from each pass.
+            ends_on_axis: settings.serpentine && delta == 0,
             known: HashMap::new(),
         };
         let start = Position {
             left: *length,
             change: delta,
             missing: required.iter().fold(0, |bits, s| bits | s.bit()),
-            // On the same side, each pass starts on a new lobe, so it cannot end on one.
-            // A mirrored pass can end on a lobe if the repeat continues it with a glide.
-            first_on_lobe: (delta == 0).then_some(true),
             on_lobe: false,
         };
         Ok((patterns, start))
@@ -297,7 +298,7 @@ impl Patterns {
 
     fn after(&self, position: Position, step: Step) -> Option<Position> {
         let on_lobe = step.placement() == Placement::Lobe;
-        // Each lobe of an S pattern has one step or a glide.
+        // In a pass, each lobe of an S pattern has one step or a glide.
         if position.left == 0 || self.serpentine && position.on_lobe && on_lobe {
             return None;
         }
@@ -305,16 +306,14 @@ impl Patterns {
             left: position.left - 1,
             change: position.change ^ step.mask(),
             missing: position.missing & !step.bit(),
-            first_on_lobe: position.first_on_lobe.or(Some(on_lobe)),
             on_lobe,
         })
     }
 
     fn count(&mut self, position: Position) -> u64 {
         if position.left == 0 {
-            let shares_lobe =
-                self.serpentine && position.on_lobe && position.first_on_lobe == Some(true);
-            return u64::from(position.change == 0 && position.missing == 0 && !shares_lobe);
+            let ends_well = !(self.ends_on_axis && position.on_lobe);
+            return u64::from(position.change == 0 && position.missing == 0 && ends_well);
         }
         if let Some(&count) = self.known.get(&position) {
             return count;

@@ -153,6 +153,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Program menu](images/program-menu.png) | Each action has a symbol. The close button is at the top right. The page behind the menu is dark. |
 | [Planner at 320 px](images/planner-320.png) | Both entry actions are above the navigation buttons. |
 | [Practice at 320 px](images/practice-320.png) | The pattern position, **Settings** and the menu are at the top. Both passes are above the card. Only the arrow and **Next pattern** are at the bottom. |
+| [Three steps on alternate sides](images/three-steps.png) | Open SA-LFO-185 and select **Repeat**. The pass starts and ends with a step on a lobe. |
 | [Open a code](images/open-code.png) | Below the step types, enter a code and select **Open**. |
 | [Pattern menu](images/pattern-menu.png) | Select the three dots. Each action has a symbol and a name. |
 | [Phone workspace](images/mobile.png) | Select **My programs** to return to the list. Check the category below the title and three navigation buttons. |
