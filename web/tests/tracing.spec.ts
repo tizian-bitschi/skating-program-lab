@@ -10,6 +10,7 @@ async function start(page:Page){
  await page.goto('/');
  await page.getByLabel('Language').selectOption('en');
  await page.locator('#open-steps').click();
+ await selectStepCondition(page,'Change of foot','Off');
 }
 
 async function download(page:Page){

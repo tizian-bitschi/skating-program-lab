@@ -10,7 +10,7 @@ Use the language selector at the top. On a phone, the header shows **DE**, **EN*
 On a computer, move the pointer over **?** or use Tab to see **Help**.
 Select **× Close** to return to **?**.
 
-The initial settings are **S pattern**, **LFO**, four steps and **Alternate sides**. All eight step types are **Allowed**.
+The initial settings are **S pattern**, **LFO**, four steps and **Alternate sides**. All eight step types and the [**Change of foot**](#change-foot-at-the-end) are **Allowed**.
 
 1. Select **Pattern type**. In the default **S pattern**, a step on the axis connects two lobes.
    On the lobe, do one step or glide on the same edge.
@@ -35,7 +35,7 @@ The initial settings are **S pattern**, **LFO**, four steps and **Alternate side
    It changes with each setting. From one million, the number is rounded. **No pattern fits** means that you must change the settings.
 6. Select **Generate pattern**. If no pattern fits, change the length, step selection or side.
    For example, four steps in an S pattern on the **Same side** give at most two places for steps on a lobe.
-   With **Alternate sides**, four steps give one place and three steps give two places.
+   With **Alternate sides** and no change of foot, four steps give one place and three steps give two places.
    In a free pattern, a Mohawk and a Rocker change sides. Two consecutive Mohawks return to the starting state.
 
 For the [example settings](images/steps.png), select **Same side**.
@@ -51,6 +51,31 @@ You finish at LFO. The Bracket and Three Turn can also occur in the opposite ord
 
 With the initial settings and **Alternate sides**, a pass from LFO ends at RFO.
 Select **Repeat** to go from RFO to LFO.
+
+## Change foot at the end
+
+Three Turn, Bracket, Rocker, Counter, Loop and Twizzle stay on one foot. Only a Mohawk and a Choctaw change the foot.
+To use only one-foot steps with **Alternate sides**, step onto the other foot at the end of the pass.
+The direction stays the same. The repeat starts on the new foot.
+
+1. Select **S pattern**, **LFO**, a length of 2 and **Alternate sides**.
+2. Set Three Turn and Rocker to **Required** and the other step types to **Off**.
+3. Below the step types, set **Change of foot** to [**Allowed** or **Required**](images/change-foot-settings.png). Select **Generate pattern**.
+4. Read the [practice card](images/change-foot.png). If the Three Turn is first, you finish the Rocker on LFI.
+   Step from LFI to RFO on the same lobe. Start the repeat from RFO.
+
+**Off** permits only patterns with a Mohawk or a Choctaw. **Allowed** also permits patterns with a change of foot.
+**Required** gives only patterns with a change of foot.
+With **Same side**, this row is hidden because the pass ends on the starting foot.
+Settings from an earlier release use **Allowed**.
+
+The change of foot is the last row of the card. It has no number and does not count as a step.
+Its position depends on the edge at the end of the last step:
+
+| Edge before the change | Example | Position |
+| --- | --- | --- |
+| The opposite edge | LFI → RFO | Lobe. Both feet follow the same curve. |
+| The starting edge | LFO → RFO | Axis. The new foot starts the opposite lobe. If the last step was on the axis, [glide](#glide-on-a-lobe) on a full lobe first. |
 
 ## Repeat on the other side
 
@@ -69,7 +94,7 @@ Thus the tracing of each pass shows this lobe.
 If the pattern also starts with a step on a lobe, this lobe has two steps: the last step of the pass and the first step of the repeat.
 For example, do a Three Turn, a Choctaw and a Loop from LFO. You finish at RFO.
 Stay on the lobe of the Loop and start the [repeat](images/three-steps.png) with the Three Turn from RFO.
-Three steps with **Alternate sides** always have two steps on this lobe.
+Without a change of foot, three steps with **Alternate sides** always have two steps on this lobe.
 
 ## Change a pattern
 
@@ -81,7 +106,7 @@ A swipe to the right has no effect.
 
 The next pattern is always different from the current pattern.
 If the settings permit 200 patterns or fewer, you see each pattern once before a pattern occurs again.
-For example, select **S pattern**, a length of 2 and **Alternate sides**. Set Twizzle and Choctaw to **Off**.
+For example, select **S pattern**, a length of 2 and **Alternate sides**. Set Twizzle, Choctaw and **Change of foot** to **Off**.
 These settings give four patterns: a Mohawk with a Rocker or a Counter, in both orders.
 On a phone, the line at the top shows your position, for example **Pattern 2 of 4**. On a computer, this line is above the buttons. After the last pattern, it starts again at 1.
 If you select **Previous pattern**, the line shows the position of that pattern.
@@ -112,7 +137,7 @@ Each pattern has a code, for example **SA-LFO-81**. The code is the same in all 
 3. To open a code without a link, go to the settings. Under **Open a code**, [enter the code](images/open-code.png) and select **Open**.
    You can also enter the full link.
 
-The code contains the pattern, but not the step types that you permitted. The other person keeps their own step types.
+The code contains the pattern, also with a change of foot, but not the step types that you permitted. The other person keeps their own step types.
 Thus **Next pattern** uses the pattern type, edge, length and side of the shared pattern with those step types.
 If a code is not correct, a message appears and your last pattern stays available.
 
@@ -200,6 +225,7 @@ For example, **LFO 3** means a Three Turn from left forward outside. The exit is
 | Rk | Rocker | Ctr | Counter |
 | Mo | Mohawk | Cho | Choctaw |
 | Tw | Twizzle | Loop | Loop |
+| CoF | Change of foot | | |
 
 Select **?** for the step codes in your language. The edge codes stay the same.
 The SVG file has the same step codes and a description with the step names.
@@ -225,6 +251,7 @@ When space permits, the card shows **Lobe** or **Axis** for each step of an S pa
 Each crossing reverses the curve. **Same side** needs the original curvature at the end
 and thus an even number of crossings. **Alternate sides** needs the opposite curvature
 and thus an odd number of crossings. In a pass, each lobe has one step or a glide.
+A [change of foot](#change-foot-at-the-end) can add a movement to the last lobe. On the axis, it is the last crossing.
 On the **Same side**, each pass ends with a step on the axis.
 With **Alternate sides**, a pass can also end with a step on a lobe.
 The repeat then starts on that lobe with a glide or with a second step.
@@ -239,6 +266,7 @@ For example, a four-step pass with **Alternate sides** has three crossings and o
 | Loop, Twizzle with full revolutions | None |
 | Mohawk | Foot and direction |
 | Choctaw | Foot, direction and edge |
+| Change of foot, only at the end | Foot, or foot and edge |
 
 The check does not cover speed, balance, exact distances or competition credit.
 The pattern does not add a step sequence to your program.

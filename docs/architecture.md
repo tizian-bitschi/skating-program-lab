@@ -133,7 +133,11 @@ For each position, the generator counts the step orders that complete a pattern.
 the missing required steps and the use of the current lobe. The count gives each pattern a number.
 The generator selects a number at random and omits the excluded numbers. Thus each pattern has the same probability.
 With the `alternate` option, only the foot differs at the end, so the repeat is a mirror image.
-For an S pattern, the number of crossings is even for the same side
+The optional `changeFoot` setting (`off`, `allowed` or `required`) also permits a pass that ends on the starting foot
+in the starting direction, on one of the two edges. It defaults to `off` for existing clients and has no effect on the same side.
+The skater then steps onto the first edge of the repeat. The change of foot is not in `steps`, `states` or `placements`.
+The browser adds its row if the last state differs from the first state of the repeat. Thus the code format stays the same.
+For an S pattern without a change of foot, the number of crossings is even for the same side
 and odd for alternate sides. Each crossing requires an axis step. In a pass, each lobe permits one step or a glide.
 An alternate pass can also end on a lobe. The repeat starts on that lobe and can add a second step.
 The generator returns `placements` in step order.

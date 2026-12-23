@@ -252,6 +252,20 @@ async fn the_count_includes_each_permitted_order() {
         let counted = post("/api/v1/step-patterns/count", request).await;
         assert_eq!(counted, (StatusCode::OK, json!({"count":count})));
     }
+    // Counted by enumeration for: off, allowed, required.
+    for (length, serpentine, counts) in [
+        (2, true, [8, 23, 15]),
+        (3, true, [16, 66, 50]),
+        (4, true, [160, 548, 388]),
+        (3, false, [48, 176, 128]),
+    ] {
+        for (change, count) in ["off", "allowed", "required"].into_iter().zip(counts) {
+            let (_, result) = pattern(json!({"start":"RBI","length":length,"alternate":true,
+                "serpentine":serpentine,"changeFoot":change,"allowed":all,"required":[]}))
+            .await;
+            assert_eq!(result["count"], count, "{length} {serpentine} {change}");
+        }
+    }
     // Rockers restore the direction only in pairs, but alternate sides needs an odd number.
     let mut request = json!({"start":"LFO","length":3,"alternate":true,"serpentine":true,
         "allowed":["Rocker"],"required":[]});
@@ -325,4 +339,55 @@ async fn codes_that_the_generator_cannot_give_are_invalid() {
         assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{code}");
         assert_eq!(result["code"], "invalidCode", "{code}");
     }
+}
+
+#[tokio::test]
+async fn a_change_of_foot_joins_one_foot_turns_to_the_mirrored_repeat() {
+    // The four turns stay on one foot. Without a change of foot, no length can mirror the pass.
+    let mut request = json!({"start":"LFO","length":2,"alternate":true,"serpentine":true,
+        "allowed":["ThreeTurn","Bracket","Rocker","Counter"],"required":[]});
+    assert_eq!(pattern(request.clone()).await.1["code"], "noPattern");
+    request["changeFoot"] = json!("allowed");
+    // Lobe and axis: 2 x 2 turns in both orders. Axis and axis: 2 x 2 turns.
+    assert_eq!(pattern(request.clone()).await.1["count"], 12);
+
+    request["allowed"] = json!(["ThreeTurn", "Rocker"]);
+    request["required"] = json!(["ThreeTurn", "Rocker"]);
+    let (status, result) = pattern(request.clone()).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(result["count"], 2);
+    // Step from LFI to RFO, and at the end of the repeat from RFI to LFO.
+    assert_eq!(result["states"][2], "LFI");
+    assert_eq!(result["repeat"][0], "RFO");
+    assert_eq!(result["repeat"][2], "RFI");
+
+    // On the same side, the change of foot has no effect.
+    request["alternate"] = json!(false);
+    assert_eq!(pattern(request.clone()).await.1["code"], "noPattern");
+    request["changeFoot"] = json!("sometimes");
+    assert_eq!(pattern(request).await.1["code"], "invalidPattern");
+}
+
+#[tokio::test]
+async fn a_required_change_of_foot_excludes_passes_that_already_end_on_the_other_foot() {
+    let mut request = json!({"start":"LFO","length":2,"alternate":true,"serpentine":true,
+        "allowed":["Rocker","Mohawk"],"required":[]});
+    for (change, count) in [("off", 2), ("allowed", 3), ("required", 1)] {
+        request["changeFoot"] = json!(change);
+        assert_eq!(pattern(request.clone()).await.1["count"], count, "{change}");
+    }
+    assert_eq!(
+        pattern(request).await.1["steps"],
+        json!(["Rocker", "Rocker"])
+    );
+}
+
+#[tokio::test]
+async fn a_code_opens_a_pattern_with_a_change_of_foot() {
+    let (status, result) = open("SA-LFO-13").await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(result["states"], json!(["LFO", "LBI", "LFI"]));
+    assert_eq!(result["repeat"], json!(["RFO", "RBI", "RFI"]));
+    // A change of foot cannot change the direction.
+    assert_eq!(open("SA-LFO-35").await.1["code"], "invalidCode");
 }

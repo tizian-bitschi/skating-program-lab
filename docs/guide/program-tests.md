@@ -25,6 +25,12 @@ Each link names a test in the selected file. Titles with variables cover several
 | The back arrow shows its name in three languages. The language selector shows the code and has a full name for each option. | [`the practice back arrow shows its local name on hover and keyboard focus`](../../web/tests/start.spec.ts) |
 | At 320 × 568, scroll to Choctaw. All three buttons and **Generate pattern** are visible together. | [`Choctaw choices and Generate stay in reach together at 320 × 568`](../../web/tests/step-conditions.spec.ts) |
 | The German settings show all eight rows at 390 × 844. | [`all eight step rows fit above Generate at the reference size`](../../web/tests/step-conditions.spec.ts) |
+| Two one-foot turns have no mirrored repeat without a change of foot. With it, 12 patterns fit. | [`a_change_of_foot_joins_one_foot_turns_to_the_mirrored_repeat`](../../service/tests/steps.rs) |
+| **Required** gives only patterns with a change of foot. | [`a_required_change_of_foot_excludes_passes_that_already_end_on_the_other_foot`](../../service/tests/steps.rs) |
+| SA-LFO-13 opens a pattern that ends on LFI and repeats from RFO. | [`a_code_opens_a_pattern_with_a_change_of_foot`](../../service/tests/steps.rs) |
+| The setting changes the number of patterns, returns after a reload and is hidden for the same side. | [`one-foot turns reach the other side with a change of foot`](../../web/tests/change-foot.spec.ts) |
+| The change of foot is on the lobe after LFI and on the axis after LFO. It has no number and is not counted. | [`the change of foot follows the last step without a number at ${width} x ${height}`](../../web/tests/change-foot.spec.ts) |
+| Stored settings from an earlier release permit the change of foot. | [`settings from an earlier release permit the change of foot`](../../web/tests/change-foot.spec.ts) |
 | Help opens after you reload the settings. | [`practice settings and Help return after reload`](../../web/tests/step-conditions.spec.ts) |
 | All eight steps give the specified exits from each of the eight states. | [`original_eight_state_transition_table`](../../service/src/steps.rs) |
 | Only the steps on the axis reverse the curve. | [`only_axis_steps_reverse_the_curve`](../../service/src/steps.rs) |

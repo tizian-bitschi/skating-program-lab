@@ -67,6 +67,16 @@ impl Step {
     }
 }
 
+/// A step onto the other foot at the end of a mirrored pass. The direction stays the same.
+#[derive(Clone, Copy, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+enum ChangeFoot {
+    #[default]
+    Off,
+    Allowed,
+    Required,
+}
+
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Settings {
@@ -75,6 +85,8 @@ pub(super) struct Settings {
     alternate: bool,
     #[serde(default)]
     serpentine: bool,
+    #[serde(default, rename = "changeFoot")]
+    change_foot: ChangeFoot,
     allowed: Vec<Step>,
     required: Vec<Step>,
     #[serde(default)]
@@ -164,6 +176,7 @@ fn decode(code: &str) -> Option<Value> {
         length: steps.len(),
         alternate,
         serpentine,
+        change_foot: ChangeFoot::Allowed,
         allowed: STEPS.to_vec(),
         required: vec![],
         exclude: vec![],
@@ -258,6 +271,7 @@ struct Patterns {
     allowed: Vec<Step>,
     serpentine: bool,
     ends_on_axis: bool,
+    change_foot: ChangeFoot,
     known: HashMap<Position, u64>,
 }
 
@@ -285,6 +299,12 @@ impl Patterns {
             // A mirrored pass can end on a lobe. The repeat then starts on that lobe,
             // which can have one step from each pass.
             ends_on_axis: settings.serpentine && delta == 0,
+            // On the same side, the pass must end on the starting foot.
+            change_foot: if delta == 0 {
+                ChangeFoot::Off
+            } else {
+                settings.change_foot
+            },
             known: HashMap::new(),
         };
         let start = Position {
@@ -313,7 +333,13 @@ impl Patterns {
     fn count(&mut self, position: Position) -> u64 {
         if position.left == 0 {
             let ends_well = !(self.ends_on_axis && position.on_lobe);
-            return u64::from(position.change == 0 && position.missing == 0 && ends_well);
+            // The change of foot can also change the edge, but not the direction.
+            let closes = match position.change {
+                0 => self.change_foot != ChangeFoot::Required,
+                0b100 | 0b101 => self.change_foot != ChangeFoot::Off,
+                _ => false,
+            };
+            return u64::from(closes && position.missing == 0 && ends_well);
         }
         if let Some(&count) = self.known.get(&position) {
             return count;
@@ -373,6 +399,7 @@ mod tests {
             length: 4,
             alternate: false,
             serpentine: true,
+            change_foot: ChangeFoot::Off,
             allowed: vec![ThreeTurn, Loop, Rocker, Choctaw, Mohawk, Bracket],
             required,
             exclude: vec![],

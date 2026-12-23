@@ -8,6 +8,7 @@ async function open(page:Page,kind:'S pattern'|'Free pattern',length:number,type
  await page.goto('/');
  await page.getByLabel('Language').selectOption('en');
  await page.locator('#open-steps').click();
+ await selectStepCondition(page,'Change of foot','Off');
  await page.getByRole('button',{name:kind,exact:true}).click();
  await page.getByRole('spinbutton').fill(String(length));
  await page.getByRole('button',{name:side,exact:true}).click();

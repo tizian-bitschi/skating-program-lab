@@ -142,6 +142,7 @@ for(const destination of ['planner','help']){
  test(`late generation keeps ${destination} open`,async({page})=>{
   await page.goto('/');
   await page.locator('#open-steps').click();
+  await selectStepCondition(page,'Change of foot','Off');
   await page.getByText('Generate pattern').click();
   await page.getByRole('button',{name:'Change settings'}).click();
   await page.getByRole('spinbutton').fill('16');

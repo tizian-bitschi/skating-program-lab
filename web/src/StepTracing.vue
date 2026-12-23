@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import {computed,ref} from 'vue';
-import {axis,compactWidth,startY,tracing,tracingWidth,type Step,type Pattern} from './step-tracing';
+import {axis,compactWidth,startY,tracing,tracingWidth,type Mark,type DrawnPattern} from './step-tracing';
 
-const props=defineProps<{pattern:Pattern,repeat:boolean,title:string,compact:boolean,codes:Record<Step,string>,names:Record<Step,string>}>();
+const props=defineProps<{pattern:DrawnPattern,repeat:boolean,title:string,compact:boolean,codes:Record<Mark,string>,names:Record<Mark,string>}>();
 const drawing=computed(()=>tracing(props.pattern,props.repeat));
 const svg=ref<SVGSVGElement>();
 const fullView=computed(()=>'0 0 '+tracingWidth+' '+drawing.value.height);
@@ -45,8 +45,10 @@ defineExpose({download});
   <g class="annotation">
    <text :x="axis" :y="drawing.height-7" text-anchor="middle">{{drawing.entry}}</text>
    <g v-for="(label,i) in drawing.labels" :key="i" :transform="'translate(0 '+(drawing.height-label.y)+')'">
-    <circle :cx="label.side<0?323:17" r="11" fill="#d8f4eb"/>
-    <text :x="label.side<0?323:17" y="4.5" text-anchor="middle" fill="#005a4c" font-size="13">{{i+1}}</text>
+    <template v-if="label.step!=='ChangeFoot'">
+     <circle :cx="label.side<0?323:17" r="11" fill="#d8f4eb"/>
+     <text :x="label.side<0?323:17" y="4.5" text-anchor="middle" fill="#005a4c" font-size="13">{{i+1}}</text>
+    </template>
     <text class="code" font-size="15" :x="label.side<0?307:33" :text-anchor="label.side<0?'end':'start'" y="5">{{label.edge}} {{codes[label.step]}}</text>
    </g>
    <text :x="tracingWidth-drawing.lastX" y="19" text-anchor="middle">{{drawing.exit}}</text>

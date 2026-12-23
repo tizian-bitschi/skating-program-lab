@@ -1,3 +1,4 @@
+import {selectStepCondition} from './step-condition';
 import {expect,test,type Page} from '@playwright/test';
 import {newProgram,add,editProgram,navigate,openPicker,openPlanner,renameProgram,saveVersion} from './picker';
 import {selectCategory} from './category';
@@ -85,6 +86,7 @@ test('the generator keeps its settings and pattern and returns to the previous p
  await page.goto('/');
  await page.getByLabel('Language').selectOption('en');
  await page.locator('#open-steps').click();
+ await selectStepCondition(page,'Change of foot','Off');
  const length=page.getByRole('spinbutton',{name:'Length'});
  await length.fill('6');
  await page.getByRole('button',{name:'Generate pattern'}).click();

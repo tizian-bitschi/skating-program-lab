@@ -75,6 +75,7 @@ test('tracing labels use the entry edge of the selected pass and export as SVG',
  await page.goto('/');
  await page.getByLabel('Language').selectOption('en');
  await page.locator('#open-steps').click();
+ await selectStepCondition(page,'Change of foot','Off');
  const panel=page.locator('#area-steps');
  await panel.getByRole('spinbutton',{name:'Length'}).fill('16');
  const codes:Record<string,string>={ThreeTurn:'3',Bracket:'Br',Rocker:'Rk',Counter:'Ctr',Loop:'Loop',Twizzle:'Tw',Mohawk:'Mo',Choctaw:'Cho'};
@@ -279,6 +280,7 @@ test('the mirrored repeat of glide, Choctaw and Three Turn starts on the other f
  await page.goto('/');
  await page.getByLabel('Language').selectOption('en');
  await page.locator('#open-steps').click();
+ await selectStepCondition(page,'Change of foot','Off');
  const panel=page.locator('#area-steps');
  await panel.getByRole('spinbutton',{name:'Length'}).fill('2');
  for(const name of ['Three Turn','Choctaw'])await selectStepCondition(panel,name,'Required');
@@ -311,6 +313,7 @@ test('S pattern alternates lobes and axis crossings on a phone',async({page})=>{
  await page.goto('/');
  await page.getByLabel('Language').selectOption('en');
  await page.locator('#open-steps').click();
+ await selectStepCondition(page,'Change of foot','Off');
  const panel=page.locator('#area-steps');
  await expect(panel.getByRole('button',{name:'S pattern',pressed:true})).toBeVisible();
  await expect(panel.getByRole('spinbutton',{name:'Length'})).toHaveAttribute('min','2');
@@ -340,6 +343,7 @@ test('swipe a repeatable step pattern and correct impossible settings',async({pa
  await page.goto('/');
  await page.getByLabel('Language').selectOption('en');
  await page.locator('#open-steps').click();
+ await selectStepCondition(page,'Change of foot','Off');
  const panel=page.locator('#area-steps');
  await panel.getByRole('button',{name:'Free pattern',exact:true}).click();
  await panel.getByRole('spinbutton',{name:'Length'}).fill('2');
@@ -382,6 +386,7 @@ test('step numbers stay fully visible at fractional line heights',async({page})=
  await page.goto('/');
  await page.getByLabel('Language').selectOption('en');
  await page.locator('#open-steps').click();
+ await selectStepCondition(page,'Change of foot','Off');
  await page.getByRole('spinbutton').fill('16');
  await page.getByRole('button',{name:/Generate .*pattern/}).click();
  const numbers=page.locator('article .step-name small');
@@ -400,6 +405,7 @@ test('Next pattern shows all four patterns before one occurs again',async({page}
  await page.goto('/');
  await page.getByLabel('Language').selectOption('en');
  await page.locator('#open-steps').click();
+ await selectStepCondition(page,'Change of foot','Off');
  await page.getByRole('spinbutton',{name:'Length'}).fill('2');
  // A Mohawk with a Rocker or a Counter, in both orders.
  for(const name of ['Twizzle','Choctaw'])await selectStepCondition(page,name,'Off');
@@ -480,6 +486,8 @@ test('the settings show the number of possible patterns before generation',async
  const number=page.locator('.types output');
  const length=page.getByRole('spinbutton',{name:'Length'});
  const language=page.getByLabel('Language');
+ await expect(number).toHaveText('548 possible patterns');
+ await selectStepCondition(page,'Change of foot','Off');
  await expect(number).toHaveText('160 possible patterns');
  await length.fill('8');
  for(const [locale,text] of [['de','179.200 mögliche Folgen'],['ru',/^179\s200 возможных связок$/],['en','179,200 possible patterns']] as const){
@@ -514,6 +522,7 @@ test('a failed count does not prevent a pattern',async({page})=>{
  await page.goto('/');
  await page.getByLabel('Language').selectOption('en');
  await page.locator('#open-steps').click();
+ await selectStepCondition(page,'Change of foot','Off');
  await page.getByRole('button',{name:'Generate pattern'}).click();
  await expect(page.getByRole('status')).toHaveText('Pattern 1 of 160');
 });
@@ -552,6 +561,8 @@ test('three steps on alternate sides start and end on a lobe',async({page})=>{
  }
  await page.screenshot({path:test.info().outputPath('three-steps.png'),animations:'disabled'});
  // The settings permit new patterns of this length.
- await page.getByRole('button',{name:'Next pattern'}).click();
+ await page.getByRole('button',{name:'Change settings'}).click();
+ await selectStepCondition(page,'Change of foot','Off');
+ await page.getByRole('button',{name:'Generate new pattern'}).click();
  await expect(page.locator('.position')).toHaveText('Pattern 1 of 16');
 });
