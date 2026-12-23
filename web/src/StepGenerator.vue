@@ -19,7 +19,7 @@ const copy={
   glide:'Gleiten',guide:'Auf jedem Halbkreis machst du einen Schritt oder gleitest auf derselben Kante. Gleiten zählt nicht als Schritt. An der Linie wechselst du mit Wende, Gegenwende oder Choctaw den Bogen.',
   combined:'Startkante und Schritte',start:'Startkante',length:'Schritte am Stück',side:'Wiederholung',same:'Gleiche Seite',alternate:'Seitenwechsel',
   off:'Aus',allowed:'Erlaubt',required:'Pflicht',hint:'Pflichtschritte kommen mindestens einmal vor. Alle Schritte dürfen sich wiederholen.',
-  create:'Folge erzeugen',earlier:'Vorherige Folge',edit:'Einstellungen ändern',next:'Nächste Folge',swipe:'Wische nach links oder wähle „Nächste Folge“ für ein neues Muster.',select:'Wähle „Nächste Folge“ für ein neues Muster.',
+  create:'Folge erzeugen',earlier:'Vorherige Folge',edit:'Einstellungen ändern',next:'Nächste Folge',swipe:'Wische nach links oder wähle „Nächste Folge“ für ein neues Muster.',select:'Wähle „Nächste Folge“ für ein neues Muster.',only:'Mit diesen Einstellungen gibt es nur diese Folge.',
   legend:'Kantenlegende',list:'Schritte',entry:'Einlaufkante',exit:'Auslaufkante',roles:'Einlauf → Auslauf',
   first:'Start',again:'Wiederholung',empty:'Wähle mindestens einen Schritt aus.',none:'Keine passende Folge. Ändere die Länge, die Pflichtschritte oder die Seite.',
   error:'Die Verbindung zum Dienst ist fehlgeschlagen. Versuche es erneut.',
@@ -36,7 +36,7 @@ const copy={
   glide:'Glide',guide:'On each lobe, do one step or glide on the same edge. A glide does not count as a step. At the axis, use a Rocker, Counter or Choctaw.',
   combined:'Starting edge and length',start:'Starting edge',length:'Length',side:'Repeat on',same:'Same side',alternate:'Alternate sides',
   off:'Off',allowed:'Allowed',required:'Required',hint:'Each required step occurs at least once. Any step can occur more than once.',
-  create:'Generate pattern',earlier:'Previous pattern',edit:'Change settings',next:'Next pattern',swipe:'Swipe left or select “Next pattern” for a new pattern.',select:'Select “Next pattern” for a new pattern.',
+  create:'Generate pattern',earlier:'Previous pattern',edit:'Change settings',next:'Next pattern',swipe:'Swipe left or select “Next pattern” for a new pattern.',select:'Select “Next pattern” for a new pattern.',only:'This is the only pattern for these settings.',
   legend:'Edge legend',list:'Steps',entry:'Entry edge',exit:'Exit edge',roles:'Entry → exit',
   first:'Start',again:'Repeat',empty:'Select at least one step.',none:'No pattern fits. Change the length, required steps or side.',
   error:'Cannot reach the service. Try again.',
@@ -53,7 +53,7 @@ const copy={
   glide:'Скольжение',guide:'На каждой дуге выполните один шаг или скользите на том же ребре. Скольжение не считается шагом. На оси выполните крюк, выкрюк или чоктау.',
   combined:'Ребро и длина',start:'Начальное ребро',length:'Число шагов',side:'Повтор',same:'Та же сторона',alternate:'Смена стороны',
   off:'Выкл.',allowed:'Можно',required:'Обязательно',hint:'Каждый обязательный шаг встречается хотя бы один раз. Шаги могут повторяться.',
-  create:'Составить связку',earlier:'Предыдущая связка',edit:'Изменить настройки',next:'Следующая связка',swipe:'Смахните влево или выберите «Следующая связка».',select:'Выберите «Следующая связка» для нового рисунка.',
+  create:'Составить связку',earlier:'Предыдущая связка',edit:'Изменить настройки',next:'Следующая связка',swipe:'Смахните влево или выберите «Следующая связка».',select:'Выберите «Следующая связка» для нового рисунка.',only:'Для этих настроек есть только одна связка.',
   legend:'Обозначения рёбер',list:'Шаги',entry:'Ребро входа',exit:'Ребро выхода',roles:'Вход → выход',
   first:'Старт',again:'Повтор',empty:'Выберите хотя бы один шаг.',none:'Нет подходящей связки. Измените длину, обязательные шаги или сторону.',
   error:'Нет связи с сервером. Повторите попытку.',
@@ -95,7 +95,7 @@ function syncView(){
   finishAfterHelp=false;
   if(history.state?.practice&&history.state.editing){
    history.back();
-   mainAction.value?.focus();
+   focusAction();
   }
  }
 }
@@ -131,6 +131,7 @@ function apply(saved:Practice){
 }
 const previous=ref<Practice>();
 const earlier=ref<Practice[]>([]);
+const only=computed(()=>pattern.value?.count===1);
 // Unfinished changes to the settings must not replace the stored pattern.
 watch([modes,start,length,side,layout,pattern],()=>{
  if(!previous.value&&validLength.value)savePractice(snapshot());
@@ -142,10 +143,15 @@ function showEarlier(){
  repeat.value=false;
  problem.value=undefined;
  clip.value?.scrollTo(0,0);
- if(!earlier.value.length)mainAction.value?.focus();
+ if(!earlier.value.length)void nextTick(focusAction);
 }
 const editButton=ref<HTMLButtonElement>(),mainAction=ref<HTMLButtonElement>(),settings=ref<HTMLFormElement>();
+// The browser cannot focus a disabled button.
+function focusAction(){(only.value?editButton.value:mainAction.value)?.focus();}
 let request:AbortController|undefined;
+// The patterns already shown for one set of settings, with the last one at the end.
+let shown:{settings:string,patterns:Step[][]}={settings:'',patterns:[]};
+const same=(a:Step[],b:Step[])=>a.join()===b.join();
 function startEditing(){
  previous.value=snapshot();
  pattern.value=undefined;
@@ -221,6 +227,14 @@ const showsEntry=computed(()=>props.compact&&!fit.value.dense);
 async function generate(animation?:Animation){
  if(busy.value||!validLength.value||!allowed.value.length)return;
  const controller=new AbortController();
+ const settings={start:start.value,length:length.value,alternate:side.value==='alternate',serpentine:serpentine.value,
+  allowed:allowed.value,required:kinds.filter((_,i)=>modes.value[i]==='required')};
+ const key=JSON.stringify(settings);
+ const current=(pattern.value??previous.value?.pattern)?.steps;
+ const seen=shown.settings===key?shown.patterns:[];
+ // A pattern for other settings counts only for the next draw.
+ const edited=!!previous.value&&shown.settings!==key;
+ const exclude=current?[...seen.filter(steps=>!same(steps,current)),current]:seen;
  request=controller;
  busy.value=true;
  problem.value=undefined;
@@ -228,8 +242,7 @@ async function generate(animation?:Animation){
   await animation?.finished;
   const response=await fetch('/api/v1/step-patterns',{
    signal:controller.signal,method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({start:start.value,length:length.value,alternate:side.value==='alternate',serpentine:serpentine.value,
-    allowed:allowed.value,required:kinds.filter((_,i)=>modes.value[i]==='required')})
+   body:JSON.stringify({...settings,exclude})
   });
   const result=await response.json();
   if(controller.signal.aborted)return;
@@ -239,8 +252,12 @@ async function generate(animation?:Animation){
     else history.back();
    }
    repeat.value=false;
+   // A pattern that was already shown starts a new round.
+   const round=edited||exclude.some(steps=>same(steps,result.steps))?[]:exclude;
+   // shortcut: remember 200 patterns, increase this if short practice sets become larger.
+   shown={settings:key,patterns:[...round,result.steps].slice(-200)};
    const last=previous.value??snapshot();
-   if(last.pattern)earlier.value.push(last);
+   if(last.pattern&&!(last.start===start.value&&last.side===side.value&&last.layout===layout.value&&same(last.pattern.steps,result.steps)))earlier.value.push(last);
    previous.value=undefined;
    pattern.value=result;
    clip.value?.scrollTo(0,0);
@@ -250,14 +267,25 @@ async function generate(animation?:Animation){
  finally{
   request=undefined;
   busy.value=false;
-  if(!controller.signal.aborted)void nextTick(()=>mainAction.value?.focus());
+  const view=clip.value,height=view?.clientHeight,top=view?.scrollTop;
+  if(!controller.signal.aborted)void nextTick(()=>{
+   focusAction();
+   // An error message makes the card shorter. Keep the same steps at the top.
+   if(problem.value&&view&&height&&top)view.scrollTop=top+view.clientHeight-height;
+  });
  }
 }
 
+const card=ref<HTMLElement>();
+function showNext(){
+ if(only.value)return;
+ if(!card.value||matchMedia('(prefers-reduced-motion: reduce)').matches)return void generate();
+ void generate(card.value.animate([{transform:card.value.style.transform},{transform:'translateX(-110%)'}],140));
+}
 const offset=ref(0);
 let drag:{id:number,x:number,y:number}|undefined;
 function begin(e:PointerEvent){
- if(!e.isPrimary||e.button!==0||busy.value)return;
+ if(!e.isPrimary||e.button!==0||busy.value||only.value)return;
  (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
  drag={id:e.pointerId,x:e.clientX,y:e.clientY};
 }
@@ -267,12 +295,7 @@ function move(e:PointerEvent){
 function finish(e:PointerEvent){
  if(drag?.id!==e.pointerId)return;
  const distance=e.clientX-drag.x;
- if(e.type==='pointerup'&&-distance>Math.max(58,Math.abs(e.clientY-drag.y))){
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  const card=(e.currentTarget as HTMLElement).querySelector('article')!;
-   void generate(card.animate([{transform:card.style.transform},{transform:'translateX(-110%)'}],140));
-  }else void generate();
- }
+ if(e.type==='pointerup'&&-distance>Math.max(58,Math.abs(e.clientY-drag.y)))showNext();
  drag=undefined;
  offset.value=0;
 }
@@ -364,7 +387,7 @@ function finish(e:PointerEvent){
    <div ref="stage" class="stage">
    <div ref="clip" class="clip" tabindex="0" aria-live="polite"
      @pointerdown="begin" @pointermove="move" @pointerup="finish" @pointercancel="finish" @lostpointercapture="finish">
-    <article :class="{stacked:fit.stacked,dense:fit.dense,expanded:compact&&expanded}"
+    <article ref="card" :class="{stacked:fit.stacked,dense:fit.dense,expanded:compact&&expanded}"
      :style="[fit.style,{transform:'translateX('+offset+'px) rotate('+offset/35+'deg)'}]">
      <StepTracing ref="diagram" :pattern="pattern" :repeat="repeat" :title="t.tracing" :codes="t.codes" :names="t.names" :compact="compact&&!expanded"/>
      <div v-if="compact&&edges" class="mobile-table">
@@ -397,14 +420,15 @@ function finish(e:PointerEvent){
     </article>
    </div>
    </div>
-   <p v-if="!compact">{{nextHint}}</p>
+   <p v-if="!compact&&!only">{{nextHint}}</p>
    <p v-if="!compact">{{t.note}} {{t.key}}</p>
   </div>
+  <p v-if="only" id="only-pattern" class="only" role="status">{{t.only}}</p>
   <div class="actions">
    <template v-if="pattern">
     <button ref="editButton" :disabled="busy" :aria-label="t.edit" @click="edit">{{compact?t.settings:t.edit}}</button>
     <button class="earlier" data-testid="earlier-pattern" :disabled="busy||!earlier.length" :aria-label="t.earlier" @click="showEarlier"><ActionIcon name="previous"/></button>
-    <button ref="mainAction" class="main-action" :disabled="busy" @click="generate()">{{t.next}}</button>
+    <button ref="mainAction" class="main-action" :disabled="busy||only" :aria-describedby="only?'only-pattern':undefined" @click="showNext">{{t.next}}</button>
    </template>
    <template v-else>
     <button v-if="previous" type="button" @click="cancel">{{t.cancel}}</button>
@@ -539,7 +563,7 @@ small{display:inline-block;width:2em;font-size:.8rem}
  form{min-height:0;flex:1;overflow:auto;scroll-padding:5px}
  .settings label{grid-template-columns:1fr;gap:3px;padding:0;border:0;font-size:.9rem;line-height:1.15;min-width:0}
  select{font-size:16px;min-height:44px;padding:5px 6px}
- form p,[role=alert]{margin:0;font-size:14px;padding:5px}
+ form p,.only,[role=alert]{margin:0;font-size:14px;padding:5px}
  dialog{border:0;border-radius:16px;padding:20px;width:min(92vw,400px);color:var(--ink)}
  dialog::backdrop{background:#122c3e99}
  dialog button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:16px}
@@ -549,9 +573,9 @@ small{display:inline-block;width:2em;font-size:.8rem}
  .practice:has(.deck){display:grid;grid-template-columns:minmax(0,1fr) min(288px,48vw);grid-template-rows:auto auto 1fr auto;gap:8px 16px;max-width:none}
  .deck{display:contents}
  .stage{grid-area:1/1/-1/2}
- .edge-roles,.trace-tools,.practice:has(.deck) .actions,.practice:has(.deck)>[role=alert]{grid-column:2}
+ .edge-roles,.trace-tools,.practice:has(.deck) .actions,.practice:has(.deck)>:is([role=alert],.only){grid-column:2}
  .edge-roles{flex-wrap:wrap}
- .practice:has(.deck)>[role=alert]{align-self:start}
+ .practice:has(.deck)>:is([role=alert],.only){align-self:start}
  .practice:has(.deck) .actions{grid-row:4}
  .practice:has(.deck) .actions button{padding-inline:4px;font-size:14px;overflow-wrap:normal}
  /* The settings label is one word. The main label can wrap. */

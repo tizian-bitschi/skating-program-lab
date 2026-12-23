@@ -68,6 +68,11 @@ Each link names a test in the selected file. Titles with variables cover several
 | Back and Cancel keep the second pass and its settings after edits or a service failure. | [`Back and Cancel restore the selected pass after a failed edit`](../../web/tests/practice.spec.ts) |
 | At 320 pixels with wide text, tap **+** to change 4 to 5. Tap **−** to return to 4. Both buttons stay in view in all three languages. | [`wide text leaves both length buttons usable at 320 pixels`](../../web/tests/practice.spec.ts) |
 | The controls fit four screen sizes in three languages. | [`readable settings in ${locale}`](../../web/tests/practice.spec.ts) |
+| Four patterns fit the settings. **Next pattern** shows all four before one occurs again. After a reload, the next pattern is different. | [`Next pattern shows all four patterns before one occurs again`](../../web/tests/steps.spec.ts) |
+| Two Rockers are the only pattern. The message is in view in three languages and **Next pattern** is disabled. | [`the only pattern gives the reason and disables Next at ${width} x ${height}`](../../web/tests/steps.spec.ts) |
+| The service returns each of four patterns once and then starts a new round with a different pattern. | [`each_pattern_occurs_once_before_one_occurs_again`](../../service/tests/steps.rs) |
+| The service returns the only pattern again. Exclusions that do not fit have no effect. | [`the_only_pattern_stays_available_and_other_exclusions_have_no_effect`](../../service/tests/steps.rs) |
+| Two steps on alternate sides give 8 patterns and four steps give 160. | [`the_count_includes_each_permitted_order`](../../service/tests/steps.rs) |
 | For a required Mohawk and Rocker, a left swipe and Next pattern each send one request. A right swipe sends none. | [`swipe a repeatable step pattern and correct impossible settings`](../../web/tests/steps.spec.ts) |
 
 ## [Local service](README.md#start-the-application)

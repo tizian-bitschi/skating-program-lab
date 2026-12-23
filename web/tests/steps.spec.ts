@@ -367,7 +367,7 @@ test('swipe a repeatable step pattern and correct impossible settings',async({pa
  await page.mouse.move(box.x+50,box.y+55,{steps:5});
  await page.mouse.up();
  expect((await next).ok()).toBeTruthy();
- expect(requests).toEqual([requests[0],requests[0]]);
+ expect(requests).toHaveLength(2);
  expect(requests[0]).toMatchObject({start:'LFO',length:2,serpentine:false,alternate:true,required:['Rocker','Mohawk']});
  await panel.getByRole('button',{name:'Change settings'}).click();
  await expect(panel.getByRole('group',{name:'Mohawk'}).getByRole('button',{pressed:true})).toHaveText('Required');
@@ -391,3 +391,67 @@ test('step numbers stay fully visible at fractional line heights',async({page})=
   }
  }
 });
+
+test('Next pattern shows all four patterns before one occurs again',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('/');
+ await page.getByLabel('Language').selectOption('en');
+ await page.locator('#open-steps').click();
+ await page.getByRole('spinbutton',{name:'Length'}).fill('2');
+ // A Mohawk with a Rocker or a Counter, in both orders.
+ for(const name of ['Twizzle','Choctaw'])await selectStepCondition(page,name,'Off');
+ await page.getByRole('button',{name:'Generate pattern'}).click();
+ const card=page.getByRole('article');
+ const next=page.getByRole('button',{name:'Next pattern'});
+ const seen=[await card.innerText()];
+ const advance=async()=>{
+  await Promise.all([page.waitForResponse('**/api/v1/step-patterns'),next.click()]);
+  await expect(next).toBeEnabled();
+  return card.innerText();
+ };
+ for(let i=0;i<3;i++)seen.push(await advance());
+ expect(new Set(seen).size).toBe(4);
+ const again=await advance();
+ expect(seen.slice(0,3)).toContain(again);
+ // After a reload, the stored pattern does not occur again immediately.
+ await page.reload();
+ await expect(card).toHaveText(again,{useInnerText:true});
+ expect(await advance()).not.toBe(again);
+ // Another starting edge permits the same four step orders, also the order on the card.
+ await page.getByRole('button',{name:'Change settings'}).click();
+ await page.getByLabel('Starting edge').selectOption('RBI');
+ await page.getByRole('button',{name:'Generate new pattern'}).click();
+ await expect(card).toContainText('RBI');
+ const other=[await card.innerText()];
+ for(let i=0;i<3;i++)other.push(await advance());
+ expect(new Set(other).size).toBe(4);
+});
+
+for(const [width,height] of [[320,568],[844,390],[1280,800]] as const){
+ test(`the only pattern gives the reason and disables Next at ${width} x ${height}`,async({page},info)=>{
+  await page.setViewportSize({width,height});
+  await page.goto('/');
+  await page.getByLabel('Language').selectOption('en');
+  await page.locator('#open-steps').click();
+  await page.getByRole('spinbutton',{name:'Length'}).fill('2');
+  await page.getByRole('button',{name:'Same side',exact:true}).click();
+  for(const name of ['Three Turn','Bracket','Counter','Loop','Twizzle','Mohawk','Choctaw'])await selectStepCondition(page,name,'Off');
+  await page.getByRole('button',{name:'Generate pattern'}).click();
+  const next=page.locator('.actions .main-action');
+  await expect(next).toBeDisabled();
+  await expect(page.getByRole('button',{name:'Change settings'})).toBeFocused();
+  for(const [locale,text] of [
+   ['de','Mit diesen Einstellungen gibt es nur diese Folge.'],['ru','Для этих настроек есть только одна связка.'],
+   ['en','This is the only pattern for these settings.']
+  ] as const){
+   await page.getByLabel('Language').selectOption(locale);
+   await expect(page.getByRole('status')).toHaveText(text);
+   await expect(page.getByRole('status')).toBeInViewport({ratio:1});
+   await expect(next).toHaveAccessibleDescription(text);
+   await expect(next).toBeInViewport({ratio:1});
+  }
+  await page.screenshot({path:info.outputPath(`only-${width}.png`)});
+  await page.reload();
+  await expect(next).toBeDisabled();
+ });
+}

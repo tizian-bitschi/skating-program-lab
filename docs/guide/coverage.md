@@ -57,6 +57,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Entry and exit edge labels and the edge legend | [Read the tracing](steps.md#read-and-save-the-step-tracing) | [Step patterns](program-tests.md#step-patterns) |
 | Step count, start edge and end edge of the selected pass | [Practise on a phone](steps.md#practise-on-a-phone) | [Step patterns](program-tests.md#step-patterns) |
 | Previous pattern, stored settings and pattern | [Change a pattern](steps.md#change-a-pattern) | [Step patterns](program-tests.md#step-patterns) |
+| Different next pattern, all patterns before a repetition and the message for one pattern | [Change a pattern](steps.md#change-a-pattern) | [Step patterns](program-tests.md#step-patterns) |
 | Next pattern, instructions for the input device, swipe to the left, cancellation and service failure | [Change a pattern](steps.md#change-a-pattern) | [Step patterns](program-tests.md#step-patterns) |
 | Phone practice, full tracing, pass selection and return from settings | [Practise on a phone](steps.md#practise-on-a-phone) | [Step patterns](program-tests.md#step-patterns) |
 | Full semicircles without a step, held edges and step count | [Glide on a lobe](steps.md#glide-on-a-lobe) | [Step patterns](program-tests.md#step-patterns) |
@@ -159,6 +160,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Length buttons](images/step-length.png) | Use Tab to show **Increase length** above **Length (2–16)**. |
 | [Mirrored pattern](images/mirrored.png) and [repeat](images/mirrored-repeat.png) | Compare the lobes of LFO, Choctaw, Three Turn with the repeat from RFO. |
 | [Glides](images/glides.png) | Hold the same edge on each semicircle. Only the two Rockers have step numbers. |
+| [Only one pattern](images/only-pattern.png) | Two Rockers on the same side. The message is above the disabled **Next pattern** button. |
 | [Change settings on a phone](images/step-settings.png) | Select **Generate new pattern** or **Cancel**. |
 | [Help](images/step-help.png) | Check the edge codes and the step codes. |
 | [Practice card](images/pattern.png) | Read the steps from the bottom. Compare the Bracket and the Three Turn. |

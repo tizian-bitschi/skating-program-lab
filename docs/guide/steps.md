@@ -71,7 +71,15 @@ Select **Next pattern** to use the same settings again. With a touch screen, you
 The instructions mention the swipe only if your device has a touch screen.
 Select the left arrow (**Previous pattern**) to return to the pattern before it, with its settings.
 You can go back to each pattern since you opened the generator.
-The same pattern can occur again. A swipe to the right has no effect.
+A swipe to the right has no effect.
+
+The next pattern is always different from the current pattern.
+If the settings permit 200 patterns or fewer, you see each pattern once before a pattern occurs again.
+For example, select **S pattern**, a length of 2 and **Alternate sides**. Set Twizzle and Choctaw to **Off**.
+These settings give four patterns: a Mohawk with a Rocker or a Counter, in both orders.
+If you reload the page or change the settings, a new sequence starts.
+If only one pattern fits, **Next pattern** is not available. The [message](images/only-pattern.png) gives the reason.
+To get more patterns, change the length or permit more steps.
 
 1. Select **Change settings** (**Settings** on a phone) to [edit your selection](images/step-settings.png).
 2. Select **Generate new pattern** to replace the pattern and start on the first pass.
@@ -188,6 +196,7 @@ and thus an odd number of crossings. Each lobe has one step or a glide, also bet
 On the **Same side**, each pass ends with a step on the axis.
 With **Alternate sides**, a pass can also start with a glide and end with a step on a lobe.
 The generator selects a combination that also meets the length, required steps and repeat conditions.
+Each combination has the same probability.
 For example, a four-step pass with **Alternate sides** has three crossings and one step on a lobe.
 
 | Step | Changes from entry to exit |

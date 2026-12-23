@@ -4,13 +4,14 @@ import {selectStepCondition} from './step-condition';
 
 const turns=['Bracket','Rocker','Counter','Loop','Twizzle','Mohawk','Choctaw'];
 // Only Three Turns, so the edges are known: LFO → LBI → LFO → LBI → LFO.
-async function threeTurns(page:Page){
+// A Bracket has the same edges as a Three Turn. It gives more than one pattern.
+async function threeTurns(page:Page,bracket='Off'){
  await page.goto('/');
  await page.getByLabel('Language').selectOption('en');
  await page.locator('#open-steps').click();
  await page.getByRole('button',{name:'Free pattern',exact:true}).click();
  await page.getByRole('button',{name:'Same side',exact:true}).click();
- for(const turn of turns)await selectStepCondition(page,turn,'Off');
+ for(const turn of turns)await selectStepCondition(page,turn,turn==='Bracket'?bracket:'Off');
  await page.getByRole('button',{name:'Generate pattern',exact:true}).click();
  await expect(page.locator('.step-mark')).toHaveCount(4);
 }
@@ -103,7 +104,7 @@ test('the legend names the edges that the step rows show',async({page})=>{
 
 test('mouse users read how to select the next pattern and get it with the mouse and the keyboard',async({page})=>{
  await page.setViewportSize({width:1280,height:900});
- await threeTurns(page);
+ await threeTurns(page,'Allowed');
  for(const [locale,text,help,close] of [
   ['de','Wähle „Nächste Folge“ für ein neues Muster.','Hilfe','Schließen'],
   ['ru','Выберите «Следующая связка» для нового рисунка.','Справка','Закрыть'],
@@ -146,7 +147,7 @@ test('pass, settings and SVG actions have the same names on a phone and on a des
 test.describe('touch',()=>{
  test.use({hasTouch:true,isMobile:true,viewport:{width:390,height:844}});
  test('touch users read about the swipe and can use the button',async({page})=>{
-  await threeTurns(page);
+  await threeTurns(page,'Allowed');
   await page.getByRole('button',{name:'Help',exact:true}).tap();
   await expect(page.getByRole('dialog')).toContainText('Swipe left or select “Next pattern” for a new pattern.');
   await page.getByRole('button',{name:'Close',exact:true}).tap();
