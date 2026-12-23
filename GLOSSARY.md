@@ -21,6 +21,10 @@ A later change to the program does not change it.
 **Step pattern**:
 An ordered list of practice steps. The exit foot, direction and edge of each step give the entry state of the next step.
 The final state permits a repeat on the same side or, as a mirror image, on the opposite foot in the same direction and on the same edge.
+A change of foot can connect the final state to the mirror image.
+
+**Change of foot**:
+A step onto the other foot in the same direction at the end of a pass on alternate sides. It is not a numbered step.
 
 **Training note** (retired):
 A step pattern that an earlier release saved for all versions of one program.

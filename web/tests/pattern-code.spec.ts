@@ -29,7 +29,7 @@ test('a shared link opens its pattern and leaves a clean address',async({page})=
  await page.reload();
  await expectExercise(page);
  await page.getByRole('button',{name:'Next pattern'}).click();
- await expect(page.locator('.position')).toHaveText('Pattern 1 of 8');
+ await expect(page.locator('.position')).toHaveText('Pattern 1 of 23');
  await page.getByRole('button',{name:'Previous pattern'}).click();
  await expectExercise(page);
 });

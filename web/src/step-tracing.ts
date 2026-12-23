@@ -2,8 +2,20 @@
 export const kinds=['ThreeTurn','Bracket','Rocker','Counter','Loop','Twizzle','Mohawk','Choctaw'] as const;
 export type Step=typeof kinds[number];
 export type Pattern={steps:Step[],states:string[],repeat:string[],placements?:('lobe'|'axis')[],code?:string,count?:number,number?:number};
+/** A step or the change of foot at the end of a mirrored pass. */
+export type Mark=Step|'ChangeFoot';
+export type DrawnPattern=Omit<Pattern,'steps'>&{steps:Mark[]};
 
-export function glideBefore(pattern:Pattern,index:number){
+/** Add the change of foot if the pass does not end on the first edge of the next pass. */
+export function withChangeFoot(pattern:Pattern):DrawnPattern{
+ const {steps,states,repeat,placements}=pattern;
+ const last=states[states.length-1];
+ if(last===repeat[0])return pattern;
+ return {...pattern,steps:[...steps,'ChangeFoot'],states:[...states,repeat[0]],repeat:[...repeat,states[0]],
+  placements:placements&&[...placements,bow(last)===bow(repeat[0])?'lobe':'axis']};
+}
+
+export function glideBefore(pattern:DrawnPattern,index:number){
  return pattern.placements?.[index]==='axis' && pattern.placements[index-1]!=='lobe';
 }
 
@@ -25,7 +37,7 @@ function circleJoin(radius:number){
  return {inset:radius-chord,tangent:halfMark*radius/(radius+chord)};
 }
 
-function turnMark(step:Step,radius:number){
+function turnMark(step:Mark,radius:number,edge:string){
  const {inset,tangent}=circleJoin(radius);
  const start=`M${inset} -14`,end=`${inset} 14`;
  const enter=`0 -${tangent}`,leave=`0 ${tangent}`;
@@ -38,13 +50,18 @@ function turnMark(step:Step,radius:number){
   case 'Loop':return `${start} C${enter} 15 11 15 0 C15 -11 ${leave} ${end}`;
   case 'Twizzle':return `${start} Q${enter} 6 -7 Q-5 -3 0 0 Q6 4 -5 7 Q${leave} ${end}`;
   case 'Mohawk':return `${start} Q${enter} 4 2 M4 -2 Q${leave} ${end}`;
+  case 'ChangeFoot':{
+   // From an inside edge, the other foot is nearer to the centre.
+   const side=edge.endsWith('I')?7:-7;
+   return `${start} Q${enter} 0 5 M${side} -6 C${side} 3 ${leave} ${end}`;
+  }
   default:throw new Error('Expected a turn on a lobe');
  }
 }
 
 // Travel left to right in this frame. The first lobe is above the crossing.
 // Each end follows the tangent of its own arc, even for unequal free lobes.
-function axisMark(step:Step,entryRadius:number,exitRadius:number){
+function axisMark(step:Mark,entryRadius:number,exitRadius:number,edge:string){
  const entry=circleJoin(entryRadius),exit=circleJoin(exitRadius);
  const start=`M${-halfMark} ${-entry.inset} C${-entry.tangent} 0`;
  const end=`${exit.tangent} 0 ${halfMark} ${exit.inset}`;
@@ -57,6 +74,10 @@ function axisMark(step:Step,entryRadius:number,exitRadius:number){
   case 'Choctaw':
    // The entry foot keeps its curve to the end. The new foot starts inside the entry lobe.
    return `${start} 7 -1 17 -9 M-5 -17 C-4 -6 ${end}`;
+  case 'ChangeFoot':{
+   const side=edge.endsWith('I')?-6:6;
+   return `${start} 0 0 5 0 M-6 ${side} C0 ${side} ${end}`;
+  }
   default:throw new Error('Expected a turn on the axis');
  }
 }
@@ -73,7 +94,7 @@ function lobe(height:number){
  return {radius:distance+cap,cap,joinX:cap*(distance-cap)/distance,joinY:cap*(1-rise/distance)};
 }
 
-export function tracing(pattern:Pattern,repeat:boolean){
+export function tracing(pattern:DrawnPattern,repeat:boolean){
  const edges=repeat?pattern.repeat:pattern.states;
  const crossings=[0];
  const heights=[startY];
@@ -105,7 +126,7 @@ export function tracing(pattern:Pattern,repeat:boolean){
    const onCircle=(a:number)=>[cx+side*radius*Math.cos(a),(top+bottom)/2+radius*Math.sin(a)] as const;
    curve+=arc(radius,...onCircle(angle-gap))+' M'+onCircle(angle+gap).join(' ');
    const step=pattern.steps[i-1];
-   labels.push({x,y,side,edge:edges[i-1],step,mark:turnMark(step,radius),
+   labels.push({x,y,side,edge:edges[i-1],step,mark:turnMark(step,radius,edges[i-1]),
     transform:`translate(${x} ${y}) rotate(${side*angle*180/Math.PI}) scale(${-side} 1)`});
   }
   if(to>edges.length){
@@ -120,7 +141,7 @@ export function tracing(pattern:Pattern,repeat:boolean){
    curve+=arc(entryRadius,axis+side*halfMark,bottom-circleJoin(entryRadius).inset);
    curve+=` M${axis-side*halfMark} ${bottom+circleJoin(exitRadius).inset}`;
    labels.push({x:axis,y:bottom,side,edge:edges[to-1],step,
-    mark:axisMark(step,entryRadius,exitRadius),transform:`translate(${axis} ${bottom}) scale(${-side} 1)`});
+    mark:axisMark(step,entryRadius,exitRadius,edges[to-1]),transform:`translate(${axis} ${bottom}) scale(${-side} 1)`});
   }else curve+=arc(cap||radius,axis,bottom);
  }
  const exit=edges[edges.length-1];

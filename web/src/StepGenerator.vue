@@ -5,13 +5,13 @@ import type {Locale} from './i18n';
 import {appText} from './app-text';
 import StepTracing from './StepTracing.vue';
 import {edges as startEdges,loadPractice,savePractice,type Practice} from './step-storage';
-import {compactWidth,glideBefore,kinds,pitch,tracingWidth,type Step,type Pattern} from './step-tracing';
+import {compactWidth,glideBefore,kinds,pitch,tracingWidth,withChangeFoot,type Mark,type Step,type Pattern} from './step-tracing';
 
 const props=defineProps<{locale:Locale,compact:boolean}>();
 const copy={
  de:{
-  codes:{ThreeTurn:'3',Bracket:'Gd',Rocker:'W',Counter:'Gw',Loop:'Schl',Twizzle:'Tw',Mohawk:'Mo',Choctaw:'Cho'},
-  details:'Eine freie Folge hat keine festen Positionen. Auf derselben Seite endest du auf der Startkante. Beim Seitenwechsel ändert sich nur der Fuß. Die Wiederholung ist gespiegelt.',
+  codes:{ThreeTurn:'3',Bracket:'Gd',Rocker:'W',Counter:'Gw',Loop:'Schl',Twizzle:'Tw',Mohawk:'Mo',Choctaw:'Cho',ChangeFoot:'Ums'},
+  details:'Eine freie Folge hat keine festen Positionen. Auf derselben Seite endest du auf der Startkante. Beim Seitenwechsel ändert sich nur der Fuß. Die Wiederholung ist gespiegelt. Beim Umsetzen trittst du am Ende auf den anderen Fuß und behältst die Richtung. Das zählt nicht als Schritt.',
   help:'Hilfe',close:'Schließen',settings:'Einstellungen',end:'Ende',zoom:'Nur Spurenbild',both:'Spur und Schritte',cancel:'Abbrechen',replace:'Neue Folge erzeugen',minus:'Länge verringern',plus:'Länge erhöhen',read:'Lies von unten nach oben. Über der Karte wählst du den ersten Durchgang oder die Wiederholung.',
   tracing:'Spurenbild',download:'SVG speichern',pass:'Erster Durchgang',note:'Schematische Spur mit Einlaufkante und Schrittkürzel.',
   lobe:'Bogen',axis:'Linie',
@@ -24,11 +24,11 @@ const copy={
   first:'Start',again:'Wiederholung',empty:'Wähle mindestens einen Schritt aus.',none:'Keine passende Folge. Ändere die Länge, die Pflichtschritte oder die Seite.',
   error:'Die Verbindung zum Dienst ist fehlgeschlagen. Versuche es erneut.',
   key:'L/R = links/rechts · F/B = vorwärts/rückwärts · O/I = außen/innen',
-  names:{ThreeTurn:'Dreier',Bracket:'Gegendreier',Rocker:'Wende',Counter:'Gegenwende',Loop:'Schlinge',Twizzle:'Twizzle',Mohawk:'Mohawk',Choctaw:'Choctaw'} satisfies Record<Step,string>
+  names:{ThreeTurn:'Dreier',Bracket:'Gegendreier',Rocker:'Wende',Counter:'Gegenwende',Loop:'Schlinge',Twizzle:'Twizzle',Mohawk:'Mohawk',Choctaw:'Choctaw',ChangeFoot:'Umsetzen'} satisfies Record<Mark,string>
  },
  en:{
-  codes:{ThreeTurn:'3',Bracket:'Br',Rocker:'Rk',Counter:'Ctr',Loop:'Loop',Twizzle:'Tw',Mohawk:'Mo',Choctaw:'Cho'},
-  details:'A free pattern has no fixed positions. On the same side, finish on the starting edge. To alternate sides, change only the foot. The repeat is a mirror image.',
+  codes:{ThreeTurn:'3',Bracket:'Br',Rocker:'Rk',Counter:'Ctr',Loop:'Loop',Twizzle:'Tw',Mohawk:'Mo',Choctaw:'Cho',ChangeFoot:'CoF'},
+  details:'A free pattern has no fixed positions. On the same side, finish on the starting edge. To alternate sides, change only the foot. The repeat is a mirror image. For a change of foot, step onto the other foot at the end and keep the direction. It does not count as a step.',
   help:'Help',close:'Close',settings:'Settings',end:'Finish',zoom:'Tracing only',both:'Tracing and steps',cancel:'Cancel',replace:'Generate new pattern',minus:'Decrease length',plus:'Increase length',read:'Read from bottom to top. Select the first pass or the repeat above the card.',
   tracing:'Step tracing',download:'Download SVG',pass:'First pass',note:'Schematic tracing with entry edges and step codes.',
   lobe:'Lobe',axis:'Axis',
@@ -41,11 +41,11 @@ const copy={
   first:'Start',again:'Repeat',empty:'Select at least one step.',none:'No pattern fits. Change the length, required steps or side.',
   error:'Cannot reach the service. Try again.',
   key:'L/R = left/right · F/B = forward/backward · O/I = outside/inside',
-  names:{ThreeTurn:'Three Turn',Bracket:'Bracket',Rocker:'Rocker',Counter:'Counter',Loop:'Loop',Twizzle:'Twizzle',Mohawk:'Mohawk',Choctaw:'Choctaw'} satisfies Record<Step,string>
+  names:{ThreeTurn:'Three Turn',Bracket:'Bracket',Rocker:'Rocker',Counter:'Counter',Loop:'Loop',Twizzle:'Twizzle',Mohawk:'Mohawk',Choctaw:'Choctaw',ChangeFoot:'Change of foot'} satisfies Record<Mark,string>
  },
  ru:{
-  codes:{ThreeTurn:'3',Bracket:'Ск',Rocker:'Кр',Counter:'Вкр',Loop:'Пт',Twizzle:'Тв',Mohawk:'Мо',Choctaw:'Чо'},
-  details:'В свободном рисунке нет заданных позиций. На той же стороне проход заканчивается на начальном ребре. При смене стороны меняется только нога. Повтор зеркальный.',
+  codes:{ThreeTurn:'3',Bracket:'Ск',Rocker:'Кр',Counter:'Вкр',Loop:'Пт',Twizzle:'Тв',Mohawk:'Мо',Choctaw:'Чо',ChangeFoot:'См'},
+  details:'В свободном рисунке нет заданных позиций. На той же стороне проход заканчивается на начальном ребре. При смене стороны меняется только нога. Повтор зеркальный. При смене ноги в конце встаньте на другую ногу и сохраните направление. Это не считается шагом.',
   help:'Справка',close:'Закрыть',settings:'Настройки',end:'Финиш',zoom:'Только рисунок',both:'Рисунок и шаги',cancel:'Отмена',replace:'Создать новую связку',minus:'Уменьшить длину',plus:'Увеличить длину',read:'Читайте снизу вверх. Над карточкой выберите первый проход или повтор.',
   tracing:'Рисунок следа',download:'Скачать SVG',pass:'Первый проход',note:'Схема следа с указанием входного ребра и обозначения шага.',
   lobe:'Дуга',axis:'Ось',
@@ -58,7 +58,7 @@ const copy={
   first:'Старт',again:'Повтор',empty:'Выберите хотя бы один шаг.',none:'Нет подходящей связки. Измените длину, обязательные шаги или сторону.',
   error:'Нет связи с сервером. Повторите попытку.',
   key:'L/R = левая/правая · F/B = вперёд/назад · O/I = наружу/внутрь',
-  names:{ThreeTurn:'Тройка',Bracket:'Скобка',Rocker:'Крюк',Counter:'Выкрюк',Loop:'Петля',Twizzle:'Твизл',Mohawk:'Моухок',Choctaw:'Чоктау'} satisfies Record<Step,string>
+  names:{ThreeTurn:'Тройка',Bracket:'Скобка',Rocker:'Крюк',Counter:'Выкрюк',Loop:'Петля',Twizzle:'Твизл',Mohawk:'Моухок',Choctaw:'Чоктау',ChangeFoot:'Смена ноги'} satisfies Record<Mark,string>
  }
 };
 const t=computed(()=>copy[props.locale]);
@@ -69,6 +69,7 @@ touch.addEventListener('change',updateInput);
 onUnmounted(()=>touch.removeEventListener('change',updateInput));
 const nextHint=computed(()=>canSwipe.value?t.value.swipe:t.value.select);
 const modes=ref(kinds.map(()=>'allowed'));
+const changeFoot=ref('allowed');
 const allowed=computed(()=>kinds.filter((_,i)=>modes.value[i]!=='off'));
 const start=ref('LFO'),length=ref(4),side=ref('alternate');
 const layout=ref<'serpentine'|'free'>('serpentine');
@@ -137,6 +138,7 @@ function useTool(action:()=>void){
  action();
 }
 const conditions=computed(()=>({start:start.value,length:length.value,alternate:side.value==='alternate',serpentine:serpentine.value,
+ changeFoot:side.value==='alternate'?changeFoot.value:'off',
  allowed:allowed.value,required:kinds.filter((_,i)=>modes.value[i]==='required')}));
 const possible=ref<number>();
 const possibleText=computed(()=>{
@@ -163,7 +165,7 @@ const position=computed(()=>{
  return p?.count&&p.number?t.value.position.replace('{n}',format(p.number)).replace('{total}',format(p.count,'short')):'';
 });
 function snapshot():Practice{
- return {pattern:pattern.value,layout:layout.value,start:start.value,length:length.value,side:side.value,modes:[...modes.value]};
+ return {pattern:pattern.value,layout:layout.value,start:start.value,length:length.value,side:side.value,modes:[...modes.value],changeFoot:changeFoot.value};
 }
 function apply(saved:Practice){
  layout.value=saved.layout;
@@ -171,13 +173,14 @@ function apply(saved:Practice){
  length.value=saved.length;
  side.value=saved.side;
  modes.value=[...saved.modes];
+ changeFoot.value=saved.changeFoot;
  pattern.value=saved.pattern;
 }
 const previous=ref<Practice>();
 const earlier=ref<Practice[]>([]);
 const only=computed(()=>pattern.value?.count===1);
 // Unfinished changes to the settings must not replace the stored pattern.
-watch([modes,start,length,side,layout,pattern],()=>{
+watch([modes,changeFoot,start,length,side,layout,pattern],()=>{
  if(!previous.value&&validLength.value)savePractice(snapshot());
 },{deep:true});
 function showEarlier(){
@@ -226,15 +229,17 @@ watchEffect(onCleanup=>{
  observer.observe(stage.value);
  onCleanup(()=>observer.disconnect());
 });
+// The change of foot has a row in the tracing and the table, but it is not a step.
+const drawn=computed(()=>pattern.value&&withChangeFoot(pattern.value));
 const rows=computed(()=>{
- const p=pattern.value;
+ const p=drawn.value;
  if(!p)return [];
  return p.steps.flatMap((step,i)=>{
   const row={step,i,glide:false};
   return glideBefore(p,i)?[{...row,glide:true},row]:[row];
  });
 });
-const edges=computed(()=>repeat.value?pattern.value?.repeat:pattern.value?.states);
+const edges=computed(()=>repeat.value?drawn.value?.repeat:drawn.value?.states);
 // Glides hold an edge between steps and do not count.
 const passSummary=computed(()=>{
  if(!pattern.value||!edges.value)return '';
@@ -398,7 +403,7 @@ function finish(e:PointerEvent){
   <h2 autofocus tabindex="-1">{{appText[locale].steps}}</h2>
   <p>{{t.read}}</p>
   <p>{{t.key}}</p>
-  <p>{{kinds.map(step=>t.codes[step]+' = '+t.names[step]).join(' · ')}}</p>
+  <p>{{([...kinds,'ChangeFoot'] as const).map(step=>t.codes[step]+' = '+t.names[step]).join(' · ')}}</p>
   <p>{{t.guide}}</p>
   <p>{{t.details}}</p>
   <p>{{t.hint}}</p>
@@ -434,6 +439,13 @@ function finish(e:PointerEvent){
       <div class="segments">
        <button v-for="state in (['off','allowed','required'] as const)" :key="state"
         type="button" :aria-pressed="modes[i]===state" @click="modes[i]=state;problem=undefined">{{t[state]}}</button>
+      </div>
+     </div>
+     <div v-if="side==='alternate'" role="group" :aria-label="t.names.ChangeFoot">
+      {{t.names.ChangeFoot}}
+      <div class="segments">
+       <button v-for="state in (['off','allowed','required'] as const)" :key="state"
+        type="button" :aria-pressed="changeFoot===state" @click="changeFoot=state;problem=undefined">{{t[state]}}</button>
       </div>
      </div>
     </div>
@@ -484,33 +496,33 @@ function finish(e:PointerEvent){
      @pointerdown="begin" @pointermove="move" @pointerup="finish" @pointercancel="finish" @lostpointercapture="finish">
     <article ref="card" :class="{stacked:fit.stacked,dense:fit.dense,expanded:compact&&expanded}"
      :style="[fit.style,{transform:'translateX('+offset+'px) rotate('+offset/35+'deg)'}]">
-     <StepTracing ref="diagram" :pattern="pattern" :repeat="repeat" :title="t.tracing" :codes="t.codes" :names="t.names" :compact="compact&&!expanded"/>
+     <StepTracing ref="diagram" :pattern="drawn!" :repeat="repeat" :title="t.tracing" :codes="t.codes" :names="t.names" :compact="compact&&!expanded"/>
      <div v-if="compact&&edges" class="mobile-table">
       <div class="boundary">{{t.first}} <b>{{edges[0]}}</b></div>
       <div v-for="{step,i,glide} in rows" :key="i+'-'+glide" class="row" :class="{glide}">
        <div class="step-name">
-        <small v-if="!glide">{{i+1}}</small>{{glide?t.glide:t.names[step]}}
+        <small v-if="!glide">{{step==='ChangeFoot'?'':i+1}}</small>{{glide?t.glide:t.names[step]}}
         <span class="edge-pair"><template v-if="!fit.dense||glide">{{edges[i]}}<template v-if="!glide"> → </template></template><template v-if="!glide">{{edges[i+1]}}</template></span>
-        <strong v-if="pattern.placements&&!glide" class="placement">{{t[pattern.placements[i]]}}</strong>
+        <strong v-if="drawn?.placements&&!glide" class="placement">{{t[drawn.placements[i]]}}</strong>
        </div>
       </div>
       <div class="boundary">{{t.end}} <b>{{edges.at(-1)}}</b></div>
      </div>
-     <div v-else class="passes-table">
-     <div class="row heading"><span>{{t.first}}</span><b>{{side==='alternate'?'1 · ':''}}{{pattern.states[0]}}</b><b v-if="side==='alternate'">2 · {{pattern.repeat[0]}}</b></div>
-     <template v-for="(step,i) in pattern.steps" :key="i">
-     <div v-if="glideBefore(pattern,i)" class="row glide">
+     <div v-else-if="drawn" class="passes-table">
+     <div class="row heading"><span>{{t.first}}</span><b>{{side==='alternate'?'1 · ':''}}{{drawn.states[0]}}</b><b v-if="side==='alternate'">2 · {{drawn.repeat[0]}}</b></div>
+     <template v-for="(step,i) in drawn.steps" :key="i">
+     <div v-if="glideBefore(drawn,i)" class="row glide">
       <span>{{t.glide}}</span>
-      <b>{{pattern.states[i]}}</b><b v-if="side==='alternate'">{{pattern.repeat[i]}}</b>
+      <b>{{drawn.states[i]}}</b><b v-if="side==='alternate'">{{drawn.repeat[i]}}</b>
      </div>
      <div class="row">
-      <span class="step-name"><small>{{i+1}}</small>{{t.names[step]}}
-       <strong v-if="pattern.placements" class="placement">{{t[pattern.placements[i]]}}</strong>
+      <span class="step-name"><small>{{step==='ChangeFoot'?'':i+1}}</small>{{t.names[step]}}
+       <strong v-if="drawn.placements" class="placement">{{t[drawn.placements[i]]}}</strong>
       </span>
-      <b>{{pattern.states[i+1]}}</b><b v-if="side==='alternate'">{{pattern.repeat[i+1]}}</b>
+      <b>{{drawn.states[i+1]}}</b><b v-if="side==='alternate'">{{drawn.repeat[i+1]}}</b>
      </div>
      </template>
-     <div class="row finish"><span>{{t.end}}</span><b>{{pattern.states.at(-1)}}</b><b v-if="side==='alternate'">{{pattern.repeat.at(-1)}}</b></div>
+     <div class="row finish"><span>{{t.end}}</span><b>{{drawn.states.at(-1)}}</b><b v-if="side==='alternate'">{{drawn.repeat.at(-1)}}</b></div>
      </div>
     </article>
    </div>
