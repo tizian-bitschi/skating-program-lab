@@ -136,7 +136,7 @@ cargo test --no-default-features
 Check the guide references with Python 3.9 or later. Run the HTTP tests
 and build the two local services before the browser tests. Playwright starts
 both services offline. The local browser tests use Chrome by default.
-CI uses Chromium and divides the browser tests into four parallel jobs.
+CI uses Chromium and divides the browser tests into eight parallel jobs.
 Each job has its own services and one browser worker to keep searches independent.
 Before you run the commands, set `CARGO_PROFILE_TEST_OPT_LEVEL=1` and
 `CARGO_PROFILE_DEV_OPT_LEVEL=1` in your shell to match CI.
