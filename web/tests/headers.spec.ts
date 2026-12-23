@@ -1,3 +1,4 @@
+import {openPatternTools} from './pattern-tools';
 import type {Page} from '@playwright/test';
 import {checkTarget,checkText} from './control-bounds';
 import {add,enterWinter,navigate,openPlanner,saveVersion} from './picker';
@@ -109,6 +110,7 @@ for(const [width,height] of sizes){
   await page.getByRole('button',{name:'Close',exact:true}).click();
   await expect(help).toBeFocused();
   if(width<1100){
+   await openPatternTools(page);
    await page.getByRole('button',{name:'Tracing only',exact:true}).click();
    await check();
   }

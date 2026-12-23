@@ -60,7 +60,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Number of possible patterns and position of the current pattern | [Step generator](steps.md) and [Change a pattern](steps.md#change-a-pattern) | [Step patterns](program-tests.md#step-patterns) |
 | Different next pattern, all patterns before a repetition and the message for one pattern | [Change a pattern](steps.md#change-a-pattern) | [Step patterns](program-tests.md#step-patterns) |
 | Next pattern, instructions for the input device, swipe to the left, cancellation and service failure | [Change a pattern](steps.md#change-a-pattern) | [Step patterns](program-tests.md#step-patterns) |
-| Phone practice, full tracing, pass selection and return from settings | [Practise on a phone](steps.md#practise-on-a-phone) | [Step patterns](program-tests.md#step-patterns) |
+| Phone practice, menu for more actions, full tracing, pass selection and return from settings | [Practise on a phone](steps.md#practise-on-a-phone) | [Step patterns](program-tests.md#step-patterns) |
 | Full semicircles without a step, held edges and step count | [Glide on a lobe](steps.md#glide-on-a-lobe) | [Step patterns](program-tests.md#step-patterns) |
 | Start arrow, size of short tracings, Three Turn and Bracket points, step codes in each language and long patterns | [Read the tracing](steps.md#read-and-save-the-step-tracing) | [Step patterns](program-tests.md#step-patterns) |
 | Step tracings, circular arcs, Rocker, Counter and Choctaw marks, entry edges, repeat view and SVG download | [Read and save the tracing](steps.md#read-and-save-the-step-tracing) | [Step patterns](program-tests.md#step-patterns) |
@@ -151,7 +151,8 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Save confirmation](images/save-320.png) | Check the message above the navigation buttons on a 320 px screen. |
 | [Program menu](images/program-menu.png) | Each action has a symbol. The close button is at the top right. The page behind the menu is dark. |
 | [Planner at 320 px](images/planner-320.png) | Both entry actions are above the navigation buttons. |
-| [Practice at 320 px](images/practice-320.png) | Both passes, the tracing control, the edge legend and the download button fit in one row. The help button is in the header. |
+| [Practice at 320 px](images/practice-320.png) | The pattern position, **Settings** and the menu are at the top. Both passes are above the card. Only the arrow and **Next pattern** are at the bottom. |
+| [Pattern menu](images/pattern-menu.png) | Select the three dots. Each action has a symbol and a name. |
 | [Phone workspace](images/mobile.png) | Select **My programs** to return to the list. Check the category below the title and three navigation buttons. |
 | [Ability at 1099 px](images/navigation-phone.png) and [1100 px](images/navigation-desktop.png) | The navigation buttons move from the bottom to the left. |
 | [Step generator](images/steps.png) | Select **Same side**. Under **Step types**, select **Required** for Three Turn, Bracket and Rocker. Use **−** and **+** to change the length. |

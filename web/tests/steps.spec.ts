@@ -1,3 +1,4 @@
+import {openPatternTools} from './pattern-tools';
 import {startPlanner} from './picker';
 import {selectStepCondition} from './step-condition';
 import {checkText} from './control-bounds';
@@ -35,9 +36,11 @@ test('phone practice shows the entire pass from the bottom and keeps both action
  await checkFit();
  await panel.getByRole('button',{name:'Wiederholung',exact:true}).click();
  await expect(card.locator('.boundary').first()).toContainText('RFO');
+ await openPatternTools(page);
  await panel.getByRole('button',{name:'Nur Spurenbild'}).click();
  await expect(card.locator('text.code').first()).toBeVisible();
  await expect(card.locator('.mobile-table')).toBeHidden();
+ await openPatternTools(page);
  await panel.getByRole('button',{name:'Spur und Schritte'}).click();
  await page.getByRole('button',{name:'Hilfe'}).click();
  await expect(panel.getByRole('dialog')).toBeVisible();
@@ -83,6 +86,7 @@ test('tracing labels use the entry edge of the selected pass and export as SVG',
  await expect(svg.locator('text.code')).toHaveText(labels(data.states));
  await panel.getByRole('button',{name:'Repeat',exact:true}).click();
  await expect(svg.locator('text.code')).toHaveText(labels(data.repeat));
+ await openPatternTools(page);
  const [file]=await Promise.all([page.waitForEvent('download'),panel.getByRole('button',{name:'Download SVG'}).click()]);
  const source=await readFile(await file.path(),'utf8');
  expect(file.suggestedFilename()).toMatch(/\.svg$/);
@@ -456,8 +460,9 @@ for(const [width,height] of [[320,568],[844,390],[1280,800]] as const){
    ['en','This is the only pattern for these settings.']
   ] as const){
    await page.getByLabel('Language').selectOption(locale);
-   await expect(page.getByRole('status')).toHaveText(text);
-   await expect(page.getByRole('status')).toBeInViewport({ratio:1});
+   const reason=page.locator('.only');
+   await expect(reason).toHaveText(text);
+   await expect(reason).toBeInViewport({ratio:1});
    await expect(next).toHaveAccessibleDescription(text);
    await expect(next).toBeInViewport({ratio:1});
   }
@@ -509,4 +514,24 @@ test('a failed count does not prevent a pattern',async({page})=>{
  await page.locator('#open-steps').click();
  await page.getByRole('button',{name:'Generate pattern'}).click();
  await expect(page.getByRole('status')).toHaveText('Pattern 1 of 160');
+});
+
+test('the phone menu names each action and closes without a change',async({page},info)=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('/');
+ await page.getByLabel('Language').selectOption('en');
+ await page.locator('#open-steps').click();
+ await page.getByRole('button',{name:'Generate pattern'}).click();
+ const card=page.getByRole('article');
+ await openPatternTools(page);
+ const menu=page.locator('#pattern-tools');
+ await expect(menu.getByRole('button')).toHaveText(['Tracing only','Edge legend','Download SVG']);
+ await expect(menu).toBeInViewport({ratio:1});
+ await page.mouse.move(0,0);
+ await page.screenshot({path:info.outputPath('pattern-menu.png'),animations:'disabled'});
+ const before=await card.innerText();
+ await page.mouse.click(20,300);
+ await expect(menu).toBeHidden();
+ await expect(card).toHaveText(before,{useInnerText:true});
+ await expect(page.locator('.actions button')).toHaveCount(2);
 });

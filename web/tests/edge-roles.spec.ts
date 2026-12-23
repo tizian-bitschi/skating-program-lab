@@ -1,3 +1,4 @@
+import {openPatternTools} from './pattern-tools';
 import {expect,test,type Page} from '@playwright/test';
 import {checkTarget,checkText} from './control-bounds';
 import {selectStepCondition} from './step-condition';
@@ -43,6 +44,7 @@ test('a Three Turn from LFO shows LBI as its exit and the entry of the next step
  const caption=(await page.locator('.edge-roles').boundingBox())!;
  await expect.poll(async()=>(await page.locator('article').boundingBox())!.y-caption.y-caption.height).toBeLessThan(16);
  await expect(page.locator('.mobile-table .edge-pair')).toHaveText(['LFO → LBI','LBI → LFO','LFO → LBI','LBI → LFO']);
+ await openPatternTools(page);
  await page.getByRole('button',{name:'Tracing only',exact:true}).click();
  await expect(page.locator('.edge-roles>span')).toHaveText('Entry edge');
 });
@@ -60,19 +62,24 @@ test('the exit edge label is centered above the two pass columns',async({page})=
 });
 
 for(const [width,height] of [[320,568],[390,844],[844,390],[1280,900],[1280,720]] as const){
- test(`the edge legend opens directly in each result view at ${width} x ${height}`,async({page})=>{
+ test(`the edge legend opens in each result view at ${width} x ${height}`,async({page})=>{
   await page.setViewportSize({width,height});
   await threeTurns(page);
   const views=width<1100?['Tracing and steps','Tracing only']:['Tracing and steps'];
   for(const view of views){
-   if(view==='Tracing only')await page.getByRole('button',{name:view,exact:true}).click();
+   if(view==='Tracing only'){
+    await openPatternTools(page);
+    await page.getByRole('button',{name:view,exact:true}).click();
+   }
    for(const [locale,name,text] of [
     ['de','Kantenlegende',['Spurenbild: Einlaufkante','L/R = links/rechts']],['ru','Обозначения рёбер',['Рисунок следа: Ребро входа','L/R = левая/правая']],['en','Edge legend',['Step tracing: Entry edge','L/R = left/right']]
    ] as const){
     await page.getByLabel('Language').selectOption(locale);
     const before=await page.locator('article').boundingBox();
+    await openPatternTools(page);
     const button=page.getByRole('button',{name,exact:true});
     await checkTarget(button);
+    await checkText(button);
     await button.press('Enter');
     const legend=page.locator('#edge-legend');
     await expect(legend).toBeInViewport({ratio:1});
@@ -82,7 +89,7 @@ for(const [width,height] of [[320,568],[390,844],[844,390],[1280,900],[1280,720]
     expect(await page.locator('article').boundingBox()).toEqual(before);
     await page.keyboard.press('Escape');
     await expect(legend).toBeHidden();
-    await expect(button).toBeFocused();
+    await expect(width<1100?page.getByTestId('pattern-tools'):button).toBeFocused();
    }
   }
  });
@@ -96,6 +103,7 @@ test('the legend names the edges that the step rows show',async({page})=>{
  ] as const){
   await page.setViewportSize({width,height});
   await expect(page.locator('.row:not(.heading,.finish):visible').first().locator('.edge-pair,b').first()).toHaveText(first);
+  await openPatternTools(page);
   await page.getByRole('button',{name:'Edge legend',exact:true}).click();
   await expect(page.locator('#edge-legend p').nth(1)).toHaveText(`Steps: ${roles}`);
   await page.keyboard.press('Escape');
@@ -130,18 +138,20 @@ test('pass, settings and SVG actions have the same names on a phone and on a des
  await page.locator('#open-steps').click();
  await page.getByRole('button',{name:'Folge erzeugen',exact:true}).click();
  for(const [locale,names] of [
-  ['de',['Erster Durchgang','Wiederholung','Einstellungen ändern','SVG speichern']],
+  ['de',['Erster Durchgang','Wiederholung','SVG speichern','Einstellungen ändern']],
   ['ru',['Первый проход','Повтор','Изменить настройки','Скачать SVG']],
   ['en',['First pass','Repeat','Change settings','Download SVG']]
  ] as const){
   await page.getByLabel('Language').selectOption(locale);
   for(const width of [390,1280]){
    await page.setViewportSize({width,height:844});
+   if(width===390)await page.getByTestId('pattern-tools').click();
    for(const name of names)await expect(page.getByRole('button',{name,exact:true})).toBeVisible();
   }
  }
  await page.setViewportSize({width:320,height:568});
- await expect(page.locator('.passes button')).toHaveText(['1 · LFO','2 · RFO']);
+ await expect(page.locator('.passes button')).toHaveText(['First pass','Repeat']);
+ for(const button of await page.locator('.passes button').all())await checkText(button);
 });
 
 test.describe('touch',()=>{

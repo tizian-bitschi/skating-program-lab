@@ -1,3 +1,4 @@
+import {openPatternTools} from './pattern-tools';
 import {checkTarget,checkText,tapUncovered,useWideText} from './control-bounds';
 import {test,expect} from '@playwright/test';
 import {startPlanner} from './picker';
@@ -128,7 +129,13 @@ test('both practice passes and tools fit a 320px phone with wide text',async({pa
  await page.locator('#open-steps').click();
  await page.getByRole('button',{name:'Generate pattern'}).click();
  await expect(page.getByRole('article')).toBeVisible();
- for(const button of await page.locator('.trace-tools button').all()){
+ await openPatternTools(page);
+ for(const button of await page.locator('#pattern-tools button').all()){
+  await checkTarget(button);
+  await checkText(button);
+ }
+ await page.keyboard.press('Escape');
+ for(const button of await page.locator('.pattern-bar button,.passes button').all()){
   await checkTarget(button);
   await checkText(button);
  }
@@ -150,6 +157,7 @@ test.describe('short phone practice',()=>{
    await tapUncovered(page.getByRole('button',{name:create,exact:true}));
    await expect(page.getByRole('article')).toContainText('RFO');
    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+   await openPatternTools(page);
    const [file]=await Promise.all([
     page.waitForEvent('download'),
     tapUncovered(page.getByRole('button',{name:download,exact:true}))

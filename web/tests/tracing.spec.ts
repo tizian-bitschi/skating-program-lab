@@ -1,3 +1,4 @@
+import {openPatternTools} from './pattern-tools';
 import {selectStepCondition} from './step-condition';
 import {test,expect,type Page,type Locator} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
@@ -12,7 +13,8 @@ async function start(page:Page){
 }
 
 async function download(page:Page){
- const [file]=await Promise.all([page.waitForEvent('download'),page.locator('.trace-tools button').last().click()]);
+ await openPatternTools(page);
+ const [file]=await Promise.all([page.waitForEvent('download'),page.locator('#pattern-tools button:visible,.trace-tools button:visible').getByText(/SVG/).click()]);
  const preview=await page.context().newPage();
  await preview.setContent(await readFile(await file.path(),'utf8'));
  return preview;
@@ -28,9 +30,9 @@ test('the selected pass uses local labels and keeps its edge codes in the SVG',a
  await page.getByRole('button',{name:/Generate .*pattern/}).click();
  await page.getByRole('button',{name:'Repeat',exact:true}).tap();
  const mohawkFirst=(await page.locator('.step-name').first().textContent())!.includes('Mohawk');
- const toggle=page.getByRole('button',{name:'Tracing only'});
- await toggle.press('Enter');
- await expect(page.getByRole('button',{name:'Tracing and steps'})).toBeFocused();
+ await openPatternTools(page);
+ await page.getByRole('button',{name:'Tracing only'}).press('Enter');
+ await expect(page.getByTestId('pattern-tools')).toBeFocused();
  for(const [language,name,code,rocker,help] of [['de','Mohawk','Mo','W','Hilfe'],['ru','Моухок','Мо','Кр','Справка'],['en','Mohawk','Mo','Rk','Help']]){
   await page.getByLabel('Language').selectOption(language);
   const svg=page.locator('article svg');
@@ -113,6 +115,7 @@ test('rotated Three Turn and Bracket cusps point in and out on opposite lobes',a
    ),{message:locale+' '+width+'×'+height}).toBe(true);
   }
  }
+ await openPatternTools(page);
  await page.getByRole('button',{name:'Tracing only'}).tap();
  await page.screenshot({path:info.outputPath('steps-full.png')});
  const preview=await download(page);
