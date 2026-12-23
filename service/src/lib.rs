@@ -106,6 +106,7 @@ pub fn app_with_catalog_and_search_options(
     Router::new()
         .route("/api/v1/profiles", get(profiles))
         .route("/api/v1/step-patterns", post(steps::generate))
+        .route("/api/v1/step-patterns/count", post(steps::count))
         .route("/api/v1/repertoire", post(repertoire))
         .route("/api/v1/program-assessments", post(assessment))
         .route("/api/v1/connections/options", post(connections))

@@ -74,9 +74,8 @@ fn trace(mut state: usize, steps: &[Step]) -> Vec<&'static str> {
     path
 }
 
-pub(super) async fn generate(
-    body: Result<Json<Settings>, JsonRejection>,
-) -> Result<Json<Value>, ApiError> {
+/// Read the settings. Return them with the starting state and the change at the end of a pass.
+fn read(body: Result<Json<Settings>, JsonRejection>) -> Result<(Settings, usize, usize), ApiError> {
     let Json(settings) = body.map_err(|_| input_error(None, "invalidPattern", "body"))?;
     let start = STATES
         .iter()
@@ -84,22 +83,41 @@ pub(super) async fn generate(
         .ok_or_else(|| input_error(None, "invalidPattern", "start"))?;
     // Only the foot changes, so the repeat mirrors the pattern.
     let delta = if settings.alternate { 0b100 } else { 0 };
-    let serpentine = settings.serpentine;
-    let (steps, count) = compose(settings, delta).map_err(|error| match error {
+    Ok((settings, start, delta))
+}
+
+fn pattern_error(error: PatternError) -> ApiError {
+    match error {
         PatternError::Invalid => input_error(None, "invalidPattern", "steps"),
         PatternError::Impossible => input_error(None, "noPattern", "steps"),
         PatternError::RandomUnavailable => (
             StatusCode::INTERNAL_SERVER_ERROR,
             Json(json!({"code":"randomUnavailable"})),
         ),
-    })?;
+    }
+}
+
+/// Return the number of patterns. Zero is a valid result.
+pub(super) async fn count(
+    body: Result<Json<Settings>, JsonRejection>,
+) -> Result<Json<Value>, ApiError> {
+    let (settings, _, delta) = read(body)?;
+    let (mut patterns, start) = Patterns::new(&settings, delta).map_err(pattern_error)?;
+    Ok(Json(json!({"count": patterns.count(start)})))
+}
+
+pub(super) async fn generate(
+    body: Result<Json<Settings>, JsonRejection>,
+) -> Result<Json<Value>, ApiError> {
+    let (settings, start, delta) = read(body)?;
+    let (steps, count) = compose(&settings, delta).map_err(pattern_error)?;
     let mut result = json!({
         "states": trace(start, &steps),
         "repeat": trace(start ^ delta, &steps),
         "steps": steps,
         "count": count
     });
-    if serpentine {
+    if settings.serpentine {
         result["placements"] = json!(steps.iter().map(|s| s.placement()).collect::<Vec<_>>());
     }
     Ok(Json(result))
@@ -122,42 +140,14 @@ enum PatternError {
 
 /// Select one pattern at random. Each pattern has the same probability.
 /// Return it with the number of patterns that fit the settings.
-fn compose(settings: Settings, delta: usize) -> Result<(Vec<Step>, u64), PatternError> {
-    let Settings {
-        allowed,
-        required,
-        length,
-        serpentine,
-        exclude,
-        ..
-    } = settings;
-    if !(1..=16).contains(&length)
-        || allowed.is_empty()
-        || !unique(&allowed)
-        || !unique(&required)
-        || !required.iter().all(|s| allowed.contains(s))
-    {
-        return Err(PatternError::Invalid);
-    }
-    let mut patterns = Patterns {
-        allowed,
-        serpentine,
-        known: HashMap::new(),
-    };
-    let start = Position {
-        left: length,
-        change: delta,
-        missing: required.iter().fold(0, |bits, s| bits | s.bit()),
-        // On the same side, each pass starts on a new lobe, so it cannot end on one.
-        // A mirrored pass can end on a lobe if the repeat continues it with a glide.
-        first_on_lobe: (delta == 0).then_some(true),
-        on_lobe: false,
-    };
+fn compose(settings: &Settings, delta: usize) -> Result<(Vec<Step>, u64), PatternError> {
+    let (mut patterns, start) = Patterns::new(settings, delta)?;
     let count = patterns.count(start);
     if count == 0 {
         return Err(PatternError::Impossible);
     }
-    let mut excluded: Vec<_> = exclude
+    let mut excluded: Vec<_> = settings
+        .exclude
         .iter()
         .filter_map(|steps| patterns.rank(start, steps))
         .collect();
@@ -201,6 +191,39 @@ struct Patterns {
 }
 
 impl Patterns {
+    /// Return the patterns for the settings and the position before the first step.
+    fn new(settings: &Settings, delta: usize) -> Result<(Self, Position), PatternError> {
+        let Settings {
+            allowed,
+            required,
+            length,
+            ..
+        } = settings;
+        if !(1..=16).contains(length)
+            || allowed.is_empty()
+            || !unique(allowed)
+            || !unique(required)
+            || !required.iter().all(|s| allowed.contains(s))
+        {
+            return Err(PatternError::Invalid);
+        }
+        let patterns = Self {
+            allowed: allowed.clone(),
+            serpentine: settings.serpentine,
+            known: HashMap::new(),
+        };
+        let start = Position {
+            left: *length,
+            change: delta,
+            missing: required.iter().fold(0, |bits, s| bits | s.bit()),
+            // On the same side, each pass starts on a new lobe, so it cannot end on one.
+            // A mirrored pass can end on a lobe if the repeat continues it with a glide.
+            first_on_lobe: (delta == 0).then_some(true),
+            on_lobe: false,
+        };
+        Ok((patterns, start))
+    }
+
     fn after(&self, position: Position, step: Step) -> Option<Position> {
         let on_lobe = step.placement() == Placement::Lobe;
         // Each lobe of an S pattern has one step or a glide.
@@ -284,7 +307,7 @@ mod tests {
             required,
             exclude: vec![],
         };
-        let (steps, _) = compose(settings(vec![Rocker, ThreeTurn, Bracket]), 0)
+        let (steps, _) = compose(&settings(vec![Rocker, ThreeTurn, Bracket]), 0)
             .expect("Two lobes and two crossings");
         assert_eq!(trace(0, &steps)[4], "LFO");
         for [lobe, axis] in steps.as_chunks::<2>().0 {
@@ -292,7 +315,7 @@ mod tests {
             assert_eq!(*axis, Rocker);
         }
         assert!(matches!(
-            compose(settings(vec![ThreeTurn, Loop, Mohawk]), 0),
+            compose(&settings(vec![ThreeTurn, Loop, Mohawk]), 0),
             Err(PatternError::Impossible)
         ));
     }

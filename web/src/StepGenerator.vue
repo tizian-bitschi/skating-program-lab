@@ -19,7 +19,7 @@ const copy={
   glide:'Gleiten',guide:'Auf jedem Halbkreis machst du einen Schritt oder gleitest auf derselben Kante. Gleiten zählt nicht als Schritt. An der Linie wechselst du mit Wende, Gegenwende oder Choctaw den Bogen.',
   combined:'Startkante und Schritte',start:'Startkante',length:'Schritte am Stück',side:'Wiederholung',same:'Gleiche Seite',alternate:'Seitenwechsel',
   off:'Aus',allowed:'Erlaubt',required:'Pflicht',hint:'Pflichtschritte kommen mindestens einmal vor. Alle Schritte dürfen sich wiederholen.',
-  create:'Folge erzeugen',earlier:'Vorherige Folge',edit:'Einstellungen ändern',next:'Nächste Folge',swipe:'Wische nach links oder wähle „Nächste Folge“ für ein neues Muster.',select:'Wähle „Nächste Folge“ für ein neues Muster.',only:'Mit diesen Einstellungen gibt es nur diese Folge.',
+  create:'Folge erzeugen',earlier:'Vorherige Folge',edit:'Einstellungen ändern',next:'Nächste Folge',swipe:'Wische nach links oder wähle „Nächste Folge“ für ein neues Muster.',select:'Wähle „Nächste Folge“ für ein neues Muster.',only:'Mit diesen Einstellungen gibt es nur diese Folge.',position:'Folge {n} von {total}',noneShort:'Keine passende Folge',possible:{one:'mögliche Folge',other:'mögliche Folgen'},
   legend:'Kantenlegende',list:'Schritte',entry:'Einlaufkante',exit:'Auslaufkante',roles:'Einlauf → Auslauf',
   first:'Start',again:'Wiederholung',empty:'Wähle mindestens einen Schritt aus.',none:'Keine passende Folge. Ändere die Länge, die Pflichtschritte oder die Seite.',
   error:'Die Verbindung zum Dienst ist fehlgeschlagen. Versuche es erneut.',
@@ -36,7 +36,7 @@ const copy={
   glide:'Glide',guide:'On each lobe, do one step or glide on the same edge. A glide does not count as a step. At the axis, use a Rocker, Counter or Choctaw.',
   combined:'Starting edge and length',start:'Starting edge',length:'Length',side:'Repeat on',same:'Same side',alternate:'Alternate sides',
   off:'Off',allowed:'Allowed',required:'Required',hint:'Each required step occurs at least once. Any step can occur more than once.',
-  create:'Generate pattern',earlier:'Previous pattern',edit:'Change settings',next:'Next pattern',swipe:'Swipe left or select “Next pattern” for a new pattern.',select:'Select “Next pattern” for a new pattern.',only:'This is the only pattern for these settings.',
+  create:'Generate pattern',earlier:'Previous pattern',edit:'Change settings',next:'Next pattern',swipe:'Swipe left or select “Next pattern” for a new pattern.',select:'Select “Next pattern” for a new pattern.',only:'This is the only pattern for these settings.',position:'Pattern {n} of {total}',noneShort:'No pattern fits',possible:{one:'possible pattern',other:'possible patterns'},
   legend:'Edge legend',list:'Steps',entry:'Entry edge',exit:'Exit edge',roles:'Entry → exit',
   first:'Start',again:'Repeat',empty:'Select at least one step.',none:'No pattern fits. Change the length, required steps or side.',
   error:'Cannot reach the service. Try again.',
@@ -53,7 +53,7 @@ const copy={
   glide:'Скольжение',guide:'На каждой дуге выполните один шаг или скользите на том же ребре. Скольжение не считается шагом. На оси выполните крюк, выкрюк или чоктау.',
   combined:'Ребро и длина',start:'Начальное ребро',length:'Число шагов',side:'Повтор',same:'Та же сторона',alternate:'Смена стороны',
   off:'Выкл.',allowed:'Можно',required:'Обязательно',hint:'Каждый обязательный шаг встречается хотя бы один раз. Шаги могут повторяться.',
-  create:'Составить связку',earlier:'Предыдущая связка',edit:'Изменить настройки',next:'Следующая связка',swipe:'Смахните влево или выберите «Следующая связка».',select:'Выберите «Следующая связка» для нового рисунка.',only:'Для этих настроек есть только одна связка.',
+  create:'Составить связку',earlier:'Предыдущая связка',edit:'Изменить настройки',next:'Следующая связка',swipe:'Смахните влево или выберите «Следующая связка».',select:'Выберите «Следующая связка» для нового рисунка.',only:'Для этих настроек есть только одна связка.',position:'Связка {n} из {total}',noneShort:'Нет подходящей связки',possible:{one:'возможная связка',few:'возможные связки',other:'возможных связок'},
   legend:'Обозначения рёбер',list:'Шаги',entry:'Ребро входа',exit:'Ребро выхода',roles:'Вход → выход',
   first:'Старт',again:'Повтор',empty:'Выберите хотя бы один шаг.',none:'Нет подходящей связки. Измените длину, обязательные шаги или сторону.',
   error:'Нет связи с сервером. Повторите попытку.',
@@ -77,6 +77,10 @@ const maximum=16;
 const minimum=computed(()=>serpentine.value?2:1);
 const validLength=computed(()=>Number.isInteger(length.value)&&length.value>=minimum.value&&length.value<=maximum);
 watch(layout,()=>{if(!validLength.value)length.value=4;});
+// Long numbers do not fit on a phone.
+function format(count:number,compactDisplay:'long'|'short'='long'){
+ return new Intl.NumberFormat(props.locale,count<1e6?{}:{notation:'compact',compactDisplay,maximumFractionDigits:0}).format(count);
+}
 const diagram=ref<InstanceType<typeof StepTracing>>();
 const repeat=ref(false);
 const pattern=ref<Pattern>(),busy=ref(false),problem=ref<'none'|'error'>();
@@ -104,7 +108,11 @@ function dismissHelp(){
 }
 onMounted(()=>{
  const saved=loadPractice();
- if(saved)apply(saved);
+ if(saved){
+  // The list of patterns starts again after a reload.
+  if(saved.pattern)saved.pattern.number=1;
+  apply(saved);
+ }
  // A reload keeps the settings open. Cancel then returns to the stored pattern.
  if(pattern.value&&history.state?.editing)startEditing();
  syncView();
@@ -118,6 +126,32 @@ const stage=ref<HTMLElement>();
 const clip=ref<HTMLElement>();
 const size=ref({width:tracingWidth,height:440});
 const expanded=ref(false);
+const conditions=computed(()=>({start:start.value,length:length.value,alternate:side.value==='alternate',serpentine:serpentine.value,
+ allowed:allowed.value,required:kinds.filter((_,i)=>modes.value[i]==='required')}));
+const possible=ref<number>();
+const possibleText=computed(()=>{
+ const count=possible.value;
+ if(count===undefined)return '';
+ if(!count)return t.value.noneShort;
+ const forms:Partial<Record<Intl.LDMLPluralRule,string>>&{other:string}=t.value.possible;
+ const form=count<1e6?new Intl.PluralRules(props.locale).select(count):'other';
+ return format(count)+' '+(forms[form]??forms.other);
+});
+watch(()=>!pattern.value&&validLength.value&&allowed.value.length?JSON.stringify(conditions.value):'',async(body,_,onCleanup)=>{
+ possible.value=undefined;
+ if(!body)return;
+ const controller=new AbortController();
+ onCleanup(()=>controller.abort());
+ try{
+  const response=await fetch('/api/v1/step-patterns/count',{signal:controller.signal,method:'POST',headers:{'Content-Type':'application/json'},body});
+  const count=response.ok?(await response.json()).count:undefined;
+  if(!controller.signal.aborted)possible.value=count;
+ }catch{/* The number is optional. Generate reports a service failure. */}
+},{immediate:true});
+const position=computed(()=>{
+ const p=pattern.value;
+ return p?.count&&p.number?t.value.position.replace('{n}',format(p.number)).replace('{total}',format(p.count,'short')):'';
+});
 function snapshot():Practice{
  return {pattern:pattern.value,layout:layout.value,start:start.value,length:length.value,side:side.value,modes:[...modes.value]};
 }
@@ -150,7 +184,7 @@ const editButton=ref<HTMLButtonElement>(),mainAction=ref<HTMLButtonElement>(),se
 function focusAction(){(only.value?editButton.value:mainAction.value)?.focus();}
 let request:AbortController|undefined;
 // The patterns already shown for one set of settings, with the last one at the end.
-let shown:{settings:string,patterns:Step[][]}={settings:'',patterns:[]};
+let shown:{settings:string,patterns:Step[][],number:number}={settings:'',patterns:[],number:0};
 const same=(a:Step[],b:Step[])=>a.join()===b.join();
 function startEditing(){
  previous.value=snapshot();
@@ -218,7 +252,7 @@ const fit=computed(()=>{
  // when the available height cannot accommodate readable labels.
  const unit=Math.max(props.compact?32:48,Math.min(maxUnit,available));
  return {
-  stacked,dense:unit<46,
+  stacked,dense:unit<50,
   style:{'--track':props.compact?unit*compactWidth/pitch+'px':desktopTrackPercent+'%','--card':unit*count+'px','--full':count*50+'px'}
  };
 });
@@ -227,8 +261,7 @@ const showsEntry=computed(()=>props.compact&&!fit.value.dense);
 async function generate(animation?:Animation){
  if(busy.value||!validLength.value||!allowed.value.length)return;
  const controller=new AbortController();
- const settings={start:start.value,length:length.value,alternate:side.value==='alternate',serpentine:serpentine.value,
-  allowed:allowed.value,required:kinds.filter((_,i)=>modes.value[i]==='required')};
+ const settings=conditions.value;
  const key=JSON.stringify(settings);
  const current=(pattern.value??previous.value?.pattern)?.steps;
  const seen=shown.settings===key?shown.patterns:[];
@@ -253,13 +286,16 @@ async function generate(animation?:Animation){
    }
    repeat.value=false;
    // A pattern that was already shown starts a new round.
-   const round=edited||exclude.some(steps=>same(steps,result.steps))?[]:exclude;
+   const restart=edited||exclude.some(steps=>same(steps,result.steps));
+   const round=restart?[]:exclude;
+   const before=shown.settings===key?shown.number:round.length;
+   const number=restart||before>=result.count?1:before+1;
    // shortcut: remember 200 patterns, increase this if short practice sets become larger.
-   shown={settings:key,patterns:[...round,result.steps].slice(-200)};
+   shown={settings:key,patterns:[...round,result.steps].slice(-200),number};
    const last=previous.value??snapshot();
    if(last.pattern&&!(last.start===start.value&&last.side===side.value&&last.layout===layout.value&&same(last.pattern.steps,result.steps)))earlier.value.push(last);
    previous.value=undefined;
-   pattern.value=result;
+   pattern.value={...result,number};
    clip.value?.scrollTo(0,0);
    if(document.querySelector('#panel-steps[aria-current]'))window.scrollTo(0,0);
   }else problem.value=result.code==='noPattern'?'none':'error';
@@ -342,7 +378,7 @@ function finish(e:PointerEvent){
     </div>
     <p v-if="!compact">{{t.key}}</p>
     <p v-if="serpentine&&!compact" class="guide">{{t.guide}}</p>
-    <h2>{{t.types}}</h2>
+    <div class="types"><h2>{{t.types}}</h2><output :class="{none:possible===0}">{{possibleText}}</output></div>
     <div class="choices">
      <div v-for="(kind,i) in kinds" :key="kind" role="group" :aria-label="t.names[kind]">
       {{t.names[kind]}}
@@ -423,12 +459,12 @@ function finish(e:PointerEvent){
    <p v-if="!compact&&!only">{{nextHint}}</p>
    <p v-if="!compact">{{t.note}} {{t.key}}</p>
   </div>
-  <p v-if="only" id="only-pattern" class="only" role="status">{{t.only}}</p>
+  <p v-if="only||position" id="pattern-position" class="position" role="status">{{only?t.only:position}}</p>
   <div class="actions">
    <template v-if="pattern">
     <button ref="editButton" :disabled="busy" :aria-label="t.edit" @click="edit">{{compact?t.settings:t.edit}}</button>
     <button class="earlier" data-testid="earlier-pattern" :disabled="busy||!earlier.length" :aria-label="t.earlier" @click="showEarlier"><ActionIcon name="previous"/></button>
-    <button ref="mainAction" class="main-action" :disabled="busy||only" :aria-describedby="only?'only-pattern':undefined" @click="showNext">{{t.next}}</button>
+    <button ref="mainAction" class="main-action" :disabled="busy||only" :aria-describedby="only?'pattern-position':undefined" @click="showNext">{{t.next}}</button>
    </template>
    <template v-else>
     <button v-if="previous" type="button" @click="cancel">{{t.cancel}}</button>
@@ -563,19 +599,20 @@ small{display:inline-block;width:2em;font-size:.8rem}
  form{min-height:0;flex:1;overflow:auto;scroll-padding:5px}
  .settings label{grid-template-columns:1fr;gap:3px;padding:0;border:0;font-size:.9rem;line-height:1.15;min-width:0}
  select{font-size:16px;min-height:44px;padding:5px 6px}
- form p,.only,[role=alert]{margin:0;font-size:14px;padding:5px}
+ form p,.position,[role=alert]{margin:0;font-size:14px;padding:5px}
  dialog{border:0;border-radius:16px;padding:20px;width:min(92vw,400px);color:var(--ink)}
  dialog::backdrop{background:#122c3e99}
  dialog button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:16px}
 }
 /* In landscape, the card uses the full height and the controls are beside it. */
 @media(max-height:500px) and (min-width:560px) and (max-width:1099px){
- .practice:has(.deck){display:grid;grid-template-columns:minmax(0,1fr) min(288px,48vw);grid-template-rows:auto auto 1fr auto;gap:8px 16px;max-width:none}
+ .practice:has(.deck){display:grid;grid-template-columns:minmax(0,1fr) min(288px,48vw);grid-template-rows:auto auto 1fr auto;gap:6px 16px;max-width:none}
  .deck{display:contents}
  .stage{grid-area:1/1/-1/2}
- .edge-roles,.trace-tools,.practice:has(.deck) .actions,.practice:has(.deck)>:is([role=alert],.only){grid-column:2}
- .edge-roles{flex-wrap:wrap}
- .practice:has(.deck)>:is([role=alert],.only){align-self:start}
+ .edge-roles,.trace-tools,.practice:has(.deck) .actions,.practice:has(.deck)>:is([role=alert],.position){grid-column:2}
+ .edge-roles{flex-wrap:wrap;font-size:13px}
+ .practice:has(.deck)>:is([role=alert],.position){font-size:13px;line-height:1.3;padding:2px}
+ .practice:has(.deck)>:is([role=alert],.position){align-self:start}
  .practice:has(.deck) .actions{grid-row:4}
  .practice:has(.deck) .actions button{padding-inline:4px;font-size:14px;overflow-wrap:normal}
  /* The settings label is one word. The main label can wrap. */
@@ -614,7 +651,10 @@ small{display:inline-block;width:2em;font-size:.8rem}
 .actions{position:sticky;bottom:0;background:white;padding-block:4px}
 
 .combined{display:none}
-fieldset h2{font-size:18px;margin:12px 0 0}
+.types{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:12px 0 0}
+.types output{color:var(--muted);font-size:14px;font-weight:600;text-align:right}
+.types .none{color:#a32222}
+fieldset h2{font-size:18px;margin:0}
 .choices{row-gap:0}
 .choices [role=group]{display:grid;grid-template-columns:35% 65%;align-items:center;border-bottom:1px solid var(--line);padding:4px 0;overflow-wrap:anywhere}
 .segments,.settings [role=group] .pair{display:flex;gap:0;border-radius:8px;padding:2px;background:#edf3f5}
@@ -634,7 +674,8 @@ fieldset h2{font-size:18px;margin:12px 0 0}
  .combined{display:block;font-size:15px;padding-right:24px}
  .settings>label{padding-right:4px}
  .settings [role=group]:first-child{padding-bottom:7px}
- fieldset h2{margin-bottom:5px}
+ .types{position:sticky;top:0;z-index:1;background:white;padding-bottom:5px}
+ form{scroll-padding-top:40px}
  .choices:lang(ru) .segments{display:grid;grid-template-columns:24% 29% 47%}
  .settings>label span,.length label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
  .settings select{min-height:44px;font-weight:700}

@@ -7,9 +7,13 @@ use serde_json::{json, Value};
 use tower::ServiceExt;
 
 async fn pattern(body: Value) -> (StatusCode, Value) {
+    post("/api/v1/step-patterns", body).await
+}
+
+async fn post(path: &str, body: Value) -> (StatusCode, Value) {
     let response = skating_planning_service::app()
         .oneshot(
-            Request::post("/api/v1/step-patterns")
+            Request::post(path)
                 .header("content-type", "application/json")
                 .body(Body::from(body.to_string()))
                 .unwrap(),
@@ -233,9 +237,20 @@ async fn the_count_includes_each_permitted_order() {
         // Pairs of steps with the same changes give 8^16 / 8 free patterns.
         (16, true, false, 35_184_372_088_832_u64),
     ] {
-        let (_, result) = pattern(json!({"start":"LFO","length":length,"alternate":alternate,
-            "serpentine":serpentine,"allowed":all,"required":[]}))
-        .await;
+        let request = json!({"start":"LFO","length":length,"alternate":alternate,
+            "serpentine":serpentine,"allowed":all,"required":[]});
+        let (_, result) = pattern(request.clone()).await;
         assert_eq!(result["count"], count, "{length} {alternate} {serpentine}");
+        let counted = post("/api/v1/step-patterns/count", request).await;
+        assert_eq!(counted, (StatusCode::OK, json!({"count":count})));
     }
+    // Three steps on alternate sides cannot restore the edge in an S pattern.
+    let mut request = json!({"start":"LFO","length":3,"alternate":true,"serpentine":true,
+        "allowed":all,"required":[]});
+    let counted = post("/api/v1/step-patterns/count", request.clone()).await;
+    assert_eq!(counted, (StatusCode::OK, json!({"count":0})));
+    request["length"] = json!(17);
+    let (status, result) = post("/api/v1/step-patterns/count", request).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(result["code"], "invalidPattern");
 }
