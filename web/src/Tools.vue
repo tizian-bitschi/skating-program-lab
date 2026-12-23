@@ -9,6 +9,9 @@ import {browserLocale,type Locale} from './i18n';
 
 type Tool='planner'|'steps';
 function currentTool():Tool|undefined{
+ // A shared link opens the generator. Remove the code from the address after use.
+ const shared=location.hash.match(/^#steps=(.+)$/)?.[1];
+ if(shared)history.replaceState({practice:true,code:shared},'',location.pathname+location.search);
  if(history.state?.planningPanel)return 'planner';
  if(history.state?.practice)return 'steps';
 }

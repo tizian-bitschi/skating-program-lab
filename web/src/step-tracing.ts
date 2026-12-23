@@ -1,7 +1,7 @@
 // Diagram notation and example tracings are linked in docs/guide/steps.md.
 export const kinds=['ThreeTurn','Bracket','Rocker','Counter','Loop','Twizzle','Mohawk','Choctaw'] as const;
 export type Step=typeof kinds[number];
-export type Pattern={steps:Step[],states:string[],repeat:string[],placements?:('lobe'|'axis')[],count?:number,number?:number};
+export type Pattern={steps:Step[],states:string[],repeat:string[],placements?:('lobe'|'axis')[],code?:string,count?:number,number?:number};
 
 export function glideBefore(pattern:Pattern,index:number){
  return pattern.placements?.[index]==='axis' && pattern.placements[index-1]!=='lobe';

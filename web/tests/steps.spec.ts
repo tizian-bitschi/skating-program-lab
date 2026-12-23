@@ -525,7 +525,7 @@ test('the phone menu names each action and closes without a change',async({page}
  const card=page.getByRole('article');
  await openPatternTools(page);
  const menu=page.locator('#pattern-tools');
- await expect(menu.getByRole('button')).toHaveText(['Tracing only','Edge legend','Download SVG']);
+ await expect(menu.getByRole('button')).toHaveText([/^Share S[AS]-LFO-[1-8]{4}$/,'Tracing only','Edge legend','Download SVG']);
  await expect(menu).toBeInViewport({ratio:1});
  await page.mouse.move(0,0);
  await page.screenshot({path:info.outputPath('pattern-menu.png'),animations:'disabled'});

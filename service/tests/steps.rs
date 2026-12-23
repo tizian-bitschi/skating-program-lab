@@ -11,13 +11,23 @@ async fn pattern(body: Value) -> (StatusCode, Value) {
 }
 
 async fn post(path: &str, body: Value) -> (StatusCode, Value) {
+    send(
+        Request::post(path)
+            .header("content-type", "application/json")
+            .body(Body::from(body.to_string()))
+            .unwrap(),
+    )
+    .await
+}
+
+async fn open(code: &str) -> (StatusCode, Value) {
+    let path = format!("/api/v1/step-patterns/{code}");
+    send(Request::get(path).body(Body::empty()).unwrap()).await
+}
+
+async fn send(request: Request<Body>) -> (StatusCode, Value) {
     let response = skating_planning_service::app()
-        .oneshot(
-            Request::post(path)
-                .header("content-type", "application/json")
-                .body(Body::from(body.to_string()))
-                .unwrap(),
-        )
+        .oneshot(request)
         .await
         .unwrap();
     let status = response.status();
@@ -253,4 +263,62 @@ async fn the_count_includes_each_permitted_order() {
     let (status, result) = post("/api/v1/step-patterns/count", request).await;
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
     assert_eq!(result["code"], "invalidPattern");
+}
+
+#[tokio::test]
+async fn a_code_opens_the_same_pattern() {
+    // S pattern, alternate sides, LFO, Counter (4) and Choctaw (8) do not return to the edge.
+    // Choctaw (8) and Three Turn (1) do.
+    let (status, result) = open("SA-LFO-81").await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(result["steps"], json!(["Choctaw", "ThreeTurn"]));
+    assert_eq!(result["placements"], json!(["axis", "lobe"]));
+    assert_eq!(result["states"], json!(["LFO", "RBI", "RFO"]));
+    assert_eq!(result["repeat"], json!(["RFO", "LBI", "LFO"]));
+    assert_eq!(open("%20sa-lfo-81%20").await.1, result);
+
+    let all = json!([
+        "ThreeTurn",
+        "Bracket",
+        "Rocker",
+        "Counter",
+        "Loop",
+        "Twizzle",
+        "Mohawk",
+        "Choctaw"
+    ]);
+    for start in ["LFO", "LFI", "LBO", "LBI", "RFO", "RFI", "RBO", "RBI"] {
+        for (alternate, serpentine) in [(true, true), (false, true), (true, false), (false, false)]
+        {
+            for length in [2, 5, 16] {
+                let (_, mut generated) = pattern(json!({"start":start,"length":length,
+                    "alternate":alternate,"serpentine":serpentine,"allowed":all,"required":[]}))
+                .await;
+                generated.as_object_mut().unwrap().remove("count");
+                let code = generated["code"].as_str().unwrap();
+                assert_eq!(open(code).await, (StatusCode::OK, generated.clone()));
+            }
+        }
+    }
+}
+
+#[tokio::test]
+async fn codes_that_the_generator_cannot_give_are_invalid() {
+    for code in [
+        "SA-LFO-48", // The edge changes.
+        "SA-LFO-55", // Two steps on one lobe.
+        "SS-LFO-35", // On the same side, the pass ends on a lobe.
+        "SA-LFO-",
+        "SA-LFO-09",
+        "FS-LFO-55555555555555555", // 17 steps
+        "XA-LFO-81",
+        "SA-LXO-81",
+        "SA-LFO-81-1",
+        "SA",
+        "%C3%A4",
+    ] {
+        let (status, result) = open(code).await;
+        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{code}");
+        assert_eq!(result["code"], "invalidCode", "{code}");
+    }
 }

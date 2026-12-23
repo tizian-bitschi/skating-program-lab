@@ -57,6 +57,7 @@ Use the reports for the conditions of each test. Use the guide for the current w
 | Entry and exit edge labels and the edge legend | [Read the tracing](steps.md#read-and-save-the-step-tracing) | [Step patterns](program-tests.md#step-patterns) |
 | Step count, start edge and end edge of the selected pass | [Practise on a phone](steps.md#practise-on-a-phone) | [Step patterns](program-tests.md#step-patterns) |
 | Previous pattern, stored settings and pattern | [Change a pattern](steps.md#change-a-pattern) | [Step patterns](program-tests.md#step-patterns) |
+| Pattern code, shared link and entry of a code | [Share a pattern](steps.md#share-a-pattern) | [Step patterns](program-tests.md#step-patterns) |
 | Number of possible patterns and position of the current pattern | [Step generator](steps.md) and [Change a pattern](steps.md#change-a-pattern) | [Step patterns](program-tests.md#step-patterns) |
 | Different next pattern, all patterns before a repetition and the message for one pattern | [Change a pattern](steps.md#change-a-pattern) | [Step patterns](program-tests.md#step-patterns) |
 | Next pattern, instructions for the input device, swipe to the left, cancellation and service failure | [Change a pattern](steps.md#change-a-pattern) | [Step patterns](program-tests.md#step-patterns) |
@@ -152,6 +153,7 @@ Some images show the full page. On a smaller screen, scroll to see the remaining
 | [Program menu](images/program-menu.png) | Each action has a symbol. The close button is at the top right. The page behind the menu is dark. |
 | [Planner at 320 px](images/planner-320.png) | Both entry actions are above the navigation buttons. |
 | [Practice at 320 px](images/practice-320.png) | The pattern position, **Settings** and the menu are at the top. Both passes are above the card. Only the arrow and **Next pattern** are at the bottom. |
+| [Open a code](images/open-code.png) | Below the step types, enter a code and select **Open**. |
 | [Pattern menu](images/pattern-menu.png) | Select the three dots. Each action has a symbol and a name. |
 | [Phone workspace](images/mobile.png) | Select **My programs** to return to the list. Check the category below the title and three navigation buttons. |
 | [Ability at 1099 px](images/navigation-phone.png) and [1100 px](images/navigation-desktop.png) | The navigation buttons move from the bottom to the left. |

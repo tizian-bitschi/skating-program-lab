@@ -1,5 +1,9 @@
 use crate::{input_error, ApiError};
-use axum::{extract::rejection::JsonRejection, http::StatusCode, Json};
+use axum::{
+    extract::{rejection::JsonRejection, Path},
+    http::StatusCode,
+    Json,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::HashMap;
@@ -17,6 +21,18 @@ enum Step {
     Mohawk,
     Choctaw,
 }
+
+// The position gives the digit in a pattern code, from 1 to 8. Do not change the order.
+const STEPS: [Step; 8] = [
+    Step::ThreeTurn,
+    Step::Bracket,
+    Step::Rocker,
+    Step::Counter,
+    Step::Loop,
+    Step::Twizzle,
+    Step::Mohawk,
+    Step::Choctaw,
+];
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -111,16 +127,71 @@ pub(super) async fn generate(
 ) -> Result<Json<Value>, ApiError> {
     let (settings, start, delta) = read(body)?;
     let (steps, count) = compose(&settings, delta).map_err(pattern_error)?;
+    let mut result = describe(settings.serpentine, delta, start, &steps);
+    result["count"] = json!(count);
+    Ok(Json(result))
+}
+
+/// Return the pattern for a code such as SA-LFO-81.
+pub(super) async fn open(Path(code): Path<String>) -> Result<Json<Value>, ApiError> {
+    decode(&code.trim().to_ascii_uppercase())
+        .map(Json)
+        .ok_or_else(|| input_error(None, "invalidCode", "code"))
+}
+
+fn decode(code: &str) -> Option<Value> {
+    let parts: Vec<_> = code.split('-').collect();
+    let [form, edge, digits] = parts[..] else {
+        return None;
+    };
+    let (serpentine, alternate) = match form {
+        "SA" => (true, true),
+        "SS" => (true, false),
+        "FA" => (false, true),
+        "FS" => (false, false),
+        _ => return None,
+    };
+    let start = STATES.iter().position(|&s| s == edge)?;
+    if digits.len() > 16 {
+        return None;
+    }
+    let steps = digits
+        .bytes()
+        .map(|digit| STEPS.get(usize::from(digit.checked_sub(b'1')?)).copied())
+        .collect::<Option<Vec<_>>>()?;
+    let settings = Settings {
+        start: edge.into(),
+        length: steps.len(),
+        alternate,
+        serpentine,
+        allowed: STEPS.to_vec(),
+        required: vec![],
+        exclude: vec![],
+    };
+    let delta = if alternate { 0b100 } else { 0 };
+    let (mut patterns, first) = Patterns::new(&settings, delta).ok()?;
+    // Accept only patterns that the generator can also give.
+    patterns.rank(first, &steps)?;
+    Some(describe(serpentine, delta, start, &steps))
+}
+
+fn describe(serpentine: bool, delta: usize, start: usize, steps: &[Step]) -> Value {
+    let digits: String = steps
+        .iter()
+        .map(|&step| char::from(b'1' + step as u8))
+        .collect();
+    let form = if serpentine { 'S' } else { 'F' };
+    let side = if delta == 0 { 'S' } else { 'A' };
     let mut result = json!({
-        "states": trace(start, &steps),
-        "repeat": trace(start ^ delta, &steps),
-        "steps": steps,
-        "count": count
+        "code": format!("{form}{side}-{}-{digits}", STATES[start]),
+        "states": trace(start, steps),
+        "repeat": trace(start ^ delta, steps),
+        "steps": steps
     });
-    if settings.serpentine {
+    if serpentine {
         result["placements"] = json!(steps.iter().map(|s| s.placement()).collect::<Vec<_>>());
     }
-    Ok(Json(result))
+    result
 }
 
 fn unique(steps: &[Step]) -> bool {

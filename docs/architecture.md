@@ -121,6 +121,9 @@ The optional `exclude` list contains the step lists that the browser already sho
 The service ignores lists that do not fit the settings. If the list contains all patterns, only the last one stays excluded.
 If only one pattern fits, the service returns it. The response gives the number of patterns in `count`.
 The service keeps no history.
+The response contains a `code` such as `SA-LFO-81` for the form, side, starting edge and steps. The step digits must not change.
+`GET /api/v1/step-patterns/{code}` returns the same pattern without `count`. It accepts only patterns that the generator can give.
+The link has the form `/#steps=SA-LFO-81`. `Tools.vue` moves the code to the history state and removes it from the address.
 `POST /api/v1/step-patterns/count` accepts the same settings and returns only `count`. Zero is a valid result.
 The browser requests this number after each change of the settings and cancels the earlier request.
 If the request fails, the settings show no number. The generator continues to operate.

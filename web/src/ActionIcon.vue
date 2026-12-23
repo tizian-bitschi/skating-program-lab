@@ -14,6 +14,7 @@ const paths={
  down:'M12 4v16m-7-7 7 7 7-7',
  trash:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
  save:'M4 3h13l4 4v14H3V3ZM8 3v6h8V3M7 21v-8h10v8',
+ share:'M12 15V3m-5 5 5-5 5 5M5 12v9h14v-9',
  copy:'M8 8h13v13H8ZM4 16H3V3h13v1',
  rename:'M4 16 17 3l4 4-13 13-5 1ZM14 6l4 4',
  compare:'M3 4h7v16H3ZM14 4h7v16h-7Z',
