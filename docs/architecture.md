@@ -117,15 +117,20 @@ retains its existing dependencies and callers. See [C2 repertoire](c2-repertoire
 
 The [step generator](guide/steps.md) uses a separate, stateless Rust module in the service.
 `POST /api/v1/step-patterns` accepts a starting state, length, side option and allowed and required steps.
+The optional `exclude` list contains the step lists that the browser already showed, with the current one at the end.
+The service ignores lists that do not fit the settings. If the list contains all patterns, only the last one stays excluded.
+If only one pattern fits, the service returns it. The response gives the number of patterns in `count`.
+The service keeps no history.
 The three state bits represent foot, direction and edge. Each step toggles a fixed subset of these bits.
 The optional `serpentine` flag defaults to false for existing clients. The browser selects true initially.
-The generator reserves required steps in compatible positions. It computes the reachable state changes
-for each prefix of the remaining positions. The order of the changes has no effect on the final state.
+For each position, the generator counts the step orders that complete a pattern. It keeps the change of state,
+the missing required steps and the use of the current lobe. The count gives each pattern a number.
+The generator selects a number at random and omits the excluded numbers. Thus each pattern has the same probability.
 With the `alternate` option, only the foot differs at the end, so the repeat is a mirror image.
-For an S pattern, the generator tries crossing counts in random order. The count is even for the same side
+For an S pattern, the number of crossings is even for the same side
 and odd for alternate sides. Each crossing requires an axis step. Each lobe permits one step or a glide.
 An alternate pass can also start with a glide and end on a lobe. The repeat starts on that lobe.
-The generator distributes the lobe steps among the crossings and returns `placements` in step order.
+The generator returns `placements` in step order.
 The browser shows a glide before an initial axis step or between consecutive axis steps.
 The glide adds no state transition or numbered step. Free patterns retain the original response fields.
 The service returns the ordered steps and both state paths. The browser stores the settings and the last pattern.

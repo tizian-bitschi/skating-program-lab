@@ -170,3 +170,72 @@ async fn required_steps_fit_exact_length_or_report_no_pattern() {
         assert_eq!(pattern(request.clone()).await.1["code"], "invalidPattern");
     }
 }
+
+#[tokio::test]
+async fn each_pattern_occurs_once_before_one_occurs_again() {
+    // On the lobe, only the Mohawk changes the foot and keeps the edge. The Rocker or
+    // the Counter restores the direction. Each pair has two orders: four patterns.
+    let mut request = json!({"start":"LFO","length":2,"alternate":true,"serpentine":true,
+        "allowed":["ThreeTurn","Bracket","Rocker","Counter","Loop","Mohawk"],"required":[]});
+    let mut expected = vec![
+        json!(["Counter", "Mohawk"]),
+        json!(["Mohawk", "Counter"]),
+        json!(["Mohawk", "Rocker"]),
+        json!(["Rocker", "Mohawk"]),
+    ];
+    expected.sort_by_key(Value::to_string);
+    for _ in 0..8 {
+        let mut shown = vec![];
+        for _ in 0..4 {
+            request["exclude"] = json!(shown);
+            let (status, result) = pattern(request.clone()).await;
+            assert_eq!(status, StatusCode::OK);
+            assert_eq!(result["count"], 4);
+            shown.push(result["steps"].clone());
+        }
+        // All four are excluded. A new round starts with a different pattern.
+        request["exclude"] = json!(shown);
+        assert_ne!(&pattern(request.clone()).await.1["steps"], &shown[3]);
+        shown.sort_by_key(Value::to_string);
+        assert_eq!(shown, expected);
+    }
+}
+
+#[tokio::test]
+async fn the_only_pattern_stays_available_and_other_exclusions_have_no_effect() {
+    let request = json!({"start":"LFO","length":2,"alternate":false,"serpentine":true,
+        "allowed":["Rocker"],"required":[],
+        "exclude":[["Loop"],[],["Rocker","Rocker","Rocker"],["Rocker","Rocker"]]});
+    let (status, result) = pattern(request).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(result["steps"], json!(["Rocker", "Rocker"]));
+    assert_eq!(result["count"], 1);
+}
+
+#[tokio::test]
+async fn the_count_includes_each_permitted_order() {
+    let all = json!([
+        "ThreeTurn",
+        "Bracket",
+        "Rocker",
+        "Counter",
+        "Loop",
+        "Twizzle",
+        "Mohawk",
+        "Choctaw"
+    ]);
+    // Counted independently by enumeration of all step orders.
+    for (length, alternate, serpentine, count) in [
+        (2, true, true, 8),
+        (4, true, true, 160),
+        (2, false, true, 5),
+        (4, false, true, 102),
+        // Pairs of steps with the same changes give 8^16 / 8 free patterns.
+        (16, true, false, 35_184_372_088_832_u64),
+    ] {
+        let (_, result) = pattern(json!({"start":"LFO","length":length,"alternate":alternate,
+            "serpentine":serpentine,"allowed":all,"required":[]}))
+        .await;
+        assert_eq!(result["count"], count, "{length} {alternate} {serpentine}");
+    }
+}

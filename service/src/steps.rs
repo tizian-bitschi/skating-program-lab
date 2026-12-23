@@ -2,6 +2,7 @@ use crate::{input_error, ApiError};
 use axum::{extract::rejection::JsonRejection, http::StatusCode, Json};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use std::collections::HashMap;
 
 // Bits from high to low: right foot, backward, inside edge.
 const STATES: [&str; 8] = ["LFO", "LFI", "LBO", "LBI", "RFO", "RFI", "RBO", "RBI"];
@@ -35,6 +36,10 @@ impl Step {
         }
     }
 
+    fn bit(self) -> u8 {
+        1 << self as u8
+    }
+
     fn mask(self) -> usize {
         match self {
             Self::ThreeTurn | Self::Bracket => 0b011,
@@ -56,6 +61,8 @@ pub(super) struct Settings {
     serpentine: bool,
     allowed: Vec<Step>,
     required: Vec<Step>,
+    #[serde(default)]
+    exclude: Vec<Vec<Step>>,
 }
 
 fn trace(mut state: usize, steps: &[Step]) -> Vec<&'static str> {
@@ -78,7 +85,7 @@ pub(super) async fn generate(
     // Only the foot changes, so the repeat mirrors the pattern.
     let delta = if settings.alternate { 0b100 } else { 0 };
     let serpentine = settings.serpentine;
-    let steps = compose(settings, delta).map_err(|error| match error {
+    let (steps, count) = compose(settings, delta).map_err(|error| match error {
         PatternError::Invalid => input_error(None, "invalidPattern", "steps"),
         PatternError::Impossible => input_error(None, "noPattern", "steps"),
         PatternError::RandomUnavailable => (
@@ -89,7 +96,8 @@ pub(super) async fn generate(
     let mut result = json!({
         "states": trace(start, &steps),
         "repeat": trace(start ^ delta, &steps),
-        "steps": steps
+        "steps": steps,
+        "count": count
     });
     if serpentine {
         result["placements"] = json!(steps.iter().map(|s| s.placement()).collect::<Vec<_>>());
@@ -112,12 +120,15 @@ enum PatternError {
     RandomUnavailable,
 }
 
-fn compose(settings: Settings, delta: usize) -> Result<Vec<Step>, PatternError> {
+/// Select one pattern at random. Each pattern has the same probability.
+/// Return it with the number of patterns that fit the settings.
+fn compose(settings: Settings, delta: usize) -> Result<(Vec<Step>, u64), PatternError> {
     let Settings {
         allowed,
         required,
         length,
         serpentine,
+        exclude,
         ..
     } = settings;
     if !(1..=16).contains(&length)
@@ -128,109 +139,133 @@ fn compose(settings: Settings, delta: usize) -> Result<Vec<Step>, PatternError> 
     {
         return Err(PatternError::Invalid);
     }
-    if !serpentine {
-        return fill_slots(&allowed, &required, vec![None; length], delta);
+    let mut patterns = Patterns {
+        allowed,
+        serpentine,
+        known: HashMap::new(),
+    };
+    let start = Position {
+        left: length,
+        change: delta,
+        missing: required.iter().fold(0, |bits, s| bits | s.bit()),
+        // On the same side, each pass starts on a new lobe, so it cannot end on one.
+        // A mirrored pass can end on a lobe if the repeat continues it with a glide.
+        first_on_lobe: (delta == 0).then_some(true),
+        on_lobe: false,
+    };
+    let count = patterns.count(start);
+    if count == 0 {
+        return Err(PatternError::Impossible);
     }
-    // Each crossing needs one axis step and permits zero or one lobe step.
-    // The same side needs an even number of crossings. A mirrored repeat starts
-    // with the opposite curvature and needs an odd number.
-    let mirrored = delta != 0;
-    let mut counts: Vec<_> = (if mirrored { 1 } else { 2 }..=length)
-        .step_by(2)
-        .filter(|&n| length - n <= n)
+    let mut excluded: Vec<_> = exclude
+        .iter()
+        .filter_map(|steps| patterns.rank(start, steps))
         .collect();
-    while !counts.is_empty() {
-        let axes = counts.swap_remove(random_index(counts.len())?);
-        let mut slots = vec![Some(Placement::Axis); axes];
-        slots.resize(length, Some(Placement::Lobe));
-        let steps = match fill_slots(&allowed, &required, slots, delta) {
-            Ok(steps) => steps,
-            Err(PatternError::Impossible) => continue,
-            Err(error) => return Err(error),
-        };
-        let (lobes, crossings): (Vec<_>, Vec<_>) = steps
-            .into_iter()
-            .partition(|s| s.placement() == Placement::Lobe);
-        let mut crowns: Vec<_> = lobes.into_iter().map(Some).collect();
-        crowns.resize(axes, None);
-        shuffle(&mut crowns)?;
-        // A mirrored pass can also start with a glide and end on a lobe.
-        // The repeat then starts with a glide on that same lobe.
-        let glide_first = mirrored && random_index(2)? == 1;
-        return Ok(crowns
-            .into_iter()
-            .zip(crossings)
-            .flat_map(|(lobe, axis)| {
-                let (first, last) = if glide_first {
-                    (Some(axis), lobe)
-                } else {
-                    (lobe, Some(axis))
-                };
-                first.into_iter().chain(last)
-            })
-            .collect());
+    let last = excluded.last().copied();
+    excluded.sort_unstable();
+    excluded.dedup();
+    if excluded.len() as u64 == count {
+        // All patterns were shown. Start again, but do not repeat the last one.
+        excluded = last.filter(|_| count > 1).into_iter().collect();
     }
-    Err(PatternError::Impossible)
+    let mut index = random_index(count - excluded.len() as u64)?;
+    for rank in excluded {
+        if index >= rank {
+            index += 1;
+        }
+    }
+    Ok((patterns.at(start, index), count))
 }
 
-fn random_index(size: usize) -> Result<usize, PatternError> {
-    getrandom::u32()
-        .map(|word| word as usize % size)
+fn random_index(size: u64) -> Result<u64, PatternError> {
+    getrandom::u64()
+        .map(|word| word % size)
         .map_err(|_| PatternError::RandomUnavailable)
 }
 
-fn shuffle<T>(items: &mut [T]) -> Result<(), PatternError> {
-    for i in (1..items.len()).rev() {
-        items.swap(i, random_index(i + 1)?);
-    }
-    Ok(())
+/// The conditions that the remaining steps of a pass must meet.
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+struct Position {
+    left: usize,
+    change: usize,
+    missing: u8,
+    first_on_lobe: Option<bool>,
+    on_lobe: bool,
 }
 
-fn fill_slots(
-    allowed: &[Step],
-    required: &[Step],
-    mut slots: Vec<Option<Placement>>,
-    delta: usize,
-) -> Result<Vec<Step>, PatternError> {
-    // Reserve required steps in matching slots. Permutations within one
-    // placement preserve both the path layout and the combined XOR mask.
-    for step in required {
-        let index = slots
-            .iter()
-            .position(|p| p.is_none_or(|p| p == step.placement()))
-            .ok_or(PatternError::Impossible)?;
-        slots.remove(index);
-    }
-    let free = slots.len();
-    let candidates = |i: usize| {
-        let slot = slots[i];
-        allowed
-            .iter()
-            .copied()
-            .filter(move |step| slot.is_none_or(|p| p == step.placement()))
-    };
-    let mut target = required.iter().fold(delta, |state, s| state ^ s.mask());
-    let mut reachable = vec![[false; 8]; free + 1];
-    reachable[0][0] = true;
-    for n in 1..=free {
-        for state in 0..8 {
-            reachable[n][state] = candidates(n - 1).any(|s| reachable[n - 1][state ^ s.mask()]);
+/// All patterns for the settings, in the order of the permitted steps.
+struct Patterns {
+    allowed: Vec<Step>,
+    serpentine: bool,
+    known: HashMap<Position, u64>,
+}
+
+impl Patterns {
+    fn after(&self, position: Position, step: Step) -> Option<Position> {
+        let on_lobe = step.placement() == Placement::Lobe;
+        // Each lobe of an S pattern has one step or a glide.
+        if position.left == 0 || self.serpentine && position.on_lobe && on_lobe {
+            return None;
         }
+        Some(Position {
+            left: position.left - 1,
+            change: position.change ^ step.mask(),
+            missing: position.missing & !step.bit(),
+            first_on_lobe: position.first_on_lobe.or(Some(on_lobe)),
+            on_lobe,
+        })
     }
-    if !reachable[free][target] {
-        return Err(PatternError::Impossible);
+
+    fn count(&mut self, position: Position) -> u64 {
+        if position.left == 0 {
+            let shares_lobe =
+                self.serpentine && position.on_lobe && position.first_on_lobe == Some(true);
+            return u64::from(position.change == 0 && position.missing == 0 && !shares_lobe);
+        }
+        if let Some(&count) = self.known.get(&position) {
+            return count;
+        }
+        let count = self.options(position).iter().map(|(_, _, n)| n).sum();
+        self.known.insert(position, count);
+        count
     }
-    let mut steps = required.to_vec();
-    for n in (1..=free).rev() {
-        let choices: Vec<_> = candidates(n - 1)
-            .filter(|s| reachable[n - 1][target ^ s.mask()])
-            .collect();
-        let step = choices[random_index(choices.len())?];
-        steps.push(step);
-        target ^= step.mask();
+
+    fn options(&mut self, position: Position) -> Vec<(Step, Position, u64)> {
+        self.allowed
+            .clone()
+            .into_iter()
+            .filter_map(|step| {
+                let next = self.after(position, step)?;
+                Some((step, next, self.count(next)))
+            })
+            .collect()
     }
-    shuffle(&mut steps)?;
-    Ok(steps)
+
+    fn at(&mut self, mut position: Position, mut index: u64) -> Vec<Step> {
+        let mut steps = Vec::with_capacity(position.left);
+        while position.left > 0 {
+            for (step, next, count) in self.options(position) {
+                if index < count {
+                    steps.push(step);
+                    position = next;
+                    break;
+                }
+                index -= count;
+            }
+        }
+        steps
+    }
+
+    fn rank(&mut self, mut position: Position, steps: &[Step]) -> Option<u64> {
+        let mut rank = 0;
+        for &wanted in steps {
+            let options = self.options(position);
+            let found = options.iter().position(|(step, ..)| *step == wanted)?;
+            rank += options[..found].iter().map(|(_, _, n)| n).sum::<u64>();
+            position = options[found].1;
+        }
+        (position.left == 0 && self.count(position) == 1).then_some(rank)
+    }
 }
 
 #[cfg(test)]
@@ -247,8 +282,9 @@ mod tests {
             serpentine: true,
             allowed: vec![ThreeTurn, Loop, Rocker, Choctaw, Mohawk, Bracket],
             required,
+            exclude: vec![],
         };
-        let steps = compose(settings(vec![Rocker, ThreeTurn, Bracket]), 0)
+        let (steps, _) = compose(settings(vec![Rocker, ThreeTurn, Bracket]), 0)
             .expect("Two lobes and two crossings");
         assert_eq!(trace(0, &steps)[4], "LFO");
         for [lobe, axis] in steps.as_chunks::<2>().0 {
