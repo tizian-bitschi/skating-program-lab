@@ -78,8 +78,8 @@ const minimum=computed(()=>serpentine.value?2:1);
 const validLength=computed(()=>Number.isInteger(length.value)&&length.value>=minimum.value&&length.value<=maximum);
 watch(layout,()=>{if(!validLength.value)length.value=4;});
 // Long numbers do not fit on a phone.
-function format(count:number){
- return new Intl.NumberFormat(props.locale,count<1e6?{}:{notation:'compact',compactDisplay:'long',maximumFractionDigits:0}).format(count);
+function format(count:number,compactDisplay:'long'|'short'='long'){
+ return new Intl.NumberFormat(props.locale,count<1e6?{}:{notation:'compact',compactDisplay,maximumFractionDigits:0}).format(count);
 }
 const diagram=ref<InstanceType<typeof StepTracing>>();
 const repeat=ref(false);
@@ -150,7 +150,7 @@ watch(()=>!pattern.value&&validLength.value&&allowed.value.length?JSON.stringify
 },{immediate:true});
 const position=computed(()=>{
  const p=pattern.value;
- return p?.count&&p.number?t.value.position.replace('{n}',format(p.number)).replace('{total}',format(p.count)):'';
+ return p?.count&&p.number?t.value.position.replace('{n}',format(p.number)).replace('{total}',format(p.count,'short')):'';
 });
 function snapshot():Practice{
  return {pattern:pattern.value,layout:layout.value,start:start.value,length:length.value,side:side.value,modes:[...modes.value]};
@@ -252,7 +252,7 @@ const fit=computed(()=>{
  // when the available height cannot accommodate readable labels.
  const unit=Math.max(props.compact?32:48,Math.min(maxUnit,available));
  return {
-  stacked,dense:unit<46,
+  stacked,dense:unit<50,
   style:{'--track':props.compact?unit*compactWidth/pitch+'px':desktopTrackPercent+'%','--card':unit*count+'px','--full':count*50+'px'}
  };
 });
@@ -606,11 +606,12 @@ small{display:inline-block;width:2em;font-size:.8rem}
 }
 /* In landscape, the card uses the full height and the controls are beside it. */
 @media(max-height:500px) and (min-width:560px) and (max-width:1099px){
- .practice:has(.deck){display:grid;grid-template-columns:minmax(0,1fr) min(288px,48vw);grid-template-rows:auto auto 1fr auto;gap:8px 16px;max-width:none}
+ .practice:has(.deck){display:grid;grid-template-columns:minmax(0,1fr) min(288px,48vw);grid-template-rows:auto auto 1fr auto;gap:6px 16px;max-width:none}
  .deck{display:contents}
  .stage{grid-area:1/1/-1/2}
  .edge-roles,.trace-tools,.practice:has(.deck) .actions,.practice:has(.deck)>:is([role=alert],.position){grid-column:2}
- .edge-roles{flex-wrap:wrap}
+ .edge-roles{flex-wrap:wrap;font-size:13px}
+ .practice:has(.deck)>:is([role=alert],.position){font-size:13px;line-height:1.3;padding:2px}
  .practice:has(.deck)>:is([role=alert],.position){align-self:start}
  .practice:has(.deck) .actions{grid-row:4}
  .practice:has(.deck) .actions button{padding-inline:4px;font-size:14px;overflow-wrap:normal}
