@@ -55,7 +55,8 @@ function axisMark(step:Step,entryRadius:number,exitRadius:number){
    return `${start} -4 0 0 ${tip} C4 0 ${end}`;
   }
   case 'Choctaw':
-   return `${start} -8 -7 -4 -3.5 L6 5.25 M-6 5.25 L4 -3.5 C8 -7 ${end}`;
+   // The entry foot keeps its curve to the end. The new foot starts inside the entry lobe.
+   return `${start} 7 -1 17 -9 M-5 -17 C-4 -6 ${end}`;
   default:throw new Error('Expected a turn on the axis');
  }
 }

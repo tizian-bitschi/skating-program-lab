@@ -1,6 +1,7 @@
 import {selectStepCondition} from './step-condition';
 import {test,expect,type Page,type Locator} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
+import {tracing,type Pattern} from '../src/step-tracing';
 
 test.use({hasTouch:true});
 
@@ -240,4 +241,72 @@ test('only a successful replacement returns the card to the starting edge',async
  await next.click();
  await expect(first).toContainText('LFO');
  await expect(first).toBeInViewport({ratio:1});
+});
+
+// Expected shape: SAFSA Moves in the Field, PDF page 17. The two tracks cross once.
+// Each has a free end inside the entry lobe. The entry curve does not reverse.
+test('a Choctaw joins two opposite lobes with two separate tracks',async({page})=>{
+ const s=(states:string[],repeat:string[]):Pattern=>({steps:['Choctaw','ThreeTurn'],states,repeat,placements:['axis','lobe']});
+ const free=(steps:Pattern['steps'],states:string[]):Pattern=>({steps,states,repeat:states});
+ const forward=s(['LFO','RBI','RFO'],['RFO','LBI','LFO']);
+ const backward=s(['LBI','RFO','RBI'],['RBI','LFO','LBI']);
+ const drawings=[
+  tracing(forward,false),tracing(forward,true),tracing(backward,false),tracing(backward,true),
+  // Radii at the joins: 29 to 58 and 58 to 29.
+  tracing(free(['Choctaw','Loop'],['LFO','RBI','RBI']),false),
+  tracing(free(['Loop','Choctaw','Choctaw'],['LFO','LFO','RBI','LFO']),false)
+ ];
+ await page.setContent('<svg xmlns="http://www.w3.org/2000/svg"></svg>');
+ for(const {curve,labels} of drawings){
+  const label=labels.find(l=>l.step==='Choctaw')!;
+  const shape=await page.evaluate(({curve,mark,transform})=>{
+   const svg=document.querySelector('svg')!;
+   const paths=(d:string)=>d.split(/(?=M)/).map(part=>{
+    const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d',part);
+    svg.append(path);
+    return path;
+   });
+   const [entry,exit,...rest]=paths(mark);
+   entry.setAttribute('transform',transform);
+   const toLocal=entry.transform.baseVal.consolidate()!.matrix.inverse();
+   type P={x:number,y:number};
+   const sample=(path:SVGPathElement):P[]=>Array.from({length:201},(_,i)=>path.getPointAtLength(path.getTotalLength()*i/200));
+   const cross=(a:P,b:P,c:P)=>(b.x-a.x)*(c.y-b.y)-(b.y-a.y)*(c.x-b.x);
+   const a=sample(entry),b=sample(exit);
+   const hits:number[][]=[];
+   for(let i=1;i<a.length;i++)for(let j=1;j<b.length;j++){
+    if(cross(a[i-1],a[i],b[j-1])*cross(a[i-1],a[i],b[j])<0&&cross(b[j-1],b[j],a[i-1])*cross(b[j-1],b[j],a[i])<0)hits.push([i,j]);
+   }
+   // Distance and change of direction between a track and the nearest end of an arc.
+   const arcs=paths(curve);
+   const join=(track:SVGPathElement,atStart:boolean)=>{
+    const point=(path:SVGPathElement,s:number,m?:DOMMatrix)=>{
+     const p=path.getPointAtLength(s);
+     return m?p.matrixTransform(m):p;
+    };
+    const end=atStart?0:track.getTotalLength(),step=atStart?.01:-.01;
+    const t=point(track,end),u=point(track,end+step);
+    return Math.min(...arcs.map(arc=>{
+     const at=atStart?arc.getTotalLength():0;
+     const p=point(arc,at,toLocal),q=point(arc,at-step,toLocal);
+     const turn=Math.abs(Math.atan2((u.x-t.x)*(p.y-q.y)-(u.y-t.y)*(p.x-q.x),(u.x-t.x)*(p.x-q.x)+(u.y-t.y)*(p.y-q.y)));
+     return Math.max(Math.hypot(p.x-t.x,p.y-t.y),turn);
+    }));
+   };
+   const [i,j]=hits[0]??[0,0];
+   return {tracks:2+rest.length,crossings:hits.length,
+    joins:[join(entry,true),join(exit,false)],
+    tails:[entry.getTotalLength()*(1-i/200),exit.getTotalLength()*j/200],
+    free:[a[200].y,b[0].y],
+    turns:a.slice(2).map((p,k)=>cross(a[k],a[k+1],p))};
+  },{curve,mark:label.mark,transform:label.transform});
+  expect(shape.tracks).toBe(2);
+  expect(shape.crossings).toBe(1);
+  for(const error of shape.joins)expect(error).toBeLessThan(.05);
+  // In the source, each free end is at least a fifth of the lobe radius (58).
+  for(const tail of shape.tails)expect(tail).toBeGreaterThan(58/5);
+  for(const y of shape.free)expect(y).toBeLessThan(0);
+  expect(Math.max(...shape.turns)).toBeLessThan(1e-4);
+ }
 });
