@@ -57,7 +57,8 @@ jobs:
       - name: Test the browser with the local service and registered profile
         working-directory: web
         run: |
-          npx playwright install --with-deps chromium
+          # The runner image has the system libraries. --with-deps adds only fonts and can wait minutes for the apt mirror.
+          npx playwright install chromium
           export C2_BROWSER_PATH="$(node -p "require('playwright').chromium.executablePath()")"
           # Deal the tests out in turn. Playwright shards by file name, which puts the slow files together.
           set -o pipefail
