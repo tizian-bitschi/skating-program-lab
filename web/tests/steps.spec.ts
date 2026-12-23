@@ -482,18 +482,18 @@ test('the settings show the number of possible patterns before generation',async
  const language=page.getByLabel('Language');
  await expect(number).toHaveText('160 possible patterns');
  await length.fill('8');
- for(const [locale,text] of [['de','148.608 mögliche Folgen'],['ru',/^148\s608 возможных связок$/],['en','148,608 possible patterns']] as const){
+ for(const [locale,text] of [['de','179.200 mögliche Folgen'],['ru',/^179\s200 возможных связок$/],['en','179,200 possible patterns']] as const){
   await language.selectOption(locale);
   await expect(number).toHaveText(text);
  }
  await length.fill('16');
- for(const [locale,text] of [['de','136 Milliarden mögliche Folgen'],['ru',/^136\sмиллиардов возможных связок$/],['en','136 billion possible patterns']] as const){
+ for(const [locale,text] of [['de','174 Milliarden mögliche Folgen'],['ru',/^174\sмиллиарда возможных связок$/],['en','174 billion possible patterns']] as const){
   await language.selectOption(locale);
   await expect(number).toHaveText(text);
   await checkText(page.locator('.types'));
  }
  await length.fill('3');
- await expect(number).toHaveText('No pattern fits');
+ await expect(number).toHaveText('16 possible patterns');
  await length.fill('2');
  for(const name of ['Twizzle','Choctaw'])await selectStepCondition(page,name,'Off');
  // The number stays in view beside the last step type.
@@ -503,6 +503,8 @@ test('the settings show the number of possible patterns before generation',async
  await page.getByRole('button',{name:'Same side',exact:true}).click();
  for(const name of ['Three Turn','Bracket','Counter','Loop','Mohawk'])await selectStepCondition(page,name,'Off');
  await expect(number).toHaveText('1 possible pattern');
+ await page.getByRole('button',{name:'Alternate sides',exact:true}).click();
+ await expect(number).toHaveText('No pattern fits');
  await selectStepCondition(page,'Rocker','Off');
  await expect(number).toHaveText('');
 });
@@ -534,4 +536,22 @@ test('the phone menu names each action and closes without a change',async({page}
  await expect(menu).toBeHidden();
  await expect(card).toHaveText(before,{useInnerText:true});
  await expect(page.locator('.actions button')).toHaveCount(2);
+});
+
+test('three steps on alternate sides start and end on a lobe',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.addInitScript(()=>localStorage.setItem('skating-c2-language','en'));
+ await page.goto('/#steps=SA-LFO-185');
+ const card=page.getByRole('article');
+ for(const [pass,labels,exit] of [['First pass',['LFO 3','LBI Cho','RFO Loop'],'RFO'],['Repeat',['RFO 3','RBI Cho','LFO Loop'],'LFO']] as const){
+  await page.getByRole('button',{name:pass,exact:true}).click();
+  await expect(card.locator('text.code')).toHaveText([...labels]);
+  await expect(card.locator('.placement:visible')).toHaveText(['Lobe','Axis','Lobe']);
+  await expect(card.locator('.glide')).toHaveCount(0);
+  await expect(page.locator('.pass-summary:visible')).toContainText('→ '+exit);
+ }
+ await page.screenshot({path:test.info().outputPath('three-steps.png'),animations:'disabled'});
+ // The settings permit new patterns of this length.
+ await page.getByRole('button',{name:'Next pattern'}).click();
+ await expect(page.locator('.position')).toHaveText('Pattern 1 of 16');
 });

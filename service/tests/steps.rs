@@ -79,7 +79,7 @@ async fn alternate_sides_mirrors_the_choctaw_and_three_turn_exercise() {
 }
 
 #[tokio::test]
-async fn mirrored_passes_have_odd_crossings_and_one_step_per_lobe() {
+async fn mirrored_passes_have_odd_crossings_and_can_share_a_lobe() {
     let all = json!([
         "ThreeTurn",
         "Bracket",
@@ -97,12 +97,6 @@ async fn mirrored_passes_have_odd_crossings_and_one_step_per_lobe() {
             let (status, result) = pattern(json!({"start":start,"length":length,
                 "alternate":true,"serpentine":true,"allowed":all,"required":[]}))
             .await;
-            if length == 3 {
-                // One crossing leaves two steps for one lobe. Three crossings
-                // leave no lobe step to restore the edge.
-                assert_eq!(result["code"], "noPattern");
-                continue;
-            }
             assert_eq!(status, StatusCode::OK);
             assert_eq!(result["states"][length], json!(mirror));
             assert_eq!(result["repeat"][0], json!(mirror));
@@ -110,9 +104,10 @@ async fn mirrored_passes_have_odd_crossings_and_one_step_per_lobe() {
             let places = result["placements"].as_array().unwrap();
             assert_eq!(places.len(), length);
             assert_eq!(places.iter().filter(|p| *p == "axis").count() % 2, 1);
-            // Include the join between the pass and its repeat.
-            for i in 0..length {
-                assert!(places[i] == "axis" || places[(i + 1) % length] == "axis");
+            // The rule applies in a pass. The repeat can add a second step to the last lobe.
+            assert!(!places.windows(2).any(|p| p[0] == "lobe" && p[1] == "lobe"));
+            if length == 3 {
+                assert_eq!(result["placements"], json!(["lobe", "axis", "lobe"]));
             }
         }
     }
@@ -241,7 +236,10 @@ async fn the_count_includes_each_permitted_order() {
     // Counted independently by enumeration of all step orders.
     for (length, alternate, serpentine, count) in [
         (2, true, true, 8),
+        (3, true, true, 16),
         (4, true, true, 160),
+        (5, true, true, 960),
+        (3, false, true, 20),
         (2, false, true, 5),
         (4, false, true, 102),
         // Pairs of steps with the same changes give 8^16 / 8 free patterns.
@@ -254,9 +252,9 @@ async fn the_count_includes_each_permitted_order() {
         let counted = post("/api/v1/step-patterns/count", request).await;
         assert_eq!(counted, (StatusCode::OK, json!({"count":count})));
     }
-    // Three steps on alternate sides cannot restore the edge in an S pattern.
+    // Rockers restore the direction only in pairs, but alternate sides needs an odd number.
     let mut request = json!({"start":"LFO","length":3,"alternate":true,"serpentine":true,
-        "allowed":all,"required":[]});
+        "allowed":["Rocker"],"required":[]});
     let counted = post("/api/v1/step-patterns/count", request.clone()).await;
     assert_eq!(counted, (StatusCode::OK, json!({"count":0})));
     request["length"] = json!(17);
@@ -276,6 +274,12 @@ async fn a_code_opens_the_same_pattern() {
     assert_eq!(result["states"], json!(["LFO", "RBI", "RFO"]));
     assert_eq!(result["repeat"], json!(["RFO", "LBI", "LFO"]));
     assert_eq!(open("%20sa-lfo-81%20").await.1, result);
+
+    // The Loop (5) and the Three Turn (1) of the repeat are on the same lobe.
+    let (_, result) = open("SA-LFO-185").await;
+    assert_eq!(result["placements"], json!(["lobe", "axis", "lobe"]));
+    assert_eq!(result["states"], json!(["LFO", "LBI", "RFO", "RFO"]));
+    assert_eq!(result["repeat"], json!(["RFO", "RBI", "LFO", "LFO"]));
 
     let all = json!([
         "ThreeTurn",

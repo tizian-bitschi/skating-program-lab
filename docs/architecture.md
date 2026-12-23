@@ -134,8 +134,8 @@ the missing required steps and the use of the current lobe. The count gives each
 The generator selects a number at random and omits the excluded numbers. Thus each pattern has the same probability.
 With the `alternate` option, only the foot differs at the end, so the repeat is a mirror image.
 For an S pattern, the number of crossings is even for the same side
-and odd for alternate sides. Each crossing requires an axis step. Each lobe permits one step or a glide.
-An alternate pass can also start with a glide and end on a lobe. The repeat starts on that lobe.
+and odd for alternate sides. Each crossing requires an axis step. In a pass, each lobe permits one step or a glide.
+An alternate pass can also end on a lobe. The repeat starts on that lobe and can add a second step.
 The generator returns `placements` in step order.
 The browser shows a glide before an initial axis step or between consecutive axis steps.
 The glide adds no state transition or numbered step. Free patterns retain the original response fields.

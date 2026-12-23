@@ -59,7 +59,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | On the same side, two lobes and two crossings accept two steps of each type. Three required lobe steps do not fit. | [`serpentine_permits_at_most_one_step_per_lobe`](../../service/src/steps.rs) |
 | In a free pattern, a Mohawk and a Rocker take LFO to RFO. The repeat returns to LFO. | [`free_mohawk_and_rocker_mirror_then_return_to_start`](../../service/tests/steps.rs) |
 | A Choctaw and a Three Turn take LFO to RFO. The repeat returns to LFO. The pass starts with a glide or a Three Turn. | [`alternate_sides_mirrors_the_choctaw_and_three_turn_exercise`](../../service/tests/steps.rs) |
-| From each edge, a mirrored S pattern has an odd number of crossings and at most one step on each lobe, also between passes. Three steps are not possible. | [`mirrored_passes_have_odd_crossings_and_one_step_per_lobe`](../../service/tests/steps.rs) |
+| From each edge, a mirrored S pattern has an odd number of crossings and at most one step on each lobe in a pass. Three steps have a step on the first and the last lobe. | [`mirrored_passes_have_odd_crossings_and_can_share_a_lobe`](../../service/tests/steps.rs) |
 | The repeat of a glide, a Choctaw and a Three Turn shows the lobes on the opposite sides. | [`the mirrored repeat of glide, Choctaw and Three Turn starts on the other foot`](../../web/tests/steps.spec.ts) |
 | A stored pattern that changes the direction for the repeat does not return. Its settings stay available. | [`a pattern from an earlier release with a changed direction does not return`](../../web/tests/simple-flows.spec.ts) |
 | A four-step return with required Rocker and Loop needs two of each. These steps cannot change feet. | [`required_steps_fit_exact_length_or_report_no_pattern`](../../service/tests/steps.rs) |
@@ -70,7 +70,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | At 320 pixels with wide text, tap **+** to change 4 to 5. Tap **−** to return to 4. Both buttons stay in view in all three languages. | [`wide text leaves both length buttons usable at 320 pixels`](../../web/tests/practice.spec.ts) |
 | The controls fit four screen sizes in three languages. | [`readable settings in ${locale}`](../../web/tests/practice.spec.ts) |
 | Four patterns fit the settings. **Next pattern** shows all four before one occurs again. The line shows the position from 1 to 4. After a reload, the next pattern is different. | [`Next pattern shows all four patterns before one occurs again`](../../web/tests/steps.spec.ts) |
-| The settings show 160, 148,608 and 136 billion patterns for 4, 8 and 16 steps. Three steps give no pattern. The number stays in view at 320 x 568. | [`the settings show the number of possible patterns before generation`](../../web/tests/steps.spec.ts) |
+| The settings show 16, 160, 179,200 and 174 billion patterns for 3, 4, 8 and 16 steps. Rockers alone give no mirrored pattern. The number stays in view at 320 x 568. | [`the settings show the number of possible patterns before generation`](../../web/tests/steps.spec.ts) |
 | Without the number, the generator gives a pattern. | [`a failed count does not prevent a pattern`](../../web/tests/steps.spec.ts) |
 | On a phone, the menu names four actions. A tap outside closes it and keeps the pattern. Two buttons are at the bottom. | [`the phone menu names each action and closes without a change`](../../web/tests/steps.spec.ts) |
 | The link for SA-LFO-81 opens a glide, a Choctaw and a Three Turn. The settings agree. The address no longer contains the code. | [`a shared link opens its pattern and leaves a clean address`](../../web/tests/pattern-code.spec.ts) |
@@ -80,10 +80,11 @@ Each link names a test in the selected file. Titles with variables cover several
 | A phone opens its share dialog in three languages. A cancellation shows no message. | [`a phone uses its share dialog and accepts a cancellation`](../../web/tests/pattern-code.spec.ts) |
 | The service opens generated codes of 2, 5 and 16 steps for all edges, sides and pattern types without a change. | [`a_code_opens_the_same_pattern`](../../service/tests/steps.rs) |
 | The service rejects codes with incorrect parts and patterns that the generator cannot give. | [`codes_that_the_generator_cannot_give_are_invalid`](../../service/tests/steps.rs) |
+| A Three Turn, a Choctaw and a Loop start and end on a lobe. The drawing and the rows agree in both passes. | [`three steps on alternate sides start and end on a lobe`](../../web/tests/steps.spec.ts) |
 | Two Rockers are the only pattern. The message is in view in three languages and **Next pattern** is disabled. | [`the only pattern gives the reason and disables Next at ${width} x ${height}`](../../web/tests/steps.spec.ts) |
 | The service returns each of four patterns once and then starts a new round with a different pattern. | [`each_pattern_occurs_once_before_one_occurs_again`](../../service/tests/steps.rs) |
 | The service returns the only pattern again. Exclusions that do not fit have no effect. | [`the_only_pattern_stays_available_and_other_exclusions_have_no_effect`](../../service/tests/steps.rs) |
-| Two steps on alternate sides give 8 patterns and four steps give 160. Three steps give zero. | [`the_count_includes_each_permitted_order`](../../service/tests/steps.rs) |
+| On alternate sides, 2, 3, 4 and 5 steps give 8, 16, 160 and 960 patterns. Three Rockers give zero. | [`the_count_includes_each_permitted_order`](../../service/tests/steps.rs) |
 | For a required Mohawk and Rocker, a left swipe and Next pattern each send one request. A right swipe sends none. | [`swipe a repeatable step pattern and correct impossible settings`](../../web/tests/steps.spec.ts) |
 
 ## [Local service](README.md#start-the-application)
