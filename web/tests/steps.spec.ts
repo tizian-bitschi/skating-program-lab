@@ -1,5 +1,6 @@
 import {startPlanner} from './picker';
 import {selectStepCondition} from './step-condition';
+import {checkText} from './control-bounds';
 import {test,expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 
@@ -401,20 +402,32 @@ test('Next pattern shows all four patterns before one occurs again',async({page}
  await page.getByRole('button',{name:'Generate pattern'}).click();
  const card=page.getByRole('article');
  const next=page.getByRole('button',{name:'Next pattern'});
+ const status=page.getByRole('status');
+ await expect(status).toHaveText('Pattern 1 of 4');
  const seen=[await card.innerText()];
  const advance=async()=>{
   await Promise.all([page.waitForResponse('**/api/v1/step-patterns'),next.click()]);
   await expect(next).toBeEnabled();
   return card.innerText();
  };
- for(let i=0;i<3;i++)seen.push(await advance());
+ for(let i=0;i<3;i++){
+  seen.push(await advance());
+  await expect(status).toHaveText(`Pattern ${i+2} of 4`);
+ }
  expect(new Set(seen).size).toBe(4);
  const again=await advance();
+ await expect(status).toHaveText('Pattern 1 of 4');
  expect(seen.slice(0,3)).toContain(again);
  // After a reload, the stored pattern does not occur again immediately.
  await page.reload();
  await expect(card).toHaveText(again,{useInnerText:true});
+ await expect(status).toHaveText('Pattern 1 of 4');
  expect(await advance()).not.toBe(again);
+ await expect(status).toHaveText('Pattern 2 of 4');
+ await page.getByRole('button',{name:'Previous pattern'}).click();
+ await expect(status).toHaveText('Pattern 1 of 4');
+ await advance();
+ await expect(status).toHaveText('Pattern 3 of 4');
  // Another starting edge permits the same four step orders, also the order on the card.
  await page.getByRole('button',{name:'Change settings'}).click();
  await page.getByLabel('Starting edge').selectOption('RBI');
@@ -453,3 +466,47 @@ for(const [width,height] of [[320,568],[844,390],[1280,800]] as const){
   await expect(next).toBeDisabled();
  });
 }
+
+test('the settings show the number of possible patterns before generation',async({page},info)=>{
+ await page.setViewportSize({width:320,height:568});
+ await page.goto('/');
+ await page.getByLabel('Language').selectOption('en');
+ await page.locator('#open-steps').click();
+ const number=page.locator('.types output');
+ const length=page.getByRole('spinbutton',{name:'Length'});
+ const language=page.getByLabel('Language');
+ await expect(number).toHaveText('160 possible patterns');
+ await length.fill('8');
+ for(const [locale,text] of [['de','148.608 mögliche Folgen'],['ru',/^148\s608 возможных связок$/],['en','148,608 possible patterns']] as const){
+  await language.selectOption(locale);
+  await expect(number).toHaveText(text);
+ }
+ await length.fill('16');
+ for(const [locale,text] of [['de','136 Milliarden mögliche Folgen'],['ru',/^136\sмиллиардов возможных связок$/],['en','136 billion possible patterns']] as const){
+  await language.selectOption(locale);
+  await expect(number).toHaveText(text);
+  await checkText(page.locator('.types'));
+ }
+ await length.fill('3');
+ await expect(number).toHaveText('No pattern fits');
+ await length.fill('2');
+ for(const name of ['Twizzle','Choctaw'])await selectStepCondition(page,name,'Off');
+ // The number stays in view beside the last step type.
+ await expect(number).toHaveText('4 possible patterns');
+ await expect(number).toBeInViewport({ratio:1});
+ await page.screenshot({path:info.outputPath('pattern-count.png'),animations:'disabled'});
+ await page.getByRole('button',{name:'Same side',exact:true}).click();
+ for(const name of ['Three Turn','Bracket','Counter','Loop','Mohawk'])await selectStepCondition(page,name,'Off');
+ await expect(number).toHaveText('1 possible pattern');
+ await selectStepCondition(page,'Rocker','Off');
+ await expect(number).toHaveText('');
+});
+
+test('a failed count does not prevent a pattern',async({page})=>{
+ await page.route('**/api/v1/step-patterns/count',route=>route.abort());
+ await page.goto('/');
+ await page.getByLabel('Language').selectOption('en');
+ await page.locator('#open-steps').click();
+ await page.getByRole('button',{name:'Generate pattern'}).click();
+ await expect(page.getByRole('status')).toHaveText('Pattern 1 of 160');
+});

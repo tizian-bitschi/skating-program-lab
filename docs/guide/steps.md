@@ -31,6 +31,8 @@ The initial settings are **S pattern**, **LFO**, four steps and **Alternate side
    Press Space or Enter to select it. **Off** prevents the step in the pattern.
    Permit at least one step. If all steps are **Off**, you cannot generate a pattern.
    A required step occurs at least once. A permitted step can occur more than once.
+   The number beside **Step types** shows how many [different patterns](images/pattern-count.png) fit your settings.
+   It changes with each setting. From one million, the number is rounded. **No pattern fits** means that you must change the settings.
 6. Select **Generate pattern**. If no pattern fits, change the length, step selection or side.
    For example, four steps in an S pattern on the **Same side** give at most two places for steps on a lobe.
    With **Alternate sides**, four steps give one place. An S pattern of three steps is not possible.
@@ -77,6 +79,8 @@ The next pattern is always different from the current pattern.
 If the settings permit 200 patterns or fewer, you see each pattern once before a pattern occurs again.
 For example, select **S pattern**, a length of 2 and **Alternate sides**. Set Twizzle and Choctaw to **Off**.
 These settings give four patterns: a Mohawk with a Rocker or a Counter, in both orders.
+The line above the buttons shows your position, for example **Pattern 2 of 4**. After the last pattern, it starts again at 1.
+If you select **Previous pattern**, the line shows the position of that pattern.
 If you reload the page or change the settings, a new sequence starts.
 If only one pattern fits, **Next pattern** is not available. The [message](images/only-pattern.png) gives the reason.
 To get more patterns, change the length or permit more steps.

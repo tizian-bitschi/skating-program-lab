@@ -16,7 +16,7 @@ test('practice starts without a planner or library and Back restores focus',asyn
  await expect(page.getByRole('button',{name:/Training note|Save version/})).toHaveCount(0);
  await page.goBack();
  await expect(practice).toBeFocused();
- expect(requests).toEqual(['/api/v1/step-patterns']);
+ expect(requests).toEqual(['/api/v1/step-patterns/count','/api/v1/step-patterns']);
  expect(await page.evaluate(()=>Object.keys(localStorage).filter(key=>/workspace|library|note/.test(key)))).toEqual([]);
 });
 

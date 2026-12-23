@@ -30,7 +30,7 @@ Each link names a test in the selected file. Titles with variables cover several
 | Only the steps on the axis reverse the curve. | [`only_axis_steps_reverse_the_curve`](../../service/src/steps.rs) |
 | The service supports lengths from 2 to 16 with a Loop and Counter on the same side. It rejects a pattern without axis steps. | [`serpentine_places_each_step_and_closes_both_passes`](../../service/tests/steps.rs) |
 | Two Rockers permit a same-side repeat. They do not permit a mirrored repeat, also with an additional Mohawk. | [`empty_lobes_keep_the_edge_and_do_not_count_as_steps`](../../service/tests/steps.rs) |
-| With an empty library, only the step request occurs. The first pass ends at RFO. Back selects the generator. | [`practice starts without a planner or library and Back restores focus`](../../web/tests/start.spec.ts) |
+| With an empty library, only the two step requests occur. The first pass ends at RFO. Back selects the generator. | [`practice starts without a planner or library and Back restores focus`](../../web/tests/start.spec.ts) |
 | The planner uses the language of an earlier workspace until you select a language. | [`the planner restores the old workspace language unless a language was selected`](../../web/tests/start.spec.ts) |
 | The desktop help button shows its name when you move the pointer over it or use the keyboard. | [`desktop help shows its label on hover and keyboard focus in both views`](../../web/tests/start.spec.ts) |
 | Back closes the dialog and returns the focus to Help. | [`Back closes help before leaving practice`](../../web/tests/start.spec.ts) |
@@ -69,11 +69,13 @@ Each link names a test in the selected file. Titles with variables cover several
 | Back and Cancel keep the second pass and its settings after edits or a service failure. | [`Back and Cancel restore the selected pass after a failed edit`](../../web/tests/practice.spec.ts) |
 | At 320 pixels with wide text, tap **+** to change 4 to 5. Tap **−** to return to 4. Both buttons stay in view in all three languages. | [`wide text leaves both length buttons usable at 320 pixels`](../../web/tests/practice.spec.ts) |
 | The controls fit four screen sizes in three languages. | [`readable settings in ${locale}`](../../web/tests/practice.spec.ts) |
-| Four patterns fit the settings. **Next pattern** shows all four before one occurs again. After a reload, the next pattern is different. | [`Next pattern shows all four patterns before one occurs again`](../../web/tests/steps.spec.ts) |
+| Four patterns fit the settings. **Next pattern** shows all four before one occurs again. The line shows the position from 1 to 4. After a reload, the next pattern is different. | [`Next pattern shows all four patterns before one occurs again`](../../web/tests/steps.spec.ts) |
+| The settings show 160, 148,608 and 136 billion patterns for 4, 8 and 16 steps. Three steps give no pattern. The number stays in view at 320 x 568. | [`the settings show the number of possible patterns before generation`](../../web/tests/steps.spec.ts) |
+| Without the number, the generator gives a pattern. | [`a failed count does not prevent a pattern`](../../web/tests/steps.spec.ts) |
 | Two Rockers are the only pattern. The message is in view in three languages and **Next pattern** is disabled. | [`the only pattern gives the reason and disables Next at ${width} x ${height}`](../../web/tests/steps.spec.ts) |
 | The service returns each of four patterns once and then starts a new round with a different pattern. | [`each_pattern_occurs_once_before_one_occurs_again`](../../service/tests/steps.rs) |
 | The service returns the only pattern again. Exclusions that do not fit have no effect. | [`the_only_pattern_stays_available_and_other_exclusions_have_no_effect`](../../service/tests/steps.rs) |
-| Two steps on alternate sides give 8 patterns and four steps give 160. | [`the_count_includes_each_permitted_order`](../../service/tests/steps.rs) |
+| Two steps on alternate sides give 8 patterns and four steps give 160. Three steps give zero. | [`the_count_includes_each_permitted_order`](../../service/tests/steps.rs) |
 | For a required Mohawk and Rocker, a left swipe and Next pattern each send one request. A right swipe sends none. | [`swipe a repeatable step pattern and correct impossible settings`](../../web/tests/steps.spec.ts) |
 
 ## [Local service](README.md#start-the-application)

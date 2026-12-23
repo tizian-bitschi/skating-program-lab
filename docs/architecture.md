@@ -121,6 +121,9 @@ The optional `exclude` list contains the step lists that the browser already sho
 The service ignores lists that do not fit the settings. If the list contains all patterns, only the last one stays excluded.
 If only one pattern fits, the service returns it. The response gives the number of patterns in `count`.
 The service keeps no history.
+`POST /api/v1/step-patterns/count` accepts the same settings and returns only `count`. Zero is a valid result.
+The browser requests this number after each change of the settings and cancels the earlier request.
+If the request fails, the settings show no number. The generator continues to operate.
 The three state bits represent foot, direction and edge. Each step toggles a fixed subset of these bits.
 The optional `serpentine` flag defaults to false for existing clients. The browser selects true initially.
 For each position, the generator counts the step orders that complete a pattern. It keeps the change of state,
