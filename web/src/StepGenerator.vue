@@ -19,7 +19,7 @@ const copy={
   glide:'Gleiten',guide:'Auf jedem Halbkreis machst du einen Schritt oder gleitest auf derselben Kante. Gleiten zählt nicht als Schritt. An der Linie wechselst du mit Wende, Gegenwende oder Choctaw den Bogen.',
   combined:'Startkante und Schritte',start:'Startkante',length:'Schritte am Stück',side:'Wiederholung',same:'Gleiche Seite',alternate:'Seitenwechsel',
   off:'Aus',allowed:'Erlaubt',required:'Pflicht',hint:'Pflichtschritte kommen mindestens einmal vor. Alle Schritte dürfen sich wiederholen.',
-  create:'Folge erzeugen',earlier:'Vorherige Folge',edit:'Einstellungen ändern',next:'Nächste Folge',swipe:'Wische nach links oder wähle „Nächste Folge“ für ein neues Muster.',select:'Wähle „Nächste Folge“ für ein neues Muster.',only:'Mit diesen Einstellungen gibt es nur diese Folge.',position:'Folge {n} von {total}',more:'Weitere Aktionen',noneShort:'Keine passende Folge',possible:{one:'mögliche Folge',other:'mögliche Folgen'},
+  create:'Folge erzeugen',earlier:'Vorherige Folge',edit:'Einstellungen ändern',next:'Nächste Folge',swipe:'Wische nach links oder wähle „Nächste Folge“ für ein neues Muster.',select:'Wähle „Nächste Folge“ für ein neues Muster.',only:'Mit diesen Einstellungen gibt es nur diese Folge.',position:'Folge {n} von {total}',more:'Weitere Aktionen',share:'Teilen',copied:'Link kopiert',copy:'Kopiere diesen Link:',openCode:'Code öffnen',open:'Öffnen',code:'Zu diesem Code gibt es keine Folge. Prüfe den Code.',noneShort:'Keine passende Folge',possible:{one:'mögliche Folge',other:'mögliche Folgen'},
   legend:'Kantenlegende',list:'Schritte',entry:'Einlaufkante',exit:'Auslaufkante',roles:'Einlauf → Auslauf',
   first:'Start',again:'Wiederholung',empty:'Wähle mindestens einen Schritt aus.',none:'Keine passende Folge. Ändere die Länge, die Pflichtschritte oder die Seite.',
   error:'Die Verbindung zum Dienst ist fehlgeschlagen. Versuche es erneut.',
@@ -36,7 +36,7 @@ const copy={
   glide:'Glide',guide:'On each lobe, do one step or glide on the same edge. A glide does not count as a step. At the axis, use a Rocker, Counter or Choctaw.',
   combined:'Starting edge and length',start:'Starting edge',length:'Length',side:'Repeat on',same:'Same side',alternate:'Alternate sides',
   off:'Off',allowed:'Allowed',required:'Required',hint:'Each required step occurs at least once. Any step can occur more than once.',
-  create:'Generate pattern',earlier:'Previous pattern',edit:'Change settings',next:'Next pattern',swipe:'Swipe left or select “Next pattern” for a new pattern.',select:'Select “Next pattern” for a new pattern.',only:'This is the only pattern for these settings.',position:'Pattern {n} of {total}',more:'More actions',noneShort:'No pattern fits',possible:{one:'possible pattern',other:'possible patterns'},
+  create:'Generate pattern',earlier:'Previous pattern',edit:'Change settings',next:'Next pattern',swipe:'Swipe left or select “Next pattern” for a new pattern.',select:'Select “Next pattern” for a new pattern.',only:'This is the only pattern for these settings.',position:'Pattern {n} of {total}',more:'More actions',share:'Share',copied:'Link copied',copy:'Copy this link:',openCode:'Open a code',open:'Open',code:'No pattern has this code. Check the code.',noneShort:'No pattern fits',possible:{one:'possible pattern',other:'possible patterns'},
   legend:'Edge legend',list:'Steps',entry:'Entry edge',exit:'Exit edge',roles:'Entry → exit',
   first:'Start',again:'Repeat',empty:'Select at least one step.',none:'No pattern fits. Change the length, required steps or side.',
   error:'Cannot reach the service. Try again.',
@@ -53,7 +53,7 @@ const copy={
   glide:'Скольжение',guide:'На каждой дуге выполните один шаг или скользите на том же ребре. Скольжение не считается шагом. На оси выполните крюк, выкрюк или чоктау.',
   combined:'Ребро и длина',start:'Начальное ребро',length:'Число шагов',side:'Повтор',same:'Та же сторона',alternate:'Смена стороны',
   off:'Выкл.',allowed:'Можно',required:'Обязательно',hint:'Каждый обязательный шаг встречается хотя бы один раз. Шаги могут повторяться.',
-  create:'Составить связку',earlier:'Предыдущая связка',edit:'Изменить настройки',next:'Следующая связка',swipe:'Смахните влево или выберите «Следующая связка».',select:'Выберите «Следующая связка» для нового рисунка.',only:'Для этих настроек есть только одна связка.',position:'Связка {n} из {total}',more:'Другие действия',noneShort:'Нет подходящей связки',possible:{one:'возможная связка',few:'возможные связки',other:'возможных связок'},
+  create:'Составить связку',earlier:'Предыдущая связка',edit:'Изменить настройки',next:'Следующая связка',swipe:'Смахните влево или выберите «Следующая связка».',select:'Выберите «Следующая связка» для нового рисунка.',only:'Для этих настроек есть только одна связка.',position:'Связка {n} из {total}',more:'Другие действия',share:'Поделиться',copied:'Ссылка скопирована',copy:'Скопируйте ссылку:',openCode:'Открыть код',open:'Открыть',code:'Связки с таким кодом нет. Проверьте код.',noneShort:'Нет подходящей связки',possible:{one:'возможная связка',few:'возможные связки',other:'возможных связок'},
   legend:'Обозначения рёбер',list:'Шаги',entry:'Ребро входа',exit:'Ребро выхода',roles:'Вход → выход',
   first:'Старт',again:'Повтор',empty:'Выберите хотя бы один шаг.',none:'Нет подходящей связки. Измените длину, обязательные шаги или сторону.',
   error:'Нет связи с сервером. Повторите попытку.',
@@ -83,7 +83,7 @@ function format(count:number,compactDisplay:'long'|'short'='long'){
 }
 const diagram=ref<InstanceType<typeof StepTracing>>();
 const repeat=ref(false);
-const pattern=ref<Pattern>(),busy=ref(false),problem=ref<'none'|'error'>();
+const pattern=ref<Pattern>(),busy=ref(false),problem=ref<'none'|'error'|'code'>();
 const help=ref<HTMLDialogElement>();
 function openHelp(event:MouseEvent){
  (event.currentTarget as HTMLButtonElement).focus({preventScroll:true});
@@ -101,6 +101,11 @@ function syncView(){
    history.back();
    focusAction();
   }
+ }
+ const shared=history.state?.code;
+ if(shared){
+  history.replaceState({practice:true},'');
+  void openCode(shared);
  }
 }
 function dismissHelp(){
@@ -264,24 +269,69 @@ const fit=computed(()=>{
 // Dense phone rows and the desktop columns show the exit edge only.
 const showsEntry=computed(()=>props.compact&&!fit.value.dense);
 async function generate(animation?:Animation){
- if(busy.value||!validLength.value||!allowed.value.length)return;
- const controller=new AbortController();
+ if(!validLength.value||!allowed.value.length)return;
  const settings=conditions.value;
  const key=JSON.stringify(settings);
  const current=(pattern.value??previous.value?.pattern)?.steps;
  const seen=shown.settings===key?shown.patterns:[];
  // A pattern for other settings counts only for the next draw.
- const edited=!!previous.value&&shown.settings!==key;
+ const edited=(!!previous.value||!pattern.value?.count)&&shown.settings!==key;
  const exclude=current?[...seen.filter(steps=>!same(steps,current)),current]:seen;
+ await load(async signal=>{
+  await animation?.finished;
+  return fetch('/api/v1/step-patterns',{signal,method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...settings,exclude})});
+ },result=>{
+  // A pattern that was already shown starts a new round.
+  const restart=edited||exclude.some(steps=>same(steps,result.steps));
+  const round=restart?[]:exclude;
+  const before=shown.settings===key?shown.number:round.length;
+  const number=restart||before>=result.count!?1:before+1;
+  // shortcut: remember 200 patterns, increase this if short practice sets become larger.
+  shown={settings:key,patterns:[...round,result.steps].slice(-200),number};
+  return {...result,number};
+ });
+}
+const code=ref('');
+/** Open the pattern for a code or a shared link. The permitted steps stay the same. */
+async function openCode(text:string){
+ const value=text.trim().replace(/^.*#steps=/,'');
+ if(!value)return;
+ await load(signal=>fetch('/api/v1/step-patterns/'+encodeURIComponent(value),{signal}),result=>{
+  layout.value=result.placements?'serpentine':'free';
+  start.value=result.states[0]!;
+  length.value=result.steps.length;
+  side.value=result.repeat[0]===result.states[0]?'same':'alternate';
+  code.value='';
+  return result;
+ });
+}
+const notice=ref('');
+let noticeTimer:ReturnType<typeof setTimeout>;
+onUnmounted(()=>clearTimeout(noticeTimer));
+async function share(){
+ const url=location.origin+location.pathname+'#steps='+pattern.value!.code;
+ if(props.compact&&navigator.share){
+  // The skater can close the share dialog.
+  try{await navigator.share({title:appText[props.locale].steps,url});return;}
+  catch(error){if((error as Error).name==='AbortError')return;}
+ }
+ clearTimeout(noticeTimer);
+ try{
+  await navigator.clipboard.writeText(url);
+  notice.value=t.value.copied;
+  noticeTimer=setTimeout(()=>notice.value='',3500);
+ }catch{notice.value=t.value.copy+' '+url;}
+}
+/** Send a request. Replace the pattern only if the request is successful. */
+async function load(send:(signal:AbortSignal)=>Promise<Response>,accept:(result:Pattern)=>Pattern){
+ if(busy.value)return;
+ const controller=new AbortController();
  request=controller;
  busy.value=true;
  problem.value=undefined;
+ notice.value='';
  try{
-  await animation?.finished;
-  const response=await fetch('/api/v1/step-patterns',{
-   signal:controller.signal,method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({...settings,exclude})
-  });
+  const response=await send(controller.signal);
   const result=await response.json();
   if(controller.signal.aborted)return;
   if(response.ok){
@@ -290,20 +340,14 @@ async function generate(animation?:Animation){
     else history.back();
    }
    repeat.value=false;
-   // A pattern that was already shown starts a new round.
-   const restart=edited||exclude.some(steps=>same(steps,result.steps));
-   const round=restart?[]:exclude;
-   const before=shown.settings===key?shown.number:round.length;
-   const number=restart||before>=result.count?1:before+1;
-   // shortcut: remember 200 patterns, increase this if short practice sets become larger.
-   shown={settings:key,patterns:[...round,result.steps].slice(-200),number};
    const last=previous.value??snapshot();
+   const next=accept(result);
    if(last.pattern&&!(last.start===start.value&&last.side===side.value&&last.layout===layout.value&&same(last.pattern.steps,result.steps)))earlier.value.push(last);
    previous.value=undefined;
-   pattern.value={...result,number};
+   pattern.value=next;
    clip.value?.scrollTo(0,0);
    if(document.querySelector('#panel-steps[aria-current]'))window.scrollTo(0,0);
-  }else problem.value=result.code==='noPattern'?'none':'error';
+  }else problem.value=result.code==='noPattern'?'none':result.code==='invalidCode'?'code':'error';
  }catch{if(!controller.signal.aborted)problem.value='error';}
  finally{
   request=undefined;
@@ -394,15 +438,21 @@ function finish(e:PointerEvent){
      </div>
     </div>
     <p v-if="!compact">{{allowed.length?t.hint:t.empty}}</p>
+    <div class="open-code">
+     <label for="pattern-code">{{t.openCode}}</label>
+     <input id="pattern-code" v-model="code" placeholder="SA-LFO-81" autocomplete="off" autocapitalize="characters" spellcheck="false" @keydown.enter.prevent="openCode(code)">
+     <button type="button" :disabled="!code.trim()" @click="openCode(code)">{{t.open}}</button>
+    </div>
    </fieldset>
   </form>
   <div v-else class="deck">
    <div v-if="compact" class="pattern-bar">
-    <p class="position" role="status">{{position}}</p>
+    <p class="position" role="status">{{position||pattern.code}}</p>
     <button ref="editButton" :disabled="busy" :aria-label="t.edit" @click="edit">{{t.settings}}</button>
     <button class="tool" data-testid="pattern-tools" :aria-label="t.more" popovertarget="pattern-tools"><ActionIcon name="more"/></button>
    </div>
    <div v-if="compact" id="pattern-tools" ref="tools" popover>
+    <button v-if="pattern.code" @click="useTool(share)"><ActionIcon name="share"/>{{t.share}} <span class="code">{{pattern.code}}</span></button>
     <button @click="useTool(()=>expanded=!expanded)"><ActionIcon :name="expanded?'program':'steps'"/>{{expanded?t.both:t.zoom}}</button>
     <button @click="useTool(()=>legend?.showPopover())"><ActionIcon name="info"/>{{t.legend}}</button>
     <button @click="useTool(()=>diagram?.download())"><ActionIcon name="download"/>{{t.download}}</button>
@@ -416,6 +466,7 @@ function finish(e:PointerEvent){
     <template v-if="!compact">
      <button class="tool" :aria-label="t.legend" popovertarget="edge-legend"><ActionIcon name="info"/></button>
      <button @click="diagram?.download()">{{t.download}}</button>
+     <button v-if="pattern.code" @click="share">{{t.share}}</button>
     </template>
    </div>
    <div id="edge-legend" ref="legend" popover>
@@ -467,7 +518,8 @@ function finish(e:PointerEvent){
    <p v-if="!compact&&!only">{{nextHint}}</p>
    <p v-if="!compact">{{t.note}} {{t.key}}</p>
   </div>
-  <p v-if="!compact&&position" class="position" role="status">{{position}}</p>
+  <p v-if="!compact&&pattern" class="position" role="status">{{position||pattern.code}}</p>
+  <p v-if="notice" class="notice" role="status">{{notice}}</p>
   <p v-if="only" id="only-pattern" class="only">{{t.only}}</p>
   <div class="actions">
    <template v-if="pattern">
@@ -512,6 +564,10 @@ h2 .pass-summary{display:block;font-size:.875rem;line-height:1.4;letter-spacing:
 #pattern-tools::backdrop{background:#122c3e99}
 #pattern-tools button{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;border:0;padding:4px 10px;text-align:left}
 #pattern-tools button+button{border-top:1px solid var(--line);border-radius:0}
+#pattern-tools .code{margin-left:auto;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.notice{position:fixed;inset:auto 12px 84px;z-index:3;margin:0 auto;width:fit-content;max-width:min(92vw,480px);padding:10px 16px;border-radius:8px;background:#122c3e;color:white;font-weight:600;overflow-wrap:anywhere;user-select:text}
+.open-code{display:grid;grid-template-columns:auto minmax(0,220px) auto;justify-content:start;align-items:center;gap:8px;margin-top:12px}
+.open-code input{min-width:0;min-height:44px;padding:4px 8px;font-size:16px}
 #edge-legend{inset:0;margin:auto;width:max-content;max-width:min(92vw,360px);border:1px solid var(--border);border-radius:12px;padding:12px 16px;color:var(--ink);box-shadow:0 6px 24px #122c3e44}
 #edge-legend p{margin:4px 0;color:inherit}
 article svg{width:100%;height:auto;display:block;margin:auto}
@@ -689,6 +745,8 @@ fieldset h2{font-size:18px;margin:0}
  .combined{display:block;font-size:15px;padding-right:24px}
  .settings>label{padding-right:4px}
  .settings [role=group]:first-child{padding-bottom:7px}
+ .open-code{padding-bottom:8px;grid-template-columns:35% minmax(0,1fr) auto;font-size:15px}
+ .open-code label{font-weight:400}
  .types{position:sticky;top:0;z-index:1;background:white;padding-bottom:5px}
  form{scroll-padding-top:40px}
  .choices:lang(ru) .segments{display:grid;grid-template-columns:24% 29% 47%}

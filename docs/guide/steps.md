@@ -98,6 +98,27 @@ It does not keep settings that you change without a new pattern, or the list of 
 To keep a tracing, download the SVG. You cannot open or change a training note from an earlier release.
 The browser keeps these notes unchanged.
 
+## Share a pattern
+
+Each pattern has a code, for example **SA-LFO-81**. The code is the same in all languages.
+
+1. On a phone, select the three dots (**More actions**), then **Share** with the code. The share dialog of the phone opens.
+   On a computer, select **Share**. The browser copies the link. If it cannot copy, the page shows the link.
+2. Send the link. It opens the generator with this pattern.
+3. To open a code without a link, go to the settings. Under **Open a code**, [enter the code](images/open-code.png) and select **Open**.
+   You can also enter the full link.
+
+The code contains the pattern, but not the step types that you permitted. The other person keeps their own step types.
+Thus **Next pattern** uses the pattern type, edge, length and side of the shared pattern with those step types.
+If a code is not correct, a message appears and your last pattern stays available.
+
+| Part of SA-LFO-81 | Meaning |
+| --- | --- |
+| **S** or **F** | S pattern or free pattern |
+| **A** or **S** | Alternate sides or same side |
+| **LFO** | Starting edge |
+| **81** | One digit for each step: 1 Three Turn, 2 Bracket, 3 Rocker, 4 Counter, 5 Loop, 6 Twizzle, 7 Mohawk, 8 Choctaw |
+
 ## Practise on a phone
 
 1. Under **Starting edge and length**, select the edge from the list.
@@ -108,6 +129,7 @@ The browser keeps these notes unchanged.
 3. If you selected **Alternate sides**, select **First pass** or **Repeat** above the card.
    See the [controls on a 320 px phone](images/practice-320.png).
 4. Select the three dots (**More actions**) to open the [menu](images/pattern-menu.png). Press Escape or tap outside to close it.
+   - Select **Share** to [send the pattern](#share-a-pattern).
    - Select **Tracing only** to see the [tracing with step codes](images/steps-full.png). To show the step names again, select **Tracing and steps**.
    - Select **Edge legend** to see the meaning of the edge letters.
    - Select **Download SVG** to save the complete tracing of the selected pass.
